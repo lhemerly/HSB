@@ -1,0 +1,10 @@
+{
+  "compartments": [
+    {"initial_volume_ml":100,"unstressed_volume_ml":0,"pressure_law":{"kind":"chamber","minimum_elastance_mmhg_per_ml":0.9333333333333333,"maximum_elastance_mmhg_per_ml":1.4,"active_fraction":0.4,"phase":0}},
+    {"initial_volume_ml":1000,"unstressed_volume_ml":1000,"pressure_law":{"kind":"vascular","compliance_ml_per_mmhg":10,"reference_pressure_mmhg":93.33333333333333}}
+  ],
+  "connections":[{"from":1,"to":0,"forward_resistance_mmhg_s_per_ml":1,"reverse_resistance_mmhg_s_per_ml":1000}],
+  "inlet":{"compartment":0,"vessel_to_compartment_mmhg_s_per_ml":1000,"compartment_to_vessel_mmhg_s_per_ml":100},
+  "outlets":{"compartment":1,"vessel_to_compartment_mmhg_s_per_ml":100,"compartment_to_vessel_mmhg_s_per_ml":100},
+  "maximum_step_seconds":0.001
+}

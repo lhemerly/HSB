@@ -1,0 +1,2460 @@
+{
+  "schema": "hemo-checkpoint-crash-workflow-v1",
+  "recorded_utc": "2026-10-25T16:57:40.183538+00:00",
+  "data_kind": "synthetic",
+  "closed_circulation": true,
+  "external_publication": false,
+  "outcomes": [
+    {
+      "mode": "rest",
+      "model_kind": "coupled0d1d",
+      "input_circuit": {
+        "compartments": [
+          {
+            "initial_volume_ml": 100,
+            "unstressed_volume_ml": 0,
+            "pressure_law": {
+              "kind": "chamber",
+              "minimum_elastance_mmhg_per_ml": 0.9333333333333333,
+              "maximum_elastance_mmhg_per_ml": 1.4,
+              "active_fraction": 0.4,
+              "phase": 0
+            }
+          },
+          {
+            "initial_volume_ml": 1000,
+            "unstressed_volume_ml": 1000,
+            "pressure_law": {
+              "kind": "vascular",
+              "compliance_ml_per_mmhg": 10,
+              "reference_pressure_mmhg": 93.33333333333333
+            }
+          }
+        ],
+        "connections": [
+          {
+            "from": 1,
+            "to": 0,
+            "forward_resistance_mmhg_s_per_ml": 1,
+            "reverse_resistance_mmhg_s_per_ml": 1000
+          }
+        ],
+        "inlet": {
+          "compartment": 0,
+          "vessel_to_compartment_mmhg_s_per_ml": 1000,
+          "compartment_to_vessel_mmhg_s_per_ml": 100
+        },
+        "outlets": {
+          "compartment": 1,
+          "vessel_to_compartment_mmhg_s_per_ml": 100,
+          "compartment_to_vessel_mmhg_s_per_ml": 100
+        },
+        "maximum_step_seconds": 0.001
+      },
+      "frame_diagnostics": {
+        "frame_count": 81,
+        "maximum_total_volume_error_m3": 9.75781955236954e-18,
+        "inlet_flow_range_m3_s": [
+          -7.288286133360812e-09,
+          2.876342921313025e-07
+        ],
+        "frames": [
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -0.0,
+                "inlet_pressure_pa": 12443.4228254,
+                "lumen_volume_m3": 1.9244909332491056e-07,
+                "outlet_flow_m3_s": 2.3479937003738547e-20,
+                "outlet_pressure_pa": 12443.4228254
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12443.422825399999,
+                12443.4228254
+              ],
+              "total_circulation_volume_m3": 0.001100192449093325,
+              "volumes_m3": [
+                9.999999999999999e-05,
+                0.001
+              ]
+            },
+            "time_seconds": 0.0
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 4.120177368533613e-09,
+                "inlet_pressure_pa": 12448.26393690787,
+                "lumen_volume_m3": 1.9246293242211698e-07,
+                "outlet_flow_m3_s": 3.158698935519512e-11,
+                "outlet_pressure_pa": 12443.84397102344
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12503.195124422089,
+                12443.422845739973
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933236,
+              "volumes_m3": [
+                9.999998463527824e-05,
+                0.0010000000015256232
+              ]
+            },
+            "time_seconds": 0.01
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.5993935377883927e-08,
+                "inlet_pressure_pa": 12466.972410385171,
+                "lumen_volume_m3": 1.9255385292072506e-07,
+                "outlet_flow_m3_s": 9.171097543280431e-10,
+                "outlet_pressure_pa": 12455.650157451575
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12680.207375259417,
+                12443.423031167915
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933246,
+              "volumes_m3": [
+                9.999987980654331e-05,
+                0.0010000000154338606
+              ]
+            },
+            "time_seconds": 0.02
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 3.443392720981075e-08,
+                "inlet_pressure_pa": 12508.563934899388,
+                "lumen_volume_m3": 1.927810188595711e-07,
+                "outlet_flow_m3_s": 3.4151625902187895e-09,
+                "outlet_pressure_pa": 12488.955434692707
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12967.645273268152,
+                12443.423671257995
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933249,
+              "volumes_m3": [
+                9.999960462990723e-05,
+                0.001000000063444558
+              ]
+            },
+            "time_seconds": 0.03
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 5.8138214404028254e-08,
+                "inlet_pressure_pa": 12579.337605635848,
+                "lumen_volume_m3": 1.9318476936773644e-07,
+                "outlet_flow_m3_s": 8.039955603662389e-09,
+                "outlet_pressure_pa": 12550.615725143534
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                13354.45016007476,
+                12443.425117564422
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933231,
+              "volumes_m3": [
+                9.999909239750973e-05,
+                0.0010000001719264458
+              ]
+            },
+            "time_seconds": 0.04
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 8.571731195458082e-08,
+                "inlet_pressure_pa": 12682.939639465487,
+                "lumen_volume_m3": 1.9378810768677e-07,
+                "outlet_flow_m3_s": 1.505312837846401e-08,
+                "outlet_pressure_pa": 12644.119670031105
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                13825.743306723449,
+                12443.427768682912
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933242,
+              "volumes_m3": [
+                9.999829020898037e-05,
+                0.001000000370776657
+              ]
+            },
+            "time_seconds": 0.05
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.1577531676039125e-07,
+                "inlet_pressure_pa": 12819.853601435669,
+                "lumen_volume_m3": 1.945981767357168e-07,
+                "outlet_flow_m3_s": 2.4576048028993276e-08,
+                "outlet_pressure_pa": 12771.085766811659
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                14363.397764858137,
+                12443.432027166718
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933225,
+              "volumes_m3": [
+                9.999716072742217e-05,
+                0.0010000006901891645
+              ]
+            },
+            "time_seconds": 0.06
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.4686239613008352e-07,
+                "inlet_pressure_pa": 12988.73075512671,
+                "lumen_volume_m3": 1.9560783864621148e-07,
+                "outlet_flow_m3_s": 3.6496832766352356e-08,
+                "outlet_pressure_pa": 12930.02276681434
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                14946.735282481752,
+                12443.438279064829
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933214,
+              "volumes_m3": [
+                9.999568213465563e-05,
+                0.0010000011591200194
+              ]
+            },
+            "time_seconds": 0.07
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.775852536483102e-07,
+                "inlet_pressure_pa": 13185.71272342572,
+                "lumen_volume_m3": 1.967973896441967e-07,
+                "outlet_flow_m3_s": 5.0594356988561516e-08,
+                "outlet_pressure_pa": 13117.982911480827
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                15553.321722034902,
+                12443.446865136611
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933223,
+              "volumes_m3": [
+                9.99938485754055e-05,
+                0.0010000018031282726
+              ]
+            },
+            "time_seconds": 0.08
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.0658356944150302e-07,
+                "inlet_pressure_pa": 13405.608627771964,
+                "lumen_volume_m3": 1.98136397283982e-07,
+                "outlet_flow_m3_s": 6.647780185003401e-08,
+                "outlet_pressure_pa": 13329.755987987697
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                16159.830095637182,
+                12443.458062712793
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933223,
+              "volumes_m3": [
+                9.999166968060211e-05,
+                0.001000002643015436
+              ]
+            },
+            "time_seconds": 0.09
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.326164630578778e-07,
+                "inlet_pressure_pa": 13641.639773779025,
+                "lumen_volume_m3": 1.995856886252466e-07,
+                "outlet_flow_m3_s": 8.368465330645206e-08,
+                "outlet_pressure_pa": 13559.17584522637
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                16742.937994470063,
+                12443.472068345143
+              ],
+              "total_circulation_volume_m3": 0.001100192449093323,
+              "volumes_m3": [
+                9.998916988059441e-05,
+                0.0010000036935241033
+              ]
+            },
+            "time_seconds": 0.1
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.5456758106475746e-07,
+                "inlet_pressure_pa": 13886.2689440297,
+                "lumen_volume_m3": 2.0109943994836434e-07,
+                "outlet_flow_m3_s": 1.0164748800443241e-07,
+                "outlet_pressure_pa": 13798.677564186439
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                17280.224710631333,
+                12443.488986637592
+              ],
+              "total_circulation_volume_m3": 0.001100192449093323,
+              "volumes_m3": [
+                9.998638715316185e-05,
+                0.0010000049625002129
+              ]
+            },
+            "time_seconds": 0.11
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.715036072048375e-07,
+                "inlet_pressure_pa": 14131.28254025338,
+                "lumen_volume_m3": 2.0262737206958307e-07,
+                "outlet_flow_m3_s": 1.197719289655392e-07,
+                "outlet_pressure_pa": 14040.3367746508
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                17751.033450686828,
+                12443.508823152371
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933236,
+              "volumes_m3": [
+                9.998337136028772e-05,
+                0.0010000064503609663
+              ]
+            },
+            "time_seconds": 0.12
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.826918152543747e-07,
+                "inlet_pressure_pa": 14368.350627229318,
+                "lumen_volume_m3": 2.0411699141033536e-07,
+                "outlet_flow_m3_s": 1.3743388901810168e-07,
+                "outlet_pressure_pa": 14275.83290154075
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18137.265398468742,
+                12443.531481978656
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933255,
+              "volumes_m3": [
+                9.99801821894539e-05,
+                0.0010000081499124613
+              ]
+            },
+            "time_seconds": 0.13
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.876342921313025e-07,
+                "inlet_pressure_pa": 14589.266003545928,
+                "lumen_volume_m3": 2.0551584832312282e-07,
+                "outlet_flow_m3_s": 1.5401459947476913e-07,
+                "outlet_pressure_pa": 14496.916177973115
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18424.07505648293,
+                12443.556767955504
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933244,
+              "volumes_m3": [
+                9.99768867285759e-05,
+                0.0010000100465164254
+              ]
+            },
+            "time_seconds": 0.14
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.860812856260841e-07,
+                "inlet_pressure_pa": 14786.336165434273,
+                "lumen_volume_m3": 2.067737523472258e-07,
+                "outlet_flow_m3_s": 1.6893566141531416e-07,
+                "outlet_pressure_pa": 14695.874962679998
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18600.440164876356,
+                12443.584392721648
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933262,
+              "volumes_m3": [
+                9.997355679699097e-05,
+                0.001000012118543988
+              ]
+            },
+            "time_seconds": 0.15
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.7804342911178364e-07,
+                "inlet_pressure_pa": 14952.642984127491,
+                "lumen_volume_m3": 2.0784488400601674e-07,
+                "outlet_flow_m3_s": 1.8166872552078012e-07,
+                "outlet_pressure_pa": 14865.664805463282
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18659.584361551046,
+                12443.613984796528
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933253,
+              "volumes_m3": [
+                9.997026607749959e-05,
+                0.0010000143381318197
+              ]
+            },
+            "time_seconds": 0.16
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.6379037910894327e-07,
+                "inlet_pressure_pa": 15082.32015958378,
+                "lumen_volume_m3": 2.086897389923481e-07,
+                "outlet_flow_m3_s": 1.917586134070781e-07,
+                "outlet_pressure_pa": 15000.216717330692
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18599.236471574855,
+                12443.645102648677
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933277,
+              "volumes_m3": [
+                9.996708719199362e-05,
+                0.0010000166721623417
+              ]
+            },
+            "time_seconds": 0.17
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.4384113787577504e-07,
+                "inlet_pressure_pa": 15170.768346543424,
+                "lumen_volume_m3": 2.0927683622678634e-07,
+                "outlet_flow_m3_s": 1.9885046972118756e-07,
+                "outlet_pressure_pa": 15094.79918676672
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18421.71661170224,
+                12443.677250584402
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.996408880162586e-05,
+                0.0010000190834554747
+              ]
+            },
+            "time_seconds": 0.18
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.1894441342704134e-07,
+                "inlet_pressure_pa": 15214.82677803177,
+                "lumen_volume_m3": 2.0958411984103427e-07,
+                "outlet_flow_m3_s": 2.0269121955712938e-07,
+                "outlet_pressure_pa": 15146.037626541369
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                18133.845968958678,
+                12443.70989660007
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.996133286581612e-05,
+                0.0010000215321076705
+              ]
+            },
+            "time_seconds": 0.19
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.9004867266284924e-07,
+                "inlet_pressure_pa": 15212.909589148188,
+                "lumen_volume_m3": 2.0959999694374985e-07,
+                "outlet_flow_m3_s": 2.031445648952507e-07,
+                "outlet_pressure_pa": 15152.114329904987
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                17746.683865594503,
+                12443.742491683513
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933272,
+              "volumes_m3": [
+                9.995887215674797e-05,
+                0.0010000239769396356
+              ]
+            },
+            "time_seconds": 0.2
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.5826480399145426e-07,
+                "inlet_pressure_pa": 15165.078174705848,
+                "lumen_volume_m3": 2.0932395829121849e-07,
+                "outlet_flow_m3_s": 2.0019668799236022e-07,
+                "outlet_pressure_pa": 15112.844529371818
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                17275.1023251889,
+                12443.7744898
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933264,
+              "volumes_m3": [
+                9.995674813963209e-05,
+                0.0010000263769954032
+              ]
+            },
+            "time_seconds": 0.21
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 1.248211300378667e-07,
+                "inlet_pressure_pa": 15073.06943602033,
+                "lumen_volume_m3": 2.0876674542319522e-07,
+                "outlet_flow_m3_s": 1.9395923364828015e-07,
+                "outlet_pressure_pa": 15029.716177044556
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                16737.21454166888,
+                12443.80536792739
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933266,
+              "volumes_m3": [
+                9.995498930281111e-05,
+                0.0010000286930450923
+              ]
+            },
+            "time_seconds": 0.22
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 9.101385871636264e-08,
+                "inlet_pressure_pa": 14940.260712560252,
+                "lumen_volume_m3": 2.07950045970689e-07,
+                "outlet_flow_m3_s": 1.8466404066491166e-07,
+                "outlet_pressure_pa": 14905.819722533945
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                16153.679205158964,
+                12443.834645419323
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933283,
+              "volumes_m3": [
+                9.995361001009194e-05,
+                0.0010000308890372657
+              ]
+            },
+            "time_seconds": 0.23
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 5.8154278274195936e-08,
+                "inlet_pressure_pa": 14771.580625374203,
+                "lumen_volume_m3": 2.0690572077173164e-07,
+                "outlet_flow_m3_s": 1.726589804998103e-07,
+                "outlet_pressure_pa": 14745.792650900534
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                15546.90734716547,
+                12443.861902013048
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.99526099229258e-05,
+                0.00100003293344963
+              ]
+            },
+            "time_seconds": 0.24
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.751563968537119e-08,
+                "inlet_pressure_pa": 14573.356986187126,
+                "lumen_volume_m3": 2.0567458848784228e-07,
+                "outlet_flow_m3_s": 1.583974135302229e-07,
+                "outlet_pressure_pa": 14555.678927046392
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                14940.202063597522,
+                12443.886793825195
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.995197401602523e-05,
+                0.0010000348004888145
+              ]
+            },
+            "time_seconds": 0.25
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": 2.8176038078066954e-10,
+                "inlet_pressure_pa": 14353.107525897123,
+                "lumen_volume_m3": 2.043048164739059e-07,
+                "outlet_flow_m3_s": 1.424185213588771e-07,
+                "outlet_pressure_pa": 14342.6667946842
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                14356.86402256156,
+                12443.90906671622
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.995167318406518e-05,
+                0.0010000364710927884
+              ]
+            },
+            "time_seconds": 0.26
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.4536977109063913e-09,
+                "inlet_pressure_pa": 14146.415593437234,
+                "lumen_volume_m3": 2.0295202259634304e-07,
+                "outlet_flow_m3_s": 1.259183897519958e-07,
+                "outlet_pressure_pa": 14122.702611050476
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                13819.282755836939,
+                12443.928576931554
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933268,
+              "volumes_m3": [
+                9.995156259165616e-05,
+                0.0010000379344790743
+              ]
+            },
+            "time_seconds": 0.27
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.475312242834352e-09,
+                "inlet_pressure_pa": 13944.755388171343,
+                "lumen_volume_m3": 2.0172931966164153e-07,
+                "outlet_flow_m3_s": 1.117885313728077e-07,
+                "outlet_pressure_pa": 13934.3369342757
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                13348.096075528963,
+                12443.945545451752
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933288,
+              "volumes_m3": [
+                9.995151255109295e-05,
+                0.0010000392072225743
+              ]
+            },
+            "time_seconds": 0.28
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -6.0798669100403475e-09,
+                "inlet_pressure_pa": 13771.991282364266,
+                "lumen_volume_m3": 2.0062666771176866e-07,
+                "outlet_flow_m3_s": 9.840430193764866e-08,
+                "outlet_pressure_pa": 13755.909885532994
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12961.408910024702,
+                12443.960238909658
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933296,
+              "volumes_m3": [
+                9.995151310322434e-05,
+                0.0010000403093223934
+              ]
+            },
+            "time_seconds": 0.29
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -7.019767987895028e-09,
+                "inlet_pressure_pa": 13609.971494941617,
+                "lumen_volume_m3": 1.9963542780726098e-07,
+                "outlet_flow_m3_s": 8.672989937465142e-08,
+                "outlet_pressure_pa": 13600.276663927107
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12674.079266971929,
+                12443.972939437957
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933296,
+              "volumes_m3": [
+                9.995155172530183e-05,
+                0.0010000412619402205
+              ]
+            },
+            "time_seconds": 0.3
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -7.288286133360812e-09,
+                "inlet_pressure_pa": 13468.838958110811,
+                "lumen_volume_m3": 1.9875069990597455e-07,
+                "outlet_flow_m3_s": 7.60375038654413e-08,
+                "outlet_pressure_pa": 13457.734059243181
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12497.147250259342,
+                12443.983904401462
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933296,
+              "volumes_m3": [
+                9.995161401342259e-05,
+                0.001000042084380001
+              ]
+            },
+            "time_seconds": 0.31
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -6.782813177375669e-09,
+                "inlet_pressure_pa": 13341.725049063043,
+                "lumen_volume_m3": 1.9796661319923246e-07,
+                "outlet_flow_m3_s": 6.668050363214505e-08,
+                "outlet_pressure_pa": 13332.992367905405
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.424202741675,
+                12443.991974078339
+              ],
+              "total_circulation_volume_m3": 0.001100192449093327,
+              "volumes_m3": [
+                9.995179282467134e-05,
+                0.0010000426896554565
+              ]
+            },
+            "time_seconds": 0.32
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.949371099437885e-09,
+                "inlet_pressure_pa": 13230.677460447243,
+                "lumen_volume_m3": 1.9727875508143588e-07,
+                "outlet_flow_m3_s": 5.839316447675939e-08,
+                "outlet_pressure_pa": 13222.505372404494
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.493101766466,
+                12443.99376272863
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933283,
+              "volumes_m3": [
+                9.995234652300466e-05,
+                0.0010000428238152422
+              ]
+            },
+            "time_seconds": 0.33
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.2160461007254945e-09,
+                "inlet_pressure_pa": 13132.976117327915,
+                "lumen_volume_m3": 1.966758762720266e-07,
+                "outlet_flow_m3_s": 5.114719761371435e-08,
+                "outlet_pressure_pa": 13125.901239660985
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.560398241749,
+                12443.99459011622
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933288,
+              "volumes_m3": [
+                9.995288734265073e-05,
+                0.001000042885874406
+              ]
+            },
+            "time_seconds": 0.34
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.571553965962426e-09,
+                "inlet_pressure_pa": 13047.116714399426,
+                "lumen_volume_m3": 1.9614813128256277e-07,
+                "outlet_flow_m3_s": 4.478522187776755e-08,
+                "outlet_pressure_pa": 13041.081843393498
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.626225404269,
+                12443.994573228116
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933266,
+              "volumes_m3": [
+                9.995341635434987e-05,
+                0.0010000428846076942
+              ]
+            },
+            "time_seconds": 0.35000000000000003
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.009095979109523e-09,
+                "inlet_pressure_pa": 12972.192936059384,
+                "lumen_volume_m3": 1.9568585678078886e-07,
+                "outlet_flow_m3_s": 3.9200125970184137e-08,
+                "outlet_pressure_pa": 12966.619267731472
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.69068870322,
+                12443.993829600126
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933281,
+              "volumes_m3": [
+                9.995393440553125e-05,
+                0.001000042828831016
+              ]
+            },
+            "time_seconds": 0.36
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.5133241827451656e-09,
+                "inlet_pressure_pa": 12906.158658201972,
+                "lumen_volume_m3": 1.9528124635030589e-07,
+                "outlet_flow_m3_s": 3.432038715505488e-08,
+                "outlet_pressure_pa": 12901.56004760876
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.753890361835,
+                12443.992452356706
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933283,
+              "volumes_m3": [
+                9.9954442317699e-05,
+                0.001000042725529279
+              ]
+            },
+            "time_seconds": 0.37
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.0814922092507787e-09,
+                "inlet_pressure_pa": 12848.647813114054,
+                "lumen_volume_m3": 1.9492700054016978e-07,
+                "outlet_flow_m3_s": 3.0027452888017e-08,
+                "outlet_pressure_pa": 12844.323700456684
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.815914951998,
+                12443.99052975462
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933286,
+              "volumes_m3": [
+                9.995494077050441e-05,
+                0.001000042581322284
+              ]
+            },
+            "time_seconds": 0.38
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.7008725729425454e-09,
+                "inlet_pressure_pa": 12797.963620774444,
+                "lumen_volume_m3": 1.9461697387765299e-07,
+                "outlet_flow_m3_s": 2.6282072621165673e-08,
+                "outlet_pressure_pa": 12794.38700209551
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.876841227855,
+                12443.988135288837
+              ],
+              "total_circulation_volume_m3": 0.001100192449093329,
+              "volumes_m3": [
+                9.995543039684527e-05,
+                0.0010000424017226062
+              ]
+            },
+            "time_seconds": 0.39
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.36913984593123e-09,
+                "inlet_pressure_pa": 12753.79611711409,
+                "lumen_volume_m3": 1.9434563267544803e-07,
+                "outlet_flow_m3_s": 2.298997784068446e-08,
+                "outlet_pressure_pa": 12750.493209629447
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.936736719908,
+                12443.985335500363
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933281,
+              "volumes_m3": [
+                9.995591173942193e-05,
+                0.0010000421917212307
+              ]
+            },
+            "time_seconds": 0.4
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.077394277581838e-09,
+                "inlet_pressure_pa": 12714.958827299124,
+                "lumen_volume_m3": 1.9410818670465904e-07,
+                "outlet_flow_m3_s": 2.01170373376779e-08,
+                "outlet_pressure_pa": 12712.187332872796
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12437.995662599105,
+                12443.98218769972
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933312,
+              "volumes_m3": [
+                9.995638528982702e-05,
+                0.0010000419556167996
+              ]
+            },
+            "time_seconds": 0.41000000000000003
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.8227130052716832e-09,
+                "inlet_pressure_pa": 12681.062122049072,
+                "lumen_volume_m3": 1.939004191331028e-07,
+                "outlet_flow_m3_s": 1.7594596984831357e-08,
+                "outlet_pressure_pa": 12678.554110341238
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.053672603839,
+                12443.978742348938
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933314,
+              "volumes_m3": [
+                9.995685147992237e-05,
+                0.001000041697194276
+              ]
+            },
+            "time_seconds": 0.42
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.599202278775716e-09,
+                "inlet_pressure_pa": 12651.320280485763,
+                "lumen_volume_m3": 1.937186256083458e-07,
+                "outlet_flow_m3_s": 1.5391824018029702e-08,
+                "outlet_pressure_pa": 12649.182516479525
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.110814713442,
+                12443.975043694725
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933314,
+              "volumes_m3": [
+                9.995731069528782e-05,
+                0.0010000414197724353
+              ]
+            },
+            "time_seconds": 0.43
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.403781748844037e-09,
+                "inlet_pressure_pa": 12625.3226658534,
+                "lumen_volume_m3": 1.935595787234854e-07,
+                "outlet_flow_m3_s": 1.3459256158626969e-08,
+                "outlet_pressure_pa": 12623.413147019659
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.167131681845,
+                12443.97113018485
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933303,
+              "volumes_m3": [
+                9.995776327950997e-05,
+                0.0010000411262350967
+              ]
+            },
+            "time_seconds": 0.44
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.2325810567198633e-09,
+                "inlet_pressure_pa": 12602.553310661133,
+                "lumen_volume_m3": 1.9342043021717972e-07,
+                "outlet_flow_m3_s": 1.1771290941400917e-08,
+                "outlet_pressure_pa": 12600.904697163025
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.222661491394,
+                12443.96703572352
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933316,
+              "volumes_m3": [
+                9.995820953782917e-05,
+                0.0010000408191252852
+              ]
+            },
+            "time_seconds": 0.45
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.0827653190080264e-09,
+                "inlet_pressure_pa": 12582.634295598311,
+                "lumen_volume_m3": 1.9329870470773793e-07,
+                "outlet_flow_m3_s": 1.0292488807222859e-08,
+                "outlet_pressure_pa": 12581.184707902923
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.277438255433,
+                12443.962789658051
+              ],
+              "total_circulation_volume_m3": 0.00110019244909333,
+              "volumes_m3": [
+                9.995864974439295e-05,
+                0.0010000405006442294
+              ]
+            },
+            "time_seconds": 0.46
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -9.51622102564501e-10,
+                "inlet_pressure_pa": 12565.204022958795,
+                "lumen_volume_m3": 1.9319221865838748e-07,
+                "outlet_flow_m3_s": 8.999455322174675e-09,
+                "outlet_pressure_pa": 12563.9413049067
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.331492325702,
+                12443.958417847969
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933312,
+              "volumes_m3": [
+                9.995908414311932e-05,
+                0.0010000401727315535
+              ]
+            },
+            "time_seconds": 0.47000000000000003
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -8.368060600211319e-10,
+                "inlet_pressure_pa": 12549.949832815415,
+                "lumen_volume_m3": 1.9309907216574028e-07,
+                "outlet_flow_m3_s": 7.867575997589576e-09,
+                "outlet_pressure_pa": 12548.846344321933
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.384851089655,
+                12443.953942688799
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933292,
+              "volumes_m3": [
+                9.995951295410406e-05,
+                0.0010000398370670594
+              ]
+            },
+            "time_seconds": 0.48
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -7.363313205927799e-10,
+                "inlet_pressure_pa": 12536.606988628828,
+                "lumen_volume_m3": 1.9301759357517039e-07,
+                "outlet_flow_m3_s": 6.87748151462186e-09,
+                "outlet_pressure_pa": 12535.641609421524
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.437539038672,
+                12443.949383843401
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.995993637416908e-05,
+                0.0010000394951255832
+              ]
+            },
+            "time_seconds": 0.49
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -6.483637900583016e-10,
+                "inlet_pressure_pa": 12524.930986755748,
+                "lumen_volume_m3": 1.929463253629947e-07,
+                "outlet_flow_m3_s": 6.011385049079127e-09,
+                "outlet_pressure_pa": 12524.089979071678
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.48957835067,
+                12443.94475836765
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933272,
+              "volumes_m3": [
+                9.99603545815444e-05,
+                0.00100003914818642
+              ]
+            },
+            "time_seconds": 0.5
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.713808315502159e-10,
+                "inlet_pressure_pa": 12514.718845583513,
+                "lumen_volume_m3": 1.928839882833152e-07,
+                "outlet_flow_m3_s": 5.25361413452673e-09,
+                "outlet_pressure_pa": 12513.982519120425
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.5409889974,
+                12443.940081176906
+              ],
+              "total_circulation_volume_m3": 0.001100192449093328,
+              "volumes_m3": [
+                9.996076773673047e-05,
+                0.0010000387973683141
+              ]
+            },
+            "time_seconds": 0.51
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.039785286026395e-10,
+                "inlet_pressure_pa": 12505.78340977678,
+                "lumen_volume_m3": 1.9282946497916932e-07,
+                "outlet_flow_m3_s": 4.590940358320613e-09,
+                "outlet_pressure_pa": 12505.142878162198
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.591789135411,
+                12443.935365222671
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933268,
+              "volumes_m3": [
+                9.996117598564015e-05,
+                0.0010000384436427076
+              ]
+            },
+            "time_seconds": 0.52
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.449815025061562e-10,
+                "inlet_pressure_pa": 12497.967991513027,
+                "lumen_volume_m3": 1.9278177648631962e-07,
+                "outlet_flow_m3_s": 4.011121617554679e-09,
+                "outlet_pressure_pa": 12497.40785284354
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.641995242011,
+                12443.930621791347
+              ],
+              "total_circulation_volume_m3": 0.001100192449093328,
+              "volumes_m3": [
+                9.996157946069122e-05,
+                0.0010000380878561503
+              ]
+            },
+            "time_seconds": 0.53
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.933276370208127e-10,
+                "inlet_pressure_pa": 12491.13100197284,
+                "lumen_volume_m3": 1.927400668825233e-07,
+                "outlet_flow_m3_s": 3.504150085366001e-09,
+                "outlet_pressure_pa": 12490.644026224807
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.691622370025,
+                12443.92586068143
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933257,
+              "volumes_m3": [
+                9.996197828285383e-05,
+                0.0010000377307435894
+              ]
+            },
+            "time_seconds": 0.54
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.481061278367745e-10,
+                "inlet_pressure_pa": 12485.15102432537,
+                "lumen_volume_m3": 1.9270358699104645e-07,
+                "outlet_flow_m3_s": 3.0606183933881403e-09,
+                "outlet_pressure_pa": 12484.725985537774
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.74068428903,
+                12443.921090405876
+              ],
+              "total_circulation_volume_m3": 0.001100192449093326,
+              "volumes_m3": [
+                9.996237256278543e-05,
+                0.0010000373729435496
+              ]
+            },
+            "time_seconds": 0.55
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.085081411750908e-10,
+                "inlet_pressure_pa": 12479.920235571677,
+                "lumen_volume_m3": 1.9267168150045512e-07,
+                "outlet_flow_m3_s": 2.672808337413547e-09,
+                "outlet_pressure_pa": 12479.550837221175
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.789193654166,
+                12443.916318345526
+              ],
+              "total_circulation_volume_m3": 0.001100192449093327,
+              "volumes_m3": [
+                9.996276240218747e-05,
+                0.001000037015009639
+              ]
+            },
+            "time_seconds": 0.56
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.7383223291369504e-10,
+                "inlet_pressure_pa": 12475.345129177807,
+                "lumen_volume_m3": 1.926437770805605e-07,
+                "outlet_flow_m3_s": 2.333579068726891e-09,
+                "outlet_pressure_pa": 12475.023384168602
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.837162133575,
+                12443.91155089399
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933277,
+              "volumes_m3": [
+                9.996314789482951e-05,
+                0.0010000366574214178
+              ]
+            },
+            "time_seconds": 0.5700000000000001
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.434614210612802e-10,
+                "inlet_pressure_pa": 12471.343458425687,
+                "lumen_volume_m3": 1.9261937218835772e-07,
+                "outlet_flow_m3_s": 2.036957012638207e-09,
+                "outlet_pressure_pa": 12471.063990785886
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.884600525229,
+                12443.906793581018
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933277,
+              "volumes_m3": [
+                9.996352912748807e-05,
+                0.0010000363005936513
+              ]
+            },
+            "time_seconds": 0.58
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -2.1685816670658275e-10,
+                "inlet_pressure_pa": 12467.843567378384,
+                "lumen_volume_m3": 1.925980281143106e-07,
+                "outlet_flow_m3_s": 1.7775434691221178e-09,
+                "outlet_pressure_pa": 12467.600685089046
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.931518862742,
+                12443.902051180587
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933286,
+              "volumes_m3": [
+                9.996390618079706e-05,
+                0.0010000359448844173
+              ]
+            },
+            "time_seconds": 0.59
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.9354949708120652e-10,
+                "inlet_pressure_pa": 12464.78240753508,
+                "lumen_volume_m3": 1.9257936108035252e-07,
+                "outlet_flow_m3_s": 1.5507049655156625e-09,
+                "outlet_pressure_pa": 12464.571696628478
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12438.977926500738,
+                12443.897327807012
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933286,
+              "volumes_m3": [
+                9.996427912993369e-05,
+                0.0010000355906023145
+              ]
+            },
+            "time_seconds": 0.6
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.7312410956896813e-10,
+                "inlet_pressure_pa": 12462.10515180477,
+                "lumen_volume_m3": 1.9256303542061488e-07,
+                "outlet_flow_m3_s": 1.3523500736335225e-09,
+                "outlet_pressure_pa": 12461.922481043643
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.02383219796,
+                12443.892626997045
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933286,
+              "volumes_m3": [
+                9.996464804528653e-05,
+                0.0010000352380126214
+              ]
+            },
+            "time_seconds": 0.61
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.5522002194488545e-10,
+                "inlet_pressure_pa": 12459.763548083527,
+                "lumen_volume_m3": 1.9254875750593776e-07,
+                "outlet_flow_m3_s": 1.1789058599909033e-09,
+                "outlet_pressure_pa": 12459.605406165027
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.06924418242,
+                12443.887951783874
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933305,
+              "volumes_m3": [
+                9.996501299297895e-05,
+                0.0010000348873428456
+              ]
+            },
+            "time_seconds": 0.62
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.3952261584448972e-10,
+                "inlet_pressure_pa": 12457.71565845794,
+                "lumen_volume_m3": 1.9253627053958548e-07,
+                "outlet_flow_m3_s": 1.0272596245429725e-09,
+                "outlet_pressure_pa": 12457.57897532508
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.114170214649,
+                12443.88330475965
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933316,
+              "volumes_m3": [
+                9.99653740353775e-05,
+                0.0010000345387874143
+              ]
+            },
+            "time_seconds": 0.63
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.2575489695392765e-10,
+                "inlet_pressure_pa": 12455.924560731028,
+                "lumen_volume_m3": 1.9252534988861693e-07,
+                "outlet_flow_m3_s": 8.946669983468325e-10,
+                "outlet_pressure_pa": 12455.80660214953
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.15861763853,
+                12443.878688132376
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933303,
+              "volumes_m3": [
+                9.996573123150033e-05,
+                0.0010000341925119414
+              ]
+            },
+            "time_seconds": 0.64
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.1367579849421225e-10,
+                "inlet_pressure_pa": 12454.358122277261,
+                "lumen_volume_m3": 1.9251579910721932e-07,
+                "outlet_flow_m3_s": 7.787482793365039e-10,
+                "outlet_pressure_pa": 12454.256561754384
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.202593429125,
+                12443.874103773825
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933305,
+              "volumes_m3": [
+                9.996608463740169e-05,
+                0.0010000338486568217
+              ]
+            },
+            "time_seconds": 0.65
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -1.0307368145438827e-10,
+                "inlet_pressure_pa": 12452.988133524803,
+                "lumen_volume_m3": 1.9250744635892743e-07,
+                "outlet_flow_m3_s": 6.774042629244945e-10,
+                "outlet_pressure_pa": 12452.900868621298
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.246104232296,
+                12443.86955326289
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933305,
+              "volumes_m3": [
+                9.996643430649017e-05,
+                0.0010000335073404813
+              ]
+            },
+            "time_seconds": 0.66
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -9.376389497272976e-11,
+                "inlet_pressure_pa": 12451.789982731645,
+                "lumen_volume_m3": 1.9250014137322722e-07,
+                "outlet_flow_m3_s": 5.888128257793856e-10,
+                "outlet_pressure_pa": 12451.71523109027
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.289156400879,
+                12443.865037922344
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933296,
+              "volumes_m3": [
+                9.996678028981959e-05,
+                0.0010000331686621368
+              ]
+            },
+            "time_seconds": 0.67
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -8.55847470309767e-11,
+                "inlet_pressure_pa": 12450.742118826023,
+                "lumen_volume_m3": 1.9249375271035571e-07,
+                "outlet_flow_m3_s": 5.113707133894088e-10,
+                "outlet_pressure_pa": 12450.678275288734
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.331756025595,
+                12443.860558852013
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933292,
+              "volumes_m3": [
+                9.99671226363372e-05,
+                0.0010000328327042817
+              ]
+            },
+            "time_seconds": 0.68
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -7.839474061268892e-11,
+                "inlet_pressure_pa": 12449.825682940922,
+                "lumen_volume_m3": 1.9248816542542022e-07,
+                "outlet_flow_m3_s": 4.4368094681402134e-10,
+                "outlet_pressure_pa": 12449.77137726521
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.373908962456,
+                12443.856116956915
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.996746139310416e-05,
+                0.001000032499534798
+              ]
+            },
+            "time_seconds": 0.6900000000000001
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -7.20702976406315e-11,
+                "inlet_pressure_pa": 12449.024204999772,
+                "lumen_volume_m3": 1.9248327898306026e-07,
+                "outlet_flow_m3_s": 3.8451924231023455e-10,
+                "outlet_pressure_pa": 12448.978215312005
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.415620856833,
+                12443.851712972559
+              ],
+              "total_circulation_volume_m3": 0.001100192449093325,
+              "volumes_m3": [
+                9.996779660548874e-05,
+                0.0010000321692088534
+              ]
+            },
+            "time_seconds": 0.7000000000000001
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -6.650310613924722e-11,
+                "inlet_pressure_pa": 12448.323250044163,
+                "lumen_volume_m3": 1.9247900546236038e-07,
+                "outlet_flow_m3_s": 3.3281551322974237e-10,
+                "outlet_pressure_pa": 12448.28452336596
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.456897164357,
+                12443.84734748663
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933246,
+              "volumes_m3": [
+                9.996812831733445e-05,
+                0.0010000318417705278
+              ]
+            },
+            "time_seconds": 0.71
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -6.159866758741087e-11,
+                "inlet_pressure_pa": 12447.710224593537,
+                "lumen_volume_m3": 1.924752679686794e-07,
+                "outlet_flow_m3_s": 2.876343661343875e-10,
+                "outlet_pressure_pa": 12447.677830997924
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.497743169433,
+                12443.843020958138
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933275,
+              "volumes_m3": [
+                9.996845657110875e-05,
+                0.00100003151725425
+              ]
+            },
+            "time_seconds": 0.72
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.727411422253911e-11,
+                "inlet_pressure_pa": 12447.17408564824,
+                "lumen_volume_m3": 1.9247199925374002e-07,
+                "outlet_flow_m3_s": 2.4815664063185894e-10,
+                "outlet_pressure_pa": 12447.14721731228
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.538164001464,
+                12443.838733734008
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933286,
+              "volumes_m3": [
+                9.996878140803343e-05,
+                0.0010000311956860413
+              ]
+            },
+            "time_seconds": 0.73
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.3457132976141534e-11,
+                "inlet_pressure_pa": 12446.705197243002,
+                "lumen_volume_m3": 1.924691405054849e-07,
+                "outlet_flow_m3_s": 2.1366699379106486e-10,
+                "outlet_pressure_pa": 12446.683145436356
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.578164649007,
+                12443.834486063846
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933277,
+              "volumes_m3": [
+                9.996910286819841e-05,
+                0.0010000308770846237
+              ]
+            },
+            "time_seconds": 0.74
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -5.008436374267939e-11,
+                "inlet_pressure_pa": 12446.295116917776,
+                "lumen_volume_m3": 1.9246664028897087e-07,
+                "outlet_flow_m3_s": 1.8353891963256853e-10,
+                "outlet_pressure_pa": 12446.277262807707
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.617749972298,
+                12443.830278112786
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933346,
+              "volumes_m3": [
+                9.996942099066235e-05,
+                0.0010000305614623834
+              ]
+            },
+            "time_seconds": 0.75
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.7100462975685084e-11,
+                "inlet_pressure_pa": 12445.93647088516,
+                "lumen_volume_m3": 1.9246445362289604e-07,
+                "outlet_flow_m3_s": 1.57225167313529e-10,
+                "outlet_pressure_pa": 12445.92227343891
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.65692471423,
+                12443.826109972164
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933348,
+              "volumes_m3": [
+                9.996973581354092e-05,
+                0.001000030248826171
+              ]
+            },
+            "time_seconds": 0.76
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.4456986310907226e-11,
+                "inlet_pressure_pa": 12445.62280506326,
+                "lumen_volume_m3": 1.9246254116815343e-07,
+                "outlet_flow_m3_s": 1.3424670347810418e-10,
+                "outlet_pressure_pa": 12445.611790770894
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.695693509973,
+                12443.821981669924
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933348,
+              "volumes_m3": [
+                9.997004737408409e-05,
+                0.0010000299391780827
+              ]
+            },
+            "time_seconds": 0.77
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.211157377017834e-11,
+                "inlet_pressure_pa": 12445.348476449091,
+                "lumen_volume_m3": 1.924608685218547e-07,
+                "outlet_flow_m3_s": 1.1418477574546635e-10,
+                "outlet_pressure_pa": 12445.340231869532
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.73406089553,
+                12443.817893178712
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933333,
+              "volumes_m3": [
+                9.997035570874484e-05,
+                0.0010000296325160666
+              ]
+            },
+            "time_seconds": 0.78
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -4.0027180546752365e-11,
+                "inlet_pressure_pa": 12445.10855058736,
+                "lumen_volume_m3": 1.9245940559667844e-07,
+                "outlet_flow_m3_s": 9.667313338798446e-11,
+                "outlet_pressure_pa": 12445.102713717679
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.772031315184,
+                12443.813844423521
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933325,
+              "volumes_m3": [
+                9.997066085323915e-05,
+                0.0010000293288344967
+              ]
+            },
+            "time_seconds": 0.79
+          },
+          {
+            "branches": [
+              {
+                "branch_id": 0,
+                "inlet_flow_m3_s": -3.817139348593964e-11,
+                "inlet_pressure_pa": 12444.898710437445,
+                "lumen_volume_m3": 1.924581260805651e-07,
+                "outlet_flow_m3_s": 8.139142905275434e-11,
+                "outlet_pressure_pa": 12444.894965251788
+              }
+            ],
+            "circuit": {
+              "pressures_pa": [
+                12439.809609128037,
+                12443.809835288102
+              ],
+              "total_circulation_volume_m3": 0.0011001924490933327,
+              "volumes_m3": [
+                9.997096284259836e-05,
+                0.0010000290281246538
+              ]
+            },
+            "time_seconds": 0.8
+          }
+        ]
+      },
+      "checkpoint_receipt": {
+        "case": {
+          "bytes": 1004,
+          "case_id": "b50793d4-b3a2-4e46-bd77-2c6f68968418",
+          "sha256": "6edff996433c093a399447481bed2bd56e16d3ad3957b4dcf10db49efa03ce86"
+        },
+        "sequence": 2
+      },
+      "checkpoint_sha256": "a7b50b92f4150677bf016e58d48ddd35a0060170055e8cab57a079bf4550c0bc",
+      "initial_checkpoint_sequence": 0,
+      "final_checkpoint_sequence": 2,
+      "original_process_exit_code": -9,
+      "competing_host_exit_code": 1,
+      "invalid_checkpoint_host_exit_code": 1,
+      "invalid_checkpoint_preserved": true,
+      "interrupted_uncommitted_simulation": false,
+      "restarts": [
+        {
+          "exit_code": 0,
+          "case_sha256": "6edff996433c093a399447481bed2bd56e16d3ad3957b4dcf10db49efa03ce86",
+          "case_count": 1
+        },
+        {
+          "exit_code": 0,
+          "case_sha256": "6edff996433c093a399447481bed2bd56e16d3ad3957b4dcf10db49efa03ce86",
+          "case_count": 1
+        }
+      ],
+      "no_raw_session_restoration": true,
+      "checkpoint_and_outbox_cleared": true,
+      "case": {
+        "schema_version": 2,
+        "policy_version": "individual-cases-v1",
+        "case_id": "b50793d4-b3a2-4e46-bd77-2c6f68968418",
+        "engine_version": "0.1.0",
+        "origin": "synthetic_fixture",
+        "inputs": {
+          "systolic_mmhg": 120,
+          "diastolic_mmhg": 80,
+          "heart_rate_bpm": 75,
+          "cardiac_output_l_min": 0.5,
+          "cardiac_output_origin": "estimated"
+        },
+        "vessels": [
+          {
+            "start_junction": 0,
+            "end_junction": 1,
+            "length_mm": 40,
+            "radius_profile_um": [
+              1500,
+              1500,
+              1500,
+              1250,
+              1250,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1250,
+              1250,
+              1500,
+              1500,
+              1500
+            ]
+          }
+        ],
+        "interventions": [
+          {
+            "kind": "occlusion",
+            "branch_index": 0,
+            "start_percent": 0,
+            "end_percent": 100,
+            "target_radius_um": null,
+            "stiffness_multiplier": null
+          }
+        ],
+        "simulations": [
+          {
+            "solver": "coupled0d1d",
+            "model_weights_sha256": null,
+            "hyperemic": false,
+            "window": {
+              "start_time_ms": 0,
+              "duration_ms": 800,
+              "samples": 81
+            },
+            "mean_flow_location": "inlet",
+            "branch_results": [
+              {
+                "branch_index": 0,
+                "mean_inlet_pressure_mmhg": 100,
+                "mean_outlet_pressure_mmhg": 100,
+                "mean_flow_ml_s": 0.0,
+                "peak_wss_pa": null,
+                "time_averaged_wss_pa": null,
+                "oscillatory_shear_index": null,
+                "pressure_ratio": 1.0
+              }
+            ]
+          }
+        ]
+      },
+      "case_path": "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/dataset/b50793d4-b3a2-4e46-bd77-2c6f68968418.json"
+    },
+    {
+      "mode": "mcp",
+      "model_kind": "coupled0d1d",
+      "input_circuit": {
+        "compartments": [
+          {
+            "initial_volume_ml": 100,
+            "unstressed_volume_ml": 0,
+            "pressure_law": {
+              "kind": "chamber",
+              "minimum_elastance_mmhg_per_ml": 0.9333333333333333,
+              "maximum_elastance_mmhg_per_ml": 1.4,
+              "active_fraction": 0.4,
+              "phase": 0
+            }
+          },
+          {
+            "initial_volume_ml": 1000,
+            "unstressed_volume_ml": 1000,
+            "pressure_law": {
+              "kind": "vascular",
+              "compliance_ml_per_mmhg": 10,
+              "reference_pressure_mmhg": 93.33333333333333
+            }
+          }
+        ],
+        "connections": [
+          {
+            "from": 1,
+            "to": 0,
+            "forward_resistance_mmhg_s_per_ml": 1,
+            "reverse_resistance_mmhg_s_per_ml": 1000
+          }
+        ],
+        "inlet": {
+          "compartment": 0,
+          "vessel_to_compartment_mmhg_s_per_ml": 1000,
+          "compartment_to_vessel_mmhg_s_per_ml": 100
+        },
+        "outlets": {
+          "compartment": 1,
+          "vessel_to_compartment_mmhg_s_per_ml": 100,
+          "compartment_to_vessel_mmhg_s_per_ml": 100
+        },
+        "maximum_step_seconds": 0.001
+      },
+      "frame_diagnostics": null,
+      "checkpoint_receipt": {
+        "case": {
+          "bytes": 1000,
+          "case_id": "86288439-c8d4-462e-a7c8-27fa2d870110",
+          "sha256": "160a087f169e91f18e49f7425d96d027207ab892c2f8471883ee7ab5152eafe0"
+        },
+        "sequence": 2
+      },
+      "checkpoint_sha256": "b0c0e49088f23af50673c93481d406431c5d2dbdbba390c2942bed2eb9d710a2",
+      "initial_checkpoint_sequence": 0,
+      "final_checkpoint_sequence": 2,
+      "original_process_exit_code": -9,
+      "competing_host_exit_code": 1,
+      "invalid_checkpoint_host_exit_code": 1,
+      "invalid_checkpoint_preserved": true,
+      "interrupted_uncommitted_simulation": true,
+      "restarts": [
+        {
+          "exit_code": 0,
+          "case_sha256": "160a087f169e91f18e49f7425d96d027207ab892c2f8471883ee7ab5152eafe0",
+          "case_count": 1
+        },
+        {
+          "exit_code": 0,
+          "case_sha256": "160a087f169e91f18e49f7425d96d027207ab892c2f8471883ee7ab5152eafe0",
+          "case_count": 1
+        }
+      ],
+      "no_raw_session_restoration": true,
+      "checkpoint_and_outbox_cleared": true,
+      "case": {
+        "schema_version": 2,
+        "policy_version": "individual-cases-v1",
+        "case_id": "86288439-c8d4-462e-a7c8-27fa2d870110",
+        "engine_version": "0.1.0",
+        "origin": "synthetic_fixture",
+        "inputs": {
+          "systolic_mmhg": 120,
+          "diastolic_mmhg": 80,
+          "heart_rate_bpm": 75,
+          "cardiac_output_l_min": 0.5,
+          "cardiac_output_origin": "estimated"
+        },
+        "vessels": [
+          {
+            "start_junction": 0,
+            "end_junction": 1,
+            "length_mm": 40,
+            "radius_profile_um": [
+              1500,
+              1500,
+              1500,
+              1250,
+              1250,
+              1750,
+              1750,
+              1750,
+              1750,
+              1750,
+              1750,
+              1250,
+              1250,
+              1500,
+              1500,
+              1500
+            ]
+          }
+        ],
+        "interventions": [
+          {
+            "kind": "stent",
+            "branch_index": 0,
+            "start_percent": 30,
+            "end_percent": 70,
+            "target_radius_um": 1750,
+            "stiffness_multiplier": null
+          }
+        ],
+        "simulations": [
+          {
+            "solver": "coupled0d1d",
+            "model_weights_sha256": null,
+            "hyperemic": false,
+            "window": {
+              "start_time_ms": 0,
+              "duration_ms": 800,
+              "samples": 41
+            },
+            "mean_flow_location": "inlet",
+            "branch_results": [
+              {
+                "branch_index": 0,
+                "mean_inlet_pressure_mmhg": 100,
+                "mean_outlet_pressure_mmhg": 100,
+                "mean_flow_ml_s": 0.0,
+                "peak_wss_pa": null,
+                "time_averaged_wss_pa": null,
+                "oscillatory_shear_index": null,
+                "pressure_ratio": 1.0
+              }
+            ]
+          }
+        ]
+      },
+      "case_path": "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/dataset/86288439-c8d4-462e-a7c8-27fa2d870110.json"
+    }
+  ],
+  "source_sha256": {
+    "Cargo.lock": "c3d431daf63e2c50b8a9f62615d6a696ca44cb7abdbd8af015acbb15cc35df0e",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "crates/hemo-api/Cargo.toml": "a5837f1ede5ecaf3080ef35c7a57fd77bee821657235c11b1d529e83ebcdf41b",
+    "crates/hemo-api/examples/export_openapi.rs": "6cee4fa566a603857831f4f2cd784b788e388602cbf4279faf2ecd5100acf74a",
+    "crates/hemo-api/examples/stream_workflow.rs": "80c2faf797f30bc6e4494d0a4590ca7e873c5cffcb0ddac40843567dc439921f",
+    "crates/hemo-api/src/auth.rs": "c178b57bfc5327026d403ed7926603a6fc7e2092a517b38ccf06aaf38c74e854",
+    "crates/hemo-api/src/error.rs": "07ce3254f028d79e2fbaf500884fa6e715c8887971328c864173dcf16e07b281",
+    "crates/hemo-api/src/inputs.rs": "1d35ef5b61e8a8d0dcebea86b9489f78b8f1e7ec3c58f8170d50c038712fc498",
+    "crates/hemo-api/src/lib.rs": "32c392682a3901a455b6cfcc42f6bf70538862487a6f759e68803523d3a87aa3",
+    "crates/hemo-api/src/main.rs": "98da829b51b554d24eb8c17fe1971af06c2ede6433fa360ea02d128e5c294b65",
+    "crates/hemo-api/src/openapi/mod.rs": "563d575bcf1ea09a9bf2fa03e8ca2fbb1532b7b0530b0586db32de28c8e6419c",
+    "crates/hemo-api/src/outputs.rs": "c09d6041197d800cc388048b096702118edd9c496281ae1ded561df19f03f83c",
+    "crates/hemo-api/src/routes.rs": "3873eaa15d0990cd0f224e69d032911d52212018266e99a1ad2c8f12bfefa5a0",
+    "crates/hemo-api/src/stream/buffer.rs": "faad5d7d233b7e170078cda185f358b9a83a2a582f418d5a76cf26cc76a50d51",
+    "crates/hemo-api/src/stream/mod.rs": "9b508368533c02b9603b8ca84ad14b8e1dbaef0283b4907fca304e5088c67eee",
+    "crates/hemo-api/src/stream/tickets.rs": "0fb6ddb7ce848563a511de666f2eacf7cddedfdcda5f5a991577ccfd9eb23ce5",
+    "crates/hemo-api/src/transport.rs": "4659ad931ca1d89a2abf22499104d0f6b38963b0c42bfb45b35c733cb8ea973c",
+    "crates/hemo-api/tests/contract/mod.rs": "a577ba9b680f460a43bc14a25f98f5bd60771d73344b54a735e50832f53bfe03",
+    "crates/hemo-api/tests/fixtures/openapi-3.1-schema.json": "d0a3955182364c7b5fdebfd0583ecad259a870b4a2fe86a1b0fe8785f8224fed",
+    "crates/hemo-api/tests/http.rs": "30c7b1dd38a275df5a2c1a2239c2282fe1a5443dfa177f8e9000896226b2cae3",
+    "crates/hemo-api/tests/openapi.rs": "bf66f90b0c68bba12a2489c77f80033070fd16c780da430e8f4270ae42ce2053",
+    "crates/hemo-api/tests/websocket.rs": "ae68a50fea8cdca923233a1a4a1bab384f216798457cb0300c13f536d18489b9",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-coupling/Cargo.toml": "6503fd05261768ebf79b73476c428b43d72aa951c48ad17c24dd715d9afe014f",
+    "crates/hemo-coupling/examples/closed_loop.rs": "7f89943202658022a30606115e7b1d1d20ead638c2427c63db01bb1df8694064",
+    "crates/hemo-coupling/src/lib.rs": "69e8f8be409d78da064fbe582e271de3871cc4333a8112292d59201a729ebcba",
+    "crates/hemo-coupling/tests/circulation.rs": "df2eaf664b78b2b83ba9ee8831f3b8f9ad3c674cb5509baa01269fb19d92a0a1",
+    "crates/hemo-coupling/tests/common/mod.rs": "1b19a1e75cb0b217a09e186d6b0a136fbaf7de2f3a6f586ac074ab1069736ceb",
+    "crates/hemo-dataset/Cargo.toml": "5f387a58b5cabd873cb2f22f8f9e937d25102dc78d1c26ac17dcc7727001c011",
+    "crates/hemo-dataset/src/checkpoint.rs": "bb20630da030beef8f78edded697be3352e035beb7ba95076bbbd286fb22c786",
+    "crates/hemo-dataset/src/lib.rs": "35d8bc403c858fd3d4b9477de3b6a9fccd0f64daa91d18b58ab3cb94830715f8",
+    "crates/hemo-dataset/src/policy.rs": "cea833adfa4e02180fba360ce708bae14b011e4fe86d49bed034b028c5c5f379",
+    "crates/hemo-dataset/src/record.rs": "ed7d65c36274ed76b614ea169f74aa6dca8c230c3459554acc1b5e6707d85a3a",
+    "crates/hemo-dataset/src/store.rs": "38ac566d427eb16ef0513fed81faac82b0fcea1d48079de9f4d9f8c9dba15483",
+    "crates/hemo-dataset/tests/publication.rs": "4bda89829cdae7b1e0350e6c0748f9fa3283facb0c3c4e92b87335cc0a37ecf4",
+    "crates/hemo-geom/Cargo.toml": "acd24a199d1100c833c65990306cdd512605ea36d9b59a2a2af2aaa52ea646a4",
+    "crates/hemo-geom/src/centerline.rs": "4964b3d63e10308c51f9adf5cd4cd1eaae84a2c57bcd83da90e207e259f83676",
+    "crates/hemo-geom/src/centerline_index.rs": "0de0482ae606c90e9e684342e26b5d051a1699cb6860164d2ebb54b0e844ec41",
+    "crates/hemo-geom/src/centerline_refit.rs": "08afcd6acbdf5e1d135d39e19a19f0aab18a2ba7d70f56ae2dbef6ce75a89e25",
+    "crates/hemo-geom/src/csg.rs": "cad406518440f4d5f7206a32419b6304c4ea83847fcdad57ebf9d24f6dd19146",
+    "crates/hemo-geom/src/embedding.rs": "a112402c4fea354b6a6dad6b94f7f07437bbe5298de7d7ff87957fe69aa9931b",
+    "crates/hemo-geom/src/extraction/degeneracy.rs": "5dc25bcd0027b3ddcc9997d5573bb7d31a54a8368aec9a16a6636dbe3e49e8b1",
+    "crates/hemo-geom/src/extraction/delaunay.rs": "70c5b9ba8dcad20b6f1471b079eae132626dac8fbc6d683951ea399afff16cbd",
+    "crates/hemo-geom/src/extraction/mod.rs": "8ca58717631d5448a801df79fa5442ed68adf754b7adc3e97f75398053b30cad",
+    "crates/hemo-geom/src/extraction/paths.rs": "a5938e216c473eab9ea90ceda0cbe8b87e254c107e54a601227234c20a54d1ad",
+    "crates/hemo-geom/src/kdtree.rs": "1a07c5bbcb7e2004fbb40133b7fd80f701ad91e2e2bd47adfd703df907e162e7",
+    "crates/hemo-geom/src/lib.rs": "081b8f560847c0dd5bd2779a2e6dd34a541a8a45acd65b1645879a1639b06fac",
+    "crates/hemo-geom/src/mesh.rs": "9ca933db614c7a8e2080bf1c6eb93de86cb2ffd1a74b80a8c7b707c27f3b718b",
+    "crates/hemo-geom/src/segmentation.rs": "f8fdcd5794a1505ddbf4869c6e510e130fe0b7f178361482fd114d19182d0cfe",
+    "crates/hemo-geom/src/spatial.rs": "6c4535c50d11ed83f0e690863f22b107c520d12168b056e64600a9487d22fa1d",
+    "crates/hemo-geom/src/spline.rs": "2d6207544e171cfa9ee602d5a4862ebb2d8d9a0d0e2717baa036c6304303df45",
+    "crates/hemo-geom/src/surface_ops.rs": "a022b1ace7f565e0d8ced2beda9eff1e2f615c8514992fbb4615aa15d2a7f8e2",
+    "crates/hemo-geom/tests/centerline_extraction.rs": "18572c8b8e7c4d580ce11aaebc62e321125d75f4708a457839b59a43274600b2",
+    "crates/hemo-geom/tests/centerline_index.rs": "4a34d3d6f47fc7ef3cb70b3c5b99e866df9b212832e5562a1470d0348e46e7a6",
+    "crates/hemo-geom/tests/centerline_refit.rs": "6087dc51ddef4c0bd9061cf769dc93eca81f9d3bc2e4b3809046efde4b58ee77",
+    "crates/hemo-geom/tests/common/solids.rs": "a7a545d795475d9a862b3985398738b19ab362f6a108084a4e7f4d13f5e95755",
+    "crates/hemo-geom/tests/csg.rs": "5e33da7cd78ddbaf4beed9c8a5c7dc636233b9a7c17a043de3b4f19b22774dc2",
+    "crates/hemo-geom/tests/geometry.rs": "7327c528263864edd1f1775d28c836b1f41ba66347dc698fbbaa097059a35e33",
+    "crates/hemo-geom/tests/segmentation.rs": "37dcc28233353ca0df1f1d688ba6a5b2a95c638dfc11d937f47057fcb0952de6",
+    "crates/hemo-geom/tests/spline.rs": "92d82d223a7901751bd76904c583076454576f62e4f42feb06a489c01c8a686d",
+    "crates/hemo-geom/tests/surface_ops.rs": "854c7f36d99b87dd1e9d21cca3f5675a7ed11d23579c37d225ce1273968b695a",
+    "crates/hemo-intervene/Cargo.toml": "ac7fbc2acf2f7a3a857993a0462b815cae0a25301c4c0c207b04411bf3e8e365",
+    "crates/hemo-intervene/examples/benchmark_deformation.rs": "d3fe5c8c1a420a4230fed6187897c71669a593840cd05444c1e654ace87663ea",
+    "crates/hemo-intervene/examples/graft_demo.rs": "e8f34705446d928b0e762a42a00b76ebe91521f15dcbc9b4d30db397fd81e6af",
+    "crates/hemo-intervene/examples/revision_demo.rs": "ffb1e87fa5c430d229df860a7c27d0b3001eb5ac469959d3197ce400b838ef8b",
+    "crates/hemo-intervene/src/deform.rs": "da6d8938ed13ebf14749a7c31d44b3442269fb05da6378c0a6dd4091c5b5e790",
+    "crates/hemo-intervene/src/field.rs": "9a88494a5efb3d7bd41ae3ab0a8d618194c35f836472093979cfa5dc66277782",
+    "crates/hemo-intervene/src/gpu.rs": "c2e837873541172a0f7cb9a028f4699d9d504e6d6939279b20a56262021e2f1c",
+    "crates/hemo-intervene/src/graft.rs": "cfd0655d419e845dac15d626fbac6af8056dad6713d4041459174c836f4d4bff",
+    "crates/hemo-intervene/src/graft_topology.rs": "6ec2da2555128c27ba236e478f658aa1b470f2fe7b82f3f57045bdd15dc8fcb4",
+    "crates/hemo-intervene/src/lib.rs": "23480c9e99c16be73e3f6ddf76bb0d1f9a86aa943d9cc6677d33d7504617e5a6",
+    "crates/hemo-intervene/src/revision/annotations.rs": "446a51e0362a047e43fbd6e8503b629ae60025fb1595599b7902a432e71a130c",
+    "crates/hemo-intervene/src/revision/bypass.rs": "a19a6193553160559ce6813c81727b64d52db65ef11543c1b2467ac791f2dfe5",
+    "crates/hemo-intervene/src/revision.rs": "cdc930083c33dab4aa898b7695f92ae1aa319f09d6c2b2977a5459603e2f5954",
+    "crates/hemo-intervene/src/topology.rs": "788407a19b593df7e668ff3f173ca1bdc848cf9382302cd1adae29b5726cf9e9",
+    "crates/hemo-intervene/src/virtual_stent_deform.wgsl": "bbc41f587f2980b3b5171417de9b627960a1bb055dbcfe308ff7dd9dc466b8fb",
+    "crates/hemo-intervene/tests/bypass_revisions.rs": "ff81614b3f706893aee063ff7bd23369abc7621ab69f41199d370bc2a928cc1b",
+    "crates/hemo-intervene/tests/common/graft.rs": "e0eaf41c662160bcc2c43c6b6f5052dc9763027a9ee8c1816adabf7954182f54",
+    "crates/hemo-intervene/tests/common/mod.rs": "f6261827c1608c3b80395b60bdbb0a9032ddda2581716c9cb6f5ba71d957f868",
+    "crates/hemo-intervene/tests/deformation.rs": "6a06cedf567bd486c04b1498645eea620ca337ca6813c3b89fe83ae822f3ec4a",
+    "crates/hemo-intervene/tests/gpu.rs": "ae656467a47311911b84ccdce18afe44056bc8f6b0fe0ac59748bd2698ca8117",
+    "crates/hemo-intervene/tests/graft.rs": "7786e84ad3463a46d7600b11e60561c7a94ac4bdbb6a2453fecd1ed66d4a8614",
+    "crates/hemo-intervene/tests/graft_topology.rs": "df7442c28575ee67b59776f947c9ea821845b31988db4844d168f2a218ca8187",
+    "crates/hemo-intervene/tests/revisions.rs": "6a83a4e379ef28de3d34894fbd8fae625bfc95adfb9f2d366aad1151459620e1",
+    "crates/hemo-io/Cargo.toml": "742c344f67a7537eef4c7482eeaca7b57fffb5b7716e19335cf7e90c134761a1",
+    "crates/hemo-io/examples/extract_centerlines.rs": "e2dd56e360f06c7a775174672bd0cd732fa62d2498125f1f01924c3b677e60b5",
+    "crates/hemo-io/src/clinical.rs": "202f3a768b59758f249b11d862b497414ff7c489e7c2f59eaf04a09d0aaf2b19",
+    "crates/hemo-io/src/dicom/codecs.rs": "855a124952f3aa7c156f93e8f60bfbb19ae65c0217af5cb1e6cd175df169f865",
+    "crates/hemo-io/src/dicom/mod.rs": "795eeb61c061be580e435569497ef3c668eec2fb929c93434d80823f48f5d9b4",
+    "crates/hemo-io/src/dicom/wire.rs": "d978c4903b520646b85622e0246d7bcbc641fbe7beffae3bfcd73a651ab4d500",
+    "crates/hemo-io/src/export.rs": "9a6061cd4bf6ec3dc99249472ab6fb02201a99ca5b5449978c280b1baa24cadf",
+    "crates/hemo-io/src/gltf.rs": "444c86316307f93034f8a58d27aaf4fe8fd9e6e0013c4ecec303d5f623649db5",
+    "crates/hemo-io/src/lib.rs": "6405aa2397ea29c71a0637cf92014121b8db35ff5e22a3c4dcb495ba3ca11860",
+    "crates/hemo-io/src/mesh.rs": "a28557e195479416159d0022f62384c0ac42274dd6740213c97dd51b8d904f9b",
+    "crates/hemo-io/src/ply.rs": "70cd65e0344949b7f7dbdad7bb006543d05f1d23dea477bf958dcf3dfd652668",
+    "crates/hemo-io/src/stl.rs": "7fcbb1298243fcecc1b3d97a7312e45f9954b708d621e6325b9d83fa6ccf23a0",
+    "crates/hemo-io/src/util.rs": "6866c607e8190248b7e8ba0974419eab0f856a63d3fda01d6b906f200bcb42e1",
+    "crates/hemo-io/src/vtp.rs": "adf4b9da1942aff4436b62d66df6974b14d02130cbe979025694aa89773093fa",
+    "crates/hemo-io/tests/clinical.rs": "bdb0e545adbdbb26b8d0a06ad6dfe3c0fcd62e23923b8167226f9cf3dd283ea3",
+    "crates/hemo-io/tests/dicom.rs": "a81ca323dfb14029114e7de865d2ab0615b3fd0edcfb16d405af98dd7eb530cf",
+    "crates/hemo-io/tests/malformed.rs": "3fc34e7b200bcdcf52a7e1ed95bdf5da1d060f9f9513b40031673472dcc95640",
+    "crates/hemo-io/tests/meshes.rs": "097abcbd50cb52fadb9038f3d8f8c6345d447a9d1dd5368ec9b634845a64df9a",
+    "crates/hemo-io/tests/vtp.rs": "f1ecd01422bc826f52012f66da0a8a5b1404b5b34001ed36797a99a097a92a14",
+    "crates/hemo-lifecycle/Cargo.toml": "6901d212e44f8c19b7f274c25c5610b0bb52c982b2719594fb7083c9955ca638",
+    "crates/hemo-lifecycle/examples/bypass_workflow.rs": "cf16759641f92556dbdc35c339fe25eaf8eda44721d8fdd89ffcec7f0e74a2d6",
+    "crates/hemo-lifecycle/examples/session_workflow.rs": "08d96aed312a3f451a9ca2041a4ed0b5c96de3d61c936c7e1430dfa8d612e22d",
+    "crates/hemo-lifecycle/src/lib.rs": "4d0bfc39d7aafd587b68acd3bc4ea58bfb06316131efd97a8ebb676bad0ef5a9",
+    "crates/hemo-lifecycle/src/projection.rs": "5003657fe9c7306302ced854b8642a3b26880a39710834f5cf7969e3c28f8485",
+    "crates/hemo-lifecycle/src/registry.rs": "7a16f5ac07aa9bac38ff2a3096e5b73bcb56f4500535f6fafe1788cde528921f",
+    "crates/hemo-lifecycle/tests/checkpoints.rs": "2c63b537e4e4a783831c13173efa4a2df1406fdb79278c54fe595de4db4b31c8",
+    "crates/hemo-lifecycle/tests/common/mod.rs": "0660d17cb5ca79263bc11b39b388f699363d791432256cc7e1e9243bd5cdb809",
+    "crates/hemo-lifecycle/tests/sessions.rs": "c609402dd58a47582dc4f182fa098a5bd5bcf8686586719ab34e707bdd41a01a",
+    "crates/hemo-mcp/Cargo.toml": "fbf1fabde7b5516d97d1f93d905ce41176a883782ac78a7c5285fe3618960939",
+    "crates/hemo-mcp/examples/export_catalog.rs": "94248f9d102b223de9d04f316c4ea073198b7856662c108acf30a15689888a9a",
+    "crates/hemo-mcp/src/catalog.rs": "43658a8efd2807597156ac2f4487aae06b93a2dfc19f6b040a92396a154517a7",
+    "crates/hemo-mcp/src/inputs.rs": "4e55de1ef9c7b76830e3c775c659ac985f643ec5b2425431651756a6b5d69a7f",
+    "crates/hemo-mcp/src/lib.rs": "ec936f4574a3be530b65a1b7eadf6dac3e89eb53f9cc49cd6e8357f7c4543d59",
+    "crates/hemo-mcp/src/main.rs": "7f272fdbe3d1b6e6ada8b535be9ae0106b6ced36b2a558479438fa4e15fd1bcf",
+    "crates/hemo-mcp/src/protocol.rs": "5e47596748b79e01891b1e2e987a7ba46d03e8e4887e57c71a7125aedffc36f4",
+    "crates/hemo-mcp/src/service.rs": "d66d926119c33a800868825117dd44cd2256023e9fa789544f280d161836ad4d",
+    "crates/hemo-mcp/src/stdio.rs": "db706139366d1250593e1fda93eb60b66f809969f56f49b014d0545b32364ac3",
+    "crates/hemo-mcp/tests/fixtures/stenosed-tube.stl": "aa379450537ccb437103a02f22e1a3e839872a633d7ed6d39591c9b85e046aaa",
+    "crates/hemo-mcp/tests/mcp.rs": "158825520bfd49166b962a9d2eccc178226187c95c27740ae50ecd95b3dd4eae",
+    "crates/hemo-service/Cargo.toml": "a4bcc8d4e9d497acb989b8ea82fab827175e93be367970f8bc9abf64eb2e51b4",
+    "crates/hemo-service/src/cardiac.rs": "605b3eb92e1cf962dced90cdaa2971da501d2f71e2ad79fa8a5285ce6bc3849a",
+    "crates/hemo-service/src/inputs.rs": "b392675aef49057ed0e91a192fbe7c077da9f99739818129e21af5ee4c055362",
+    "crates/hemo-service/src/lib.rs": "c0851a3595c6d95f4e52e6a24b7123452e924eb45eabb16e44fd4bb84b4e92b0",
+    "crates/hemo-service/src/records.rs": "c2b1b886ade68af1d0ba213a38f558353d2f4b4b9b790606ada37de1cd6e4e7e",
+    "crates/hemo-service/src/schema.rs": "480e44e6fc8a123eeb48763d7bf16ca0325911e759fefa19f4ae8d00ba7989a3",
+    "crates/hemo-service/tests/bypass.rs": "c73d06dccbeb62c600a897b37bae38108a92e64a6f0babd040467daaa1d35148",
+    "crates/hemo-service/tests/cardiac.rs": "b2a7705f06dfc2ada0497ee67c3be8d932b82562dd847e6756bb0303b829856b",
+    "crates/hemo-service/tests/fixtures/bypass-parameters.json": "6e7c054a3f8c86026d1e4ded74fc3d75082abcf0fee7fc9b91eece67d4827f8a",
+    "crates/hemo-service/tests/fixtures/closed-circuit.json": "d1112e63dfe54d474590c7e04b51da29fcefbbf9ead200adbc9647edcdfd0573",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/src/circuit.rs": "ba2fb654d5a57d0b5082a0994a6d47cbe1e4e81bd179b0cf97d5f4211c4996a1",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "dc77c87eb619c965f6c576b7320b5fbce2b39a6238e5b135aeb18471653b9edb",
+    "crates/hemo-solver-1d/Cargo.toml": "22a1830542b2bab3d4cd4292794897a3945ddaf73a263a3a4b3e033b89d08d26",
+    "crates/hemo-solver-1d/src/coupling.rs": "2a18fda1435a34b4e0208685b32f3d7c3b2f98228a6c723c4fca33cd13f88c8c",
+    "crates/hemo-solver-1d/src/dynamics.rs": "63d70aafb378b53bbfa39b166b528056f864249645d11276ec08583a3029c345",
+    "crates/hemo-solver-1d/src/lib.rs": "dc0e7ab7b1ad57eb1913ab17f60186f3ae93292bc296eef8f13912073b252ea9",
+    "crates/hemo-solver-1d/src/network.rs": "93eac2ce6b0be4aeed2d1aee42157116df5fe58d89c2e9596c2d65e20eb5490b",
+    "crates/hemo-solver-1d/tests/dynamics.rs": "a30285388cbdad7dd8c862d5940e99b91aabd6fff60a5953134d61dafcbf6784",
+    "crates/hemo-solver-1d/tests/network.rs": "b8013abd7c8d81db1962054cb593a71c08787807fac6a19f081f227ca33d8142",
+    "crates/hemo-solver-1d/tests/waves.rs": "43d41b814ff8e4124bc7b73ddcecb777e357aa328040b8ff5f2d57a76c6f02e0",
+    "crates/hemo-twin-state/Cargo.toml": "40a6ebb9ca5ae62c322a326f11534b4f9236dd2234f82f9b463e466c73e49fc7",
+    "crates/hemo-twin-state/examples/twin_workflow.rs": "d21226707affb076d1c9ef6c280a2ad5678e4110020d503d9627860e4423b21f",
+    "crates/hemo-twin-state/src/assembly.rs": "4efebaa714aed2eb19bc9539c9b1c8748c5e07bdfdc129264458bc55606726d9",
+    "crates/hemo-twin-state/src/lib.rs": "4f004abbc20b18d4c72b940f35d7f9a8b6624721e1d1c8fed085058e8ccdbd97",
+    "crates/hemo-twin-state/src/twin.rs": "584e238f8a5e80fbf6e447a76c61f78c3bb4eac7978973045ea33b50557747a7",
+    "crates/hemo-twin-state/tests/assembly.rs": "81e30bb2996cb89aedb8c762c1c40c9f1a567354da48493705d439da8cebf1b9",
+    "crates/hemo-twin-state/tests/twin.rs": "74de57d69c15c4a92a2c47123c6065963011631cce19c2c0b064850d19dc5a72",
+    "scripts/requirements-mcp-validation.txt": "56f9fdd81198b24d0fac4a0eec0874c28f58610057f0a8577686a7de656d4008",
+    "scripts/validate_api_workflow.py": "cf69104c55796f3b9b20c4c032cee4c87de6cce15ec594b89fda1ac93307e340",
+    "scripts/validate_checkpoint_workflow.py": "ce4ea3132c2c23f969e33d24345f7781a8f7136657dbd043fa8bf66ace504638",
+    "scripts/validate_mcp_workflow.py": "3fc24b95f8ce4fa6558072e7715455be5a9afbc3da8043f7c71e1718359bd77f"
+  },
+  "binary_sha256": {
+    "hemo-api": "3d8e76af2aa33c34767498d279583af803f5909605abedc5e7f91d194e388091",
+    "hemo-mcp": "9afcd98010cd1ccfdda814717f9a16099429c6d4e6a9046a2a4c3ea2791c05ff"
+  },
+  "wall_seconds": 2.0575992570011294,
+  "local_run_directory": "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb",
+  "log_sha256": {
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/initial.stderr.log": "2f3999ff7f57da868e9cc314e8f35e5c168b7f51969c86a892060d2ae642975b",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/competing.stderr.log": "16db9449e9339293711e991174eb94a6b8e92cfa271fb389f11dc3c515bb5323",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/invalid-checkpoint.stderr.log": "16db9449e9339293711e991174eb94a6b8e92cfa271fb389f11dc3c515bb5323",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/restart-0.stderr.log": "f3f9a1963dc90f6c68fd2c56892d7db786dc9b2bf492847e0daee3dc0390382c",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/rest/restart-1.stderr.log": "646245f7ea9451b68064ba07fc02ba43efa84e776c3663af8e1be1941d788995",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/initial.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/competing.stderr.log": "9e8addbb6ef4e246cad63a4c96adb628efd6320ff4c51696eee92cf31229caeb",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/invalid-checkpoint.stderr.log": "9e8addbb6ef4e246cad63a4c96adb628efd6320ff4c51696eee92cf31229caeb",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/restart-0.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/checkpoint-validation/runs/61521e31-d31e-493e-ad26-22de49969bfb/mcp/restart-1.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "limitations": [
+    "Actual SIGKILL/restart on one local filesystem, not a power-loss or storage-controller test.",
+    "Recovery publishes the last durable de-identified snapshot; raw sessions/workers are not restored.",
+    "Unacknowledged changes after the last durable checkpoint may be absent.",
+    "Synthetic local cases only; no external hosting or clinical validation."
+  ]
+}

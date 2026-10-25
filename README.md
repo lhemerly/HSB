@@ -1,0 +1,53 @@
+# Cardiovascular digital twin engine
+
+Modular native Rust implementation of the [system specification](cardiovascular_digital_twin_system_specification.md). Development is in progress. The workspace currently provides physical types, geometry and spatial queries, seeded volume segmentation, surface extraction/clipping/capping, bounded clinical/mesh/DICOM ingestion, visualization exports, CPU/GPU intervention revisions, closed-solid CSG and spline bypass and sealed resection revisions through REST and MCP, 0D circuits, 1D wave networks with junctions and RCR outlets, closed cardiac 0D/1D coupling in twin sessions and both API adapters, anatomical network assembly, revision-bound twin state, session expiry, durable de-identified checkpoints and publication retries, individual scientific case storage, a runnable authenticated REST server, bounded live WebSocket pressure/flow streams, a generated OpenAPI 3.1 contract, and a native stdio MCP server with six typed tools. An isolated experimental trained 3D velocity adapter now has CPU/GPU reference parity, repeatability and rigid-motion checks on pinned synthetic inputs; physical units, scientific suitability, pressure/WSS, unsteady flow and API integration remain unresolved. See [the surrogate contract](docs/surrogate-3d.md).
+
+The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
+
+## Build and check
+
+```sh
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo fmt --all -- --check
+```
+
+Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. Tests, Clippy and formatting have been exercised locally with Rust 1.88 and 1.95. CI checks the minimum and stable toolchains as well; hosted CI has not yet been run. Default tests require no external service, model download or GPU. Explicit hardware checks and a synthetic benchmark are documented in [the intervention contract](docs/interventions.md).
+
+## Module boundaries
+
+| Crate | Responsibility | Dependencies within this workspace |
+|---|---|---|
+| `hemo-core` | SI quantities, blood/wall models, boundary parameters, waveforms, biomarkers, error contract | None |
+| `hemo-geom` | Validated surfaces, BVH/k-d queries, segmentation/extraction, clipping/caps, checked CSG, spline tubes, 3D Voronoi centerlines and branch graphs | Core |
+| `hemo-io` | Buffer-only STL/PLY/VTP/glTF/GLB and DICOM ingestion, clinical inputs, compressed visualization exports | Core, Geometry |
+| `hemo-intervene` | CPU/GPU expansion, atomic anatomy revisions, branch masks, centerline refresh, wall patches, flow restrictions and geometric bypass construction | Core, Geometry |
+| `hemo-solver-0d` | Adaptive ODE integration, RCR circuits, compliant chamber/valve networks, parallel cases | Core |
+| `hemo-solver-1d` | Elastic wave networks, characteristic junctions, RCR/external ODE coupling and conservative restrictions | Core |
+| `hemo-surrogate-3d` | Experimental released SEGNN velocity inference with Burn CPU/optional GPU backends and a versioned source-unit tensor contract | Core |
+| `hemo-coupling` | Closed chamber/vascular circulation, shared 0D/1D stages, valve ports and volume exchange | Core, Solver 0D, Solver 1D |
+| `hemo-twin-state` | Anatomy-to-network assembly, revision ownership, ROI state and cancellable simulation transactions | Core, Geometry, Interventions, 0D/1D Solvers, Coupling, Dataset |
+| `hemo-lifecycle` | Owned sessions, idle expiry, worker leases, scientific checkpoints, crash recovery and publication retries | Core, Interventions, Twin State, Dataset |
+| `hemo-dataset` | Fixed-schema de-identification and immutable persistent scientific cases | Core |
+| `hemo-service` | Shared clinical/mesh construction, strict model inputs and scientific wire records | Core, Geometry, IO, Interventions, 0D/1D Solvers, Coupling, Twin State, Lifecycle, Dataset |
+| `hemo-mcp` | Native stdio MCP protocol, six schema-derived tools, scoped cancellation and local host lifecycle | Service, Core, Geometry, IO, Interventions, Twin State, Lifecycle, Dataset |
+| `hemo-api` | Authenticated bounded HTTP transport, public scientific downloads and local server lifecycle | Service, Core, Geometry, IO, Interventions, 1D Solver, Twin State, Lifecycle, Dataset |
+
+Public physical interfaces use SI quantities. Geometry coordinates explicitly use metres. Stateful modules validate their construction, expose immutable views, and return structured errors. Solvers do not depend on HTTP, file formats or storage. The dataset repository accepts only the output of the de-identification boundary.
+
+## Scope and evidence
+
+[Implementation tracking](docs/implementation-status.md) maps every specification area to its status and acceptance evidence. [Numerical notes](docs/numerics.md) describe the equations, conventions, known limits and synthetic analytic tests. Those tests establish numerical properties of the implemented components; they do not establish clinical predictive accuracy.
+
+The [MCP contract](docs/mcp.md) describes native stdio tools, individual-case disclosure, cancellation and shutdown. The shared service module keeps scientific DTOs and construction independent of both transports. The [generated OpenAPI contract](docs/openapi.md) shares route registration and request/response types with the server. The [streaming contract](docs/streaming.md) describes actual solver progress, browser tickets, packet provenance and backpressure. The [REST contract](docs/api.md) documents the runnable local server, authenticated operations and scientific downloads. The [checkpoint contract](docs/checkpoints.md) describes active snapshots, uncertain mutation outcomes and verified crash recovery. The [lifecycle contract](docs/lifecycle.md) describes expiry, owner isolation and final publication. The [twin-state contract](docs/twin-state.md) describes assembly, result provenance, cancellation and revision changes. The [cardiac coupling contract](docs/coupling.md) describes the closed-loop solver, shared volume exchange and synthetic validation; the [cardiac integration contract](docs/cardiac-integration.md) covers twin/API configuration. The [network contract](docs/networks.md) describes conservative 1D/RCR coupling, restrictions and numerical validation. The [IO format contract](docs/io-formats.md) lists supported encodings, resource limits and known exclusions. The [geometry contract](docs/geometry.md) covers volume segmentation, immutable surface operations and automatic centerlines with explicit terminal selection. [Centerline validation](docs/centerline-validation.md) records synthetic tests and an opt-in public aortic fixture comparison. The [intervention contract](docs/interventions.md) describes atomic revisions, material updates, GPU execution and timing boundaries. Next work includes Boolean robustness, local refresh optimization, patient-specific assembly validation, neural 3D exchange, dataset licensing/hosting and complete memory cleanup. The overall system is not complete.
+
+
+Explicit closed 0D/1D circulation is connected to twin sessions and both API adapters; see the [cardiac integration contract](docs/cardiac-integration.md) for configuration, state ownership, retained case provenance and verification. The full specification remains in progress.
+
+The [bypass geometry contract](docs/bypass-geometry.md) covers spline lumen construction, true mesh union, preserved host ports, local junction smoothing and explicit graph splits with interval/port correspondence. Material/history transfer, final-wall radius measurement, atomic twin integration and individual-case retention are implemented. REST and MCP accept the same explicit bypass parameters and expose revised branch IDs. Subsequent stent/angioplasty uses topology-guided Voronoi refresh with fixed junction positions; see the [post-bypass contract](docs/post-bypass-expansion.md). The approximately 85 ms synthetic geometric operation is accepted for now; optimization is deferred.
+
+The [resection topology contract](docs/resection-topology.md) covers clipping known branch paths, retained intervals, removed ports, new cut terminals and disconnected components. The [geometry and boundary contract](docs/resection-geometry.md) adds persistent wall/cap provenance, intersecting cut planes, terminal-to-cap binding and graph/shell consistency checks. The [native revision integration](docs/resection-revisions.md) adds annotation transfer, sealed cut boundaries, original-terminal restoration, atomic flow-state changes and individual-case retention. The [REST/MCP integration](docs/resection-adapters.md) now exposes shared validated cut parameters, current terminal conditions, geometry exports and retained individual cases. [Expansion after resection](docs/post-resection-expansion.md) is implemented; [bypass after resection](docs/post-resection-bypass.md) is implemented.
+
+[Tagged-lumen bypass geometry](docs/lumen-bypass.md) now supports loops within resected components and grafts joining two remnants, while preserving caps and unrelated components. Its [revision, flow, retention and REST/MCP integration](docs/post-resection-bypass.md) is now implemented.
+
+[Bounded Boolean recovery](docs/boolean-recovery.md) now retriangulates eligible nearly planar output slivers with fixed coordinates, explicit budgets and unchanged final embedding checks. It recovers ten of eleven preserved synthetic failures; one unresolved contact remains rejected. Previously valid outputs retain the original path.

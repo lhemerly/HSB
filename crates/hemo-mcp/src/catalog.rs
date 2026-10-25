@@ -1,0 +1,87 @@
+use crate::{inputs, service::*};
+use hemo_dataset::policy::{self, DataPolicy};
+use hemo_service::records::{CreatedTwin, RevisionInfo, SessionInfo};
+use schemars::{JsonSchema, generate::SchemaSettings};
+use serde::Serialize;
+use serde_json::{Value, json};
+
+pub const NAMES: [&str; 6] = [
+    "create_twin_from_mesh",
+    "apply_intervention",
+    "run_simulation",
+    "query_clinical_metrics",
+    "export_visualization_payload",
+    "destroy_twin",
+];
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Outcome<T> {
+    pub policy: DataPolicy,
+    pub data: Option<T>,
+    pub error: Option<ToolError>,
+}
+fn input<T: JsonSchema>() -> Value {
+    SchemaSettings::draft2020_12()
+        .for_deserialize()
+        .into_generator()
+        .into_root_schema_for::<T>()
+        .to_value()
+}
+fn output<T: JsonSchema>() -> Value {
+    SchemaSettings::draft2020_12()
+        .for_serialize()
+        .into_generator()
+        .into_root_schema_for::<Outcome<T>>()
+        .to_value()
+}
+pub fn tools() -> Vec<Value> {
+    let schemas = [
+        (input::<inputs::Create>(), output::<CreatedTwin>()),
+        (input::<inputs::Apply>(), output::<RevisionInfo>()),
+        (input::<inputs::Run>(), output::<RunData>()),
+        (input::<inputs::Metrics>(), output::<MetricsData>()),
+        (input::<inputs::Export>(), output::<ExportData>()),
+        (input::<inputs::Destroy>(), output::<SessionInfo>()),
+    ];
+    let descriptions = [
+        "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
+        "Apply a stent, angioplasty, occlusion, bypass graft or resection atomically to the current revision. Stiffness multiplication requires a uniform material interval; explicit effective_wall handles other intervals. Tree expansion uses CPU deformation and full centerline refresh. Bypass requires explicit landing sites, absolute control points in millimetres, lumen radius and effective graft wall. It adds a loop or joins disconnected cut remnants, validates final-wall radii and rebuilds the network; use the status resource to discover revised branch IDs. Stent/angioplasty after bypass rebuilds constrained Voronoi paths with fixed prior junction positions and preserved branch IDs; invalid or unrecoverable geometry fails without mutation. Resection uses 1 to 64 point_mm/normal halfspaces, retains their nonpositive intersection and seals all new cut ends. Status terminals report their boundary laws; all surviving components remain explicit. Stent/angioplasty after resection preserves all artificial cap vertices and uses tagged-lumen Voronoi refresh, including disconnected remnants. Bypass after resection preserves all original and cut caps, adds a loop within one component or joins two disconnected remnants, and rebuilds flow state with the retained terminal conditions. Existing cut ends remain sealed; landing on a terminal or consuming a cap is rejected. Unresolved Boolean geometry fails without mutation. A retention_pending error means a checkpoint is not yet verified; the live mutation may already have taken effect. A disconnected/cancelled mutation can already have taken effect; inspect the session status resource before retrying.",
+        "Run for cardiac_cycles times the supplied cuff heart-rate period. compute_3d_fields defaults to true per the system specification and currently returns an unsupported error. Explicit false uses the configured 1D/RCR or closed 0D/1D solver. Closed-loop chamber periods use the supplied heart rate. Initial transients can be included; cardiac convergence and clinical accuracy are not established. Sampling interval and work budgets bound the run.",
+        "Query a committed run with provenance. pressure_drop is the trapezoidal time mean of inlet minus outlet pressure across each selected whole branch. Use branch:<numeric ID>, or omit targets for all branches. Anatomical label mapping, hyperemic FFR and 3D shear metrics are unavailable and never approximated by this tool. Optional run_id prevents querying a replaced run.",
+        "Return the actual current surface as base64 glTF/GLB/VTP, gzip by default, with bytes/hash/media type and revision provenance. Scalar-field requests are unavailable; omit include_fields for geometry. Output is bounded and transient, not included in the public case dataset.",
+        "Close the twin, cancel work and finalize one retained individual scientific case. A published state includes a verified receipt; closing means publication is pending and the same operation may be retried. This does not delete the scientific case or public copies. Complete memory erasure is not guaranteed.",
+    ];
+    NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
+        // MCP requires an object root even for a tagged union.
+        input["type"]=json!("object");
+        json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
+            "annotations":{"readOnlyHint":matches!(i,3|4),"destructiveHint":matches!(i,1|5),"idempotentHint":matches!(i,3..=5),"openWorldHint":false}})
+    }).collect()
+}
+pub fn tool_result(result: Result<Value>) -> Value {
+    let error = result.is_err();
+    let outcome = match result {
+        Ok(data) => Outcome {
+            policy: policy::current_policy(),
+            data: Some(data),
+            error: None,
+        },
+        Err(error) => Outcome {
+            policy: policy::current_policy(),
+            data: None,
+            error: Some(error),
+        },
+    };
+    let structured = json!(outcome);
+    json!({"content":[{"type":"text","text":structured.to_string()}],"structuredContent":structured,"isError":error})
+}
+pub fn resources() -> Vec<Value> {
+    vec![
+        json!({"uri":"hemo://data-policy","name":"Individual-case retention policy","mimeType":"application/json"}),
+        json!({"uri":"hemo://dataset/schema","name":"Public scientific case schema","mimeType":"application/schema+json"}),
+        json!({"uri":"hemo://capabilities","name":"Implemented scientific capabilities","mimeType":"application/json"}),
+    ]
+}
+pub fn capabilities() -> Value {
+    json!({"solvers":hemo_service::capabilities::SOLVERS,"interventions":hemo_service::capabilities::INTERVENTIONS,"metrics":["whole_branch_mean_pressure_drop"],"anatomical_labels":false,"three_dimensional_fields":false,"clinical_validation":false,"publication_unit":"individual_deidentified_case"})
+}

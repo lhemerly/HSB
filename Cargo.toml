@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+hemo-core = { path = "crates/hemo-core" }
+hemo-geom = { path = "crates/hemo-geom" }
+hemo-io = { path = "crates/hemo-io" }
+hemo-intervene = { path = "crates/hemo-intervene", default-features = false }
+hemo-solver-0d = { path = "crates/hemo-solver-0d" }
+hemo-solver-1d = { path = "crates/hemo-solver-1d" }
+hemo-coupling = { path = "crates/hemo-coupling" }
+hemo-dataset = { path = "crates/hemo-dataset" }
+hemo-twin-state = { path = "crates/hemo-twin-state" }
+hemo-lifecycle = { path = "crates/hemo-lifecycle" }
+hemo-service = { path = "crates/hemo-service" }
+nalgebra = { version = "0.34", features = ["serde-serialize"] }
+rayon = "1.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
+thiserror = "2"
+uom = { version = "0.38", default-features = false, features = ["autoconvert", "f64", "si", "std", "serde"] }
+zeroize = { version = "1.8", features = ["derive"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+

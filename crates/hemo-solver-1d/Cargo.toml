@@ -1,0 +1,16 @@
+[package]
+name = "hemo-solver-1d"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+hemo-core.workspace = true
+
+[dev-dependencies]
+hemo-solver-0d.workspace = true
+
+[lints]
+workspace = true
+

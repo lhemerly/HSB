@@ -1,0 +1,6 @@
+//! Anatomy-to-network assembly and revision-bound in-memory twin state.
+//! No HTTP, filesystem, runtime scheduler or model-weight loading lives here.
+pub mod assembly;
+pub mod twin;
+
+pub use twin::{DigitalTwin, SimulationJob, SimulationRequest, TwinError, TwinLimits};

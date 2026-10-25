@@ -1,0 +1,23 @@
+[package]
+name = "hemo-twin-state"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+hemo-core.workspace = true
+hemo-geom.workspace = true
+hemo-intervene = { workspace = true, default-features = false }
+hemo-solver-1d.workspace = true
+hemo-solver-0d.workspace = true
+hemo-coupling.workspace = true
+hemo-dataset.workspace = true
+thiserror.workspace = true
+uuid = { version = "1.18", features = ["v4"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

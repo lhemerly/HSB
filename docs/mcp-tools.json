@@ -1,0 +1,2250 @@
+{
+  "tools": [
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
+      "inputSchema": {
+        "$defs": {
+          "CircuitPortInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartment": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "compartment_to_vessel_mmhg_s_per_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "vessel_to_compartment_mmhg_s_per_ml": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "compartment",
+              "vessel_to_compartment_mmhg_s_per_ml",
+              "compartment_to_vessel_mmhg_s_per_ml"
+            ],
+            "type": "object"
+          },
+          "ClosedCirculationInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/CompartmentInput"
+                },
+                "maxItems": 128,
+                "minItems": 2,
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/ConnectionInput"
+                },
+                "maxItems": 1024,
+                "minItems": 1,
+                "type": "array"
+              },
+              "inlet": {
+                "$ref": "#/$defs/CircuitPortInput"
+              },
+              "maximum_step_seconds": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "outlets": {
+                "$ref": "#/$defs/CircuitPortInput",
+                "description": "Each extracted outlet connects to this compartment through its own\nresistor with these values. No Murray scaling or distal reservoir."
+              }
+            },
+            "required": [
+              "compartments",
+              "connections",
+              "inlet",
+              "outlets",
+              "maximum_step_seconds"
+            ],
+            "type": "object"
+          },
+          "CompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_ml": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/PressureLawInput"
+              },
+              "unstressed_volume_ml": {
+                "format": "double",
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_ml",
+              "unstressed_volume_ml",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "ConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_mmhg_s_per_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_mmhg_s_per_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_mmhg_s_per_ml",
+              "reverse_resistance_mmhg_s_per_ml"
+            ],
+            "type": "object"
+          },
+          "DataOrigin": {
+            "enum": [
+              "clinical_input",
+              "synthetic_fixture"
+            ],
+            "type": "string"
+          },
+          "InflowInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "constant_cardiac_output",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "circuit": {
+                    "$ref": "#/$defs/ClosedCirculationInput"
+                  },
+                  "kind": {
+                    "const": "closed_circulation",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "circuit"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "flow_csv",
+                    "type": "string"
+                  },
+                  "periodic": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "periodic"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "doppler_csv",
+                    "type": "string"
+                  },
+                  "mean_to_measured_ratio": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "periodic": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "periodic",
+                  "mean_to_measured_ratio"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "PressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_ml_per_mmhg": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_mmhg": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_ml_per_mmhg",
+                  "reference_pressure_mmhg"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "All chambers use the explicitly supplied clinical heart-rate period.",
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_mmhg_per_ml": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_mmhg_per_ml": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_mmhg_per_ml",
+                  "maximum_elastance_mmhg_per_ml",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "ValueOrigin": {
+            "enum": [
+              "measured",
+              "estimated"
+            ],
+            "type": "string"
+          },
+          "WallInput": {
+            "additionalProperties": false,
+            "properties": {
+              "poisson_ratio": {
+                "format": "double",
+                "maximum": 0.5,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "thickness_mm": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "young_modulus_pa": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "young_modulus_pa",
+              "thickness_mm",
+              "poisson_ratio"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cardiac_output_l_min": {
+            "description": "Required: cuff pressure and heart rate do not determine cardiac output.",
+            "format": "double",
+            "type": "number"
+          },
+          "cardiac_output_origin": {
+            "$ref": "#/$defs/ValueOrigin"
+          },
+          "data_origin": {
+            "$ref": "#/$defs/DataOrigin"
+          },
+          "diastolic_bp_mmhg": {
+            "default": 80.0,
+            "format": "double",
+            "type": "number"
+          },
+          "geometry_units": {
+            "enum": [
+              "metres",
+              "millimetres"
+            ],
+            "type": "string"
+          },
+          "heart_rate_bpm": {
+            "default": 70.0,
+            "format": "double",
+            "type": "number"
+          },
+          "inflow": {
+            "$ref": "#/$defs/InflowInput"
+          },
+          "inflow_csv": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "inlet_boundary": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "mesh_base64": {
+            "description": "Standard padded base64; no URLs or filesystem paths are fetched.",
+            "type": "string"
+          },
+          "mesh_format": {
+            "enum": [
+              "stl",
+              "ply",
+              "vtp",
+              "gltf",
+              "glb"
+            ],
+            "type": "string"
+          },
+          "policy_ack": {
+            "description": "Exact current retention policy version. Checked before decoding geometry.",
+            "type": "string"
+          },
+          "proximal_resistance_fraction": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "systolic_bp_mmhg": {
+            "default": 120.0,
+            "format": "double",
+            "type": "number"
+          },
+          "venous_pressure_mmhg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "wall": {
+            "$ref": "#/$defs/WallInput"
+          }
+        },
+        "required": [
+          "policy_ack",
+          "mesh_format",
+          "mesh_base64",
+          "geometry_units",
+          "data_origin",
+          "wall",
+          "inflow",
+          "cardiac_output_l_min",
+          "cardiac_output_origin"
+        ],
+        "title": "Create",
+        "type": "object"
+      },
+      "name": "create_twin_from_mesh",
+      "outputSchema": {
+        "$defs": {
+          "BranchInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "end_node": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "length_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "start_node": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "branch_id",
+              "length_m",
+              "start_node",
+              "end_node"
+            ],
+            "type": "object"
+          },
+          "CreatedTwin": {
+            "properties": {
+              "branches": {
+                "items": {
+                  "$ref": "#/$defs/BranchInfo"
+                },
+                "type": "array"
+              },
+              "generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "latest_run_id": {
+                "format": "uuid",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lease_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "model": {
+                "$ref": "#/$defs/ModelInfo"
+              },
+              "policy": {
+                "$ref": "#/$defs/DataPolicy"
+              },
+              "revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "simulation_in_progress": {
+                "type": "boolean"
+              },
+              "terminals": {
+                "description": "Current terminal addresses and boundary laws; no private ancestry UUIDs.",
+                "items": {
+                  "$ref": "#/$defs/TerminalInfo"
+                },
+                "type": "array"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "twin_id",
+              "revision_id",
+              "generation",
+              "simulation_in_progress",
+              "latest_run_id",
+              "branches",
+              "terminals",
+              "model",
+              "policy",
+              "lease_seconds"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ModelInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "area": {
+                "type": "string"
+              },
+              "initial_flow": {
+                "type": "string"
+              },
+              "initial_pressure": {
+                "type": "string"
+              },
+              "outlets": {
+                "type": "string"
+              },
+              "solver": {
+                "type": "string"
+              },
+              "three_dimensional_fields": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "solver",
+              "area",
+              "initial_flow",
+              "initial_pressure",
+              "outlets",
+              "three_dimensional_fields"
+            ],
+            "type": "object"
+          },
+          "TerminalConditionKind": {
+            "enum": [
+              "flow",
+              "pressure",
+              "transmissive",
+              "closed",
+              "rcr",
+              "circuit"
+            ],
+            "type": "string"
+          },
+          "TerminalInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "at_end": {
+                "description": "False is the branch start; true is the end in its supplied orientation.",
+                "type": "boolean"
+              },
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "condition": {
+                "$ref": "#/$defs/TerminalConditionKind",
+                "description": "Configured terminal law; branch flow restrictions are applied separately."
+              },
+              "sealed_by_resection": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "branch_id",
+              "at_end",
+              "sealed_by_resection",
+              "condition"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/CreatedTwin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Apply a stent, angioplasty, occlusion, bypass graft or resection atomically to the current revision. Stiffness multiplication requires a uniform material interval; explicit effective_wall handles other intervals. Tree expansion uses CPU deformation and full centerline refresh. Bypass requires explicit landing sites, absolute control points in millimetres, lumen radius and effective graft wall. It adds a loop or joins disconnected cut remnants, validates final-wall radii and rebuilds the network; use the status resource to discover revised branch IDs. Stent/angioplasty after bypass rebuilds constrained Voronoi paths with fixed prior junction positions and preserved branch IDs; invalid or unrecoverable geometry fails without mutation. Resection uses 1 to 64 point_mm/normal halfspaces, retains their nonpositive intersection and seals all new cut ends. Status terminals report their boundary laws; all surviving components remain explicit. Stent/angioplasty after resection preserves all artificial cap vertices and uses tagged-lumen Voronoi refresh, including disconnected remnants. Bypass after resection preserves all original and cut caps, adds a loop within one component or joins two disconnected remnants, and rebuilds flow state with the retained terminal conditions. Existing cut ends remain sealed; landing on a terminal or consuming a cap is rejected. Unresolved Boolean geometry fails without mutation. A retention_pending error means a checkpoint is not yet verified; the live mutation may already have taken effect. A disconnected/cancelled mutation can already have taken effect; inspect the session status resource before retrying.",
+      "inputSchema": {
+        "$defs": {
+          "Angioplasty": {
+            "additionalProperties": false,
+            "properties": {
+              "blend_mm": {
+                "format": "double",
+                "type": "number"
+              },
+              "centerline_branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "end_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "retained_fraction": {
+                "format": "double",
+                "type": "number"
+              },
+              "start_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "target_radius_mm": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "centerline_branch_id",
+              "start_s",
+              "end_s",
+              "target_radius_mm",
+              "blend_mm",
+              "retained_fraction"
+            ],
+            "type": "object"
+          },
+          "BypassInput": {
+            "additionalProperties": false,
+            "description": "Shared REST/MCP bypass parameter contract. The final graft must create one\nloop and preserve the host's ports; schema-valid plans can fail geometry checks.",
+            "properties": {
+              "control_points_mm": {
+                "description": "Two inner cubic Bezier controls, each [x,y,z]. Absolute positions in the\nuploaded mesh's coordinate frame, always in millimetres regardless of\nthe mesh upload's geometry_units. Endpoints come from the selected branches.",
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "distal": {
+                "$ref": "#/$defs/LandingInput"
+              },
+              "effective_wall": {
+                "$ref": "#/$defs/WallInput",
+                "description": "Effective graft wall, required; no vein/LIMA or stiffness inference."
+              },
+              "lumen_radius_mm": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "proximal": {
+                "$ref": "#/$defs/LandingInput"
+              }
+            },
+            "required": [
+              "proximal",
+              "distal",
+              "control_points_mm",
+              "lumen_radius_mm",
+              "effective_wall"
+            ],
+            "type": "object"
+          },
+          "CutPlaneInput": {
+            "additionalProperties": false,
+            "description": "One halfspace: retain normal dot (position - point) <= 0.",
+            "properties": {
+              "normal": {
+                "description": "Dimensionless direction, normalized during validation. Components must\nbe finite and within +/- 1e6; magnitude must exceed 1e-30.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "point_mm": {
+                "description": "Absolute [x,y,z] in the uploaded mesh frame, in millimetres regardless\nof geometry_units. Components must be finite and within +/- 1e9 mm.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "point_mm",
+              "normal"
+            ],
+            "type": "object"
+          },
+          "LandingInput": {
+            "additionalProperties": false,
+            "description": "A selected location in the current revision; no anatomical label inference.",
+            "properties": {
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "normalized_s": {
+                "format": "double",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "branch_id",
+              "normalized_s"
+            ],
+            "type": "object"
+          },
+          "Occlude": {
+            "additionalProperties": false,
+            "properties": {
+              "centerline_branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "restriction": {
+                "$ref": "#/$defs/RestrictionInput"
+              }
+            },
+            "required": [
+              "centerline_branch_id",
+              "restriction"
+            ],
+            "type": "object"
+          },
+          "ResectionInput": {
+            "additionalProperties": false,
+            "description": "Retain the intersection of all halfspaces and every surviving component.\nNew cut ends are sealed. Schema-valid planes may fail geometric checks;\nanatomy/contact ambiguity, empty results and work limits are not relaxed.",
+            "properties": {
+              "planes": {
+                "items": {
+                  "$ref": "#/$defs/CutPlaneInput"
+                },
+                "maxItems": 64,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "planes"
+            ],
+            "type": "object"
+          },
+          "RestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Stent": {
+            "additionalProperties": false,
+            "properties": {
+              "blend_mm": {
+                "format": "double",
+                "type": "number"
+              },
+              "centerline_branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "effective_wall": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/WallInput"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "end_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "start_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "stiffness_multiplier": {
+                "description": "Defaults to 3 only when effective_wall is absent. Requires uniform\nexisting material over the interval; otherwise supply effective_wall.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "target_radius_mm": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "centerline_branch_id",
+              "start_s",
+              "end_s",
+              "target_radius_mm",
+              "blend_mm"
+            ],
+            "type": "object"
+          },
+          "WallInput": {
+            "additionalProperties": false,
+            "properties": {
+              "poisson_ratio": {
+                "format": "double",
+                "maximum": 0.5,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "thickness_mm": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "young_modulus_pa": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "young_modulus_pa",
+              "thickness_mm",
+              "poisson_ratio"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "intervention_type": {
+                "const": "resection",
+                "type": "string"
+              },
+              "parameters": {
+                "$ref": "#/$defs/ResectionInput"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "intervention_type",
+              "twin_id",
+              "parameters"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "intervention_type": {
+                "const": "stent",
+                "type": "string"
+              },
+              "parameters": {
+                "$ref": "#/$defs/Stent"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "intervention_type",
+              "twin_id",
+              "parameters"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "intervention_type": {
+                "const": "angioplasty",
+                "type": "string"
+              },
+              "parameters": {
+                "$ref": "#/$defs/Angioplasty"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "intervention_type",
+              "twin_id",
+              "parameters"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "intervention_type": {
+                "const": "occlude",
+                "type": "string"
+              },
+              "parameters": {
+                "$ref": "#/$defs/Occlude"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "intervention_type",
+              "twin_id",
+              "parameters"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "intervention_type": {
+                "const": "bypass_graft",
+                "type": "string"
+              },
+              "parameters": {
+                "$ref": "#/$defs/BypassInput"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "intervention_type",
+              "twin_id",
+              "parameters"
+            ],
+            "type": "object"
+          }
+        ],
+        "title": "Apply",
+        "type": "object"
+      },
+      "name": "apply_intervention",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "RevisionInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "twin_id",
+              "revision_id"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RevisionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run for cardiac_cycles times the supplied cuff heart-rate period. compute_3d_fields defaults to true per the system specification and currently returns an unsupported error. Explicit false uses the configured 1D/RCR or closed 0D/1D solver. Closed-loop chamber periods use the supplied heart rate. Initial transients can be included; cardiac convergence and clinical accuracy are not established. Sampling interval and work budgets bound the run.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "cardiac_cycles": {
+            "default": 3,
+            "format": "uint32",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "compute_3d_fields": {
+            "default": true,
+            "description": "Defaults to true per the specification; currently returns unsupported.\nExplicit false runs the configured 1D/RCR or closed 0D/1D model.",
+            "type": "boolean"
+          },
+          "sample_interval_seconds": {
+            "description": "Explicit output sampling interval; must be positive and fit work budgets.",
+            "format": "double",
+            "type": "number"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "sample_interval_seconds"
+        ],
+        "title": "Run",
+        "type": "object"
+      },
+      "name": "run_simulation",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "RunData": {
+            "additionalProperties": false,
+            "properties": {
+              "cardiac_cycles": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cycle_period_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "run": {
+                "$ref": "#/$defs/RunInfo"
+              },
+              "three_dimensional_fields": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "run",
+              "cardiac_cycles",
+              "cycle_period_seconds",
+              "three_dimensional_fields"
+            ],
+            "type": "object"
+          },
+          "RunInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "attempted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "distal_volume_out_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "external_volume_in_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "run_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "run_sequence": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "solver": {
+                "type": "string"
+              },
+              "total_circulation_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "volume_balance_error_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "twin_id",
+              "revision_id",
+              "generation",
+              "run_id",
+              "run_sequence",
+              "solver",
+              "frame_count",
+              "accepted_steps",
+              "attempted_steps",
+              "external_volume_in_m3",
+              "distal_volume_out_m3",
+              "volume_balance_error_m3",
+              "total_circulation_volume_change_m3"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Query a committed run with provenance. pressure_drop is the trapezoidal time mean of inlet minus outlet pressure across each selected whole branch. Use branch:<numeric ID>, or omit targets for all branches. Anatomical label mapping, hyperemic FFR and 3D shear metrics are unavailable and never approximated by this tool. Optional run_id prevents querying a replaced run.",
+      "inputSchema": {
+        "$defs": {
+          "Metric": {
+            "enum": [
+              "ffr",
+              "wss_peak",
+              "wss_average",
+              "pressure_drop"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "metric_types": {
+            "items": {
+              "$ref": "#/$defs/Metric"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "run_id": {
+            "description": "Optional canonical run guard; mismatch is a tool error.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target_locations": {
+            "description": "\"branch:<numeric ID>\" selects a whole branch. Omit for all branches.\nAnatomical labels are recognized as unsupported, never guessed.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "metric_types"
+        ],
+        "title": "Metrics",
+        "type": "object"
+      },
+      "name": "query_clinical_metrics",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "MetricsData": {
+            "additionalProperties": false,
+            "properties": {
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "duration_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "location_semantics": {
+                "type": "string"
+              },
+              "pressure_drop": {
+                "items": {
+                  "$ref": "#/$defs/PressureDrop"
+                },
+                "type": "array"
+              },
+              "run": {
+                "$ref": "#/$defs/RunInfo"
+              },
+              "samples": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "start_time_seconds": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "run",
+              "start_time_seconds",
+              "duration_seconds",
+              "samples",
+              "location_semantics",
+              "pressure_drop",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "PressureDrop": {
+            "additionalProperties": false,
+            "properties": {
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "mean_pressure_drop_mmhg": {
+                "format": "double",
+                "type": "number"
+              },
+              "mean_pressure_drop_pa": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "branch_id",
+              "mean_pressure_drop_pa",
+              "mean_pressure_drop_mmhg"
+            ],
+            "type": "object"
+          },
+          "RunInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "attempted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "distal_volume_out_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "external_volume_in_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "run_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "run_sequence": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "solver": {
+                "type": "string"
+              },
+              "total_circulation_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "volume_balance_error_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "twin_id",
+              "revision_id",
+              "generation",
+              "run_id",
+              "run_sequence",
+              "solver",
+              "frame_count",
+              "accepted_steps",
+              "attempted_steps",
+              "external_volume_in_m3",
+              "distal_volume_out_m3",
+              "volume_balance_error_m3",
+              "total_circulation_volume_change_m3"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MetricsData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Return the actual current surface as base64 glTF/GLB/VTP, gzip by default, with bytes/hash/media type and revision provenance. Scalar-field requests are unavailable; omit include_fields for geometry. Output is bounded and transient, not included in the public case dataset.",
+      "inputSchema": {
+        "$defs": {
+          "Format": {
+            "enum": [
+              "gltf",
+              "glb",
+              "vtp"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "gzip": {
+            "default": true,
+            "type": "boolean"
+          },
+          "include_fields": {
+            "default": [],
+            "description": "Empty or omitted exports actual geometry. Any requested 3D scalar field\nis unavailable and returns a tool error rather than fabricated values.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "output_format": {
+            "$ref": "#/$defs/Format"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "output_format"
+        ],
+        "title": "Export",
+        "type": "object"
+      },
+      "name": "export_visualization_payload",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ExportData": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "content_encoding": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "included_fields": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "media_type": {
+                "type": "string"
+              },
+              "payload_base64": {
+                "type": "string"
+              },
+              "revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "twin_id",
+              "revision_id",
+              "media_type",
+              "content_encoding",
+              "bytes",
+              "sha256",
+              "payload_base64",
+              "included_fields"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ExportData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Close the twin, cancel work and finalize one retained individual scientific case. A published state includes a verified receipt; closing means publication is pending and the same operation may be retried. This does not delete the scientific case or public copies. Complete memory erasure is not guaranteed.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id"
+        ],
+        "title": "Destroy",
+        "type": "object"
+      },
+      "name": "destroy_twin",
+      "outputSchema": {
+        "$defs": {
+          "CheckpointInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "last_durable": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CheckpointReceipt"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pending": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "case_id",
+              "pending",
+              "last_durable"
+            ],
+            "type": "object"
+          },
+          "CheckpointReceipt": {
+            "additionalProperties": false,
+            "properties": {
+              "case": {
+                "$ref": "#/$defs/Receipt",
+                "description": "Hash/length of the canonical public case bytes, excluding the envelope."
+              },
+              "sequence": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sequence",
+              "case"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "LifecycleState": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "active",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "case_id": {
+                    "format": "uuid",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "durably_staged": {
+                    "type": "boolean"
+                  },
+                  "in_progress": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "const": "closing",
+                    "type": "string"
+                  },
+                  "last_failure": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "reason",
+                  "case_id",
+                  "durably_staged",
+                  "in_progress",
+                  "last_failure"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "cleanup_pending": {
+                    "type": "boolean"
+                  },
+                  "kind": {
+                    "const": "published",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "receipt": {
+                    "$ref": "#/$defs/Receipt"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "reason",
+                  "receipt",
+                  "cleanup_pending"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Receipt": {
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "case_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "case_id",
+              "sha256",
+              "bytes"
+            ],
+            "type": "object"
+          },
+          "SessionInfo": {
+            "additionalProperties": false,
+            "properties": {
+              "checkpoint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/CheckpointInfo"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expires_in_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "state": {
+                "$ref": "#/$defs/LifecycleState"
+              },
+              "twin_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "twin_id",
+              "expires_in_seconds",
+              "state",
+              "checkpoint"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SessionInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    }
+  ]
+}

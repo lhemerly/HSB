@@ -1,0 +1,22 @@
+//! Validated geometry and spatial queries. Positions and radii are in metres.
+//! This crate has no dependency on file formats, solvers, API or GPU runtimes.
+pub mod centerline;
+pub mod centerline_index;
+pub mod centerline_refit;
+pub mod csg;
+pub mod embedding;
+pub mod extraction;
+pub mod kdtree;
+pub mod lumen;
+pub mod lumen_union;
+pub mod mesh;
+pub mod planar_remesh;
+pub mod segmentation;
+pub mod spatial;
+pub mod spline;
+pub mod surface_ops;
+
+pub use kdtree::PointIndex;
+pub use mesh::{HalfEdge, HalfEdgeMesh, TriangleMesh};
+pub use nalgebra::{Point3, Vector3};
+pub use spatial::SurfaceIndex;

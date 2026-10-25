@@ -1,0 +1,40 @@
+use serde::Serialize;
+
+pub const POLICY_VERSION: &str = "individual-cases-v1";
+pub const SCHEMA_VERSION: u32 = 2;
+
+pub const DISCLOSURE: &str = "This service retains de-identified individual cases for an open scientific dataset. Published cases contain generalized hemodynamic inputs, vessel measurements, virtual interventions and simulation summaries. Names, patient identifiers, dates, source filenames, free text, raw images, original surface meshes and original spatial coordinates are excluded. Clinical values and anatomical measurements are rounded and bounded. Dataset case IDs are random and independent of session IDs. De-identification reduces identification risk but does not guarantee that an individual can never be recognized from unusual measurements or outside information. De-identified checkpoints are saved during active sessions. After an unexpected service stop, the last durable snapshot may be published; interrupted work is not resumed. Ending or deleting a session does not delete its published scientific case. Public copies may remain available indefinitely.";
+
+#[derive(Debug, Clone, Serialize, schemars::JsonSchema)]
+pub struct DataPolicy {
+    pub version: &'static str,
+    pub schema_version: u32,
+    pub disclosure: &'static str,
+    pub publication_unit: &'static str,
+    pub retention: &'static str,
+    pub raw_input_retained: bool,
+    pub raw_input_handling: &'static str,
+    pub acknowledgment_required: bool,
+}
+
+pub fn current_policy() -> DataPolicy {
+    DataPolicy {
+        version: POLICY_VERSION,
+        schema_version: SCHEMA_VERSION,
+        disclosure: DISCLOSURE,
+        publication_unit: "individual_deidentified_case",
+        retention: "indefinite_public_scientific_dataset",
+        raw_input_retained: false,
+        raw_input_handling: "Raw uploads are not persisted by the application. Active checkpoints contain only generalized scientific fields. Live anatomy remains in process memory until final de-identified staging succeeds; worker and response copies can outlive session closure. Complete memory erasure and OS page locking are not guaranteed.",
+        acknowledgment_required: true,
+    }
+}
+
+pub fn check_acknowledgment(version: &str) -> hemo_core::Result<()> {
+    if version != POLICY_VERSION {
+        return Err(hemo_core::Error::InvalidInput(
+            "current dataset retention policy must be acknowledged",
+        ));
+    }
+    Ok(())
+}

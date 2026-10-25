@@ -1,0 +1,637 @@
+//! Synchronous MCP application adapter. The protocol supplies a trusted owner;
+//! arguments cannot impersonate another owner or choose local files/URLs.
+use crate::inputs::*;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use hemo_core::{
+    Error, Length, Pressure, Time,
+    uom::si::{length::meter, pressure::pascal, time::second},
+    wall::ElasticWall,
+};
+use hemo_dataset::policy;
+use hemo_geom::extraction::{CenterlineOptions, VoronoiCenterlines};
+use hemo_intervene::{
+    CpuDeformer,
+    revision::{BranchInterval, Intervention, InterventionEngine, RevisionOptions},
+};
+use hemo_io::{Limits, export::*};
+use hemo_lifecycle::{Clock, CloseReason, OwnerId, SessionError, SessionRegistry};
+use hemo_service::{
+    inputs::{CreateOptions, InterventionInput},
+    records::*,
+};
+use hemo_twin_state::{
+    DigitalTwin, SimulationRequest, TwinError, TwinLimits, twin::CancellationHandle,
+};
+use schemars::JsonSchema;
+use serde::Serialize;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::sync::{
+    Arc, Mutex,
+    atomic::{AtomicBool, Ordering},
+};
+use uuid::Uuid;
+use zeroize::Zeroizing;
+
+#[derive(Clone, Copy)]
+pub struct ServiceOptions {
+    pub input_bytes: usize,
+    pub signal_bytes: usize,
+    pub export_bytes: usize,
+    pub centerlines: CenterlineOptions,
+    pub twins: TwinLimits,
+}
+impl Default for ServiceOptions {
+    fn default() -> Self {
+        Self {
+            input_bytes: 500_000_000,
+            signal_bytes: 8_000_000,
+            export_bytes: 16_000_000,
+            centerlines: Default::default(),
+            twins: Default::default(),
+        }
+    }
+}
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ToolError {
+    pub code: &'static str,
+    pub message: &'static str,
+}
+pub type Result<T> = std::result::Result<T, ToolError>;
+impl ToolError {
+    pub fn invalid() -> Self {
+        Self {
+            code: "invalid_arguments",
+            message: "invalid tool arguments or unknown fields",
+        }
+    }
+    pub fn unsupported(message: &'static str) -> Self {
+        Self {
+            code: "unsupported",
+            message,
+        }
+    }
+    pub fn capacity() -> Self {
+        Self {
+            code: "capacity",
+            message: "work capacity reached; reconcile state before retrying",
+        }
+    }
+}
+impl From<Error> for ToolError {
+    fn from(e: Error) -> Self {
+        match e {
+            Error::InvalidInput(message) => Self {
+                code: "invalid_input",
+                message,
+            },
+            Error::ResourceLimit(message) => Self {
+                code: "model_limit",
+                message,
+            },
+            Error::Numerical(message) => Self {
+                code: "numerical_failure",
+                message,
+            },
+            Error::Unsupported(message) => Self::unsupported(message),
+            Error::Cancelled => Self {
+                code: "cancelled",
+                message: "request cancelled",
+            },
+        }
+    }
+}
+impl From<TwinError> for ToolError {
+    fn from(e: TwinError) -> Self {
+        match e {
+            TwinError::Model(e) => e.into(),
+            TwinError::Busy => Self {
+                code: "simulation_busy",
+                message: "simulation already in progress",
+            },
+            TwinError::StaleSimulation => Self {
+                code: "stale_simulation",
+                message: "simulation state changed",
+            },
+            TwinError::UnknownRevision => Self {
+                code: "not_found",
+                message: "revision not found",
+            },
+        }
+    }
+}
+impl From<SessionError> for ToolError {
+    fn from(e: SessionError) -> Self {
+        match e {
+            SessionError::Model(e) => e.into(),
+            SessionError::Twin(e) => e.into(),
+            SessionError::NotFound => Self {
+                code: "not_found",
+                message: "session not found",
+            },
+            SessionError::Closed => Self {
+                code: "closed",
+                message: "session is closing or closed",
+            },
+            SessionError::Expired => Self {
+                code: "expired",
+                message: "session expired",
+            },
+            SessionError::Lock => Self {
+                code: "internal",
+                message: "operation failed",
+            },
+            SessionError::Storage(_) => Self {
+                code: "retention_unavailable",
+                message: "scientific storage unavailable",
+            },
+            SessionError::RecoveryRequired => Self {
+                code: "recovery_required",
+                message: "scientific recovery must finish before creating sessions",
+            },
+            SessionError::RetentionPending => Self {
+                code: "retention_pending",
+                message: "scientific checkpoint pending; operation may have taken effect; inspect session status before retrying",
+            },
+        }
+    }
+}
+#[derive(Default)]
+pub struct Cancellation {
+    cancelled: AtomicBool,
+    simulation: Mutex<Option<CancellationHandle>>,
+}
+impl Cancellation {
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::Release);
+        if let Ok(handle) = self.simulation.lock()
+            && let Some(handle) = &*handle
+        {
+            handle.cancel();
+        }
+    }
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::Acquire)
+    }
+    fn check(&self) -> Result<()> {
+        if self.is_cancelled() {
+            Err(Error::Cancelled.into())
+        } else {
+            Ok(())
+        }
+    }
+    fn attach(&self, handle: CancellationHandle) -> Result<()> {
+        let mut guard = self.simulation.lock().map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        if self.is_cancelled() {
+            handle.cancel();
+        }
+        *guard = Some(handle);
+        Ok(())
+    }
+}
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunData {
+    pub run: RunInfo,
+    pub cardiac_cycles: u32,
+    pub cycle_period_seconds: f64,
+    pub three_dimensional_fields: bool,
+}
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct PressureDrop {
+    pub branch_id: u32,
+    pub mean_pressure_drop_pa: f64,
+    pub mean_pressure_drop_mmhg: f64,
+}
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MetricsData {
+    pub run: RunInfo,
+    pub start_time_seconds: f64,
+    pub duration_seconds: f64,
+    pub samples: usize,
+    pub location_semantics: &'static str,
+    pub pressure_drop: Vec<PressureDrop>,
+    pub clinical_validation: bool,
+}
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportData {
+    pub twin_id: Uuid,
+    pub revision_id: Uuid,
+    pub media_type: String,
+    pub content_encoding: Option<String>,
+    pub bytes: usize,
+    pub sha256: String,
+    pub payload_base64: String,
+    pub included_fields: Vec<String>,
+}
+
+pub struct Service {
+    pub registry: Arc<SessionRegistry>,
+    pub owner: OwnerId,
+    pub clock: Arc<dyn Clock>,
+    pub options: ServiceOptions,
+}
+impl Service {
+    pub fn new(
+        registry: Arc<SessionRegistry>,
+        owner: OwnerId,
+        clock: Arc<dyn Clock>,
+        options: ServiceOptions,
+    ) -> Result<Self> {
+        if !(1..=500_000_000).contains(&options.input_bytes)
+            || !(1..=16_000_000).contains(&options.signal_bytes)
+            || !(1..=16_000_000).contains(&options.export_bytes)
+        {
+            return Err(ToolError::invalid());
+        }
+        Ok(Self {
+            registry,
+            owner,
+            clock,
+            options,
+        })
+    }
+    pub fn execute(&self, name: &str, arguments: Value, cancel: &Cancellation) -> Result<Value> {
+        cancel.check()?;
+        fn parse<T: serde::de::DeserializeOwned>(arguments: Value) -> Result<T> {
+            serde_json::from_value(arguments).map_err(|_| ToolError::invalid())
+        }
+        match name {
+            "create_twin_from_mesh" => self.create(parse(arguments)?, cancel).map(|v| json!(v)),
+            "apply_intervention" => self.apply(parse(arguments)?).map(|v| json!(v)),
+            "run_simulation" => self.run(parse(arguments)?, cancel).map(|v| json!(v)),
+            "query_clinical_metrics" => self.metrics(parse(arguments)?).map(|v| json!(v)),
+            "export_visualization_payload" => self.export(parse(arguments)?).map(|v| json!(v)),
+            "destroy_twin" => {
+                let input: Destroy = parse(arguments)?;
+                let status =
+                    self.registry
+                        .close(input.twin_id, self.owner, CloseReason::Explicit)?;
+                Ok(json!(session_info(status, self.clock.now())))
+            }
+            _ => Err(ToolError {
+                code: "unknown_tool",
+                message: "unknown tool",
+            }),
+        }
+    }
+    fn create(&self, mut input: Create, cancel: &Cancellation) -> Result<CreatedTwin> {
+        let encoded = Zeroizing::new(std::mem::take(&mut input.mesh_base64));
+        if input.policy_ack != policy::POLICY_VERSION {
+            return Err(ToolError {
+                code: "policy_ack_required",
+                message: policy::DISCLOSURE,
+            });
+        }
+        if encoded.len() > self.options.input_bytes
+            || input
+                .inflow_csv
+                .as_ref()
+                .is_some_and(|s| s.len() > self.options.signal_bytes)
+        {
+            return Err(Error::ResourceLimit("MCP input bytes").into());
+        }
+        let mesh = Zeroizing::new(
+            STANDARD
+                .decode(encoded.as_bytes())
+                .map_err(|_| ToolError::invalid())?,
+        );
+        let clinical=Zeroizing::new(serde_json::to_vec(&json!({"systolic_bp_mmhg":input.systolic_bp_mmhg,"diastolic_bp_mmhg":input.diastolic_bp_mmhg,"heart_rate_bpm":input.heart_rate_bpm,"cardiac_output_l_min":input.cardiac_output_l_min,"cardiac_output_origin":input.cardiac_output_origin})).map_err(|_|ToolError::invalid())?);
+        let signal = input.inflow_csv.map(Zeroizing::new);
+        let options = CreateOptions {
+            mesh_format: input.mesh_format,
+            geometry_units: input.geometry_units,
+            inlet_boundary: input.inlet_boundary,
+            data_origin: input.data_origin,
+            wall: input.wall,
+            inflow: input.inflow,
+            venous_pressure_mmhg: input.venous_pressure_mmhg,
+            proximal_resistance_fraction: input.proximal_resistance_fraction,
+        };
+        let (twin, context) = hemo_service::inputs::create(
+            options,
+            &mesh,
+            &clinical,
+            signal.as_ref().map(|s| s.as_bytes()),
+            Limits {
+                input_bytes: self.options.input_bytes,
+                ..Default::default()
+            },
+            self.options.centerlines,
+            self.options.twins,
+        )?;
+        cancel.check()?;
+        let info = twin_info(&twin);
+        self.registry.insert(self.owner, twin, context)?;
+        Ok(CreatedTwin {
+            twin: info,
+            policy: policy::current_policy(),
+            lease_seconds: self.registry.idle_ttl().as_secs_f64(),
+        })
+    }
+    fn apply(&self, input: Apply) -> Result<RevisionInfo> {
+        let id = input.twin_id();
+        let engine = InterventionEngine::new(
+            &CpuDeformer,
+            &VoronoiCenterlines,
+            RevisionOptions {
+                centerlines: self.options.centerlines,
+                ..Default::default()
+            },
+        )?;
+        let revision = self
+            .registry
+            .intervene_with(id, self.owner, &engine, |twin| {
+                Ok(vec![intervention(input, twin)?])
+            })?;
+        Ok(RevisionInfo {
+            twin_id: id,
+            revision_id: revision.as_uuid(),
+        })
+    }
+    fn run(&self, input: Run, cancel: &Cancellation) -> Result<RunData> {
+        if input.compute_3d_fields {
+            return Err(ToolError::unsupported(
+                "trained 3D inference is unavailable; explicitly request compute_3d_fields=false for the configured 1D/RCR or closed 0D/1D model",
+            ));
+        }
+        if !(1..=100).contains(&input.cardiac_cycles) {
+            return Err(ToolError::invalid());
+        }
+        let period = self
+            .registry
+            .read_with_context(input.twin_id, self.owner, |_, context| {
+                context.cuff.period().value
+            })?;
+        let job = self
+            .registry
+            .prepare_simulation(input.twin_id, self.owner)?;
+        cancel.attach(job.cancellation_handle())?;
+        let completed = job.execute(SimulationRequest {
+            duration: Time::new::<second>(period * input.cardiac_cycles as f64),
+            sample_interval: Time::new::<second>(input.sample_interval_seconds),
+        });
+        let result = self.registry.commit_simulation(completed)?;
+        Ok(RunData {
+            run: run_info(&result),
+            cardiac_cycles: input.cardiac_cycles,
+            cycle_period_seconds: period,
+            three_dimensional_fields: false,
+        })
+    }
+    fn metrics(&self, input: Metrics) -> Result<MetricsData> {
+        if input.metric_types.is_empty() || input.metric_types.len() > 4 {
+            return Err(ToolError::invalid());
+        }
+        if input
+            .metric_types
+            .iter()
+            .any(|m| *m != Metric::PressureDrop)
+        {
+            return Err(ToolError::unsupported(
+                "FFR/hyperemia and 3D WSS metrics are unavailable; only whole-branch mean pressure_drop is implemented",
+            ));
+        }
+        if input.metric_types.len() != 1 {
+            return Err(ToolError::invalid());
+        }
+        let targets = input
+            .target_locations
+            .map(|locations| {
+                if locations.is_empty() || locations.len() > 256 {
+                    return Err(ToolError::invalid());
+                }
+                let mut ids = std::collections::BTreeSet::new();
+                for location in locations {
+                    let Some(value) = location.strip_prefix("branch:") else {
+                        return Err(ToolError::unsupported(
+                            "anatomical labels are not mapped; use branch:<numeric ID>",
+                        ));
+                    };
+                    let id = value.parse::<u32>().map_err(|_| ToolError::invalid())?;
+                    if !ids.insert(id) {
+                        return Err(ToolError::invalid());
+                    }
+                }
+                Ok(ids)
+            })
+            .transpose()?;
+        let result = self
+            .registry
+            .read(input.twin_id, self.owner, |t| t.latest_result().cloned())?
+            .ok_or(ToolError {
+                code: "no_result",
+                message: "no committed simulation",
+            })?;
+        if input.run_id.is_some_and(|id| id != result.run_id) {
+            return Err(ToolError {
+                code: "run_changed",
+                message: "committed run changed",
+            });
+        }
+        let first = result.frames.first().ok_or(ToolError::invalid())?;
+        let duration = result
+            .frames
+            .last()
+            .ok_or(ToolError::invalid())?
+            .time_seconds
+            - first.time_seconds;
+        if !duration.is_finite() || duration <= 0.0 {
+            return Err(ToolError::invalid());
+        }
+        let mut sums = std::collections::BTreeMap::new();
+        for branch in &first.branches {
+            if targets
+                .as_ref()
+                .is_none_or(|t| t.contains(&branch.branch_id))
+            {
+                sums.insert(branch.branch_id, 0.0);
+            }
+        }
+        if targets.as_ref().is_some_and(|t| t.len() != sums.len()) {
+            return Err(ToolError {
+                code: "not_found",
+                message: "branch not found in committed run",
+            });
+        }
+        for frames in result.frames.windows(2) {
+            let dt = frames[1].time_seconds - frames[0].time_seconds;
+            if !dt.is_finite()
+                || dt <= 0.0
+                || frames
+                    .iter()
+                    .any(|f| f.branches.len() != first.branches.len())
+            {
+                return Err(Error::Numerical("invalid committed frame spacing/shape").into());
+            }
+            for (a, b) in frames[0].branches.iter().zip(&frames[1].branches) {
+                if a.branch_id != b.branch_id {
+                    return Err(Error::Numerical("invalid committed branch order").into());
+                }
+                if let Some(sum) = sums.get_mut(&a.branch_id) {
+                    *sum += 0.5
+                        * dt
+                        * (a.inlet_pressure.value - a.outlet_pressure.value
+                            + b.inlet_pressure.value
+                            - b.outlet_pressure.value);
+                }
+            }
+        }
+        if sums.values().any(|sum| !(sum / duration).is_finite()) {
+            return Err(Error::Numerical("pressure integration overflow").into());
+        }
+        let drops = sums
+            .into_iter()
+            .map(|(id, sum)| {
+                let pressure = sum / duration;
+                PressureDrop {
+                    branch_id: id,
+                    mean_pressure_drop_pa: pressure,
+                    mean_pressure_drop_mmhg: pressure / hemo_core::PA_PER_MMHG,
+                }
+            })
+            .collect();
+        Ok(MetricsData {
+            run: run_info(&result),
+            start_time_seconds: first.time_seconds,
+            duration_seconds: duration,
+            samples: result.frames.len(),
+            location_semantics: "whole branch inlet minus outlet; trapezoidal time mean over the committed run",
+            pressure_drop: drops,
+            clinical_validation: false,
+        })
+    }
+    fn export(&self, input: Export) -> Result<ExportData> {
+        if !input.include_fields.is_empty() {
+            return Err(ToolError::unsupported(
+                "simulated 3D scalar fields are unavailable; omit include_fields for actual geometry",
+            ));
+        }
+        let anatomy = self
+            .registry
+            .read(input.twin_id, self.owner, |t| t.active_revision().clone())?;
+        let payload = BufferVisualizationExporter.export(
+            anatomy.surface().mesh(),
+            &VertexFields::default(),
+            ExportOptions {
+                format: match input.output_format {
+                    Format::Gltf => ExportFormat::Gltf,
+                    Format::Glb => ExportFormat::Glb,
+                    Format::Vtp => ExportFormat::Vtp,
+                },
+                compression: if input.gzip {
+                    Compression::Gzip
+                } else {
+                    Compression::None
+                },
+                maximum_bytes: self.options.export_bytes,
+            },
+        )?;
+        Ok(ExportData {
+            twin_id: input.twin_id,
+            revision_id: anatomy.id().as_uuid(),
+            media_type: payload.media_type.into(),
+            content_encoding: payload.content_encoding.map(str::to_owned),
+            bytes: payload.bytes.len(),
+            sha256: format!("{:x}", Sha256::digest(&payload.bytes)),
+            payload_base64: STANDARD.encode(&payload.bytes),
+            included_fields: vec![],
+        })
+    }
+    pub fn status(&self, id: Uuid) -> Result<StatusInfo> {
+        let (status, twin) = self.registry.read_status(id, self.owner, twin_info)?;
+        Ok(StatusInfo {
+            session: session_info(status, self.clock.now()),
+            twin,
+        })
+    }
+}
+fn intervention(input: Apply, twin: &DigitalTwin) -> std::result::Result<Intervention, TwinError> {
+    let mm = |value| Length::new::<meter>(value * 0.001);
+    Ok(match input {
+        Apply::Stent { parameters: p, .. } => {
+            let interval = BranchInterval::new(p.centerline_branch_id, p.start_s, p.end_s)?;
+            let wall = if let Some(wall) = p.effective_wall {
+                if p.stiffness_multiplier.is_some() {
+                    return Err(Error::InvalidInput(
+                        "choose effective_wall or stiffness_multiplier",
+                    )
+                    .into());
+                }
+                wall.convert()?
+            } else {
+                let anatomy = twin.active_revision();
+                let mut points = vec![p.start_s, p.end_s];
+                for patch in anatomy.wall_patches() {
+                    let i = patch.interval();
+                    if i.branch_id() == p.centerline_branch_id {
+                        for s in [i.start_s(), i.end_s()] {
+                            if s > p.start_s && s < p.end_s {
+                                points.push(s);
+                            }
+                        }
+                    }
+                }
+                points.sort_by(f64::total_cmp);
+                let baseline = anatomy.section(p.centerline_branch_id, p.start_s)?.wall;
+                for s in points
+                    .iter()
+                    .copied()
+                    .chain(points.windows(2).map(|w| 0.5 * (w[0] + w[1])))
+                {
+                    if anatomy.section(p.centerline_branch_id, s)?.wall != baseline {
+                        return Err(Error::Unsupported(
+                            "heterogeneous wall interval requires explicit effective_wall",
+                        )
+                        .into());
+                    }
+                }
+                let multiplier = p.stiffness_multiplier.unwrap_or(3.0);
+                if !multiplier.is_finite() || multiplier <= 0.0 {
+                    return Err(Error::InvalidInput("stiffness multiplier must be positive").into());
+                }
+                ElasticWall::new(
+                    Pressure::new::<pascal>(baseline.young_modulus().value * multiplier),
+                    baseline.thickness(),
+                    baseline.poisson_ratio(),
+                )?
+            };
+            Intervention::Stent {
+                interval,
+                target_radius: mm(p.target_radius_mm),
+                blend: mm(p.blend_mm),
+                effective_wall: wall,
+            }
+        }
+        Apply::Angioplasty { parameters: p, .. } => {
+            BranchInterval::new(p.centerline_branch_id, p.start_s, p.end_s)?;
+            Intervention::Angioplasty {
+                branch_id: p.centerline_branch_id,
+                center_s: 0.5 * (p.start_s + p.end_s),
+                balloon_length: Length::new::<meter>(
+                    twin.active_revision()
+                        .centerlines()
+                        .branch_length_m(p.centerline_branch_id)?
+                        * (p.end_s - p.start_s),
+                ),
+                nominal_radius: mm(p.target_radius_mm),
+                blend: mm(p.blend_mm),
+                retained_fraction: p.retained_fraction,
+            }
+        }
+        Apply::Occlude { parameters: p, .. } => InterventionInput::Occlude {
+            branch_id: p.centerline_branch_id,
+            restriction: p.restriction,
+        }
+        .convert()?,
+        Apply::BypassGraft { parameters, .. } => parameters.convert()?,
+        Apply::Resection { parameters, .. } => parameters.convert()?,
+    })
+}

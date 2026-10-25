@@ -1,0 +1,39 @@
+{
+  "verified": true,
+  "recorded_utc": "2026-10-25T23:08:42.007413+00:00",
+  "source_files": 231,
+  "successful_commands": 22,
+  "test_counts": {
+    "test-default": {
+      "passed": 296,
+      "failed": 0,
+      "ignored": 3
+    },
+    "test-msrv-cpu": {
+      "passed": 296,
+      "failed": 0,
+      "ignored": 0
+    },
+    "gpu-intervention": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "gpu-reductions": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "parity_reports": 6,
+  "checks_sha256": "2468a7611165928bde8a2de8f62baca25360b40dbfa83f58dbaaf7ec5afebdfd",
+  "equivariance_sha256": "7c07101d0ca1c1d2545f54c23d865c7eee4f2177eab3e22336d77a55bfd64f6c",
+  "documentation_sha256": {
+    "README.md": "a209a105d4c8920acc9b38a1688ac7a4fbf12b897024c80f65203dead409d743",
+    "docs/implementation-status.md": "846a963d569d3a998f03ea9c804671e011ae89c24f366eb80e0ab04f683fc445",
+    "docs/surrogate-3d.md": "89cfbcd561be4feee4a80aa10f592695a2932b830b692c1d1c39a84b229cd0f3"
+  },
+  "local_document_links_checked": 141,
+  "full_system_complete": false,
+  "scientific_acceptance": false
+}

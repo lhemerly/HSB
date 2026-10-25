@@ -1,0 +1,23 @@
+[package]
+name = "hemo-lifecycle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+hemo-core.workspace = true
+hemo-dataset.workspace = true
+hemo-twin-state.workspace = true
+hemo-intervene.workspace = true
+thiserror.workspace = true
+uuid = { version = "1.18", features = ["v4"] }
+
+[dev-dependencies]
+hemo-geom.workspace = true
+hemo-solver-1d.workspace = true
+serde_json.workspace = true
+tempfile = "3"
+
+[lints]
+workspace = true

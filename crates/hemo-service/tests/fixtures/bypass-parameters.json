@@ -1,0 +1,11 @@
+{
+  "proximal": { "branch_id": 0, "normalized_s": 0.25 },
+  "distal": { "branch_id": 0, "normalized_s": 0.75 },
+  "control_points_mm": [[12, 0, 10], [12, 0, 30]],
+  "lumen_radius_mm": 0.5,
+  "effective_wall": {
+    "young_modulus_pa": 600000,
+    "thickness_mm": 0.2,
+    "poisson_ratio": 0.5
+  }
+}

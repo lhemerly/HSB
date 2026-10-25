@@ -1,0 +1,6 @@
+/target/
+/data/
+*.profraw
+.env
+__pycache__/
+

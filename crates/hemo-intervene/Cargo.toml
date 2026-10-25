@@ -1,0 +1,34 @@
+[package]
+name = "hemo-intervene"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["gpu"]
+gpu = ["dep:wgpu", "dep:pollster"]
+
+[dependencies]
+hemo-core.workspace = true
+hemo-geom.workspace = true
+rayon.workspace = true
+serde.workspace = true
+zeroize.workspace = true
+uuid = { version = "1.18", features = ["v4", "serde"] }
+wgpu = { version = "27.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "dx12", "wgsl"], optional = true }
+pollster = { version = "1.0.1", optional = true }
+
+[dev-dependencies]
+boolmesh = { version = "=0.2.1", default-features = false }
+serde_json.workspace = true
+hemo-io.workspace = true
+hemo-solver-1d.workspace = true
+naga = { version = "27.0.3", features = ["wgsl-in"] }
+
+[lints]
+workspace = true
+
+[[example]]
+name = "benchmark_deformation"
+required-features = ["gpu"]

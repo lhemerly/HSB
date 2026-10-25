@@ -1,0 +1,52 @@
+//! One inventory for HTTP registration and OpenAPI. Handlers are selected
+//! exhaustively in transport; metadata is selected exhaustively in openapi.
+use axum::routing::MethodFilter;
+
+macro_rules! endpoints {
+    ($($name:ident => ($method:ident, $path:literal, $protected:literal)),+ $(,)?) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub(crate) enum Endpoint { $($name),+ }
+        impl Endpoint {
+            pub const ALL: &'static [Self] = &[$(Self::$name),+];
+            pub fn path(self) -> &'static str {
+                match self { $(Self::$name => $path),+ }
+            }
+            pub fn method(self) -> &'static str {
+                match self { $(Self::$name => stringify!($method)),+ }
+            }
+            pub fn filter(self) -> MethodFilter {
+                match self { $(Self::$name => MethodFilter::$method),+ }
+            }
+            pub fn protected(self) -> bool {
+                match self { $(Self::$name => $protected),+ }
+            }
+        }
+    }
+}
+endpoints! {
+    Create => (POST, "/v1/twins", true),
+    Status => (GET, "/v1/twins/{id}", true),
+    Close => (DELETE, "/v1/twins/{id}", true),
+    Intervene => (POST, "/v1/twins/{id}/intervene", true),
+    Simulate => (POST, "/v1/twins/{id}/simulate", true),
+    Cancel => (DELETE, "/v1/twins/{id}/simulation", true),
+    Result => (GET, "/v1/twins/{id}/result", true),
+    Geometry => (GET, "/v1/twins/{id}/geometry", true),
+    Stream => (GET, "/v1/twins/{id}/stream", true),
+    Ticket => (POST, "/v1/twins/{id}/stream-ticket", true),
+    Policy => (GET, "/v1/data-policy", false),
+    DatasetSchema => (GET, "/v1/dataset/schema", false),
+    Cases => (GET, "/v1/dataset/cases", false),
+    Case => (GET, "/v1/dataset/cases/{id}", false),
+    Capabilities => (GET, "/v1/capabilities", false),
+    OpenApi => (GET, "/v1/openapi.json", false),
+}
+
+pub(crate) fn capabilities() -> serde_json::Value {
+    serde_json::json!({
+        "solvers":hemo_service::capabilities::SOLVERS, "interventions":hemo_service::capabilities::INTERVENTIONS,
+        "geometry_fields":[], "mesh_formats":["stl","ply","vtp","gltf","glb"],
+        "waveform_stream":{"protocol":"hemo.waveforms.v1","cadence_hz":60,"browser_tickets":true},
+        "clinical_validation":false
+    })
+}

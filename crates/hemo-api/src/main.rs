@@ -1,0 +1,115 @@
+//! Local server host; TLS and externally provisioned identities belong at the
+//! deployment boundary. No uploaded body, credential or patient value is logged.
+use hemo_api::{Api, ApiOptions, auth::StaticTokens};
+use hemo_dataset::{FileDataset, FileOutbox};
+use hemo_lifecycle::{MonotonicClock, OwnerId, SessionState};
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use uuid::Uuid;
+
+#[tokio::main]
+async fn main() {
+    if run().await.is_err() {
+        eprintln!("hemo-api failed; check private configuration and storage availability");
+        std::process::exit(1);
+    }
+}
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let token = zeroize::Zeroizing::new(std::env::var("HEMO_API_TOKEN")?);
+    let owner = OwnerId::from_uuid(Uuid::parse_str(&std::env::var("HEMO_OWNER_ID")?)?);
+    let auth = Arc::new(StaticTokens::new(vec![(token, owner)])?);
+    let root = PathBuf::from(
+        std::env::var("HEMO_DATA_DIRECTORY").unwrap_or_else(|_| "data/service".into()),
+    );
+    let repository = Arc::new(FileDataset::open(root.join("dataset"))?);
+    let outbox = Arc::new(FileOutbox::open(root.join("outbox"))?);
+    let api = Api::new(
+        repository,
+        outbox,
+        Arc::new(hemo_dataset::FileCheckpoints::open(
+            root.join("checkpoints"),
+        )?),
+        auth,
+        Arc::new(MonotonicClock::default()),
+        ApiOptions::default(),
+    )?;
+    let recovery_api = api.clone();
+    tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {
+        let mut after = None;
+        loop {
+            let page = recovery_api
+                .registry()
+                .recover_pending(after, 100)
+                .map_err(|_| hemo_lifecycle::SessionError::Lock)?;
+            if page
+                .iter()
+                .any(|outcome| outcome.error.is_some() || outcome.cleanup_pending)
+            {
+                return Err(hemo_lifecycle::SessionError::Lock);
+            }
+            after = page.last().map(|outcome| outcome.case_id);
+            if page.len() < 100 {
+                break;
+            }
+        }
+        Ok(())
+    })
+    .await??;
+    let reaper = api.registry().start_reaper(Duration::from_secs(1))?;
+    let address = std::env::var("HEMO_BIND_ADDRESS").unwrap_or_else(|_| "127.0.0.1:3000".into());
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    eprintln!(
+        "hemo-api listening on {}; retention policy: individual-cases-v1",
+        listener.local_addr()?
+    );
+    let shutdown_api = api.clone();
+    let shutdown = async move {
+        shutdown_signal().await;
+        let mut reported = false;
+        loop {
+            match shutdown_api.shutdown().await {
+                Ok(statuses)
+                    if statuses.iter().all(|s| {
+                        matches!(
+                            s.state,
+                            SessionState::Published {
+                                cleanup_pending: false,
+                                ..
+                            }
+                        )
+                    }) =>
+                {
+                    break;
+                }
+                _ => {
+                    if !reported {
+                        eprintln!(
+                            "finalization pending; admission stopped, retaining memory and retrying storage before exit"
+                        );
+                        reported = true;
+                    }
+                }
+            }
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+    };
+    let result = axum::serve(listener, api.router())
+        .with_graceful_shutdown(shutdown)
+        .await;
+    reaper
+        .stop()
+        .map_err(|_| std::io::Error::other("reaper failed"))?;
+    result?;
+    Ok(())
+}
+async fn shutdown_signal() {
+    #[cfg(unix)]
+    {
+        if let Ok(mut terminate) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            tokio::select! { _ = tokio::signal::ctrl_c() => {}, _ = terminate.recv() => {} }
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}

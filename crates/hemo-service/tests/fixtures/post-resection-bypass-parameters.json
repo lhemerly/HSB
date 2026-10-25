@@ -1,0 +1,86 @@
+{
+  "distal": {
+    "proximal": {
+      "branch_id": 1,
+      "normalized_s": 0.32
+    },
+    "distal": {
+      "branch_id": 1,
+      "normalized_s": 0.66
+    },
+    "control_points_mm": [
+      [
+        -12,
+        0,
+        14.214400000000001
+      ],
+      [
+        -12,
+        0,
+        18.6922
+      ]
+    ],
+    "lumen_radius_mm": 0.25,
+    "effective_wall": {
+      "young_modulus_pa": 1200000,
+      "thickness_mm": 0.2,
+      "poisson_ratio": 0.5
+    }
+  },
+  "middle": {
+    "proximal": {
+      "branch_id": 1,
+      "normalized_s": 0.25
+    },
+    "distal": {
+      "branch_id": 3,
+      "normalized_s": 0.75
+    },
+    "control_points_mm": [
+      [
+        2.999999999999999,
+        -4.55894972589213e-16,
+        17.435
+      ],
+      [
+        5.715160928935275,
+        5.812461593323262e-16,
+        22.631021823064934
+      ]
+    ],
+    "lumen_radius_mm": 0.25,
+    "effective_wall": {
+      "young_modulus_pa": 1200000,
+      "thickness_mm": 0.2,
+      "poisson_ratio": 0.5
+    }
+  },
+  "graft": {
+    "proximal": {
+      "branch_id": 1,
+      "normalized_s": 0.25
+    },
+    "distal": {
+      "branch_id": 1,
+      "normalized_s": 0.75
+    },
+    "control_points_mm": [
+      [
+        -12.0,
+        -1.3736653168027985e-16,
+        15.0
+      ],
+      [
+        -12.0,
+        1.7645278369941077e-16,
+        24.999999999999996
+      ]
+    ],
+    "lumen_radius_mm": 0.25,
+    "effective_wall": {
+      "young_modulus_pa": 1200000,
+      "thickness_mm": 0.2,
+      "poisson_ratio": 0.5
+    }
+  }
+}

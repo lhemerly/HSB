@@ -1,0 +1,261 @@
+{
+  "passed": true,
+  "schema": "segnn-hemodynamics-fimh2023-per-case-v1",
+  "normalization": "per_case_statistics_with_frozen_affine_parameters",
+  "sample": "sample-0019",
+  "data_kind": "released_synthetic_coronary_CFD",
+  "held_out_status": "not_verified_for_released_checkpoint",
+  "checkpoint_sha256": "b9540e1bec63c2c58944220b6a1e291e68e44927f6e3d2597aea24fbfbf4bf2a",
+  "dataset_sha256": "7c6b6d2f33b0a9036704bc4555daf76199e01fff10835c61027d4e416dc2c7ad",
+  "source_units": "unspecified_source_units",
+  "stage_errors": [
+    {
+      "stage": "embedding",
+      "shape": [
+        160363,
+        24
+      ],
+      "relative_l2": 3.4467991566670655e-08,
+      "maximum_absolute_error": 1.1920928955078125e-07,
+      "maximum_error_over_reference_peak": 2.412499837156261e-07,
+      "native_sha256": "fef099263465e21d2f0da3c420237d01ec3c681aa8fbf015d1f00f8b7486a226"
+    },
+    {
+      "stage": "layer0",
+      "shape": [
+        160363,
+        24
+      ],
+      "relative_l2": 1.869511297726132e-05,
+      "maximum_absolute_error": 0.0002970695495605469,
+      "maximum_error_over_reference_peak": 1.6111891734708158e-05,
+      "native_sha256": "9f09a91923093079012c52fb49e1f1dc2a7c06a15db18101bc46cb9ff5524358"
+    },
+    {
+      "stage": "layer1",
+      "shape": [
+        6415,
+        24
+      ],
+      "relative_l2": 1.490279351940648e-05,
+      "maximum_absolute_error": 0.00033605098724365234,
+      "maximum_error_over_reference_peak": 4.104240188230734e-05,
+      "native_sha256": "562ce616ab0e7ff95e9e1eea4390d7e5b165774cc89189530f9de51fac63a14b"
+    },
+    {
+      "stage": "layer2",
+      "shape": [
+        642,
+        24
+      ],
+      "relative_l2": 1.4648042905810348e-05,
+      "maximum_absolute_error": 0.00018215179443359375,
+      "maximum_error_over_reference_peak": 3.3229943554330436e-05,
+      "native_sha256": "fb7188384dd9d2f81107361533c64ca76cca16514d093c4d90ff3e9f46e508e3"
+    },
+    {
+      "stage": "layer3",
+      "shape": [
+        642,
+        24
+      ],
+      "relative_l2": 1.3868204403534556e-05,
+      "maximum_absolute_error": 0.00013148784637451172,
+      "maximum_error_over_reference_peak": 1.8963112808549446e-05,
+      "native_sha256": "9187ee3b54f48e87564d2a8e31d3b807184d2ef7febcac3c2e8fc708b7db317c"
+    },
+    {
+      "stage": "layer4",
+      "shape": [
+        642,
+        24
+      ],
+      "relative_l2": 1.2052367753975956e-05,
+      "maximum_absolute_error": 0.00014466047286987305,
+      "maximum_error_over_reference_peak": 2.5229218940804416e-05,
+      "native_sha256": "a74bb02c73986d778955581a96097d785656eef3e08a37033a133ebaebe1de34"
+    },
+    {
+      "stage": "layer5",
+      "shape": [
+        6415,
+        24
+      ],
+      "relative_l2": 8.745420691816019e-06,
+      "maximum_absolute_error": 0.000164031982421875,
+      "maximum_error_over_reference_peak": 1.6959795031016703e-05,
+      "native_sha256": "d503dd3b8aef29de74c6f8e78aea4653c10f5e76c9cdf312f81c87ff00455e0b"
+    },
+    {
+      "stage": "layer6",
+      "shape": [
+        160363,
+        24
+      ],
+      "relative_l2": 8.76289475738506e-06,
+      "maximum_absolute_error": 0.0002930164337158203,
+      "maximum_error_over_reference_peak": 1.780058982667179e-05,
+      "native_sha256": "cfa351df2353c7b071db0fe2afd77b3a8f739a011b9edd732fb5d0e7fff80d63"
+    },
+    {
+      "stage": "layer7",
+      "shape": [
+        160363,
+        24
+      ],
+      "relative_l2": 3.457681932499137e-06,
+      "maximum_absolute_error": 0.0007143020629882812,
+      "maximum_error_over_reference_peak": 1.1374341138631988e-05,
+      "native_sha256": "6e7a7c834ba998a65be4b51f4c2145c5706d93379182e732abf9502bd6586817"
+    },
+    {
+      "stage": "ambient0",
+      "shape": [
+        160363,
+        24
+      ],
+      "relative_l2": 3.3631336160812237e-06,
+      "maximum_absolute_error": 0.0004863739013671875,
+      "maximum_error_over_reference_peak": 8.670125196607838e-06,
+      "native_sha256": "15eef77374201105a87b1fcf0ad69815584b87d60bb03842601450d88a53a7ea"
+    },
+    {
+      "stage": "ambient1",
+      "shape": [
+        160363,
+        3
+      ],
+      "relative_l2": 3.3492814500114914e-06,
+      "maximum_absolute_error": 0.00019741058349609375,
+      "maximum_error_over_reference_peak": 8.007289650821826e-06,
+      "native_sha256": "1e0a3cf798e74b002f8292a35d835567e7b1206db964cdbc2d3664f351b3632a"
+    }
+  ],
+  "native": {
+    "backend": {
+      "kind": "Burn NdArray CPU f32"
+    },
+    "graph_preparation_seconds": 0.062372283,
+    "inference_including_graph_upload_and_readback_seconds": [
+      20.846599378,
+      21.046155136
+    ],
+    "maximum_repeat_difference": 0.0,
+    "model_upload_seconds": 0.00014126,
+    "normalization": "per_case_statistics_with_frozen_affine_parameters",
+    "scales": [
+      [
+        160363,
+        2098698
+      ],
+      [
+        6415,
+        85712
+      ],
+      [
+        642,
+        8156
+      ]
+    ],
+    "schema": "segnn-hemodynamics-fimh2023-per-case-v1",
+    "source_units": "unspecified_source_units",
+    "trace": [
+      {
+        "name": "embedding",
+        "shape": [
+          160363,
+          24
+        ]
+      },
+      {
+        "name": "layer0",
+        "shape": [
+          160363,
+          24
+        ]
+      },
+      {
+        "name": "layer1",
+        "shape": [
+          6415,
+          24
+        ]
+      },
+      {
+        "name": "layer2",
+        "shape": [
+          642,
+          24
+        ]
+      },
+      {
+        "name": "layer3",
+        "shape": [
+          642,
+          24
+        ]
+      },
+      {
+        "name": "layer4",
+        "shape": [
+          642,
+          24
+        ]
+      },
+      {
+        "name": "layer5",
+        "shape": [
+          6415,
+          24
+        ]
+      },
+      {
+        "name": "layer6",
+        "shape": [
+          160363,
+          24
+        ]
+      },
+      {
+        "name": "layer7",
+        "shape": [
+          160363,
+          24
+        ]
+      },
+      {
+        "name": "ambient0",
+        "shape": [
+          160363,
+          24
+        ]
+      },
+      {
+        "name": "ambient1",
+        "shape": [
+          160363,
+          3
+        ]
+      }
+    ],
+    "traced_inference_including_io_seconds": 21.439573761
+  },
+  "native_cfd_error": {
+    "relative_l2": 0.09378702892413983,
+    "mean_vector_error_source_units": 0.6550319231325207,
+    "maximum_vector_error_source_units": 6.972653084695444
+  },
+  "python_cfd_error": {
+    "relative_l2": 0.09378688782453537,
+    "mean_vector_error_source_units": 0.6550309062004089,
+    "max_vector_error_source_units": 6.97267484664917
+  },
+  "acceptance": {
+    "relative_l2": 0.0002,
+    "maximum_error_over_reference_peak": 0.0005,
+    "minimum_untraced_repeats": 2,
+    "maximum_repeat_difference": 0.0
+  },
+  "reference_manifest_sha256": "91b20330391ce04c6a40526e89524c2f014ce24f958f12569f93b125f86af8f9",
+  "native_manifest_sha256": "e636f93957b98bfe906dbef3e8ae336652792911479ea15df97c5c35542de3f1"
+}

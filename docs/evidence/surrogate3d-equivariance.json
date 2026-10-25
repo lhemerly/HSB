@@ -1,0 +1,231 @@
+{
+  "passed": true,
+  "scope": "SE(3) transformation on a procedural graph with fixed edge/cluster hierarchy. Operator equivariance, not preprocessing invariance or scientific accuracy.",
+  "rotation": [
+    [
+      0.7627566487885672,
+      -0.4987834446913391,
+      0.41160341353137037
+    ],
+    [
+      0.5717813989102416,
+      0.817505114452744,
+      -0.06893054260524316
+    ],
+    [
+      -0.3021064822030168,
+      0.2879244052619504,
+      0.9087525572263719
+    ]
+  ],
+  "translation_source_units": [
+    0.25,
+    -0.5,
+    0.125
+  ],
+  "graph_sha256": "4ec8ae210d5bbe4722880a2864ea90dbe18160a1613f57ba7a28f13d85385836",
+  "model_sha256": "8b3b31a116aa17ebfc4c57a3219fd8a802088ef39cb20cfc1efe1cf0ebde3cb6",
+  "native_binary_sha256": "21c706daf3e9f46a47e1f9caa683865916b9aed09c2e43666af5ce47bab601f5",
+  "script_sha256": "946174a2e5e08297a27ea331502373de4a12a85f3bcc99155d07dd3b9c86e204",
+  "acceptance_snapshot_sha256": "2468a7611165928bde8a2de8f62baca25360b40dbfa83f58dbaaf7ec5afebdfd",
+  "reports": [
+    {
+      "backend": {
+        "kind": "Burn NdArray CPU f32"
+      },
+      "checks": [
+        {
+          "stage": "embedding",
+          "relative_l2": 4.205315488167174e-08,
+          "maximum_error_over_expected_peak": 8.075148755545285e-08,
+          "baseline_sha256": "1e4fb9f22cbe323727735ff957e5558296796b494cdb0fb4ad4262b2c22a463c",
+          "transformed_sha256": "49e7ecc9db529a863aa463adbd89e9b997c3abfe3cc340fcbcacddaf1cf3dfa0"
+        },
+        {
+          "stage": "layer0",
+          "relative_l2": 9.301463717415314e-07,
+          "maximum_error_over_expected_peak": 1.5856833424800922e-06,
+          "baseline_sha256": "a0624328a0bc3bb44c93ab03ac3ad9105d69f434947eed9a37512a720943bc3d",
+          "transformed_sha256": "dfc006293c02417b24cee8da2ca4cec77e0ab303c370e27ad8c9139c5056c5ad"
+        },
+        {
+          "stage": "layer1",
+          "relative_l2": 5.976360640211046e-07,
+          "maximum_error_over_expected_peak": 1.3046379384697847e-06,
+          "baseline_sha256": "9fe79cce5db1f539075980218e45069b4de894eea190b501cdee3fc5e41ce6d3",
+          "transformed_sha256": "662d6f32755df23badbdaa40be0c1b4824bd8a89998d895c29167ccd51f8ad67"
+        },
+        {
+          "stage": "layer2",
+          "relative_l2": 5.751522106818904e-07,
+          "maximum_error_over_expected_peak": 4.407363024271549e-07,
+          "baseline_sha256": "9e9999b62f90472ee4b6669d8985dcd1fc691bc9e6906298870048bfc4635356",
+          "transformed_sha256": "b135f4069830f3cf6ec539b2fc100ea727fa23d97ac12eadffee956504c43002"
+        },
+        {
+          "stage": "layer3",
+          "relative_l2": 8.179189186030872e-07,
+          "maximum_error_over_expected_peak": 9.718735524510412e-07,
+          "baseline_sha256": "82e3fdf1adc54a2119d33cd2293678e07a4db6f264fd6510d001ccee164af6ae",
+          "transformed_sha256": "f83b7602e41efe1e2883763912329d32e7723e38fb1739ba7a560c22afe1f5d3"
+        },
+        {
+          "stage": "layer4",
+          "relative_l2": 7.276894636560351e-07,
+          "maximum_error_over_expected_peak": 1.1042032186918904e-06,
+          "baseline_sha256": "18e6bb26b5d73556853a9907da076b4e4ad30356c699b84f9d34189312d5092b",
+          "transformed_sha256": "feeeb92854ddc8d89b4db81dc05d38f2c8bb0a4d40192427a4d39403a635ea00"
+        },
+        {
+          "stage": "layer5",
+          "relative_l2": 1.0099788332243105e-06,
+          "maximum_error_over_expected_peak": 1.1555276188709254e-06,
+          "baseline_sha256": "41b3a9dcc1ea16eb944c88bffabf91f5f9b3d37888d519208b2deb809d0ad27c",
+          "transformed_sha256": "a42dc2decfd566369269ec5bb3220ccc6b32edd4788642639e5eba382ae018fd"
+        },
+        {
+          "stage": "layer6",
+          "relative_l2": 1.32508152262557e-06,
+          "maximum_error_over_expected_peak": 1.7293384804762798e-06,
+          "baseline_sha256": "a75e855f2e8f5b094de74279c09dd26396ef908af25d399282a0424bbd35f5c0",
+          "transformed_sha256": "aef26f0ad3777b4be1682828390a443ca47fd0a2c483f6389e11cc3680fb8fde"
+        },
+        {
+          "stage": "layer7",
+          "relative_l2": 1.2389335287972134e-06,
+          "maximum_error_over_expected_peak": 1.8175498317861222e-06,
+          "baseline_sha256": "5a0f0f6f656b4a5a46e8bb1a2e154ff448ba37f3831a7119bbdb564d8c10fa2b",
+          "transformed_sha256": "3375833e337eeff5850a3e216807d101757f3ef614567f879bf581d93742e2f9"
+        },
+        {
+          "stage": "ambient0",
+          "relative_l2": 1.3521305058967768e-06,
+          "maximum_error_over_expected_peak": 2.404708455071673e-06,
+          "baseline_sha256": "3e29e956ac7e9ea8fa1aebb3be4da88a863a03becbf0058e6810e9a33e2c8f41",
+          "transformed_sha256": "047e31ca9110a8f5c3effca89bdf21afeb5cb3c1ca5eb89b5dc4a11ed948b4db"
+        },
+        {
+          "stage": "ambient1",
+          "relative_l2": 1.1955510486238183e-06,
+          "maximum_error_over_expected_peak": 2.6526490769696973e-06,
+          "baseline_sha256": "77d5e22e5bb9ad4eabf3430f5d8e7ff83b99f11a1db041bccf9892544c28691b",
+          "transformed_sha256": "b30ce9e485d6d48b4458dc9b71aba094fc5e6cffab22d81f107d909b5deb96de"
+        }
+      ],
+      "command": [
+        "/home/luizh/Projects/heart/target/release/examples/segnn_inference",
+        "data/surrogate-3d-validation/reference-case-synthetic/model.json",
+        "data/surrogate-3d-validation/equivariance-accepted/rotated-graph.json",
+        "data/surrogate-3d-validation/equivariance-accepted/cpu",
+        "cpu",
+        "2"
+      ],
+      "log_sha256": "966707c5fafd3c5367cbc669cbace9921e220827b4e26b40174c213ede59588f",
+      "baseline_manifest_sha256": "73451fee5b3d3f8cc1cc00a6b4c2d8e6dd2356d7e2000f91778195b1efcfbc03",
+      "transformed_manifest_sha256": "ea188742c646e381f5512c340552d976a0fd8a426f19ba817c53f241a6133677",
+      "maximum_repeat_difference": 0.0
+    },
+    {
+      "backend": {
+        "api": "Vulkan",
+        "device_type": "DiscreteGpu",
+        "driver": "radv",
+        "driver_info": "Mesa 26.2.3-arch3.1",
+        "initialization_seconds": 0.015137438,
+        "kind": "Burn Wgpu f32",
+        "name": "AMD Radeon RX 6600 XT (RADV NAVI23)"
+      },
+      "checks": [
+        {
+          "stage": "embedding",
+          "relative_l2": 4.2804283198611734e-08,
+          "maximum_error_over_expected_peak": 8.075148755545285e-08,
+          "baseline_sha256": "40d8fb0c128ff9a897a5637b3dee93cfb5a88fddbdc7a0e7a64d97a1a2440443",
+          "transformed_sha256": "cff6e6e44a3b00ed9ece702b01c906dba9c5248885c4222ff353f31ec8eadc23"
+        },
+        {
+          "stage": "layer0",
+          "relative_l2": 8.434631460004998e-06,
+          "maximum_error_over_expected_peak": 8.268661908576419e-06,
+          "baseline_sha256": "271a27d12fc7d50b63105cad0418c0cc4f89355571a824e4c3e79e21364581e6",
+          "transformed_sha256": "d6672b1a00e618bda7a9299617d525f3a2299361f7b7cc1a31dd6a4b9795f9d4"
+        },
+        {
+          "stage": "layer1",
+          "relative_l2": 1.2486224654002248e-05,
+          "maximum_error_over_expected_peak": 2.3260056548425316e-05,
+          "baseline_sha256": "fb8a3a850920edfbfc32da93b4089dde5f1e52f50c0775858e42dd5f301076cc",
+          "transformed_sha256": "9ea5e4779964c45c2f7d8f91b19cfff550f1c9437295962d3b12e5524c911417"
+        },
+        {
+          "stage": "layer2",
+          "relative_l2": 1.3410197082120514e-05,
+          "maximum_error_over_expected_peak": 1.5785732528488604e-05,
+          "baseline_sha256": "593e3f89da032a4922ad4cb304be35e1545a80a5ce8a04e0ab5498d3a2bb2ba7",
+          "transformed_sha256": "f50fb146da806fdb1b1384cb658cbfdacd4663c379d5ad2871316a21fbda3d4b"
+        },
+        {
+          "stage": "layer3",
+          "relative_l2": 1.139499550869715e-05,
+          "maximum_error_over_expected_peak": 1.3335084662812809e-05,
+          "baseline_sha256": "2dada049dea6d0031c404b4ac77f00c8c1b1780fdd5831f947ba0317a616f882",
+          "transformed_sha256": "7b6d5897ea4da93119efb1ff222d35803dcc27cf6d878c20d4bd796cc6c99f05"
+        },
+        {
+          "stage": "layer4",
+          "relative_l2": 7.2339547776908895e-06,
+          "maximum_error_over_expected_peak": 7.728429515406412e-06,
+          "baseline_sha256": "83969c14941294b946f51db73f4f058de724cc9caad0fb43de224149ed0c9495",
+          "transformed_sha256": "90f600beb65f1e2409b454c160152e176fa6f0a7a7bc967ba002bfbb9859bdbc"
+        },
+        {
+          "stage": "layer5",
+          "relative_l2": 1.326059885739548e-05,
+          "maximum_error_over_expected_peak": 2.409110340076031e-05,
+          "baseline_sha256": "d2ee09426caaafe6d93153a80b7e9e56c75e6e743346d33a2f520ab2cd1f1f07",
+          "transformed_sha256": "58fa24a306b44217a9e775273ff17ef81409e1220d0f327a411954f282789cf2"
+        },
+        {
+          "stage": "layer6",
+          "relative_l2": 2.1021087522226243e-05,
+          "maximum_error_over_expected_peak": 2.623240000176442e-05,
+          "baseline_sha256": "0585c325e01ae846ba80b87a8d55a020eeed2a7e3e67748c12c66eac00556be1",
+          "transformed_sha256": "13bb484e2959d39afc76693999f1ae0368162423189d91a8d14dfdc0821d1188"
+        },
+        {
+          "stage": "layer7",
+          "relative_l2": 2.4556900092349467e-05,
+          "maximum_error_over_expected_peak": 2.827548925001087e-05,
+          "baseline_sha256": "f9fc7bb04ef85ad1970ed317858c0a74fac2670c382f8d5193dbe24f68176563",
+          "transformed_sha256": "0feddc6680ce7ea99fa43dbd1dcea947bd1782b86bbc2d6c55e3ca91c48de5da"
+        },
+        {
+          "stage": "ambient0",
+          "relative_l2": 2.9055885968268966e-05,
+          "maximum_error_over_expected_peak": 3.480605874635769e-05,
+          "baseline_sha256": "98f74e7dbf2fb378b8bba79480620c79e55013d455bdbcfaed507dfe28bd2762",
+          "transformed_sha256": "a99ec905a4b261f90424af9a26300c1a888cc2592486f75e769fa5dba86a4411"
+        },
+        {
+          "stage": "ambient1",
+          "relative_l2": 2.989111819063221e-05,
+          "maximum_error_over_expected_peak": 4.021406504824111e-05,
+          "baseline_sha256": "d36aa994bbd74f78b64b490e7af7bca703b4e1a9695394e520b9fcd803cb9afc",
+          "transformed_sha256": "d246969f9caa7f8b1d1170766d0a368c9f74b458bbe14972a2cb7266841b40b0"
+        }
+      ],
+      "command": [
+        "/home/luizh/Projects/heart/target/release/examples/segnn_inference",
+        "data/surrogate-3d-validation/reference-case-synthetic/model.json",
+        "data/surrogate-3d-validation/equivariance-accepted/rotated-graph.json",
+        "data/surrogate-3d-validation/equivariance-accepted/gpu",
+        "gpu",
+        "2"
+      ],
+      "log_sha256": "b4ced3fe13372e85cb66dd887da97e1efdf8599e2da88e2542ed9210fa6c07b4",
+      "baseline_manifest_sha256": "709fcd2140c05075f018b531419805828f72e02c63a804795cab4bdb13ea5f15",
+      "transformed_manifest_sha256": "f2b54c7951034ec2bf9b042329233341bfafddf016cec10cd03d27264d911733",
+      "maximum_repeat_difference": 0.0
+    }
+  ]
+}

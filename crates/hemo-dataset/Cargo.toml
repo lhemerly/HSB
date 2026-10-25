@@ -1,0 +1,23 @@
+[package]
+name = "hemo-dataset"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+hemo-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid = { version = "1.18", features = ["v4", "serde"] }
+sha2 = "0.10"
+schemars = { version = "1", features = ["uuid1"] }
+fs2 = "0.4.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints]
+workspace = true
+

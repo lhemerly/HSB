@@ -1,0 +1,117 @@
+# REST adapter and local server
+
+`hemo-api` connects the existing IO, intervention, twin, lifecycle and dataset interfaces. Those modules have no HTTP dependency. The server exposes the CPU 1D wave/RCR and explicitly configured closed 0D/1D solvers; live WebSocket streaming is implemented, and a generated OpenAPI 3.1 contract is served at `/v1/openapi.json`. The separate [MCP adapter](mcp.md) shares scientific types and construction through `hemo-service`. Trained 3D inference remains pending. Geometry export contains the actual surface with no fabricated pressure or shear fields. These are research components without established clinical predictive accuracy.
+
+## Start locally
+
+Build with `cargo build --release -p hemo-api --locked`. Supply a privately provisioned, random bearer token of at least 32 characters in `HEMO_API_TOKEN`, and a stable UUID identity in `HEMO_OWNER_ID`. Run `target/release/hemo-api`. The defaults bind `127.0.0.1:3000` and use separate `dataset`, `outbox` and `checkpoints` directories beneath `data/service`. `HEMO_BIND_ADDRESS` and `HEMO_DATA_DIRECTORY` override those defaults. No token is embedded in examples, returned by a route or logged.
+
+The library accepts an `Authenticator`, repository, publication outbox, checkpoint store, monotonic clock and limits. `StaticTokens` supports multiple server-provisioned owners, stores only credential digests and compares digests with `subtle`. Tokens cannot select an owner through a request body. Unknown sessions and other owners' sessions return the same 404. Deployments must supply their identity provisioning and TLS boundary; the local host is not a production deployment configuration. No request-body/access-log middleware or disk upload spool is installed.
+
+Startup holds an exclusive checkpoint-store lease and recovers de-identified checkpoints/final outbox records before listening; any unresolved recovery error fails startup. A one-second reaper repairs pending checkpoints and finalizes idle sessions. SIGINT/SIGTERM stops admission, drains admitted workers and closes sessions. If finalization fails, the process retains memory and retries before exiting. Forced termination recovers only the last durable scientific snapshot; raw sessions and later interrupted work are not resumed. See [checkpoints](checkpoints.md) and [lifecycle](lifecycle.md) for ownership, retry and cleanup limits.
+
+See the [OpenAPI contract](openapi.md) for generation, schema checks and host-specific limits.
+
+## Retention and creation
+
+Read `GET /v1/data-policy` before uploading. Every response carries `X-Hemo-Data-Policy: individual-cases-v1`, a policy link, `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`. Creation requires both `Authorization: Bearer …` and **`X-Hemo-Data-Policy-Ack: individual-cases-v1`**. The handler checks credentials and acknowledgment before polling the upload body; absence/mismatch returns 401/428. This does not imply that a network stack or proxy cannot buffer transmitted bytes.
+
+`POST /v1/twins` accepts `multipart/form-data` with exactly one `mesh`, `clinical` and `options` field, plus optional `inflow`. Unknown or duplicate fields are rejected. Filenames are ignored. The entire encoded body, including multipart overhead, is limited to 500,000,000 bytes; options/clinical default to 65,536 bytes each, inflow CSV to 8,000,000 bytes. JSON mutation requests share the 65,536-byte limit. Chunked bodies are limited too. Body consumption has a 120-second deadline; smaller trusted server limits can be configured. These input limits are separate from decoder, centerline and solver work budgets.
+
+Example `options` field, with every modeling choice explicit:
+
+```json
+{
+  "mesh_format": "glb",
+  "geometry_units": "metres",
+  "inlet_boundary": 0,
+  "data_origin": "synthetic_fixture",
+  "wall": {"young_modulus_pa": 300000, "thickness_mm": 0.2, "poisson_ratio": 0.5},
+  "inflow": {"kind": "constant_cardiac_output"},
+  "venous_pressure_mmhg": 5,
+  "proximal_resistance_fraction": 0.1
+}
+```
+
+Formats are `stl`, `ply`, `vtp`, `gltf`, `glb`; units are `metres` or `millimetres` (glTF/GLB require metres). Data origin is `clinical_input` or `synthetic_fixture`. The inlet index refers to deterministic half-edge boundary-loop ordering, not an inferred anatomical name. This adapter requires a surface with open inlet/outlet ports and a single inlet branch. DICOM/segmentation ingestion remains available in IO but is not yet an HTTP creation format.
+
+The `clinical` field uses [clinical JSON](io-formats.md). Cardiac output and `measured`/`estimated` provenance are required: cuff pressure and heart rate do not determine output. LVEF input is rejected because LVEF-to-elastance fitting is not implemented. RCR outlets use cuff MAP, supplied cardiac output, terminal wall-clearance radii and Murray apportioning. Initial vessel flow is zero and pressure is cuff MAP, so the first run includes a startup transient. Circular area inferred from clearance is a modeling approximation.
+
+The alternative inflow options are `{"kind":"flow_csv","periodic":true}` and `{"kind":"doppler_csv","periodic":true,"mean_to_measured_ratio":0.5}`; these require the `inflow` CSV field. Doppler conversion uses the explicitly supplied profile ratio and inlet circular area. Measured waveform means are not silently rescaled to the calibration cardiac output or to the supplied heart rate. Clients are responsible for consistency. A constant inflow is explicitly steady, not a generated cardiac pulse.
+
+For `inflow.kind: closed_circulation`, use the [closed circulation contract](cardiac-integration.md): explicit compartment/connection parameters replace prescribed inflow and RCR calibration. The supplied CO remains input provenance, and chamber periods use the supplied heart rate. REST runs select `solver: coupled0d1d`.
+
+Creation returns 201 only after verifying the initial checkpoint, with a `Location`, twin/revision IDs, branch IDs, modeling assumptions, the full retention policy and a default 900-second idle lease. Successful active reads/mutations refresh the lease. Status on a closed session is available through its short receipt tombstone. A failed initial checkpoint can leave a reserved session for maintenance even when the create response does not supply its ID; fresh creation is not an idempotent retry.
+
+## Session routes
+
+These REST routes require bearer authentication; the WebSocket upgrade also accepts a scoped single-use ticket. UUIDs and numerical/model inputs are validated; unknown JSON fields are rejected and validation errors never echo uploaded values.
+
+| Route | Behavior |
+|---|---|
+| `GET /v1/twins/{id}` | Active revision/branches, latest run ID, relative lease expiry and checkpoint status/last durable receipt, or closing/publication receipt state. |
+| `POST /v1/twins/{id}/intervene` | Atomic batch of 1–64 interventions; returns committed revision ID. |
+| `POST /v1/twins/{id}/simulate` | Executes and commits a bounded run; returns 200 with provenance and work/conservation summaries. |
+| `DELETE /v1/twins/{id}/simulation` | Requests cooperative cancellation; no claim that a worker has already stopped. |
+| `GET /v1/twins/{id}/result` | Latest committed pressure/flow frames, explicit SI field names and simulation-relative times. |
+| `GET /v1/twins/{id}/geometry` | GLB by default; `format=gltf` or `format=vtp`, optional `gzip=true`. Revision header and `X-Hemo-Fields: none`. |
+| `POST /v1/twins/{id}/stream-ticket` | Empty-body request for a short-lived, single-use browser stream ticket. |
+| `GET /v1/twins/{id}/stream` | Authenticated WebSocket with a nominal 60 Hz cadence, bounded history and explicit provisional/committed provenance; see [streaming](streaming.md). |
+| `DELETE /v1/twins/{id}` | Cancels work and finalizes one retained case. 200 after verified publication; 202 while closing/retrying. Repeated deletion returns the same prepared case/receipt. |
+
+Simulation body:
+
+```json
+{"solver":"wave1d","duration_seconds":0.01,"sample_interval_seconds":0.002}
+```
+
+`neural3d` returns 501. The client chooses duration explicitly; this route does not claim cardiac-cycle convergence. Result pagination accepts `limit` (1–256, default 64), `offset` and `run_id`. Any continuation with offset > 0 requires the run ID. A changed run returns 409, preventing mixed pages from different simulations.
+
+Interventions use `{"interventions":[…]}` with these action forms:
+
+```json
+{"kind":"stent","branch_id":0,"start_s":0.3,"end_s":0.7,"target_radius_mm":2,"blend_mm":0.1,"effective_wall":{"young_modulus_pa":900000,"thickness_mm":0.2,"poisson_ratio":0.5}}
+{"kind":"angioplasty","branch_id":0,"center_s":0.5,"balloon_length_mm":10,"nominal_radius_mm":2,"blend_mm":0.1,"retained_fraction":0.5}
+{"kind":"occlude","branch_id":0,"restriction":{"kind":"resistance_multiplier","multiplier":4}}
+{"kind":"occlude","branch_id":0,"restriction":{"kind":"closed"}}
+```
+
+Stenting takes explicit effective wall properties because a stiffness multiplier is ambiguous over overlapping material patches. Tree deformation uses the CPU implementation and actual full centerline refresh. A domain validation/computation failure leaves the prior revision unchanged. Persistence can fail after a valid live revision has committed; see `retention_pending` below.
+
+Bypass actions use the shared REST/MCP parameter object:
+
+```json
+{"interventions":[{"kind":"bypass_graft","parameters":{"proximal":{"branch_id":0,"normalized_s":0.25},"distal":{"branch_id":0,"normalized_s":0.75},"control_points_mm":[[12,0,10],[12,0,30]],"lumen_radius_mm":0.5,"effective_wall":{"young_modulus_pa":600000,"thickness_mm":0.2,"poisson_ratio":0.5}}}]}
+```
+
+This example is for the synthetic 40 mm tube fixture. Controls are the two inner cubic Bézier points, absolute `[x,y,z]` positions in the uploaded mesh frame, **always in millimetres**, independent of upload units. Endpoints come from the selected current branches. Landing sites must be distinct valid interior locations; the final union must form one added loop and preserve the host ports. Graft wall properties are explicit, with no vessel-type inference. Missing/unknown fields return 400; domain-invalid geometry returns 422. Read twin status after success to discover split branch IDs. The existing atomic batch includes geometry, radius validation, material/history transfer, network assembly and retention preflight. A later action failure rolls back the whole candidate batch. Stent/angioplasty after bypass uses topology-guided Voronoi refresh with fixed junction anchors and stable branch IDs; unrecoverable geometry fails without mutation. Resistance/closure actions remain available. See the [bypass contract](bypass-geometry.md) for numerical limits and current-path assumptions.
+
+Resection uses `{"kind":"resection","parameters":{"planes":[{"point_mm":[0,0,25.13],"normal":[0,0,1]}]}}` in the same batch. Supply 1–64 absolute millimetre points and dimensionless normals; the nonpositive halfspace intersection is retained and new cut ends are sealed. Status now includes current terminal addresses, configured conditions and `sealed_by_resection`. See the [resection adapter contract](resection-adapters.md) for units, repeated cuts, disconnected components, limits and examples. [Stent/angioplasty after resection](post-resection-expansion.md) preserves artificial caps and terminal identities; [bypass after resection](post-resection-bypass.md) preserves caps and terminal conditions.
+
+## Capacity, cancellation and errors
+
+Defaults allow two geometry/simulation workers and four control/storage workers. POST admission and read/delete admission each have eight slots. Workers and uploads hold permits until they finish, and response bodies hold admission permits until released by the HTTP consumer; excess work returns 503 rather than building an unbounded queue. Reads and cancellation have separate capacity from slow uploads/simulation. Framework/network buffers and exported copies beyond that body ownership are outside this budget. Per-session intervention locks and blocking storage can still delay operations on that session; this is not a hard real-time guarantee.
+
+CPU work runs with Tokio `spawn_blocking`. Its permit remains owned by the worker if the HTTP caller disconnects, because [started blocking tasks cannot be aborted by dropping/aborting the async waiter](https://docs.rs/tokio/latest/tokio/task/fn.spawn_blocking.html). A disconnected create/intervene/simulate request can therefore have taken effect. Those POST routes do **not** provide idempotency keys: reconcile status/latest run before retrying a known twin operation. A create whose response was lost remains leased until expiry. Simulations use the twin module's cancellation and revision checks, so superseded results cannot replace current state.
+
+Errors are JSON `{"error":{"code":"…","message":"…"}}`: malformed input 400, credentials 401, missing/foreign object 404, conflict/cancellation 409, expired/closed active operation 410, upload size 413, media type 415, invalid numerical input/work limit 422, missing policy acknowledgment 428, unavailable feature 501, and capacity/storage unavailability 503. Panic/join failure returns a generic 500. Framework-level HTTP parsing failures can occur before routing. No complete memory-erasure guarantee applies to HTTP parser buffers, worker snapshots, response copies or OS pages.
+
+HTTP 503 `retention_pending` means checkpoint verification is pending and the live operation may already have taken effect. Before retrying a mutation, read `GET /v1/twins/{id}`: its `checkpoint` contains the independent case ID, `pending`, and nullable `last_durable` sequence/case receipt alongside the current live revision/run. The reaper retries the cached checkpoint without reapplying the mutation. Further scientific operations first attempt that repair and can fail before their own effect. `recovery_required` rejects admission until startup recovery is complete; neither error means rollback. Closed sessions have `checkpoint: null` and use their closing/publication state instead.
+
+## Scientific access and evidence
+
+`GET /v1/dataset/schema`, `/v1/dataset/cases?after={uuid}&limit=100` and `/v1/dataset/cases/{uuid}` are unauthenticated. Listing is UUID ordered, accepts 1–1000 records, and returns `next_after`; a concurrent insertion before a cursor is discovered by a later fresh scan, not guaranteed in the current pagination pass. Downloads are the exact immutable published JSON bytes. Private checkpoints/outbox records, raw geometry and session identifiers are not exposed through dataset routes. License/attribution metadata and external hosting remain pending; the software's Apache license is not asserted as the dataset license.
+
+`cargo test -p hemo-api --locked` covers pre-body authentication/acknowledgment, limits/deadlines, owner isolation, real mesh creation and 1D simulation, export, atomic intervention failure, expiry, uncertain publication effects, deletion retries, capacity through disconnects/response lifetimes, and shutdown. Run the built server through `python3 scripts/validate_api_workflow.py` for a synthetic loopback TCP workflow, on-disk receipt/hash verification and SIGTERM exit. Frozen records belong in `docs/evidence`; generated files stay in ignored `data/`. This does not publish externally or establish patient-based accuracy.
+
+The earlier [frozen API checks](evidence/api-checks.json) record the 145-test workspace pass on both supported toolchains and the 31-test CPU adapter pass. The [frozen HTTP workflow](evidence/api-workflow.json) records 14 requests, the retained 997-byte synthetic case and its exact SHA-256 receipt. This record predates the streaming additions; current streaming evidence is linked from its contract.
+
+The earlier [OpenAPI module checks](evidence/openapi-checks.json) cover 163 workspace tests on both toolchains and 49 CPU adapter tests, including response-contract validation. Its [HTTP workflow](evidence/api-workflow-openapi.json) adds public contract retrieval and exact exported-document agreement to the retained-case workflow (15 calls).
+
+The subsequent [MCP integration checks](evidence/mcp-checks.json) cover 176 default tests on each toolchain plus 60 CPU adapter tests after extracting shared `hemo-service` construction and records. That [HTTP regression](evidence/api-workflow-mcp.json) verifies 15 calls, byte-identical generated OpenAPI, retained-case receipts, empty outbox and graceful shutdown. These earlier records remain historical source snapshots.
+
+The [checkpoint checks](evidence/checkpoint-checks.json) include an HTTP failure-injection regression: a valid live revision survives a checkpoint error, status reports its pending state and previous durable receipt, and repair records the same revision without reapplying it. The [updated HTTP workflow](evidence/api-workflow-checkpoints.json) verifies the current exported contract and checkpoint/outbox cleanup. The [SIGKILL workflow](evidence/checkpoint-workflow.json) verifies byte-identical active-case retention after actual server restart, competing-host rejection, malformed-record rejection and no duplicate publication.
+
+The earlier [bypass adapter workflow](evidence/bypass-adapter-workflow.json) exercised identical explicit graft plans through both release hosts, validates their served contracts, verifies one added mesh handle with unchanged ports, simulates the revised four-branch network and compares retained scientific cases. That historical snapshot also checked invalid-request rollback and rejected post-bypass expansion. The [adapter check record](evidence/bypass-adapter-checks.json) pins sources, command logs and release regressions. These are local synthetic tests, not patient validation or external dataset publication.
+
+The subsequent [post-bypass workflow](evidence/post-bypass-adapter-workflow.json) exercises actual graft stenting through both hosts, followed by revised simulation, export and matching retained scientific cases. [Guided refresh semantics](post-bypass-expansion.md) describe fixed junction positions, branch identity, explicit failures and the separate hybrid GPU path; the API hosts use the CPU deformer.

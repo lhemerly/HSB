@@ -1,0 +1,329 @@
+//! Subcritical characteristic matching at zero-volume junctions and RCR ports.
+use crate::{CellState, Tube, validate_state};
+use hemo_core::uom::si::{pressure::pascal, volume_rate::cubic_meter_per_second};
+use hemo_core::{Error, Pressure, Result, VolumeRate, error::positive};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum VesselEnd {
+    Start,
+    End,
+}
+impl VesselEnd {
+    pub(crate) fn sign(self) -> f64 {
+        match self {
+            Self::Start => -1.0,
+            Self::End => 1.0,
+        }
+    }
+    pub(crate) fn index(self) -> usize {
+        match self {
+            Self::Start => 0,
+            Self::End => 1,
+        }
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub enum JunctionModel {
+    StaticPressure,
+    TotalPressure,
+}
+#[derive(Debug, Clone, Copy)]
+pub struct CouplingOptions {
+    pub maximum_iterations: usize,
+    pub pressure_tolerance_pa: f64,
+    pub flow_tolerance_m3_s: f64,
+}
+impl Default for CouplingOptions {
+    fn default() -> Self {
+        Self {
+            maximum_iterations: 80,
+            pressure_tolerance_pa: 1e-6,
+            flow_tolerance_m3_s: 1e-14,
+        }
+    }
+}
+impl CouplingOptions {
+    pub(crate) fn validate(self) -> Result<()> {
+        if !(1..=128).contains(&self.maximum_iterations) {
+            return Err(Error::InvalidInput("invalid coupling iteration limit"));
+        }
+        positive(
+            self.pressure_tolerance_pa,
+            "invalid coupling pressure tolerance",
+        )?;
+        positive(self.flow_tolerance_m3_s, "invalid coupling flow tolerance")
+    }
+}
+#[derive(Debug, Clone, Copy)]
+pub struct CharacteristicPort {
+    pub tube: Tube,
+    pub interior: CellState,
+    pub end: VesselEnd,
+}
+#[derive(Debug, Clone)]
+pub struct JunctionSolution {
+    /// State order is identical to the supplied port order.
+    pub states: Vec<CellState>,
+    pub common_head: Pressure,
+    pub flow_residual_before_roundoff_correction: VolumeRate,
+    pub maximum_head_mismatch: Pressure,
+}
+
+#[derive(Clone, Copy)]
+struct Characteristic {
+    port: CharacteristicPort,
+    speed: f64,
+    pressure: f64,
+    invariant: f64,
+}
+impl Characteristic {
+    fn new(port: CharacteristicPort) -> Result<Self> {
+        validate_state(&[port.interior.raw()])?;
+        let a = port.interior.area.value;
+        let speed = port.tube.wave_speed(a);
+        positive(speed, "invalid port wave speed")?;
+        let velocity = port.interior.flow.value / a;
+        if velocity.abs() >= speed {
+            return Err(Error::Numerical("network ports require subcritical flow"));
+        }
+        // Outward-normal invariant j = n*u + 4*c is positive in this regime.
+        Ok(Self {
+            port,
+            speed,
+            pressure: port.tube.pressure(port.interior.area)?.value,
+            invariant: port.end.sign() * velocity + 4.0 * speed,
+        })
+    }
+    fn speed_bounds(self) -> (f64, f64) {
+        (
+            // Total head has zero derivative at the lower sonic limit. A
+            // speed margin below sqrt(epsilon) vanishes when encoded as head,
+            // making the quadratic inverse nonfinite at a bracket endpoint.
+            self.invariant / 5.0 * (1.0 + 1e-5),
+            self.invariant / 3.0 * (1.0 - 1e-5),
+        )
+    }
+    fn state(self, speed: f64) -> Result<[f64; 2]> {
+        let area = self.port.interior.area.value * (speed / self.speed).powi(4);
+        let velocity = self.port.end.sign() * (self.invariant - 4.0 * speed);
+        let state = [area, area * velocity];
+        validate_state(&[state])?;
+        if velocity.abs() >= self.port.tube.wave_speed(area) {
+            return Err(Error::Numerical("supercritical coupled port"));
+        }
+        Ok(state)
+    }
+    fn head(self, speed: f64, model: JunctionModel) -> Result<f64> {
+        let state = self.state(speed)?;
+        head(self.port.tube, state, model)
+    }
+    fn at_head(self, value: f64, model: JunctionModel) -> Result<([f64; 2], f64)> {
+        let rho = self.port.tube.density.value;
+        let speed = match model {
+            JunctionModel::StaticPressure => {
+                (self.speed.powi(2) + (value - self.pressure) / (2.0 * rho)).sqrt()
+            }
+            JunctionModel::TotalPressure => {
+                let h = (value - self.pressure) / rho + 2.0 * self.speed.powi(2);
+                0.2 * self.invariant + 0.1 * (10.0 * h - self.invariant.powi(2)).sqrt()
+            }
+        };
+        let state = self.state(speed)?;
+        let derivative = match model {
+            JunctionModel::StaticPressure => {
+                state[0] * (self.invariant - 5.0 * speed) / (rho * speed.powi(2))
+            }
+            JunctionModel::TotalPressure => -state[0] / (rho * speed),
+        };
+        if !derivative.is_finite() || derivative >= 0.0 {
+            return Err(Error::Numerical("invalid junction derivative"));
+        }
+        Ok((state, derivative))
+    }
+}
+fn head(tube: Tube, state: [f64; 2], model: JunctionModel) -> Result<f64> {
+    let mut p = tube.pressure(CellState::from_raw(state).area)?.value;
+    if matches!(model, JunctionModel::TotalPressure) {
+        p += 0.5 * tube.density.value * (state[1] / state[0]).powi(2);
+    }
+    if !p.is_finite() {
+        return Err(Error::Numerical("junction pressure overflow"));
+    }
+    Ok(p)
+}
+
+pub fn solve_junction(
+    ports: &[CharacteristicPort],
+    model: JunctionModel,
+    options: CouplingOptions,
+) -> Result<JunctionSolution> {
+    options.validate()?;
+    if !(2..=1024).contains(&ports.len()) {
+        return Err(Error::ResourceLimit("junction degree"));
+    }
+    let characteristics = ports
+        .iter()
+        .copied()
+        .map(Characteristic::new)
+        .collect::<Result<Vec<_>>>()?;
+    let density = ports[0].tube.density.value;
+    if ports
+        .iter()
+        .any(|p| (p.tube.density.value / density - 1.0).abs() > 1e-12)
+    {
+        return Err(Error::InvalidInput("junction density mismatch"));
+    }
+    let mut lower = f64::NEG_INFINITY;
+    let mut upper = f64::INFINITY;
+    for &port in &characteristics {
+        let (a, b) = port.speed_bounds();
+        lower = lower.max(port.head(a, model)?);
+        upper = upper.min(port.head(b, model)?);
+    }
+    if !lower.is_finite() || !upper.is_finite() || lower >= upper {
+        return Err(Error::Numerical("no shared subcritical junction interval"));
+    }
+    let evaluate = |h| -> Result<(Vec<[f64; 2]>, f64, f64)> {
+        let mut states = Vec::with_capacity(ports.len());
+        let mut flow = 0.0;
+        let mut derivative = 0.0;
+        for port in &characteristics {
+            let (state, d) = port.at_head(h, model)?;
+            flow += port.port.end.sign() * state[1];
+            derivative += d;
+            states.push(state);
+        }
+        Ok((states, flow, derivative))
+    };
+    if evaluate(lower)?.1 < 0.0 || evaluate(upper)?.1 > 0.0 {
+        return Err(Error::Numerical(
+            "junction solution leaves subcritical interval",
+        ));
+    }
+    let mut h = 0.5 * lower + 0.5 * upper;
+    for _ in 0..options.maximum_iterations {
+        let (mut states, residual, derivative) = evaluate(h)?;
+        if residual.abs() <= options.flow_tolerance_m3_s
+            && (residual / derivative).abs() <= options.pressure_tolerance_pa
+        {
+            // Remove only a root-solver/roundoff residual so the shared mass
+            // flux sums to zero. Recheck both pressure and characteristic error.
+            let last = states.len() - 1;
+            let sum = states[..last]
+                .iter()
+                .zip(ports)
+                .map(|(s, p)| p.end.sign() * s[1])
+                .sum::<f64>();
+            states[last][1] = -ports[last].end.sign() * sum;
+            let mut mismatch: f64 = 0.0;
+            for ((state, port), characteristic) in states.iter().zip(ports).zip(&characteristics) {
+                validate_state(&[*state])?;
+                let c = port.tube.wave_speed(state[0]);
+                let u = state[1] / state[0];
+                if u.abs() >= c
+                    || (port.end.sign() * u + 4.0 * c - characteristic.invariant).abs()
+                        > 1e-9 * c.max(1.0)
+                {
+                    return Err(Error::Numerical(
+                        "junction conservation correction exceeds characteristic tolerance",
+                    ));
+                }
+                mismatch = mismatch.max((head(port.tube, *state, model)? - h).abs());
+            }
+            if mismatch > options.pressure_tolerance_pa * 4.0 + 32.0 * f64::EPSILON * h.abs() {
+                return Err(Error::Numerical("junction head mismatch"));
+            }
+            return Ok(JunctionSolution {
+                states: states.into_iter().map(CellState::from_raw).collect(),
+                common_head: Pressure::new::<pascal>(h),
+                flow_residual_before_roundoff_correction: VolumeRate::new::<cubic_meter_per_second>(
+                    residual,
+                ),
+                maximum_head_mismatch: Pressure::new::<pascal>(mismatch),
+            });
+        }
+        if residual > 0.0 {
+            lower = h;
+        } else {
+            upper = h;
+        }
+        let newton = h - residual / derivative;
+        h = if newton > lower && newton < upper {
+            newton
+        } else {
+            0.5 * lower + 0.5 * upper
+        };
+    }
+    Err(Error::Numerical("junction solve did not converge"))
+}
+
+pub(crate) fn solve_rcr(
+    port: CharacteristicPort,
+    capacitor_pressure: f64,
+    proximal_resistance: f64,
+    options: CouplingOptions,
+) -> Result<[f64; 2]> {
+    solve_resistive(
+        port,
+        capacitor_pressure,
+        proximal_resistance,
+        proximal_resistance,
+        options,
+    )
+}
+
+pub(crate) fn solve_resistive(
+    port: CharacteristicPort,
+    reservoir_pressure: f64,
+    outward_resistance: f64,
+    inward_resistance: f64,
+    options: CouplingOptions,
+) -> Result<[f64; 2]> {
+    if !reservoir_pressure.is_finite() {
+        return Err(Error::InvalidInput(
+            "resistive reservoir pressure must be finite",
+        ));
+    }
+    let characteristic = Characteristic::new(port)?;
+    let (mut lower, mut upper) = characteristic.speed_bounds();
+    let evaluate = |c| -> Result<([f64; 2], f64, f64)> {
+        let state = characteristic.state(c)?;
+        let outflow = port.end.sign() * state[1];
+        let resistance = if outflow >= 0.0 {
+            outward_resistance
+        } else {
+            inward_resistance
+        };
+        let residual = head(port.tube, state, JunctionModel::StaticPressure)?
+            - resistance * outflow
+            - reservoir_pressure;
+        let flow_derivative = 4.0 * state[0] * (characteristic.invariant / c - 5.0);
+        let derivative = 4.0 * port.tube.density.value * c - resistance * flow_derivative;
+        if !residual.is_finite() || !derivative.is_finite() || derivative <= 0.0 {
+            return Err(Error::Numerical("invalid RCR port derivative"));
+        }
+        Ok((state, residual, derivative))
+    };
+    if evaluate(lower)?.1 > 0.0 || evaluate(upper)?.1 < 0.0 {
+        return Err(Error::Numerical("RCR solution leaves subcritical interval"));
+    }
+    let mut c = characteristic.speed.clamp(lower, upper);
+    for _ in 0..options.maximum_iterations {
+        let (state, residual, derivative) = evaluate(c)?;
+        if residual.abs() <= options.pressure_tolerance_pa {
+            return Ok(state);
+        }
+        if residual < 0.0 {
+            lower = c;
+        } else {
+            upper = c;
+        }
+        let newton = c - residual / derivative;
+        c = if newton > lower && newton < upper {
+            newton
+        } else {
+            0.5 * lower + 0.5 * upper
+        };
+    }
+    Err(Error::Numerical("RCR port solve did not converge"))
+}

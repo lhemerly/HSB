@@ -1,0 +1,267 @@
+{
+  "passed": true,
+  "schema": "segnn-hemodynamics-fimh2023-per-case-v1",
+  "normalization": "per_case_statistics_with_frozen_affine_parameters",
+  "sample": "sample-0018",
+  "data_kind": "released_synthetic_coronary_CFD",
+  "held_out_status": "not_verified_for_released_checkpoint",
+  "checkpoint_sha256": "b9540e1bec63c2c58944220b6a1e291e68e44927f6e3d2597aea24fbfbf4bf2a",
+  "dataset_sha256": "7c6b6d2f33b0a9036704bc4555daf76199e01fff10835c61027d4e416dc2c7ad",
+  "source_units": "unspecified_source_units",
+  "stage_errors": [
+    {
+      "stage": "embedding",
+      "shape": [
+        139063,
+        24
+      ],
+      "relative_l2": 3.652146885612404e-08,
+      "maximum_absolute_error": 1.1920928955078125e-07,
+      "maximum_error_over_reference_peak": 2.3758533471259539e-07,
+      "native_sha256": "3333303f0c61648b5d9262ff496fdfb45cf1c8d82ccbbab01287627c5f6abcb7"
+    },
+    {
+      "stage": "layer0",
+      "shape": [
+        139063,
+        24
+      ],
+      "relative_l2": 8.758326709123806e-06,
+      "maximum_absolute_error": 0.00010251998901367188,
+      "maximum_error_over_reference_peak": 5.528571554938778e-06,
+      "native_sha256": "1a1039a63467cbf0cc425104ffcc5d516b09947c0fdf694d9b2b8abc5b51c047"
+    },
+    {
+      "stage": "layer1",
+      "shape": [
+        5563,
+        24
+      ],
+      "relative_l2": 6.1341607063601e-06,
+      "maximum_absolute_error": 0.00012683868408203125,
+      "maximum_error_over_reference_peak": 1.0834022610686647e-05,
+      "native_sha256": "9142df5f6238e6491ae4305a2d331779848b0f25c8edb7da990ac7c79ffe8910"
+    },
+    {
+      "stage": "layer2",
+      "shape": [
+        557,
+        24
+      ],
+      "relative_l2": 4.872708283421782e-06,
+      "maximum_absolute_error": 5.608797073364258e-05,
+      "maximum_error_over_reference_peak": 1.0196498333929013e-05,
+      "native_sha256": "bc850453cb1ffa6b590d0c9e71c227d4b3fcb2d87d870a75a3b27da22ca77b63"
+    },
+    {
+      "stage": "layer3",
+      "shape": [
+        557,
+        24
+      ],
+      "relative_l2": 5.351022406816598e-06,
+      "maximum_absolute_error": 6.842613220214844e-05,
+      "maximum_error_over_reference_peak": 1.1012858337113647e-05,
+      "native_sha256": "3c15a738981a0bab7a00d535b91a6adb3b4770ab664c543b637770978d61c71c"
+    },
+    {
+      "stage": "layer4",
+      "shape": [
+        557,
+        24
+      ],
+      "relative_l2": 5.159943892470123e-06,
+      "maximum_absolute_error": 5.1021575927734375e-05,
+      "maximum_error_over_reference_peak": 8.241834845029627e-06,
+      "native_sha256": "a5e3bc63d15b8a14e372e4a33aed04fe6301cc7aac12a81fa5c52ab02dbd4fce"
+    },
+    {
+      "stage": "layer5",
+      "shape": [
+        5563,
+        24
+      ],
+      "relative_l2": 3.6406847218775466e-06,
+      "maximum_absolute_error": 5.924701690673828e-05,
+      "maximum_error_over_reference_peak": 4.472472176723592e-06,
+      "native_sha256": "64cf5fa43452814e34a32e7b31c78b7b70620918a228017ae742d0cc694a8fe9"
+    },
+    {
+      "stage": "layer6",
+      "shape": [
+        139063,
+        24
+      ],
+      "relative_l2": 4.81024473367882e-06,
+      "maximum_absolute_error": 0.00015735626220703125,
+      "maximum_error_over_reference_peak": 8.998226858496502e-06,
+      "native_sha256": "b5524a47c9c56aeb0f7cd31f828a3cf4d321ec1de89b5c5646f6c9f23bb4e236"
+    },
+    {
+      "stage": "layer7",
+      "shape": [
+        139063,
+        24
+      ],
+      "relative_l2": 1.6954021676942778e-06,
+      "maximum_absolute_error": 0.00034332275390625,
+      "maximum_error_over_reference_peak": 5.180691585486189e-06,
+      "native_sha256": "d6d6cdfe0f6af9710c24105812962976aca407a00c71236b05dac9c82e6c741d"
+    },
+    {
+      "stage": "ambient0",
+      "shape": [
+        139063,
+        24
+      ],
+      "relative_l2": 1.6358733704750663e-06,
+      "maximum_absolute_error": 0.0003681182861328125,
+      "maximum_error_over_reference_peak": 6.252454817428967e-06,
+      "native_sha256": "4140b8c1988931d1b46fda40bf16afcde49d30076ca45638608fe81a39d46a77"
+    },
+    {
+      "stage": "ambient1",
+      "shape": [
+        139063,
+        3
+      ],
+      "relative_l2": 1.630151772786352e-06,
+      "maximum_absolute_error": 0.00016021728515625,
+      "maximum_error_over_reference_peak": 6.159088372799647e-06,
+      "native_sha256": "7845ca296225bd44758d7c95117e452817519aa47a5507b6cd20f7e59f3b9d21"
+    }
+  ],
+  "native": {
+    "backend": {
+      "api": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "initialization_seconds": 0.015070624,
+      "kind": "Burn Wgpu f32",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)"
+    },
+    "graph_preparation_seconds": 0.054576391,
+    "inference_including_graph_upload_and_readback_seconds": [
+      0.593349664,
+      0.590149634
+    ],
+    "maximum_repeat_difference": 0.0,
+    "model_upload_seconds": 0.003826438,
+    "normalization": "per_case_statistics_with_frozen_affine_parameters",
+    "scales": [
+      [
+        139063,
+        1822168
+      ],
+      [
+        5563,
+        76834
+      ],
+      [
+        557,
+        7254
+      ]
+    ],
+    "schema": "segnn-hemodynamics-fimh2023-per-case-v1",
+    "source_units": "unspecified_source_units",
+    "trace": [
+      {
+        "name": "embedding",
+        "shape": [
+          139063,
+          24
+        ]
+      },
+      {
+        "name": "layer0",
+        "shape": [
+          139063,
+          24
+        ]
+      },
+      {
+        "name": "layer1",
+        "shape": [
+          5563,
+          24
+        ]
+      },
+      {
+        "name": "layer2",
+        "shape": [
+          557,
+          24
+        ]
+      },
+      {
+        "name": "layer3",
+        "shape": [
+          557,
+          24
+        ]
+      },
+      {
+        "name": "layer4",
+        "shape": [
+          557,
+          24
+        ]
+      },
+      {
+        "name": "layer5",
+        "shape": [
+          5563,
+          24
+        ]
+      },
+      {
+        "name": "layer6",
+        "shape": [
+          139063,
+          24
+        ]
+      },
+      {
+        "name": "layer7",
+        "shape": [
+          139063,
+          24
+        ]
+      },
+      {
+        "name": "ambient0",
+        "shape": [
+          139063,
+          24
+        ]
+      },
+      {
+        "name": "ambient1",
+        "shape": [
+          139063,
+          3
+        ]
+      }
+    ],
+    "traced_inference_including_io_seconds": 0.746708914
+  },
+  "native_cfd_error": {
+    "relative_l2": 0.05862788284710553,
+    "mean_vector_error_source_units": 0.34979703505761106,
+    "maximum_vector_error_source_units": 6.650826504792696
+  },
+  "python_cfd_error": {
+    "relative_l2": 0.05862794071435928,
+    "mean_vector_error_source_units": 0.349798321723938,
+    "max_vector_error_source_units": 6.650824069976807
+  },
+  "acceptance": {
+    "relative_l2": 0.0002,
+    "maximum_error_over_reference_peak": 0.0005,
+    "minimum_untraced_repeats": 2,
+    "maximum_repeat_difference": 0.0
+  },
+  "reference_manifest_sha256": "4a4fc896962cdfeab45d0f139cb7b670b45e4c3b544507be141ea8ba3ee3c80e",
+  "native_manifest_sha256": "106edd8c005a0ae78d1c4214b1e34bbceceff91f795c80970cb64888181c839b"
+}
