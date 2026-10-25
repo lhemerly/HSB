@@ -60,12 +60,17 @@ resource limits. It constructs geometric attributes natively. Graph admission
 does not certify tetrahedral validity, boundary labels, preprocessing fidelity or
 the scientific applicability of a model.
 
-Native tetrahedral ingestion, nearest-boundary feature construction and farthest
-point sampling remain pending. The reference exporter follows the released
-four-cycle-edge tetrahedron conversion exactly; it does not silently replace it
-with six edges. It uses ratios `(1, .04, .1)`, radii `(None, .0568, .1372)`, at most
-32 radius neighbors, a fixed seed and no random rotation. Frozen graph inputs
-separate inference parity from preprocessing changes.
+[Native tetrahedral preprocessing](surrogate-preprocessing.md) now accepts a
+labelled source-unit volume, validates its element/boundary complex and constructs
+nearest-boundary features, farthest-point samples, clusters and ordered radius
+graphs. Surface-to-volume meshing and automatic anatomical boundary labels remain
+pending. It preserves the released four-cycle-edge tetrahedron conversion, ratios
+`(1, .04, .1)`, radii `(None, .0568, .1372)` and at most 32 radius neighbors. Its
+explicit initial samples define a separate reproducible profile. The older
+reference exporter sets a Torch seed, which does not control the CPU FPS
+extension's C-library RNG; the frozen graph files, not that seed alone, identify
+those earlier comparisons. Frozen graph inputs separate inference parity from
+preprocessing changes.
 
 The HDF5 files contain no unit attributes, and units are not specified in the
 released input contract. `UnspecifiedSourceUnits` is therefore mandatory in both

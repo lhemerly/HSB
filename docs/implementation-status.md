@@ -4,7 +4,7 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The [experimental 3D velocity adapter](surrogate-3d.md) adds native Burn CPU and optional Vulkan inference for a pinned released SEGNN checkpoint. It reproduces per-case normalization, fixed affine parameters, vector gates, three graph scales and skip connections. All 11 stages pass CPU/GPU reference parity on a procedural fixture and two released volumetric cases; repeats are exact and a separate rigid-motion check passes. GPU inference on the 139k/160k-vertex cases takes 0.59–0.69 s, with descriptive CFD relative L2 errors of 5.86%/9.38% on reused synthetic data. Source units and scientific deployment suitability remain unresolved; pressure/WSS, unsteady boundary coupling, native volume preprocessing and twin/API integration are still pending. The original geometric bypass latency acceptance applies only to the bypass operation.
+The [experimental 3D velocity adapter](surrogate-3d.md) adds native Burn CPU and optional Vulkan inference for a pinned released SEGNN checkpoint. It reproduces per-case normalization, fixed affine parameters, vector gates, three graph scales and skip connections. All 11 stages pass CPU/GPU reference parity on a procedural fixture and two released volumetric cases; repeats are exact and a separate rigid-motion check passes. GPU inference on the 139k/160k-vertex cases takes 0.59–0.69 s, with descriptive CFD relative L2 errors of 5.86%/9.38% on reused synthetic data. [Native preprocessing](surrogate-preprocessing.md) now converts a supplied labelled tetrahedral volume into the three-scale graph, with exact Python tensor parity on both released volumes. The new explicit-start sampling profile is recorded separately from the earlier frozen graphs. Source units and scientific deployment suitability remain unresolved; surface-to-volume meshing, anatomical boundary identification, pressure/WSS, unsteady boundary coupling and twin/API integration are still pending. The original geometric bypass latency acceptance applies only to the bypass operation.
 
 The latest geometry addition is [bounded planar Boolean recovery](boolean-recovery.md): fixed-coordinate diagonal flips, explicit work/deviation budgets and unchanged final embedding validation. Ten of eleven preserved synthetic contact failures now succeed; one remains rejected. Previously valid outputs retain the original path. This improves the partial bypass implementation without establishing general Boolean or patient-specific robustness.
 
@@ -38,7 +38,7 @@ The [Boolean recovery check record](evidence/boolean-recovery-checks.json) pins 
 | Reflected/dicrotic waves and arterial networks (§3.6) | Partial | Closed-end reflection and bifurcation impedance/transmission tests pass. Coupled RCR steady/transient, reverse-flow and 0D integrator replay tests pass. Cardiac valve-driven dicrotic acceptance remains pending. |
 | Cuff/CO calibration and Murray apportioning (§6.1) | Implemented | Total parallel R, summed C and r³ weight checks. REST and MCP require explicit CO value/provenance and apply calibration during twin assembly; patient calibration accuracy remains unvalidated. |
 | 0D ↔ 1D ↔ 3D multiscale loop (§6) | Partial | Terminal RCR ↔ 1D exchange shares conservative stage fluxes and matches independent 0D capacitor replay. The separate `hemo-coupling` crate now connects a four-chamber/vascular 0D graph to 1D arteries with shared fluxes, joint rollback, synthetic feedback and refinement checks. Explicit circuit selection, joint worker state and retained solver provenance are integrated in twin/REST/MCP. Patient calibration, 3D exchange and clinical validation remain pending. |
-| Trained MeshGraphNet/neural operator Rust inference (§3.7,9) | Partial | Isolated `hemo-surrogate-3d` ports a released trained SEGNN velocity model using Burn CPU/optional GPU backends. Fixed tensor contract, pinned external checkpoint, source provenance, bounded execution and reference comparisons are described in `surrogate-3d.md`. This adapter does not supply the complete pressure/velocity/WSS model. |
+| Trained MeshGraphNet/neural operator Rust inference (§3.7,9) | Partial | Isolated `hemo-surrogate-3d` ports a released trained SEGNN velocity model using Burn CPU/optional GPU backends. Fixed tensor contract, pinned external checkpoint, source provenance, bounded execution and reference comparisons are described in `surrogate-3d.md`; supplied labelled-volume preprocessing is described in `surrogate-preprocessing.md`. This adapter does not supply the complete pressure/velocity/WSS model. |
 | 3D pressure/velocity/WSS in milliseconds (§3.7) | Pending | Experimental velocity-only inference has separate parity, timing and CFD error checks. Physical units are unresolved, pressure/WSS/unsteady conditioning are absent, and the supplied synthetic cases are not independent patient validation. No clinical or complete runtime acceptance; see `surrogate-3d.md`. |
 | FFR and other segment-specific clinical metrics (§6–7) | Partial | Pressure-ratio and shear primitives exist; MCP returns provenance-bound whole-branch mean pressure drops from committed 1D runs. Hyperemia, anatomical queries and 3D shear extraction remain pending. |
 | In-memory twin graph, ROIs, boundaries, GPU state (§4.2) | Partial | `hemo-twin-state` assembles anatomical graphs, owns revisions/ROIs/boundaries, rebuilds network state and commits identity-checked worker results. Cooperative cancellation, stale/wrong-twin rejection and rollback tested. Explicit closed cardiac circuit integration is implemented; automatic patient calibration and GPU spatial fields remain pending. |
@@ -206,3 +206,19 @@ full-size cases now match the Python checkpoint and repeat identically. The
 API/retention contracts remain unchanged; among the prior snapshot's inputs,
 only the lockfile and CI configuration changed. These are operator acceptance
 results, not complete scientific or system acceptance.
+
+The [native tetrahedral preprocessing module](surrogate-preprocessing.md) now
+builds the trained adapter's complete three-scale graph from supplied labelled
+volume elements. Its [check record](evidence/surrogate-preprocess-checks.json)
+pins 243 files and 28 successful commands, with **303 workspace release tests
+passing on both Rust 1.95 default and Rust 1.88 CPU-only**, Clippy and formatting,
+and all four hardware regressions. All 11 preprocessing arrays match Python
+exactly for both released volumes; graph repeats are byte-identical and native
+CPU/GPU inference passes all 11 stages with identical repeated predictions.
+Native preprocessing takes about 3.0–3.8 s; GPU inference takes about 0.59–0.69 s.
+The explicit-start profile's descriptive CFD errors are 5.44%/8.99%; these are
+separate observations from the earlier frozen graphs, not evidence of improved
+accuracy or independent patient validation. This closes supplied labelled-volume
+preprocessing, while volume meshing from a surface, anatomical boundary labels,
+physical units, pressure/WSS, unsteady conditioning and physiological API
+integration remain unfinished.

@@ -2,10 +2,16 @@ name: Rust modules
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  # Full dependency debuginfo exhausts the hosted runner's disk during the matrix.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_DEBUG: "0"
+  CARGO_INCREMENTAL: "0"
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         toolchain: ["1.88.0", stable]
     steps:
@@ -20,3 +26,8 @@ jobs:
       - run: cargo test -p hemo-coupling -p hemo-twin-state -p hemo-lifecycle -p hemo-service -p hemo-api -p hemo-mcp --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo fmt --all -- --check
+      - name: Record disk usage
+        if: always()
+        run: |
+          df -h .
+          du -sh target || true

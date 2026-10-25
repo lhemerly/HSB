@@ -82,7 +82,7 @@ pub struct GraphRecord {
     pub schema: String,
     pub units: SourceUnits,
     /// Displacements to nearest inlet, wall, outlet vertices, in that order.
-    /// Native volume-to-feature/FPS preprocessing is a separate, pending adapter.
+    /// Native tetrahedral preprocessing is available through `preprocess`.
     pub features: Vec<[f32; 9]>,
     pub scales: [ScaleRecord; 3],
 }
