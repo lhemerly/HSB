@@ -4,13 +4,20 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [healthy-coronary reference](coronary-healthy-reference.md) completes
+The latest [native geometry module](native-geodesic.md) adds bounded
+shortest paths on actual tetrahedral edges, deterministic source ownership,
+mesh-Voronoi coarsening and local distance gradients. Its geometry-only healthy
+reference export provides per-port distance/direction features without reading
+CFD fields or boundary traces. Full training-feature assembly, regional selections
+and the new training-data adapter remain pending.
+
+The preceding [healthy-coronary reference](coronary-healthy-reference.md) completes
 all 201 pressure/velocity snapshot preparations and the wall/26-port partition.
 The solver boundary supplies exact volume-coordinate and face identity; label
 surface discrepancies are recorded without changing the volume geometry.
 Six full-volume arrays match native decoding, with 156 port comparisons across
 three snapshots and two toolchains. The 369-source record passes 83 codec and
-18 identity checks. Geometry features, training and physical unit/time provenance
+18 identity checks. Complete training features, training and physical unit/time provenance
 remain pending; no model or scientific acceptance decision changes.
 
 The latest model's [training-gated validation](coronary-velocity-gate.md) completes

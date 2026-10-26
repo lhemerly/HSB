@@ -6,6 +6,7 @@ pub mod centerline_refit;
 pub mod csg;
 pub mod embedding;
 pub mod extraction;
+pub mod geodesic;
 pub mod kdtree;
 pub mod lumen;
 pub mod lumen_union;

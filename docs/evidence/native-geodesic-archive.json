@@ -1,0 +1,4073 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Bounded native tetrahedral-edge graph, deterministic multisource distances, mesh-Voronoi quotient and local gradients. Two-toolchain workspace checks and geometry-only independent healthy-volume audit; source snapshots, binaries, full graph and query witnesses, sampled features, logs and initial lint failures. Training adapter, physical units and scientific acceptance remain pending.",
+  "archive": "heart-native-geodesic-2026-10-26.tar.zst",
+  "archive_bytes": 598156791,
+  "archive_sha256": "53a79bac1bb5b565d48baad19688703acf06eaa44fef5227bcb8aaf0d21f755c",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/native-geodesic-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 49285,
+      "sha256": "2afb8691b0a8954217221bfe968f6f329fee4ffd1a02fcb0ab3efe7ae77baa1d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/diff-check.json",
+      "kind": "file",
+      "bytes": 315,
+      "sha256": "38ea2628d5bfd131c7b7ceafa41dcf2fc2a6f00dfc2a9231e85ee47e2d1a5968"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/diff-check.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/diff-check.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.88.0.json",
+      "kind": "file",
+      "bytes": 353,
+      "sha256": "6f1dbce210b5569e64ef0297c308cf03db1a6514b64d42e0f36b3f065fdec0e2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.88.0.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.88.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.99.0.json",
+      "kind": "file",
+      "bytes": 353,
+      "sha256": "5801ea1cb37246f883fdc59dc91efde100763750fd54766f6dacceed35813b19"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.99.0.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/fmt-1.99.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/independent-audit.json",
+      "kind": "file",
+      "bytes": 655,
+      "sha256": "8603de22000b45566018a5244814728034d8afe04726d3f26fcbc9d1d04c603d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/independent-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/independent-audit.stdout",
+      "kind": "file",
+      "bytes": 1444,
+      "sha256": "62e5ee241b220792cf5f05eb10ed38e0f902de051bd5477f4e122e1076368cd3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/python-syntax.json",
+      "kind": "file",
+      "bytes": 365,
+      "sha256": "94f7cb3cd0d4ef6a1e7909b5022811fd186255d26db8e491d7dc2c0809107ba9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/python-syntax.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/python-syntax.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.88.0.json",
+      "kind": "file",
+      "bytes": 439,
+      "sha256": "86a1ef176634e3e81ad80f421db0d12d8bba10b8bde8673f3a0c3115d1f924a3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.88.0.stderr",
+      "kind": "file",
+      "bytes": 291,
+      "sha256": "10e5098f80e695d88676f17a1bb2ceeb3d5d7c8801b37ba49966fe477297ecb8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.88.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.99.0.json",
+      "kind": "file",
+      "bytes": 438,
+      "sha256": "df6635bfb1e2d64a3bd58904d6e1733951541b8c40acd865fbe3db9e6694efad"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.99.0.stderr",
+      "kind": "file",
+      "bytes": 290,
+      "sha256": "30b610c68c14ac1b88d612ce2b79b49c6090ef97c1e72b6e11d29f0f9997b064"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/release-build-1.99.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/.github/workflows/ci.yml",
+      "kind": "file",
+      "bytes": 1129,
+      "sha256": "5f5ebd1ab6e551fb25370f8a9378093f275bcda75ef7727d24eb1fa6072b4634"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/Cargo.lock",
+      "kind": "file",
+      "bytes": 118070,
+      "sha256": "33cb3a58810d9b1157c91e99f2c1a75461ef0b69189d9fad167d4a94ac4b988b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/Cargo.toml",
+      "kind": "file",
+      "bytes": 1273,
+      "sha256": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/Cargo.toml",
+      "kind": "file",
+      "bytes": 1151,
+      "sha256": "a5837f1ede5ecaf3080ef35c7a57fd77bee821657235c11b1d529e83ebcdf41b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/examples/export_openapi.rs",
+      "kind": "file",
+      "bytes": 271,
+      "sha256": "6cee4fa566a603857831f4f2cd784b788e388602cbf4279faf2ecd5100acf74a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/examples/stream_workflow.rs",
+      "kind": "file",
+      "bytes": 11453,
+      "sha256": "80c2faf797f30bc6e4494d0a4590ca7e873c5cffcb0ddac40843567dc439921f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/auth.rs",
+      "kind": "file",
+      "bytes": 1981,
+      "sha256": "c178b57bfc5327026d403ed7926603a6fc7e2092a517b38ccf06aaf38c74e854"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/error.rs",
+      "kind": "file",
+      "bytes": 4846,
+      "sha256": "07ce3254f028d79e2fbaf500884fa6e715c8887971328c864173dcf16e07b281"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/inputs.rs",
+      "kind": "file",
+      "bytes": 105,
+      "sha256": "1d35ef5b61e8a8d0dcebea86b9489f78b8f1e7ec3c58f8170d50c038712fc498"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/lib.rs",
+      "kind": "file",
+      "bytes": 8138,
+      "sha256": "32c392682a3901a455b6cfcc42f6bf70538862487a6f759e68803523d3a87aa3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/main.rs",
+      "kind": "file",
+      "bytes": 4132,
+      "sha256": "98da829b51b554d24eb8c17fe1971af06c2ede6433fa360ea02d128e5c294b65"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/openapi/mod.rs",
+      "kind": "file",
+      "bytes": 23830,
+      "sha256": "54645f27ab5af90fe4b41c839525642bb57ce3c412c86cab803fd90c6291c274"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/outputs.rs",
+      "kind": "file",
+      "bytes": 963,
+      "sha256": "c09d6041197d800cc388048b096702118edd9c496281ae1ded561df19f03f83c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/routes.rs",
+      "kind": "file",
+      "bytes": 2284,
+      "sha256": "b2c86782b80bb7841753a2ea46df2e10a29b1a25d83d93043e5d09d74d3dbe2c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/stream/buffer.rs",
+      "kind": "file",
+      "bytes": 15431,
+      "sha256": "faad5d7d233b7e170078cda185f358b9a83a2a582f418d5a76cf26cc76a50d51"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/stream/mod.rs",
+      "kind": "file",
+      "bytes": 14149,
+      "sha256": "9b508368533c02b9603b8ca84ad14b8e1dbaef0283b4907fca304e5088c67eee"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/stream/tickets.rs",
+      "kind": "file",
+      "bytes": 2070,
+      "sha256": "0fb6ddb7ce848563a511de666f2eacf7cddedfdcda5f5a991577ccfd9eb23ce5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/src/transport.rs",
+      "kind": "file",
+      "bytes": 22266,
+      "sha256": "4659ad931ca1d89a2abf22499104d0f6b38963b0c42bfb45b35c733cb8ea973c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/tests/contract/mod.rs",
+      "kind": "file",
+      "bytes": 2705,
+      "sha256": "a577ba9b680f460a43bc14a25f98f5bd60771d73344b54a735e50832f53bfe03"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/tests/fixtures/openapi-3.1-schema.json",
+      "kind": "file",
+      "bytes": 33126,
+      "sha256": "d0a3955182364c7b5fdebfd0583ecad259a870b4a2fe86a1b0fe8785f8224fed"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/tests/http.rs",
+      "kind": "file",
+      "bytes": 44099,
+      "sha256": "67ee7ee8b8d220725eeb562e0d829bbfc8e572813c5e70d82a591e317dee6f4c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/tests/openapi.rs",
+      "kind": "file",
+      "bytes": 8678,
+      "sha256": "e2282bc521329f104e4458f0b7a3f3e38f0a547b567f55469733a2b74892f7b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-api/tests/websocket.rs",
+      "kind": "file",
+      "bytes": 23487,
+      "sha256": "ae68a50fea8cdca923233a1a4a1bab384f216798457cb0300c13f536d18489b9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/Cargo.toml",
+      "kind": "file",
+      "bytes": 248,
+      "sha256": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/blood.rs",
+      "kind": "file",
+      "bytes": 3248,
+      "sha256": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/boundary.rs",
+      "kind": "file",
+      "bytes": 7127,
+      "sha256": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/error.rs",
+      "kind": "file",
+      "bytes": 893,
+      "sha256": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/lib.rs",
+      "kind": "file",
+      "bytes": 1132,
+      "sha256": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/metrics.rs",
+      "kind": "file",
+      "bytes": 4430,
+      "sha256": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/wall.rs",
+      "kind": "file",
+      "bytes": 2734,
+      "sha256": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/src/waveform.rs",
+      "kind": "file",
+      "bytes": 2847,
+      "sha256": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-core/tests/physics.rs",
+      "kind": "file",
+      "bytes": 3704,
+      "sha256": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/Cargo.toml",
+      "kind": "file",
+      "bytes": 319,
+      "sha256": "6503fd05261768ebf79b73476c428b43d72aa951c48ad17c24dd715d9afe014f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/examples/closed_loop.rs",
+      "kind": "file",
+      "bytes": 4996,
+      "sha256": "7f89943202658022a30606115e7b1d1d20ead638c2427c63db01bb1df8694064"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/examples/rigid_ports.rs",
+      "kind": "file",
+      "bytes": 8030,
+      "sha256": "76ca8f5aff8afd27859e231e55e37f166b3e78a9fe25bf4baf20eb865a11642b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/src/lib.rs",
+      "kind": "file",
+      "bytes": 14161,
+      "sha256": "6302bcc1e293ccdf6abed0353350dfd366810b5771d5b97abc082f0c48fbea4b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/src/multiport.rs",
+      "kind": "file",
+      "bytes": 21487,
+      "sha256": "75e2af6b2cdd84c0e741dd961bedf9829dea88af1ce39dd74e40b3a2b47c956e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/tests/circulation.rs",
+      "kind": "file",
+      "bytes": 12102,
+      "sha256": "df2eaf664b78b2b83ba9ee8831f3b8f9ad3c674cb5509baa01269fb19d92a0a1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/tests/common/mod.rs",
+      "kind": "file",
+      "bytes": 5832,
+      "sha256": "1b19a1e75cb0b217a09e186d6b0a136fbaf7de2f3a6f586ac074ab1069736ceb"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-coupling/tests/multiport.rs",
+      "kind": "file",
+      "bytes": 21738,
+      "sha256": "ad4f537dc93262e15539efbc1b67004becbb2349445049060d59bdb7615fbfa0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/Cargo.toml",
+      "kind": "file",
+      "bytes": 455,
+      "sha256": "5f387a58b5cabd873cb2f22f8f9e937d25102dc78d1c26ac17dcc7727001c011"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/src/checkpoint.rs",
+      "kind": "file",
+      "bytes": 9870,
+      "sha256": "bb20630da030beef8f78edded697be3352e035beb7ba95076bbbd286fb22c786"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/src/lib.rs",
+      "kind": "file",
+      "bytes": 871,
+      "sha256": "35d8bc403c858fd3d4b9477de3b6a9fccd0f64daa91d18b58ab3cb94830715f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/src/policy.rs",
+      "kind": "file",
+      "bytes": 2422,
+      "sha256": "cea833adfa4e02180fba360ce708bae14b011e4fe86d49bed034b028c5c5f379"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/src/record.rs",
+      "kind": "file",
+      "bytes": 22941,
+      "sha256": "ed7d65c36274ed76b614ea169f74aa6dca8c230c3459554acc1b5e6707d85a3a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/src/store.rs",
+      "kind": "file",
+      "bytes": 9272,
+      "sha256": "38ac566d427eb16ef0513fed81faac82b0fcea1d48079de9f4d9f8c9dba15483"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-dataset/tests/publication.rs",
+      "kind": "file",
+      "bytes": 15730,
+      "sha256": "4bda89829cdae7b1e0350e6c0748f9fa3283facb0c3c4e92b87335cc0a37ecf4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/Cargo.toml",
+      "kind": "file",
+      "bytes": 423,
+      "sha256": "228b9adbf7a80773ca247b014e6f54e583eeea2ecfefcf5eda59954dca82b455"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/conservative_flux.rs",
+      "kind": "file",
+      "bytes": 10859,
+      "sha256": "31e9ecafeed0dc5b30dde99f61f3a7d64904970d04f2b3eb7b016258487ef64e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/coronary_boundary_reference.rs",
+      "kind": "file",
+      "bytes": 8936,
+      "sha256": "3bb0174047b1573a9c3fb2e81f0ca2d38da65da3c5c99bceb060aab197329906"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_admission_reference.rs",
+      "kind": "file",
+      "bytes": 4842,
+      "sha256": "8d24e6c75dce88fbb9ad105cbe8774bf958c2931c0e4d4a0c55671e82b93c3b0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_boundary_reference.rs",
+      "kind": "file",
+      "bytes": 7318,
+      "sha256": "31d1842bcf08353b4c574adceb4d43c6e564e7aa805e485cbeede107e7aedc17"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_fields.rs",
+      "kind": "file",
+      "bytes": 6968,
+      "sha256": "ddc13a67625b38bcfa6bb95b73e99d90a99dee28da14146a95fef994b4f057d1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_flow.rs",
+      "kind": "file",
+      "bytes": 4786,
+      "sha256": "bf7e4dc87c98d6d1a235dd866d09a14a4c07418e231075cb40f4870323102e5d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_geodesic_reference.rs",
+      "kind": "file",
+      "bytes": 8456,
+      "sha256": "215f41d99149f36867fdafcde2527d7fa5bd368e31b16fd91f079bd249d6c657"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_ports.rs",
+      "kind": "file",
+      "bytes": 3866,
+      "sha256": "d1732de46b704cb1ec92ee5f82808bc22c64b55b654dd46d4b93b0747fb78f5b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/examples/volume_reference.rs",
+      "kind": "file",
+      "bytes": 8042,
+      "sha256": "92b700eeffcaf0b4cfb5a5e7cb17cc6de918f6238eea6c23b7146aef502e2440"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/src/conservative_flux.rs",
+      "kind": "file",
+      "bytes": 28121,
+      "sha256": "cfbdc7e298e37065f5d321a0ab1226c2c0644683675621682a391bd58ca3f091"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/src/flow_conditions.rs",
+      "kind": "file",
+      "bytes": 13534,
+      "sha256": "563113983c08045250b6e81cb6b1c2fa55abbe09e2af008d7922bb7d6442388f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/src/lib.rs",
+      "kind": "file",
+      "bytes": 13612,
+      "sha256": "d83decfe1dd4deb75d15efda3be128a7f85db46bb6b306279413e2c7d2a915f2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/src/ports.rs",
+      "kind": "file",
+      "bytes": 12970,
+      "sha256": "2b8aeaf0aac737f35643eed56563f9f0d2db3ccef4e948a9da13ed7534e4b8b5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/conservative_flux.rs",
+      "kind": "file",
+      "bytes": 9943,
+      "sha256": "0846ec7257eaccc132657205e208fee450f08f56f4eaa46e41eff134d58be5c4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/flow_conditions.rs",
+      "kind": "file",
+      "bytes": 14997,
+      "sha256": "8d3b9d413711e19f922ae8cc9155623586b6f5c3276327c8943eba8db283c069"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/physics.rs",
+      "kind": "file",
+      "bytes": 13744,
+      "sha256": "674cbccd83d614980bba1df8cb3dfcc365d902acbd1f6419262958474bdef2d5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/ports.rs",
+      "kind": "file",
+      "bytes": 13071,
+      "sha256": "e6cdd87036da43595718c5469ff4d1e705b1182f6eb48544db0bfe81376dc28d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/support/flow_profiles.rs",
+      "kind": "file",
+      "bytes": 1277,
+      "sha256": "6fb27c16accc120769e84fd0890449449b3424d452ca9f9490c266897762d8e7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-fields/tests/support/mod.rs",
+      "kind": "file",
+      "bytes": 2177,
+      "sha256": "dc57c8881ef18c90bb1a2126a489dd5105311395417de2f445aed37a9fc94f83"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/Cargo.toml",
+      "kind": "file",
+      "bytes": 385,
+      "sha256": "acd24a199d1100c833c65990306cdd512605ea36d9b59a2a2af2aaa52ea646a4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/centerline.rs",
+      "kind": "file",
+      "bytes": 7484,
+      "sha256": "4964b3d63e10308c51f9adf5cd4cd1eaae84a2c57bcd83da90e207e259f83676"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/centerline_index.rs",
+      "kind": "file",
+      "bytes": 6993,
+      "sha256": "0de0482ae606c90e9e684342e26b5d051a1699cb6860164d2ebb54b0e844ec41"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/centerline_refit.rs",
+      "kind": "file",
+      "bytes": 7134,
+      "sha256": "ab7d5b9906693ddae70b0fcf9ec4454feb138500c36ecdbad072008577f48665"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/csg.rs",
+      "kind": "file",
+      "bytes": 14956,
+      "sha256": "435ca10489cf0e6f3f0f9bddb485cf53cb871776b98960d0ff6f2e08c84864e0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/embedding.rs",
+      "kind": "file",
+      "bytes": 5040,
+      "sha256": "a112402c4fea354b6a6dad6b94f7f07437bbe5298de7d7ff87957fe69aa9931b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/extraction/degeneracy.rs",
+      "kind": "file",
+      "bytes": 6204,
+      "sha256": "5dc25bcd0027b3ddcc9997d5573bb7d31a54a8368aec9a16a6636dbe3e49e8b1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/extraction/delaunay.rs",
+      "kind": "file",
+      "bytes": 8988,
+      "sha256": "70c5b9ba8dcad20b6f1471b079eae132626dac8fbc6d683951ea399afff16cbd"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/extraction/mod.rs",
+      "kind": "file",
+      "bytes": 20809,
+      "sha256": "2c020a0287ef3e1a4ca01257f45a75d5a7f84f67ada098b4c75f628ab20f32ae"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/extraction/paths.rs",
+      "kind": "file",
+      "bytes": 8090,
+      "sha256": "35b07d175d5abacdd881721f6f401d6ebdead6056c0daa60cda7da8c03a262d2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/extraction/topology.rs",
+      "kind": "file",
+      "bytes": 20705,
+      "sha256": "80009fad642b6d63db0f31c76c58be9fe18d001e6a12410e1385683f3e6be603"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/geodesic.rs",
+      "kind": "file",
+      "bytes": 17893,
+      "sha256": "1764ae824143830d7a5a202f4c44dc3c71357742f7f3eaaff01da0f8d480ec42"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/kdtree.rs",
+      "kind": "file",
+      "bytes": 6688,
+      "sha256": "1a07c5bbcb7e2004fbb40133b7fd80f701ad91e2e2bd47adfd703df907e162e7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/lib.rs",
+      "kind": "file",
+      "bytes": 633,
+      "sha256": "830d48fdfc060d32a791dca56eb9a4f95a2462888bd16756bc7972e2a7745171"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/lumen.rs",
+      "kind": "file",
+      "bytes": 11414,
+      "sha256": "da974b3d8252becbde550ea3d961966651c1eb7d11a42a6de4a02ce5e005eeb1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/lumen_union.rs",
+      "kind": "file",
+      "bytes": 13863,
+      "sha256": "053d6ea57675b731bea61b581330c44f9ceb1e9bdfbee9df423212555d6252b5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/mesh.rs",
+      "kind": "file",
+      "bytes": 8895,
+      "sha256": "9ca933db614c7a8e2080bf1c6eb93de86cb2ffd1a74b80a8c7b707c27f3b718b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/planar_remesh.rs",
+      "kind": "file",
+      "bytes": 8691,
+      "sha256": "5a012e6960b13ddb80fbc8a227f9635410d8a2b64010e26cb358a72c97bb8a59"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/segmentation.rs",
+      "kind": "file",
+      "bytes": 17797,
+      "sha256": "f8fdcd5794a1505ddbf4869c6e510e130fe0b7f178361482fd114d19182d0cfe"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/spatial.rs",
+      "kind": "file",
+      "bytes": 11256,
+      "sha256": "6c4535c50d11ed83f0e690863f22b107c520d12168b056e64600a9487d22fa1d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/spline.rs",
+      "kind": "file",
+      "bytes": 8512,
+      "sha256": "2d6207544e171cfa9ee602d5a4862ebb2d8d9a0d0e2717baa036c6304303df45"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/surface_ops.rs",
+      "kind": "file",
+      "bytes": 20293,
+      "sha256": "b10293d5df0b0d7f5aa9760bf7812541dd2eec497c6be119f14632c6fbb46795"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/src/volume.rs",
+      "kind": "file",
+      "bytes": 11385,
+      "sha256": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/centerline_extraction.rs",
+      "kind": "file",
+      "bytes": 14647,
+      "sha256": "18572c8b8e7c4d580ce11aaebc62e321125d75f4708a457839b59a43274600b2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/centerline_index.rs",
+      "kind": "file",
+      "bytes": 3351,
+      "sha256": "4a34d3d6f47fc7ef3cb70b3c5b99e866df9b212832e5562a1470d0348e46e7a6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/centerline_refit.rs",
+      "kind": "file",
+      "bytes": 4145,
+      "sha256": "6087dc51ddef4c0bd9061cf769dc93eca81f9d3bc2e4b3809046efde4b58ee77"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/common/solids.rs",
+      "kind": "file",
+      "bytes": 804,
+      "sha256": "a7a545d795475d9a862b3985398738b19ab362f6a108084a4e7f4d13f5e95755"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/csg.rs",
+      "kind": "file",
+      "bytes": 8059,
+      "sha256": "5e33da7cd78ddbaf4beed9c8a5c7dc636233b9a7c17a043de3b4f19b22774dc2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/geodesic.rs",
+      "kind": "file",
+      "bytes": 11404,
+      "sha256": "fa2df935f27e5ff3da8ccac126c331b00e9bfaab7d748a975fc8a63fb05bd774"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/geometry.rs",
+      "kind": "file",
+      "bytes": 6991,
+      "sha256": "7327c528263864edd1f1775d28c836b1f41ba66347dc698fbbaa097059a35e33"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/lumen.rs",
+      "kind": "file",
+      "bytes": 5607,
+      "sha256": "013c8922deb589bacf2d226cf7584763c1080d863cafa10f6cfec47324803829"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/lumen_refresh.rs",
+      "kind": "file",
+      "bytes": 5094,
+      "sha256": "ca1637b2ee9b822f9fbef34908a61d7adeacfbd5d8609ff3b745fe7678bb3ae3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/lumen_union.rs",
+      "kind": "file",
+      "bytes": 5024,
+      "sha256": "f148bad34e3b4e8fb6bec0b080d0e455241e2d63985ba919bc188476d705a992"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/planar_remesh.rs",
+      "kind": "file",
+      "bytes": 5885,
+      "sha256": "7fc8fdb823a43d19248b1a6b2ca91f3ea01507e8bd48649ec757a378ef692d2f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/segmentation.rs",
+      "kind": "file",
+      "bytes": 12076,
+      "sha256": "37dcc28233353ca0df1f1d688ba6a5b2a95c638dfc11d937f47057fcb0952de6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/spline.rs",
+      "kind": "file",
+      "bytes": 4171,
+      "sha256": "92d82d223a7901751bd76904c583076454576f62e4f42feb06a489c01c8a686d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/surface_ops.rs",
+      "kind": "file",
+      "bytes": 7461,
+      "sha256": "854c7f36d99b87dd1e9d21cca3f5675a7ed11d23579c37d225ce1273968b695a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/topology_refresh.rs",
+      "kind": "file",
+      "bytes": 5290,
+      "sha256": "789868553453c12341bc2d8befafbe048e68f10ee8b9bbb883756dfba5ffc9c9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-geom/tests/volume.rs",
+      "kind": "file",
+      "bytes": 6045,
+      "sha256": "bc5bc9b70b1edfeaa3af7a045faad931f5ec7b910e6d5c535b4611af85f92c5d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/Cargo.toml",
+      "kind": "file",
+      "bytes": 911,
+      "sha256": "990562fb5122b898df041946455d0917845241ee14fa5c24d2870904d5774e39"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/benchmark_deformation.rs",
+      "kind": "file",
+      "bytes": 5654,
+      "sha256": "d3fe5c8c1a420a4230fed6187897c71669a593840cd05444c1e654ace87663ea"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/boolean_contacts.rs",
+      "kind": "file",
+      "bytes": 15576,
+      "sha256": "f5d42ecb353633db08dd083ee502edd7c97afebf137c46c3c18f17742dd6219e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/graft_demo.rs",
+      "kind": "file",
+      "bytes": 6186,
+      "sha256": "e8f34705446d928b0e762a42a00b76ebe91521f15dcbc9b4d30db397fd81e6af"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/lumen_bypass.rs",
+      "kind": "file",
+      "bytes": 2765,
+      "sha256": "2c2defb860e12546dacc4e27b177bdc893032866f257518966c075f03e65abb7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/resection_demo.rs",
+      "kind": "file",
+      "bytes": 4697,
+      "sha256": "f1beece26c82ef51b48d9511715bde3864351563c442ad002bfb7cc18cfcd96f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/resection_geometry.rs",
+      "kind": "file",
+      "bytes": 4963,
+      "sha256": "71ee49a037877c5e52ee7126402fffddf015fe0775fd70237acb208bae1c7b74"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/examples/revision_demo.rs",
+      "kind": "file",
+      "bytes": 9365,
+      "sha256": "ffb1e87fa5c430d229df860a7c27d0b3001eb5ac469959d3197ce400b838ef8b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/correspondence.rs",
+      "kind": "file",
+      "bytes": 3248,
+      "sha256": "f4e1e8a8e2673ea727bbb211f55564e1a5340905efc768528f6e7256cc1f1dba"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/deform.rs",
+      "kind": "file",
+      "bytes": 9096,
+      "sha256": "a12195bf8c846c8cb5977962457dc1404e2137eaeea60a608f6b69bc43978148"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/field.rs",
+      "kind": "file",
+      "bytes": 6196,
+      "sha256": "9a88494a5efb3d7bd41ae3ab0a8d618194c35f836472093979cfa5dc66277782"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/gpu.rs",
+      "kind": "file",
+      "bytes": 20279,
+      "sha256": "3b346a10ad22410ea39cb13ca986238c581bf93eefbf6001ac8c9b5ca8a273aa"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/graft/lumen.rs",
+      "kind": "file",
+      "bytes": 4392,
+      "sha256": "5350d9bc46158b8a009d6d81e0d7a2604e7f5df7e0bb1ab21a81896898f57116"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/graft.rs",
+      "kind": "file",
+      "bytes": 15718,
+      "sha256": "f312c0553ee8dfa76997a38e85f53c7d9f2c84c55c25e0b4b15d3f8531a39dfe"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/graft_topology.rs",
+      "kind": "file",
+      "bytes": 10572,
+      "sha256": "565d2448e05cd38d46b6ec0a5afa115c54c8cfd97c954a3501b15a4264ef16ea"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/graph_topology.rs",
+      "kind": "file",
+      "bytes": 1371,
+      "sha256": "ef7e6092f61ac0a642d54280efefe0f036212f440612833fc3b51efb6795a795"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/lib.rs",
+      "kind": "file",
+      "bytes": 538,
+      "sha256": "cf814c4d10eee58274307ba021f962e4c7ba8de3c01550b55a1dec30bfb940fc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/lumen_binding.rs",
+      "kind": "file",
+      "bytes": 9050,
+      "sha256": "64e37b4bc55824f9485613fd7b3e2f69a94b416f56c10ebc7db576321dc53643"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/resection.rs",
+      "kind": "file",
+      "bytes": 7907,
+      "sha256": "9a14f6caeb1194ca7693aaf9e0f8cf23c6a27bf97a04960a5aed267aaf8bd7c3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/resection_topology.rs",
+      "kind": "file",
+      "bytes": 14219,
+      "sha256": "3bc4a8d08ca63f905dd798a8ba428c6948a6765e31efe0a2f88803c4b18b5b6b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/revision/annotations.rs",
+      "kind": "file",
+      "bytes": 6098,
+      "sha256": "e4e7075bbf129d7535cc879b5477e3b32510306f710ba03f2ba6ccfa97499a54"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/revision/bypass.rs",
+      "kind": "file",
+      "bytes": 9636,
+      "sha256": "893d6082b2112960214b5f7934261ae4f1d588e967a017ce15633211149b8aff"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/revision/resection.rs",
+      "kind": "file",
+      "bytes": 4869,
+      "sha256": "37259de6af14f95e62411cd1a29a168b530801c0f7c1e290b128bb2b397d9189"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/revision/terminals.rs",
+      "kind": "file",
+      "bytes": 2560,
+      "sha256": "43deb451082b15fee14e0086d25730019a76b60c88dd9a94ce41a72f9ed56a52"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/revision.rs",
+      "kind": "file",
+      "bytes": 26443,
+      "sha256": "260edcffddc213d9e834f1aaa93b7538dad06a2d9f677ac544286dc755ffce72"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/topology.rs",
+      "kind": "file",
+      "bytes": 6641,
+      "sha256": "788407a19b593df7e668ff3f173ca1bdc848cf9382302cd1adae29b5726cf9e9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/src/virtual_stent_deform.wgsl",
+      "kind": "file",
+      "bytes": 4365,
+      "sha256": "1523f2e8549537378ddc0357c8d53a1d21e437ca86d2622716830adccf35ee65"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/bypass_revisions.rs",
+      "kind": "file",
+      "bytes": 8922,
+      "sha256": "3e0d39f778e2bdbd41d3c1e8dbff724fa0869509efff9e67a717d2e03ebc6871"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/common/graft.rs",
+      "kind": "file",
+      "bytes": 1854,
+      "sha256": "e0eaf41c662160bcc2c43c6b6f5052dc9763027a9ee8c1816adabf7954182f54"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/common/lumen_bypass.rs",
+      "kind": "file",
+      "bytes": 2422,
+      "sha256": "2f128c5e1d09e668fa9556d6159e2751458330182a01fc361297d55c33856c29"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/common/mod.rs",
+      "kind": "file",
+      "bytes": 1940,
+      "sha256": "f6261827c1608c3b80395b60bdbb0a9032ddda2581716c9cb6f5ba71d957f868"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/common/resection.rs",
+      "kind": "file",
+      "bytes": 1235,
+      "sha256": "1e99a09a3b7092f6e16cf7ec1a8eee8f6b08536c0452f75e548135dcfedd7c9d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/deformation.rs",
+      "kind": "file",
+      "bytes": 7951,
+      "sha256": "6a06cedf567bd486c04b1498645eea620ca337ca6813c3b89fe83ae822f3ec4a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/gpu.rs",
+      "kind": "file",
+      "bytes": 13297,
+      "sha256": "6017b7db4be547eefd949f61830e110ae0b8840f9362f9e823fdfb97ccd5ee7c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/graft.rs",
+      "kind": "file",
+      "bytes": 6618,
+      "sha256": "7786e84ad3463a46d7600b11e60561c7a94ac4bdbb6a2453fecd1ed66d4a8614"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/graft_topology.rs",
+      "kind": "file",
+      "bytes": 13533,
+      "sha256": "637c6d93db3d34c86c6bdd39c5ac0ec8855b71db8b2d5a05f0fa9550237dbc00"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/lumen_bypass.rs",
+      "kind": "file",
+      "bytes": 7453,
+      "sha256": "903072be6efc96a82f034328fe97735a3731d1bee42a53a23752ae84bbfb13df"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/resection.rs",
+      "kind": "file",
+      "bytes": 7206,
+      "sha256": "3519ef67d53d35b6818610afc766a555c516ba50b5f21582b07322c91458410e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/resection_revisions.rs",
+      "kind": "file",
+      "bytes": 26131,
+      "sha256": "f813274741d01b3149b2030878c4a221be0a42c9c1b3c17967187e4dbdb5c41d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/resection_topology.rs",
+      "kind": "file",
+      "bytes": 12684,
+      "sha256": "2c1d3c745e4d394be51f105719eef7c89c03dea5e09a0490483b11460bd15913"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/revisions.rs",
+      "kind": "file",
+      "bytes": 16734,
+      "sha256": "6a83a4e379ef28de3d34894fbd8fae625bfc95adfb9f2d366aad1151459620e1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-intervene/tests/topology_refresh.rs",
+      "kind": "file",
+      "bytes": 2433,
+      "sha256": "fa28ff7f883284ddae02532c5d7bdfc68063d1f55a5c001745b5d54723b6c5a2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/Cargo.toml",
+      "kind": "file",
+      "bytes": 709,
+      "sha256": "742c344f67a7537eef4c7482eeaca7b57fffb5b7716e19335cf7e90c134761a1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/examples/extract_centerlines.rs",
+      "kind": "file",
+      "bytes": 3137,
+      "sha256": "e2dd56e360f06c7a775174672bd0cd732fa62d2498125f1f01924c3b677e60b5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/examples/vtu_import.rs",
+      "kind": "file",
+      "bytes": 4650,
+      "sha256": "e72f9c1eda495389bb7a2b4bc49bb78829fe7a3eb8e0cb0ef5fd23edc9586c54"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/clinical.rs",
+      "kind": "file",
+      "bytes": 5504,
+      "sha256": "202f3a768b59758f249b11d862b497414ff7c489e7c2f59eaf04a09d0aaf2b19"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/dicom/codecs.rs",
+      "kind": "file",
+      "bytes": 6026,
+      "sha256": "c72190c0c666adde4268df9d6d942f0cfa836e3ab4476182b176501da880243c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/dicom/mod.rs",
+      "kind": "file",
+      "bytes": 20887,
+      "sha256": "795eeb61c061be580e435569497ef3c668eec2fb929c93434d80823f48f5d9b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/dicom/wire.rs",
+      "kind": "file",
+      "bytes": 10814,
+      "sha256": "d978c4903b520646b85622e0246d7bcbc641fbe7beffae3bfcd73a651ab4d500"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/export.rs",
+      "kind": "file",
+      "bytes": 14243,
+      "sha256": "9a6061cd4bf6ec3dc99249472ab6fb02201a99ca5b5449978c280b1baa24cadf"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/gltf.rs",
+      "kind": "file",
+      "bytes": 17151,
+      "sha256": "e2c87e38524a62459c900fa8c89c8ecc70296324c68809dc485eb0c7c69729ac"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/lib.rs",
+      "kind": "file",
+      "bytes": 2450,
+      "sha256": "33a1f0e93af3e93590db33f79eda250b1c7f83bbf746b20def7759e25124ea91"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/mesh.rs",
+      "kind": "file",
+      "bytes": 9151,
+      "sha256": "a28557e195479416159d0022f62384c0ac42274dd6740213c97dd51b8d904f9b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/ply.rs",
+      "kind": "file",
+      "bytes": 9703,
+      "sha256": "70cd65e0344949b7f7dbdad7bb006543d05f1d23dea477bf958dcf3dfd652668"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/stl.rs",
+      "kind": "file",
+      "bytes": 3278,
+      "sha256": "da9aa47a7889d2602d527b08064797b4d0e7510cf65f2456b2c9184d8518365f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/util.rs",
+      "kind": "file",
+      "bytes": 4100,
+      "sha256": "6866c607e8190248b7e8ba0974419eab0f856a63d3fda01d6b906f200bcb42e1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/vtk_xml.rs",
+      "kind": "file",
+      "bytes": 11486,
+      "sha256": "a1e940a43623b0b56e9a03fbcdf4d8de0e07e3d6dae72baf0aa1f618c0180414"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/vtp.rs",
+      "kind": "file",
+      "bytes": 4774,
+      "sha256": "65a56143470db1df66f5ac5f49f4eea0b1bc845c7b7ea0c4c1471dfe20214897"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/src/vtu.rs",
+      "kind": "file",
+      "bytes": 9162,
+      "sha256": "12e0444f4cd90cc49029638f6a409477447b89f2aba32aaf555dc13fc372ba08"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/clinical.rs",
+      "kind": "file",
+      "bytes": 2772,
+      "sha256": "bdb0e545adbdbb26b8d0a06ad6dfe3c0fcd62e23923b8167226f9cf3dd283ea3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/dicom.rs",
+      "kind": "file",
+      "bytes": 22712,
+      "sha256": "a81ca323dfb14029114e7de865d2ab0615b3fd0edcfb16d405af98dd7eb530cf"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/malformed.rs",
+      "kind": "file",
+      "bytes": 3883,
+      "sha256": "3fc34e7b200bcdcf52a7e1ed95bdf5da1d060f9f9513b40031673472dcc95640"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/meshes.rs",
+      "kind": "file",
+      "bytes": 11681,
+      "sha256": "392e28ebe912936118cc79849201f6e05016b5bf6ba547fd8a0b3857cf898ab8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/vtp.rs",
+      "kind": "file",
+      "bytes": 9522,
+      "sha256": "f1ecd01422bc826f52012f66da0a8a5b1404b5b34001ed36797a99a097a92a14"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-io/tests/vtu.rs",
+      "kind": "file",
+      "bytes": 12177,
+      "sha256": "d98cb500cf231c9a54846de9a40c46e18410b1ebaefa5891bac33469ff8a1cfb"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/Cargo.toml",
+      "kind": "file",
+      "bytes": 499,
+      "sha256": "6901d212e44f8c19b7f274c25c5610b0bb52c982b2719594fb7083c9955ca638"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/examples/bypass_workflow.rs",
+      "kind": "file",
+      "bytes": 10235,
+      "sha256": "a2f1d9d48a3429cce610b9df51f719c46a546178ac85040e94bcf7b53a0084b3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/examples/resection_workflow.rs",
+      "kind": "file",
+      "bytes": 14006,
+      "sha256": "e892993e20df0f2cf30a6390e89ebc6a86efd289999bf1284e1219511010b2d9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/examples/session_workflow.rs",
+      "kind": "file",
+      "bytes": 4998,
+      "sha256": "08d96aed312a3f451a9ca2041a4ed0b5c96de3d61c936c7e1430dfa8d612e22d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/src/lib.rs",
+      "kind": "file",
+      "bytes": 138,
+      "sha256": "4d0bfc39d7aafd587b68acd3bc4ea58bfb06316131efd97a8ebb676bad0ef5a9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/src/projection.rs",
+      "kind": "file",
+      "bytes": 8099,
+      "sha256": "d52975048a8ed407b90b805c4214d0f683f197d658b2c1dc204d9017c7f1628b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/src/registry.rs",
+      "kind": "file",
+      "bytes": 36378,
+      "sha256": "7a16f5ac07aa9bac38ff2a3096e5b73bcb56f4500535f6fafe1788cde528921f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/tests/checkpoints.rs",
+      "kind": "file",
+      "bytes": 22826,
+      "sha256": "8ab9440ff90c1d82341d3b7d9e63212214814b66896dbc3d17f3a44c864719ba"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/tests/common/mod.rs",
+      "kind": "file",
+      "bytes": 3767,
+      "sha256": "0660d17cb5ca79263bc11b39b388f699363d791432256cc7e1e9243bd5cdb809"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-lifecycle/tests/sessions.rs",
+      "kind": "file",
+      "bytes": 18803,
+      "sha256": "c609402dd58a47582dc4f182fa098a5bd5bcf8686586719ab34e707bdd41a01a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/Cargo.toml",
+      "kind": "file",
+      "bytes": 868,
+      "sha256": "fbf1fabde7b5516d97d1f93d905ce41176a883782ac78a7c5285fe3618960939"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/examples/export_catalog.rs",
+      "kind": "file",
+      "bytes": 363,
+      "sha256": "94248f9d102b223de9d04f316c4ea073198b7856662c108acf30a15689888a9a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/catalog.rs",
+      "kind": "file",
+      "bytes": 6960,
+      "sha256": "f5ff194ab457f4340e8c0b57bc13e9b88792d783c77f9b2400d6a27094017389"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/inputs.rs",
+      "kind": "file",
+      "bytes": 5140,
+      "sha256": "2fc163c7c7b45badc08118673c33f0561fa2d56f305d18ade0b716607da9ab58"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/lib.rs",
+      "kind": "file",
+      "bytes": 236,
+      "sha256": "ec936f4574a3be530b65a1b7eadf6dac3e89eb53f9cc49cd6e8357f7c4543d59"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/main.rs",
+      "kind": "file",
+      "bytes": 3840,
+      "sha256": "7f272fdbe3d1b6e6ada8b535be9ae0106b6ced36b2a558479438fa4e15fd1bcf"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/protocol.rs",
+      "kind": "file",
+      "bytes": 9850,
+      "sha256": "5e47596748b79e01891b1e2e987a7ba46d03e8e4887e57c71a7125aedffc36f4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/service.rs",
+      "kind": "file",
+      "bytes": 23522,
+      "sha256": "57d6834d08cc0cb9075b166f5b695ea75d28aa87aa19f583bc628001fd51f03d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/src/stdio.rs",
+      "kind": "file",
+      "bytes": 8761,
+      "sha256": "db706139366d1250593e1fda93eb60b66f809969f56f49b014d0545b32364ac3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/tests/fixtures/stenosed-tube.stl",
+      "kind": "file",
+      "bytes": 198628,
+      "sha256": "aa379450537ccb437103a02f22e1a3e839872a633d7ed6d39591c9b85e046aaa"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-mcp/tests/mcp.rs",
+      "kind": "file",
+      "bytes": 37346,
+      "sha256": "7c8e4969257e1b003ad26c0862cafd355c21e7b2e0c967dcba04c7cea9b69c27"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/Cargo.toml",
+      "kind": "file",
+      "bytes": 634,
+      "sha256": "a4bcc8d4e9d497acb989b8ea82fab827175e93be367970f8bc9abf64eb2e51b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/capabilities.rs",
+      "kind": "file",
+      "bytes": 344,
+      "sha256": "41b4d26afbd09f94a02d3d7665a8f911c22a75c9abc01735c6242745ad5bf96c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/cardiac.rs",
+      "kind": "file",
+      "bytes": 6315,
+      "sha256": "605b3eb92e1cf962dced90cdaa2971da501d2f71e2ad79fa8a5285ce6bc3849a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/inputs/resection.rs",
+      "kind": "file",
+      "bytes": 1903,
+      "sha256": "f2ee0b9f466a1573f3630cec7935a9f7edd05f2f2612f2737b7b6766af8e22ef"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/inputs.rs",
+      "kind": "file",
+      "bytes": 15583,
+      "sha256": "5af4954f1a1fa68cb6797701b4e419f22951aa1a541111aed0d30bb389bcdf96"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/lib.rs",
+      "kind": "file",
+      "bytes": 244,
+      "sha256": "9b9f235f5fdc64131b4f9bd6cda1d05e296144781eebe8856bda65be0a5c13e0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/records.rs",
+      "kind": "file",
+      "bytes": 10033,
+      "sha256": "a0952de92386e93dfa2050adb0f6b45f78e253aff1085d7476fe5ad269788678"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/src/schema.rs",
+      "kind": "file",
+      "bytes": 541,
+      "sha256": "480e44e6fc8a123eeb48763d7bf16ca0325911e759fefa19f4ae8d00ba7989a3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/bypass.rs",
+      "kind": "file",
+      "bytes": 3181,
+      "sha256": "c73d06dccbeb62c600a897b37bae38108a92e64a6f0babd040467daaa1d35148"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/cardiac.rs",
+      "kind": "file",
+      "bytes": 4164,
+      "sha256": "b2a7705f06dfc2ada0497ee67c3be8d932b82562dd847e6756bb0303b829856b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/fixtures/bypass-parameters.json",
+      "kind": "file",
+      "bytes": 299,
+      "sha256": "6e7c054a3f8c86026d1e4ded74fc3d75082abcf0fee7fc9b91eece67d4827f8a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/fixtures/closed-circuit.json",
+      "kind": "file",
+      "bytes": 778,
+      "sha256": "d1112e63dfe54d474590c7e04b51da29fcefbbf9ead200adbc9647edcdfd0573"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/fixtures/post-resection-bypass-parameters.json",
+      "kind": "file",
+      "bytes": 1526,
+      "sha256": "ef09fb623022152ab70a86cf43e4d488d17b911977d2433cc5f7b63ea023ea84"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/fixtures/resection-parameters.json",
+      "kind": "file",
+      "bytes": 87,
+      "sha256": "2e646e37163cf52f3434a829188419a636015662cf39b152b46103f731256a65"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-service/tests/resection.rs",
+      "kind": "file",
+      "bytes": 3783,
+      "sha256": "068be1821ccfce99fe3e8b918b688f26cd22a7ebc59ef46b154355598c6db25f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/Cargo.toml",
+      "kind": "file",
+      "bytes": 232,
+      "sha256": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/src/circuit.rs",
+      "kind": "file",
+      "bytes": 7793,
+      "sha256": "ba2fb654d5a57d0b5082a0994a6d47cbe1e4e81bd179b0cf97d5f4211c4996a1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/src/integrate.rs",
+      "kind": "file",
+      "bytes": 6611,
+      "sha256": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/src/lib.rs",
+      "kind": "file",
+      "bytes": 249,
+      "sha256": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/src/rcr.rs",
+      "kind": "file",
+      "bytes": 2905,
+      "sha256": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-0d/tests/numerics.rs",
+      "kind": "file",
+      "bytes": 9058,
+      "sha256": "dc77c87eb619c965f6c576b7320b5fbce2b39a6238e5b135aeb18471653b9edb"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/Cargo.toml",
+      "kind": "file",
+      "bytes": 261,
+      "sha256": "22a1830542b2bab3d4cd4292794897a3945ddaf73a263a3a4b3e033b89d08d26"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/src/coupling.rs",
+      "kind": "file",
+      "bytes": 14356,
+      "sha256": "1e4e78642bd47b1f017b487ff88dce8bc32b49ee0b87ed6a7870b65ca5fedf0d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/src/dynamics.rs",
+      "kind": "file",
+      "bytes": 5486,
+      "sha256": "c02f0acd502c84a966e2c39788cb6765b15d4aeddc0685b7352d957dc7cca447"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/src/lib.rs",
+      "kind": "file",
+      "bytes": 17034,
+      "sha256": "dc0e7ab7b1ad57eb1913ab17f60186f3ae93292bc296eef8f13912073b252ea9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/src/network.rs",
+      "kind": "file",
+      "bytes": 33361,
+      "sha256": "17e20bbfd0b03c5c1eb64fd0e6c323ab2a1021a66e05f5fad22f7c3cfa7779cd"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/tests/dynamics.rs",
+      "kind": "file",
+      "bytes": 7035,
+      "sha256": "3955c79b332d0b52d5c8d4aeccb7c3cd8120c5b5b931ae0934eb5b14113b9fa2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/tests/network.rs",
+      "kind": "file",
+      "bytes": 22083,
+      "sha256": "b8013abd7c8d81db1962054cb593a71c08787807fac6a19f081f227ca33d8142"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-solver-1d/tests/waves.rs",
+      "kind": "file",
+      "bytes": 6945,
+      "sha256": "43d41b814ff8e4124bc7b73ddcecb777e357aa328040b8ff5f2d57a76c6f02e0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/Cargo.toml",
+      "kind": "file",
+      "bytes": 726,
+      "sha256": "7dc136120c7c5f858f404c819897e41e88fcd2880b76e4be9a23b470b93743d4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/LICENSE-meshgraphnets.txt",
+      "kind": "file",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/LICENSE-nanoflann.txt",
+      "kind": "file",
+      "bytes": 1722,
+      "sha256": "eb8d01f360d515f6711cfb9e37d550def45aa75583a84f4ae894ad9b7987b7c4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/LICENSE-segnn.txt",
+      "kind": "file",
+      "bytes": 1075,
+      "sha256": "1597b9f15da9e07629917a1c334cb47656cdd34a7d57c7c47b42d3a8c2dc2346"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/LICENSE-torch-cluster.txt",
+      "kind": "file",
+      "bytes": 1086,
+      "sha256": "7cbd1d9075b9cb3daa771f52d10e1a6b9c4577851f055d002449932fee4d7486"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/examples/mgn_inference.rs",
+      "kind": "file",
+      "bytes": 5266,
+      "sha256": "58a0a0c36c392045919da954300e41de9c02c6b30d80ea4a9ae64a316a06c69d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/examples/mgn_pulsatile_rollout.rs",
+      "kind": "file",
+      "bytes": 11386,
+      "sha256": "e74ab6ead9015dba8e76919a8816e430d8bbb4cf575bd24b8505a00ff44f59ab"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/examples/mgn_source_phase.rs",
+      "kind": "file",
+      "bytes": 10053,
+      "sha256": "d00c9c525c5bd27ad2b3c5a8edecb02dcbf130b2c49134c21311ff89303e5b43"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/examples/segnn_inference.rs",
+      "kind": "file",
+      "bytes": 5580,
+      "sha256": "7c3a89b1c22b7b7cfb894b3fdc54f30c90eba076212c2d97b9dae58ce7086eb0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/examples/segnn_preprocess.rs",
+      "kind": "file",
+      "bytes": 2407,
+      "sha256": "5e84c2fffdcb6ba2167cb5be30e050d292e21a54b708a2448169c14c9d231668"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/contract.rs",
+      "kind": "file",
+      "bytes": 5800,
+      "sha256": "87b844d1a3f17521e4f9f469318dfbea5f96e36941d67d6c14f997592e4a06ba"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/graph.rs",
+      "kind": "file",
+      "bytes": 8300,
+      "sha256": "e685ff53693c940a64b9d8868a6792a771c0177b7b712aa296f24a966b81f6d7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/inference.rs",
+      "kind": "file",
+      "bytes": 21048,
+      "sha256": "19d0cc3c246140d123fe7dd357c7a53e0bc65594063c6d490cc4329c7690998b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/lib.rs",
+      "kind": "file",
+      "bytes": 759,
+      "sha256": "fad692e1dcbccc05788635a15cfd956ec9abc49bae58745542010e2a4af5c216"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/meshgraphnet/contract.rs",
+      "kind": "file",
+      "bytes": 8028,
+      "sha256": "64552a3ec2cb91bd8634711431926b03bb82eca5fadbd693b6a774f5e44858b3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/meshgraphnet/graph.rs",
+      "kind": "file",
+      "bytes": 5988,
+      "sha256": "a08145117ea0238411c5d87611d58049a9737b6f0fca02dd597293db2e205c85"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/meshgraphnet/inference.rs",
+      "kind": "file",
+      "bytes": 17518,
+      "sha256": "e198ec6f5dfdb7df3cd0e9e9c354f47f045e457a18e67df98500306e66a2a643"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/meshgraphnet/mod.rs",
+      "kind": "file",
+      "bytes": 527,
+      "sha256": "637c9ac604199a0e2fab2633eb1fc633036a5c39c414611c704aaeca60b9cfa8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/meshgraphnet/reduction.rs",
+      "kind": "file",
+      "bytes": 8302,
+      "sha256": "8bb8a7eb5834b6d3e91a818852d6516811237b4daa251b1fd10c12fd49eec5d6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/preprocess/kdtree.rs",
+      "kind": "file",
+      "bytes": 9959,
+      "sha256": "eba03fb25352f8cab79214b373e4b91c6495127cd3e8152d45e5f216f9276e66"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/preprocess/mod.rs",
+      "kind": "file",
+      "bytes": 10852,
+      "sha256": "f88dddc64118096fdbb8751ed9856c1dd3e3342dd0d081416e9b1c7712a4b5f0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/src/preprocess/volume.rs",
+      "kind": "file",
+      "bytes": 8834,
+      "sha256": "7a69a35a15d7ae7bff11030c57c3ec1029ecc85aec5db9dd283d7691baf83c35"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/tests/contracts.rs",
+      "kind": "file",
+      "bytes": 9445,
+      "sha256": "49f9fa5a261a71302f575adb61a0725fa98a787c200c0b4b75a04ba1a4f94579"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/tests/fixtures/meshgraphnet.json",
+      "kind": "file",
+      "bytes": 654993,
+      "sha256": "a8ba0a8ba38d822477ed3ba2cf08e59b06bd11f652c4f4bec5440cc1bb0cd823"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/tests/fixtures/preprocessing-grid.json",
+      "kind": "file",
+      "bytes": 112688,
+      "sha256": "b1133ef8b3b10ed1a3cd62f6d511515cdc7a4595dd0beda98f64c9731b146d89"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/tests/meshgraphnet.rs",
+      "kind": "file",
+      "bytes": 13690,
+      "sha256": "7a137abbeac0492ff1d565b93e81e79138af1ddeda6a5b5d5b24541862498e3a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-surrogate-3d/tests/preprocessing.rs",
+      "kind": "file",
+      "bytes": 9738,
+      "sha256": "9d875b9daa043729beda76d3a7d50355c9b7bf68b860627f68becaca07a991b3"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/Cargo.toml",
+      "kind": "file",
+      "bytes": 547,
+      "sha256": "40a6ebb9ca5ae62c322a326f11534b4f9236dd2234f82f9b463e466c73e49fc7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/examples/twin_workflow.rs",
+      "kind": "file",
+      "bytes": 5543,
+      "sha256": "d21226707affb076d1c9ef6c280a2ad5678e4110020d503d9627860e4423b21f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/src/assembly/terminals.rs",
+      "kind": "file",
+      "bytes": 3647,
+      "sha256": "4d58e2e827376f0a773c107e4528cb8176e1a40e0630192d3b61d3e2dd9c8b62"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/src/assembly.rs",
+      "kind": "file",
+      "bytes": 25006,
+      "sha256": "19b02ffbbda61e52b53f90735674061bc979cdc439b0442476bc1c21739bc605"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/src/lib.rs",
+      "kind": "file",
+      "bytes": 271,
+      "sha256": "4f004abbc20b18d4c72b940f35d7f9a8b6624721e1d1c8fed085058e8ccdbd97"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/src/twin.rs",
+      "kind": "file",
+      "bytes": 21459,
+      "sha256": "ab51b60bb8e4f5b95ee9ea4d7ec5978c22eda0f86f5df39471ad1c1107d05d34"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/tests/assembly.rs",
+      "kind": "file",
+      "bytes": 11562,
+      "sha256": "81e30bb2996cb89aedb8c762c1c40c9f1a567354da48493705d439da8cebf1b9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/crates/hemo-twin-state/tests/twin.rs",
+      "kind": "file",
+      "bytes": 35744,
+      "sha256": "dca5df52850c8dc663f8ddb6c0bb30157eb399fed3b5815c0baf5c7ed6c9bcdc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/docs/mcp-tools.json",
+      "kind": "file",
+      "bytes": 66702,
+      "sha256": "eb40aebbaf4660f0c7df83e1a7a30ede6964c4d63e1011cc9d8deab5796268f0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/docs/openapi.json",
+      "kind": "file",
+      "bytes": 229205,
+      "sha256": "77de78907ff24c70e078706ac090e0aaff0d71bf91a759cacd4fb2928b0af692"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/aneug-assets.json",
+      "kind": "file",
+      "bytes": 2037,
+      "sha256": "9a9c952fd425eb152b78deba6318e41b359d7c9dd72ce1de3a36f64c9fa60aed"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/audit_coronary_fit.py",
+      "kind": "file",
+      "bytes": 19723,
+      "sha256": "cbc459581468a6a095e6e0283d1666aa78b20aa42c76f738faa3fb4d16a5aa5d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/audit_coronary_regions.py",
+      "kind": "file",
+      "bytes": 7775,
+      "sha256": "a0372207f0842feafcf5e536a7bd80f2704bf3a895955166dc9fd4e2679423f9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/audit_coronary_rejected_mesh.py",
+      "kind": "file",
+      "bytes": 3299,
+      "sha256": "9205b73656e654e89b00b7a3ea038245dfdc2433281e1d42bea5252d1fbd1d24"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/audit_mgn_reduction.py",
+      "kind": "file",
+      "bytes": 6375,
+      "sha256": "a34f5456c95a32ac098217356526bcb9a550b88cccc4c8668ff214ddc4182336"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/benchmark_intervention.py",
+      "kind": "file",
+      "bytes": 4758,
+      "sha256": "98af48267af5352e526e82f6b4a6676e3ec4f611e00f2eeb6807da6d18f11876"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/continue_coronary_velocity.py",
+      "kind": "file",
+      "bytes": 10552,
+      "sha256": "0ed09c8ec791d359b3506a5f910ce4cfb252e8d07101805a81f9d43dfbbe3b4d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary-boundary-admitted-assets.json",
+      "kind": "file",
+      "bytes": 3524,
+      "sha256": "ac88f481aefbdb493de6a5bd0f155653157879cab5e4051f647c36278ec044f6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary-boundary-assets.json",
+      "kind": "file",
+      "bytes": 2102,
+      "sha256": "fb4664bd3d826b23d75b58e730eb6b0702cdd67e22d6b74290e474f6c2cd644b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary-boundary-revised-assets.json",
+      "kind": "file",
+      "bytes": 3206,
+      "sha256": "db36b09599da09446ab0997c30f1ab6f09392abd5f6b0ba8910e71b9328ec072"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_lbfgs_checkpoint.py",
+      "kind": "file",
+      "bytes": 5184,
+      "sha256": "4802b0e70a15d85db7d31a1d49a865ac1f543ec95ca74ca008835da9a691d589"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 5560,
+      "sha256": "385324f976be255a53c42839716888f52b18e2ddce0386a0660b3fe49886866b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_regional_weights.py",
+      "kind": "file",
+      "bytes": 1997,
+      "sha256": "cd74146e98d31ff0b35812e65e75580b4d59a47b2e217a09233460ee69e7d7fc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_response_operator.py",
+      "kind": "file",
+      "bytes": 7050,
+      "sha256": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 2694,
+      "sha256": "7e64ceb6016a8ea844704b5d9873e4c997c8e01c21d154c2e74bd08171af450a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_spatial_response.py",
+      "kind": "file",
+      "bytes": 5215,
+      "sha256": "2d73ee4e5bc2c8480a46dc761510de170b2dd09e0b4f04267589e9ddef9604ba"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_surface_identity.py",
+      "kind": "file",
+      "bytes": 4977,
+      "sha256": "49078a73113d8e21ae8dc159ba1ed4bb0f7aa252fd61a5d1f13ac070f18aef95"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_temporal_objective.py",
+      "kind": "file",
+      "bytes": 2619,
+      "sha256": "62ebc72136e7546a6159366fef46a17dadb52fe9449b8a428e4b4f47e8049e93"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/coronary_velocity_response.py",
+      "kind": "file",
+      "bytes": 3575,
+      "sha256": "1cafab665d7445051c6db2d75cd1196b2905ad2a21c3c227c31dfa344b534379"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/diagnose_coronary_representation.py",
+      "kind": "file",
+      "bytes": 15240,
+      "sha256": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/diagnose_coronary_velocity_feasibility.py",
+      "kind": "file",
+      "bytes": 10083,
+      "sha256": "a6c15b4d9f51854de8b4ae81f16189f48eb65f5869610fb37fe72ff62e4e5d37"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/export_segnn_grid_fixture.py",
+      "kind": "file",
+      "bytes": 3262,
+      "sha256": "d5f639c3ecdf75bbc03997dfdae00e7570c337cedc1c486d93da6edac461aa16"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/export_segnn_reference.py",
+      "kind": "file",
+      "bytes": 11349,
+      "sha256": "25da5281ded88be9367194da9bb9a44bf73cedc129e1fc1c3f40e7d301f1faa2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/export_segnn_volume.py",
+      "kind": "file",
+      "bytes": 7402,
+      "sha256": "895a9095e2f1d6bae76e496534cac9e13c48ea2ed26e299c862702a7c419d4df"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_aneug_assets.py",
+      "kind": "file",
+      "bytes": 3141,
+      "sha256": "8e1ff577a6ede3fa217f12356812f36c659cb7a38795886b4d6883a75eaa9d8a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 4979,
+      "sha256": "94364f555c6256efb6725afcdd2e11f546f02b1c07667bc71d1fde5760414fe1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_coronary_healthy_assets.py",
+      "kind": "file",
+      "bytes": 4312,
+      "sha256": "2fdd59466b91090f3f1cfc951129dd47361ad065473549830bbb0c2305323353"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_phase_operator.py",
+      "kind": "file",
+      "bytes": 885,
+      "sha256": "36b8ce6fc74e066c7035ca99496254fd735c8a28024343f27a7d49a5ba6a61a0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_pulsatile_multicase.py",
+      "kind": "file",
+      "bytes": 4526,
+      "sha256": "cda7987338048c45629af36e2ee47c4c7107dd8a65b828e4a36e2b43a13aa1fd"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fetch_segnn_assets.py",
+      "kind": "file",
+      "bytes": 2963,
+      "sha256": "ced0f78dfba45c8fd73278f26087f204f46de90dfff47ea157ba25d743d7e67d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/finetune_coronary_regions.py",
+      "kind": "file",
+      "bytes": 10467,
+      "sha256": "9235b91c9f1907f54786f904240e08750bc740de423aa173a6e106fdbbb39b74"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fit_coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 10600,
+      "sha256": "1e17234b3174c0574c5d5e421ede79d62e3b43a93d3d4622e6bc10c285d1d6d0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/fit_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 12270,
+      "sha256": "e836d6668afafd0068fc5b8ecc4f61b90ea245e576de7adf03bf9c67731f7a6c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/inspect_aneug_reference.py",
+      "kind": "file",
+      "bytes": 7547,
+      "sha256": "9da91663ecfa2b0ee1aff4507b084272c9379ca7dd2b8456cd0e362e41bf8312"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/meshgraphnet_reduction_reference.py",
+      "kind": "file",
+      "bytes": 3104,
+      "sha256": "d603cf0a316d52c908d83e456e0a9e1b04f93ee7fca4aaf9d9b06cfa97a2a440"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/phase-operator-assets.json",
+      "kind": "file",
+      "bytes": 3677,
+      "sha256": "6a677581d786a5df5d091cc99a54b8041e4f07fd9d2cb4eff0a8cba0a5a5e4f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_healthy_reference.py",
+      "kind": "file",
+      "bytes": 17890,
+      "sha256": "424ab9255fd710df95f202699e39a04c63cac6724088104b5bf9339252bbda5a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/pulsatile-multicase-assets.json",
+      "kind": "file",
+      "bytes": 2040,
+      "sha256": "e35a0d874ef56ecbfeafffc64920307d4d32e01aa1d7650315ff8182efb8e476"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/refine_coronary_features.py",
+      "kind": "file",
+      "bytes": 7966,
+      "sha256": "08ab93eb254c9c1a2f7e671a9dc469ea0599adac846a0a78da70a591ef34c983"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/refine_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 11182,
+      "sha256": "0ffeddaa051c84081050534579b19ad47d06a0e7e61cfd07e7d79038d4a41711"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/refine_coronary_velocity.py",
+      "kind": "file",
+      "bytes": 12409,
+      "sha256": "0be935463fec2a6098502360f42a101854c3d8f9f774c9d781ed966e0a3df888"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/requirements-mcp-validation.txt",
+      "kind": "file",
+      "bytes": 539,
+      "sha256": "56f9fdd81198b24d0fac4a0eec0874c28f58610057f0a8577686a7de656d4008"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/requirements-segnn-reference.txt",
+      "kind": "file",
+      "bytes": 755,
+      "sha256": "60f950a20f190ae6fdf01b77cd932785dae80036255f3556b23681f16d5f2e75"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/resume_coronary_velocity.py",
+      "kind": "file",
+      "bytes": 12924,
+      "sha256": "a3a61f079809559aed4d24f96bd331c3b092f8c1bb60faa2b61d19add4ea5421"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_coronary_response.py",
+      "kind": "file",
+      "bytes": 11622,
+      "sha256": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 10858,
+      "sha256": "9422d5fa6d1235ff5df5c4e6cd4a2805556c393a43e8534e2bedcc7bbfcc336f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 9628,
+      "sha256": "06ea88f2d352817c72285372ed026f55c2ecbb2f3429e4f5fa6b699b69252bd8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_multicase_pulsatile.py",
+      "kind": "file",
+      "bytes": 22328,
+      "sha256": "5ee6793c72545968db45d4f2b554499f2d4e6ef18c607ab22fcc82b54512efc2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_phase_operator.py",
+      "kind": "file",
+      "bytes": 16970,
+      "sha256": "503bed31b05ade80213481efe4d526b7b66ef82edc4484788f49e08665589487"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_api_workflow.py",
+      "kind": "file",
+      "bytes": 11055,
+      "sha256": "cf69104c55796f3b9b20c4c032cee4c87de6cce15ec594b89fda1ac93307e340"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_boolean_contacts.py",
+      "kind": "file",
+      "bytes": 10229,
+      "sha256": "4b18373767e2e07407ce5872a6da70656962be7348bcfa4f3b3affb0f71b4a29"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_bypass_adapters.py",
+      "kind": "file",
+      "bytes": 21084,
+      "sha256": "6c7ea5af4621fe92f544b110bbd07d5c541bc7453db40d71502e49a0be0c37ce"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_bypass_revision.py",
+      "kind": "file",
+      "bytes": 11751,
+      "sha256": "2e72be0600dd90af8c576f79052ee274ba0eb1c6aaca9ed15ed59a2d4365c81b"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_bypass_workflow.py",
+      "kind": "file",
+      "bytes": 16439,
+      "sha256": "7e6ff1f154d9bbe88140647f430a32fffaae38a50caebf622b0a7207a7edf533"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_centerline_reference.py",
+      "kind": "file",
+      "bytes": 10626,
+      "sha256": "9369ec8c6f2e9feaf98fa9469bd0dafc2ba879127ac01ce8a1a208d0a7a971b2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_checkpoint_workflow.py",
+      "kind": "file",
+      "bytes": 19605,
+      "sha256": "ce4ea3132c2c23f969e33d24345f7781a8f7136657dbd043fa8bf66ace504638"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_conservative_flux.py",
+      "kind": "file",
+      "bytes": 7154,
+      "sha256": "e90529af0284258dbe5092c3aee57245e00c31d6382b37fdf2101b6732e68ffc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 9585,
+      "sha256": "2feb5043572d140179eeed95ab09c4948759c59fd99e51857b5ca2ed8fe55fb5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_conditioning.py",
+      "kind": "file",
+      "bytes": 6748,
+      "sha256": "013494f59f388426397e4898bd0643a90949ec62006cb00b49e3242b134fca7d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_context.py",
+      "kind": "file",
+      "bytes": 7767,
+      "sha256": "888c620dda3be4e712adaeb4aeee8d7f1dde5d759499867861cb80b76b9fe838"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_finetune.py",
+      "kind": "file",
+      "bytes": 12476,
+      "sha256": "706b889ea115269ef6e3cd26888ed39ace65658e08fd90588b7553e714ea3ea9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_healthy_reference.py",
+      "kind": "file",
+      "bytes": 15796,
+      "sha256": "e8754f3e5fd9f2defee196f40d1d488789e8daf52508554c1fedc1a506cb4790"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 16610,
+      "sha256": "096e47bb8ea442169cbcd5ec5456633780e704107703e33148dc1c39b3ef81c8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_objective.py",
+      "kind": "file",
+      "bytes": 8980,
+      "sha256": "c60f035901d14b38d17ded4948d2875c9734a3bf4eef087462d15f994c53c871"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_reference.py",
+      "kind": "file",
+      "bytes": 8206,
+      "sha256": "51e40a98939a35c029be788ba91b1c3635b8784754cc23100195fc71a19e245e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_refinement.py",
+      "kind": "file",
+      "bytes": 7723,
+      "sha256": "dc902ec69db4c6ef2be5bd1539641544cc678058e172ed82fbe310041f360d2a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_regions.py",
+      "kind": "file",
+      "bytes": 9466,
+      "sha256": "a97667f5b84f9c0f96b73fb52082d229ec3c452151d7d6077054bb8ea3190fa1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_representation.py",
+      "kind": "file",
+      "bytes": 13947,
+      "sha256": "74519c00e8ece69637463cf7d62a13dcb815c21fa986b112357285e22ee95c6d"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_response.py",
+      "kind": "file",
+      "bytes": 15304,
+      "sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 16483,
+      "sha256": "6e99790a62c7afd8434157b151d5ba76ed5cfbe8c052cfd88b1f6a1a052c5bd7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 18945,
+      "sha256": "f5a7deb11a9e3355cf75b06d641667bb9082e89c5a73eaa84eb4775e03c02792"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_spatial_refinement.py",
+      "kind": "file",
+      "bytes": 15025,
+      "sha256": "cf85f67887af039a533331e8beafedf8728c4e556004ee7401dd0016b6670ab5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_surface_identity.py",
+      "kind": "file",
+      "bytes": 4528,
+      "sha256": "810447c325f27d6c3de1eebff3bc7191935e3ed314f0f47995469c7cd827ebf5"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 12864,
+      "sha256": "b38ef21afec7e707b63f404c159e377f581490a93d68c2d721a2688bae14c1df"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_velocity.py",
+      "kind": "file",
+      "bytes": 15693,
+      "sha256": "a25862e41034d2ab120af94914ebade0deedf915d93895afe94875b6801e4b73"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_velocity_continuation.py",
+      "kind": "file",
+      "bytes": 20811,
+      "sha256": "59ef29a669a7239fc736216b3833e82f11688d4e0acb9fdad54cb1953f7461fe"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_velocity_feasibility.py",
+      "kind": "file",
+      "bytes": 12626,
+      "sha256": "921d947ecd4bdeb256486b5b0238a1fd8a20cd44fbafb68a1cf19fc1b4f05525"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_velocity_holdout.py",
+      "kind": "file",
+      "bytes": 8130,
+      "sha256": "c39aff4916788003472e6f1c3936b26225356875aac1581453d71fb53e0059f0"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coronary_velocity_resume.py",
+      "kind": "file",
+      "bytes": 13081,
+      "sha256": "e04fd989e8275b2ce92963902686ee2555acbca22183731285a716b1df12808c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_coupling_workflow.py",
+      "kind": "file",
+      "bytes": 8183,
+      "sha256": "3eb5aa35c14a907243d1e00c11b73e2c41fb60cc8947543b21530630234de16a"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_lumen_bypass.py",
+      "kind": "file",
+      "bytes": 8323,
+      "sha256": "e8647a31b65f4c977ec3e84ea9712f70d1ce4b7311b7a6d46de834dca40d34a1"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_mcp_workflow.py",
+      "kind": "file",
+      "bytes": 16289,
+      "sha256": "3fc24b95f8ce4fa6558072e7715455be5a9afbc3da8043f7c71e1718359bd77f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_meshgraphnet_parity.py",
+      "kind": "file",
+      "bytes": 3468,
+      "sha256": "b20a3b5492a2f7fa7ba8c54fc3400d33c00a4b57bddb07198d35d42ceddfe6b7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_multicase_pulsatile.py",
+      "kind": "file",
+      "bytes": 13004,
+      "sha256": "da162cebb44d73747ccef86c91dc99648d976fafc26cb44eb74762e2975c9650"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_multiport_coupling.py",
+      "kind": "file",
+      "bytes": 7618,
+      "sha256": "df0fdb1a0452aa7b4b9faaa0cd38bce150523cb56584f97b49944f5dedc8bb30"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_native_geodesic.py",
+      "kind": "file",
+      "bytes": 13593,
+      "sha256": "e5ac98f2c2e21c10f64609fdc3955b108c7c67b90c8685fdb397b05c27a483e8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_network_revision.py",
+      "kind": "file",
+      "bytes": 5241,
+      "sha256": "21bd644aef2f8b67eef1390a361023d3fb160064cd3d0d6f4fb4663c8d8fab04"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_phase_operator.py",
+      "kind": "file",
+      "bytes": 12250,
+      "sha256": "d0682cb090c7263bc15059cef589a7e24d48df473dd1fcbef38a3e6a487a0ecb"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_pulsatile_training.py",
+      "kind": "file",
+      "bytes": 8134,
+      "sha256": "70883b95488a92f50e03501135b2595fda58949fc0580e31d6d68624253bfc59"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_resection_adapters.py",
+      "kind": "file",
+      "bytes": 30675,
+      "sha256": "ead373751c6f3949fb8ed90d9d05abc08145290d8f3ab0fffa2c0a0d86f48784"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_resection_geometry.py",
+      "kind": "file",
+      "bytes": 12121,
+      "sha256": "1815501161348b4db9d51ae8444abdd2e1899ad3caf3e0b6a85ae5c35d527ea2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_resection_revision.py",
+      "kind": "file",
+      "bytes": 16534,
+      "sha256": "80b4610ec1fa787f40f55592cde588de113b5c1bfe4a63021d5345188ba3c855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_resection_topology.py",
+      "kind": "file",
+      "bytes": 12690,
+      "sha256": "3005dcbc11ffc69d91f607af7b056f0cdf3eee3149beb2c218b1d4f88f9dc1b9"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_segnn_equivariance.py",
+      "kind": "file",
+      "bytes": 6100,
+      "sha256": "946174a2e5e08297a27ea331502373de4a12a85f3bcc99155d07dd3b9c86e204"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_segnn_parity.py",
+      "kind": "file",
+      "bytes": 4376,
+      "sha256": "b98446b8e81b01ad7533847a0ea7459be357ccb8ff2931a115ac2077b207951e"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_segnn_preprocessing.py",
+      "kind": "file",
+      "bytes": 3769,
+      "sha256": "0afe2119189943f51f58908955a1003a83864143dcb1ff9df3fcebe64a7d9b0f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_session_workflow.py",
+      "kind": "file",
+      "bytes": 4879,
+      "sha256": "3aa35a15d1bba675211dddc6c2ba743aff28a73bec2182ce66c9312d923e3bd6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_stream_workflow.py",
+      "kind": "file",
+      "bytes": 7213,
+      "sha256": "9f5cc44b207ae35d982057ee579af929cc771b50d375392cf646a2bed99b1b46"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_volume_fields.py",
+      "kind": "file",
+      "bytes": 7271,
+      "sha256": "00cdaf34f32cc62466a15029ba128289c51849964492681c81ca31a146b2591f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_volume_flow.py",
+      "kind": "file",
+      "bytes": 6218,
+      "sha256": "9d5b97e3e1d0d2f3443b45b0d330f6f612a7036726519d9c79be654e632a5fa2"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_volume_ports.py",
+      "kind": "file",
+      "bytes": 4748,
+      "sha256": "9b12b89925bd7cc56817bb0a23575b6fcf641b5737af2f0ca1c28311f95fd714"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/validate_vtk_stream_reference.py",
+      "kind": "file",
+      "bytes": 17738,
+      "sha256": "1241cffe1f34747968870820353284cfbcaeb700a952cc41ea999e033a0d24c4"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/vtk_inline_reference.py",
+      "kind": "file",
+      "bytes": 6785,
+      "sha256": "6718e4d7f82a5ad944dda3095760c917be1a329905c0768b7714359d7191254f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/sources/scripts/vtk_stream_reference.py",
+      "kind": "file",
+      "bytes": 16146,
+      "sha256": "42ac9c2d0277eae39186fa796bdf3c14e5a92b015ffbd58920809f274af60c1f"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/volume_geodesic_reference-rust1.88.0",
+      "kind": "file",
+      "bytes": 963736,
+      "sha256": "9c92348e5323f35a365683de9e1b7abf43b16bb8c467900199402bf09972a798"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/volume_geodesic_reference-rust1.99.0",
+      "kind": "file",
+      "bytes": 963528,
+      "sha256": "d3cbdd27079d4cbd3bac21c3b15d29db7c7ef352a477a80f5d0060eca49857cb"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.88.0.json",
+      "kind": "file",
+      "bytes": 422,
+      "sha256": "a2f4fd958e75d773910c452177f671f217e7f08414929c40ded80b3afbe721c8"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.88.0.stderr",
+      "kind": "file",
+      "bytes": 1050,
+      "sha256": "4c2d74a233f63f328ed4ac9200d2051cddd6f785d11d5caaed46d2e4b3eddec7"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.88.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.99.0.json",
+      "kind": "file",
+      "bytes": 422,
+      "sha256": "2f1f1f961df529b86349e46569af07f3f94d5a7b35d0d192fbb5b2885aefcd1c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.99.0.stderr",
+      "kind": "file",
+      "bytes": 1050,
+      "sha256": "682af264be5495dfe84d1fba0d5ed4a50cad5868276da424c0fa1bfbe26b2628"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-clippy-1.99.0.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.88.0.json",
+      "kind": "file",
+      "bytes": 407,
+      "sha256": "40291ddd73b566af5a0872daec894e448e9a68ed25620a503fd0b58da0c928fc"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.88.0.stderr",
+      "kind": "file",
+      "bytes": 7590,
+      "sha256": "207d3382576bd345dbe37d65b93f443da6341cb0da44f19e3718aaf2c445fbe6"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.88.0.stdout",
+      "kind": "file",
+      "bytes": 40387,
+      "sha256": "9667f203c6a94e4b898495d5a04ad72012a170d14b0d1f9d0462e65df115859c"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.99.0.json",
+      "kind": "file",
+      "bytes": 407,
+      "sha256": "60cc7318ffc9d15623203fd295b8d44048b7bbec06cbbaea501a604c0f2d7c95"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.99.0.stderr",
+      "kind": "file",
+      "bytes": 7590,
+      "sha256": "7b08a2e7a5fbf172571316cf06205708e986565d7aafc72b822d963093ca6981"
+    },
+    {
+      "path": "data/native-geodesic-validation/checks/workspace-tests-1.99.0.stdout",
+      "kind": "file",
+      "bytes": 40288,
+      "sha256": "20f9f0547a94bbe3b7bbafc09f5bee2d10bbe0e5c593e3dbd6f65b8a359f7678"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/checks.json",
+      "kind": "file",
+      "bytes": 39988,
+      "sha256": "76c63202e09ec6f67393340f90cbd64ec15fd8d4e2c83de9de73009f8b262cd4"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/features.npz",
+      "kind": "file",
+      "bytes": 1287003,
+      "sha256": "8476026cc073630f7092682bb3f27a272b64ab6252facf55339585b99846d04b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/invalid-duplicate_labels.json",
+      "kind": "file",
+      "bytes": 63565,
+      "sha256": "8614f88b993c0430b82f5ce756f9aff1151bef6785edf7a5acecb596d0036450"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/invalid-duplicate_selection.json",
+      "kind": "file",
+      "bytes": 149953,
+      "sha256": "105871d602f77e01e352a9fdeff9447a3654667d63efd379168a0080e6281da6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/invalid-empty_sources.json",
+      "kind": "file",
+      "bytes": 24809,
+      "sha256": "fb45110e831e4279e8410477376560e3630491d11129362dab1cc3803ef1dd5f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/invalid-scale.json",
+      "kind": "file",
+      "bytes": 174513,
+      "sha256": "33e91c8feaa46fa4db64911d0a6c5a7894b3e0ca5c21dd73fe1955c936e2062e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/invalid-schema.json",
+      "kind": "file",
+      "bytes": 174485,
+      "sha256": "6eb80b88193cbe33fad84bf0184d039a2dd3b597c0ebbc4f0e9468a5e52b5a96"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/assignments.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d27d5449d31909389165ad039c60b15158bfd757bf43fa0ca5902b21101f349c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-0-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "929f078fe53a771c23fcb0c4a64f11a6f43e2dc936ca98c85fed493e8bfec0a7"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-0-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "d4e794d5426bbb6971ecc033e2723a1b4b07059161dd13ccc2bdcd0a4110b0ba"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-0-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "9a80ad4a27949dd6a65ab2c267760d4688cbaec835aabad10823560d5f0b4a18"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-0-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d27d5449d31909389165ad039c60b15158bfd757bf43fa0ca5902b21101f349c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-10-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "ea6d2aeadb32de7d3b22ea2f892fbf0db5542c36fe54d5b9f486211dba127cff"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-10-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "bd8dab05bbaf81eafa32858a1196dbeed51573778ba43b2d4ab7e16cf181338e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-10-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "620e4bb01e7598fd3092fd936144033daa754acecc66f3cc0828ee219a1bdbbe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-10-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0de6892dd69458ddf8f4631a87ff7c767858134e4d1631197b1f1a751b7d604c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-11-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "7e7a3b514b2252b0ed38a89f9dfdffd81e6c2e632dc63bb2dcb68eaeb826d276"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-11-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8511a19eced369f84518085f48ae8cf2545ddd0a585d62b8925a2270bdd8f8df"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-11-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "afb301d5912ec7692912a637b156f84138a9e7081f739cdc86d3e25b71373736"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-11-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "7be59bc87426e47503299fbc90182e7a41376680f8f21ae72f3e1906ca786693"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-12-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8b5e08fffa7e974c35f0c5c5be048d67045133cfecbf5a412a44d0d5b5f95f94"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-12-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "b11a9542835862964bf90d4dbabbcd5759146574741eb9082c610984a05af9ed"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-12-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0c2ee691c1064148364b6917a4dbbe86bce3d039326222c719b647896a73b690"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-12-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c54d84fda9b02f0c3744596b29c3bf58c42455d33a01cd3cf6a933dfd408f3b8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-13-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "624949b6cc6524f86f4a6d85c057cfdecf4e7fc0d3e4c4fee9124b6385346483"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-13-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "dc83ce2bc7a8150e96985c981c458954b1ed5a0597b15868accf7324b7203032"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-13-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f57045b2cb820c1d98a01248cdaecc1337baaaddcc0ece83deb3000a9b50fc7a"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-13-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "ebce6aae9abbf314b83a37db83751139ca9b991c71956baf1af8cc5b2fc169bd"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-14-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f36784c24fb5e5e7ccb8156bad69d5481f9c66b36507642a4f911ad98193c531"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-14-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "9c4c2394cb81d8c2cc7a32efd0533d4f3884cfa8f4f0f403ead4c36489834ff6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-14-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "642a2d204b6b7838a9db5916f0aa6b513fe4e6b192a3b31dc581a17602cc69b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-14-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "34b09a03cf2d4f985c1943c1cb5322eb7eabde71ceb5bf9915e8ca8ba8fd285e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-15-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f72f542ef3c0ef0220607a96803f17778c80ea3901109cd402c6ca1d5ce755aa"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-15-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "cf2f46fe670305b517500852d55cfcc5d35142d30cf5a18e879c65420d2912cb"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-15-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "2d0e09acee893a979b03270620e0bec38f8f2cd6b4c7da76dc45b79cb7eec051"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-15-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0fc1c94ce3506430e0a04a4dff7ab87bdb4b354f233a411f88cc571ed8419e6b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-16-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "1e47f8be18f0e7bcb30b14033fd2f122e2401a5b671e6342d6e04e430a190431"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-16-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8de9eabd873b58387a97c7e69299dd1db704a75331c4fcadca5bc45b25fef172"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-16-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0cbb5fad5a2c2fb01473c37ea768b4fdbf9eba385d875874773b0b7a7c278130"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-16-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b5adc7d8c5a1ec4b6aea49427e95d0f4d8ff4b509c96da856f49d53e990576a9"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-17-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8f5bb4c20e5a7d9da548db31fa0cd5e651aa1d717a1af40b1c1f1f91fe7a1981"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-17-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "986e81f30d84bd85d1bc7226542e22f09235c3a582c0d0efb212332079440ee0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-17-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "7beab3a49d021c0b3ba3dd3675337630cdf3f12ca565ccf5594f36d61c130abe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-17-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b6e7b0fc729f7cee17a19a4e69fa075484d3ca76e615844e975ad5578e921d50"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-18-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "3e1402742724d6f01d777162c6698f4aabc9d4baae6810dafcf81a9bd08c658b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-18-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "a097048375319917dad95b04fc98df67328e4983213ba6d77b77c7433cc4e3c2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-18-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c0bf00ddc788efa4f08c8fa20ec301df65308556c68afebbd5e0ca5407e68872"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-18-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "8e58b9e379981483028097a973b8bab5b4a4d079203dd137352a1509e65fec9e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-19-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8c682f30d1785aa9e4e01fdf11e5980fe5606f06853b7f29e97894114487b572"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-19-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "49b4391ac12fd689cc42a29441be68491b3ec7190c4b99220a2748d167f83140"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-19-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c2420e333b5144062bd71cb5d37092b0b564f3c82dd8b706c56260c025fda0d5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-19-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "aa3a1502bc79ca1cc4db061f374c1043e6fe81811858463d3857d02e6ae2e3f0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-2-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "82784d99446978c840e634c0394e56f9b045fb24b79713cef164074c14b59668"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-2-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "fa562947106aa251dfc43b6a3fe23b192b9c8021aede9b8a2b2be427d3c305fe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-2-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6b0c95a181398bf858e929fc0a6b15a062deb88b26aedaf0f265b39736047bf3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-2-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "447d7d2c0734df7c8072ea42a746a47ba45e6ee907fcf30faec6c2f4733e83aa"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-20-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "83f58188cf4d89ff42c79ea9d9ef7d116d068d53f2959046d858ea1215b287f2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-20-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "cfa06a940ac5afbdb27f3c58cba37e9a2df8f42640ca9679d6061b2256a5ae99"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-20-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "e25947434fd050b155715bdb6d0c4bb3f4034020dadd03f804885d41255013a5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-20-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "60957d21f53cd91d1a5c9942675c6945fe8dd8b3b075cf6ad60c11cf2b2b14d3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-21-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8a0f849436c711754b9a55650423595ad3b635601925c5c469b0a60d456a3fc0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-21-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "4459d84e8d5f67bad23d70ea9e41043b538ec8bcf8e4d407449f4dbe507d9129"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-21-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "9cde4cd2c2e3a6e04a9d58fa4e2f3949246313d429a689a95677539bdcce7561"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-21-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6022812439d3f95f2e574e309696eafa7966cd3b8a54bfe61955e678a86b9cb5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-22-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "2b928af5f1abb4b18e658c9e076c658a71c17e93e6d729808124a3f551823164"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-22-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "243c674efa97f889a59a48443994b7cef541a4439f4ff8073834bac2e2b55ed4"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-22-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "021ed7a461bd6d996fd996b4c5e7613363effb344088a31fc8bf2ac96aa7d2f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-22-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6e1dee0c175a61398b0bf526c6ecd9ecdb868ad189ffeb4e9577dd2939cdc5ad"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-23-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "9f38a9bde37df503e058ebefdc4522fdc1829b6e725f8c596415a8a9a956aeb0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-23-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "aa38b12a65b979df476f58e625347f0241469e5cdd02337c642c353a1d52850f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-23-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "4122bdcd8f30f189355706413c163423459c1c68963896bdb199c7749c85ffcb"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-23-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0f983529ddf1688f01be2c5eaa8538cbc53316e5a4717a559f232b572a8a8a55"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-24-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "4f9272b33212fd6f6692c0e266d7ffa17c29de1ff8d53bc55f72cf0cc9e3f8f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-24-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8334f9b90e653518325302f8cb4b9a6435f314f521679a45be0843a6a141b784"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-24-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6c2947afa62ffc1e04ee4ada4c5aeeee0f8df00351058388eee39008fc872fc5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-24-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "13334692fac6b77e549499218fda0bc02542a252a901b55326e7b05d129c472b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-25-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "9198d3e702979453e74c12c6636e90633ea132104ebf8ac07bae298085d60e47"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-25-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "53348b14df9e4b75a97c887dc7060649ff22a8001321f52f084224cd5b0ed28f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-25-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "43f16cb34adf39ca053b93bd57c71cfe0cc865689cc085096278696bea2f747f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-25-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "42ea04cf808051c7aefc98b2497e16609878cb0d76c67d0008549183b6abacba"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-26-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "b248950fb216842d554f285b70c276e0326bb2d064427a03b1b8792d96fef8f3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-26-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "f0c0c03e64ae28e44b6c0830b3dd65e749fcbfb233fa487386a74038391d10c6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-26-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "3604e01ca40560a33a3ba7c154b4faf2748ed7d9b82aa4c284a47a1e1bda7291"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-26-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f9adfac36eb247561dd8d5bf4f0d00ee8c2574482e9bf0bb6637a40312f8955f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-27-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "53359b3ef2f2d83b4fb0f7d890a8d718a98107d042b2f9f6ad64755550c911ef"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-27-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "56984cb210929dbfc636b79ec1ccdf19ab087dcf82092f2d6b2eec96cd3741b6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-27-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6ab76aef07f0da38fce83c6779dcd81c34ab6417fbf4bd74c7116281e8d5c962"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-27-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "e7939d5722276740510d43efdcefa0406252eb2eaf4ebf0e96a9e0d7f1465934"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-3-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "011b7b39fe55aff27f111717f55e03b3c088721e003df1d3104be8d9bfd26039"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-3-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "6b7c2da1963fee10e295fa0bd3cfc421755b9c53f05f5b8cba64d1effc74eb70"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-3-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "58acd29825a1eb6aa86a74cc5758ef150e7516cc084e4b4140b466a2616f174e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-3-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "319565f6bbbf02de9d26c55425f85ead92deeb5a17419076ccb4f8947fb523e1"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-4-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f90b5a0b70ae52097d169928c12e6ec78db6b984b343925edf40a49d0bce9086"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-4-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "891a5f1ef06d476cf944f8afb1db9d45bbf989da23e3ffc3bcdb80d3aa215ed6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-4-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "bc191bbb9de64c9ae228503162f5d6e07afddff904e21301b42c3819bd108ac2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-4-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "06f938ff919e136d53ab95165d4a8e4b79f4763010cf2af89e5aff852840e349"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-5-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "6b4a90fcc492a16f2bf6e8926d28d2138cad462356be54e4c055300eb373fe95"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-5-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "7951eaf8c2e43dfe3e3e991f1919add28030e48f0de45942ce3cca39b8767a23"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-5-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6b6142db3d8873fd95cb2b6012dbb35dcc63b65f19f955f1b37f76f60631f4e0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-5-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b6fb98ac2d0b0e6f80bf3dedc076d50c4f113e58564deb57e1be8240f5873dc0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-6-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "85eb1dfd36ea8d0ad5b020ba434e1ca0a2538def1f090846518a5fa7506a1cf6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-6-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "0e0d18567b5608393616f74907911a09072051bbeb4a1c246a82a5144ef7d942"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-6-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "703d3095cc4f9755d889e3ba960c16b8cf9d0e42ade718e21edcfad3dd420e61"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-6-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "5aedb7e94fb193bd2f0109392a9ab99a1500e2cf4d4a0552c6840d7e823f1d14"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-7-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f106a88a103f5a69356b287c10ad408484da8adbe7403f8decf7d13c0fea4ac2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-7-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "b3a5b0effea581c7378daa50fa5a22746d796fa90f960f993e51dad038e8599c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-7-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "09a4358127c7d2fbcd8d4f39ce8994d265a2006125f13c56a197e4500aedca1d"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-7-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f32d9973194c7ca3048541821aa89892f2dafc372cebe4662c0b87eb6712fc15"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-8-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "60b18ec68b388d723844d43ee237e6407b75de25d0bee3a5d1bfb595718d88d6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-8-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "07dae20a2d1e3d766fde93793aa3a882ca693de0af4311a7a02d52f68c0291b7"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-8-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d33ee68f6f8a0ae5746125d172233f40788276bb43116318206516964879281b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-8-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d37799d0a3b2f56418f55ed6c11f192fc092eeeba0ae2ce596d7e81422054efe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-9-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "d6142e97088ff140a054238c4f9188b81e38f24829d96ee82f7aa25a06e13f40"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-9-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "eaa5307e4bc284d95168a0bd641051add275f2d47cb48459746b5c0272e76cae"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-9-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "494b538347394f5442127f1bb5d754648e562feea514f68bbef84668ab1f8164"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/group-9-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "950145db04b2867be03a2e1cad041d924f89ba7dc35e23626f4dd59fcc35fa7e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/lengths.f64",
+      "kind": "file",
+      "bytes": 74308768,
+      "sha256": "655d1b016301be2e74668b926087770108888a632bb18553cf90825749628fef"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/neighbours.u32",
+      "kind": "file",
+      "bytes": 37154384,
+      "sha256": "305f7a0b2f969c5af155227b853be1ad15f174a2ce9675f2800d07364a4acd19"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/offsets.u64",
+      "kind": "file",
+      "bytes": 5614368,
+      "sha256": "610e8369db89575bdf76cc0cd33fd09d3518821d20c16b1e674b29e3192f0467"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/positions.f64",
+      "kind": "file",
+      "bytes": 16843080,
+      "sha256": "0de8012e6ea5be46bcb495233d278ed2e544f13d86d63d844317a93dea98dfe2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/quotient.u32",
+      "kind": "file",
+      "bytes": 156480,
+      "sha256": "47f5f6aac0ebfd48d258b8ca8fae533f30ff2ed19eb40434969c378ca25b1cd2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0/reference.json",
+      "kind": "file",
+      "bytes": 203267,
+      "sha256": "463a7a71193cc20603ed21d2feb609a645d56b0941001b295a8cc4319fde5d43"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-0.stdout",
+      "kind": "file",
+      "bytes": 52,
+      "sha256": "38852cc9a6912ed84b5d6e9186c21f3f6642bef3d6bd97d9df07cfbb2bd5cd86"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/assignments.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d27d5449d31909389165ad039c60b15158bfd757bf43fa0ca5902b21101f349c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-0-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "929f078fe53a771c23fcb0c4a64f11a6f43e2dc936ca98c85fed493e8bfec0a7"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-0-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "d4e794d5426bbb6971ecc033e2723a1b4b07059161dd13ccc2bdcd0a4110b0ba"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-0-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "9a80ad4a27949dd6a65ab2c267760d4688cbaec835aabad10823560d5f0b4a18"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-0-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d27d5449d31909389165ad039c60b15158bfd757bf43fa0ca5902b21101f349c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-10-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "ea6d2aeadb32de7d3b22ea2f892fbf0db5542c36fe54d5b9f486211dba127cff"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-10-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "bd8dab05bbaf81eafa32858a1196dbeed51573778ba43b2d4ab7e16cf181338e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-10-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "620e4bb01e7598fd3092fd936144033daa754acecc66f3cc0828ee219a1bdbbe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-10-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0de6892dd69458ddf8f4631a87ff7c767858134e4d1631197b1f1a751b7d604c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-11-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "7e7a3b514b2252b0ed38a89f9dfdffd81e6c2e632dc63bb2dcb68eaeb826d276"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-11-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8511a19eced369f84518085f48ae8cf2545ddd0a585d62b8925a2270bdd8f8df"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-11-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "afb301d5912ec7692912a637b156f84138a9e7081f739cdc86d3e25b71373736"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-11-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "7be59bc87426e47503299fbc90182e7a41376680f8f21ae72f3e1906ca786693"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-12-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8b5e08fffa7e974c35f0c5c5be048d67045133cfecbf5a412a44d0d5b5f95f94"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-12-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "b11a9542835862964bf90d4dbabbcd5759146574741eb9082c610984a05af9ed"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-12-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0c2ee691c1064148364b6917a4dbbe86bce3d039326222c719b647896a73b690"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-12-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c54d84fda9b02f0c3744596b29c3bf58c42455d33a01cd3cf6a933dfd408f3b8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-13-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "624949b6cc6524f86f4a6d85c057cfdecf4e7fc0d3e4c4fee9124b6385346483"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-13-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "dc83ce2bc7a8150e96985c981c458954b1ed5a0597b15868accf7324b7203032"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-13-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f57045b2cb820c1d98a01248cdaecc1337baaaddcc0ece83deb3000a9b50fc7a"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-13-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "ebce6aae9abbf314b83a37db83751139ca9b991c71956baf1af8cc5b2fc169bd"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-14-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f36784c24fb5e5e7ccb8156bad69d5481f9c66b36507642a4f911ad98193c531"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-14-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "9c4c2394cb81d8c2cc7a32efd0533d4f3884cfa8f4f0f403ead4c36489834ff6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-14-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "642a2d204b6b7838a9db5916f0aa6b513fe4e6b192a3b31dc581a17602cc69b4"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-14-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "34b09a03cf2d4f985c1943c1cb5322eb7eabde71ceb5bf9915e8ca8ba8fd285e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-15-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f72f542ef3c0ef0220607a96803f17778c80ea3901109cd402c6ca1d5ce755aa"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-15-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "cf2f46fe670305b517500852d55cfcc5d35142d30cf5a18e879c65420d2912cb"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-15-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "2d0e09acee893a979b03270620e0bec38f8f2cd6b4c7da76dc45b79cb7eec051"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-15-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0fc1c94ce3506430e0a04a4dff7ab87bdb4b354f233a411f88cc571ed8419e6b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-16-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "1e47f8be18f0e7bcb30b14033fd2f122e2401a5b671e6342d6e04e430a190431"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-16-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8de9eabd873b58387a97c7e69299dd1db704a75331c4fcadca5bc45b25fef172"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-16-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0cbb5fad5a2c2fb01473c37ea768b4fdbf9eba385d875874773b0b7a7c278130"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-16-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b5adc7d8c5a1ec4b6aea49427e95d0f4d8ff4b509c96da856f49d53e990576a9"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-17-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8f5bb4c20e5a7d9da548db31fa0cd5e651aa1d717a1af40b1c1f1f91fe7a1981"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-17-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "986e81f30d84bd85d1bc7226542e22f09235c3a582c0d0efb212332079440ee0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-17-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "7beab3a49d021c0b3ba3dd3675337630cdf3f12ca565ccf5594f36d61c130abe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-17-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b6e7b0fc729f7cee17a19a4e69fa075484d3ca76e615844e975ad5578e921d50"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-18-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "3e1402742724d6f01d777162c6698f4aabc9d4baae6810dafcf81a9bd08c658b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-18-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "a097048375319917dad95b04fc98df67328e4983213ba6d77b77c7433cc4e3c2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-18-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c0bf00ddc788efa4f08c8fa20ec301df65308556c68afebbd5e0ca5407e68872"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-18-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "8e58b9e379981483028097a973b8bab5b4a4d079203dd137352a1509e65fec9e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-19-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8c682f30d1785aa9e4e01fdf11e5980fe5606f06853b7f29e97894114487b572"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-19-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "49b4391ac12fd689cc42a29441be68491b3ec7190c4b99220a2748d167f83140"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-19-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "c2420e333b5144062bd71cb5d37092b0b564f3c82dd8b706c56260c025fda0d5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-19-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "aa3a1502bc79ca1cc4db061f374c1043e6fe81811858463d3857d02e6ae2e3f0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-2-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "82784d99446978c840e634c0394e56f9b045fb24b79713cef164074c14b59668"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-2-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "fa562947106aa251dfc43b6a3fe23b192b9c8021aede9b8a2b2be427d3c305fe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-2-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6b0c95a181398bf858e929fc0a6b15a062deb88b26aedaf0f265b39736047bf3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-2-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "447d7d2c0734df7c8072ea42a746a47ba45e6ee907fcf30faec6c2f4733e83aa"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-20-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "83f58188cf4d89ff42c79ea9d9ef7d116d068d53f2959046d858ea1215b287f2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-20-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "cfa06a940ac5afbdb27f3c58cba37e9a2df8f42640ca9679d6061b2256a5ae99"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-20-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "e25947434fd050b155715bdb6d0c4bb3f4034020dadd03f804885d41255013a5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-20-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "60957d21f53cd91d1a5c9942675c6945fe8dd8b3b075cf6ad60c11cf2b2b14d3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-21-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "8a0f849436c711754b9a55650423595ad3b635601925c5c469b0a60d456a3fc0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-21-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "4459d84e8d5f67bad23d70ea9e41043b538ec8bcf8e4d407449f4dbe507d9129"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-21-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "9cde4cd2c2e3a6e04a9d58fa4e2f3949246313d429a689a95677539bdcce7561"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-21-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6022812439d3f95f2e574e309696eafa7966cd3b8a54bfe61955e678a86b9cb5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-22-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "2b928af5f1abb4b18e658c9e076c658a71c17e93e6d729808124a3f551823164"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-22-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "243c674efa97f889a59a48443994b7cef541a4439f4ff8073834bac2e2b55ed4"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-22-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "021ed7a461bd6d996fd996b4c5e7613363effb344088a31fc8bf2ac96aa7d2f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-22-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6e1dee0c175a61398b0bf526c6ecd9ecdb868ad189ffeb4e9577dd2939cdc5ad"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-23-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "9f38a9bde37df503e058ebefdc4522fdc1829b6e725f8c596415a8a9a956aeb0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-23-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "aa38b12a65b979df476f58e625347f0241469e5cdd02337c642c353a1d52850f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-23-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "4122bdcd8f30f189355706413c163423459c1c68963896bdb199c7749c85ffcb"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-23-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "0f983529ddf1688f01be2c5eaa8538cbc53316e5a4717a559f232b572a8a8a55"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-24-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "4f9272b33212fd6f6692c0e266d7ffa17c29de1ff8d53bc55f72cf0cc9e3f8f8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-24-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "8334f9b90e653518325302f8cb4b9a6435f314f521679a45be0843a6a141b784"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-24-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6c2947afa62ffc1e04ee4ada4c5aeeee0f8df00351058388eee39008fc872fc5"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-24-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "13334692fac6b77e549499218fda0bc02542a252a901b55326e7b05d129c472b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-25-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "9198d3e702979453e74c12c6636e90633ea132104ebf8ac07bae298085d60e47"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-25-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "53348b14df9e4b75a97c887dc7060649ff22a8001321f52f084224cd5b0ed28f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-25-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "43f16cb34adf39ca053b93bd57c71cfe0cc865689cc085096278696bea2f747f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-25-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "42ea04cf808051c7aefc98b2497e16609878cb0d76c67d0008549183b6abacba"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-26-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "b248950fb216842d554f285b70c276e0326bb2d064427a03b1b8792d96fef8f3"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-26-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "f0c0c03e64ae28e44b6c0830b3dd65e749fcbfb233fa487386a74038391d10c6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-26-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "3604e01ca40560a33a3ba7c154b4faf2748ed7d9b82aa4c284a47a1e1bda7291"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-26-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f9adfac36eb247561dd8d5bf4f0d00ee8c2574482e9bf0bb6637a40312f8955f"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-27-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "53359b3ef2f2d83b4fb0f7d890a8d718a98107d042b2f9f6ad64755550c911ef"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-27-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "56984cb210929dbfc636b79ec1ccdf19ab087dcf82092f2d6b2eec96cd3741b6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-27-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6ab76aef07f0da38fce83c6779dcd81c34ab6417fbf4bd74c7116281e8d5c962"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-27-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "e7939d5722276740510d43efdcefa0406252eb2eaf4ebf0e96a9e0d7f1465934"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-3-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "011b7b39fe55aff27f111717f55e03b3c088721e003df1d3104be8d9bfd26039"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-3-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "6b7c2da1963fee10e295fa0bd3cfc421755b9c53f05f5b8cba64d1effc74eb70"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-3-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "58acd29825a1eb6aa86a74cc5758ef150e7516cc084e4b4140b466a2616f174e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-3-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "319565f6bbbf02de9d26c55425f85ead92deeb5a17419076ccb4f8947fb523e1"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-4-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f90b5a0b70ae52097d169928c12e6ec78db6b984b343925edf40a49d0bce9086"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-4-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "891a5f1ef06d476cf944f8afb1db9d45bbf989da23e3ffc3bcdb80d3aa215ed6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-4-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "bc191bbb9de64c9ae228503162f5d6e07afddff904e21301b42c3819bd108ac2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-4-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "06f938ff919e136d53ab95165d4a8e4b79f4763010cf2af89e5aff852840e349"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-5-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "6b4a90fcc492a16f2bf6e8926d28d2138cad462356be54e4c055300eb373fe95"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-5-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "7951eaf8c2e43dfe3e3e991f1919add28030e48f0de45942ce3cca39b8767a23"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-5-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "6b6142db3d8873fd95cb2b6012dbb35dcc63b65f19f955f1b37f76f60631f4e0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-5-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "b6fb98ac2d0b0e6f80bf3dedc076d50c4f113e58564deb57e1be8240f5873dc0"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-6-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "85eb1dfd36ea8d0ad5b020ba434e1ca0a2538def1f090846518a5fa7506a1cf6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-6-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "0e0d18567b5608393616f74907911a09072051bbeb4a1c246a82a5144ef7d942"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-6-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "703d3095cc4f9755d889e3ba960c16b8cf9d0e42ade718e21edcfad3dd420e61"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-6-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "5aedb7e94fb193bd2f0109392a9ab99a1500e2cf4d4a0552c6840d7e823f1d14"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-7-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "f106a88a103f5a69356b287c10ad408484da8adbe7403f8decf7d13c0fea4ac2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-7-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "b3a5b0effea581c7378daa50fa5a22746d796fa90f960f993e51dad038e8599c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-7-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "09a4358127c7d2fbcd8d4f39ce8994d265a2006125f13c56a197e4500aedca1d"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-7-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "f32d9973194c7ca3048541821aa89892f2dafc372cebe4662c0b87eb6712fc15"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-8-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "60b18ec68b388d723844d43ee237e6407b75de25d0bee3a5d1bfb595718d88d6"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-8-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "07dae20a2d1e3d766fde93793aa3a882ca693de0af4311a7a02d52f68c0291b7"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-8-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d33ee68f6f8a0ae5746125d172233f40788276bb43116318206516964879281b"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-8-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "d37799d0a3b2f56418f55ed6c11f192fc092eeeba0ae2ce596d7e81422054efe"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-9-distances.f64",
+      "kind": "file",
+      "bytes": 5614360,
+      "sha256": "d6142e97088ff140a054238c4f9188b81e38f24829d96ee82f7aa25a06e13f40"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-9-gradients.f64",
+      "kind": "file",
+      "bytes": 49152,
+      "sha256": "eaa5307e4bc284d95168a0bd641051add275f2d47cb48459746b5c0272e76cae"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-9-predecessors.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "494b538347394f5442127f1bb5d754648e562feea514f68bbef84668ab1f8164"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/group-9-sources.u32",
+      "kind": "file",
+      "bytes": 2807180,
+      "sha256": "950145db04b2867be03a2e1cad041d924f89ba7dc35e23626f4dd59fcc35fa7e"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/lengths.f64",
+      "kind": "file",
+      "bytes": 74308768,
+      "sha256": "655d1b016301be2e74668b926087770108888a632bb18553cf90825749628fef"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/neighbours.u32",
+      "kind": "file",
+      "bytes": 37154384,
+      "sha256": "305f7a0b2f969c5af155227b853be1ad15f174a2ce9675f2800d07364a4acd19"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/offsets.u64",
+      "kind": "file",
+      "bytes": 5614368,
+      "sha256": "610e8369db89575bdf76cc0cd33fd09d3518821d20c16b1e674b29e3192f0467"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/positions.f64",
+      "kind": "file",
+      "bytes": 16843080,
+      "sha256": "0de8012e6ea5be46bcb495233d278ed2e544f13d86d63d844317a93dea98dfe2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/quotient.u32",
+      "kind": "file",
+      "bytes": 156480,
+      "sha256": "47f5f6aac0ebfd48d258b8ca8fae533f30ff2ed19eb40434969c378ca25b1cd2"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1/reference.json",
+      "kind": "file",
+      "bytes": 203271,
+      "sha256": "8b283eb9d83d248688c25d0025779b8f20407692dece8abafd4bd309d012b72c"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/native-1.stdout",
+      "kind": "file",
+      "bytes": 52,
+      "sha256": "38852cc9a6912ed84b5d6e9186c21f3f6642bef3d6bd97d9df07cfbb2bd5cd86"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-duplicate_labels.stderr",
+      "kind": "file",
+      "bytes": 44,
+      "sha256": "71d953f6848825c10cf50bfc5b9924eb3a1203577a229976f7fea33c7f62b7de"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-duplicate_labels.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-duplicate_selection.stderr",
+      "kind": "file",
+      "bytes": 44,
+      "sha256": "71d953f6848825c10cf50bfc5b9924eb3a1203577a229976f7fea33c7f62b7de"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-duplicate_selection.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-empty_sources.stderr",
+      "kind": "file",
+      "bytes": 44,
+      "sha256": "71d953f6848825c10cf50bfc5b9924eb3a1203577a229976f7fea33c7f62b7de"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-empty_sources.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-existing-output.stderr",
+      "kind": "file",
+      "bytes": 31,
+      "sha256": "3eac2140038b0cfdca830d16266519a73efc5d68163cb8bd970e0f6edad0e981"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-existing-output.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-scale.stderr",
+      "kind": "file",
+      "bytes": 44,
+      "sha256": "71d953f6848825c10cf50bfc5b9924eb3a1203577a229976f7fea33c7f62b7de"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-scale.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-schema.stderr",
+      "kind": "file",
+      "bytes": 44,
+      "sha256": "71d953f6848825c10cf50bfc5b9924eb3a1203577a229976f7fea33c7f62b7de"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/reject-schema.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/request-reversed.json",
+      "kind": "file",
+      "bytes": 174515,
+      "sha256": "47e3e67ec94efa91e7e6a69190eecd687b18d69195f1e4d5c63d568a8184929d"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/request.json",
+      "kind": "file",
+      "bytes": 174515,
+      "sha256": "49dc58a73bff546314dc095705c5060c8b0f0707dc849c7a7bb34b1a721d43be"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/sources/geodesic.rs",
+      "kind": "file",
+      "bytes": 17893,
+      "sha256": "1764ae824143830d7a5a202f4c44dc3c71357742f7f3eaaff01da0f8d480ec42"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/sources/validate_native_geodesic.py",
+      "kind": "file",
+      "bytes": 13593,
+      "sha256": "e5ac98f2c2e21c10f64609fdc3955b108c7c67b90c8685fdb397b05c27a483e8"
+    },
+    {
+      "path": "data/native-geodesic-validation/healthy/sources/volume_geodesic_reference.rs",
+      "kind": "file",
+      "bytes": 8456,
+      "sha256": "215f41d99149f36867fdafcde2527d7fa5bd368e31b16fd91f079bd249d6c657"
+    },
+    {
+      "path": "data/native-geodesic-validation/initial/clippy-failure.json",
+      "kind": "file",
+      "bytes": 231,
+      "sha256": "ad80d553f549836be3079b0627f76c087accb5208341c670165ca8fd4bc82945"
+    },
+    {
+      "path": "data/native-geodesic-validation/initial/clippy-second-failure.json",
+      "kind": "file",
+      "bytes": 198,
+      "sha256": "abc8f125cc0890b2707c87e9e1891462fc9bf1ea23f14a1cedcfa209e36a2111"
+    },
+    {
+      "path": "data/native-geodesic-validation/initial/geodesic.rs",
+      "kind": "file",
+      "bytes": 17875,
+      "sha256": "7275e012267dc5c8a346d299bd160dec92f7bd873bd841b66d382b766350995c"
+    },
+    {
+      "path": "data/native-geodesic-validation/initial/tests-geodesic.rs",
+      "kind": "file",
+      "bytes": 11379,
+      "sha256": "c449263f825217cecf9fc0aad5846bcbe52764836814dbc3d9ee8698de6611ae"
+    },
+    {
+      "path": "data/native-geodesic-validation/run_checks.py",
+      "kind": "file",
+      "bytes": 4172,
+      "sha256": "f818cb23397ab152cb8088a96c2518c65229440eefe302e64e3f3ee346af26b0"
+    },
+    {
+      "path": "data/native-geodesic-validation/runner.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/native-geodesic-validation/runner.stdout",
+      "kind": "file",
+      "bytes": 677,
+      "sha256": "b6b8783b9d61ca10ce924afd6d86b9be0abf3997a62d13f05e08c6a4b5ec31d5"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-native-geodesic-2026-10-26.tar.zst.part-001",
+      "bytes": 598156791,
+      "sha256": "53a79bac1bb5b565d48baad19688703acf06eaa44fef5227bcb8aaf0d21f755c"
+    }
+  ]
+}

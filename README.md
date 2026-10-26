@@ -14,12 +14,19 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [healthy-coronary reference](docs/coronary-healthy-reference.md)
+The latest [native geometry module](docs/native-geodesic.md) adds bounded
+shortest paths on actual tetrahedral edges, deterministic source ownership,
+mesh-Voronoi coarsening and local distance gradients. Its geometry-only healthy
+reference export provides per-port distance/direction features without reading
+CFD fields or boundary traces. Full training-feature assembly, regional selections
+and the new training-data adapter remain pending.
+
+The preceding [healthy-coronary reference](docs/coronary-healthy-reference.md)
 completes preparation of a 701,795-vertex volume, its complete wall/26-port
 partition and all 201 pressure/velocity snapshots. An exact solver-boundary
 witness anchors the surface labels. Independent native checks verify six
 full-volume fields and three complete port/sample snapshots on Rust 1.88/1.99.
-Geometry features, model fitting and physical unit/time verification remain pending.
+Training-feature assembly, model fitting and physical unit/time verification remain pending.
 
 The latest model's [training-gated validation](docs/coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst
