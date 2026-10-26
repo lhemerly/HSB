@@ -20,10 +20,11 @@ import torch
 from prepare_coronary_reference import sha
 from train_pulsatile_meshgraphnet import Model as BaseModel, Mlp, edge_features
 from meshgraphnet_reference import SCHEMA, evaluate, matrix
+import coronary_region_objective as regional
 
 MANIFEST=Path(__file__).with_name('coronary-boundary-assets.json')
 SEED=20261026
-DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py','prepare_coronary_port_features.py']
+DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py','prepare_coronary_port_features.py','coronary_region_objective.py','prepare_coronary_regions.py']
 
 
 class Model(BaseModel):
@@ -254,11 +255,12 @@ def assess(prediction,case,norm,baseline):
     beats={k:model[k]<min(x[k] for x in reference.values()) for k in ['velocity_relative_l2','pressure_rmse_declared_pa']}
     gates={'beats_all_baselines':all(beats.values()),'velocity_relative_l2_below_0_2':model['velocity_relative_l2']<.2,
            'pressure_difference_relative_l2_below_0_3':model['pressure_difference_relative_l2']<.3}
-    return {'case':case['case'],'model':model,'baselines':reference,'beats_each_metric':beats,'validation_gates':gates,
+    report={'case':case['case'],'model':model,'baselines':reference,'beats_each_metric':beats,'validation_gates':gates,
             'conditional_reconstruction_gate_passed':all(gates.values()),'frames':case['frames'],'sampled_interior_nodes':len(case['positions']),
             'boundary_traces_supplied':True,'interior_field_inputs':False,'initial_field_inputs':False,'circulation_predicted':False,
             'pressure_gauge_mode':norm.get('pressure_gauge_mode','legacy_reference_differences'),
             'physical_units_verified':False,'timestamps_verified':False,'independent_patient_accuracy':False,'scientific_acceptance':False}
+    return regional.augment_report(report,prediction,case,baseline) if 'regions' in case else report
 
 
 def export_reference(model,case,norm,prediction,baseline,report,out):
@@ -294,6 +296,16 @@ def train(args):
     for c in cases:geometric_frame(c,root,args.coordinate_frame,args.directions,args.port_features)
     training=[c for c in cases if c['split']=='train'];validation=next(c for c in cases if c['split']=='validation')
     norm=normalizer(training);save(args.output/'normalization.json',norm)
+    regional_inputs=None;regional_objective=None
+    if args.regions is not None:
+        regional_inputs=regional.attach(cases,args.regions,MANIFEST,sha(admission_path))
+        weights={};records=[]
+        for c in training:
+            weights[c['case']],record=regional.training_weights(c,norm);records.append(record)
+            c['regional_loss_weight']=torch.from_numpy(weights[c['case']])
+        np.savez_compressed(args.output/'loss-weights.npz',**weights)
+        save(args.output/'regional-objective.json',records)
+        regional_objective={name:sha(args.output/name) for name in ['loss-weights.npz','regional-objective.json']}
     for c in cases:
         c['graph']=graph(c,norm)
         target=c['truth'].copy();target[:,:,:3]/=norm['velocity_scale'];target[:,:,3]=(target[:,:,3]-c['p_base'])/norm['pressure_scale']
@@ -315,10 +327,12 @@ def train(args):
             'pressure_gauge_mode':norm['pressure_gauge_mode'],
             'coordinate_frame':args.coordinate_frame,'geometry_directions':args.directions,
             'port_features':None if args.port_features is None else str(args.port_features),
+            'regions':None if args.regions is None else str(args.regions),'regional_inputs':regional_inputs,
+            'regional_objective_sha256':regional_objective,
             'edge_feature_definition':'normalized displacement and Euclidean length; when port features are enabled, append mesh-geodesic distance and its unit gradient away from the source port on boundary-anchor edges, zeros on interior mesh edges',
             'pressure_baseline':'inverse-squared mesh-geodesic-distance blend of outlet mean pressures; reference is outlet-area-weighted mean pressure',
-            'objective':'equal-case random sampling; lumped-volume-weighted interior four-channel MSE. No boundary-node target loss.',
-            'selection':'minimum validation normalized MSE over frames 2 onward, including zero-initialized residual baseline',
+            'objective':'equal-case random sampling; '+('half original volume-weighted MSE and half equal-region relative-field error with training-only RMS floors' if args.regions is not None else 'lumped-volume-weighted interior four-channel MSE')+'. No boundary-node target loss.',
+            'selection':('minimum balanced global/regional validation error' if args.regions is not None else 'minimum validation normalized MSE')+' over frames 2 onward, including zero-initialized residual baseline',
             'closest_transfer_source':closest,'parameters':sum(p.numel() for p in model.parameters()),
             'python':platform.python_version(),'numpy':np.__version__,'scipy':scipy.__version__,'torch':torch.__version__,
             'physical_units_verified':False,'timestamps_verified':False,'scientific_acceptance':False}
@@ -327,22 +341,23 @@ def train(args):
     for name in DEPENDENCIES:shutil.copyfile(Path(__file__).with_name(name),dependencies/name)
     initial=assess(predict(model,validation,norm),validation,norm,baseline)
     history=[{'step':0,'validation':initial,'wall_seconds':time.monotonic()-start}]
-    best_score=initial['model']['normalized_mse'];best_step=0;best=copy.deepcopy(model.state_dict())
+    best_score=regional.selection_score(initial);best_step=0;best=copy.deepcopy(model.state_dict())
     print(json.dumps({'event':'initialized','parameters':config['parameters'],'validation':initial}),flush=True)
     for step in range(1,args.steps+1):
         model.train();c=training[int(rng.integers(len(training)))];index=c['frames'][int(rng.integers(len(c['frames'])))];g=c['graph']
         optimizer.zero_grad(set_to_none=True);prediction=model(features(c,g,index,norm),g['attributes'],g['index'])[:g['n']]
-        loss=((prediction-c['target'][index]).square().mean(dim=1)*c['weight']).sum()
+        squared=(prediction-c['target'][index]).square()
+        loss=(squared*c['regional_loss_weight']).sum()/4 if 'regional_loss_weight' in c else (squared.mean(dim=1)*c['weight']).sum()
         if not torch.isfinite(loss):raise FloatingPointError('nonfinite boundary-conditioned loss')
         loss.backward();torch.nn.utils.clip_grad_norm_(model.parameters(),1.,error_if_nonfinite=True);optimizer.step()
         lr=args.learning_rate*(.1+.9*.5*(1+math.cos(math.pi*step/args.steps)))
         for group in optimizer.param_groups:group['lr']=lr
         if step%args.validate_every==0 or step==args.steps:
-            report=assess(predict(model,validation,norm),validation,norm,baseline);score=report['model']['normalized_mse']
+            report=assess(predict(model,validation,norm),validation,norm,baseline);score=regional.selection_score(report)
             row={'step':step,'case':c['case'],'frame':index,'loss':loss.item(),'learning_rate':lr,'validation':report,'wall_seconds':time.monotonic()-start};history.append(row)
             if score<best_score:best_score=score;best_step=step;best=copy.deepcopy(model.state_dict())
             (args.output/'progress.json').write_text(json.dumps(history,indent=2,allow_nan=False)+'\n')
-            print(json.dumps({'step':step,'validation':report['model'],'best_step':best_step,'seconds':row['wall_seconds']}),flush=True)
+            print(json.dumps({'step':step,'validation':report['model'],'selection_score':score,'regional_validation':report.get('regional_validation'),'best_step':best_step,'seconds':row['wall_seconds']}),flush=True)
     model.load_state_dict(best);prediction=predict(model,validation,norm);report=assess(prediction,validation,norm,baseline)
     export_reference(model,validation,norm,prediction,baseline,report,args.output/'validation-reference')
     shutil.copyfile(args.output/'validation-reference/model.json',args.output/'model.json')
@@ -362,6 +377,7 @@ if __name__=='__main__':
     parser.add_argument('--validate-every',type=int,default=200);parser.add_argument('--learning-rate',type=float,default=.001);parser.add_argument('--threads',type=int,default=4)
     parser.add_argument('--coordinate-frame',choices=['source','inlet_outlet'],default='source');parser.add_argument('--directions',action='store_true')
     parser.add_argument('--port-features',type=Path,help='checked geometry-only descriptors for each boundary port')
+    parser.add_argument('--regions',type=Path,help='checked published regions for training loss and stricter validation; never inference features')
     args=parser.parse_args();MANIFEST=args.manifest
     if not(1<=args.steps<=10000 and 8<=args.hidden<=64 and 1<=args.processors<=8 and 1<=args.threads<=8 and 1<=args.validate_every<=args.steps and 0<args.learning_rate<=.01):parser.error('invalid training bounds')
     torch.set_num_threads(args.threads);torch.manual_seed(SEED);np.random.seed(SEED);torch.use_deterministic_algorithms(True)

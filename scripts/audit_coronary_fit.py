@@ -11,6 +11,7 @@ import torch
 
 from prepare_coronary_reference import sha
 import train_coronary_boundary as pipeline
+from audit_coronary_regions import regional_metrics
 
 
 def read(path):
@@ -102,6 +103,33 @@ def main():
     assert [c['case'] for c in training] == config['training_cases'] == norm['fit_cases']
     assert validation['case'] == config['validation_case'] == '0141_H_CORO_KD'
     assert config['reserved_evaluation'] == '0143_H_CORO_KD'
+    region_directory = None if config.get('regions') is None else Path(config['regions'])
+    if region_directory is not None:
+        binding = pipeline.regional.attach(cases, region_directory, manifest_path, sha(admission))
+        assert binding == config['regional_inputs']
+        for name, expected in config['regional_objective_sha256'].items():
+            assert sha(args.fit / name) == expected
+        fitted = read(args.fit / 'regional-objective.json')
+        saved_weights = np.load(args.fit / 'loss-weights.npz', allow_pickle=False)
+        assert saved_weights.files == [c['case'] for c in training]
+        assert [row['case'] for row in fitted] == [c['case'] for c in training]
+        for case, row in zip(training, fitted, strict=True):
+            assert row['training_only'] and row['frames'] == case['frames']
+            assert row['global_fraction'] == .5 and row['scale_floor_fraction'] == .1
+            target = case['truth'][case['frames']]
+            expected = np.repeat((case['weights'] * .5)[:, None], 4, axis=1)
+            for region, statistics in zip(case['regions'], row['regions'], strict=True):
+                assert statistics['name'] == region['name'] and statistics['selection_sha256'] == region['selection_sha256']
+                w = region['weights'][None, :]
+                v2 = float(np.mean(np.sum(np.sum(target[:, :, :3]**2, axis=2)*w, axis=1))/3)
+                p2 = float(np.mean(np.sum((target[:, :, 3]-case['p_ref'][case['frames'], None])**2*w, axis=1)))
+                scales = np.sqrt([v2, p2])
+                np.testing.assert_allclose(scales, [statistics['velocity_component_rms'], statistics['pressure_difference_rms']], rtol=2e-14)
+                scales = np.maximum(scales, .1*np.array([norm['velocity_scale'], norm['pressure_scale']]))
+                np.testing.assert_allclose(scales, statistics['effective_scales'], rtol=2e-14)
+                ratio = (np.array([norm['velocity_scale']]*3+[norm['pressure_scale']])/scales[[0, 0, 0, 1]])**2
+                expected += .5/len(case['regions'])*region['weights'][:, None]*ratio
+            np.testing.assert_allclose(saved_weights[case['case']], expected.astype(np.float32), rtol=2e-7, atol=1e-12)
 
     # Recompute scale fits explicitly; validation never enters these reductions.
     v, p = [], []
@@ -120,9 +148,18 @@ def main():
     expected_steps = [0] + [x for x in range(1, config['settings']['steps'] + 1)
                            if x % config['settings']['validate_every'] == 0 or x == config['settings']['steps']]
     assert [r['step'] for r in history] == expected_steps
-    chosen = min(history, key=lambda r: r['validation']['model']['normalized_mse'])
+    def recorded_score(report):
+        if region_directory is None:
+            return report['model']['normalized_mse']
+        regional_score = np.mean([(3*r['model']['velocity_relative_l2']**2+
+                                   r['model']['pressure_difference_relative_l2']**2)/4
+                                  for r in report['regional_validation']])
+        value = .5*report['model']['normalized_mse']+.5*regional_score
+        np.testing.assert_allclose(report['regional_selection_score'], value, rtol=2e-14, atol=0)
+        return report['regional_selection_score']
+    chosen = min(history, key=lambda r: recorded_score(r['validation']))
     assert chosen['step'] == selection['selected_step']
-    assert chosen['validation']['model']['normalized_mse'] == selection['selection_score']
+    assert recorded_score(chosen['validation']) == selection['selection_score']
     assert selection['trained_weights_selected'] == (selection['selected_step'] > 0)
 
     original = read(args.fit / 'model.json')
@@ -167,8 +204,31 @@ def main():
         'velocity_relative_l2_below_0_2': report['model']['velocity_relative_l2'] < .2,
         'pressure_difference_relative_l2_below_0_3': report['model']['pressure_difference_relative_l2'] < .3}
     assert expected_gates == report['validation_gates']
-    assert all(expected_gates.values()) == report['conditional_reconstruction_gate_passed'] == selection['conditional_reconstruction_gate_passed']
-    np.testing.assert_allclose(report['model']['normalized_mse'], selection['selection_score'], rtol=0, atol=0)
+    expected_acceptance = all(expected_gates.values())
+    regional_gates = None
+    if region_directory is not None:
+        regional_gates = []
+        for region, saved in zip(validation['regions'], report['regional_validation'], strict=True):
+            assert region['name'] == saved['name'] and region['selection_sha256'] == saved['selection_sha256']
+            values = {'model': arrays['prediction']} | {name: arrays[name] for name in report['baselines']}
+            checked = {}
+            for name, prediction in values.items():
+                m = regional_metrics(prediction, arrays['truth'], validation['p_ref'][validation['frames']], region['weights'])
+                assert m is not None and m['velocity_relative_l2'] is not None and m['pressure_difference_relative_l2'] is not None
+                expected = {k: m[k] for k in ['velocity_relative_l2', 'pressure_rmse_declared_pa', 'pressure_difference_relative_l2']}
+                expected['relative_field_error'] = (3*m['velocity_relative_l2']**2+m['pressure_difference_relative_l2']**2)/4
+                equal_metrics(saved['model'] if name == 'model' else saved['baselines'][name], expected)
+                checked[name] = expected
+            gates = {'velocity_relative_l2_below_0_2': checked['model']['velocity_relative_l2'] < .2,
+                     'pressure_difference_relative_l2_below_0_3': checked['model']['pressure_difference_relative_l2'] < .3,
+                     'beats_all_baselines': all(checked['model'][key] < min(m[key] for name, m in checked.items() if name != 'model')
+                        for key in ['velocity_relative_l2', 'pressure_rmse_declared_pa'])}
+            assert gates == saved['gates']; regional_gates.append(gates)
+        assert report['global_conditional_reconstruction_gate_passed'] == expected_acceptance
+        assert report['regional_gate_passed'] == all(all(g.values()) for g in regional_gates)
+        expected_acceptance &= report['regional_gate_passed']
+    assert expected_acceptance == report['conditional_reconstruction_gate_passed'] == selection['conditional_reconstruction_gate_passed']
+    assert recorded_score(report) == selection['selection_score']
 
     # Rotation/translation of source coordinates must preserve canonical inputs.
     rotation, _ = np.linalg.qr(np.array([[.3, -.7, .9], [.8, .2, -.4], [.1, .6, .5]]))
@@ -209,7 +269,9 @@ def main():
              'pressure_gauge_mode': norm.get('pressure_gauge_mode', 'legacy_reference_differences'),
              'time_dependent_pressure_gauge_maximum_normalized_difference': gauge_error,
              'independent_metrics': diagnostics, 'validation_gates': expected_gates,
-             'conditional_reconstruction_gate_passed': all(expected_gates.values()),
+             'regional_weights_training_only_verified': region_directory is not None,
+             'regional_validation_gates': regional_gates,
+             'conditional_reconstruction_gate_passed': expected_acceptance,
              'evaluation_assets_loaded': False, 'physical_units_verified': False,
              'timestamps_verified': False, 'independent_patient_accuracy': False,
              'scientific_acceptance': False, 'full_system_complete': False,

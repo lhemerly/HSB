@@ -44,7 +44,8 @@ substantial local failures.
 This is a diagnosis of a rejected model, not a new success criterion. The small
 volume and lower regional velocity magnitude reduce those regions' contribution
 to the current globally normalized squared-error objective. Region-aware
-training and explicit regional acceptance remain required follow-up work.
+training and explicit regional acceptance are implemented in the subsequent
+[objective experiment](coronary-region-objective.md), which still fails accuracy.
 
 ## Corrected full fit
 
@@ -99,9 +100,10 @@ $PY scripts/audit_coronary_regions.py \
 ```
 
 Use `data/coronary-boundary-model-validation/gauge-invariant-fit` and a new
-output directory to audit the corrected selection. The immediate next model
-experiment should explicitly address the regional loss imbalance while retaining
-global and regional error checks and the corrected pressure contract. Broad
+output directory to audit the corrected selection. The subsequent
+[region-aware experiment](coronary-region-objective.md) addresses the loss
+imbalance while retaining global and regional error checks and the corrected
+pressure contract. Broad
 geometry generalization and physical constraints remain separate requirements.
 
 These commands require new output directories. Restore input archives and

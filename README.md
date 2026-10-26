@@ -47,6 +47,10 @@ contract; the completed full run also fails accuracy gates. A separate
 [regional audit](docs/coronary-regional-research.md) binds twelve published
 coronary selections to admitted geometry and exposes large local errors that
 the global volume-weighted objective underweights.
+The [region-aware objective](docs/coronary-region-objective.md) now balances
+global and regional training errors and requires both validation gates to pass.
+Its full fit still fails accuracy acceptance. The selected coefficients pass
+19-stage CPU/Vulkan numerical parity on one sampled validation frame.
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
