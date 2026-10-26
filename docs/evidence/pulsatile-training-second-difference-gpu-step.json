@@ -1,0 +1,444 @@
+{
+  "passed": true,
+  "kind": "pinned_aneug_research_selected_untrained_linear_extrapolation_baseline",
+  "nodes": 2048,
+  "edges": [
+    14816
+  ],
+  "native": {
+    "backend": {
+      "api": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "kind": "Burn Wgpu f32",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)"
+    },
+    "inference_including_graph_upload_readback_seconds": [
+      0.01451483,
+      0.010316222
+    ],
+    "kind": "normalized_model_space_tensors",
+    "maximum_repeat_difference": 0.0,
+    "nodes": 2048,
+    "output_columns": 4,
+    "schema": "meshgraphnets-encode-process-decode-normalized-v1",
+    "trace": [
+      {
+        "file": "stage-00.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": "node_encoding"
+      },
+      {
+        "file": "stage-01.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "edge_encoding": {
+            "set": 0
+          }
+        }
+      },
+      {
+        "file": "stage-02.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-03.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-04.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-05.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-06.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-07.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-08.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-09.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-10.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-11.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-12.f32",
+        "shape": [
+          2048,
+          32
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-13.f32",
+        "shape": [
+          14816,
+          32
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-14.f32",
+        "shape": [
+          2048,
+          4
+        ],
+        "stage": "decoded"
+      }
+    ],
+    "traced_inference_including_io_seconds": 0.154622546
+  },
+  "stage_errors": [
+    {
+      "stage": "node_encoding",
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 6.99432903992426e-08,
+      "maximum_absolute_error": 4.76837158203125e-07,
+      "maximum_error_over_reference_peak": 2.032782066552675e-07,
+      "native_sha256": "4c306c11b5f2084807ef5dda3cdb2349b14d94fab9d24442e72a3c753a1e7acc"
+    },
+    {
+      "stage": {
+        "edge_encoding": {
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 7.840989833350862e-08,
+      "maximum_absolute_error": 7.152557373046875e-07,
+      "maximum_error_over_reference_peak": 2.7278495434580073e-07,
+      "native_sha256": "069ae283a1f293bad993be22905c36d401de91fb3582445d6de1e22524bdaea1"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 1.4078307791625456e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 4.123659050508947e-07,
+      "native_sha256": "9d6dce4c4fd86c8d2823635b2e45ae70ac86cbe349c56cedbbaba702163a02ec"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 0
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 1.712664433026318e-07,
+      "maximum_absolute_error": 8.940696716308594e-07,
+      "maximum_error_over_reference_peak": 4.218277763804342e-07,
+      "native_sha256": "166b0856f3868bdf7af9d611df8c7a2e2e93d33b48afc9f3f00cf480f8fe4373"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 0
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 1.6240029151149468e-07,
+      "maximum_absolute_error": 1.0132789611816406e-06,
+      "maximum_error_over_reference_peak": 3.2141501257678035e-07,
+      "native_sha256": "c5fb1182afb58fc342756bc9035ccc72bd7a1d58461df2fa3fbcd2f904202c03"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 1.2753788967047714e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 2.2364510206044233e-07,
+      "native_sha256": "9a9486dec9c47cccce8df9e1fb01edd5dce367247203f0e9603c115e7e2217e8"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 2.322513600735436e-07,
+      "maximum_absolute_error": 1.430511474609375e-06,
+      "maximum_error_over_reference_peak": 5.790833920620407e-07,
+      "native_sha256": "56d0ac2b5fd62483533c073dff7470ce7c07250f9fd072653360cfc44b3558e3"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 1
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 2.825175740842452e-07,
+      "maximum_absolute_error": 1.5497207641601562e-06,
+      "maximum_error_over_reference_peak": 5.589970663833956e-07,
+      "native_sha256": "4a7badc3688781aabbc919e9e7008df993bf3906390b8ebf95e0a00367d908f0"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 1
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 2.1496144632257454e-07,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "maximum_error_over_reference_peak": 4.983739615054706e-07,
+      "native_sha256": "8b43fd59ed3257596343f376de985580f6539e4a936992d814b7c8b8b8742860"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 1.6027509038282123e-07,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "maximum_error_over_reference_peak": 4.482837456796654e-07,
+      "native_sha256": "3acedca1dfa17756747441a536c164583e63708d01fc68b8e0d28643fd44f8cf"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 2.1035607790596216e-07,
+      "maximum_absolute_error": 1.430511474609375e-06,
+      "maximum_error_over_reference_peak": 5.22066307119601e-07,
+      "native_sha256": "3c5b44aec596237e27a01e4a0ca34f6b0f0a34063338b0dc8ac830d2de793cef"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 2
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 2.600310301984852e-07,
+      "maximum_absolute_error": 1.5497207641601562e-06,
+      "maximum_error_over_reference_peak": 6.866394229271016e-07,
+      "native_sha256": "61da8374bdc731e8918a094949415b0db6da19b5af74ac52667ec16e3bfb0ce8"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 2
+        }
+      },
+      "shape": [
+        2048,
+        32
+      ],
+      "relative_l2": 2.0800423738232854e-07,
+      "maximum_absolute_error": 2.384185791015625e-06,
+      "maximum_error_over_reference_peak": 4.29343019311849e-07,
+      "native_sha256": "a9d6313ebb123ebe3b1203566ddc0c99433ac6f833ff0c105c40d57bcb5bff2d"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        14816,
+        32
+      ],
+      "relative_l2": 1.7186049375242955e-07,
+      "maximum_absolute_error": 2.0265579223632812e-06,
+      "maximum_error_over_reference_peak": 4.0002386965961077e-07,
+      "native_sha256": "071a44f93a14a73ec332a8e428b30c618219b327713cff6b133fe0175d1bd288"
+    },
+    {
+      "stage": "decoded",
+      "shape": [
+        2048,
+        4
+      ],
+      "relative_l2": 0.0,
+      "maximum_absolute_error": 0.0,
+      "maximum_error_over_reference_peak": 0.0,
+      "native_sha256": "bda883c348fae267bd6ad3e00de8b65945ff5eed5e098a722c6d5e23c61a61f5"
+    }
+  ],
+  "scientific_accuracy_evaluation": false,
+  "acceptance": {
+    "relative_l2": 2e-05,
+    "maximum_error_over_reference_peak": 5e-05,
+    "per_element_absolute": 3e-05,
+    "per_element_relative": 2e-05,
+    "minimum_untraced_repeats": 2,
+    "maximum_repeat_difference": 0.0
+  },
+  "reference_manifest_sha256": "4df7b10956ea62bea66ebce2398543fc8e72da8fe1e8e6af7b252a83afa0619a",
+  "native_manifest_sha256": "73e639a861539621daaa7cb6fb22b5a61c269db3df8a0f46f2a425d3070c2d15"
+}

@@ -10,6 +10,12 @@ procedural reference fixtures use authored untrained coefficients. Trained
 pressure/velocity weights, physical feature mappings and unsteady coupling remain
 unfinished.
 
+A [pulsatile training experiment](docs/pulsatile-training.md) now exports learned
+pressure/velocity increment records and verifies complete native source-unit
+rollouts. Both initial pilots fail model acceptance: the first loses to
+persistence, and the refined selector retains its untrained baseline. No usable
+trained pulsatile solver is claimed.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
