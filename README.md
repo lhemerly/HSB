@@ -14,19 +14,26 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [native geometry module](docs/native-geodesic.md) adds bounded
+The latest [healthy-case training adapter](docs/healthy-coronary-case.md) adds a
+separate stratified 2,048-node sample, native geometry features and all 201 field
+frames. A pinned cohort loader now prepares four training cases with 253 usable
+frames and 36 regional selections. Independent case/cohort audits pass; targets
+and region weights remain outside inference inputs. No new model has been trained
+or accepted, and reserved evaluation remains unopened.
+
+The preceding [native geometry module](docs/native-geodesic.md) adds bounded
 shortest paths on actual tetrahedral edges, deterministic source ownership,
 mesh-Voronoi coarsening and local distance gradients. Its geometry-only healthy
 reference export provides per-port distance/direction features without reading
-CFD fields or boundary traces. Full training-feature assembly, regional selections
-and the new training-data adapter remain pending.
+CFD fields or boundary traces. The new case adapter above completes the sampled
+training-feature assembly and provides explicit geometric regional selections.
 
 The preceding [healthy-coronary reference](docs/coronary-healthy-reference.md)
 completes preparation of a 701,795-vertex volume, its complete wall/26-port
 partition and all 201 pressure/velocity snapshots. An exact solver-boundary
 witness anchors the surface labels. Independent native checks verify six
 full-volume fields and three complete port/sample snapshots on Rust 1.88/1.99.
-Training-feature assembly, model fitting and physical unit/time verification remain pending.
+Model fitting and physical unit/time verification remain pending.
 
 The latest model's [training-gated validation](docs/coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst

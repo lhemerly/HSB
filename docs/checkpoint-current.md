@@ -28,7 +28,15 @@ The timing decision does not relax stent or complete-pipeline targets.
 
 ## Latest evidence and model status
 
-The [latest check record](evidence/native-geodesic-checks.json) pins **373 source
+The [healthy-case adapter](healthy-coronary-case.md) now supplies a separate
+stratified sample, native geometry features, targets and geometric regional
+weights. Its pinned cohort loader prepares four training cases with **253 usable
+frames and 36 regional selections**. The [380-source check record](evidence/healthy-coronary-case-checks.json)
+preserves all 373 preceding sources and passes authored, independent case and
+cohort checks. The original samples/manifests and reserved evaluation remain
+unchanged. No new model fit or scientific acceptance is claimed.
+
+The preceding [native check record](evidence/native-geodesic-checks.json) pins **373 source
 files** and passes eleven commands. **378 workspace tests pass on each of Rust
 1.99 and 1.88**, with formatting and Clippy warnings denied; three explicit
 hardware tests are ignored. The [independent geometry audit](evidence/native-geodesic-audit.json)
@@ -45,10 +53,10 @@ prepared samples and traces are finite and source-bound; native port witnessing
 covers those three snapshots, not every full-volume frame.
 
 The new [geometry-only module and audit](native-geodesic.md) add native port-distance
-and gradient witnesses plus a mesh-Voronoi quotient on that volume. Full training
-features, anatomical regional selections, coronary sampling adequacy and the
-new training-data adapter remain unfinished. The existing preparation and training
-manifests are preserved.
+and gradient witnesses plus a mesh-Voronoi quotient on that volume. The new adapter completes sampled training features and supplies explicit
+geometric strata. Anatomical regional validation, sampling convergence and an
+accepted model remain unfinished. The existing preparation and training manifests
+are preserved.
 
 The latest trained model is **rejected**. It passes all training gates, including
 19.502% worst regional velocity error, then fails the frozen development-validation
@@ -67,8 +75,8 @@ for the geometry-only addition.
 
 ## Still missing
 
-1. **Accepted unsteady 3D physics:** verify units and supported domains, finish
-   geometry/training inputs, obtain a model that passes independent pressure and
+1. **Accepted unsteady 3D physics:** verify units and supported domains, extend
+   anatomy coverage and obtain a model that passes independent pressure and
    velocity accuracy gates, and validate behavior on changed anatomy.
 2. **Complete circulation integration:** connect an accepted stateful 3D model
    conservatively to 0D/1D circulation, field/shear calculations, twin state and
@@ -98,9 +106,9 @@ snapshots, exact validation executables, logs and failed attempts. Rebuildable
 are retained. External research assets remain private backups under their source
 terms. No public redistribution or patient validation is asserted.
 
-The latest [native-geodesic release](https://github.com/lhemerly/heart/releases/tag/native-geodesic-2026-10-26)
-adds the new module's witnesses and checks. The
-[backup coverage record](evidence/native-geodesic-backup-coverage.json) reconciles
-**8,686 validation files (44,326,363,509 bytes)** against **37 private release
-manifests**. Local archive-member verification and remote uploaded asset
+The latest [healthy-case release](https://github.com/lhemerly/heart/releases/tag/healthy-coronary-case-2026-10-26)
+adds the stratified case, training cohort, native witnesses and independent checks.
+The [backup coverage record](evidence/healthy-coronary-case-backup-coverage.json)
+reconciles **9,625 validation files (44,820,859,744 bytes)** against **38 private
+release manifests**. Local archive-member verification and remote uploaded asset
 size/digest verification are separate checks.

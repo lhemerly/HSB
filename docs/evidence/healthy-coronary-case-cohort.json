@@ -1,0 +1,53 @@
+{
+  "schema": "hemo-coronary-training-cohort-v1",
+  "source_sha256": {
+    "scripts/coronary_case_data.py": "793c966be76d89a98fbbbc8ddbac83be690531b443d2a9490f02eff5da5f3e00",
+    "scripts/coronary_context_graph.py": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2",
+    "scripts/coronary_region_objective.py": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4",
+    "scripts/coronary_response_operator.py": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098",
+    "scripts/coronary_training_cohort.py": "b57026e521e3fc057a73ec865c9aad80541ba07dd39ee23e6245de82f2b5f302",
+    "scripts/diagnose_coronary_representation.py": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87",
+    "scripts/meshgraphnet_reference.py": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784",
+    "scripts/prepare_coronary_boundary.py": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21",
+    "scripts/prepare_coronary_directions.py": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca",
+    "scripts/prepare_coronary_port_features.py": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6",
+    "scripts/prepare_coronary_reference.py": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05",
+    "scripts/prepare_coronary_regions.py": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de",
+    "scripts/run_coronary_native.py": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c",
+    "scripts/train_coronary_boundary.py": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5",
+    "scripts/train_coronary_response.py": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71",
+    "scripts/train_pulsatile_meshgraphnet.py": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+  },
+  "legacy_source_fit": "data/coronary-region-objective-validation/fit",
+  "legacy_config_sha256": "4e510140e0d2e785122e85d295d2ea357e7e88bf62e02b2d0ae1c4ad90f2e3ac",
+  "legacy_manifest_sha256": "ac88f481aefbdb493de6a5bd0f155653157879cab5e4051f647c36278ec044f6",
+  "legacy_native_admission_sha256": "f09e017f70d78053f0546d7f7e78d3f2df3c20018d958ad200429147feb85ad5",
+  "legacy_cases": [
+    "0136_H_CORO_KD",
+    "0140_H_CORO_KD",
+    "0139_H_CORO_KD"
+  ],
+  "healthy_directory": "data/healthy-case-validation/prepared",
+  "healthy_case": "0066_H_CORO_H",
+  "healthy_preparation_sha256": "a91c19209289a9ae7fa027f9bd6c63a0e6081d1658be5366760f494f2287a1d4",
+  "case_order": [
+    "0136_H_CORO_KD",
+    "0140_H_CORO_KD",
+    "0139_H_CORO_KD",
+    "0066_H_CORO_H"
+  ],
+  "split": "training_only",
+  "sampling_contract_sha256": "7675258fc1c381f6cb4310efddee2b4b6c511779a5a715816da1aec9ce6c5c9c",
+  "region_semantics": {
+    "legacy": "published selections with names not independently verified",
+    "healthy": "25 nearest-outlet geodesic strata, not verified anatomical regions"
+  },
+  "objective": "equal cases; existing half-global/half-equal-region loss with training-only RMS floors",
+  "gate": "every training case and region: velocity relative L2 < 0.2 and pressure-difference relative L2 < 0.3",
+  "validation_evaluation_policy": "not loaded by this adapter; a future frozen-candidate protocol must perform separate validation before reserved evaluation",
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "validation_assets_loaded": false,
+  "evaluation_assets_loaded": false,
+  "scientific_acceptance": false
+}

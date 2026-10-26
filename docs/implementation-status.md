@@ -4,12 +4,21 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [native geometry module](native-geodesic.md) adds bounded
+The latest [healthy-case training adapter](healthy-coronary-case.md) connects a
+new stratified 2,048-node sample and its 201 frames to a frozen four-case training
+cohort. All 25 geometric outlet strata have 36–553 samples, with inclusion-weighted
+quadrature. The cohort exposes 253 usable frames and 36 regional selections to
+the existing response/loss interfaces. The 380-source record preserves all 373
+preceding sources and passes 38 interface, 18 operator, 17 real-case and 11 cohort
+checks. No model is fitted or accepted; physical units and clinical/anatomical
+validation remain unresolved, and reserved evaluation stays unopened.
+
+The preceding [native geometry module](native-geodesic.md) adds bounded
 shortest paths on actual tetrahedral edges, deterministic source ownership,
 mesh-Voronoi coarsening and local distance gradients. Its geometry-only healthy
 reference export provides per-port distance/direction features without reading
-CFD fields or boundary traces. Full training-feature assembly, regional selections
-and the new training-data adapter remain pending.
+CFD fields or boundary traces. The case adapter above now provides the complete
+sampled training input and explicit geometric regional selections.
 
 The preceding [healthy-coronary reference](coronary-healthy-reference.md) completes
 all 201 pressure/velocity snapshot preparations and the wall/26-port partition.
@@ -17,8 +26,7 @@ The solver boundary supplies exact volume-coordinate and face identity; label
 surface discrepancies are recorded without changing the volume geometry.
 Six full-volume arrays match native decoding, with 156 port comparisons across
 three snapshots and two toolchains. The 369-source record passes 83 codec and
-18 identity checks. Complete training features, training and physical unit/time provenance
-remain pending; no model or scientific acceptance decision changes.
+18 identity checks. Model training and physical unit/time provenance remain pending; no model or scientific acceptance decision changes.
 
 The latest model's [training-gated validation](coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst

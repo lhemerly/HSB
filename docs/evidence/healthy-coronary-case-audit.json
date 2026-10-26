@@ -1,0 +1,971 @@
+{
+  "schema": "hemo-healthy-coronary-case-audit-v1",
+  "passed": true,
+  "checks": [
+    "source_input_output_and_stage_contract_hashes",
+    "independent_nearest_outlet_partition",
+    "independent_quota_and_probability_calculation",
+    "deterministic_stratified_sample_identity",
+    "independent_cross_product_lumped_and_inclusion_weighted_volumes",
+    "brute_force_nearest_wall_vertex_distance_and_direction",
+    "new_sample_multisource_scipy_distances_and_predecessors",
+    "independent_new_sample_quotient",
+    "all_new_selected_port_gradients_against_numpy_svd",
+    "all_frame_overlap_with_frozen_reference",
+    "six_native_field_witnesses_on_new_sample",
+    "boundary_conditions_preserved_with_explicit_scales",
+    "all_25_geometric_region_weights_and_target_identities",
+    "four_training_cases_share_response_graph_and_loss_interfaces",
+    "healthy_targets_do_not_affect_model_inputs",
+    "full_199_frame_forward_backward_and_weight_roundtrip",
+    "independent_model_kernels_and_all_frame_boundary_contraction"
+  ],
+  "source_sha256": {
+    "/home/luizh/Projects/heart/scripts/validate_healthy_coronary_case.py": "63c98ecb02cd62fee04348e2d528f8663d9487c720ebb84199c9fedde0a49416",
+    "scripts/coronary_case_data.py": "793c966be76d89a98fbbbc8ddbac83be690531b443d2a9490f02eff5da5f3e00",
+    "scripts/coronary_stratified_sample.py": "a3fce3472f52b0ea1ecb6104189120b920fb6f3f19fcb9edc3ecc04eca01087e",
+    "scripts/prepare_healthy_coronary_case.py": "9f2f4bed1f22e0ce0cac100e0b6b06801e741519403481274d2b4ff31bee9a7b",
+    "scripts/coronary_response_operator.py": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098",
+    "scripts/train_coronary_boundary.py": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5",
+    "scripts/coronary_region_objective.py": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4",
+    "scripts/validate_coronary_response.py": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+  },
+  "preparation_sha256": "a91c19209289a9ae7fa027f9bd6c63a0e6081d1658be5366760f494f2287a1d4",
+  "strata": [
+    {
+      "outlet_label": 3,
+      "source_name": "aorta",
+      "interior_population": 246371,
+      "selected_nodes": 553,
+      "inclusion_probability": 0.0022445823575014917,
+      "previous_sample_nodes": 832
+    },
+    {
+      "outlet_label": 4,
+      "source_name": "LAD_b2",
+      "interior_population": 18650,
+      "selected_nodes": 71,
+      "inclusion_probability": 0.003806970509383378,
+      "previous_sample_nodes": 68
+    },
+    {
+      "outlet_label": 5,
+      "source_name": "LAD_b4",
+      "interior_population": 14274,
+      "selected_nodes": 62,
+      "inclusion_probability": 0.004343561720610901,
+      "previous_sample_nodes": 54
+    },
+    {
+      "outlet_label": 6,
+      "source_name": "LAD_b5",
+      "interior_population": 6452,
+      "selected_nodes": 46,
+      "inclusion_probability": 0.00712957222566646,
+      "previous_sample_nodes": 20
+    },
+    {
+      "outlet_label": 7,
+      "source_name": "LAD_b6",
+      "interior_population": 7223,
+      "selected_nodes": 47,
+      "inclusion_probability": 0.006506991554755642,
+      "previous_sample_nodes": 27
+    },
+    {
+      "outlet_label": 8,
+      "source_name": "LAD",
+      "interior_population": 5820,
+      "selected_nodes": 44,
+      "inclusion_probability": 0.007560137457044674,
+      "previous_sample_nodes": 33
+    },
+    {
+      "outlet_label": 9,
+      "source_name": "LAD_b3_b1",
+      "interior_population": 13307,
+      "selected_nodes": 60,
+      "inclusion_probability": 0.004508905087547907,
+      "previous_sample_nodes": 52
+    },
+    {
+      "outlet_label": 10,
+      "source_name": "LAD_b3",
+      "interior_population": 5112,
+      "selected_nodes": 43,
+      "inclusion_probability": 0.008411580594679186,
+      "previous_sample_nodes": 19
+    },
+    {
+      "outlet_label": 11,
+      "source_name": "LAD_b1",
+      "interior_population": 8285,
+      "selected_nodes": 49,
+      "inclusion_probability": 0.0059143029571514785,
+      "previous_sample_nodes": 22
+    },
+    {
+      "outlet_label": 12,
+      "source_name": "LCX_b1",
+      "interior_population": 16027,
+      "selected_nodes": 66,
+      "inclusion_probability": 0.004118050789293068,
+      "previous_sample_nodes": 57
+    },
+    {
+      "outlet_label": 13,
+      "source_name": "LCX_b2",
+      "interior_population": 7348,
+      "selected_nodes": 47,
+      "inclusion_probability": 0.0063962983124659775,
+      "previous_sample_nodes": 28
+    },
+    {
+      "outlet_label": 14,
+      "source_name": "LCX_b3",
+      "interior_population": 15791,
+      "selected_nodes": 65,
+      "inclusion_probability": 0.004116268760686467,
+      "previous_sample_nodes": 54
+    },
+    {
+      "outlet_label": 15,
+      "source_name": "LCX",
+      "interior_population": 1800,
+      "selected_nodes": 36,
+      "inclusion_probability": 0.02,
+      "previous_sample_nodes": 9
+    },
+    {
+      "outlet_label": 16,
+      "source_name": "LCX_b7",
+      "interior_population": 15049,
+      "selected_nodes": 64,
+      "inclusion_probability": 0.0042527742707156625,
+      "previous_sample_nodes": 49
+    },
+    {
+      "outlet_label": 17,
+      "source_name": "LCX_b6",
+      "interior_population": 7420,
+      "selected_nodes": 48,
+      "inclusion_probability": 0.00646900269541779,
+      "previous_sample_nodes": 31
+    },
+    {
+      "outlet_label": 18,
+      "source_name": "LCX_b5",
+      "interior_population": 15181,
+      "selected_nodes": 64,
+      "inclusion_probability": 0.004215796060865556,
+      "previous_sample_nodes": 56
+    },
+    {
+      "outlet_label": 19,
+      "source_name": "LCX_b4_b1",
+      "interior_population": 12410,
+      "selected_nodes": 58,
+      "inclusion_probability": 0.004673650282030621,
+      "previous_sample_nodes": 51
+    },
+    {
+      "outlet_label": 20,
+      "source_name": "LCX_b4",
+      "interior_population": 3754,
+      "selected_nodes": 40,
+      "inclusion_probability": 0.010655301012253596,
+      "previous_sample_nodes": 19
+    },
+    {
+      "outlet_label": 21,
+      "source_name": "RCA_b2",
+      "interior_population": 7262,
+      "selected_nodes": 47,
+      "inclusion_probability": 0.006472046268245662,
+      "previous_sample_nodes": 26
+    },
+    {
+      "outlet_label": 22,
+      "source_name": "RCA_b1_b1",
+      "interior_population": 3971,
+      "selected_nodes": 40,
+      "inclusion_probability": 0.010073029463611181,
+      "previous_sample_nodes": 11
+    },
+    {
+      "outlet_label": 23,
+      "source_name": "RCA_b1",
+      "interior_population": 60404,
+      "selected_nodes": 160,
+      "inclusion_probability": 0.002648831203231574,
+      "previous_sample_nodes": 197
+    },
+    {
+      "outlet_label": 24,
+      "source_name": "RCA_b3_b1",
+      "interior_population": 45793,
+      "selected_nodes": 129,
+      "inclusion_probability": 0.0028170244360491777,
+      "previous_sample_nodes": 138
+    },
+    {
+      "outlet_label": 25,
+      "source_name": "RCA_b3",
+      "interior_population": 16812,
+      "selected_nodes": 68,
+      "inclusion_probability": 0.004044729954794195,
+      "previous_sample_nodes": 63
+    },
+    {
+      "outlet_label": 26,
+      "source_name": "RCA_b4",
+      "interior_population": 15718,
+      "selected_nodes": 65,
+      "inclusion_probability": 0.004135386181448021,
+      "previous_sample_nodes": 65
+    },
+    {
+      "outlet_label": 27,
+      "source_name": "RCA",
+      "interior_population": 20868,
+      "selected_nodes": 76,
+      "inclusion_probability": 0.003641939812152578,
+      "previous_sample_nodes": 67
+    }
+  ],
+  "maximum_gradient_error": 1.4876988529977098e-14,
+  "old_new_overlap_nodes": 6,
+  "quotient_directed_edges": 18200,
+  "minimum_region_sample": 36,
+  "maximum_region_sample": 553,
+  "training_interface_cases": [
+    {
+      "case": "0136_H_CORO_KD",
+      "nodes": 2048,
+      "ports": 10,
+      "edges": 42924,
+      "regions": 3,
+      "frames": 18,
+      "node_channels": 22,
+      "edge_channels": 8,
+      "weight_statistics": {
+        "case": "0136_H_CORO_KD",
+        "frames": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "regions": [
+          {
+            "name": "lad0",
+            "velocity_component_rms": 0.11282959691265293,
+            "pressure_difference_rms": 920.8568231762406,
+            "effective_scales": [
+              0.11282959691265293,
+              920.8568231762406
+            ],
+            "selection_sha256": "511975fa78b49e6422ba60b07ca56bc4c3f64f7aa69703b459dd8bf98092501d"
+          },
+          {
+            "name": "rca0",
+            "velocity_component_rms": 0.04977025386463377,
+            "pressure_difference_rms": 921.722345473007,
+            "effective_scales": [
+              0.04977025386463377,
+              921.722345473007
+            ],
+            "selection_sha256": "c65a1ba389c810a525f474803e79c6ebfd7dac2956a7dd6b0dbe16d0a253875b"
+          },
+          {
+            "name": "rca1",
+            "velocity_component_rms": 0.026191694096220172,
+            "pressure_difference_rms": 852.77721963509,
+            "effective_scales": [
+              0.026191694096220172,
+              852.77721963509
+            ],
+            "selection_sha256": "08ea21fcca42579ddd13c85cb326e1d05f7715f37cdd14861afaf338f20463b4"
+          }
+        ],
+        "global_fraction": 0.5,
+        "scale_floor_fraction": 0.1,
+        "training_only": true,
+        "regions_may_overlap": true,
+        "loss_definition": "sum over nodes and four normalized channels of weighted squared error / 4; half original global loss, half equal-region relative-field loss with training-only RMS denominators"
+      }
+    },
+    {
+      "case": "0140_H_CORO_KD",
+      "nodes": 2048,
+      "ports": 8,
+      "edges": 41084,
+      "regions": 3,
+      "frames": 18,
+      "node_channels": 22,
+      "edge_channels": 8,
+      "weight_statistics": {
+        "case": "0140_H_CORO_KD",
+        "frames": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "regions": [
+          {
+            "name": "lad0",
+            "velocity_component_rms": 0.07251184813125287,
+            "pressure_difference_rms": 580.34175577743,
+            "effective_scales": [
+              0.07251184813125287,
+              580.34175577743
+            ],
+            "selection_sha256": "4cf12404cb331cb720affa63206d2d60f7868c4d7565ee3cd189639d5576e5ef"
+          },
+          {
+            "name": "lad1",
+            "velocity_component_rms": 0.014211693428910257,
+            "pressure_difference_rms": 581.5037563356295,
+            "effective_scales": [
+              0.024662754781648286,
+              581.5037563356295
+            ],
+            "selection_sha256": "d7692a25832cd3d6ae217016db9a532e01fc62483e5b3de27272503f7b0f250e"
+          },
+          {
+            "name": "rca0",
+            "velocity_component_rms": 0.04180430814623091,
+            "pressure_difference_rms": 625.2043306893304,
+            "effective_scales": [
+              0.04180430814623091,
+              625.2043306893304
+            ],
+            "selection_sha256": "609178332ce1638aef27d11bd89c3e2e812096c21a2843ed295389fef6b19522"
+          }
+        ],
+        "global_fraction": 0.5,
+        "scale_floor_fraction": 0.1,
+        "training_only": true,
+        "regions_may_overlap": true,
+        "loss_definition": "sum over nodes and four normalized channels of weighted squared error / 4; half original global loss, half equal-region relative-field loss with training-only RMS denominators"
+      }
+    },
+    {
+      "case": "0139_H_CORO_KD",
+      "nodes": 2048,
+      "ports": 9,
+      "edges": 42860,
+      "regions": 5,
+      "frames": 18,
+      "node_channels": 22,
+      "edge_channels": 8,
+      "weight_statistics": {
+        "case": "0139_H_CORO_KD",
+        "frames": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "regions": [
+          {
+            "name": "lca0",
+            "velocity_component_rms": 0.03535659072408097,
+            "pressure_difference_rms": 942.1908876173054,
+            "effective_scales": [
+              0.03535659072408097,
+              942.1908876173054
+            ],
+            "selection_sha256": "6e178d11197845f2dd6d2b6f1fb0948f74af2da0e57aa94cc28303d991a3dc02"
+          },
+          {
+            "name": "rca0",
+            "velocity_component_rms": 0.03481786012451953,
+            "pressure_difference_rms": 963.3763817376554,
+            "effective_scales": [
+              0.03481786012451953,
+              963.3763817376554
+            ],
+            "selection_sha256": "da41007ed94992cfbf7b083efcb7a4f619430729d415b16f5c9e41e20a671a47"
+          },
+          {
+            "name": "rca1",
+            "velocity_component_rms": 0.026819721973297368,
+            "pressure_difference_rms": 891.9624002615028,
+            "effective_scales": [
+              0.026819721973297368,
+              891.9624002615028
+            ],
+            "selection_sha256": "40d2a270f56f252dce4febb24ba7fd506d8051a21dea306fb1efc7764eded056"
+          },
+          {
+            "name": "rca2",
+            "velocity_component_rms": 0.014073852839792803,
+            "pressure_difference_rms": 880.9290719198119,
+            "effective_scales": [
+              0.024662754781648286,
+              880.9290719198119
+            ],
+            "selection_sha256": "f7505281fcd441b2d317566fe1e5c9a312167ceec266e1cb5bdbf56c7d438643"
+          },
+          {
+            "name": "rca3",
+            "velocity_component_rms": 0.010777655061192468,
+            "pressure_difference_rms": 880.6063435803724,
+            "effective_scales": [
+              0.024662754781648286,
+              880.6063435803724
+            ],
+            "selection_sha256": "0e2a6e2adf76dd8da478feb35a7e924f96c9f94390b34a04e41ca5375f4bdb68"
+          }
+        ],
+        "global_fraction": 0.5,
+        "scale_floor_fraction": 0.1,
+        "training_only": true,
+        "regions_may_overlap": true,
+        "loss_definition": "sum over nodes and four normalized channels of weighted squared error / 4; half original global loss, half equal-region relative-field loss with training-only RMS denominators"
+      }
+    },
+    {
+      "case": "0066_H_CORO_H",
+      "nodes": 2048,
+      "ports": 26,
+      "edges": 71448,
+      "regions": 25,
+      "frames": 199,
+      "node_channels": 22,
+      "edge_channels": 8,
+      "weight_statistics": {
+        "case": "0066_H_CORO_H",
+        "frames": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          175,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200
+        ],
+        "regions": [
+          {
+            "name": "outlet_geodesic_3_aorta",
+            "velocity_component_rms": 0.1173964448469841,
+            "pressure_difference_rms": 50.05093991417022,
+            "effective_scales": [
+              0.1173964448469841,
+              50.05093991417022
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_4_LAD_b2",
+            "velocity_component_rms": 0.06512475783276006,
+            "pressure_difference_rms": 85.80258399431085,
+            "effective_scales": [
+              0.06512475783276006,
+              85.80258399431085
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_5_LAD_b4",
+            "velocity_component_rms": 0.08402387238939567,
+            "pressure_difference_rms": 119.40113597171931,
+            "effective_scales": [
+              0.08402387238939567,
+              119.40113597171931
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_6_LAD_b5",
+            "velocity_component_rms": 0.06353812452694256,
+            "pressure_difference_rms": 161.78391030864455,
+            "effective_scales": [
+              0.06353812452694256,
+              161.78391030864455
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_7_LAD_b6",
+            "velocity_component_rms": 0.046809136004931653,
+            "pressure_difference_rms": 192.4277938523162,
+            "effective_scales": [
+              0.046809136004931653,
+              192.4277938523162
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_8_LAD",
+            "velocity_component_rms": 0.04777659883130731,
+            "pressure_difference_rms": 255.02727817679428,
+            "effective_scales": [
+              0.04777659883130731,
+              255.02727817679428
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_9_LAD_b3_b1",
+            "velocity_component_rms": 0.07508062029429842,
+            "pressure_difference_rms": 269.26254047850256,
+            "effective_scales": [
+              0.07508062029429842,
+              269.26254047850256
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_10_LAD_b3",
+            "velocity_component_rms": 0.0669654008791665,
+            "pressure_difference_rms": 365.16729143020916,
+            "effective_scales": [
+              0.0669654008791665,
+              365.16729143020916
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_11_LAD_b1",
+            "velocity_component_rms": 0.07388040067915272,
+            "pressure_difference_rms": 216.92482688976116,
+            "effective_scales": [
+              0.07388040067915272,
+              216.92482688976116
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_12_LCX_b1",
+            "velocity_component_rms": 0.0727350770012415,
+            "pressure_difference_rms": 89.17777055851629,
+            "effective_scales": [
+              0.0727350770012415,
+              89.17777055851629
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_13_LCX_b2",
+            "velocity_component_rms": 0.045607725348945964,
+            "pressure_difference_rms": 152.17708451538877,
+            "effective_scales": [
+              0.045607725348945964,
+              152.17708451538877
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_14_LCX_b3",
+            "velocity_component_rms": 0.06637898345937514,
+            "pressure_difference_rms": 121.75507383112955,
+            "effective_scales": [
+              0.06637898345937514,
+              121.75507383112955
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_15_LCX",
+            "velocity_component_rms": 0.056357768203554724,
+            "pressure_difference_rms": 462.5072927339065,
+            "effective_scales": [
+              0.056357768203554724,
+              462.5072927339065
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_16_LCX_b7",
+            "velocity_component_rms": 0.07760964556875088,
+            "pressure_difference_rms": 331.8396170887297,
+            "effective_scales": [
+              0.07760964556875088,
+              331.8396170887297
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_17_LCX_b6",
+            "velocity_component_rms": 0.07217196009430299,
+            "pressure_difference_rms": 384.312995675418,
+            "effective_scales": [
+              0.07217196009430299,
+              384.312995675418
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_18_LCX_b5",
+            "velocity_component_rms": 0.08257547537198028,
+            "pressure_difference_rms": 179.45026837739036,
+            "effective_scales": [
+              0.08257547537198028,
+              179.45026837739036
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_19_LCX_b4_b1",
+            "velocity_component_rms": 0.08489440642085434,
+            "pressure_difference_rms": 261.85642068816213,
+            "effective_scales": [
+              0.08489440642085434,
+              261.85642068816213
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_20_LCX_b4",
+            "velocity_component_rms": 0.06722975492971765,
+            "pressure_difference_rms": 413.3865205116009,
+            "effective_scales": [
+              0.06722975492971765,
+              413.3865205116009
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_21_RCA_b2",
+            "velocity_component_rms": 0.09123201233600713,
+            "pressure_difference_rms": 266.03290829011024,
+            "effective_scales": [
+              0.09123201233600713,
+              266.03290829011024
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_22_RCA_b1_b1",
+            "velocity_component_rms": 0.08186439053749082,
+            "pressure_difference_rms": 407.62038401465173,
+            "effective_scales": [
+              0.08186439053749082,
+              407.62038401465173
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_23_RCA_b1",
+            "velocity_component_rms": 0.09318524478261908,
+            "pressure_difference_rms": 80.6568420631746,
+            "effective_scales": [
+              0.09318524478261908,
+              80.6568420631746
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_24_RCA_b3_b1",
+            "velocity_component_rms": 0.12120301854714026,
+            "pressure_difference_rms": 361.77855764926846,
+            "effective_scales": [
+              0.12120301854714026,
+              361.77855764926846
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_25_RCA_b3",
+            "velocity_component_rms": 0.10340273583789204,
+            "pressure_difference_rms": 570.3921002092876,
+            "effective_scales": [
+              0.10340273583789204,
+              570.3921002092876
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_26_RCA_b4",
+            "velocity_component_rms": 0.09458156261441956,
+            "pressure_difference_rms": 581.8382138275442,
+            "effective_scales": [
+              0.09458156261441956,
+              581.8382138275442
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          },
+          {
+            "name": "outlet_geodesic_27_RCA",
+            "velocity_component_rms": 0.08860074677199145,
+            "pressure_difference_rms": 772.4842998008647,
+            "effective_scales": [
+              0.08860074677199145,
+              772.4842998008647
+            ],
+            "selection_sha256": "6ef8c70e44153cffb490f01abdd48c6c5b53814ec843f8ac20c5f19bbbce7298"
+          }
+        ],
+        "global_fraction": 0.5,
+        "scale_floor_fraction": 0.1,
+        "training_only": true,
+        "regions_may_overlap": true,
+        "loss_definition": "sum over nodes and four normalized channels of weighted squared error / 4; half original global loss, half equal-region relative-field loss with training-only RMS denominators"
+      }
+    }
+  ],
+  "smoke_model_hidden": 8,
+  "smoke_model_processors": 1,
+  "smoke_model_trained": false,
+  "smoke_loss": 1935.7257080078125,
+  "independent_model_stages": 7,
+  "maximum_contraction_error": 2.0046245147398167e-05,
+  "validation_assets_loaded": false,
+  "evaluation_assets_loaded": false,
+  "regions_anatomically_verified": false,
+  "physical_units_verified": false,
+  "model_accuracy_accepted": false,
+  "scientific_acceptance": false,
+  "full_system_complete": false,
+  "wall_seconds": 24.038779448979767,
+  "output_sha256": {
+    "normalization.json": "1e3ba7283cc901c7c788b099ae3fa89d406ba68cebfdd7c5396eaa4ec958a1d5",
+    "smoke-predictions.npz": "13d9e708c835ddfd96d66f5ac90baa904f755413e8afbe628c42bf65e6fde5ae",
+    "sources/coronary_case_data.py": "793c966be76d89a98fbbbc8ddbac83be690531b443d2a9490f02eff5da5f3e00",
+    "sources/coronary_region_objective.py": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4",
+    "sources/coronary_response_operator.py": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098",
+    "sources/coronary_stratified_sample.py": "a3fce3472f52b0ea1ecb6104189120b920fb6f3f19fcb9edc3ecc04eca01087e",
+    "sources/prepare_healthy_coronary_case.py": "9f2f4bed1f22e0ce0cac100e0b6b06801e741519403481274d2b4ff31bee9a7b",
+    "sources/train_coronary_boundary.py": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5",
+    "sources/validate_coronary_response.py": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e",
+    "sources/validate_healthy_coronary_case.py": "63c98ecb02cd62fee04348e2d528f8663d9487c720ebb84199c9fedde0a49416",
+    "untrained-smoke-model.json": "f6208d7a399419185127b8573bac2bf83876c8132b5a206a1ca2e16e9ef845c4"
+  }
+}
