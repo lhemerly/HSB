@@ -4,7 +4,16 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [fixed-budget velocity continuation](coronary-velocity-continuation.md)
+The latest [exact optimizer resume](coronary-velocity-resume.md)
+completes 5,000 additional calls from the prior saved L-BFGS state. Worst
+regional training velocity error falls from 24.190% to 20.107%; one region
+still fails the unchanged 20% gate. Pressure stays exact. Six commands pass
+with 358 pinned sources and all preceding 356 unchanged. Independent audits
+cover 33 case trajectories and reproduce a 500-step cross-run continuation
+with exact model and optimizer state. Validation and reserved evaluation stay
+closed for this run; the 3D model remains unaccepted.
+
+The preceding [fixed-budget velocity continuation](coronary-velocity-continuation.md)
 adds exact, model-bound L-BFGS checkpoints and completes 5,000 further calls.
 Worst regional training velocity error falls from 31.088% to 24.190%, but four
 regions still fail the 20% gate and average error worsens. Pressure stays exact.

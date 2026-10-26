@@ -49,10 +49,10 @@ The constraint objective continues descending through the last recorded
 interval. The run does not establish convergence, a representational lower
 bound or scientific acceptance.
 
-The next bounded experiment can resume the final saved optimizer state with
-a newly declared fitting budget. It must keep the same full training and
-validation gates. No change to clinical or native integration status follows
-from this training improvement.
+The subsequent [exact optimizer resume](coronary-velocity-resume.md) restores
+this final saved state and completes a newly declared 5,000-call budget under
+the same gates. Its worst regional training error reaches 20.107%, still
+rejected. Neither run changes clinical or native integration status.
 
 ## Checkpoint module
 

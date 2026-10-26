@@ -4,7 +4,16 @@ This checkpoint records a substantial but incomplete implementation of the cardi
 
 The user's decisions remain in force: retain **individual de-identified scientific cases**, disclose that policy through the API, and accept **approximately 85 ms for the ordinary geometric bypass operation for now**. That timing acceptance does not extend to stenting or the complete pipeline. Continue with public model and CFD assets; released weights, usable physical units and dataset provenance still need to be established for a pressure-capable unsteady model.
 
-The latest [fixed-budget velocity continuation](coronary-velocity-continuation.md)
+The latest [exact optimizer resume](coronary-velocity-resume.md)
+completes 5,000 additional calls from the prior saved L-BFGS state. Worst
+regional training velocity error falls from 24.190% to 20.107%; one region
+still fails the unchanged 20% gate. Pressure stays exact. Six commands pass
+with 358 pinned sources and all preceding 356 unchanged. Independent audits
+cover 33 case trajectories and reproduce a 500-step cross-run continuation
+with exact model and optimizer state. Validation and reserved evaluation stay
+closed for this run; the 3D model remains unaccepted.
+
+The preceding [fixed-budget velocity continuation](coronary-velocity-continuation.md)
 adds exact, model-bound L-BFGS checkpoints and completes 5,000 further calls.
 Worst regional training velocity error falls from 31.088% to 24.190%, but four
 regions still fail the 20% gate and average error worsens. Pressure stays exact.
@@ -230,7 +239,8 @@ The repository is [lhemerly/heart](https://github.com/lhemerly/heart). Source, t
 | [Regional velocity feasibility](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-feasibility-2026-10-26) | Separate fits of five failing regions, all fifteen rejected exports, QR factors and singular values, exact source snapshots, logs, independent solves and all-case field audits. |
 | [Nonlinear velocity refinement](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-refinement-2026-10-26) | Immutable-pressure velocity module, smoke/full-fit models and predictions, geometry contexts, exact source snapshots, logs, independent audits and the regional feature-capacity comparison. |
 | [Velocity continuation and optimizer checkpoints](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-continuation-2026-10-26) | Fixed 5,000-call continuation, all models/predictions, ten complete optimizer checkpoints, source snapshots, logs, field audits and an exact 500-step resume replay. |
+| [Exact optimizer resume](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-resume-2026-10-26) | Nested-resume preflight, fixed 5,000-call fit, every model/prediction and optimizer state, source snapshots, logs, independent field audit and exact cross-run replay. |
 
-The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-velocity-continuation-backup-coverage.json) reconciles current validation files against all thirty-two release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
+The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-velocity-resume-backup-coverage.json) reconciles current validation files against all thirty-three release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
 
 Restore the original release using the commands in [the frozen checkpoint](../CHECKPOINT.md), then download each supplemental release, verify its `SHA256SUMS` in a separate directory and extract its archive at the repository root. For split archives, concatenate the numbered parts in order and verify the combined archive SHA-256 against the manifest before extraction. Use the module contracts for optional model/reference and hardware checks. Wall times and rebuilt executable hashes need not reproduce across environments.
