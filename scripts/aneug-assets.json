@@ -1,0 +1,60 @@
+{
+  "schema": "hemo-public-pulsatile-assets-v1",
+  "dataset": "whding123/AneuG-Flow",
+  "revision": "2253227047eab52ae5aba79b6b68cad71f368462",
+  "license": "CC-BY-SA-4.0",
+  "source_url": "https://huggingface.co/datasets/whding123/AneuG-Flow",
+  "paper_url": "https://papers.neurips.cc/paper_files/paper/2025/file/e2b8ff0035bc9f572a7deefbcbea85bc-Paper-Datasets_and_Benchmarks_Track.pdf",
+  "case": "stable_1",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2247,
+      "sha256": null,
+      "git_blob_sha1": "aeea3520891bdc362acae43ee126bf729600b814"
+    },
+    {
+      "path": "cfd/waveform.txt",
+      "bytes": 7984221,
+      "sha256": null,
+      "git_blob_sha1": "8690fb58deeebe46dcaa8a1a0fdad640e7f32025"
+    },
+    {
+      "path": "transient_data/stable_1/blood_data.pt",
+      "bytes": 2967276514,
+      "sha256": "9636bf0cae32e6fc58d3725111a2248ee2068f1addaaa27be25b2921a68f0f75",
+      "git_blob_sha1": null
+    },
+    {
+      "path": "transient_data/stable_1/flowsplit_ratio.txt",
+      "bytes": 38,
+      "sha256": null,
+      "git_blob_sha1": "ae222320ee39a91caff286e1090eede56217b266"
+    },
+    {
+      "path": "transient_data/stable_1/inlet_centroids.csv",
+      "bytes": 234719,
+      "sha256": null,
+      "git_blob_sha1": "7bffe59d08d3dcba27a995c29e7e061ca8e10370"
+    },
+    {
+      "path": "transient_data/stable_1/shape.obj",
+      "bytes": 567232,
+      "sha256": null,
+      "git_blob_sha1": "ab97755f08162e8933128f0142bfd866e63e5ffb"
+    },
+    {
+      "path": "transient_data/stable_1/shape_remeshed.obj",
+      "bytes": 5357712,
+      "sha256": null,
+      "git_blob_sha1": "02354615a97549022cd9391d04b3e7b6215a67fb"
+    },
+    {
+      "path": "transient_data/stable_1/wall_data.pt",
+      "bytes": 73604762,
+      "sha256": "2f761150d4c632fb6bdf67061f678b46a7e8f9f80b45dece8ccc01bb96b03a61",
+      "git_blob_sha1": null
+    }
+  ],
+  "scope": "One synthetic public CFD case for data admission and numerical inspection, not independent patient validation or a trained pressure/velocity model."
+}

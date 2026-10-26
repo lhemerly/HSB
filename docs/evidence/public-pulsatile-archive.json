@@ -1,0 +1,280 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Pinned public AneuG-Flow synthetic transient reference: unchanged raw data, metadata, inspected source excerpts, paper, preparation scripts and logs. Data attribution and CC BY-SA 4.0 terms are documented in docs/public-pulsatile-reference.md; no upstream code is incorporated into production. Earlier private releases retain their own reference inputs and acceptance scopes.",
+  "archive": "heart-public-pulsatile-2026-10-25.tar.zst",
+  "archive_bytes": 2370402012,
+  "archive_sha256": "65f23bd30e26be66a19599af70ffec57eecf89205195e92285bf9be3d7ee692e",
+  "excluded_rebuildable_directories": [],
+  "records": [
+    {
+      "path": "data/public-pulsatile-validation/assets/README.md",
+      "kind": "file",
+      "bytes": 2247,
+      "sha256": "ab57b87c24f01c3831814a184a345681bdaf8793cba12acac842244511787527"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/cfd/waveform.txt",
+      "kind": "file",
+      "bytes": 7984221,
+      "sha256": "ec4c1af5021f864ffe8749ac43f0ee1afa0cd09ac929219d5cc51fbb6bbe7440"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/blood_data.pt",
+      "kind": "file",
+      "bytes": 2967276514,
+      "sha256": "9636bf0cae32e6fc58d3725111a2248ee2068f1addaaa27be25b2921a68f0f75"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/flowsplit_ratio.txt",
+      "kind": "file",
+      "bytes": 38,
+      "sha256": "77018467ecfd640a9e134a22683c6395748c91d8f0412e4c25611968115330fa"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/inlet_centroids.csv",
+      "kind": "file",
+      "bytes": 234719,
+      "sha256": "9dbf967e0f57405f7d83d96a82a80bc51ac8e3c92da56a1bfca05f78fde72d57"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/shape.obj",
+      "kind": "file",
+      "bytes": 567232,
+      "sha256": "3223b69287c35f5f3e4af634452aa307b824ac1899f1efc0d9abc3a7fe85c128"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/shape_remeshed.obj",
+      "kind": "file",
+      "bytes": 5357712,
+      "sha256": "8295f99eed016e1e1628c21f0a645acd09aabd2eac657f8024c3e1e12cd0c61a"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/transient_data/stable_1/wall_data.pt",
+      "kind": "file",
+      "bytes": 73604762,
+      "sha256": "2f761150d4c632fb6bdf67061f678b46a7e8f9f80b45dece8ccc01bb96b03a61"
+    },
+    {
+      "path": "data/public-pulsatile-validation/assets/verified-1792981416714246188.json",
+      "kind": "file",
+      "bytes": 3568,
+      "sha256": "a69300b30f5d6bcbb7e926edaa442863c8c15e0eb036e9056a13e614cefe63d2"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/initial-checks.json",
+      "kind": "file",
+      "bytes": 31227,
+      "sha256": "1d3373b68fe92001a2096a21d84dc5b7af4d171407575a7909719c13bc195392"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/refuse-overwrite-initial.log",
+      "kind": "file",
+      "bytes": 332,
+      "sha256": "a37925f2e59bc5d2365c83d95d1b3db62fbcd4a5ebbb9212d08d9aa356c8bfca"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/refuse-overwrite.log",
+      "kind": "file",
+      "bytes": 332,
+      "sha256": "a37925f2e59bc5d2365c83d95d1b3db62fbcd4a5ebbb9212d08d9aa356c8bfca"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/verification-initial.log",
+      "kind": "file",
+      "bytes": 207,
+      "sha256": "335a72465851ea961d3bf5dbe2e07020e71a78617339c4f7f01051add778640b"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/verification.log",
+      "kind": "file",
+      "bytes": 207,
+      "sha256": "335a72465851ea961d3bf5dbe2e07020e71a78617339c4f7f01051add778640b"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/verify_delivery.py",
+      "kind": "file",
+      "bytes": 1525,
+      "sha256": "830b65723130de11990194e63e36ee717d3ce6e28b2364971b6a825e46057e35"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/verify_preparation.py",
+      "kind": "file",
+      "bytes": 3627,
+      "sha256": "1051b018c69f22a1441493ff513db55645bd108b19dd9cff70f9c983994be278"
+    },
+    {
+      "path": "data/public-pulsatile-validation/checks/verify_preparation_initial.py",
+      "kind": "file",
+      "bytes": 3569,
+      "sha256": "9372ce191001a95da096ad327b588781fa58f9ca943f0ba3d2b5ac14493be629"
+    },
+    {
+      "path": "data/public-pulsatile-validation/fetch-verified.log",
+      "kind": "file",
+      "bytes": 413,
+      "sha256": "cdbec7a4dc537a98a46a829ba9fa5600b309af1957124676bfc6da982a632166"
+    },
+    {
+      "path": "data/public-pulsatile-validation/inspection-initial.log",
+      "kind": "file",
+      "bytes": 257,
+      "sha256": "2afc898e83e4ff5eae111441acc3c98e0bdc07be8148142a1a51191a72eacb08"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/README.md",
+      "kind": "file",
+      "bytes": 2247,
+      "sha256": "418feb5bfd23165b074fe22914f0f2ba320085a81ba29d8ddaa953754a425c7a"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/VMTK/get_mesh_dataset_custom.py",
+      "kind": "file",
+      "bytes": 10303,
+      "sha256": "476e3bc6d4ed3be50f999a40b5b5a117eedb482aad60bc31f601901adbd8a535"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/VMTK/hpc_stuff/export_journal_5",
+      "kind": "file",
+      "bytes": 494,
+      "sha256": "54567539fa24b768e86ed22057c5378127214d3e3d335f2b5169482c218c9302"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/VMTK/hpc_stuff/fluent_tui.jnl",
+      "kind": "file",
+      "bytes": 2211,
+      "sha256": "9dcc9d7f6f343f1169ea48893c37d323878e3c8629d30693a8855e3b8fa977c6"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/VMTK/hpc_stuff/vprofile_transient_parabolic_clock_advanced.c",
+      "kind": "file",
+      "bytes": 6908,
+      "sha256": "2bf98aab43e423d8d00c6ee2057fc920f29fb9608c487339dc55eebc937ed78b"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd/VMTK/pipeline4_vtu2msh.py",
+      "kind": "file",
+      "bytes": 2007,
+      "sha256": "fc53c15bdb373bdf2a6a31f5e98d6f7fc2974ef48be76eaa5d87e2c35951e01f"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-cfd-tree.json",
+      "kind": "file",
+      "bytes": 30425,
+      "sha256": "7ba959e0a2d3e7d908f9a79b61dfe259fdcd0e7e007938764bff6e40659e7c3f"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-code-tree.json",
+      "kind": "file",
+      "bytes": 25419,
+      "sha256": "e1cc9954fcb13687f673dbbeef4ad7f109656ea409334923d5467c35eae960db"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-flow/new_version/loaders.py",
+      "kind": "file",
+      "bytes": 34748,
+      "sha256": "133fc170ab395fe7bf44891ed625837e9b20ed4de7b977a325cc8e44d61393b5"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-flow-paper.pdf",
+      "kind": "file",
+      "bytes": 7720845,
+      "sha256": "4c757dff7c18853f60aee522daca871e11b1b2c7d29265af4f6c332175a00cbd"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/aneug-flow-paper.txt",
+      "kind": "file",
+      "bytes": 64941,
+      "sha256": "ff0ef0283ac681aa27f62b99c92fd38a364f26a66a3b396721922d2376fc1ab1"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/blood-data-head.bin",
+      "kind": "file",
+      "bytes": 65536,
+      "sha256": "1bc31c306ba41a3e26c46aeee9dda36fd3cdf5aea8eba9c8bffaf6a2f084d584"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/download-case.log",
+      "kind": "file",
+      "bytes": 1286,
+      "sha256": "b3110098c32055c0fc9ecc78a7ecd0c15b3ee56e361b2dc43fea95d651db5006"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/download_case.py",
+      "kind": "file",
+      "bytes": 1903,
+      "sha256": "4642f42eff08daf1ad4b599517d5ad83b6506f5f7d30ca46be0496eeb2195cf4"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/downloaded-case.json",
+      "kind": "file",
+      "bytes": 2101,
+      "sha256": "59fa8edc4080cf98659e0bccd47a4a63ab43a9e738abc40def578357035c712a"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-cfd.json",
+      "kind": "file",
+      "bytes": 139,
+      "sha256": "34182d0bbc6e19fcd5570d2721a068d05340ed910129369fd89bb02c6e1b9adc"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-info.json",
+      "kind": "file",
+      "bytes": 446807,
+      "sha256": "5e43cd7fb1d4b9cb79439ac6df77b3432470beaf7f1ca4e7b24db6df7fe5bf0b"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-processed_data.json",
+      "kind": "file",
+      "bytes": 2185,
+      "sha256": "f617afa2b3bea64a48243462753035df8a050f3d42f44caf58dd4cff790eab9f"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-root.json",
+      "kind": "file",
+      "bytes": 1150,
+      "sha256": "95b5a508a1186a174c0f9aebf89961463666d84f47244e336060d67e599c218b"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-stable_0.json",
+      "kind": "file",
+      "bytes": 2607,
+      "sha256": "35c69d64d813761250d99df70555d2309f97d848a5ef6ab935e2853c542aca44"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-stable_1.json",
+      "kind": "file",
+      "bytes": 2607,
+      "sha256": "3a90674e9608e77509013d31bd45beaed34128b75e90b6f6d7c49d58211ccbff"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/hf-transient_data.json",
+      "kind": "file",
+      "bytes": 91562,
+      "sha256": "a765ff994a55d653e8ef761f0da617b36160d2b346f2e728cb3adf205d0328ea"
+    },
+    {
+      "path": "data/public-pulsatile-validation/research/source-provenance.json",
+      "kind": "file",
+      "bytes": 2777,
+      "sha256": "de63524dfafadfbee15c73a596c840fd20983e16c68b04e968f29996f9f5f93b"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-public-pulsatile-2026-10-25.tar.zst.part-000",
+      "bytes": 1073741824,
+      "sha256": "8aaeebc3309581e0f0162f93831ed5736b028908b9a3b611e2266ba419ba5d71"
+    },
+    {
+      "name": "heart-public-pulsatile-2026-10-25.tar.zst.part-001",
+      "bytes": 1073741824,
+      "sha256": "cbc3cbfa6654c8d73c78495e67ef69a2636406a2a8f8944c4bb501952fa450c3"
+    },
+    {
+      "name": "heart-public-pulsatile-2026-10-25.tar.zst.part-002",
+      "bytes": 222918364,
+      "sha256": "0242033c860b97f044c6fee5ab55eb8d18f5aa4934ea52c33190bc11d19b72af"
+    }
+  ]
+}

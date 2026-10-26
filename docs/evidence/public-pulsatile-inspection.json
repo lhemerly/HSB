@@ -1,0 +1,1298 @@
+{
+  "schema": "hemo-public-pulsatile-inspection-v1",
+  "asset_integrity_passed": true,
+  "dataset": "whding123/AneuG-Flow",
+  "revision": "2253227047eab52ae5aba79b6b68cad71f368462",
+  "case": "stable_1",
+  "license": "CC-BY-SA-4.0",
+  "manifest_sha256": "9a9c952fd425eb152b78deba6318e41b359d7c9dd72ce1de3a36f64c9fa60aed",
+  "asset_sha256": {
+    "README.md": "ab57b87c24f01c3831814a184a345681bdaf8793cba12acac842244511787527",
+    "cfd/waveform.txt": "ec4c1af5021f864ffe8749ac43f0ee1afa0cd09ac929219d5cc51fbb6bbe7440",
+    "transient_data/stable_1/blood_data.pt": "9636bf0cae32e6fc58d3725111a2248ee2068f1addaaa27be25b2921a68f0f75",
+    "transient_data/stable_1/flowsplit_ratio.txt": "77018467ecfd640a9e134a22683c6395748c91d8f0412e4c25611968115330fa",
+    "transient_data/stable_1/inlet_centroids.csv": "9dbf967e0f57405f7d83d96a82a80bc51ac8e3c92da56a1bfca05f78fde72d57",
+    "transient_data/stable_1/shape.obj": "3223b69287c35f5f3e4af634452aa307b824ac1899f1efc0d9abc3a7fe85c128",
+    "transient_data/stable_1/shape_remeshed.obj": "8295f99eed016e1e1628c21f0a645acd09aabd2eac657f8024c3e1e12cd0c61a",
+    "transient_data/stable_1/wall_data.pt": "2f761150d4c632fb6bdf67061f678b46a7e8f9f80b45dece8ccc01bb96b03a61"
+  },
+  "script_sha256": "9da91663ecfa2b0ee1aff4507b084272c9379ca7dd2b8456cd0e362e41bf8312",
+  "fetch_verifier_sha256": "8e1ff577a6ede3fa217f12356812f36c659cb7a38795886b4d6883a75eaa9d8a",
+  "python": "3.11.14",
+  "torch": "2.6.0+cpu",
+  "numpy": "1.26.4",
+  "blood": {
+    "shape": [
+      80,
+      441558,
+      1
+    ],
+    "dtype": "float32",
+    "fields": {
+      "z_coordinate": {
+        "minimum": -0.002478080103173852,
+        "maximum": 0.00986307580024004
+      },
+      "y_coordinate": {
+        "minimum": -0.009302002377808094,
+        "maximum": 0.012440932914614677
+      },
+      "x_coordinate": {
+        "minimum": -0.011955232359468937,
+        "maximum": 0.013783738948404789
+      },
+      "viscosity_lam": {
+        "minimum": 0.003481162479147315,
+        "maximum": 0.014477289281785488
+      },
+      "dp_dt": {
+        "minimum": -29940.146484375,
+        "maximum": 31590.095703125
+      },
+      "dp_dz": {
+        "minimum": -2026726.125,
+        "maximum": 1098164.875
+      },
+      "dp_dy": {
+        "minimum": -2072925.25,
+        "maximum": 994925.0625
+      },
+      "dp_dx": {
+        "minimum": -1792869.875,
+        "maximum": 1372438.625
+      },
+      "dz_velocity_dy": {
+        "minimum": -17637.306640625,
+        "maximum": 6321.8583984375
+      },
+      "dy_velocity_dz": {
+        "minimum": -17698.828125,
+        "maximum": 12296.3486328125
+      },
+      "dz_velocity_dx": {
+        "minimum": -10415.23828125,
+        "maximum": 18819.89453125
+      },
+      "dx_velocity_dz": {
+        "minimum": -14188.759765625,
+        "maximum": 12022.53515625
+      },
+      "dy_velocity_dx": {
+        "minimum": -13200.4287109375,
+        "maximum": 24457.017578125
+      },
+      "dx_velocity_dy": {
+        "minimum": -13310.185546875,
+        "maximum": 7910.00927734375
+      },
+      "dz_velocity_dz": {
+        "minimum": -7908.087890625,
+        "maximum": 9251.587890625
+      },
+      "dy_velocity_dy": {
+        "minimum": -9417.443359375,
+        "maximum": 5779.55322265625
+      },
+      "dx_velocity_dx": {
+        "minimum": -8529.3505859375,
+        "maximum": 10867.9970703125
+      },
+      "z_velocity": {
+        "minimum": -0.5762053728103638,
+        "maximum": 0.9510273337364197
+      },
+      "y_velocity": {
+        "minimum": -0.6339054703712463,
+        "maximum": 1.2562015056610107
+      },
+      "x_velocity": {
+        "minimum": -1.1796576976776123,
+        "maximum": 1.0479410886764526
+      },
+      "absolute_pressure": {
+        "minimum": 99587.046875,
+        "maximum": 101959.1484375
+      }
+    },
+    "coordinates_identical_at_each_index_across_frames": {
+      "x": true,
+      "y": true,
+      "z": true
+    }
+  },
+  "wall": {
+    "shape": [
+      80,
+      32858,
+      1
+    ],
+    "dtype": "float32",
+    "fields": {
+      "z_coordinate": {
+        "minimum": -0.002478080103173852,
+        "maximum": 0.00986307580024004
+      },
+      "y_coordinate": {
+        "minimum": -0.009302002377808094,
+        "maximum": 0.012440932914614677
+      },
+      "x_coordinate": {
+        "minimum": -0.011955232359468937,
+        "maximum": 0.013783738948404789
+      },
+      "z_wall_shear": {
+        "minimum": -37.40968704223633,
+        "maximum": 73.46588897705078
+      },
+      "y_wall_shear": {
+        "minimum": -39.535457611083984,
+        "maximum": 81.58209991455078
+      },
+      "x_wall_shear": {
+        "minimum": -51.88571548461914,
+        "maximum": 51.34115219116211
+      },
+      "wall_shear": {
+        "minimum": 0.06363491714000702,
+        "maximum": 107.2304458618164
+      }
+    },
+    "coordinates_identical_at_each_index_across_frames": {
+      "x": true,
+      "y": true,
+      "z": true
+    }
+  },
+  "unique_blood_coordinate_rows_first_frame": 441558,
+  "blood_coordinate_rows_first_frame": 441558,
+  "frames": [
+    {
+      "snapshot_index": 0,
+      "velocity_norm_max_source_units": 0.6341896601709397,
+      "absolute_pressure_range_source_units": [
+        100811.65625,
+        101499.8828125
+      ],
+      "divergence_rms_source_units": 3.019130684245741,
+      "gradient_frobenius_rms_source_units": 1131.793350577188,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005838979211817077,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0040841817344312095,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004409492898559059,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8050310160188756
+    },
+    {
+      "snapshot_index": 1,
+      "velocity_norm_max_source_units": 0.6547408043295695,
+      "absolute_pressure_range_source_units": [
+        100770.234375,
+        101520.3359375
+      ],
+      "divergence_rms_source_units": 3.1434622486645436,
+      "gradient_frobenius_rms_source_units": 1176.9648718097844,
+      "carreau_yasuda_assuming_si_relative_l2": 0.007172659026830757,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.009665268506760867,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004351260562394149,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.682725100485817
+    },
+    {
+      "snapshot_index": 2,
+      "velocity_norm_max_source_units": 0.6929538242781431,
+      "absolute_pressure_range_source_units": [
+        100703.4296875,
+        101548.875
+      ],
+      "divergence_rms_source_units": 3.4034516079620434,
+      "gradient_frobenius_rms_source_units": 1266.1160606215988,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00709256458862529,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.009203514840282395,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0043234463145965275,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.3040352207000003
+    },
+    {
+      "snapshot_index": 3,
+      "velocity_norm_max_source_units": 0.7524972148926862,
+      "absolute_pressure_range_source_units": [
+        100601.1953125,
+        101587.6953125
+      ],
+      "divergence_rms_source_units": 3.8395604961254515,
+      "gradient_frobenius_rms_source_units": 1411.1041384320738,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005953091851557829,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005059142096477868,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0044651133070237005,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.117669760692563
+    },
+    {
+      "snapshot_index": 4,
+      "velocity_norm_max_source_units": 0.8333807784683273,
+      "absolute_pressure_range_source_units": [
+        100466.203125,
+        101632.28125
+      ],
+      "divergence_rms_source_units": 4.485926127770016,
+      "gradient_frobenius_rms_source_units": 1614.5110963971183,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005560040863489222,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004158813990252499,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004502237417496135,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.411834088128063
+    },
+    {
+      "snapshot_index": 5,
+      "velocity_norm_max_source_units": 0.9348341777036938,
+      "absolute_pressure_range_source_units": [
+        100296.9609375,
+        101680.171875
+      ],
+      "divergence_rms_source_units": 5.365906844963718,
+      "gradient_frobenius_rms_source_units": 1878.4963742579323,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00508338328000444,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005132650743572276,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004426626386438846,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.7361848487855105
+    },
+    {
+      "snapshot_index": 6,
+      "velocity_norm_max_source_units": 1.0459996978512869,
+      "absolute_pressure_range_source_units": [
+        100103.53125,
+        101726.1484375
+      ],
+      "divergence_rms_source_units": 6.46670169088452,
+      "gradient_frobenius_rms_source_units": 2189.252910693982,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004535981003196373,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.001937471338001171,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00458300437943112,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.76855122586365
+    },
+    {
+      "snapshot_index": 7,
+      "velocity_norm_max_source_units": 1.1545382655298457,
+      "absolute_pressure_range_source_units": [
+        99914.8203125,
+        101763.546875
+      ],
+      "divergence_rms_source_units": 7.689242188455373,
+      "gradient_frobenius_rms_source_units": 2516.050689162017,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004616880891354835,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0019860954017525967,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005183021677270712,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 4.3483024595901
+    },
+    {
+      "snapshot_index": 8,
+      "velocity_norm_max_source_units": 1.2492087991925402,
+      "absolute_pressure_range_source_units": [
+        99759.734375,
+        101813.625
+      ],
+      "divergence_rms_source_units": 8.86845455176044,
+      "gradient_frobenius_rms_source_units": 2817.42125776307,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004990081433424315,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0034566463888407485,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005878594123821704,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 8.473779111505802
+    },
+    {
+      "snapshot_index": 9,
+      "velocity_norm_max_source_units": 1.3188363174949953,
+      "absolute_pressure_range_source_units": [
+        99649.40625,
+        101894.140625
+      ],
+      "divergence_rms_source_units": 9.842005222323616,
+      "gradient_frobenius_rms_source_units": 3056.41437849485,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004692597976528101,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.002300845271155547,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005968033540816222,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 9.00840784539509
+    },
+    {
+      "snapshot_index": 10,
+      "velocity_norm_max_source_units": 1.3610120597467206,
+      "absolute_pressure_range_source_units": [
+        99588.6953125,
+        101938.28125
+      ],
+      "divergence_rms_source_units": 10.495899484616936,
+      "gradient_frobenius_rms_source_units": 3209.1805368673563,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0045075996093281705,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0019222041772986743,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005870267488936971,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 6.9756052117597065
+    },
+    {
+      "snapshot_index": 11,
+      "velocity_norm_max_source_units": 1.3782355807663142,
+      "absolute_pressure_range_source_units": [
+        99587.046875,
+        101959.1484375
+      ],
+      "divergence_rms_source_units": 10.71990194350191,
+      "gradient_frobenius_rms_source_units": 3272.51722745123,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004572035658844838,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0019119682244753966,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005694296958702755,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 6.382657498080677
+    },
+    {
+      "snapshot_index": 12,
+      "velocity_norm_max_source_units": 1.3709508927021097,
+      "absolute_pressure_range_source_units": [
+        99632.2109375,
+        101955.9921875
+      ],
+      "divergence_rms_source_units": 10.664676125103227,
+      "gradient_frobenius_rms_source_units": 3263.914477073274,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005044780640648406,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0019351036204954108,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0057900472199811735,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 6.435155927452506
+    },
+    {
+      "snapshot_index": 13,
+      "velocity_norm_max_source_units": 1.3440527257054156,
+      "absolute_pressure_range_source_units": [
+        99695.953125,
+        101928.375
+      ],
+      "divergence_rms_source_units": 10.410632080778143,
+      "gradient_frobenius_rms_source_units": 3189.8464591805464,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00500260750551335,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0019894386066259704,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005831348146658397,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 7.627119188084101
+    },
+    {
+      "snapshot_index": 14,
+      "velocity_norm_max_source_units": 1.3043504168728166,
+      "absolute_pressure_range_source_units": [
+        99767.5859375,
+        101883.453125
+      ],
+      "divergence_rms_source_units": 10.000941878468078,
+      "gradient_frobenius_rms_source_units": 3073.0066049313564,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005076259367280599,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0020613744164858193,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005946363803953244,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 6.407117731200302
+    },
+    {
+      "snapshot_index": 15,
+      "velocity_norm_max_source_units": 1.2525003302751088,
+      "absolute_pressure_range_source_units": [
+        99860.8671875,
+        101833.1328125
+      ],
+      "divergence_rms_source_units": 9.485216307310658,
+      "gradient_frobenius_rms_source_units": 2928.2544697920575,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0053596885309940695,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00216260307078007,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005854791706508283,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 4.758561290626229
+    },
+    {
+      "snapshot_index": 16,
+      "velocity_norm_max_source_units": 1.2044825006332018,
+      "absolute_pressure_range_source_units": [
+        99942.9609375,
+        101775.4296875
+      ],
+      "divergence_rms_source_units": 8.89944614010319,
+      "gradient_frobenius_rms_source_units": 2774.85978655393,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004802548463446703,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.002294952127015102,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0056801392492247865,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 4.304690687575336
+    },
+    {
+      "snapshot_index": 17,
+      "velocity_norm_max_source_units": 1.1589623917506582,
+      "absolute_pressure_range_source_units": [
+        100021.0546875,
+        101725.2734375
+      ],
+      "divergence_rms_source_units": 8.31765603633784,
+      "gradient_frobenius_rms_source_units": 2623.2272016974885,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004678696862823465,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003119596198034754,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005509243381519982,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.7598219126303496
+    },
+    {
+      "snapshot_index": 18,
+      "velocity_norm_max_source_units": 1.1284769095945437,
+      "absolute_pressure_range_source_units": [
+        100061.125,
+        101692.78125
+      ],
+      "divergence_rms_source_units": 7.8851272633371305,
+      "gradient_frobenius_rms_source_units": 2512.758000165013,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004537777163544193,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0026210013736495553,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005464952439654268,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.5888656516852366
+    },
+    {
+      "snapshot_index": 19,
+      "velocity_norm_max_source_units": 1.1060937165658142,
+      "absolute_pressure_range_source_units": [
+        100079.078125,
+        101676.3125
+      ],
+      "divergence_rms_source_units": 7.613889890910773,
+      "gradient_frobenius_rms_source_units": 2439.970373699455,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004939417350256992,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.002692205170353998,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005471879007827043,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.582420707681967
+    },
+    {
+      "snapshot_index": 20,
+      "velocity_norm_max_source_units": 1.1007981418862465,
+      "absolute_pressure_range_source_units": [
+        100077.21875,
+        101666.5703125
+      ],
+      "divergence_rms_source_units": 7.481916057533867,
+      "gradient_frobenius_rms_source_units": 2409.0958742178577,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004912843048174369,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0027016307242754938,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005401782279464666,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.2842721526539895
+    },
+    {
+      "snapshot_index": 21,
+      "velocity_norm_max_source_units": 1.0994348398489535,
+      "absolute_pressure_range_source_units": [
+        100069.3671875,
+        101666.0859375
+      ],
+      "divergence_rms_source_units": 7.457063237172616,
+      "gradient_frobenius_rms_source_units": 2402.6535410524352,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005025422768136612,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.002684355813294837,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005319023880173672,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.247961906630241
+    },
+    {
+      "snapshot_index": 22,
+      "velocity_norm_max_source_units": 1.104391965041856,
+      "absolute_pressure_range_source_units": [
+        100064.3828125,
+        101670.765625
+      ],
+      "divergence_rms_source_units": 7.470120535965631,
+      "gradient_frobenius_rms_source_units": 2410.8234145076403,
+      "carreau_yasuda_assuming_si_relative_l2": 0.006064177222422293,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00780842776951246,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00509752633131963,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.2637453378228356
+    },
+    {
+      "snapshot_index": 23,
+      "velocity_norm_max_source_units": 1.108099897191777,
+      "absolute_pressure_range_source_units": [
+        100061.8828125,
+        101679.8984375
+      ],
+      "divergence_rms_source_units": 7.5017570372297016,
+      "gradient_frobenius_rms_source_units": 2421.123734863962,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005773739769219277,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004070718172232984,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005075432546865246,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.580879231665861
+    },
+    {
+      "snapshot_index": 24,
+      "velocity_norm_max_source_units": 1.1107855737314452,
+      "absolute_pressure_range_source_units": [
+        100066.0234375,
+        101681.953125
+      ],
+      "divergence_rms_source_units": 7.513506196929504,
+      "gradient_frobenius_rms_source_units": 2426.205183052002,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005466619431714473,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0027385507998075424,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.005009463800925538,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.496307376400903
+    },
+    {
+      "snapshot_index": 25,
+      "velocity_norm_max_source_units": 1.1091113995151307,
+      "absolute_pressure_range_source_units": [
+        100078.453125,
+        101680.09375
+      ],
+      "divergence_rms_source_units": 7.48386527952357,
+      "gradient_frobenius_rms_source_units": 2419.604727625525,
+      "carreau_yasuda_assuming_si_relative_l2": 0.006116406338276149,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005290692165875774,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0049572237389030925,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.049229874206084
+    },
+    {
+      "snapshot_index": 26,
+      "velocity_norm_max_source_units": 1.102228368520867,
+      "absolute_pressure_range_source_units": [
+        100098.40625,
+        101674.53125
+      ],
+      "divergence_rms_source_units": 7.399587746809099,
+      "gradient_frobenius_rms_source_units": 2398.65117829786,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005541387799901012,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0039043927490925567,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004965876976890904,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.730951517471132
+    },
+    {
+      "snapshot_index": 27,
+      "velocity_norm_max_source_units": 1.088868259112511,
+      "absolute_pressure_range_source_units": [
+        100134.1484375,
+        101665.25
+      ],
+      "divergence_rms_source_units": 7.253606505371686,
+      "gradient_frobenius_rms_source_units": 2358.0818010894363,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004839555495993159,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0027719898231555826,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004949449887662246,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.699284752761404
+    },
+    {
+      "snapshot_index": 28,
+      "velocity_norm_max_source_units": 1.0672377704418718,
+      "absolute_pressure_range_source_units": [
+        100184.4296875,
+        101652.5859375
+      ],
+      "divergence_rms_source_units": 7.027661169212343,
+      "gradient_frobenius_rms_source_units": 2295.199542773582,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005511475706865759,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003268399919220597,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004915943459314088,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.6052692104357185
+    },
+    {
+      "snapshot_index": 29,
+      "velocity_norm_max_source_units": 1.0372217929537166,
+      "absolute_pressure_range_source_units": [
+        100248.4375,
+        101634.75
+      ],
+      "divergence_rms_source_units": 6.710530901460286,
+      "gradient_frobenius_rms_source_units": 2207.9722326712467,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005414090459229747,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0033588516537234082,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004969690483622562,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.6813246854277724
+    },
+    {
+      "snapshot_index": 30,
+      "velocity_norm_max_source_units": 1.0003329587193002,
+      "absolute_pressure_range_source_units": [
+        100319.3203125,
+        101608.53125
+      ],
+      "divergence_rms_source_units": 6.31743586723909,
+      "gradient_frobenius_rms_source_units": 2100.0076353471372,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004796114108198944,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003201397006729438,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004844861846018633,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.1434020421821103
+    },
+    {
+      "snapshot_index": 31,
+      "velocity_norm_max_source_units": 0.9604310011387291,
+      "absolute_pressure_range_source_units": [
+        100389.0,
+        101577.71875
+      ],
+      "divergence_rms_source_units": 5.899528024263735,
+      "gradient_frobenius_rms_source_units": 1983.7084668410744,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004686700590966557,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003427180804302281,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004807858729778804,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.383292804773964
+    },
+    {
+      "snapshot_index": 32,
+      "velocity_norm_max_source_units": 0.9222498482917929,
+      "absolute_pressure_range_source_units": [
+        100444.21875,
+        101560.7265625
+      ],
+      "divergence_rms_source_units": 5.512886779025809,
+      "gradient_frobenius_rms_source_units": 1874.873654413924,
+      "carreau_yasuda_assuming_si_relative_l2": 0.006439242453956686,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005711366244227679,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004693813820314344,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.3035041777959178
+    },
+    {
+      "snapshot_index": 33,
+      "velocity_norm_max_source_units": 0.8941343264921375,
+      "absolute_pressure_range_source_units": [
+        100477.8828125,
+        101559.921875
+      ],
+      "divergence_rms_source_units": 5.216752229936395,
+      "gradient_frobenius_rms_source_units": 1792.8545740464035,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005594729749562832,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.006274933688894074,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004599963391561423,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.725891149580881
+    },
+    {
+      "snapshot_index": 34,
+      "velocity_norm_max_source_units": 0.8796979622209373,
+      "absolute_pressure_range_source_units": [
+        100485.1328125,
+        101565.3203125
+      ],
+      "divergence_rms_source_units": 5.04975826478917,
+      "gradient_frobenius_rms_source_units": 1748.3659739828718,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004996485450982027,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003931545251395559,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0045548753053397655,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.6640255876268117
+    },
+    {
+      "snapshot_index": 35,
+      "velocity_norm_max_source_units": 0.8796844760781105,
+      "absolute_pressure_range_source_units": [
+        100473.2734375,
+        101574.59375
+      ],
+      "divergence_rms_source_units": 5.0144126802314,
+      "gradient_frobenius_rms_source_units": 1741.5466125084374,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00465120806391987,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0037239400402028933,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004540312275276815,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.541025617057279
+    },
+    {
+      "snapshot_index": 36,
+      "velocity_norm_max_source_units": 0.8910756255659346,
+      "absolute_pressure_range_source_units": [
+        100446.3515625,
+        101588.265625
+      ],
+      "divergence_rms_source_units": 5.09531706899791,
+      "gradient_frobenius_rms_source_units": 1768.733385738512,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004820298485214883,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0034579762124797783,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004563247950151588,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 3.1668833806350025
+    },
+    {
+      "snapshot_index": 37,
+      "velocity_norm_max_source_units": 0.9126440683383088,
+      "absolute_pressure_range_source_units": [
+        100405.1953125,
+        101603.84375
+      ],
+      "divergence_rms_source_units": 5.274598394449307,
+      "gradient_frobenius_rms_source_units": 1824.4608472021143,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0046523614889452366,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003221323936768699,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00442063558198507,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.7862564775978576
+    },
+    {
+      "snapshot_index": 38,
+      "velocity_norm_max_source_units": 0.9406134087437414,
+      "absolute_pressure_range_source_units": [
+        100360.28125,
+        101616.9296875
+      ],
+      "divergence_rms_source_units": 5.521104475293452,
+      "gradient_frobenius_rms_source_units": 1897.8977556404427,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004783930061367069,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00308766666672086,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004330309201856789,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.124750744018999
+    },
+    {
+      "snapshot_index": 39,
+      "velocity_norm_max_source_units": 0.9677399909465314,
+      "absolute_pressure_range_source_units": [
+        100321.3984375,
+        101625.171875
+      ],
+      "divergence_rms_source_units": 5.784972800467012,
+      "gradient_frobenius_rms_source_units": 1973.800016474573,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004864113974847237,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003061212140374024,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0043724420335457806,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.113442231664089
+    },
+    {
+      "snapshot_index": 40,
+      "velocity_norm_max_source_units": 0.989350357944678,
+      "absolute_pressure_range_source_units": [
+        100293.875,
+        101628.4375
+      ],
+      "divergence_rms_source_units": 6.008310709979998,
+      "gradient_frobenius_rms_source_units": 2037.1745603527345,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004982815474720972,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003068297566305906,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004446679144511797,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.330538653778496
+    },
+    {
+      "snapshot_index": 41,
+      "velocity_norm_max_source_units": 1.0018206817969546,
+      "absolute_pressure_range_source_units": [
+        100283.359375,
+        101628.6484375
+      ],
+      "divergence_rms_source_units": 6.154730626721011,
+      "gradient_frobenius_rms_source_units": 2077.3256252352653,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005148954289714565,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00372607574283184,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004610348463966266,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.7133840146148884
+    },
+    {
+      "snapshot_index": 42,
+      "velocity_norm_max_source_units": 1.0055909105455283,
+      "absolute_pressure_range_source_units": [
+        100285.4921875,
+        101628.4296875
+      ],
+      "divergence_rms_source_units": 6.2217351826857525,
+      "gradient_frobenius_rms_source_units": 2094.9024522435825,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00483821305126866,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0031124994899896403,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004680148481968991,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8923898237479024
+    },
+    {
+      "snapshot_index": 43,
+      "velocity_norm_max_source_units": 1.0041221060545993,
+      "absolute_pressure_range_source_units": [
+        100293.75,
+        101628.5078125
+      ],
+      "divergence_rms_source_units": 6.228349718544792,
+      "gradient_frobenius_rms_source_units": 2095.9748390238383,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005011672375732523,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0031374484446976252,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0047471831666049255,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8399489608568462
+    },
+    {
+      "snapshot_index": 44,
+      "velocity_norm_max_source_units": 0.9996727645606408,
+      "absolute_pressure_range_source_units": [
+        100305.578125,
+        101627.3203125
+      ],
+      "divergence_rms_source_units": 6.196409509981587,
+      "gradient_frobenius_rms_source_units": 2086.10876364058,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00499275850934753,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0031704714175740147,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0047568161370770265,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.7009610975425695
+    },
+    {
+      "snapshot_index": 45,
+      "velocity_norm_max_source_units": 0.9926939570204829,
+      "absolute_pressure_range_source_units": [
+        100321.1171875,
+        101624.1171875
+      ],
+      "divergence_rms_source_units": 6.134120262276179,
+      "gradient_frobenius_rms_source_units": 2067.5972891194124,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004969124764113549,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003218899359656085,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004704468741194217,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.4567192043210584
+    },
+    {
+      "snapshot_index": 46,
+      "velocity_norm_max_source_units": 0.9830117898697137,
+      "absolute_pressure_range_source_units": [
+        100340.1875,
+        101618.140625
+      ],
+      "divergence_rms_source_units": 6.041894853716621,
+      "gradient_frobenius_rms_source_units": 2040.614545958176,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0050054838493681746,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0032836790338124262,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004675744613220916,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.2676846863863744
+    },
+    {
+      "snapshot_index": 47,
+      "velocity_norm_max_source_units": 0.9706753194780035,
+      "absolute_pressure_range_source_units": [
+        100362.1796875,
+        101610.0078125
+      ],
+      "divergence_rms_source_units": 5.921558915238523,
+      "gradient_frobenius_rms_source_units": 2005.850060796056,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005010871920370521,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00336412117780225,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00466742807423412,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.231405817221371
+    },
+    {
+      "snapshot_index": 48,
+      "velocity_norm_max_source_units": 0.9559983257719414,
+      "absolute_pressure_range_source_units": [
+        100387.4140625,
+        101600.546875
+      ],
+      "divergence_rms_source_units": 5.78039990902969,
+      "gradient_frobenius_rms_source_units": 1964.3759423156664,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005243976605622443,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003459805831828165,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004660023137729547,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.3006217907259803
+    },
+    {
+      "snapshot_index": 49,
+      "velocity_norm_max_source_units": 0.9400037854811468,
+      "absolute_pressure_range_source_units": [
+        100412.9921875,
+        101591.140625
+      ],
+      "divergence_rms_source_units": 5.62324530524639,
+      "gradient_frobenius_rms_source_units": 1918.782019307293,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005527752096151489,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004107876731165978,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004631142498689064,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.2995185044530864
+    },
+    {
+      "snapshot_index": 50,
+      "velocity_norm_max_source_units": 0.9229270879790422,
+      "absolute_pressure_range_source_units": [
+        100440.125,
+        101581.4609375
+      ],
+      "divergence_rms_source_units": 5.4561660792945705,
+      "gradient_frobenius_rms_source_units": 1869.8278408243098,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005290996321906224,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004229407685930749,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004598485325225525,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.2282116731593384
+    },
+    {
+      "snapshot_index": 51,
+      "velocity_norm_max_source_units": 0.9051056907510033,
+      "absolute_pressure_range_source_units": [
+        100467.6328125,
+        101573.328125
+      ],
+      "divergence_rms_source_units": 5.284308033345682,
+      "gradient_frobenius_rms_source_units": 1819.5603629667967,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005283386214908771,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004121563411611143,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004574425860845602,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.2696942317513207
+    },
+    {
+      "snapshot_index": 52,
+      "velocity_norm_max_source_units": 0.8882214449081018,
+      "absolute_pressure_range_source_units": [
+        100491.796875,
+        101566.859375
+      ],
+      "divergence_rms_source_units": 5.120088764401592,
+      "gradient_frobenius_rms_source_units": 1772.031930338749,
+      "carreau_yasuda_assuming_si_relative_l2": 0.004964919487348008,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.003942885517460347,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004546858016070378,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.4493538784958733
+    },
+    {
+      "snapshot_index": 53,
+      "velocity_norm_max_source_units": 0.8735270915633414,
+      "absolute_pressure_range_source_units": [
+        100511.265625,
+        101562.3046875
+      ],
+      "divergence_rms_source_units": 4.97751942074173,
+      "gradient_frobenius_rms_source_units": 1730.3832674617345,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0049481091721847005,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004036016023233908,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0045207152154571745,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.5939721502319726
+    },
+    {
+      "snapshot_index": 54,
+      "velocity_norm_max_source_units": 0.8604194909858411,
+      "absolute_pressure_range_source_units": [
+        100530.9609375,
+        101556.84375
+      ],
+      "divergence_rms_source_units": 4.85103531096993,
+      "gradient_frobenius_rms_source_units": 1693.345217082747,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005032064392490366,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004126942807560612,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004509477954578676,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.7301260855849767
+    },
+    {
+      "snapshot_index": 55,
+      "velocity_norm_max_source_units": 0.8474297981746544,
+      "absolute_pressure_range_source_units": [
+        100550.4375,
+        101551.2421875
+      ],
+      "divergence_rms_source_units": 4.730219572327978,
+      "gradient_frobenius_rms_source_units": 1657.6675662915109,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005164112548641555,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004232144295803472,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0044872524445028665,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.808360741290744
+    },
+    {
+      "snapshot_index": 56,
+      "velocity_norm_max_source_units": 0.8340160484753609,
+      "absolute_pressure_range_source_units": [
+        100570.09375,
+        101546.109375
+      ],
+      "divergence_rms_source_units": 4.609595511386451,
+      "gradient_frobenius_rms_source_units": 1621.9943585046274,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005103354949052072,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00434021848148956,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004458454111273782,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8503839942673337
+    },
+    {
+      "snapshot_index": 57,
+      "velocity_norm_max_source_units": 0.8211634559477813,
+      "absolute_pressure_range_source_units": [
+        100587.2734375,
+        101542.0859375
+      ],
+      "divergence_rms_source_units": 4.495902082293952,
+      "gradient_frobenius_rms_source_units": 1588.41549202647,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005598617807377317,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005672818542209426,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004422685521681809,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8700209520591144
+    },
+    {
+      "snapshot_index": 58,
+      "velocity_norm_max_source_units": 0.8105086444449349,
+      "absolute_pressure_range_source_units": [
+        100595.9296875,
+        101544.234375
+      ],
+      "divergence_rms_source_units": 4.463674227889987,
+      "gradient_frobenius_rms_source_units": 1561.1436447643537,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00513740089855162,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004447715120364147,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004395608656376314,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8867352599655907
+    },
+    {
+      "snapshot_index": 59,
+      "velocity_norm_max_source_units": 0.8006315926217463,
+      "absolute_pressure_range_source_units": [
+        100609.0625,
+        101541.125
+      ],
+      "divergence_rms_source_units": 4.359900478549113,
+      "gradient_frobenius_rms_source_units": 1535.7913986407207,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00518198653907825,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004496620787361934,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00438758603675295,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9242682537613005
+    },
+    {
+      "snapshot_index": 60,
+      "velocity_norm_max_source_units": 0.7924301942858728,
+      "absolute_pressure_range_source_units": [
+        100621.1171875,
+        101537.9765625
+      ],
+      "divergence_rms_source_units": 4.283650567311277,
+      "gradient_frobenius_rms_source_units": 1513.9003948554305,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005083561694645539,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004546289504735696,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004391702896854275,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9558479753449527
+    },
+    {
+      "snapshot_index": 61,
+      "velocity_norm_max_source_units": 0.7838167066077838,
+      "absolute_pressure_range_source_units": [
+        100636.5859375,
+        101532.3125
+      ],
+      "divergence_rms_source_units": 4.169116772878551,
+      "gradient_frobenius_rms_source_units": 1490.3277027225108,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005345918651196467,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.00473192066665592,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004405061801760094,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9737822026156127
+    },
+    {
+      "snapshot_index": 62,
+      "velocity_norm_max_source_units": 0.7751796065610863,
+      "absolute_pressure_range_source_units": [
+        100651.3984375,
+        101527.4921875
+      ],
+      "divergence_rms_source_units": 4.0963604714085236,
+      "gradient_frobenius_rms_source_units": 1468.4944796978743,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00575749087710926,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004769708880012751,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004410125734211937,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9846498904632095
+    },
+    {
+      "snapshot_index": 63,
+      "velocity_norm_max_source_units": 0.7664728946362127,
+      "absolute_pressure_range_source_units": [
+        100663.2265625,
+        101524.7578125
+      ],
+      "divergence_rms_source_units": 4.024164980038009,
+      "gradient_frobenius_rms_source_units": 1446.3621002955656,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005278699384001968,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004807735447485473,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0044117902680436165,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9767754501661394
+    },
+    {
+      "snapshot_index": 64,
+      "velocity_norm_max_source_units": 0.7584170352875355,
+      "absolute_pressure_range_source_units": [
+        100672.734375,
+        101524.3203125
+      ],
+      "divergence_rms_source_units": 3.9576259259273088,
+      "gradient_frobenius_rms_source_units": 1425.6594571392147,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00540150378970629,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004901062527771057,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004412697014704403,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9575656818595384
+    },
+    {
+      "snapshot_index": 65,
+      "velocity_norm_max_source_units": 0.7508819811831662,
+      "absolute_pressure_range_source_units": [
+        100695.65625,
+        101509.21875
+      ],
+      "divergence_rms_source_units": 3.891493945101265,
+      "gradient_frobenius_rms_source_units": 1406.137000918227,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005579878038033559,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.004993011293076315,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004426061324769463,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9347014902593704
+    },
+    {
+      "snapshot_index": 66,
+      "velocity_norm_max_source_units": 0.74350931118584,
+      "absolute_pressure_range_source_units": [
+        100690.46875,
+        101521.5703125
+      ],
+      "divergence_rms_source_units": 3.8828981295182956,
+      "gradient_frobenius_rms_source_units": 1389.3173931718432,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005523060059220909,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0049479745280227375,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004414400535320949,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.929692974214351
+    },
+    {
+      "snapshot_index": 67,
+      "velocity_norm_max_source_units": 0.7344332512817394,
+      "absolute_pressure_range_source_units": [
+        100707.28125,
+        101513.6015625
+      ],
+      "divergence_rms_source_units": 3.7670956328810434,
+      "gradient_frobenius_rms_source_units": 1366.5432896239479,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005515534661672418,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005068233715317526,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004418376940210363,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9244931226607944
+    },
+    {
+      "snapshot_index": 68,
+      "velocity_norm_max_source_units": 0.7264938268633916,
+      "absolute_pressure_range_source_units": [
+        100713.3125,
+        101515.6953125
+      ],
+      "divergence_rms_source_units": 3.758892514814364,
+      "gradient_frobenius_rms_source_units": 1347.2647476337754,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0055471376079024295,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005111823434179192,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.0044218605955694944,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.917503907173681
+    },
+    {
+      "snapshot_index": 69,
+      "velocity_norm_max_source_units": 0.7172516019598335,
+      "absolute_pressure_range_source_units": [
+        100730.828125,
+        101507.4140625
+      ],
+      "divergence_rms_source_units": 3.6337580312437927,
+      "gradient_frobenius_rms_source_units": 1324.4373221446037,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005483474845966348,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005224892378986412,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.00442961249472741,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.913636833854657
+    },
+    {
+      "snapshot_index": 70,
+      "velocity_norm_max_source_units": 0.709210728231448,
+      "absolute_pressure_range_source_units": [
+        100740.8828125,
+        101505.0390625
+      ],
+      "divergence_rms_source_units": 3.571463177392289,
+      "gradient_frobenius_rms_source_units": 1304.7606803763158,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005400214375024564,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0052805758504956175,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004438367860600613,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9185449288536396
+    },
+    {
+      "snapshot_index": 71,
+      "velocity_norm_max_source_units": 0.7014165779666531,
+      "absolute_pressure_range_source_units": [
+        100750.0,
+        101504.09375
+      ],
+      "divergence_rms_source_units": 3.513360857194157,
+      "gradient_frobenius_rms_source_units": 1285.6730183615161,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005575839794749225,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005420990428931103,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004450669734794966,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9169718409307626
+    },
+    {
+      "snapshot_index": 72,
+      "velocity_norm_max_source_units": 0.6929643533863759,
+      "absolute_pressure_range_source_units": [
+        100775.7734375,
+        101486.3515625
+      ],
+      "divergence_rms_source_units": 3.4431287878416263,
+      "gradient_frobenius_rms_source_units": 1264.2209522173878,
+      "carreau_yasuda_assuming_si_relative_l2": 0.006431692027723914,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.007524034601085305,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004470019726257039,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.9074448981284324
+    },
+    {
+      "snapshot_index": 73,
+      "velocity_norm_max_source_units": 0.6841143584311463,
+      "absolute_pressure_range_source_units": [
+        100772.359375,
+        101498.4375
+      ],
+      "divergence_rms_source_units": 3.385557134803487,
+      "gradient_frobenius_rms_source_units": 1244.4165172910918,
+      "carreau_yasuda_assuming_si_relative_l2": 0.006035985740476121,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005608211930794608,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004462917682687051,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.917893969279578
+    },
+    {
+      "snapshot_index": 74,
+      "velocity_norm_max_source_units": 0.6764015778335551,
+      "absolute_pressure_range_source_units": [
+        100792.859375,
+        101485.0390625
+      ],
+      "divergence_rms_source_units": 3.322021101394893,
+      "gradient_frobenius_rms_source_units": 1225.12864013398,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005487759238810751,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005717633838251999,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004473415652793164,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.914056780924204
+    },
+    {
+      "snapshot_index": 75,
+      "velocity_norm_max_source_units": 0.6691553053682443,
+      "absolute_pressure_range_source_units": [
+        100801.6953125,
+        101482.171875
+      ],
+      "divergence_rms_source_units": 3.2671051106417672,
+      "gradient_frobenius_rms_source_units": 1207.5905131852492,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005595529376362032,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005715179152334923,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004480325447106938,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.911908659004716
+    },
+    {
+      "snapshot_index": 76,
+      "velocity_norm_max_source_units": 0.661678031536754,
+      "absolute_pressure_range_source_units": [
+        100797.25,
+        101493.4765625
+      ],
+      "divergence_rms_source_units": 3.2909939125231986,
+      "gradient_frobenius_rms_source_units": 1190.8243188375154,
+      "carreau_yasuda_assuming_si_relative_l2": 0.00552678811850508,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005723242722922675,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004486887161473809,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.902461914555716
+    },
+    {
+      "snapshot_index": 77,
+      "velocity_norm_max_source_units": 0.6508120685199152,
+      "absolute_pressure_range_source_units": [
+        100817.28125,
+        101483.2734375
+      ],
+      "divergence_rms_source_units": 3.14368848439103,
+      "gradient_frobenius_rms_source_units": 1165.2509971094157,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005616621287406802,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.0059298352918296885,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004503069136677679,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.8796234094516304
+    },
+    {
+      "snapshot_index": 78,
+      "velocity_norm_max_source_units": 0.6395659320157047,
+      "absolute_pressure_range_source_units": [
+        100831.2734375,
+        101479.5078125
+      ],
+      "divergence_rms_source_units": 3.065055403211049,
+      "gradient_frobenius_rms_source_units": 1139.2542688619546,
+      "carreau_yasuda_assuming_si_relative_l2": 0.005891432011993952,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.006067584221574841,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004498241275671861,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.843405531390806
+    },
+    {
+      "snapshot_index": 79,
+      "velocity_norm_max_source_units": 0.6301595081873259,
+      "absolute_pressure_range_source_units": [
+        100832.109375,
+        101485.859375
+      ],
+      "divergence_rms_source_units": 3.0025946033998276,
+      "gradient_frobenius_rms_source_units": 1120.195324481287,
+      "carreau_yasuda_assuming_si_relative_l2": 0.0066508222280361,
+      "carreau_yasuda_assuming_si_max_absolute_difference": 0.005639467171199458,
+      "wall_vector_norm_vs_magnitude_relative_l2": 0.004477878287338834,
+      "wall_vector_norm_vs_magnitude_max_absolute_difference": 2.811686643038813
+    }
+  ],
+  "physical_time_metadata_in_tensors": false,
+  "volume_connectivity_in_tensors": false,
+  "unit_metadata_in_tensors": false,
+  "trained_pressure_velocity_weights_obtained": false,
+  "scientific_acceptance": false,
+  "full_system_complete": false,
+  "scope": "Integrity, dimensions and numerical inspection of one synthetic public CFD case. Index order is preserved. Source units are not silently converted; the constitutive comparison explicitly assumes SI. No timestamps, volume elements, anatomical labels, pressure reference offset or neural predictions are invented.",
+  "wall_seconds": 14.40135517399176
+}
