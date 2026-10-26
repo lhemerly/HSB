@@ -10,9 +10,13 @@ The [coronary boundary checkpoint](coronary-boundary-research.md) adds public
 geometry/boundary-conditioned training preparation: four admitted volumes,
 2,116 native field/port comparisons, 97 audit checks and 70 focused field/IO
 tests on each toolchain. The first model fails accuracy gates and two source
-meshes are excluded. Revised features are checked; the revised fit and reserved
-evaluation remain pending. This does not change the incomplete 3D integration
-or scientific-acceptance status below.
+meshes are excluded. Two admitted-cohort fits also fail. Per-port geometry
+features and a corrected pressure-offset-invariant conditioning contract are
+checked; a full corrected fit and reserved evaluation remain pending. The
+[latest record](evidence/coronary-model-checks.json) binds the rejected fits,
+216 pressure-offset frame comparisons and the corrected pipeline smoke test.
+This does not change the incomplete 3D integration or scientific-acceptance
+status below.
 
 The [experimental 3D velocity adapter](surrogate-3d.md) adds native Burn CPU and optional Vulkan inference for a pinned released SEGNN checkpoint. It reproduces per-case normalization, fixed affine parameters, vector gates, three graph scales and skip connections. All 11 stages pass CPU/GPU reference parity on a procedural fixture and two released volumetric cases; repeats are exact and a separate rigid-motion check passes. GPU inference on the 139k/160k-vertex cases takes 0.59–0.69 s, with descriptive CFD relative L2 errors of 5.86%/9.38% on reused synthetic data. [Native preprocessing](surrogate-preprocessing.md) now converts a supplied labelled tetrahedral volume into the three-scale graph, with exact Python tensor parity on both released volumes. The new explicit-start sampling profile is recorded separately from the earlier frozen graphs. Source units and scientific deployment suitability remain unresolved; surface-to-volume meshing, anatomical boundary identification, pressure, physically validated model-to-WSS integration, unsteady boundary coupling and twin/API integration are still pending. The original geometric bypass latency acceptance applies only to the bypass operation.
 

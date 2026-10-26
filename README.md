@@ -39,10 +39,11 @@ constrained-minimum checks are separate from pressure, momentum and trained
 model acceptance; the correction does not alter nodal velocities or WSS fields.
 
 The [boundary-conditioned coronary research checkpoint](docs/coronary-boundary-research.md)
-adds four admitted public volumes, geometry-only graph features and inlet-flow /
+adds four admitted public volumes, per-port mesh-geodesic features and inlet-flow /
 outlet-pressure conditioning without interior CFD inputs. Native field and port
-comparisons pass. The first trained pilot fails accuracy acceptance and two
-source meshes are excluded; the revised fit remains pending.
+comparisons pass. The trained candidates fail accuracy acceptance and two
+source meshes are excluded. New fits use a corrected pressure-offset-invariant
+contract; its full training run remains pending.
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 

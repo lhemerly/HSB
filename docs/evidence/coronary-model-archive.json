@@ -1,0 +1,917 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Two rejected admitted-cohort fits with exact weights, inputs and independent audits; per-port geometry features; training-only fitting and pressure-gauge diagnostics; corrected conditioning checks, historical replay and a one-update pipeline smoke run. Full corrected training and scientific acceptance remain pending.",
+  "archive": "heart-coronary-conditioning-2026-10-26.tar.zst",
+  "archive_bytes": 224218742,
+  "archive_sha256": "f15882d5a4b33eb57aaed1bdc9a00235897530ab00181df7d250ce8c3487ba64",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/model.json",
+      "kind": "file",
+      "bytes": 3694804,
+      "sha256": "f59444bdbaf40a2d4ceff01737106a9a3fe433fc8e89d8ef3cdf59da56f8ad44"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/normalization.json",
+      "kind": "file",
+      "bytes": 602,
+      "sha256": "ca6741c5cbb22f04e541ec26e30e097601414b6a01ad42f2b2dcaa49f98c539a"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/progress.json",
+      "kind": "file",
+      "bytes": 29001,
+      "sha256": "ca1dc62976173814e8cdbebc733f8fc2632964fbf164472579fe6a568786d533"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/selection.json",
+      "kind": "file",
+      "bytes": 624,
+      "sha256": "7544412c4c89698cd63de75cada68a0530caa1e0e67dec5ceb4ff86cafa6ddb3"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/train_script.py",
+      "kind": "file",
+      "bytes": 22274,
+      "sha256": "d25c02af4d4ecab247a9570bc82333ab23ad260f349e2f56e2db5d63c60e45ce"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/training-config.json",
+      "kind": "file",
+      "bytes": 4304,
+      "sha256": "dd02915d589b93cb1747f312faba878679d372ed107d06049ea3b918fafb0b1b"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2207,
+      "sha256": "5cd3e1e28997bf4cefa2877ac1427a855272a123acd942726c65cbfe8853cb46"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 4707525,
+      "sha256": "6ee275be5a9529027576f38c825e9a494330939c077f6bfc5a2c09defd8c7d0f"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 3694804,
+      "sha256": "f59444bdbaf40a2d4ceff01737106a9a3fe433fc8e89d8ef3cdf59da56f8ad44"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 602,
+      "sha256": "ca6741c5cbb22f04e541ec26e30e097601414b6a01ad42f2b2dcaa49f98c539a"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 7414497,
+      "sha256": "1c46c5db66b0196cfcc2d493a35226566ea96877fcc24fc0c7870ad9c9fb9523"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 3537,
+      "sha256": "1e53dcf0cdc7f7f902f4685e399583561e9889f0acebd9a7a94c0848f857801e"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "42b476dc4fca78c1588258a609974b7e8627f16653b2c558e90007c4a9f25351"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "bbfa9d4dbd4126a9eedde8f35d7a5b6fc6a6ff6df50bd0309abaeafaa6a45fb5"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "97f44406bcd42e2ee07f84c6b1e6802c740ba79a7c7be44ee2b91b895832bd16"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "09e803ea46588a071a062bf303257f8a9881412fe73e5e7c24790895c0dc2baf"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "83097ef0b87a104f8a413884ce83fedb48a9db53808ec2ae7f02b658f695077e"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ac58116540bcf868dc4d04fe0b2f04329f1f23b77c948aa07176424745454d65"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "c38ba081cc93658d7d5ad1361302b01f2cdcc28ead4f3816bd8b7d229aecad23"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "dfaacc5268566768ac5dfa2636a56a457c4c83cb27a2b65b921fbf475fc829c6"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "a68bb65470867b36683cac3cdbad15734b49896550e6700ad9ab64862c75087e"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "2b940cf329701d3125319e6eaa9861c9bfc1cdb521b96f9312b5857348e354da"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "5bbe848c6c5ad1e6e4129dbadbabb1b4808eb8ee8e8c41cf194c7ec6c6fa544d"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c7abf81e9955878b39570a858126632373813ebd77e09c7bc42e74802d9d0938"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "280237183175cbb87c20e3f5fe64fb69d416acfc8806914c9bb75b9154d3caf4"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "b6a4069272d81e9127d2af9e702ace90d10393c84c0725e2d18c4e8eab1f0696"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "552308aa1953d913c95e75c971fff7f31d512a126d3f3aaeb3618db6d81ce026"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "ff4e67b928ca8df69e709f74fe53420ab0bae25cf9e09c6d03f457f5e5fc615c"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4f86ee7c399f8ac19d6bb8d9617f2a29d64dc74c4949732e5defc2d8830a1a63"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "d89aed450c1b7cf04d9ec715debbdec5b37bbd7951321ee822fc91bd637c28d1"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/fit/validation-reference/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "15ea094c0f8294ea33ce3925de470d9dafd203312428e9ec98e2eb3ed2228c8b"
+    },
+    {
+      "path": "data/coronary-boundary-admitted-validation/training.log",
+      "kind": "file",
+      "bytes": 5685,
+      "sha256": "c7ae8be0df7be670f83f27160928c2dcf86fe3993d90cc5fc0ad2134e5e5d16a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/audit/audit.json",
+      "kind": "file",
+      "bytes": 3132,
+      "sha256": "f78e10a71289656a4d5b813be4ecff4b4dfe6a2519eb51bb1da52bcba4638d7a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/audit.log",
+      "kind": "file",
+      "bytes": 4359,
+      "sha256": "149ea3f28be961bab6bcdfcf2ce780e7517fbd3e1ff5d3db709f2941f5c1bcbf"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/audit_script.py",
+      "kind": "file",
+      "bytes": 12047,
+      "sha256": "4dcd1015267c5f7a92add51149d214fa0ad7dddf181f57e49cb2de029f0918da"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/checkpoint-state.json",
+      "kind": "file",
+      "bytes": 745,
+      "sha256": "67a172357da8a14fccf4916290fa12890b2daadebb4f31f72f12a6fbf365b65b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 54174,
+      "sha256": "1296fd844a6ef3c8c49589bc12418ca40ab83a8e4bba361f7cdab752d18c9de1"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/checks/corrected-smoke-audit.log",
+      "kind": "file",
+      "bytes": 4592,
+      "sha256": "07c10836c61b26489592bb42c6f028696c6104b5955d2e9a18d89e49602e33be"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/checks/corrected-smoke-training.log",
+      "kind": "file",
+      "bytes": 3461,
+      "sha256": "a1b831246dee08483cb797e1ad20cceb3ffb445f96ba41b9db256d673e0a19db"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 4372,
+      "sha256": "9b0fe09007dd1d85eec582bab5f532806bc81de36f38194c823840e0ec5090eb"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/collector.log",
+      "kind": "file",
+      "bytes": 155,
+      "sha256": "d59083ef386058239033e802d58315d9b12d02f8ae6783f0e4624f6f7af6cda3"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/conditioning-checks/untrained-fixture-model.json",
+      "kind": "file",
+      "bytes": 549804,
+      "sha256": "398165770fad6bbb40c6fb3eb607631dd31508cb9d2cc8444358ed85c5a44306"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/conditioning-checks/validate_script.py",
+      "kind": "file",
+      "bytes": 6748,
+      "sha256": "013494f59f388426397e4898bd0643a90949ec62006cb00b49e3242b134fca7d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/conditioning-checks/validation.json",
+      "kind": "file",
+      "bytes": 3878,
+      "sha256": "a4b2707c78fff66a082eb638c4320181034f0b21b6ed923c5bdfaf61085e04c5"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/conditioning-checks.log",
+      "kind": "file",
+      "bytes": 1292,
+      "sha256": "df3eedda210322dac19efc2e74e16d6929e9f003315e81b30d2dc1a3baf5641a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-audit/audit.json",
+      "kind": "file",
+      "bytes": 3370,
+      "sha256": "f8786ad27a3a1871d54044ddceec638b04b2c4aa86eeb163a57248a0a0b9498a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/model.json",
+      "kind": "file",
+      "bytes": 29928,
+      "sha256": "e70f6b05e617e672795d99c2ab5eaa47f225835f42653058a81618876bd14295"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/normalization.json",
+      "kind": "file",
+      "bytes": 658,
+      "sha256": "d432ecbd26ca7e109fd4bf2b39de34d196e273ddbe89ac0002b5692b75ae0fa6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/progress.json",
+      "kind": "file",
+      "bytes": 6459,
+      "sha256": "16d59116efb5f0b9f484a33278747ab5d864f808c9166171136aa58e32f5a5b4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/selection.json",
+      "kind": "file",
+      "bytes": 620,
+      "sha256": "996e758005460605bfb6aea1088d1ec3458b190c38462c8a2c4be1dc4f4b128e"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/train_script.py",
+      "kind": "file",
+      "bytes": 27544,
+      "sha256": "ae5fa5f3a53fd66d204cea3038cd9983f0b3f41b428931d2dcda3bf7a2ab2f52"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/training-config.json",
+      "kind": "file",
+      "bytes": 5574,
+      "sha256": "67fdaecf0b09e7489ff447ec275a8a5fdb54d125ad8b5b2d4e24584501aafd06"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2267,
+      "sha256": "f26fb0bc6a57f1e25018f6d2934563935da16941845b65228377d65a2975e9b4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 6294366,
+      "sha256": "bbc81a56ef375cd88f2515c9d3b3368483753ac14172e642ed5b6d7aef2c6e3f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 29928,
+      "sha256": "e70f6b05e617e672795d99c2ab5eaa47f225835f42653058a81618876bd14295"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 658,
+      "sha256": "d432ecbd26ca7e109fd4bf2b39de34d196e273ddbe89ac0002b5692b75ae0fa6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 7278359,
+      "sha256": "f49cc2486afaaea39eed7d24b159ee600878537a59fd2df706fe5b81bd65c5b8"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 1623,
+      "sha256": "c940d3ab678b4044fa3b92746ae73e4ecb7608d0ad564d7124f1cc2b21d463ee"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "f6524dc0d5e0022866a2df5913a054075d5f95a63277563108398c5527d2772a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 1299648,
+      "sha256": "679fd2da775598fe0d04b331e0d3c3dbcbbed15ba4353e0a65dfac7fa9055a71"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 1299648,
+      "sha256": "f07b709ad0983efb6e5379542985895768068241066074922d05917bd05a2931"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "29eeab56e81e29da07df561f7eb784e35831926953f95a83fd329f734d6f10ef"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "d13e77ab75ce9bd1ee105869ac9206cf8fcb6c1240efdb4fdcb2729a2f47eb9c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 1299648,
+      "sha256": "312baa05077bd3790efdcf2d24b43e6f665caba9754dc3cd98980d9641e679d0"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/corrected-smoke-fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "adc170055de6c1c784add4b04861897cb8341978c6abdc2641b12a41fbcbc9f1"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/fit-dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-diagnostic.json",
+      "kind": "file",
+      "bytes": 1211,
+      "sha256": "8035a3a448d965963ecac33c39cf6298fd8583efc456d3aade9e9ea63e0b0411"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-diagnostic.log",
+      "kind": "file",
+      "bytes": 1105,
+      "sha256": "658780fda363b33e5eefe1fff0c7e5c51c5041067a49a1cb64bf08ab6804429f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge_diagnostic.py",
+      "kind": "file",
+      "bytes": 2268,
+      "sha256": "5a2523dd6aee56ac4abe7d609af4815eb885a3423a6ca8c4f6b64ef665ebf71c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/overfit-diagnostic/diagnostic.json",
+      "kind": "file",
+      "bytes": 2536,
+      "sha256": "acb09ad50a08a50b8732c40de9ee655253610e961d62d25b8f298f88a0a73f40"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/overfit-diagnostic/model.json",
+      "kind": "file",
+      "bytes": 3693649,
+      "sha256": "142150a78eed1d33f9bea4ee1590a548dcdf39a1a3c1aacec6cafacd1177ec51"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/overfit-diagnostic.log",
+      "kind": "file",
+      "bytes": 1528,
+      "sha256": "ca0920d4081044ed99b9240d593652c4b75f9b254651e3078f7920ef8ed07ec8"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/overfit_diagnostic.py",
+      "kind": "file",
+      "bytes": 2762,
+      "sha256": "00a82bc58850bfe9eb965e35568792fbd79c34fba0c39d67e18671dad9aea5cf"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-audit/audit.json",
+      "kind": "file",
+      "bytes": 3213,
+      "sha256": "1dfc9844c042b94b49ef8327cba6364d8168f4d1938218988daa0ac86ce6f563"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-audit.log",
+      "kind": "file",
+      "bytes": 4441,
+      "sha256": "59855d0fbdb4c18f8e60b4eeeae8c4c52906c3d78f221a52882e8a766baa1b6d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0136_H_CORO_KD.json",
+      "kind": "file",
+      "bytes": 1909,
+      "sha256": "515a9216d7c59d12d9ae6bbb0c802a6ba47a85e6aed3e5d0645f30729780d8f5"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 418204,
+      "sha256": "60027c41d21d06e28e613a140e6460c1f65e83cad08f035b054d400e253a3c38"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0139_H_CORO_KD.json",
+      "kind": "file",
+      "bytes": 1844,
+      "sha256": "9aa5c7c79499837e28b6bc0e0285bbac39d10d65cbb45c5d7d4f935e5dfb53f4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 362526,
+      "sha256": "5f32d75846c89fe77bc63144d0a590f69dc2401172bfbb21da34e65967f29f4f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0140_H_CORO_KD.json",
+      "kind": "file",
+      "bytes": 1783,
+      "sha256": "1010ac6f0fe53fd877a4312b2d261552ee40af35bc4c62e10536bc16796ec679"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 401184,
+      "sha256": "0de2c4db5b440b4768f164cc1cdd4df928e3569997f279960dd28eb5fca962c7"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0141_H_CORO_KD.json",
+      "kind": "file",
+      "bytes": 1780,
+      "sha256": "8d0758ca023cd16b08d1281ace3155a739d68a70461497a9f6166659e18bd746"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/0141_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 407371,
+      "sha256": "16d47e15b88bd501152d4750fe7058c256be91c1a6f161230483c371f69f24bc"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features/prepare_script.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-features.log",
+      "kind": "file",
+      "bytes": 6314,
+      "sha256": "17ac5f8dcaf68ac6e889be6645e6462b2605c5c0d62f3dc29ff04e760e415157"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/model.json",
+      "kind": "file",
+      "bytes": 3695638,
+      "sha256": "2a8bfb8adec8655b49d6c1d74c87e1360e4b6eb9bbdb4d542d9e7ec0d6372c3a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/normalization.json",
+      "kind": "file",
+      "bytes": 602,
+      "sha256": "ca6741c5cbb22f04e541ec26e30e097601414b6a01ad42f2b2dcaa49f98c539a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/progress.json",
+      "kind": "file",
+      "bytes": 29008,
+      "sha256": "deeaa2f20ff80046b0bc29748375afd4c812c12d06988526705b106e461b13c4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/selection.json",
+      "kind": "file",
+      "bytes": 623,
+      "sha256": "00f7458c8ce11a030ee412f6b7cee7101378b9ab48e88109e426914faf474579"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/train_script.py",
+      "kind": "file",
+      "bytes": 26734,
+      "sha256": "7cde88ebf107552b4623d3bf2b4752c1bca25de5ebdd973a5f1db2f6592395d4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/training-config.json",
+      "kind": "file",
+      "bytes": 5492,
+      "sha256": "f9135b7a3eb62a0c9393037876057469e57dff540001a770177227d2d87fa1c2"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2208,
+      "sha256": "8ac3e254846046c482601cb65872bfc265e6400c260270f5cde903579a56035c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 6376606,
+      "sha256": "df93b1bf4b98f60c617fe83c3dc56a8198ca6e9409cd30a0d3ddd6e38d92941d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 3695638,
+      "sha256": "2a8bfb8adec8655b49d6c1d74c87e1360e4b6eb9bbdb4d542d9e7ec0d6372c3a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 602,
+      "sha256": "ca6741c5cbb22f04e541ec26e30e097601414b6a01ad42f2b2dcaa49f98c539a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 7415053,
+      "sha256": "510f118b38b483e9d3e370d1771b5b8bf15bd7f7e2ba7f0dff3da355c54e32e5"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 3537,
+      "sha256": "56e708814fe73b51d58145f979f5282ded0904e656df50ed5d18442c557c117a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "7ab0e9d39fb0d5567aedf8423b8362ce23ec7054329c3fec21c2b1aacdbbf980"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "17dc2ff68b0301d1769a3410c4c8914e0eda4f712abf757748b969121488cba2"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "de20e040607f829c8bbaf5032d9c98682d6a45692dbac407f0b31290fe8f8286"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cdf6949e6ecd30db47a35c6dcd8851b4b50062c9d79f40964ed5f9d0dc26dea5"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e387dec69b749662a9fcc5d6e67b66a56f28db6dd738aeb7dde33d1a49cfcc8b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ae24ba669606997c6602f48e7635eed14cc4a8ae67d57739e2983cf9e5b66700"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3e70b6899c34bfadd387bf78039969906604507883d6c7a08c0efa140d91f6b0"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "d4660470329687585644db33238ba2151ccdea006738eb75007868cda69b98ac"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b3bcf110d4338deb9b520204e29aca221805e58369c66f15fb9460b6bc92e470"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "019fc0e9d664bdb1d413ef006d0e2741324aa4a4d9ebaeea6b34a135e3036e8c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "6551716ed8517d92ab597d54015b553609fb93fd0b7ae173720810a89b96c466"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5ff4b98e89ce42b2c30684315870937859bf47b20262d7a7ce24928799f0eaf1"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "2ea048c8982c930843e5dc865798ca9b7c6fd8c5d404cd7265184a60df9eade9"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "b2c6b78959cdba5d7e1774719b0907f019fad48fd30f172d0a673ef91ef1ede6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "17ebff850d85ee06fe1f4395574aef56a951a6a0a5b4a05f8a87d2fb3fbcc433"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cae76e2482c1033c7b6252a83908cfdc2106de407ff935cf08abc16c346b3b78"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b8c54721590dda4c6f5e0716c269c7e14a7ac37ccaf6d90851eded8a638a36b4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "b85b9e5129151283b3fa234671c391a476e7d928e2adf67a6832508c2c216116"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-fit/validation-reference/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "781f9c868c9fb4631c4cf61df187fa7c5a29c6eddd33076bfc6420d19017b639"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-preflight.json",
+      "kind": "file",
+      "bytes": 1046,
+      "sha256": "73f9b7445bd6ce634481fbd9ca84020d5012ff45b37ab0e1c0ab05aafcba2c9e"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-preflight.log",
+      "kind": "file",
+      "bytes": 858,
+      "sha256": "209567a9f80999a6e56d250bcb65769a1e082e56142e2b919de7e7c6e40a76de"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port-training.log",
+      "kind": "file",
+      "bytes": 5687,
+      "sha256": "6e1b73ae350ce08c2ff41a13b23fd99a0669277074cbea8bd0e5ab1c1799da10"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port_audit_script.py",
+      "kind": "file",
+      "bytes": 12152,
+      "sha256": "b2b7066cc699001cb9225b8ad4ff16ab5a8951a4b0194d20ffdc704fd8ec213d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port_preflight.py",
+      "kind": "file",
+      "bytes": 3061,
+      "sha256": "baf26b8ca83b189abaa6de812f15b9b563f6815d372689ca7eac28c07f2f4e23"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/port_train_script.py",
+      "kind": "file",
+      "bytes": 26734,
+      "sha256": "7cde88ebf107552b4623d3bf2b4752c1bca25de5ebdd973a5f1db2f6592395d4"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/project-text-inventory.json",
+      "kind": "file",
+      "bytes": 5477,
+      "sha256": "871ff354f1bf313b0a243929c6951b7a9245132be70743d080d9f6c8b4b828c1"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/target-structure-diagnostics.json",
+      "kind": "file",
+      "bytes": 1425,
+      "sha256": "175c475a56493fa94540d27f084966243a1ecb8cfa8a8b49e882251ce5c457fa"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/training-config.json",
+      "kind": "file",
+      "bytes": 4304,
+      "sha256": "dd02915d589b93cb1747f312faba878679d372ed107d06049ea3b918fafb0b1b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/unit-metadata/KDR13.vti.hdr",
+      "kind": "file",
+      "bytes": 653,
+      "sha256": "bedc7766b798bc1a244e09588fa4922683cfc253eaf98e27b4da861a5e2ba9bc"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/unit-metadata/assessment.json",
+      "kind": "file",
+      "bytes": 876,
+      "sha256": "8636793c9e8d3e02342a2d3eb76c4fea3c7a3acea963cc17aaeb3cffc22f084a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/unit-metadata/image_information.xml",
+      "kind": "file",
+      "bytes": 565,
+      "sha256": "5f11e346967bb0576e2ced5731dbceeaafc0520941578b081d6d9d78bff4a819"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/units-provenance.json",
+      "kind": "file",
+      "bytes": 677,
+      "sha256": "827024d884409167bc6fc3e9e3f9a33f9641d2ce35bac9c4dd407ec443189397"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-coronary-conditioning-2026-10-26.tar.zst.part-001",
+      "bytes": 224218742,
+      "sha256": "f15882d5a4b33eb57aaed1bdc9a00235897530ab00181df7d250ce8c3487ba64"
+    }
+  ]
+}

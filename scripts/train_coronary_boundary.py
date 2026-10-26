@@ -18,12 +18,48 @@ import scipy
 from scipy.spatial import cKDTree
 import torch
 from prepare_coronary_reference import sha
-from train_pulsatile_meshgraphnet import Model, edge_features
+from train_pulsatile_meshgraphnet import Model as BaseModel, Mlp, edge_features
 from meshgraphnet_reference import SCHEMA, evaluate, matrix
 
 MANIFEST=Path(__file__).with_name('coronary-boundary-assets.json')
 SEED=20261026
-DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py']
+DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py','prepare_coronary_port_features.py']
+
+
+class Model(BaseModel):
+    def __init__(self, hidden, processors, input_width, edge_width=4):
+        super().__init__(hidden, processors, input_width)
+        if edge_width != 4:
+            assert edge_width == 8
+            self.edge_encoder = Mlp(edge_width, hidden, hidden)
+
+    def export(self):
+        result = super().export()
+        result['edge_names'] = ['mesh_and_boundary']
+        return result
+
+
+def load_model_record(record):
+    assert record['edge_names'] == ['mesh_and_boundary'] and len(record['edge_encoders']) == 1
+    model = Model(record['latent_width'], len(record['processors']),
+                  record['node_encoder']['layers'][0]['weight']['rows'],
+                  record['edge_encoders'][0]['layers'][0]['weight']['rows'])
+    pairs = [(model.node_encoder, record['node_encoder']), (model.edge_encoder, record['edge_encoders'][0]),
+             (model.decoder, record['decoder'])]
+    for e, n, p in zip(model.edge_updates, model.node_updates, record['processors'], strict=True):
+        assert len(p['edges']) == 1
+        pairs.extend([(e, p['edges'][0]), (n, p['nodes'])])
+    with torch.no_grad():
+        for mlp, value in pairs:
+            for layer, data in zip(mlp.layers, value['layers'], strict=True):
+                w = data['weight']
+                layer.weight.copy_(torch.tensor(w['values'], dtype=torch.float32).reshape(w['rows'], w['columns']).T)
+                layer.bias.copy_(torch.tensor(data['bias'], dtype=torch.float32))
+            if mlp.norm is not None:
+                mlp.norm.weight.copy_(torch.tensor(value['normalization']['weight'], dtype=torch.float32))
+                mlp.norm.bias.copy_(torch.tensor(value['normalization']['bias'], dtype=torch.float32))
+    assert model.export() == record, 'model record round trip changed coefficients'
+    return model.eval()
 
 
 def save(path,value):
@@ -68,6 +104,7 @@ def normalizer(training):
     result={'position_scale':float(np.mean([np.ptp(c['positions'],axis=0).max() for c in training])),
             'velocity_scale':float(np.sqrt(np.mean(vs))),'pressure_scale':float(np.sqrt(np.mean(ps))),
             'source_dt_scale':float(np.mean([c['geometry']['source_step_interval'] for c in training])),
+            'pressure_gauge_mode':'time_dependent_offset_invariant',
             'fit_cases':[c['case'] for c in training],'fit_frames':{c['case']:c['frames'] for c in training},
             'declared_scales':{'metres_per_source_unit':.01,'velocity_to_m_s':.01,'pressure_to_pa':.1,'flow_to_m3_s':.01**3},
             'physical_units_verified':False,'timestamps_verified':False}
@@ -75,7 +112,7 @@ def normalizer(training):
     return result
 
 
-def geometric_frame(case,root,frame,use_directions):
+def geometric_frame(case,root,frame,use_directions,port_features=None):
     g=case['geometry'];basis=np.eye(3)
     if frame=='inlet_outlet':
         axial=-g['port_normals'][case['inlet']];axial=axial/np.linalg.norm(axial)
@@ -96,6 +133,22 @@ def geometric_frame(case,root,frame,use_directions):
         with np.load(path,allow_pickle=False) as values:
             case['directions']=np.concatenate([values['inlet_distance_gradient_direction']@basis,values['nearest_wall_direction']@basis],axis=1)
         case['source_sha256']['directions.npz']=sha(path)
+    if port_features is not None:
+        path=port_features/(case['case']+'.npz');record=json.loads(path.with_suffix('.json').read_text())
+        assert record['geometry_only'] and not record['target_arrays_loaded'] and not record['boundary_traces_loaded']
+        assert sha(path)==record['output_sha256'] and record['script_sha256']==sha(Path(__file__).with_name('prepare_coronary_port_features.py'))
+        for p,digest in record['input_sha256'].items():assert sha(p)==digest
+        report=json.loads((root/'prepared'/case['case']/'preparation.json').read_text())
+        with np.load(path,allow_pickle=False) as values:
+            np.testing.assert_array_equal(values['port_labels'],[p['label'] for p in report['ports']])
+            np.testing.assert_array_equal(values['volume_node_ids'],g['volume_node_ids'])
+            np.testing.assert_array_equal(values['port_distance_source'],g['port_distance_source'])
+            directions=values['port_distance_gradient_direction']
+        assert directions.shape==(len(case['positions']),len(case['area']),3) and np.isfinite(directions).all()
+        np.testing.assert_allclose(np.linalg.norm(directions,axis=2),1,rtol=0,atol=1e-12)
+        case['port_directions']=directions@basis
+        case['source_sha256']['port_features.npz']=sha(path)
+        case['source_sha256']['port_features.json']=sha(path.with_suffix('.json'))
 
 
 def graph(case,norm):
@@ -116,19 +169,33 @@ def graph(case,norm):
     edges=edges[np.lexsort((edges[:,1],edges[:,0]))]
     assert len(np.unique(edges,axis=0))==len(edges)
     assert np.bincount(edges[:,1],minlength=n+ports).max()<=1024
+    attributes=edge_features(positions,edges,norm)
+    if 'port_directions' in case:
+        extra=np.zeros((len(edges),4),dtype=np.float32)
+        selected=edges[:,0]>=n;port=edges[selected,0]-n;node=edges[selected,1]
+        extra[selected,0]=g['port_distance_source'][node,port]*.01/norm['position_scale']
+        extra[selected,1:]=case['port_directions'][node,port]
+        attributes=torch.cat([attributes,torch.from_numpy(extra)],dim=1)
     return {'n':n,'ports':ports,'positions':positions,'static':static.astype(np.float32),'edges':edges,
-            'index':torch.from_numpy(edges),'attributes':edge_features(positions,edges,norm)}
+            'index':torch.from_numpy(edges),'attributes':attributes}
 
 
 def features(case,graph,index,norm):
     assert index in case['frames']
-    dynamic=np.zeros((graph['n']+graph['ports'],9),dtype=np.float64)
+    # Rigid incompressible momentum depends on the spatial pressure gradient.
+    # A common outlet pressure offset C(t) must not change predicted velocity or
+    # pressure residuals. Missing mode is only for exact replay of frozen fits.
+    mode=norm.get('pressure_gauge_mode','legacy_reference_differences')
+    assert mode in ['time_dependent_offset_invariant','legacy_reference_differences']
+    legacy=mode=='legacy_reference_differences'
+    dynamic=np.zeros((graph['n']+graph['ports'],9 if legacy else 7),dtype=np.float64)
     for lag in range(3):
         dynamic[:,lag]=case['speed'][index-lag]/norm['velocity_scale']
         dynamic[graph['n']+case['outlets'],3+lag]=(case['outlet_pressure'][index-lag]-case['p_ref'][index-lag])/norm['pressure_scale']
-    dynamic[:,6]=(case['p_ref'][index]-case['p_ref'][index-1])/norm['pressure_scale']
-    dynamic[:,7]=(case['p_ref'][index-1]-case['p_ref'][index-2])/norm['pressure_scale']
-    dynamic[:,8]=case['geometry']['source_step_interval']/norm['source_dt_scale']
+    if legacy:
+        dynamic[:,6]=(case['p_ref'][index]-case['p_ref'][index-1])/norm['pressure_scale']
+        dynamic[:,7]=(case['p_ref'][index-1]-case['p_ref'][index-2])/norm['pressure_scale']
+    dynamic[:,-1]=case['geometry']['source_step_interval']/norm['source_dt_scale']
     return torch.from_numpy(np.concatenate([graph['static'],dynamic.astype(np.float32)],axis=1))
 
 
@@ -190,6 +257,7 @@ def assess(prediction,case,norm,baseline):
     return {'case':case['case'],'model':model,'baselines':reference,'beats_each_metric':beats,'validation_gates':gates,
             'conditional_reconstruction_gate_passed':all(gates.values()),'frames':case['frames'],'sampled_interior_nodes':len(case['positions']),
             'boundary_traces_supplied':True,'interior_field_inputs':False,'initial_field_inputs':False,'circulation_predicted':False,
+            'pressure_gauge_mode':norm.get('pressure_gauge_mode','legacy_reference_differences'),
             'physical_units_verified':False,'timestamps_verified':False,'independent_patient_accuracy':False,'scientific_acceptance':False}
 
 
@@ -223,7 +291,7 @@ def train(args):
         assert row['exit_code']==0 and row['source_preparation_sha256']==sha(root/'prepared'/row['case']/'preparation.json')
     assert admission['binary_sha256']==sha('target/release/examples/coronary_boundary_reference')
     cases=[load_case(item,root) for item in manifest['cases'] if item['split']!='evaluation_reserved']
-    for c in cases:geometric_frame(c,root,args.coordinate_frame,args.directions)
+    for c in cases:geometric_frame(c,root,args.coordinate_frame,args.directions,args.port_features)
     training=[c for c in cases if c['split']=='train'];validation=next(c for c in cases if c['split']=='validation')
     norm=normalizer(training);save(args.output/'normalization.json',norm)
     for c in cases:
@@ -231,7 +299,9 @@ def train(args):
         target=c['truth'].copy();target[:,:,:3]/=norm['velocity_scale'];target[:,:,3]=(target[:,:,3]-c['p_base'])/norm['pressure_scale']
         c['target']=torch.from_numpy(target.astype(np.float32));c['weight']=torch.from_numpy(c['weights'].astype(np.float32))
     baseline,closest=baselines(validation,training,norm)
-    model=Model(args.hidden,args.processors,30 if args.directions else 24)
+    widths={c['graph']['attributes'].shape[1] for c in cases};assert len(widths)==1
+    input_width=features(cases[0],cases[0]['graph'],cases[0]['frames'][0],norm).shape[1]
+    model=Model(args.hidden,args.processors,input_width,next(iter(widths)))
     with torch.no_grad():model.decoder.layers[-1].weight.zero_();model.decoder.layers[-1].bias.zero_()
     optimizer=torch.optim.Adam(model.parameters(),lr=args.learning_rate);rng=np.random.default_rng(SEED+31)
     config={'schema':'hemo-coronary-boundary-training-v1','manifest_sha256':sha(MANIFEST),'script_sha256':sha(__file__),
@@ -241,8 +311,11 @@ def train(args):
             'evaluation_assets_loaded':False,'source_sha256':{c['case']:c['source_sha256'] for c in cases},
             'native_admission_sha256':sha(admission_path),'native_admission_before_training':True,
             'native_admission_mtime_unix_ns':admission_path.stat().st_mtime_ns,'training_started_unix_ns':time.time_ns(),
-            'feature_definition':'15 geometry/type/normal/area channels; optional 6 mesh-distance/nearest-wall direction channels; 3 inlet mean-speed history channels, 3 outlet pressure-offset history channels, 2 global pressure-reference differences, 1 relative source step interval.',
+            'feature_definition':'15 geometry/type/normal/area channels; optional 6 mesh-distance/nearest-wall direction channels; 3 inlet mean-speed history channels, 3 outlet pressure-offset history channels, 1 relative source step interval. Uniform time-dependent pressure-reference offsets are excluded.',
+            'pressure_gauge_mode':norm['pressure_gauge_mode'],
             'coordinate_frame':args.coordinate_frame,'geometry_directions':args.directions,
+            'port_features':None if args.port_features is None else str(args.port_features),
+            'edge_feature_definition':'normalized displacement and Euclidean length; when port features are enabled, append mesh-geodesic distance and its unit gradient away from the source port on boundary-anchor edges, zeros on interior mesh edges',
             'pressure_baseline':'inverse-squared mesh-geodesic-distance blend of outlet mean pressures; reference is outlet-area-weighted mean pressure',
             'objective':'equal-case random sampling; lumped-volume-weighted interior four-channel MSE. No boundary-node target loss.',
             'selection':'minimum validation normalized MSE over frames 2 onward, including zero-initialized residual baseline',
@@ -250,6 +323,8 @@ def train(args):
             'python':platform.python_version(),'numpy':np.__version__,'scipy':scipy.__version__,'torch':torch.__version__,
             'physical_units_verified':False,'timestamps_verified':False,'scientific_acceptance':False}
     save(args.output/'training-config.json',config)
+    dependencies=args.output/'dependencies';dependencies.mkdir()
+    for name in DEPENDENCIES:shutil.copyfile(Path(__file__).with_name(name),dependencies/name)
     initial=assess(predict(model,validation,norm),validation,norm,baseline)
     history=[{'step':0,'validation':initial,'wall_seconds':time.monotonic()-start}]
     best_score=initial['model']['normalized_mse'];best_step=0;best=copy.deepcopy(model.state_dict())
@@ -286,6 +361,7 @@ if __name__=='__main__':
     parser.add_argument('--steps',type=int,default=2000);parser.add_argument('--hidden',type=int,default=32);parser.add_argument('--processors',type=int,default=3)
     parser.add_argument('--validate-every',type=int,default=200);parser.add_argument('--learning-rate',type=float,default=.001);parser.add_argument('--threads',type=int,default=4)
     parser.add_argument('--coordinate-frame',choices=['source','inlet_outlet'],default='source');parser.add_argument('--directions',action='store_true')
+    parser.add_argument('--port-features',type=Path,help='checked geometry-only descriptors for each boundary port')
     args=parser.parse_args();MANIFEST=args.manifest
     if not(1<=args.steps<=10000 and 8<=args.hidden<=64 and 1<=args.processors<=8 and 1<=args.threads<=8 and 1<=args.validate_every<=args.steps and 0<args.learning_rate<=.01):parser.error('invalid training bounds')
     torch.set_num_threads(args.threads);torch.manual_seed(SEED);np.random.seed(SEED);torch.use_deterministic_algorithms(True)
