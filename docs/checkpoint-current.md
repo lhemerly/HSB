@@ -4,15 +4,16 @@ This checkpoint records a substantial but incomplete implementation of the cardi
 
 The user's decisions remain in force: retain **individual de-identified scientific cases**, disclose that policy through the API, and accept **approximately 85 ms for the ordinary geometric bypass operation for now**. That timing acceptance does not extend to stenting or the complete pipeline. Continue with public model and CFD assets; released weights, usable physical units and dataset provenance still need to be established for a pressure-capable unsteady model.
 
-The new [spatial response decoder](coronary-spatial-response.md) is checkpointed
-at preflight: matched plain/Fourier residual models, two preserved three-update
-smoke runs, and passing independent audits. The planned 3,000-update comparison
-has not run. Its record pins 343 sources, with all preceding 340 unchanged;
-59 spatial checks, 18 operator checks and 24 reported case trajectories pass.
-No new model-accuracy result, native integration or scientific acceptance is
-claimed.
+The [matched spatial-response comparison](coronary-spatial-fit.md) completes
+3,000 updates per arm under the frozen preflight protocol. Fourier geometry
+features improve the ordinary objective by 21.51% versus the matched plain
+control. Global training velocity errors reach 8.877–12.668%, but worst regional
+error is still 34.375%, failing the unchanged 20% gate. All 343 sources remain
+unchanged; four commands, 59 spatial checks, 18 operator checks and independent
+audits of 78 case trajectories pass. Validation and reserved evaluation remain
+closed. No scientifically accepted solver or native integration is claimed.
 
-The latest completed [direct affine-head fit](coronary-linear-heads.md) and
+The preceding [direct affine-head fit](coronary-linear-heads.md) and
 [full-batch nonlinear refinement](coronary-feature-refinement.md) improve the
 ordinary training objective, but both remain rejected. The final model has
 11.242–16.203% global and 40.740% worst regional velocity error. Independent
@@ -53,8 +54,8 @@ Module contracts and entry points are indexed in [README](../README.md). The [im
 
 ## Verified behavior
 
-Local evidence is recorded below. The preceding feature-fit checkpoint's
-[hosted CI run](https://github.com/lhemerly/heart/actions/runs/40357888364)
+Local evidence is recorded below. The preceding spatial-preflight checkpoint's
+[hosted CI run](https://github.com/lhemerly/heart/actions/runs/40363536306)
 did not execute any job steps: GitHub reported failed account payments or a
 spending limit. This is an operational CI blocker, and no hosted pass is claimed.
 
@@ -175,8 +176,9 @@ The repository is [lhemerly/heart](https://github.com/lhemerly/heart). Source, t
 | [Matched regional-weight continuations](https://github.com/lhemerly/heart/releases/tag/coronary-weighting-2026-10-26) | Both rejected fixed endpoints, all reported predictions, loss weights, shared schedule, independent audits, exact source snapshots, smoke/full logs and the separately audited training-only basis diagnostic. |
 | [Bounded temporal objective](https://github.com/lhemerly/heart/releases/tag/coronary-temporal-2026-10-26) | Input-only temporal transforms, rejected fixed endpoint, all prediction arrays, exact identity-control replay, non-identity smoke run, contracts, source snapshots and independent algebra/metric/model audits. |
 | [Affine heads and nonlinear feature refinement](https://github.com/lhemerly/heart/releases/tag/coronary-feature-fit-2026-10-26) | Frozen decoder features, independent QR/SVD factor records, every candidate model and prediction, rejected full-batch refinement, all intermediate reports, exact source snapshots, smoke/full logs and independent audits. |
-| [Spatial decoder preflight](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-2026-10-26) | Both three-update paired smoke runs, exact initial/final models, geometry caches, predictions, source snapshots, logs and independent audits. Full training is pending. |
+| [Spatial decoder preflight](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-2026-10-26) | Both three-update paired smoke runs, exact initial/final models, geometry caches, predictions, source snapshots, logs and independent audits. Full training is pending at that checkpoint. |
+| [Matched spatial decoder comparison](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-fit-2026-10-26) | Both fixed 3,000-update endpoints, all reported predictions, initial coefficients, frozen geometry caches, exact source snapshots, training logs and independent audits. Both remain rejected by regional velocity gates. |
 
-The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-spatial-backup-coverage.json) reconciles current validation files against all twenty-six release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
+The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-spatial-fit-backup-coverage.json) reconciles current validation files against all twenty-seven release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
 
 Restore the original release using the commands in [the frozen checkpoint](../CHECKPOINT.md), then download each supplemental release, verify its `SHA256SUMS` in a separate directory and extract its archive at the repository root. For split archives, concatenate the numbered parts in order and verify the combined archive SHA-256 against the manifest before extraction. Use the module contracts for optional model/reference and hardware checks. Wall times and rebuilt executable hashes need not reproduce across environments.

@@ -1,9 +1,12 @@
 # Spatial response decoder checkpoint
 
-The geometry-only residual decoder is implemented as a Python research module.
-Its analytic and independent smoke audits pass. **The planned 3,000-update
-comparison has not run**, so no accuracy improvement or accepted model is
-claimed. This checkpoint preserves the work in progress without opening new
+The subsequent [full comparison](coronary-spatial-fit.md) is now complete and
+independently audited. The text below preserves the earlier preflight scope.
+
+At the preflight checkpoint, the geometry-only residual decoder was implemented
+as a Python research module and its analytic and independent smoke audits passed.
+**The planned 3,000-update comparison had not run**, so no accuracy improvement
+or accepted model was claimed. That checkpoint preserved the work without opening new
 validation or reserved evaluation fields.
 
 ## Contract and comparison
@@ -65,8 +68,8 @@ No new Cargo, hardware, clinical or full-system acceptance is claimed.
 
 ## Remaining work
 
-Run the fixed 3,000-update paired comparison and its independent audit before
-deciding whether to pursue this representation. A passing training candidate
+The next step at preflight was the fixed 3,000-update paired comparison and its
+independent audit, now recorded in the subsequent report. A passing training candidate
 would still require validation, verified physical units and timestamps, full
 volume/native inference, intervention generalization and conservative stateful
 0D/1D/3D integration. The complete system remains unfinished.

@@ -1,0 +1,376 @@
+{
+  "analytic": {
+    "spatial_checks": 59,
+    "independent_geometry_stages": 11,
+    "operator": {
+      "checks": 18,
+      "gradient_check_input_elements": 132,
+      "serialized_geometry_stages": 11
+    }
+  },
+  "script_sha256": "6e99790a62c7afd8434157b151d5ba76ed5cfbe8c052cfd88b1f6a1a052c5bd7",
+  "audit": {
+    "selected": "fourier",
+    "reported_case_trajectories_checked": 78,
+    "arms": {
+      "plain": {
+        "absolute_gate": {
+          "maximum_velocity_relative_l2": 0.3703630942731325,
+          "maximum_pressure_difference_relative_l2": 0.07981898361950346,
+          "maximum_threshold_ratio": 1.8518154713656625,
+          "passed": false
+        },
+        "training_score": 0.01724574021942078,
+        "final_cases": [
+          {
+            "case": "0136_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.01896760590473399,
+                "velocity_relative_l2": 0.13879918703701655,
+                "velocity_component_rmse_declared_m_s": 0.041721751945806004,
+                "pressure_rmse_declared_pa": 25.275619006099156,
+                "pressure_difference_relative_l2": 0.04455920496674042
+              },
+              "regions": {
+                "lad0": {
+                  "velocity_relative_l2": 0.1266505636469353,
+                  "pressure_rmse_declared_pa": 32.67945446655451,
+                  "pressure_difference_relative_l2": 0.035488095048083354,
+                  "relative_field_error": 0.012345125176600259
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.1065452392174521,
+                  "pressure_rmse_declared_pa": 73.57094079504024,
+                  "pressure_difference_relative_l2": 0.07981898361950346,
+                  "relative_field_error": 0.010106683536440708
+                },
+                "rca1": {
+                  "velocity_relative_l2": 0.1952376354719155,
+                  "pressure_rmse_declared_pa": 29.70373982098377,
+                  "pressure_difference_relative_l2": 0.03483176981872737,
+                  "relative_field_error": 0.028891613775674622
+                }
+              }
+            },
+            "loss": 0.017527303224375283,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lad0": true,
+                "rca0": true,
+                "rca1": true
+              }
+            },
+            "training_gate_passed": true
+          },
+          {
+            "case": "0140_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.01005451887910505,
+                "velocity_relative_l2": 0.13278892752092375,
+                "velocity_component_rmse_declared_m_s": 0.030821221141394566,
+                "pressure_rmse_declared_pa": 15.917242725237971,
+                "pressure_difference_relative_l2": 0.03790544126157079
+              },
+              "regions": {
+                "lad0": {
+                  "velocity_relative_l2": 0.1379857189796739,
+                  "pressure_rmse_declared_pa": 19.44842799769606,
+                  "pressure_difference_relative_l2": 0.03351202598138541,
+                  "relative_field_error": 0.014560807953097414
+                },
+                "lad1": {
+                  "velocity_relative_l2": 0.3703630942731325,
+                  "pressure_rmse_declared_pa": 13.269654485504853,
+                  "pressure_difference_relative_l2": 0.022819550761157832,
+                  "relative_field_error": 0.10300679917391221
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.07094121373880023,
+                  "pressure_rmse_declared_pa": 23.06416823838377,
+                  "pressure_difference_relative_l2": 0.03689060856784845,
+                  "relative_field_error": 0.004114721105177158
+                }
+              }
+            },
+            "loss": 0.012665373496163241,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lad0": true,
+                "lad1": false,
+                "rca0": true
+              }
+            },
+            "training_gate_passed": false
+          },
+          {
+            "case": "0139_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.009500312426076333,
+                "velocity_relative_l2": 0.09776676332252496,
+                "velocity_component_rmse_declared_m_s": 0.02874483312231725,
+                "pressure_rmse_declared_pa": 21.514628537019803,
+                "pressure_difference_relative_l2": 0.03134903288877428
+              },
+              "regions": {
+                "lca0": {
+                  "velocity_relative_l2": 0.3355839226146865,
+                  "pressure_rmse_declared_pa": 31.094434755377275,
+                  "pressure_difference_relative_l2": 0.03300226648764519,
+                  "relative_field_error": 0.08473471423642531
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.07691817325561147,
+                  "pressure_rmse_declared_pa": 51.32849124866105,
+                  "pressure_difference_relative_l2": 0.05327978993638928,
+                  "relative_field_error": 0.005146988036651639
+                },
+                "rca1": {
+                  "velocity_relative_l2": 0.2674988918613782,
+                  "pressure_rmse_declared_pa": 26.35650454269592,
+                  "pressure_difference_relative_l2": 0.02954889638281703,
+                  "relative_field_error": 0.053885027179659595
+                },
+                "rca2": {
+                  "velocity_relative_l2": 0.3125058174326167,
+                  "pressure_rmse_declared_pa": 22.34407871709131,
+                  "pressure_difference_relative_l2": 0.025364219923400624,
+                  "relative_field_error": 0.07340575036000162
+                },
+                "rca3": {
+                  "velocity_relative_l2": 0.27319660702122306,
+                  "pressure_rmse_declared_pa": 21.89348160601404,
+                  "pressure_difference_relative_l2": 0.024861825906226664,
+                  "relative_field_error": 0.056131817162779325
+                }
+              }
+            },
+            "loss": 0.021544543937723815,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lca0": false,
+                "rca0": true,
+                "rca1": false,
+                "rca2": false,
+                "rca3": false
+              }
+            },
+            "training_gate_passed": false
+          }
+        ],
+        "parity": [
+          {
+            "case": "0136_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 1.3032370191901066e-06
+          },
+          {
+            "case": "0140_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 9.771927356183596e-07
+          },
+          {
+            "case": "0139_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 1.0498616176413123e-06
+          }
+        ],
+        "trainable_parameters": 84516,
+        "frozen_parameters": 205028
+      },
+      "fourier": {
+        "absolute_gate": {
+          "maximum_velocity_relative_l2": 0.3437472950464003,
+          "maximum_pressure_difference_relative_l2": 0.052751776974965726,
+          "maximum_threshold_ratio": 1.7187364752320013,
+          "passed": false
+        },
+        "training_score": 0.013536517814122318,
+        "final_cases": [
+          {
+            "case": "0136_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.015830842340249986,
+                "velocity_relative_l2": 0.12668181499807665,
+                "velocity_component_rmse_declared_m_s": 0.03807938197782581,
+                "pressure_rmse_declared_pa": 23.28023571543544,
+                "pressure_difference_relative_l2": 0.04104147932708592
+              },
+              "regions": {
+                "lad0": {
+                  "velocity_relative_l2": 0.11039445634369313,
+                  "pressure_rmse_declared_pa": 28.895526962668846,
+                  "pressure_difference_relative_l2": 0.03137895733128385,
+                  "relative_field_error": 0.009386361734364308
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.09292097979216961,
+                  "pressure_rmse_declared_pa": 48.62249160123437,
+                  "pressure_difference_relative_l2": 0.052751776974965726,
+                  "relative_field_error": 0.007171418857656726
+                },
+                "rca1": {
+                  "velocity_relative_l2": 0.15126703523442073,
+                  "pressure_rmse_declared_pa": 26.631713963910457,
+                  "pressure_difference_relative_l2": 0.031229391863101565,
+                  "relative_field_error": 0.017405105690493396
+                }
+              }
+            },
+            "loss": 0.013267510869101483,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lad0": true,
+                "rca0": true,
+                "rca1": true
+              }
+            },
+            "training_gate_passed": true
+          },
+          {
+            "case": "0140_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.00891564984006492,
+                "velocity_relative_l2": 0.12464517404623843,
+                "velocity_component_rmse_declared_m_s": 0.028931000085691515,
+                "pressure_rmse_declared_pa": 15.537351523451457,
+                "pressure_difference_relative_l2": 0.03700076550310704
+              },
+              "regions": {
+                "lad0": {
+                  "velocity_relative_l2": 0.1300698229251171,
+                  "pressure_rmse_declared_pa": 20.481676469431385,
+                  "pressure_difference_relative_l2": 0.035292439783165326,
+                  "relative_field_error": 0.013000008203290576
+                },
+                "lad1": {
+                  "velocity_relative_l2": 0.3437472950464003,
+                  "pressure_rmse_declared_pa": 14.42878479401578,
+                  "pressure_difference_relative_l2": 0.024812883213239025,
+                  "relative_field_error": 0.08877557193212617
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.06639373499084195,
+                  "pressure_rmse_declared_pa": 22.30558776214576,
+                  "pressure_difference_relative_l2": 0.03567727647943885,
+                  "relative_field_error": 0.0036243130487731926
+                }
+              }
+            },
+            "loss": 0.011133959996584496,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lad0": true,
+                "lad1": false,
+                "rca0": true
+              }
+            },
+            "training_gate_passed": false
+          },
+          {
+            "case": "0139_H_CORO_KD",
+            "metrics": {
+              "global": {
+                "normalized_mse": 0.007979510376575114,
+                "velocity_relative_l2": 0.0887697312127254,
+                "velocity_component_rmse_declared_m_s": 0.026099576413356175,
+                "pressure_rmse_declared_pa": 20.71041438563934,
+                "pressure_difference_relative_l2": 0.030177209920143278
+              },
+              "regions": {
+                "lca0": {
+                  "velocity_relative_l2": 0.3009448381930161,
+                  "pressure_rmse_declared_pa": 31.772506584821002,
+                  "pressure_difference_relative_l2": 0.03372194212700368,
+                  "relative_field_error": 0.06821013907146972
+                },
+                "rca0": {
+                  "velocity_relative_l2": 0.0702380314031896,
+                  "pressure_rmse_declared_pa": 44.97479536579218,
+                  "pressure_difference_relative_l2": 0.046684552598923505,
+                  "relative_field_error": 0.004244897654387
+                },
+                "rca1": {
+                  "velocity_relative_l2": 0.21730713825207526,
+                  "pressure_rmse_declared_pa": 26.446744371168766,
+                  "pressure_difference_relative_l2": 0.029650066374339534,
+                  "relative_field_error": 0.0356365758604806
+                },
+                "rca2": {
+                  "velocity_relative_l2": 0.2386246680238058,
+                  "pressure_rmse_declared_pa": 22.835419288617075,
+                  "pressure_difference_relative_l2": 0.02592197262698093,
+                  "relative_field_error": 0.04287428630832213
+                },
+                "rca3": {
+                  "velocity_relative_l2": 0.21134303094662743,
+                  "pressure_rmse_declared_pa": 21.345513653061953,
+                  "pressure_difference_relative_l2": 0.024239563805860505,
+                  "relative_field_error": 0.03364629666065494
+                }
+              }
+            },
+            "loss": 0.016208082576680976,
+            "gates": {
+              "global": true,
+              "regions": {
+                "lca0": false,
+                "rca0": true,
+                "rca1": false,
+                "rca2": false,
+                "rca3": false
+              }
+            },
+            "training_gate_passed": false
+          }
+        ],
+        "parity": [
+          {
+            "case": "0136_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 1.6050217483964957e-06
+          },
+          {
+            "case": "0140_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 6.838792070418265e-07
+          },
+          {
+            "case": "0139_H_CORO_KD",
+            "base_geometry_stages": 19,
+            "replay_exact": true,
+            "kernels_exact": true,
+            "contraction_f64_max_absolute_error": 1.2712419588112311e-06
+          }
+        ],
+        "trainable_parameters": 84516,
+        "frozen_parameters": 205028
+      }
+    },
+    "validation_assets_loaded": false,
+    "validation": null,
+    "evaluation_assets_loaded": false,
+    "scientific_acceptance": false
+  },
+  "passed": true,
+  "wall_seconds": 7.360845629998948
+}
