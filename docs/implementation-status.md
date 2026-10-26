@@ -4,7 +4,17 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The [matched spatial-response comparison](coronary-spatial-fit.md) completes
+The latest [full-batch spatial refinement](coronary-spatial-refinement.md)
+completes 500 L-BFGS calls per arm, with the original base model frozen. Training
+objectives improve by 1.62–1.75%, but Fourier worst regional velocity error is
+still 34.143% and the plain arm remains at 37.001%. Both fail the unchanged 20%
+gate. The record pins 345 sources, all preceding 343 unchanged; 12 optimizer
+checks, 59 spatial checks, 18 operator checks and independent audits of 66 case
+trajectories pass. Validation and reserved evaluation remain closed. A separate
+input-conditioning audit finds only moderate shared-lag condition numbers and
+makes no model-accuracy claim.
+
+The preceding [matched spatial-response comparison](coronary-spatial-fit.md) completes
 3,000 updates per arm under the frozen preflight protocol. Fourier geometry
 features improve the ordinary objective by 21.51% versus the matched plain
 control. Global training velocity errors reach 8.877–12.668%, but worst regional

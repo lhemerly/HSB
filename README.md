@@ -14,6 +14,12 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
+The latest [full-batch spatial refinement](docs/coronary-spatial-refinement.md)
+updates only the residual decoders over 500 calls per arm. Training objectives
+improve by 1.62–1.75%, but worst regional velocity error remains 34.1% for the
+Fourier model, above the 20% gate. Independent gradient, field and model audits
+pass; validation and reserved evaluation remain closed.
+
 The [matched spatial response comparison](docs/coronary-spatial-fit.md) now
 completes 3,000 updates per arm. Fourier features improve training fit over the
 plain control, reaching 8.9–12.7% global velocity error. Worst regional error is
