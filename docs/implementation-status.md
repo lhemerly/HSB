@@ -278,3 +278,23 @@ case-file unit metadata; physical timestamps, trained 3D inference, conservative
 coupled stepping, general volume generation/labeling and physiological API
 integration remain unfinished. No clinical acceptance follows from importing
 the publisher's CFD results.
+
+## Conservative face-flow projection
+
+The separate [face-flow module](conservative-flux.md) adds bounded weighted
+least-change local conservation on the supplied tetrahedral mesh. It preserves
+explicit boundary values, handles disconnected components independently and
+returns corrected face flows without changing nodal velocity or interpreting
+its multiplier as pressure. Incomplete-Cholesky conjugate gradients replaces
+an initial Jacobi attempt that exhausted its work budget. The full coronary
+reference converges in 1,132 iterations; maximum cell imbalance is about
+9.00e-18 m³/s under declared scales. Its roughly 28-second CPU cost remains
+outside real-time phase targets.
+
+The [check record](evidence/conservative-flux-checks.json) pins 296 sources and
+14 successful commands. All 33 field tests pass on both Rust toolchains, with
+workspace lint/format, 42 independent geometry/conservation/optimality checks,
+six rejection guards and exact repeated binaries/reports excluding wall times.
+This is a kinematic projection, not momentum, pressure feedback, reconstructed
+nodal/WSS fields or conservative coupled 3D time integration. Those requirements,
+trained unsteady inference and physiological acceptance remain unfinished.

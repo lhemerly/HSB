@@ -1,0 +1,1110 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Conservative tetrahedral face-flow projection with fixed boundary constraints, incomplete Cholesky CG, synthetic dense-reference and full coronary KKT checks, exact repeats, rejection checks, and both successful and failed work-budget experiments. Includes final check collector and logs. No pressure, momentum, physiological or real-time acceptance.",
+  "archive": "heart-conservative-volume-flux-2026-10-26.tar.zst",
+  "archive_bytes": 264533507,
+  "archive_sha256": "d367a15ff3b021c02924437a48955f05ef05b592a78e7c2975943ad33dd8a13f",
+  "excluded_rebuildable_directories": [],
+  "records": [
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/balance.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "b404854a451a395c4ebf6258976917076c7c1d7763e092a112c64c7da3343f50"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/boundary.f64",
+      "kind": "file",
+      "bytes": 335792,
+      "sha256": "158b649fb1e65a7d1c99f4e7b8dd1d2b02f1da5af0f1659c018ae6ada1697056"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/corrected.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "c267d477bb8c165f439655ad49b6d8b8ea6e4586c2b7cb74d3e5051da5ee6182"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/face-geometry.f64",
+      "kind": "file",
+      "bytes": 47511480,
+      "sha256": "2d52878e20c28fe439854197a1fe2dbda04fe7f1bd81ebb6e79b8cd27746ad34"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/face-indices.i32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "53c191589aa5ed9a3bf093e64db8215a71af659e35059ee73b4301cd9b62043b"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/face-vertices.u32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "991601586248664430e8efa9192b4038050e45a4da6fd3853164f06595c95df8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/initial.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "0806a25db7bb23f68d0d0d35da1c4f3423f7b416e2fea855754b7946d1588888"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "a5c992c3c054610d57a15eef560442332bd259eba4c6ec5295f51c92d665edba"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/potential.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "5f11c79b2c37a1ac77b374955ba91e3d5dbdc96d052b94d62d5e51212f62baaf"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/result.json",
+      "kind": "file",
+      "bytes": 1026,
+      "sha256": "afdf8acdd712e946dca5fb5b028f5d079f026e344b7d3d7dc62127e3b434053f"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary/velocity.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "827a6630a3ce3eb26d9b45beffc374df467d1634aadde4ee61bb63504c37ed79"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/balance.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "b404854a451a395c4ebf6258976917076c7c1d7763e092a112c64c7da3343f50"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/boundary.f64",
+      "kind": "file",
+      "bytes": 335792,
+      "sha256": "158b649fb1e65a7d1c99f4e7b8dd1d2b02f1da5af0f1659c018ae6ada1697056"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/corrected.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "c267d477bb8c165f439655ad49b6d8b8ea6e4586c2b7cb74d3e5051da5ee6182"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/face-geometry.f64",
+      "kind": "file",
+      "bytes": 47511480,
+      "sha256": "2d52878e20c28fe439854197a1fe2dbda04fe7f1bd81ebb6e79b8cd27746ad34"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/face-indices.i32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "53c191589aa5ed9a3bf093e64db8215a71af659e35059ee73b4301cd9b62043b"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/face-vertices.u32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "991601586248664430e8efa9192b4038050e45a4da6fd3853164f06595c95df8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/initial.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "0806a25db7bb23f68d0d0d35da1c4f3423f7b416e2fea855754b7946d1588888"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "a5c992c3c054610d57a15eef560442332bd259eba4c6ec5295f51c92d665edba"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/potential.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "5f11c79b2c37a1ac77b374955ba91e3d5dbdc96d052b94d62d5e51212f62baaf"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/result.json",
+      "kind": "file",
+      "bytes": 1027,
+      "sha256": "b3ef2210a6381f85e484751baf504b65c9302613aa47cfcdbd331a5e8039bf10"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-coronary-repeat/velocity.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "827a6630a3ce3eb26d9b45beffc374df467d1634aadde4ee61bb63504c37ed79"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "6f857d5047a7c187a36c254a05e700848f0a3943734d141d55e63360bb80cb31"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "51d6b8beafa53ce6b102b41ba90231effa7f23ec551667c877a0d6d6ad5434dc"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6f95b3f26f6c0814d9cfaaa173202759130d740d455e2473d47cb4a817378f93"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "1eda5140bd36782041fff9481b4ecb0d93f19e380c6220515a4d6007fa42dd61"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/result.json",
+      "kind": "file",
+      "bytes": 881,
+      "sha256": "8874ac665166883228a04b05fcc0186d5200a5d09ba6d25aaadb006561cc4061"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/closed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "023eee2a4310c08900f5b6b0fa0f9b060046be4486db28d2c954382e002f25f7"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "b76c8aea636974cbb11147b967b787c869154bd7bad44980e10de88c54d41466"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "e037c9917a5069282392aae4443c8dfe3d3a50ee8d299c2dd77a8810d8e2d177"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6dc41dcd87485a3cdcf96a560c21cfcf2956e443f3f9f96ba82f8b45245786e0"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "54b3aaec23cb9c8408adfa13e0a3a03e0c02e25aeb78efd60f75a59462ec9d28"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/result.json",
+      "kind": "file",
+      "bytes": 860,
+      "sha256": "9e5aec82a412d64c48da7b078a0190a4f33f10c9ff04218b013ae0c1c3d0cbf8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/free/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "0954f282eed38d60bb8390791cfe277d019dbdc61280363aa585192a6f10dfc8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "f2bc1a7efa09b4210bdb095560583ce95c8a7fd32da3d93e44fdae9e0846f119"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "b416e418c8d79b03dbc72270020fc729f0315f1487eee5bdd51567533339ddca"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "e9d46fa06b44b38645a882817eb3d9e65586def570c9446a7e26b20ba6bfde69"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "9fd307efdfa4bc1f3865a87eff2a58aaf537d728924d09d4adcad5e972839340"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/result.json",
+      "kind": "file",
+      "bytes": 878,
+      "sha256": "3891dec0c62e5ecf5072d85eacc38bf737d0bc77856d4ae8b5aa73cf973c6ea6"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures/mixed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "6f857d5047a7c187a36c254a05e700848f0a3943734d141d55e63360bb80cb31"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "51d6b8beafa53ce6b102b41ba90231effa7f23ec551667c877a0d6d6ad5434dc"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6f95b3f26f6c0814d9cfaaa173202759130d740d455e2473d47cb4a817378f93"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "1eda5140bd36782041fff9481b4ecb0d93f19e380c6220515a4d6007fa42dd61"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/result.json",
+      "kind": "file",
+      "bytes": 881,
+      "sha256": "ef1670e091825cd0c14b46cfd5b4dc63b17cd89f815935ced3f37692af51f4ce"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/closed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "023eee2a4310c08900f5b6b0fa0f9b060046be4486db28d2c954382e002f25f7"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "b76c8aea636974cbb11147b967b787c869154bd7bad44980e10de88c54d41466"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "e037c9917a5069282392aae4443c8dfe3d3a50ee8d299c2dd77a8810d8e2d177"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6dc41dcd87485a3cdcf96a560c21cfcf2956e443f3f9f96ba82f8b45245786e0"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "54b3aaec23cb9c8408adfa13e0a3a03e0c02e25aeb78efd60f75a59462ec9d28"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/result.json",
+      "kind": "file",
+      "bytes": 860,
+      "sha256": "cf096dbf7ec7075f3dd10dd6a44093db4d42496b04016ac14ffcdaa42cc37113"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/free/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "0954f282eed38d60bb8390791cfe277d019dbdc61280363aa585192a6f10dfc8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "f2bc1a7efa09b4210bdb095560583ce95c8a7fd32da3d93e44fdae9e0846f119"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "b416e418c8d79b03dbc72270020fc729f0315f1487eee5bdd51567533339ddca"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "e9d46fa06b44b38645a882817eb3d9e65586def570c9446a7e26b20ba6bfde69"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "9fd307efdfa4bc1f3865a87eff2a58aaf537d728924d09d4adcad5e972839340"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/result.json",
+      "kind": "file",
+      "bytes": 878,
+      "sha256": "3f4f170494ee2e432740a718beed0410fa7b25f7d68f07cc8aca7a49e4118c0e"
+    },
+    {
+      "path": "data/conservative-flux-validation/checked-fixtures-repeat/mixed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 56290,
+      "sha256": "0a8d13a2ff9e6ce3ecc40259df70add4ec9f24d89b5ba813b130e523826b7d1d"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/field-tests-msrv.log",
+      "kind": "file",
+      "bytes": 4398,
+      "sha256": "816e9a7ea527b062e824b6a1c2686bb59b8e25cdcf872cf1a3ebf4c21e57f290"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/field-tests-rust199.log",
+      "kind": "file",
+      "bytes": 4470,
+      "sha256": "b3e8c210f4bbcad9c07cd96ba11038e18394efa2a4263c6d47e7fd3df51d5eac"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/fmt-msrv.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/fmt-rust199.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/guards-repeats.log",
+      "kind": "file",
+      "bytes": 36,
+      "sha256": "77894e7469255bfebb6c116a9fe6f358987b0288afa86679e5bc2a700cc4b0f6"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/guards.py",
+      "kind": "file",
+      "bytes": 2266,
+      "sha256": "f686d3b8ee1b606fdcc16ff6536fdfea0ce4596f5b72787da24358a16c1a7a2c"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/independent-comparison.log",
+      "kind": "file",
+      "bytes": 1431,
+      "sha256": "8e68edf4e129a7d2cba27738543ebfb625229487bbd5cd43a1558c7ce9087c9f"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/native-coronary-repeat.log",
+      "kind": "file",
+      "bytes": 900,
+      "sha256": "498941aba134ffb6eb635f825a765cee4d381404f85f1d43b8d26bb31b217c3a"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/native-coronary.log",
+      "kind": "file",
+      "bytes": 899,
+      "sha256": "e81924ef66174a9d2fa6d5c9e60a414601da78310790d845ededdf79ed7334aa"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/native-fixtures-repeat.log",
+      "kind": "file",
+      "bytes": 2292,
+      "sha256": "351a327ae5bc10e0795c28b037292c53c659a16b8f16e8b40f5f1f36bcf048ed"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/native-fixtures.log",
+      "kind": "file",
+      "bytes": 2292,
+      "sha256": "7413cae459d902f1cca55186ff2ac64d14bd69ba2f1499c0d3e5b6c7666bab93"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/python-syntax.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/release-build.log",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "765f1396d07f30f3a451cd3f9d9cad4e83c92c8e0aecf955ffc09061a6cf1e02"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 4329,
+      "sha256": "f581bc1da521ba37a0b10566351ba7dadae6fbd2595639d16fed22857c137d50"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/workspace-clippy-msrv.log",
+      "kind": "file",
+      "bytes": 800,
+      "sha256": "ff9972da1db02e7949e7286640c634083e5e020df3ed1a4b7997be1db3934f04"
+    },
+    {
+      "path": "data/conservative-flux-validation/checks/workspace-clippy-rust199.log",
+      "kind": "file",
+      "bytes": 332,
+      "sha256": "56e81a71fd3ff8e3f744e1771af074f9f8c667e635aea483b10d882f6c48f2da"
+    },
+    {
+      "path": "data/conservative-flux-validation/collector.log",
+      "kind": "file",
+      "bytes": 688,
+      "sha256": "3a6c36cf4d086779afb9673a1bd34209fa3d28ab0c63de692ee2d71c0363a76b"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/balance.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "b404854a451a395c4ebf6258976917076c7c1d7763e092a112c64c7da3343f50"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/boundary.f64",
+      "kind": "file",
+      "bytes": 335792,
+      "sha256": "158b649fb1e65a7d1c99f4e7b8dd1d2b02f1da5af0f1659c018ae6ada1697056"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/corrected.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "c267d477bb8c165f439655ad49b6d8b8ea6e4586c2b7cb74d3e5051da5ee6182"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/face-geometry.f64",
+      "kind": "file",
+      "bytes": 47511480,
+      "sha256": "2d52878e20c28fe439854197a1fe2dbda04fe7f1bd81ebb6e79b8cd27746ad34"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/face-indices.i32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "53c191589aa5ed9a3bf093e64db8215a71af659e35059ee73b4301cd9b62043b"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/face-vertices.u32",
+      "kind": "file",
+      "bytes": 14253444,
+      "sha256": "991601586248664430e8efa9192b4038050e45a4da6fd3853164f06595c95df8"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/initial.f64",
+      "kind": "file",
+      "bytes": 9502296,
+      "sha256": "0806a25db7bb23f68d0d0d35da1c4f3423f7b416e2fea855754b7946d1588888"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "a5c992c3c054610d57a15eef560442332bd259eba4c6ec5295f51c92d665edba"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/potential.f64",
+      "kind": "file",
+      "bytes": 4667200,
+      "sha256": "5f11c79b2c37a1ac77b374955ba91e3d5dbdc96d052b94d62d5e51212f62baaf"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/result.json",
+      "kind": "file",
+      "bytes": 1027,
+      "sha256": "a552085132f346185eec3b565b9226468086f0d804ea3a8dca578b5b3f5096f3"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary/velocity.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "827a6630a3ce3eb26d9b45beffc374df467d1634aadde4ee61bb63504c37ed79"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary-independent.json",
+      "kind": "file",
+      "bytes": 2658,
+      "sha256": "0ca9f76624e4ccdd709c326e87e2975b4b4fc8f5d397882a73573cc924288560"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary-independent.log",
+      "kind": "file",
+      "bytes": 649,
+      "sha256": "c09faabbe16012ae3ca36f672d74bac025d69366578db2b1949dd3a98c550025"
+    },
+    {
+      "path": "data/conservative-flux-validation/coronary.log",
+      "kind": "file",
+      "bytes": 900,
+      "sha256": "77df26eb6d1d0d010c4534886210a0e2f0d6d17be198c5a5459bbc748f6286f0"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "438238edc564dcdd7fef169c78746d1afc4a6fb2a81c318fbce32ce711fbef9e"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "49775b2ce10295482c953d902658962510a405863c6f2b820df7b92ebe714ff4"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6f95b3f26f6c0814d9cfaaa173202759130d740d455e2473d47cb4a817378f93"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "4c18d0c4cefae34a726c0904b2e5a795609929eacbabced1c76e177b5ffb413a"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/result.json",
+      "kind": "file",
+      "bytes": 879,
+      "sha256": "9158643f1168053a7d97e20f5901e1de39f2df9a4acde2b5f74fc4e330ccc030"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/closed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "75db947ba04cac37d05661a0f42932f143d26c070add7f6daa449e0e78c7e742"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "b76c8aea636974cbb11147b967b787c869154bd7bad44980e10de88c54d41466"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "be9af1040e4892c059576c4f53d4e9af051eec3567628bab73a39d4d2ac4e975"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "6dc41dcd87485a3cdcf96a560c21cfcf2956e443f3f9f96ba82f8b45245786e0"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "cc2e92da3a1dea555c38e4e0e94844fcf0b194556eb6c9e986979bf8a9e0a84e"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/result.json",
+      "kind": "file",
+      "bytes": 863,
+      "sha256": "6c3825096d50c9ebf5002b2970b9e3fc1feae49f5f66ca2eecae687bc8584a8e"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/free/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/balance.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "84c58b09f015f3fe67705be5b42fad660c2dcdd31727e535a368610c48a34b34"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/boundary.f64",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "f2bc1a7efa09b4210bdb095560583ce95c8a7fd32da3d93e44fdae9e0846f119"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/cells.u32",
+      "kind": "file",
+      "bytes": 1152,
+      "sha256": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/corrected.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "c18c7f5c4a90933d37dd3e759046696502bc3ae6c102ca627619b6f41d6f64f2"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/face-geometry.f64",
+      "kind": "file",
+      "bytes": 7040,
+      "sha256": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/face-indices.i32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/face-vertices.u32",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/initial.f64",
+      "kind": "file",
+      "bytes": 1408,
+      "sha256": "e9d46fa06b44b38645a882817eb3d9e65586def570c9446a7e26b20ba6bfde69"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/positions.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/potential.f64",
+      "kind": "file",
+      "bytes": 576,
+      "sha256": "ca4c6750753cd739ae39719f80f2f30281f62eaac2fb7f50dc121aa12bd73d33"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/result.json",
+      "kind": "file",
+      "bytes": 882,
+      "sha256": "79ce72d6309c2d8b89b93574ad42383e70ead5a0e333bafcbfc51e88d21cb2a8"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures/mixed/velocity.f64",
+      "kind": "file",
+      "bytes": 864,
+      "sha256": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures-independent.json",
+      "kind": "file",
+      "bytes": 5951,
+      "sha256": "0d929b6853cb9964444b8d9704a3a892e8fd5a82d09e38c9e49b24097b15e8b1"
+    },
+    {
+      "path": "data/conservative-flux-validation/fixtures.log",
+      "kind": "file",
+      "bytes": 2297,
+      "sha256": "1ccc045356435f251f823265a0354ee15584c620a3aaa2a3795c70426cd344d6"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards/duplicate-rule.json",
+      "kind": "file",
+      "bytes": 1059332,
+      "sha256": "0a048c5a014b435797742da60c65e46165ce6a5d09655c5bc3009f60c58b6ef8"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards/invalid-scale.json",
+      "kind": "file",
+      "bytes": 1059294,
+      "sha256": "8db2304cbe5847f0b3f9af6911eb3f9e58dd35fa94b708a90c7d60f381298b4a"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards/unbalanced-fixed-ports.json",
+      "kind": "file",
+      "bytes": 1059318,
+      "sha256": "12a0f3023cca802ee88b5ccfb749e3c47a8aec06a9a57133d4ccf025c06d88da"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards/unknown-field.json",
+      "kind": "file",
+      "bytes": 1059314,
+      "sha256": "6739642fa2cadd8b6838e50fb40a80ad62a1049dc0bb67efa92f52768f6ee0e4"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards/wrong-face-identity.json",
+      "kind": "file",
+      "bytes": 1059302,
+      "sha256": "6ee345c0ab09d2175b200fd01bd9091b038a9bba73e2e069d4d821853d0ab57f"
+    },
+    {
+      "path": "data/conservative-flux-validation/guards.json",
+      "kind": "file",
+      "bytes": 4707,
+      "sha256": "1fdbe6095822f009870a5ac1fdac05a4cc79b024dacb908a71fac5db7b1add46"
+    },
+    {
+      "path": "data/conservative-flux-validation/initial-jacobi/conservative_flux.rs",
+      "kind": "file",
+      "bytes": 10859,
+      "sha256": "31e9ecafeed0dc5b30dde99f61f3a7d64904970d04f2b3eb7b016258487ef64e"
+    },
+    {
+      "path": "data/conservative-flux-validation/initial-jacobi/coronary.log",
+      "kind": "file",
+      "bytes": 52,
+      "sha256": "6fb42990026dd623a1e941bc8341f1514388ef63fa77c2d4ade3ea735cb0b3d5"
+    },
+    {
+      "path": "data/conservative-flux-validation/initial-jacobi/run.json",
+      "kind": "file",
+      "bytes": 657,
+      "sha256": "5c5079685152d74025d2e760bbb70489e7cfe1f6c4863907de3504486cd24a9b"
+    },
+    {
+      "path": "data/conservative-flux-validation/preflight-build.log",
+      "kind": "file",
+      "bytes": 214,
+      "sha256": "af4540d84404b0b7bb59c64d86f21a2a89697929e588aa052a9c8817220ddaea"
+    },
+    {
+      "path": "data/conservative-flux-validation/preflight-clippy.log",
+      "kind": "file",
+      "bytes": 800,
+      "sha256": "a8ec57d8fc97430e9bde30133d0e79507b36b60a5ea585998bcca4317f07a7f9"
+    },
+    {
+      "path": "data/conservative-flux-validation/preflight-ic-build.log",
+      "kind": "file",
+      "bytes": 142,
+      "sha256": "83e85056036a319918e7b5ec9c7a9b0d09a5e685a4ea42ff7d1234a58a15993d"
+    },
+    {
+      "path": "data/conservative-flux-validation/preflight-ic-clippy.log",
+      "kind": "file",
+      "bytes": 412,
+      "sha256": "68682f1f1769753577cd5b78c72f1e7d4bcdd9536e26b804309004c7d62e81f1"
+    },
+    {
+      "path": "data/conservative-flux-validation/preflight-ic-tests.log",
+      "kind": "file",
+      "bytes": 780,
+      "sha256": "33682789c8de45fe4b9dc545fb6753d19dac1bc38d1c1efab4860c9703fe3fee"
+    },
+    {
+      "path": "data/conservative-flux-validation/request.json",
+      "kind": "file",
+      "bytes": 2486635,
+      "sha256": "e4c70805b8b102e58636c110b49ef26655f320c22cbbc54a06376dff9fa2855a"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-conservative-volume-flux-2026-10-26.tar.zst.part-001",
+      "bytes": 264533507,
+      "sha256": "d367a15ff3b021c02924437a48955f05ef05b592a78e7c2975943ad33dd8a13f"
+    }
+  ]
+}

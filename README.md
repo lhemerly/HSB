@@ -32,6 +32,12 @@ the existing gradient, traction and port-observation modules. The public case's
 verified; all 61 selected arrays match an independent decoder. Physical units
 and timestamp provenance remain explicit interpretation limits.
 
+The [conservative face-flow module](docs/conservative-flux.md) now corrects
+supplied tetrahedral face flows to satisfy local cell balances while preserving
+explicit boundary prescriptions. Its full-volume coronary run and independent
+constrained-minimum checks are separate from pressure, momentum and trained
+model acceptance; the correction does not alter nodal velocities or WSS fields.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
@@ -56,7 +62,7 @@ Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. T
 | `hemo-intervene` | CPU/GPU expansion, atomic anatomy revisions, branch masks, centerline refresh, wall patches, flow restrictions and geometric bypass construction | Core, Geometry |
 | `hemo-solver-0d` | Adaptive ODE integration, RCR circuits, compliant chamber/valve networks, parallel cases | Core |
 | `hemo-solver-1d` | Elastic wave networks, characteristic junctions, RCR/external ODE coupling and conservative restrictions | Core |
-| `hemo-fields` | SI tetrahedral velocity gradients, boundary flow, wall traction and temporal shear metrics for supplied fields | Core, Geometry |
+| `hemo-fields` | SI tetrahedral field/traction metrics, boundary interfaces and bounded conservative face-flux correction | Core, Geometry |
 | `hemo-surrogate-3d` | Released experimental SEGNN velocity adapter, labelled-volume preprocessing, and a separate normalized MeshGraphNet core with CPU/optional Vulkan inference | Core |
 | `hemo-coupling` | Closed chamber/vascular circulation, shared 0D/1D stages, valve ports and volume exchange | Core, Solver 0D, Solver 1D |
 | `hemo-twin-state` | Anatomy-to-network assembly, revision ownership, ROI state and cancellable simulation transactions | Core, Geometry, Interventions, 0D/1D Solvers, Coupling, Dataset |

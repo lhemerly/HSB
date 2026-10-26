@@ -1,0 +1,159 @@
+{
+  "schema": "hemo-conservative-flux-independent-v1",
+  "cases": [
+    {
+      "directory": "data/conservative-flux-validation/checked-fixtures/free",
+      "checks": [
+        "face vertices",
+        "owner neighbour boundary identity",
+        "face geometry and weights",
+        "initial integrated nodal flux and prescriptions",
+        "prescribed boundary bit preservation",
+        "cell balance",
+        "all original cell conservation equations",
+        "KKT stationarity every adjustable face",
+        "weighted correction objective",
+        "independent dense minimizer"
+      ],
+      "check_count": 10,
+      "points": 36,
+      "cells": 72,
+      "faces": 176,
+      "maximum_balance_m3_s": 5.504084611346223e-17,
+      "relative_flux_correction_l2": 0.11129112291341266,
+      "reference_sha256": {},
+      "inputs_sha256": {
+        "balance.f64": "023eee2a4310c08900f5b6b0fa0f9b060046be4486db28d2c954382e002f25f7",
+        "boundary.f64": "b76c8aea636974cbb11147b967b787c869154bd7bad44980e10de88c54d41466",
+        "cells.u32": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745",
+        "corrected.f64": "e037c9917a5069282392aae4443c8dfe3d3a50ee8d299c2dd77a8810d8e2d177",
+        "face-geometry.f64": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8",
+        "face-indices.i32": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99",
+        "face-vertices.u32": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d",
+        "initial.f64": "6dc41dcd87485a3cdcf96a560c21cfcf2956e443f3f9f96ba82f8b45245786e0",
+        "positions.f64": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96",
+        "potential.f64": "54b3aaec23cb9c8408adfa13e0a3a03e0c02e25aeb78efd60f75a59462ec9d28",
+        "result.json": "9e5aec82a412d64c48da7b078a0190a4f33f10c9ff04218b013ae0c1c3d0cbf8",
+        "velocity.f64": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+      }
+    },
+    {
+      "directory": "data/conservative-flux-validation/checked-fixtures/closed",
+      "checks": [
+        "face vertices",
+        "owner neighbour boundary identity",
+        "face geometry and weights",
+        "initial integrated nodal flux and prescriptions",
+        "prescribed boundary bit preservation",
+        "cell balance",
+        "all original cell conservation equations",
+        "KKT stationarity every adjustable face",
+        "weighted correction objective",
+        "independent dense minimizer"
+      ],
+      "check_count": 10,
+      "points": 36,
+      "cells": 72,
+      "faces": 176,
+      "maximum_balance_m3_s": 1.4497299764502372e-18,
+      "relative_flux_correction_l2": 0.9995464005900017,
+      "reference_sha256": {},
+      "inputs_sha256": {
+        "balance.f64": "6f857d5047a7c187a36c254a05e700848f0a3943734d141d55e63360bb80cb31",
+        "boundary.f64": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560",
+        "cells.u32": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745",
+        "corrected.f64": "51d6b8beafa53ce6b102b41ba90231effa7f23ec551667c877a0d6d6ad5434dc",
+        "face-geometry.f64": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8",
+        "face-indices.i32": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99",
+        "face-vertices.u32": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d",
+        "initial.f64": "6f95b3f26f6c0814d9cfaaa173202759130d740d455e2473d47cb4a817378f93",
+        "positions.f64": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96",
+        "potential.f64": "1eda5140bd36782041fff9481b4ecb0d93f19e380c6220515a4d6007fa42dd61",
+        "result.json": "8874ac665166883228a04b05fcc0186d5200a5d09ba6d25aaadb006561cc4061",
+        "velocity.f64": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+      }
+    },
+    {
+      "directory": "data/conservative-flux-validation/checked-fixtures/mixed",
+      "checks": [
+        "face vertices",
+        "owner neighbour boundary identity",
+        "face geometry and weights",
+        "initial integrated nodal flux and prescriptions",
+        "prescribed boundary bit preservation",
+        "cell balance",
+        "all original cell conservation equations",
+        "KKT stationarity every adjustable face",
+        "weighted correction objective",
+        "independent dense minimizer"
+      ],
+      "check_count": 10,
+      "points": 36,
+      "cells": 72,
+      "faces": 176,
+      "maximum_balance_m3_s": 1.4127966929719895e-17,
+      "relative_flux_correction_l2": 0.5308374725674906,
+      "reference_sha256": {},
+      "inputs_sha256": {
+        "balance.f64": "0954f282eed38d60bb8390791cfe277d019dbdc61280363aa585192a6f10dfc8",
+        "boundary.f64": "f2bc1a7efa09b4210bdb095560583ce95c8a7fd32da3d93e44fdae9e0846f119",
+        "cells.u32": "160598eecf05d25f68c0cb19e9a9a3990f13341221d218031a7b134135a21745",
+        "corrected.f64": "b416e418c8d79b03dbc72270020fc729f0315f1487eee5bdd51567533339ddca",
+        "face-geometry.f64": "ee93876d8aed03e2085428f8fe1ccd9fe065666971ca942e55977b51c4c134f8",
+        "face-indices.i32": "b1a5b60346b65b016c3fe2d50a9718a6975494f198c2d5247ca33248d480ab99",
+        "face-vertices.u32": "48af54692aac377f017720c57c3073758b59ffba77ee5c4ca96292da108b222d",
+        "initial.f64": "e9d46fa06b44b38645a882817eb3d9e65586def570c9446a7e26b20ba6bfde69",
+        "positions.f64": "7ffee392b109038e9d55b33f68170e377fed1c98cbaf79873205126f5d018d96",
+        "potential.f64": "9fd307efdfa4bc1f3865a87eff2a58aaf537d728924d09d4adcad5e972839340",
+        "result.json": "3891dec0c62e5ecf5072d85eacc38bf737d0bc77856d4ae8b5aa73cf973c6ea6",
+        "velocity.f64": "0e3ff5a2f0c05972da86be2f6faaaa8a2670eb9191385c6fe1f5e0a078234388"
+      }
+    },
+    {
+      "directory": "data/conservative-flux-validation/checked-coronary",
+      "checks": [
+        "frozen source point order and declared scale",
+        "frozen source cell order",
+        "frozen source velocity and declared scale",
+        "face vertices",
+        "owner neighbour boundary identity",
+        "face geometry and weights",
+        "initial integrated nodal flux and prescriptions",
+        "prescribed boundary bit preservation",
+        "cell balance",
+        "all original cell conservation equations",
+        "KKT stationarity every adjustable face",
+        "weighted correction objective"
+      ],
+      "check_count": 12,
+      "points": 106315,
+      "cells": 583400,
+      "faces": 1187787,
+      "maximum_balance_m3_s": 9.004682386664643e-18,
+      "relative_flux_correction_l2": 0.010822274516979018,
+      "reference_sha256": {
+        "data/vtu-reference-validation/reference/mesh.npz": "8c136c148a4df14219e8f5a2fa3798950a8aff0a1e053f491ceb7787feb00214",
+        "data/vtu-reference-validation/reference/fields.npz": "4b69dc7c8c9c244c00b7440abb4906afb1d57afee4fb79b12fa505a1cb620cad",
+        "data/vtu-reference-validation/reference/reference.json": "184ead322563c43f592f91a84b805c9ac201dcfa372443805690296a478af496"
+      },
+      "inputs_sha256": {
+        "balance.f64": "b404854a451a395c4ebf6258976917076c7c1d7763e092a112c64c7da3343f50",
+        "boundary.f64": "158b649fb1e65a7d1c99f4e7b8dd1d2b02f1da5af0f1659c018ae6ada1697056",
+        "cells.u32": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db",
+        "corrected.f64": "c267d477bb8c165f439655ad49b6d8b8ea6e4586c2b7cb74d3e5051da5ee6182",
+        "face-geometry.f64": "2d52878e20c28fe439854197a1fe2dbda04fe7f1bd81ebb6e79b8cd27746ad34",
+        "face-indices.i32": "53c191589aa5ed9a3bf093e64db8215a71af659e35059ee73b4301cd9b62043b",
+        "face-vertices.u32": "991601586248664430e8efa9192b4038050e45a4da6fd3853164f06595c95df8",
+        "initial.f64": "0806a25db7bb23f68d0d0d35da1c4f3423f7b416e2fea855754b7946d1588888",
+        "positions.f64": "a5c992c3c054610d57a15eef560442332bd259eba4c6ec5295f51c92d665edba",
+        "potential.f64": "5f11c79b2c37a1ac77b374955ba91e3d5dbdc96d052b94d62d5e51212f62baaf",
+        "result.json": "afdf8acdd712e946dca5fb5b028f5d079f026e344b7d3d7dc62127e3b434053f",
+        "velocity.f64": "827a6630a3ce3eb26d9b45beffc374df467d1634aadde4ee61bb63504c37ed79"
+      }
+    }
+  ],
+  "checks": 42,
+  "script_sha256": "e90529af0284258dbe5092c3aee57245e00c31d6382b37fdf2101b6732e68ffc",
+  "scientific_acceptance": false,
+  "full_coupling_complete": false
+}
