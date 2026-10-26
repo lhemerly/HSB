@@ -9,6 +9,11 @@ The reusable resume command restores the complete prior L-BFGS state without
 resetting its history. Independent replay across the run boundary reproduces
 both the model and full optimizer state exactly in the recorded CPU environment.
 
+The subsequent [fixed-budget fit and validation](coronary-velocity-gate.md)
+passes the training gates at its final endpoint, then fails the existing
+validation geometry. Its independent audits confirm that transfer failure;
+reserved evaluation remains unopened.
+
 ## Protocol and interface
 
 `scripts/resume_coronary_velocity.py` accepts `--initial`, `--output`, `--steps`

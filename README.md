@@ -14,7 +14,15 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [exact optimizer resume](docs/coronary-velocity-resume.md)
+The latest [training-gated validation](docs/coronary-velocity-gate.md) completes
+another fixed 5,000-call exact resume and passes every training gate: worst
+regional velocity error reaches 19.502%. The frozen endpoint then fails
+validation, with 94.957% global and 155.405% regional velocity error and pressure
+errors above their limits. Independent trajectory/state and all-baseline metric
+audits pass over 359 pinned sources; all preceding 358 sources remain unchanged.
+The model is rejected and reserved evaluation remains unopened.
+
+The preceding [exact optimizer resume](docs/coronary-velocity-resume.md)
 completes 5,000 additional calls from the prior saved L-BFGS state. Worst
 regional training velocity error falls from 24.190% to 20.107%; one region
 still fails the unchanged 20% gate. Pressure stays exact. Six commands pass

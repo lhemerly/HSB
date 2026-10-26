@@ -1,0 +1,181 @@
+{
+  "passed": true,
+  "training_eligible": true,
+  "model_sha256": "492c7a32d2821f70e49fc60be13cbbe11c7c74f230dbc93b12892acaa40f3610",
+  "validation_assets_loaded": true,
+  "evaluation_assets_loaded": false,
+  "scientific_acceptance": false,
+  "input_sha256": {
+    "data/coronary-velocity-gate-validation/fit/contract.json": "16b78b0194677ff429624efa45537cda456c94a41be0969769b36bd3dd22372f",
+    "data/coronary-velocity-gate-validation/fit/selection.json": "e875be30781bfe78d65dca688a31bbbb22cf2ed2ee851fd1f58a1e9011c5adf1",
+    "data/coronary-velocity-gate-validation/fit/completion.json": "27811ed8f33569b59cb25a824a0a98fb5810cb487928df49891bf0889c262101",
+    "data/coronary-velocity-gate-validation/fit/model.json": "492c7a32d2821f70e49fc60be13cbbe11c7c74f230dbc93b12892acaa40f3610",
+    "data/coronary-velocity-gate-validation/fit/normalization.json": "93d35e3c75ba6b0e40afbd660a358b736135b46a096e24d259ef505f8d26638a",
+    "data/coronary-velocity-gate-validation/fit/validation.json": "4c8f561c368fa015e236ae83860e51787d0bae7c6caf9872d097b1e56f38c0b4",
+    "data/coronary-velocity-gate-validation/fit/validation-predictions.npz": "c30e24163f152414c989c0d966dda685a04ee0b9132ee151df572108fae53463"
+  },
+  "holdout_checked": true,
+  "case": "0141_H_CORO_KD",
+  "frames": 18,
+  "metric_records": 12,
+  "baseline_names": [
+    "boundary_pressure_zero_velocity",
+    "closest_geometry_transfer",
+    "inlet_bulk_velocity",
+    "mean_training_transfer",
+    "mesh_distance_direction_bulk_velocity"
+  ],
+  "independent_geometry_stages": 19,
+  "maximum_normalized_contraction_error": 2.970337179775129e-06,
+  "global_gates": {
+    "beats_all_baselines": false,
+    "velocity_relative_l2_below_0_2": false,
+    "pressure_difference_relative_l2_below_0_3": false
+  },
+  "regional_gates_passed": [
+    false
+  ],
+  "validation_gate_passed": false,
+  "validation": {
+    "case": "0141_H_CORO_KD",
+    "model": {
+      "normalized_mse": 2.4768880092616077,
+      "velocity_relative_l2": 0.9495664894355393,
+      "velocity_component_rmse_declared_m_s": 0.3569436752945622,
+      "pressure_rmse_declared_pa": 629.6573220388327,
+      "pressure_difference_relative_l2": 0.6493250204302344
+    },
+    "baselines": {
+      "boundary_pressure_zero_velocity": {
+        "normalized_mse": 3.581861454621933,
+        "velocity_relative_l2": 1.0,
+        "velocity_component_rmse_declared_m_s": 0.37590171859028426,
+        "pressure_rmse_declared_pa": 841.3731604218543,
+        "pressure_difference_relative_l2": 0.8676539213605431
+      },
+      "inlet_bulk_velocity": {
+        "normalized_mse": 3.8828946025058615,
+        "velocity_relative_l2": 1.1038177320078186,
+        "velocity_component_rmse_declared_m_s": 0.41492698247216886,
+        "pressure_rmse_declared_pa": 841.3731604218543,
+        "pressure_difference_relative_l2": 0.8676539213605431
+      },
+      "mean_training_transfer": {
+        "normalized_mse": 2.5418500267235133,
+        "velocity_relative_l2": 0.8624313830201641,
+        "velocity_component_rmse_declared_m_s": 0.32418943904347536,
+        "pressure_rmse_declared_pa": 698.0303519964613,
+        "pressure_difference_relative_l2": 0.7198337201946694
+      },
+      "closest_geometry_transfer": {
+        "normalized_mse": 3.1606162134303943,
+        "velocity_relative_l2": 0.9785547531573194,
+        "velocity_component_rmse_declared_m_s": 0.36784041344652774,
+        "pressure_rmse_declared_pa": 769.0057528506852,
+        "pressure_difference_relative_l2": 0.7930260773652112
+      },
+      "mesh_distance_direction_bulk_velocity": {
+        "normalized_mse": 2.908437636177831,
+        "velocity_relative_l2": 0.7151221007764219,
+        "velocity_component_rmse_declared_m_s": 0.2688156266837514,
+        "pressure_rmse_declared_pa": 841.3731604218543,
+        "pressure_difference_relative_l2": 0.8676539213605431
+      }
+    },
+    "beats_each_metric": {
+      "velocity_relative_l2": false,
+      "pressure_rmse_declared_pa": true
+    },
+    "validation_gates": {
+      "beats_all_baselines": false,
+      "velocity_relative_l2_below_0_2": false,
+      "pressure_difference_relative_l2_below_0_3": false
+    },
+    "conditional_reconstruction_gate_passed": false,
+    "frames": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "sampled_interior_nodes": 2048,
+    "boundary_traces_supplied": true,
+    "interior_field_inputs": false,
+    "initial_field_inputs": false,
+    "circulation_predicted": false,
+    "pressure_gauge_mode": "time_dependent_offset_invariant",
+    "physical_units_verified": false,
+    "timestamps_verified": false,
+    "independent_patient_accuracy": false,
+    "scientific_acceptance": false,
+    "regional_validation": [
+      {
+        "name": "rca0",
+        "model": {
+          "velocity_relative_l2": 1.5540450337973484,
+          "pressure_rmse_declared_pa": 1250.9361339953045,
+          "pressure_difference_relative_l2": 0.7872891963844084,
+          "relative_field_error": 1.966248044988553
+        },
+        "baselines": {
+          "boundary_pressure_zero_velocity": {
+            "velocity_relative_l2": 1.0,
+            "pressure_rmse_declared_pa": 1902.333098621799,
+            "pressure_difference_relative_l2": 1.1972524062327865,
+            "relative_field_error": 1.1083533310575493
+          },
+          "inlet_bulk_velocity": {
+            "velocity_relative_l2": 3.62651051982969,
+            "pressure_rmse_declared_pa": 1902.333098621799,
+            "pressure_difference_relative_l2": 1.1972524062327865,
+            "relative_field_error": 10.222037243884106
+          },
+          "mean_training_transfer": {
+            "velocity_relative_l2": 1.0271000976533595,
+            "pressure_rmse_declared_pa": 1696.468870838006,
+            "pressure_difference_relative_l2": 1.0676896907178413,
+            "relative_field_error": 1.0761912768659452
+          },
+          "closest_geometry_transfer": {
+            "velocity_relative_l2": 1.1547213916078918,
+            "pressure_rmse_declared_pa": 1769.6853180934963,
+            "pressure_difference_relative_l2": 1.113769195782416,
+            "relative_field_error": 1.3101565745461023
+          },
+          "mesh_distance_direction_bulk_velocity": {
+            "velocity_relative_l2": 3.3792700323219513,
+            "pressure_rmse_declared_pa": 1902.333098621799,
+            "pressure_difference_relative_l2": 1.1972524062327865,
+            "relative_field_error": 8.922952794569449
+          }
+        },
+        "gates": {
+          "velocity_relative_l2_below_0_2": false,
+          "pressure_difference_relative_l2_below_0_3": false,
+          "beats_all_baselines": false
+        },
+        "selection_sha256": "e31b7ae3d05da246b1826ba556af3069495081ca777c65cfbdcc91f38f78ea7c"
+      }
+    ],
+    "global_conditional_reconstruction_gate_passed": false,
+    "regional_gate_passed": false,
+    "regional_selection_score": 2.2215680271250804,
+    "regional_selection_definition": "half global normalized MSE plus half mean regional (3 velocity relative L2 squared + pressure-difference relative L2 squared) / 4; validation labels define error metrics only"
+  },
+  "wall_seconds": 5.470538587018382,
+  "auditor_sha256": "c39aff4916788003472e6f1c3936b26225356875aac1581453d71fb53e0059f0"
+}
