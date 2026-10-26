@@ -1,0 +1,2005 @@
+{
+  "schema": "hemo-vtu-reference-checks-v1",
+  "base_commit": "a217ba4fc3756b108cf91aaf585665313197964b",
+  "source_sha256": {
+    ".github/workflows/ci.yml": "5f5ebd1ab6e551fb25370f8a9378093f275bcda75ef7727d24eb1fa6072b4634",
+    "Cargo.lock": "33cb3a58810d9b1157c91e99f2c1a75461ef0b69189d9fad167d4a94ac4b988b",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "crates/hemo-api/Cargo.toml": "a5837f1ede5ecaf3080ef35c7a57fd77bee821657235c11b1d529e83ebcdf41b",
+    "crates/hemo-api/examples/export_openapi.rs": "6cee4fa566a603857831f4f2cd784b788e388602cbf4279faf2ecd5100acf74a",
+    "crates/hemo-api/examples/stream_workflow.rs": "80c2faf797f30bc6e4494d0a4590ca7e873c5cffcb0ddac40843567dc439921f",
+    "crates/hemo-api/src/auth.rs": "c178b57bfc5327026d403ed7926603a6fc7e2092a517b38ccf06aaf38c74e854",
+    "crates/hemo-api/src/error.rs": "07ce3254f028d79e2fbaf500884fa6e715c8887971328c864173dcf16e07b281",
+    "crates/hemo-api/src/inputs.rs": "1d35ef5b61e8a8d0dcebea86b9489f78b8f1e7ec3c58f8170d50c038712fc498",
+    "crates/hemo-api/src/lib.rs": "32c392682a3901a455b6cfcc42f6bf70538862487a6f759e68803523d3a87aa3",
+    "crates/hemo-api/src/main.rs": "98da829b51b554d24eb8c17fe1971af06c2ede6433fa360ea02d128e5c294b65",
+    "crates/hemo-api/src/openapi/mod.rs": "54645f27ab5af90fe4b41c839525642bb57ce3c412c86cab803fd90c6291c274",
+    "crates/hemo-api/src/outputs.rs": "c09d6041197d800cc388048b096702118edd9c496281ae1ded561df19f03f83c",
+    "crates/hemo-api/src/routes.rs": "b2c86782b80bb7841753a2ea46df2e10a29b1a25d83d93043e5d09d74d3dbe2c",
+    "crates/hemo-api/src/stream/buffer.rs": "faad5d7d233b7e170078cda185f358b9a83a2a582f418d5a76cf26cc76a50d51",
+    "crates/hemo-api/src/stream/mod.rs": "9b508368533c02b9603b8ca84ad14b8e1dbaef0283b4907fca304e5088c67eee",
+    "crates/hemo-api/src/stream/tickets.rs": "0fb6ddb7ce848563a511de666f2eacf7cddedfdcda5f5a991577ccfd9eb23ce5",
+    "crates/hemo-api/src/transport.rs": "4659ad931ca1d89a2abf22499104d0f6b38963b0c42bfb45b35c733cb8ea973c",
+    "crates/hemo-api/tests/contract/mod.rs": "a577ba9b680f460a43bc14a25f98f5bd60771d73344b54a735e50832f53bfe03",
+    "crates/hemo-api/tests/fixtures/openapi-3.1-schema.json": "d0a3955182364c7b5fdebfd0583ecad259a870b4a2fe86a1b0fe8785f8224fed",
+    "crates/hemo-api/tests/http.rs": "67ee7ee8b8d220725eeb562e0d829bbfc8e572813c5e70d82a591e317dee6f4c",
+    "crates/hemo-api/tests/openapi.rs": "e2282bc521329f104e4458f0b7a3f3e38f0a547b567f55469733a2b74892f7b4",
+    "crates/hemo-api/tests/websocket.rs": "ae68a50fea8cdca923233a1a4a1bab384f216798457cb0300c13f536d18489b9",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-coupling/Cargo.toml": "6503fd05261768ebf79b73476c428b43d72aa951c48ad17c24dd715d9afe014f",
+    "crates/hemo-coupling/examples/closed_loop.rs": "7f89943202658022a30606115e7b1d1d20ead638c2427c63db01bb1df8694064",
+    "crates/hemo-coupling/src/lib.rs": "69e8f8be409d78da064fbe582e271de3871cc4333a8112292d59201a729ebcba",
+    "crates/hemo-coupling/tests/circulation.rs": "df2eaf664b78b2b83ba9ee8831f3b8f9ad3c674cb5509baa01269fb19d92a0a1",
+    "crates/hemo-coupling/tests/common/mod.rs": "1b19a1e75cb0b217a09e186d6b0a136fbaf7de2f3a6f586ac074ab1069736ceb",
+    "crates/hemo-dataset/Cargo.toml": "5f387a58b5cabd873cb2f22f8f9e937d25102dc78d1c26ac17dcc7727001c011",
+    "crates/hemo-dataset/src/checkpoint.rs": "bb20630da030beef8f78edded697be3352e035beb7ba95076bbbd286fb22c786",
+    "crates/hemo-dataset/src/lib.rs": "35d8bc403c858fd3d4b9477de3b6a9fccd0f64daa91d18b58ab3cb94830715f8",
+    "crates/hemo-dataset/src/policy.rs": "cea833adfa4e02180fba360ce708bae14b011e4fe86d49bed034b028c5c5f379",
+    "crates/hemo-dataset/src/record.rs": "ed7d65c36274ed76b614ea169f74aa6dca8c230c3459554acc1b5e6707d85a3a",
+    "crates/hemo-dataset/src/store.rs": "38ac566d427eb16ef0513fed81faac82b0fcea1d48079de9f4d9f8c9dba15483",
+    "crates/hemo-dataset/tests/publication.rs": "4bda89829cdae7b1e0350e6c0748f9fa3283facb0c3c4e92b87335cc0a37ecf4",
+    "crates/hemo-fields/Cargo.toml": "228b9adbf7a80773ca247b014e6f54e583eeea2ecfefcf5eda59954dca82b455",
+    "crates/hemo-fields/examples/volume_fields.rs": "ddc13a67625b38bcfa6bb95b73e99d90a99dee28da14146a95fef994b4f057d1",
+    "crates/hemo-fields/examples/volume_flow.rs": "bf7e4dc87c98d6d1a235dd866d09a14a4c07418e231075cb40f4870323102e5d",
+    "crates/hemo-fields/examples/volume_ports.rs": "d1732de46b704cb1ec92ee5f82808bc22c64b55b654dd46d4b93b0747fb78f5b",
+    "crates/hemo-fields/src/flow_conditions.rs": "563113983c08045250b6e81cb6b1c2fa55abbe09e2af008d7922bb7d6442388f",
+    "crates/hemo-fields/src/lib.rs": "8ec88cc2217ea3f01c6de14d22130043bbae92f6c801ff2d03101a554d8daf86",
+    "crates/hemo-fields/src/ports.rs": "2b8aeaf0aac737f35643eed56563f9f0d2db3ccef4e948a9da13ed7534e4b8b5",
+    "crates/hemo-fields/tests/flow_conditions.rs": "8d3b9d413711e19f922ae8cc9155623586b6f5c3276327c8943eba8db283c069",
+    "crates/hemo-fields/tests/physics.rs": "674cbccd83d614980bba1df8cb3dfcc365d902acbd1f6419262958474bdef2d5",
+    "crates/hemo-fields/tests/ports.rs": "e6cdd87036da43595718c5469ff4d1e705b1182f6eb48544db0bfe81376dc28d",
+    "crates/hemo-fields/tests/support/flow_profiles.rs": "6fb27c16accc120769e84fd0890449449b3424d452ca9f9490c266897762d8e7",
+    "crates/hemo-fields/tests/support/mod.rs": "dc57c8881ef18c90bb1a2126a489dd5105311395417de2f445aed37a9fc94f83",
+    "crates/hemo-geom/Cargo.toml": "acd24a199d1100c833c65990306cdd512605ea36d9b59a2a2af2aaa52ea646a4",
+    "crates/hemo-geom/src/centerline.rs": "4964b3d63e10308c51f9adf5cd4cd1eaae84a2c57bcd83da90e207e259f83676",
+    "crates/hemo-geom/src/centerline_index.rs": "0de0482ae606c90e9e684342e26b5d051a1699cb6860164d2ebb54b0e844ec41",
+    "crates/hemo-geom/src/centerline_refit.rs": "ab7d5b9906693ddae70b0fcf9ec4454feb138500c36ecdbad072008577f48665",
+    "crates/hemo-geom/src/csg.rs": "435ca10489cf0e6f3f0f9bddb485cf53cb871776b98960d0ff6f2e08c84864e0",
+    "crates/hemo-geom/src/embedding.rs": "a112402c4fea354b6a6dad6b94f7f07437bbe5298de7d7ff87957fe69aa9931b",
+    "crates/hemo-geom/src/extraction/degeneracy.rs": "5dc25bcd0027b3ddcc9997d5573bb7d31a54a8368aec9a16a6636dbe3e49e8b1",
+    "crates/hemo-geom/src/extraction/delaunay.rs": "70c5b9ba8dcad20b6f1471b079eae132626dac8fbc6d683951ea399afff16cbd",
+    "crates/hemo-geom/src/extraction/mod.rs": "2c020a0287ef3e1a4ca01257f45a75d5a7f84f67ada098b4c75f628ab20f32ae",
+    "crates/hemo-geom/src/extraction/paths.rs": "35b07d175d5abacdd881721f6f401d6ebdead6056c0daa60cda7da8c03a262d2",
+    "crates/hemo-geom/src/extraction/topology.rs": "80009fad642b6d63db0f31c76c58be9fe18d001e6a12410e1385683f3e6be603",
+    "crates/hemo-geom/src/kdtree.rs": "1a07c5bbcb7e2004fbb40133b7fd80f701ad91e2e2bd47adfd703df907e162e7",
+    "crates/hemo-geom/src/lib.rs": "2ded9effd0a51c7c54e85a1012183f42bd4cfbe738556e6a677218c5d3ebc245",
+    "crates/hemo-geom/src/lumen.rs": "da974b3d8252becbde550ea3d961966651c1eb7d11a42a6de4a02ce5e005eeb1",
+    "crates/hemo-geom/src/lumen_union.rs": "053d6ea57675b731bea61b581330c44f9ceb1e9bdfbee9df423212555d6252b5",
+    "crates/hemo-geom/src/mesh.rs": "9ca933db614c7a8e2080bf1c6eb93de86cb2ffd1a74b80a8c7b707c27f3b718b",
+    "crates/hemo-geom/src/planar_remesh.rs": "5a012e6960b13ddb80fbc8a227f9635410d8a2b64010e26cb358a72c97bb8a59",
+    "crates/hemo-geom/src/segmentation.rs": "f8fdcd5794a1505ddbf4869c6e510e130fe0b7f178361482fd114d19182d0cfe",
+    "crates/hemo-geom/src/spatial.rs": "6c4535c50d11ed83f0e690863f22b107c520d12168b056e64600a9487d22fa1d",
+    "crates/hemo-geom/src/spline.rs": "2d6207544e171cfa9ee602d5a4862ebb2d8d9a0d0e2717baa036c6304303df45",
+    "crates/hemo-geom/src/surface_ops.rs": "b10293d5df0b0d7f5aa9760bf7812541dd2eec497c6be119f14632c6fbb46795",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/tests/centerline_extraction.rs": "18572c8b8e7c4d580ce11aaebc62e321125d75f4708a457839b59a43274600b2",
+    "crates/hemo-geom/tests/centerline_index.rs": "4a34d3d6f47fc7ef3cb70b3c5b99e866df9b212832e5562a1470d0348e46e7a6",
+    "crates/hemo-geom/tests/centerline_refit.rs": "6087dc51ddef4c0bd9061cf769dc93eca81f9d3bc2e4b3809046efde4b58ee77",
+    "crates/hemo-geom/tests/common/solids.rs": "a7a545d795475d9a862b3985398738b19ab362f6a108084a4e7f4d13f5e95755",
+    "crates/hemo-geom/tests/csg.rs": "5e33da7cd78ddbaf4beed9c8a5c7dc636233b9a7c17a043de3b4f19b22774dc2",
+    "crates/hemo-geom/tests/geometry.rs": "7327c528263864edd1f1775d28c836b1f41ba66347dc698fbbaa097059a35e33",
+    "crates/hemo-geom/tests/lumen.rs": "013c8922deb589bacf2d226cf7584763c1080d863cafa10f6cfec47324803829",
+    "crates/hemo-geom/tests/lumen_refresh.rs": "ca1637b2ee9b822f9fbef34908a61d7adeacfbd5d8609ff3b745fe7678bb3ae3",
+    "crates/hemo-geom/tests/lumen_union.rs": "f148bad34e3b4e8fb6bec0b080d0e455241e2d63985ba919bc188476d705a992",
+    "crates/hemo-geom/tests/planar_remesh.rs": "7fc8fdb823a43d19248b1a6b2ca91f3ea01507e8bd48649ec757a378ef692d2f",
+    "crates/hemo-geom/tests/segmentation.rs": "37dcc28233353ca0df1f1d688ba6a5b2a95c638dfc11d937f47057fcb0952de6",
+    "crates/hemo-geom/tests/spline.rs": "92d82d223a7901751bd76904c583076454576f62e4f42feb06a489c01c8a686d",
+    "crates/hemo-geom/tests/surface_ops.rs": "854c7f36d99b87dd1e9d21cca3f5675a7ed11d23579c37d225ce1273968b695a",
+    "crates/hemo-geom/tests/topology_refresh.rs": "789868553453c12341bc2d8befafbe048e68f10ee8b9bbb883756dfba5ffc9c9",
+    "crates/hemo-geom/tests/volume.rs": "bc5bc9b70b1edfeaa3af7a045faad931f5ec7b910e6d5c535b4611af85f92c5d",
+    "crates/hemo-intervene/Cargo.toml": "990562fb5122b898df041946455d0917845241ee14fa5c24d2870904d5774e39",
+    "crates/hemo-intervene/examples/benchmark_deformation.rs": "d3fe5c8c1a420a4230fed6187897c71669a593840cd05444c1e654ace87663ea",
+    "crates/hemo-intervene/examples/boolean_contacts.rs": "f5d42ecb353633db08dd083ee502edd7c97afebf137c46c3c18f17742dd6219e",
+    "crates/hemo-intervene/examples/graft_demo.rs": "e8f34705446d928b0e762a42a00b76ebe91521f15dcbc9b4d30db397fd81e6af",
+    "crates/hemo-intervene/examples/lumen_bypass.rs": "2c2defb860e12546dacc4e27b177bdc893032866f257518966c075f03e65abb7",
+    "crates/hemo-intervene/examples/resection_demo.rs": "f1beece26c82ef51b48d9511715bde3864351563c442ad002bfb7cc18cfcd96f",
+    "crates/hemo-intervene/examples/resection_geometry.rs": "71ee49a037877c5e52ee7126402fffddf015fe0775fd70237acb208bae1c7b74",
+    "crates/hemo-intervene/examples/revision_demo.rs": "ffb1e87fa5c430d229df860a7c27d0b3001eb5ac469959d3197ce400b838ef8b",
+    "crates/hemo-intervene/src/correspondence.rs": "f4e1e8a8e2673ea727bbb211f55564e1a5340905efc768528f6e7256cc1f1dba",
+    "crates/hemo-intervene/src/deform.rs": "a12195bf8c846c8cb5977962457dc1404e2137eaeea60a608f6b69bc43978148",
+    "crates/hemo-intervene/src/field.rs": "9a88494a5efb3d7bd41ae3ab0a8d618194c35f836472093979cfa5dc66277782",
+    "crates/hemo-intervene/src/gpu.rs": "3b346a10ad22410ea39cb13ca986238c581bf93eefbf6001ac8c9b5ca8a273aa",
+    "crates/hemo-intervene/src/graft.rs": "f312c0553ee8dfa76997a38e85f53c7d9f2c84c55c25e0b4b15d3f8531a39dfe",
+    "crates/hemo-intervene/src/graft/lumen.rs": "5350d9bc46158b8a009d6d81e0d7a2604e7f5df7e0bb1ab21a81896898f57116",
+    "crates/hemo-intervene/src/graft_topology.rs": "565d2448e05cd38d46b6ec0a5afa115c54c8cfd97c954a3501b15a4264ef16ea",
+    "crates/hemo-intervene/src/graph_topology.rs": "ef7e6092f61ac0a642d54280efefe0f036212f440612833fc3b51efb6795a795",
+    "crates/hemo-intervene/src/lib.rs": "cf814c4d10eee58274307ba021f962e4c7ba8de3c01550b55a1dec30bfb940fc",
+    "crates/hemo-intervene/src/lumen_binding.rs": "64e37b4bc55824f9485613fd7b3e2f69a94b416f56c10ebc7db576321dc53643",
+    "crates/hemo-intervene/src/resection.rs": "9a14f6caeb1194ca7693aaf9e0f8cf23c6a27bf97a04960a5aed267aaf8bd7c3",
+    "crates/hemo-intervene/src/resection_topology.rs": "3bc4a8d08ca63f905dd798a8ba428c6948a6765e31efe0a2f88803c4b18b5b6b",
+    "crates/hemo-intervene/src/revision.rs": "260edcffddc213d9e834f1aaa93b7538dad06a2d9f677ac544286dc755ffce72",
+    "crates/hemo-intervene/src/revision/annotations.rs": "e4e7075bbf129d7535cc879b5477e3b32510306f710ba03f2ba6ccfa97499a54",
+    "crates/hemo-intervene/src/revision/bypass.rs": "893d6082b2112960214b5f7934261ae4f1d588e967a017ce15633211149b8aff",
+    "crates/hemo-intervene/src/revision/resection.rs": "37259de6af14f95e62411cd1a29a168b530801c0f7c1e290b128bb2b397d9189",
+    "crates/hemo-intervene/src/revision/terminals.rs": "43deb451082b15fee14e0086d25730019a76b60c88dd9a94ce41a72f9ed56a52",
+    "crates/hemo-intervene/src/topology.rs": "788407a19b593df7e668ff3f173ca1bdc848cf9382302cd1adae29b5726cf9e9",
+    "crates/hemo-intervene/src/virtual_stent_deform.wgsl": "1523f2e8549537378ddc0357c8d53a1d21e437ca86d2622716830adccf35ee65",
+    "crates/hemo-intervene/tests/bypass_revisions.rs": "3e0d39f778e2bdbd41d3c1e8dbff724fa0869509efff9e67a717d2e03ebc6871",
+    "crates/hemo-intervene/tests/common/graft.rs": "e0eaf41c662160bcc2c43c6b6f5052dc9763027a9ee8c1816adabf7954182f54",
+    "crates/hemo-intervene/tests/common/lumen_bypass.rs": "2f128c5e1d09e668fa9556d6159e2751458330182a01fc361297d55c33856c29",
+    "crates/hemo-intervene/tests/common/mod.rs": "f6261827c1608c3b80395b60bdbb0a9032ddda2581716c9cb6f5ba71d957f868",
+    "crates/hemo-intervene/tests/common/resection.rs": "1e99a09a3b7092f6e16cf7ec1a8eee8f6b08536c0452f75e548135dcfedd7c9d",
+    "crates/hemo-intervene/tests/deformation.rs": "6a06cedf567bd486c04b1498645eea620ca337ca6813c3b89fe83ae822f3ec4a",
+    "crates/hemo-intervene/tests/gpu.rs": "6017b7db4be547eefd949f61830e110ae0b8840f9362f9e823fdfb97ccd5ee7c",
+    "crates/hemo-intervene/tests/graft.rs": "7786e84ad3463a46d7600b11e60561c7a94ac4bdbb6a2453fecd1ed66d4a8614",
+    "crates/hemo-intervene/tests/graft_topology.rs": "637c6d93db3d34c86c6bdd39c5ac0ec8855b71db8b2d5a05f0fa9550237dbc00",
+    "crates/hemo-intervene/tests/lumen_bypass.rs": "903072be6efc96a82f034328fe97735a3731d1bee42a53a23752ae84bbfb13df",
+    "crates/hemo-intervene/tests/resection.rs": "3519ef67d53d35b6818610afc766a555c516ba50b5f21582b07322c91458410e",
+    "crates/hemo-intervene/tests/resection_revisions.rs": "f813274741d01b3149b2030878c4a221be0a42c9c1b3c17967187e4dbdb5c41d",
+    "crates/hemo-intervene/tests/resection_topology.rs": "2c1d3c745e4d394be51f105719eef7c89c03dea5e09a0490483b11460bd15913",
+    "crates/hemo-intervene/tests/revisions.rs": "6a83a4e379ef28de3d34894fbd8fae625bfc95adfb9f2d366aad1151459620e1",
+    "crates/hemo-intervene/tests/topology_refresh.rs": "fa28ff7f883284ddae02532c5d7bdfc68063d1f55a5c001745b5d54723b6c5a2",
+    "crates/hemo-io/Cargo.toml": "742c344f67a7537eef4c7482eeaca7b57fffb5b7716e19335cf7e90c134761a1",
+    "crates/hemo-io/examples/extract_centerlines.rs": "e2dd56e360f06c7a775174672bd0cd732fa62d2498125f1f01924c3b677e60b5",
+    "crates/hemo-io/src/clinical.rs": "202f3a768b59758f249b11d862b497414ff7c489e7c2f59eaf04a09d0aaf2b19",
+    "crates/hemo-io/src/dicom/codecs.rs": "c72190c0c666adde4268df9d6d942f0cfa836e3ab4476182b176501da880243c",
+    "crates/hemo-io/src/dicom/mod.rs": "795eeb61c061be580e435569497ef3c668eec2fb929c93434d80823f48f5d9b4",
+    "crates/hemo-io/src/dicom/wire.rs": "d978c4903b520646b85622e0246d7bcbc641fbe7beffae3bfcd73a651ab4d500",
+    "crates/hemo-io/src/export.rs": "9a6061cd4bf6ec3dc99249472ab6fb02201a99ca5b5449978c280b1baa24cadf",
+    "crates/hemo-io/src/gltf.rs": "e2c87e38524a62459c900fa8c89c8ecc70296324c68809dc485eb0c7c69729ac",
+    "crates/hemo-io/src/lib.rs": "33a1f0e93af3e93590db33f79eda250b1c7f83bbf746b20def7759e25124ea91",
+    "crates/hemo-io/src/mesh.rs": "a28557e195479416159d0022f62384c0ac42274dd6740213c97dd51b8d904f9b",
+    "crates/hemo-io/src/ply.rs": "70cd65e0344949b7f7dbdad7bb006543d05f1d23dea477bf958dcf3dfd652668",
+    "crates/hemo-io/src/stl.rs": "da9aa47a7889d2602d527b08064797b4d0e7510cf65f2456b2c9184d8518365f",
+    "crates/hemo-io/src/util.rs": "6866c607e8190248b7e8ba0974419eab0f856a63d3fda01d6b906f200bcb42e1",
+    "crates/hemo-io/src/vtp.rs": "65a56143470db1df66f5ac5f49f4eea0b1bc845c7b7ea0c4c1471dfe20214897",
+    "crates/hemo-io/tests/clinical.rs": "bdb0e545adbdbb26b8d0a06ad6dfe3c0fcd62e23923b8167226f9cf3dd283ea3",
+    "crates/hemo-io/tests/dicom.rs": "a81ca323dfb14029114e7de865d2ab0615b3fd0edcfb16d405af98dd7eb530cf",
+    "crates/hemo-io/tests/malformed.rs": "3fc34e7b200bcdcf52a7e1ed95bdf5da1d060f9f9513b40031673472dcc95640",
+    "crates/hemo-io/tests/meshes.rs": "392e28ebe912936118cc79849201f6e05016b5bf6ba547fd8a0b3857cf898ab8",
+    "crates/hemo-io/tests/vtp.rs": "f1ecd01422bc826f52012f66da0a8a5b1404b5b34001ed36797a99a097a92a14",
+    "crates/hemo-lifecycle/Cargo.toml": "6901d212e44f8c19b7f274c25c5610b0bb52c982b2719594fb7083c9955ca638",
+    "crates/hemo-lifecycle/examples/bypass_workflow.rs": "a2f1d9d48a3429cce610b9df51f719c46a546178ac85040e94bcf7b53a0084b3",
+    "crates/hemo-lifecycle/examples/resection_workflow.rs": "e892993e20df0f2cf30a6390e89ebc6a86efd289999bf1284e1219511010b2d9",
+    "crates/hemo-lifecycle/examples/session_workflow.rs": "08d96aed312a3f451a9ca2041a4ed0b5c96de3d61c936c7e1430dfa8d612e22d",
+    "crates/hemo-lifecycle/src/lib.rs": "4d0bfc39d7aafd587b68acd3bc4ea58bfb06316131efd97a8ebb676bad0ef5a9",
+    "crates/hemo-lifecycle/src/projection.rs": "d52975048a8ed407b90b805c4214d0f683f197d658b2c1dc204d9017c7f1628b",
+    "crates/hemo-lifecycle/src/registry.rs": "7a16f5ac07aa9bac38ff2a3096e5b73bcb56f4500535f6fafe1788cde528921f",
+    "crates/hemo-lifecycle/tests/checkpoints.rs": "8ab9440ff90c1d82341d3b7d9e63212214814b66896dbc3d17f3a44c864719ba",
+    "crates/hemo-lifecycle/tests/common/mod.rs": "0660d17cb5ca79263bc11b39b388f699363d791432256cc7e1e9243bd5cdb809",
+    "crates/hemo-lifecycle/tests/sessions.rs": "c609402dd58a47582dc4f182fa098a5bd5bcf8686586719ab34e707bdd41a01a",
+    "crates/hemo-mcp/Cargo.toml": "fbf1fabde7b5516d97d1f93d905ce41176a883782ac78a7c5285fe3618960939",
+    "crates/hemo-mcp/examples/export_catalog.rs": "94248f9d102b223de9d04f316c4ea073198b7856662c108acf30a15689888a9a",
+    "crates/hemo-mcp/src/catalog.rs": "f5ff194ab457f4340e8c0b57bc13e9b88792d783c77f9b2400d6a27094017389",
+    "crates/hemo-mcp/src/inputs.rs": "2fc163c7c7b45badc08118673c33f0561fa2d56f305d18ade0b716607da9ab58",
+    "crates/hemo-mcp/src/lib.rs": "ec936f4574a3be530b65a1b7eadf6dac3e89eb53f9cc49cd6e8357f7c4543d59",
+    "crates/hemo-mcp/src/main.rs": "7f272fdbe3d1b6e6ada8b535be9ae0106b6ced36b2a558479438fa4e15fd1bcf",
+    "crates/hemo-mcp/src/protocol.rs": "5e47596748b79e01891b1e2e987a7ba46d03e8e4887e57c71a7125aedffc36f4",
+    "crates/hemo-mcp/src/service.rs": "57d6834d08cc0cb9075b166f5b695ea75d28aa87aa19f583bc628001fd51f03d",
+    "crates/hemo-mcp/src/stdio.rs": "db706139366d1250593e1fda93eb60b66f809969f56f49b014d0545b32364ac3",
+    "crates/hemo-mcp/tests/fixtures/stenosed-tube.stl": "aa379450537ccb437103a02f22e1a3e839872a633d7ed6d39591c9b85e046aaa",
+    "crates/hemo-mcp/tests/mcp.rs": "7c8e4969257e1b003ad26c0862cafd355c21e7b2e0c967dcba04c7cea9b69c27",
+    "crates/hemo-service/Cargo.toml": "a4bcc8d4e9d497acb989b8ea82fab827175e93be367970f8bc9abf64eb2e51b4",
+    "crates/hemo-service/src/capabilities.rs": "41b4d26afbd09f94a02d3d7665a8f911c22a75c9abc01735c6242745ad5bf96c",
+    "crates/hemo-service/src/cardiac.rs": "605b3eb92e1cf962dced90cdaa2971da501d2f71e2ad79fa8a5285ce6bc3849a",
+    "crates/hemo-service/src/inputs.rs": "5af4954f1a1fa68cb6797701b4e419f22951aa1a541111aed0d30bb389bcdf96",
+    "crates/hemo-service/src/inputs/resection.rs": "f2ee0b9f466a1573f3630cec7935a9f7edd05f2f2612f2737b7b6766af8e22ef",
+    "crates/hemo-service/src/lib.rs": "9b9f235f5fdc64131b4f9bd6cda1d05e296144781eebe8856bda65be0a5c13e0",
+    "crates/hemo-service/src/records.rs": "a0952de92386e93dfa2050adb0f6b45f78e253aff1085d7476fe5ad269788678",
+    "crates/hemo-service/src/schema.rs": "480e44e6fc8a123eeb48763d7bf16ca0325911e759fefa19f4ae8d00ba7989a3",
+    "crates/hemo-service/tests/bypass.rs": "c73d06dccbeb62c600a897b37bae38108a92e64a6f0babd040467daaa1d35148",
+    "crates/hemo-service/tests/cardiac.rs": "b2a7705f06dfc2ada0497ee67c3be8d932b82562dd847e6756bb0303b829856b",
+    "crates/hemo-service/tests/fixtures/bypass-parameters.json": "6e7c054a3f8c86026d1e4ded74fc3d75082abcf0fee7fc9b91eece67d4827f8a",
+    "crates/hemo-service/tests/fixtures/closed-circuit.json": "d1112e63dfe54d474590c7e04b51da29fcefbbf9ead200adbc9647edcdfd0573",
+    "crates/hemo-service/tests/fixtures/post-resection-bypass-parameters.json": "ef09fb623022152ab70a86cf43e4d488d17b911977d2433cc5f7b63ea023ea84",
+    "crates/hemo-service/tests/fixtures/resection-parameters.json": "2e646e37163cf52f3434a829188419a636015662cf39b152b46103f731256a65",
+    "crates/hemo-service/tests/resection.rs": "068be1821ccfce99fe3e8b918b688f26cd22a7ebc59ef46b154355598c6db25f",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/src/circuit.rs": "ba2fb654d5a57d0b5082a0994a6d47cbe1e4e81bd179b0cf97d5f4211c4996a1",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "dc77c87eb619c965f6c576b7320b5fbce2b39a6238e5b135aeb18471653b9edb",
+    "crates/hemo-solver-1d/Cargo.toml": "22a1830542b2bab3d4cd4292794897a3945ddaf73a263a3a4b3e033b89d08d26",
+    "crates/hemo-solver-1d/src/coupling.rs": "2a18fda1435a34b4e0208685b32f3d7c3b2f98228a6c723c4fca33cd13f88c8c",
+    "crates/hemo-solver-1d/src/dynamics.rs": "63d70aafb378b53bbfa39b166b528056f864249645d11276ec08583a3029c345",
+    "crates/hemo-solver-1d/src/lib.rs": "dc0e7ab7b1ad57eb1913ab17f60186f3ae93292bc296eef8f13912073b252ea9",
+    "crates/hemo-solver-1d/src/network.rs": "93eac2ce6b0be4aeed2d1aee42157116df5fe58d89c2e9596c2d65e20eb5490b",
+    "crates/hemo-solver-1d/tests/dynamics.rs": "a30285388cbdad7dd8c862d5940e99b91aabd6fff60a5953134d61dafcbf6784",
+    "crates/hemo-solver-1d/tests/network.rs": "b8013abd7c8d81db1962054cb593a71c08787807fac6a19f081f227ca33d8142",
+    "crates/hemo-solver-1d/tests/waves.rs": "43d41b814ff8e4124bc7b73ddcecb777e357aa328040b8ff5f2d57a76c6f02e0",
+    "crates/hemo-surrogate-3d/Cargo.toml": "7dc136120c7c5f858f404c819897e41e88fcd2880b76e4be9a23b470b93743d4",
+    "crates/hemo-surrogate-3d/LICENSE-meshgraphnets.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "crates/hemo-surrogate-3d/LICENSE-nanoflann.txt": "eb8d01f360d515f6711cfb9e37d550def45aa75583a84f4ae894ad9b7987b7c4",
+    "crates/hemo-surrogate-3d/LICENSE-segnn.txt": "1597b9f15da9e07629917a1c334cb47656cdd34a7d57c7c47b42d3a8c2dc2346",
+    "crates/hemo-surrogate-3d/LICENSE-torch-cluster.txt": "7cbd1d9075b9cb3daa771f52d10e1a6b9c4577851f055d002449932fee4d7486",
+    "crates/hemo-surrogate-3d/examples/mgn_inference.rs": "a17b2c15d6776564810241864f9a0fe2e27cdfb1323a11dcbdd36962e6dd82fe",
+    "crates/hemo-surrogate-3d/examples/segnn_inference.rs": "7c3a89b1c22b7b7cfb894b3fdc54f30c90eba076212c2d97b9dae58ce7086eb0",
+    "crates/hemo-surrogate-3d/examples/segnn_preprocess.rs": "5e84c2fffdcb6ba2167cb5be30e050d292e21a54b708a2448169c14c9d231668",
+    "crates/hemo-surrogate-3d/src/contract.rs": "87b844d1a3f17521e4f9f469318dfbea5f96e36941d67d6c14f997592e4a06ba",
+    "crates/hemo-surrogate-3d/src/graph.rs": "e685ff53693c940a64b9d8868a6792a771c0177b7b712aa296f24a966b81f6d7",
+    "crates/hemo-surrogate-3d/src/inference.rs": "19d0cc3c246140d123fe7dd357c7a53e0bc65594063c6d490cc4329c7690998b",
+    "crates/hemo-surrogate-3d/src/lib.rs": "fad692e1dcbccc05788635a15cfd956ec9abc49bae58745542010e2a4af5c216",
+    "crates/hemo-surrogate-3d/src/meshgraphnet/contract.rs": "64552a3ec2cb91bd8634711431926b03bb82eca5fadbd693b6a774f5e44858b3",
+    "crates/hemo-surrogate-3d/src/meshgraphnet/graph.rs": "7a71c2f67b0812267e35c5c391e9c0ec31c15f675dd92cef7e89d41960db3b21",
+    "crates/hemo-surrogate-3d/src/meshgraphnet/inference.rs": "3ab84d5cb106a6e554cb729cb44af844a5fc0426d17ad8d21bcfa6eeeff6bfa5",
+    "crates/hemo-surrogate-3d/src/meshgraphnet/mod.rs": "50a60186d2c1bfcf302567ea93481bdfb562f0ccc8d4a0e11787be4d5a2de239",
+    "crates/hemo-surrogate-3d/src/preprocess/kdtree.rs": "eba03fb25352f8cab79214b373e4b91c6495127cd3e8152d45e5f216f9276e66",
+    "crates/hemo-surrogate-3d/src/preprocess/mod.rs": "f88dddc64118096fdbb8751ed9856c1dd3e3342dd0d081416e9b1c7712a4b5f0",
+    "crates/hemo-surrogate-3d/src/preprocess/volume.rs": "7a69a35a15d7ae7bff11030c57c3ec1029ecc85aec5db9dd283d7691baf83c35",
+    "crates/hemo-surrogate-3d/tests/contracts.rs": "49f9fa5a261a71302f575adb61a0725fa98a787c200c0b4b75a04ba1a4f94579",
+    "crates/hemo-surrogate-3d/tests/fixtures/meshgraphnet.json": "a8ba0a8ba38d822477ed3ba2cf08e59b06bd11f652c4f4bec5440cc1bb0cd823",
+    "crates/hemo-surrogate-3d/tests/fixtures/preprocessing-grid.json": "b1133ef8b3b10ed1a3cd62f6d511515cdc7a4595dd0beda98f64c9731b146d89",
+    "crates/hemo-surrogate-3d/tests/meshgraphnet.rs": "c6dec51d4d354f04d5bd42238483b8090d2097b85b1518946a3a0f1b4b7b5901",
+    "crates/hemo-surrogate-3d/tests/preprocessing.rs": "9d875b9daa043729beda76d3a7d50355c9b7bf68b860627f68becaca07a991b3",
+    "crates/hemo-twin-state/Cargo.toml": "40a6ebb9ca5ae62c322a326f11534b4f9236dd2234f82f9b463e466c73e49fc7",
+    "crates/hemo-twin-state/examples/twin_workflow.rs": "d21226707affb076d1c9ef6c280a2ad5678e4110020d503d9627860e4423b21f",
+    "crates/hemo-twin-state/src/assembly.rs": "19b02ffbbda61e52b53f90735674061bc979cdc439b0442476bc1c21739bc605",
+    "crates/hemo-twin-state/src/assembly/terminals.rs": "4d58e2e827376f0a773c107e4528cb8176e1a40e0630192d3b61d3e2dd9c8b62",
+    "crates/hemo-twin-state/src/lib.rs": "4f004abbc20b18d4c72b940f35d7f9a8b6624721e1d1c8fed085058e8ccdbd97",
+    "crates/hemo-twin-state/src/twin.rs": "ab51b60bb8e4f5b95ee9ea4d7ec5978c22eda0f86f5df39471ad1c1107d05d34",
+    "crates/hemo-twin-state/tests/assembly.rs": "81e30bb2996cb89aedb8c762c1c40c9f1a567354da48493705d439da8cebf1b9",
+    "crates/hemo-twin-state/tests/twin.rs": "dca5df52850c8dc663f8ddb6c0bb30157eb399fed3b5815c0baf5c7ed6c9bcdc",
+    "docs/mcp-tools.json": "eb40aebbaf4660f0c7df83e1a7a30ede6964c4d63e1011cc9d8deab5796268f0",
+    "docs/openapi.json": "77de78907ff24c70e078706ac090e0aaff0d71bf91a759cacd4fb2928b0af692",
+    "scripts/aneug-assets.json": "9a9c952fd425eb152b78deba6318e41b359d7c9dd72ce1de3a36f64c9fa60aed",
+    "scripts/benchmark_intervention.py": "98af48267af5352e526e82f6b4a6676e3ec4f611e00f2eeb6807da6d18f11876",
+    "scripts/export_segnn_grid_fixture.py": "d5f639c3ecdf75bbc03997dfdae00e7570c337cedc1c486d93da6edac461aa16",
+    "scripts/export_segnn_reference.py": "25da5281ded88be9367194da9bb9a44bf73cedc129e1fc1c3f40e7d301f1faa2",
+    "scripts/export_segnn_volume.py": "895a9095e2f1d6bae76e496534cac9e13c48ea2ed26e299c862702a7c419d4df",
+    "scripts/fetch_aneug_assets.py": "8e1ff577a6ede3fa217f12356812f36c659cb7a38795886b4d6883a75eaa9d8a",
+    "scripts/fetch_segnn_assets.py": "ced0f78dfba45c8fd73278f26087f204f46de90dfff47ea157ba25d743d7e67d",
+    "scripts/inspect_aneug_reference.py": "9da91663ecfa2b0ee1aff4507b084272c9379ca7dd2b8456cd0e362e41bf8312",
+    "scripts/meshgraphnet_reference.py": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784",
+    "scripts/requirements-mcp-validation.txt": "56f9fdd81198b24d0fac4a0eec0874c28f58610057f0a8577686a7de656d4008",
+    "scripts/requirements-segnn-reference.txt": "60f950a20f190ae6fdf01b77cd932785dae80036255f3556b23681f16d5f2e75",
+    "scripts/validate_api_workflow.py": "cf69104c55796f3b9b20c4c032cee4c87de6cce15ec594b89fda1ac93307e340",
+    "scripts/validate_boolean_contacts.py": "4b18373767e2e07407ce5872a6da70656962be7348bcfa4f3b3affb0f71b4a29",
+    "scripts/validate_bypass_adapters.py": "6c7ea5af4621fe92f544b110bbd07d5c541bc7453db40d71502e49a0be0c37ce",
+    "scripts/validate_bypass_revision.py": "2e72be0600dd90af8c576f79052ee274ba0eb1c6aaca9ed15ed59a2d4365c81b",
+    "scripts/validate_bypass_workflow.py": "7e6ff1f154d9bbe88140647f430a32fffaae38a50caebf622b0a7207a7edf533",
+    "scripts/validate_centerline_reference.py": "9369ec8c6f2e9feaf98fa9469bd0dafc2ba879127ac01ce8a1a208d0a7a971b2",
+    "scripts/validate_checkpoint_workflow.py": "ce4ea3132c2c23f969e33d24345f7781a8f7136657dbd043fa8bf66ace504638",
+    "scripts/validate_coupling_workflow.py": "3eb5aa35c14a907243d1e00c11b73e2c41fb60cc8947543b21530630234de16a",
+    "scripts/validate_lumen_bypass.py": "e8647a31b65f4c977ec3e84ea9712f70d1ce4b7311b7a6d46de834dca40d34a1",
+    "scripts/validate_mcp_workflow.py": "3fc24b95f8ce4fa6558072e7715455be5a9afbc3da8043f7c71e1718359bd77f",
+    "scripts/validate_meshgraphnet_parity.py": "b20a3b5492a2f7fa7ba8c54fc3400d33c00a4b57bddb07198d35d42ceddfe6b7",
+    "scripts/validate_network_revision.py": "21bd644aef2f8b67eef1390a361023d3fb160064cd3d0d6f4fb4663c8d8fab04",
+    "scripts/validate_resection_adapters.py": "ead373751c6f3949fb8ed90d9d05abc08145290d8f3ab0fffa2c0a0d86f48784",
+    "scripts/validate_resection_geometry.py": "1815501161348b4db9d51ae8444abdd2e1899ad3caf3e0b6a85ae5c35d527ea2",
+    "scripts/validate_resection_revision.py": "80b4610ec1fa787f40f55592cde588de113b5c1bfe4a63021d5345188ba3c855",
+    "scripts/validate_resection_topology.py": "3005dcbc11ffc69d91f607af7b056f0cdf3eee3149beb2c218b1d4f88f9dc1b9",
+    "scripts/validate_segnn_equivariance.py": "946174a2e5e08297a27ea331502373de4a12a85f3bcc99155d07dd3b9c86e204",
+    "scripts/validate_segnn_parity.py": "b98446b8e81b01ad7533847a0ea7459be357ccb8ff2931a115ac2077b207951e",
+    "scripts/validate_segnn_preprocessing.py": "0afe2119189943f51f58908955a1003a83864143dcb1ff9df3fcebe64a7d9b0f",
+    "scripts/validate_session_workflow.py": "3aa35a15d1bba675211dddc6c2ba743aff28a73bec2182ce66c9312d923e3bd6",
+    "scripts/validate_stream_workflow.py": "9f5cc44b207ae35d982057ee579af929cc771b50d375392cf646a2bed99b1b46",
+    "scripts/validate_volume_fields.py": "00cdaf34f32cc62466a15029ba128289c51849964492681c81ca31a146b2591f",
+    "scripts/validate_volume_flow.py": "9d5b97e3e1d0d2f3443b45b0d330f6f612a7036726519d9c79be654e632a5fa2",
+    "scripts/validate_volume_ports.py": "9b12b89925bd7cc56817bb0a23575b6fcf641b5737af2f0ca1c28311f95fd714",
+    "crates/hemo-surrogate-3d/examples/mgn_pulsatile_rollout.rs": "e74ab6ead9015dba8e76919a8816e430d8bbb4cf575bd24b8505a00ff44f59ab",
+    "scripts/train_pulsatile_meshgraphnet.py": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224",
+    "scripts/validate_pulsatile_training.py": "70883b95488a92f50e03501135b2595fda58949fc0580e31d6d68624253bfc59",
+    "scripts/fetch_pulsatile_multicase.py": "cda7987338048c45629af36e2ee47c4c7107dd8a65b828e4a36e2b43a13aa1fd",
+    "scripts/pulsatile-multicase-assets.json": "e35a0d874ef56ecbfeafffc64920307d4d32e01aa1d7650315ff8182efb8e476",
+    "scripts/train_multicase_pulsatile.py": "5ee6793c72545968db45d4f2b554499f2d4e6ef18c607ab22fcc82b54512efc2",
+    "scripts/validate_multicase_pulsatile.py": "da162cebb44d73747ccef86c91dc99648d976fafc26cb44eb74762e2975c9650",
+    "crates/hemo-surrogate-3d/examples/mgn_source_phase.rs": "d00c9c525c5bd27ad2b3c5a8edecb02dcbf130b2c49134c21311ff89303e5b43",
+    "scripts/fetch_phase_operator.py": "36b8ce6fc74e066c7035ca99496254fd735c8a28024343f27a7d49a5ba6a61a0",
+    "scripts/phase-operator-assets.json": "6a677581d786a5df5d091cc99a54b8041e4f07fd9d2cb4eff0a8cba0a5a5e4f8",
+    "scripts/train_phase_operator.py": "503bed31b05ade80213481efe4d526b7b66ef82edc4484788f49e08665589487",
+    "scripts/validate_phase_operator.py": "d0682cb090c7263bc15059cef589a7e24d48df473dd1fcbef38a3e6a487a0ecb",
+    "crates/hemo-fields/examples/volume_reference.rs": "92b700eeffcaf0b4cfb5a5e7cb17cc6de918f6238eea6c23b7146aef502e2440",
+    "crates/hemo-io/examples/vtu_import.rs": "e72f9c1eda495389bb7a2b4bc49bb78829fe7a3eb8e0cb0ef5fd23edc9586c54",
+    "crates/hemo-io/src/vtk_xml.rs": "a1e940a43623b0b56e9a03fbcdf4d8de0e07e3d6dae72baf0aa1f618c0180414",
+    "crates/hemo-io/src/vtu.rs": "12e0444f4cd90cc49029638f6a409477447b89f2aba32aaf555dc13fc372ba08",
+    "crates/hemo-io/tests/vtu.rs": "d98cb500cf231c9a54846de9a40c46e18410b1ebaefa5891bac33469ff8a1cfb",
+    "scripts/prepare_coronary_reference.py": "f182d667821af9467410714401d410ba307b06fefddf0e92b497673168eaac9d",
+    "scripts/validate_coronary_reference.py": "51e40a98939a35c029be788ba91b1c3635b8784754cc23100195fc71a19e245e"
+  },
+  "preceding_snapshot": {
+    "path": "docs/evidence/phase-operator-checks.json",
+    "sha256": "019b372c5efd4c2a7491f964e4353a07df2c1ee3c878395f2f0ef72aa695adf4",
+    "changed_sources": [
+      "Cargo.lock",
+      "crates/hemo-fields/Cargo.toml",
+      "crates/hemo-io/src/lib.rs",
+      "crates/hemo-io/src/vtp.rs"
+    ],
+    "unchanged_sources": 281
+  },
+  "added_files": [
+    "crates/hemo-fields/examples/volume_reference.rs",
+    "crates/hemo-io/examples/vtu_import.rs",
+    "crates/hemo-io/src/vtk_xml.rs",
+    "crates/hemo-io/src/vtu.rs",
+    "crates/hemo-io/tests/vtu.rs",
+    "scripts/prepare_coronary_reference.py",
+    "scripts/validate_coronary_reference.py"
+  ],
+  "commands": [
+    {
+      "name": "fmt-rust199",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5890725210047094,
+      "log": "data/vtu-reference-validation/checks/fmt-rust199.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "workspace-tests-rust199",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 747.3806511129951,
+      "log": "data/vtu-reference-validation/checks/workspace-tests-rust199.log",
+      "log_sha256": "3b8c48c55e022efc81c9450ccdc0972eca579fb6db6e6e9574e53b9587edd78f"
+    },
+    {
+      "name": "clippy-rust199",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.5738086830097018,
+      "log": "data/vtu-reference-validation/checks/clippy-rust199.log",
+      "log_sha256": "1203ccd0c6f3c31c92a0ef89190bd11cba9e4da5ecefb69e3b20bfcc894e0868"
+    },
+    {
+      "name": "gpu-clippy-rust199",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-surrogate-3d",
+        "--all-targets",
+        "--features",
+        "gpu",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.30202345800353214,
+      "log": "data/vtu-reference-validation/checks/gpu-clippy-rust199.log",
+      "log_sha256": "912c89eac38e165639a66ab3c0bb2ee63e3b6bd58415bcc086f70dec90ae57e6"
+    },
+    {
+      "name": "fmt-msrv",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.6532984299992677,
+      "log": "data/vtu-reference-validation/checks/fmt-msrv.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "workspace-tests-msrv",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--workspace",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 837.3065749820089,
+      "log": "data/vtu-reference-validation/checks/workspace-tests-msrv.log",
+      "log_sha256": "6083c9f2c2565488984920a1695768d34bcdbf30dec8277b4848499c25ef7cdf"
+    },
+    {
+      "name": "clippy-msrv",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--workspace",
+        "--all-targets",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.514661155990325,
+      "log": "data/vtu-reference-validation/checks/clippy-msrv.log",
+      "log_sha256": "8186ce36db5e57bcd98190dd9c74087030963034b83f75e7b0494356bdcefb70"
+    },
+    {
+      "name": "gpu-clippy-msrv",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-surrogate-3d",
+        "--all-targets",
+        "--features",
+        "gpu",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.4719988739961991,
+      "log": "data/vtu-reference-validation/checks/gpu-clippy-msrv.log",
+      "log_sha256": "5402c568b01696912ffddd429de6cbfab90bec4aad845c37b0fd2f0ab70847a3"
+    },
+    {
+      "name": "python-syntax",
+      "command": [
+        "python3",
+        "-m",
+        "py_compile",
+        "scripts/prepare_coronary_reference.py",
+        "scripts/validate_coronary_reference.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.063395795004908,
+      "log": "data/vtu-reference-validation/checks/python-syntax.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "build-import",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-io",
+        "--example",
+        "vtu_import"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.1537730010022642,
+      "log": "data/vtu-reference-validation/checks/build-import.log",
+      "log_sha256": "a91a4a5048a721c9cfeed5deb6043827661285139110421fadff7123291e4ee6"
+    },
+    {
+      "name": "build-fields",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "build",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--example",
+        "volume_reference"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.08087735899607651,
+      "log": "data/vtu-reference-validation/checks/build-fields.log",
+      "log_sha256": "7a7bb64a28cdda9b91e6e27f41be455104d929b5d7ad6dd5beca75fc5a47f1f4"
+    },
+    {
+      "name": "native-import",
+      "command": [
+        "target/release/examples/vtu_import",
+        "data/vtu-reference-validation/reference/result.vtu",
+        "data/vtu-reference-validation/reference/native-request.json",
+        "data/vtu-reference-validation/checked-import"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.0987733200017828,
+      "log": "data/vtu-reference-validation/checks/native-import.log",
+      "log_sha256": "04d8d13b4fb39b7d801c8aaee7f358bf5f7a38d727b3f2173670ccedee5f2b70"
+    },
+    {
+      "name": "import-comparison",
+      "command": [
+        "data/surrogate-3d-validation/environment/reference/bin/python",
+        "scripts/validate_coronary_reference.py",
+        "import",
+        "data/vtu-reference-validation/reference",
+        "data/vtu-reference-validation/checked-import",
+        "docs/evidence/vtu-reference-import.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 1.0820982199948048,
+      "log": "data/vtu-reference-validation/checks/import-comparison.log",
+      "log_sha256": "d93364f9215c2010e16c4bef5e99150834b594f209d6b17284e4f1646a103184"
+    },
+    {
+      "name": "native-fields",
+      "command": [
+        "target/release/examples/volume_reference",
+        "data/vtu-reference-validation/reference/result.vtu",
+        "data/vtu-reference-validation/fields-request.json",
+        "data/vtu-reference-validation/checked-fields"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.2931757970072795,
+      "log": "data/vtu-reference-validation/checks/native-fields.log",
+      "log_sha256": "54eb1da57c5c30430d000f781c2f32670d41bd98e42a2dc938459a8c60b9a7b3"
+    },
+    {
+      "name": "fields-comparison",
+      "command": [
+        "data/surrogate-3d-validation/environment/reference/bin/python",
+        "scripts/validate_coronary_reference.py",
+        "fields",
+        "data/vtu-reference-validation/reference",
+        "data/vtu-reference-validation/checked-fields",
+        "docs/evidence/vtu-reference-physical.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.673741765000159,
+      "log": "data/vtu-reference-validation/checks/fields-comparison.log",
+      "log_sha256": "e64a34a0543198ffd286bade7a2ffda38c5193db8969b9233177b00fd35d9686"
+    },
+    {
+      "name": "native-import-repeat",
+      "command": [
+        "target/release/examples/vtu_import",
+        "data/vtu-reference-validation/reference/result.vtu",
+        "data/vtu-reference-validation/reference/native-request.json",
+        "data/vtu-reference-validation/checked-import-repeat"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.9291424149996601,
+      "log": "data/vtu-reference-validation/checks/native-import-repeat.log",
+      "log_sha256": "7911b019145e3b1fa90c5fa9744789cd3021ea6bcf241d33f997878d76225f99"
+    },
+    {
+      "name": "native-fields-repeat",
+      "command": [
+        "target/release/examples/volume_reference",
+        "data/vtu-reference-validation/reference/result.vtu",
+        "data/vtu-reference-validation/fields-request.json",
+        "data/vtu-reference-validation/checked-fields-repeat"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.112664912987384,
+      "log": "data/vtu-reference-validation/checks/native-fields-repeat.log",
+      "log_sha256": "54eb1da57c5c30430d000f781c2f32670d41bd98e42a2dc938459a8c60b9a7b3"
+    },
+    {
+      "name": "guards-and-repeats",
+      "command": [
+        "python3",
+        "data/vtu-reference-validation/checks/rejections.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.8879070750117535,
+      "log": "data/vtu-reference-validation/checks/guards-and-repeats.log",
+      "log_sha256": "bfa5b190a93d1370c359f1dcb4e3a68eefd9d3a5d68491fa2d7dcefb1eb66a33"
+    }
+  ],
+  "scope": "Bounded VTU import and full public coronary mesh/field/port numerical validation under declared CGS conversion. No physiological unit/time or trained-model acceptance.",
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "independent_patient_validation": false,
+  "full_system_complete": false,
+  "collector_recovery": {
+    "reason": "Initial collector stopped before build-import because a preflight build log already used that filename. Completed commands were revalidated by source hashes, exact command arguments, exit codes and log hashes; they were not rerun.",
+    "initial_collector_sha256": "bb4c96fba239f80bc9955c558ca88afed52bdcf13f09c42e35e19edaef7b0306",
+    "initial_collector_log_sha256": "27a4dc9b4dc624c891fbecd3b1ce7679d034ac10b771a8cd6b41f7d4f455a05a"
+  },
+  "workspace_tests": {
+    "rust199": 351,
+    "msrv": 351
+  },
+  "reference": {
+    "schema": "hemo-coronary-reference-v1",
+    "case": "0140_H_CORO_KD",
+    "input_archives": {
+      "0140_H_CORO_KD.zip": "9ed57201cd4b5531285cc0d1e7a8e15ef7d2d7895cba9edb889f46ccf8551d52",
+      "0140_H_CORO_KD_3D_RIGID_VTU.zip": "85f41b28f9e2821ea7cb75c40f01a24275ec8e83d55440a9e577d6ed636f4807"
+    },
+    "points": 106315,
+    "tetrahedra": 583400,
+    "boundary_faces": 41974,
+    "snapshots": 20,
+    "selected_field_arrays": 61,
+    "project_result_coordinates_exact_by_global_id": true,
+    "project_result_cells_exact_by_global_id": true,
+    "boundary_partition_complete_disjoint": true,
+    "boundary_owner_global_element_ids_exact": true,
+    "boundaries": [
+      {
+        "id": 1,
+        "name": "walls_combined",
+        "faces": 39543,
+        "points": 19876,
+        "area_source_units_squared": 44.21939052395009
+      },
+      {
+        "id": 2,
+        "name": "cap_aorta",
+        "faces": 328,
+        "points": 181,
+        "area_source_units_squared": 0.4564035165404344
+      },
+      {
+        "id": 3,
+        "name": "cap_aorta_br1",
+        "faces": 277,
+        "points": 153,
+        "area_source_units_squared": 0.37632777023648356
+      },
+      {
+        "id": 4,
+        "name": "cap_aorta_br2",
+        "faces": 130,
+        "points": 74,
+        "area_source_units_squared": 0.1136040931828404
+      },
+      {
+        "id": 5,
+        "name": "cap_aorta_br3",
+        "faces": 132,
+        "points": 75,
+        "area_source_units_squared": 0.12228204245950441
+      },
+      {
+        "id": 6,
+        "name": "cap_lca1",
+        "faces": 162,
+        "points": 92,
+        "area_source_units_squared": 0.017604285549689107
+      },
+      {
+        "id": 7,
+        "name": "cap_lca2",
+        "faces": 201,
+        "points": 113,
+        "area_source_units_squared": 0.025974998428491977
+      },
+      {
+        "id": 8,
+        "name": "cap_rca1",
+        "faces": 194,
+        "points": 109,
+        "area_source_units_squared": 0.025265178949752786
+      },
+      {
+        "id": 9,
+        "name": "inflow",
+        "faces": 1007,
+        "points": 537,
+        "area_source_units_squared": 2.057795584678053
+      }
+    ],
+    "diagnostics": [
+      {
+        "source_step_suffix": 4000,
+        "pressure_range_source_units": [
+          48798.09012644071,
+          49498.134051133784
+        ],
+        "maximum_speed_source_units": 24.58205345567411,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.0001253393281178128,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 49385.64404194349
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 1.9391483726086187,
+            "area_mean_pressure_source_units": 49390.17034168352
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.6162049427080765,
+            "area_mean_pressure_source_units": 49415.255152589656
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.4929128509529958,
+            "area_mean_pressure_source_units": 49330.2479038542
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.5250657133786123,
+            "area_mean_pressure_source_units": 49354.69365379437
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.1739516021993273,
+            "area_mean_pressure_source_units": 48916.94942384304
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3193371888882095,
+            "area_mean_pressure_source_units": 48809.9567842175
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.32061117508680237,
+            "area_mean_pressure_source_units": 49211.36020878716
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -5.387106506494525,
+            "area_mean_pressure_source_units": 49441.11935659057
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4050,
+        "pressure_range_source_units": [
+          47237.09670279085,
+          48952.09563749407
+        ],
+        "maximum_speed_source_units": 13.54400096615928,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.0008376380526034797,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 47627.46926203209
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 1.9699612463654252,
+            "area_mean_pressure_source_units": 47285.499843737154
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.714775335242275,
+            "area_mean_pressure_source_units": 47363.751390839185
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.5040443921363582,
+            "area_mean_pressure_source_units": 47241.3830301548
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.5361668262199775,
+            "area_mean_pressure_source_units": 47260.47314440145
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": -0.03237316231223702,
+            "area_mean_pressure_source_units": 48816.26358098626
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": -0.045517684412055184,
+            "area_mean_pressure_source_units": 48948.08732153251
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.04043940917291457,
+            "area_mean_pressure_source_units": 47763.04834929888
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -4.688334000465261,
+            "area_mean_pressure_source_units": 47774.19774077102
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4100,
+        "pressure_range_source_units": [
+          57909.310800392996,
+          78307.72960247101
+        ],
+        "maximum_speed_source_units": 122.47135041069768,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.0002012405591852659,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 70499.6583376881
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 22.643164461305435,
+            "area_mean_pressure_source_units": 57962.141073685445
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 27.500244832541508,
+            "area_mean_pressure_source_units": 65571.35081086471
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 6.595389710173986,
+            "area_mean_pressure_source_units": 60458.396610474265
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 6.88998851691598,
+            "area_mean_pressure_source_units": 60013.4654830823
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.1973002256593034,
+            "area_mean_pressure_source_units": 76839.12191219666
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3403161528225792,
+            "area_mean_pressure_source_units": 76775.75363143548
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.6408679826369429,
+            "area_mean_pressure_source_units": 77032.81777368924
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -64.80747312261492,
+            "area_mean_pressure_source_units": 78011.28683391753
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4150,
+        "pressure_range_source_units": [
+          71085.48944239815,
+          92320.20979464565
+        ],
+        "maximum_speed_source_units": 187.20966073107962,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00013246984435411058,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 86222.25921743599
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 44.61140053445713,
+            "area_mean_pressure_source_units": 77323.76475350384
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 38.2097807996548,
+            "area_mean_pressure_source_units": 81750.09405551339
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 10.347269393138546,
+            "area_mean_pressure_source_units": 75949.06731992333
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 10.50820149299946,
+            "area_mean_pressure_source_units": 74602.17215970064
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.1904577640593615,
+            "area_mean_pressure_source_units": 89761.0304112265
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3221247773926596,
+            "area_mean_pressure_source_units": 89688.98196569421
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.6604460552074967,
+            "area_mean_pressure_source_units": 90707.24712688007
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -104.8495483470651,
+            "area_mean_pressure_source_units": 91430.65599940982
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4200,
+        "pressure_range_source_units": [
+          81912.76667490098,
+          105071.45908095296
+        ],
+        "maximum_speed_source_units": 203.43232002097935,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.00021280303237047882,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 98397.22870266225
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 49.27310217192868,
+            "area_mean_pressure_source_units": 90890.4607503453
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 40.868519664252645,
+            "area_mean_pressure_source_units": 94552.08443421403
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 11.3991606298539,
+            "area_mean_pressure_source_units": 88038.17351437923
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 11.0403166606609,
+            "area_mean_pressure_source_units": 84439.98721024102
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.2015208270651703,
+            "area_mean_pressure_source_units": 101224.72413777799
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.34041437958350446,
+            "area_mean_pressure_source_units": 101147.58507485167
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.7342359123044992,
+            "area_mean_pressure_source_units": 102151.41517805502
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -113.85748304868164,
+            "area_mean_pressure_source_units": 102858.31379936381
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4250,
+        "pressure_range_source_units": [
+          90449.4243779386,
+          114528.52897119665
+        ],
+        "maximum_speed_source_units": 200.29370198089845,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.00027154317564342945,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 106948.39901747521
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 47.49169297805155,
+            "area_mean_pressure_source_units": 100767.1771513534
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 39.445542914949826,
+            "area_mean_pressure_source_units": 104358.50423662456
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 11.201223741466537,
+            "area_mean_pressure_source_units": 97410.73660526695
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 11.068239295098206,
+            "area_mean_pressure_source_units": 93216.70843372581
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.19593689288389793,
+            "area_mean_pressure_source_units": 109157.91583488489
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3350407047985512,
+            "area_mean_pressure_source_units": 109088.9274426351
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.7562601537080494,
+            "area_mean_pressure_source_units": 109857.9774273149
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -110.49420822413225,
+            "area_mean_pressure_source_units": 110514.97247554967
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4300,
+        "pressure_range_source_units": [
+          96022.04924945644,
+          115425.48072102609
+        ],
+        "maximum_speed_source_units": 177.18870687705407,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.00013842211611464483,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 108716.16222243958
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 40.955794808456,
+            "area_mean_pressure_source_units": 106349.80359855053
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 32.03289406865201,
+            "area_mean_pressure_source_units": 108297.95507621794
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 9.664841694300158,
+            "area_mean_pressure_source_units": 102491.30564758998
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 10.081374356468686,
+            "area_mean_pressure_source_units": 99031.01387685449
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.1508221295048722,
+            "area_mean_pressure_source_units": 109263.93948937871
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.2689577267364377,
+            "area_mean_pressure_source_units": 109208.03085056896
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.626075842937013,
+            "area_mean_pressure_source_units": 109597.71115775748
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -93.78089904917128,
+            "area_mean_pressure_source_units": 109761.52008476798
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4350,
+        "pressure_range_source_units": [
+          87768.98020137518,
+          100644.38286092962
+        ],
+        "maximum_speed_source_units": 99.22084504910995,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.007040844522905987,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 93422.39973214375
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 20.365376252118264,
+            "area_mean_pressure_source_units": 100432.23669647433
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 8.389641113764434,
+            "area_mean_pressure_source_units": 96201.80991672818
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 4.5370921310980314,
+            "area_mean_pressure_source_units": 96089.11500482126
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 5.506971022840959,
+            "area_mean_pressure_source_units": 94702.79747388567
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.11142833057062222,
+            "area_mean_pressure_source_units": 87948.78361174323
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.21456408795177934,
+            "area_mean_pressure_source_units": 87777.81542867953
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.3506779479895497,
+            "area_mean_pressure_source_units": 88961.40387596074
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -39.46871004181074,
+            "area_mean_pressure_source_units": 89045.19347663273
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4400,
+        "pressure_range_source_units": [
+          80153.33232813021,
+          87370.89835989581
+        ],
+        "maximum_speed_source_units": 62.47058564140004,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00596179114634432,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 83963.70976793095
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 0.19848238459957473,
+            "area_mean_pressure_source_units": 87295.26837824701
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": -2.633171488601618,
+            "area_mean_pressure_source_units": 84195.44333819124
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.5091743310835565,
+            "area_mean_pressure_source_units": 85247.06352882979
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 1.4854573861756382,
+            "area_mean_pressure_source_units": 85573.94115191151
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.3957864675329133,
+            "area_mean_pressure_source_units": 80498.00460811387
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.7029360142797132,
+            "area_mean_pressure_source_units": 80190.69228770075
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.7070793035085261,
+            "area_mean_pressure_source_units": 81733.02277755679
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -1.3597826074319586,
+            "area_mean_pressure_source_units": 82722.8146686267
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4450,
+        "pressure_range_source_units": [
+          79176.53825490033,
+          82424.81667943143
+        ],
+        "maximum_speed_source_units": 60.58688990239678,
+        "net_outward_flow_source_units_cubed_per_source_time": -0.0006018033191810268,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 81522.54528932144
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": -1.4691157915813122,
+            "area_mean_pressure_source_units": 80825.15784086504
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.3470246112000988,
+            "area_mean_pressure_source_units": 81363.55690276266
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.6193197353877888,
+            "area_mean_pressure_source_units": 80989.20561290995
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.9825540706623571,
+            "area_mean_pressure_source_units": 80904.544656897
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.46801698062397823,
+            "area_mean_pressure_source_units": 79734.09659337984
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.8229418908633227,
+            "area_mean_pressure_source_units": 79218.54519941693
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.790650956483677,
+            "area_mean_pressure_source_units": 81214.88877426655
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -3.5619942569590917,
+            "area_mean_pressure_source_units": 82420.35275234132
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4500,
+        "pressure_range_source_units": [
+          76650.84141793336,
+          79418.99514076498
+        ],
+        "maximum_speed_source_units": 57.351407660949356,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.0011251621846591897,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 78864.95143473118
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.404116161522379,
+            "area_mean_pressure_source_units": 78225.59592887695
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 3.3932321693344223,
+            "area_mean_pressure_source_units": 78907.7898193371
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 1.1828842113206994,
+            "area_mean_pressure_source_units": 78638.86303953
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 1.4249115227299773,
+            "area_mean_pressure_source_units": 78513.38219060528
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.42351029445337457,
+            "area_mean_pressure_source_units": 77247.88861068444
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.7499862923741807,
+            "area_mean_pressure_source_units": 76687.0629552802
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.7148665115296919,
+            "area_mean_pressure_source_units": 78470.13907765412
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -10.292382001080066,
+            "area_mean_pressure_source_units": 79408.37958249592
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4550,
+        "pressure_range_source_units": [
+          72819.54650762044,
+          75503.22247417453
+        ],
+        "maximum_speed_source_units": 50.95554323638786,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.0004733446187931145,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 75057.93479695842
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 3.525636566276202,
+            "area_mean_pressure_source_units": 75274.67507238132
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 2.8237033163908034,
+            "area_mean_pressure_source_units": 75230.48133648059
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.988023662338726,
+            "area_mean_pressure_source_units": 75119.87045275755
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 1.222929110015943,
+            "area_mean_pressure_source_units": 75224.01399506192
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.37695634364430675,
+            "area_mean_pressure_source_units": 73325.49586960702
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.6750329482075392,
+            "area_mean_pressure_source_units": 72850.64838328633
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.6535509525974909,
+            "area_mean_pressure_source_units": 74318.11459269216
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -10.265359554852218,
+            "area_mean_pressure_source_units": 75103.47035886004
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4600,
+        "pressure_range_source_units": [
+          69312.94113439179,
+          71703.89410371784
+        ],
+        "maximum_speed_source_units": 47.59664647465914,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00038360715473362283,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 71341.9279196265
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.891112234461322,
+            "area_mean_pressure_source_units": 71638.20756999234
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 2.2331046896891413,
+            "area_mean_pressure_source_units": 71483.79648008333
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.7474716099423594,
+            "area_mean_pressure_source_units": 71388.26631085889
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.8919807544204889,
+            "area_mean_pressure_source_units": 71509.63129053089
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.3508747590417407,
+            "area_mean_pressure_source_units": 69740.93996652764
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.6325721761907944,
+            "area_mean_pressure_source_units": 69341.63223930342
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.6227892697991209,
+            "area_mean_pressure_source_units": 70640.91421681092
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -8.369521886390233,
+            "area_mean_pressure_source_units": 71378.37234868809
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4650,
+        "pressure_range_source_units": [
+          66318.75391719847,
+          68273.68615620413
+        ],
+        "maximum_speed_source_units": 45.06122388653326,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00031145803514809334,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 68062.21087186149
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.539405287204492,
+            "area_mean_pressure_source_units": 68180.34267108644
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 2.1680147215917542,
+            "area_mean_pressure_source_units": 68158.57734428374
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.6767718000984471,
+            "area_mean_pressure_source_units": 68018.54561699873
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.7611442559691581,
+            "area_mean_pressure_source_units": 68106.98163383851
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.32864012892504735,
+            "area_mean_pressure_source_units": 66692.01124446015
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.5946609402465061,
+            "area_mean_pressure_source_units": 66345.10851572902
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.592232573619622,
+            "area_mean_pressure_source_units": 67509.58439169465
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -7.6605582496198785,
+            "area_mean_pressure_source_units": 68193.60895988946
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4700,
+        "pressure_range_source_units": [
+          63377.728417062855,
+          65192.81287127416
+        ],
+        "maximum_speed_source_units": 43.59517299152631,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00026167394893394924,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 64989.89977653301
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.5401811521212343,
+            "area_mean_pressure_source_units": 65060.91127806244
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 2.182558727317273,
+            "area_mean_pressure_source_units": 65085.985264481365
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.6700389147370979,
+            "area_mean_pressure_source_units": 64942.55851638221
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.7300740634229176,
+            "area_mean_pressure_source_units": 65010.40484905446
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.3177031965957213,
+            "area_mean_pressure_source_units": 63718.89218279588
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.5754430372357848,
+            "area_mean_pressure_source_units": 63403.058669319704
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.567823379142607,
+            "area_mean_pressure_source_units": 64492.629957554425
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -7.5835607966237015,
+            "area_mean_pressure_source_units": 65125.67825468747
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4750,
+        "pressure_range_source_units": [
+          60585.6253723608,
+          62219.09447925341
+        ],
+        "maximum_speed_source_units": 40.61967737702179,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.0002232485271447815,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 62027.02255578775
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.497795927228017,
+            "area_mean_pressure_source_units": 62116.46219357866
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 2.089730093908733,
+            "area_mean_pressure_source_units": 62128.11910482454
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.642535403079198,
+            "area_mean_pressure_source_units": 62000.87009261278
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.692648385509772,
+            "area_mean_pressure_source_units": 62060.72610994332
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.2932983706653551,
+            "area_mean_pressure_source_units": 60888.0893783361
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.5320806109854985,
+            "area_mean_pressure_source_units": 60608.2428507921
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.5300654266187529,
+            "area_mean_pressure_source_units": 61568.88754637974
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -7.277930969468182,
+            "area_mean_pressure_source_units": 62126.89525455355
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4800,
+        "pressure_range_source_units": [
+          58053.29885236248,
+          59428.102982987744
+        ],
+        "maximum_speed_source_units": 37.238236553892605,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00022572104208434807,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 59240.440586317636
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.34048964831475,
+            "area_mean_pressure_source_units": 59346.58316533375
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.9215135360567002,
+            "area_mean_pressure_source_units": 59337.417181793375
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.5930228015048518,
+            "area_mean_pressure_source_units": 59229.11446197617
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.6354713043728144,
+            "area_mean_pressure_source_units": 59281.49656461315
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.2659073401283158,
+            "area_mean_pressure_source_units": 58303.34175638038
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.48244401049084706,
+            "area_mean_pressure_source_units": 58072.94638846234
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.4843128669133727,
+            "area_mean_pressure_source_units": 58837.64978507159
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -6.722935786739567,
+            "area_mean_pressure_source_units": 59300.50206910605
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4850,
+        "pressure_range_source_units": [
+          55699.14323346681,
+          56859.633642594425
+        ],
+        "maximum_speed_source_units": 33.0251913278431,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00020870821959995123,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 56682.02347612523
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 2.1288889501672177,
+            "area_mean_pressure_source_units": 56779.3060690461
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.7432899435605325,
+            "area_mean_pressure_source_units": 56762.428279779495
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.5387027116669374,
+            "area_mean_pressure_source_units": 56670.26659183061
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.5743132578795143,
+            "area_mean_pressure_source_units": 56713.346332771405
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.23527931899886637,
+            "area_mean_pressure_source_units": 55902.421235517024
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.42693261533876975,
+            "area_mean_pressure_source_units": 55715.84502930417
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.430462258517856,
+            "area_mean_pressure_source_units": 56352.35855086924
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -6.077660347910094,
+            "area_mean_pressure_source_units": 56727.891098091786
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4900,
+        "pressure_range_source_units": [
+          53539.32914083778,
+          54475.56297390015
+        ],
+        "maximum_speed_source_units": 28.944049957713045,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00014679442504311746,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 54328.269306746784
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 1.9772709621759677,
+            "area_mean_pressure_source_units": 54377.17276553538
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.64881100675311,
+            "area_mean_pressure_source_units": 54380.04299850531
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.5052039364149633,
+            "area_mean_pressure_source_units": 54290.51043680431
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.5366988407554805,
+            "area_mean_pressure_source_units": 54324.22034156073
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.20462499208113977,
+            "area_mean_pressure_source_units": 53703.26798691728
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3725658857921364,
+            "area_mean_pressure_source_units": 53553.2790167827
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.3757930072093385,
+            "area_mean_pressure_source_units": 54083.61106439663
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -5.620821836757093,
+            "area_mean_pressure_source_units": 54385.27340054185
+          }
+        ]
+      },
+      {
+        "source_step_suffix": 4950,
+        "pressure_range_source_units": [
+          51538.8240754276,
+          52219.341563799826
+        ],
+        "maximum_speed_source_units": 25.252596011327935,
+        "net_outward_flow_source_units_cubed_per_source_time": 0.00013348293833598257,
+        "ports": [
+          {
+            "id": 1,
+            "outward_flow_source_units": 0.0,
+            "area_mean_pressure_source_units": 52101.99161853927
+          },
+          {
+            "id": 2,
+            "outward_flow_source_units": 1.9470302935295485,
+            "area_mean_pressure_source_units": 52100.677412795994
+          },
+          {
+            "id": 3,
+            "outward_flow_source_units": 1.6448166695215007,
+            "area_mean_pressure_source_units": 52128.347693404336
+          },
+          {
+            "id": 4,
+            "outward_flow_source_units": 0.49972122800031504,
+            "area_mean_pressure_source_units": 52035.35698307983
+          },
+          {
+            "id": 5,
+            "outward_flow_source_units": 0.5307665139443568,
+            "area_mean_pressure_source_units": 52062.25249132597
+          },
+          {
+            "id": 6,
+            "outward_flow_source_units": 0.17566582869732272,
+            "area_mean_pressure_source_units": 51664.07218562399
+          },
+          {
+            "id": 7,
+            "outward_flow_source_units": 0.3222130386754304,
+            "area_mean_pressure_source_units": 51550.27074868133
+          },
+          {
+            "id": 8,
+            "outward_flow_source_units": 0.3244277571571085,
+            "area_mean_pressure_source_units": 51927.76142696276
+          },
+          {
+            "id": 9,
+            "outward_flow_source_units": -5.444507846587246,
+            "area_mean_pressure_source_units": 52162.70711436968
+          }
+        ]
+      }
+    ],
+    "physical_units_verified": false,
+    "timestamps_verified": false,
+    "declared_si_admission_scale": 0.01,
+    "scale_status": "CGS hypothesis from solver density 1.06 and viscosity 0.04; not embedded unit metadata",
+    "scientific_model_acceptance": false,
+    "full_system_complete": false,
+    "wall_seconds": 4.612065530993277,
+    "python": "3.11.14 (main, Oct 14 2025, 21:26:53) [Clang 20.1.4 ]",
+    "numpy": "1.26.4",
+    "script_sha256": "f182d667821af9467410714401d410ba307b06fefddf0e92b497673168eaac9d",
+    "output_sha256": {
+      "KDR13.svpre": "3338232ebb513ac757209b1a813464d91b69087dcf47f938b67b0a2d8f610c38",
+      "LICENSE": "cdee83acc36c86d5a07a40a7fdc056ecdd4c008b3d43dc5a9a5edc60b9fe538c",
+      "coronaryModel.txt": "23fb389a8accbeebd790963d8c5acc974a492594d01e0db4be1c950bc62b0838",
+      "fields.npz": "4b69dc7c8c9c244c00b7440abb4906afb1d57afee4fb79b12fa505a1cb620cad",
+      "mesh.npz": "8c136c148a4df14219e8f5a2fa3798950a8aff0a1e053f491ceb7787feb00214",
+      "native-request.json": "7e1b3e56b34b901aca85954ac9c2adc65e64e5c8ddc5ab537caa27bdfa1f6b01",
+      "result.vtu": "bab59266f6709d8655fa2d371f17e74bcaaf11267f62ea861af530122d4260f8",
+      "solver.inp": "c0da3796a2b1e320d8cf4105b5d969f9a8a6976a3523a4350e80870753614ea5"
+    }
+  },
+  "collector_sha256": "0a3106fd21cc1ecf0ae0e6eb97fbce87dbe1d6f765ccca5642d1c1ced82b9335",
+  "rejections_sha256": "57238e0bcd13ceeb0d82d55e7a3e18a758df0eb35c98c6ec202fdd57a5ab29f1",
+  "guards": {
+    "passed": true,
+    "rejection_checks": [
+      {
+        "binary": "vtu_import",
+        "case": "schema",
+        "exit_code": 1,
+        "stderr": "Error: \"request schema\"\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "unknown",
+        "exit_code": 1,
+        "stderr": "Error: Error(\"unknown field `untrusted`, expected one of `schema`, `point_arrays`, `metres_per_source_unit`\", line: 1, column: 2757)\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "scale",
+        "exit_code": 1,
+        "stderr": "Error: \"invalid coordinate scale\"\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "missing-field",
+        "exit_code": 1,
+        "stderr": "Error: InvalidInput(\"malformed or inconsistent input data\")\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "wrong-shape",
+        "exit_code": 1,
+        "stderr": "Error: InvalidInput(\"malformed or inconsistent input data\")\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "duplicate-field",
+        "exit_code": 1,
+        "stderr": "Error: InvalidInput(\"VTU field selection\")\n"
+      },
+      {
+        "binary": "vtu_import",
+        "case": "existing-output",
+        "exit_code": 1,
+        "stderr": "Error: \"output directory must not exist\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "schema",
+        "exit_code": 1,
+        "stderr": "Error: \"invalid research field request\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "units-claim",
+        "exit_code": 1,
+        "stderr": "Error: \"invalid research field request\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "scale",
+        "exit_code": 1,
+        "stderr": "Error: \"invalid research field request\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "boundary-count",
+        "exit_code": 1,
+        "stderr": "Error: \"boundary count mismatch\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "boundary-identity",
+        "exit_code": 1,
+        "stderr": "Error: \"exact boundary vertex correspondence required\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "snapshot-id",
+        "exit_code": 1,
+        "stderr": "Error: \"invalid research field request\"\n"
+      },
+      {
+        "binary": "volume_reference",
+        "case": "existing-output",
+        "exit_code": 1,
+        "stderr": "Error: \"output directory must not exist\"\n"
+      }
+    ],
+    "exact_binary_repeats": [
+      "checked-import/positions.f64",
+      "checked-import/cells.u32",
+      "checked-import/array-000.f64",
+      "checked-import/array-001.f64",
+      "checked-import/array-002.f64",
+      "checked-import/array-003.f64",
+      "checked-import/array-004.f64",
+      "checked-import/array-005.f64",
+      "checked-import/array-006.f64",
+      "checked-import/array-007.f64",
+      "checked-import/array-008.f64",
+      "checked-import/array-009.f64",
+      "checked-import/array-010.f64",
+      "checked-import/array-011.f64",
+      "checked-import/array-012.f64",
+      "checked-import/array-013.f64",
+      "checked-import/array-014.f64",
+      "checked-import/array-015.f64",
+      "checked-import/array-016.f64",
+      "checked-import/array-017.f64",
+      "checked-import/array-018.f64",
+      "checked-import/array-019.f64",
+      "checked-import/array-020.f64",
+      "checked-import/array-021.f64",
+      "checked-import/array-022.f64",
+      "checked-import/array-023.f64",
+      "checked-import/array-024.f64",
+      "checked-import/array-025.f64",
+      "checked-import/array-026.f64",
+      "checked-import/array-027.f64",
+      "checked-import/array-028.f64",
+      "checked-import/array-029.f64",
+      "checked-import/array-030.f64",
+      "checked-import/array-031.f64",
+      "checked-import/array-032.f64",
+      "checked-import/array-033.f64",
+      "checked-import/array-034.f64",
+      "checked-import/array-035.f64",
+      "checked-import/array-036.f64",
+      "checked-import/array-037.f64",
+      "checked-import/array-038.f64",
+      "checked-import/array-039.f64",
+      "checked-import/array-040.f64",
+      "checked-import/array-041.f64",
+      "checked-import/array-042.f64",
+      "checked-import/array-043.f64",
+      "checked-import/array-044.f64",
+      "checked-import/array-045.f64",
+      "checked-import/array-046.f64",
+      "checked-import/array-047.f64",
+      "checked-import/array-048.f64",
+      "checked-import/array-049.f64",
+      "checked-import/array-050.f64",
+      "checked-import/array-051.f64",
+      "checked-import/array-052.f64",
+      "checked-import/array-053.f64",
+      "checked-import/array-054.f64",
+      "checked-import/array-055.f64",
+      "checked-import/array-056.f64",
+      "checked-import/array-057.f64",
+      "checked-import/array-058.f64",
+      "checked-import/array-059.f64",
+      "checked-import/array-060.f64",
+      "checked-fields/first-gradient.f64",
+      "checked-fields/first-boundary-traction.f64"
+    ],
+    "reports_exact_except_wall_times": true
+  },
+  "artifacts_sha256": {
+    "docs/evidence/vtu-reference-import.json": "d93364f9215c2010e16c4bef5e99150834b594f209d6b17284e4f1646a103184",
+    "docs/evidence/vtu-reference-physical.json": "e64a34a0543198ffd286bade7a2ffda38c5193db8969b9233177b00fd35d9686"
+  },
+  "native_binaries": {
+    "vtu_import": "dbc2cd251ceb3734ad79ee2e215d52813744748d5994a3d823930b9c169e80ce",
+    "volume_reference": "e22d658b8dbf4aae4825c125d808c285191ef0fcf357bc523efc0237631a2ad7"
+  },
+  "recorded_utc": "2026-10-26T06:27:55.255275+00:00"
+}

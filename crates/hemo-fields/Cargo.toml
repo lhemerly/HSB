@@ -10,6 +10,8 @@ hemo-core.workspace = true
 hemo-geom.workspace = true
 
 [dev-dependencies]
+hemo-io.workspace = true
+serde.workspace = true
 serde_json.workspace = true
 hemo-coupling.workspace = true
 hemo-solver-0d.workspace = true

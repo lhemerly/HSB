@@ -259,3 +259,22 @@ The [research training/export workflow](pulsatile-training.md) now fits explicit
 The subsequent [geometry-separated experiment](pulsatile-multicase.md) uses four pinned synthetic cases, training on two and freezing validation-selected weights before loading the evaluation case. Update 3,000 of 6,000 improves held-out one-step velocity (2.076% relative L2) and pressure against persistence and linear extrapolation. Its 78-step forecast fails against persistence for both fields: velocity error is 73.487% versus 40.859%. The [software record](evidence/pulsatile-multicase-checks.json) pins 280 sources and 21 successful commands, with all preceding 276 sources unchanged. It verifies training-only statistics, fixed geometry splits, selection chronology, seven artifact/overwrite guards, all 15 normalized stages and full 78-step CPU/Vulkan trajectories on validation and evaluation geometries. Exact native repeats pass; no Rust change or new Cargo test run is claimed. One synthetic held-out geometry is not independent patient validation, and it becomes development data if subsequent changes use this result.
 
 The [direct geometry/index operator](direct-phase-operator.md) removes true CFD fields from the inference input and predicts all 80 snapshots independently. A 176,836-parameter fit selects update 1,500 of 6,000, but fails the validation pressure comparison against training-only nearest-point transfer (118.535 versus 59.551 source-unit RMSE). The fresh `stable_5` case is acquired and byte-verified but remains unopened. An initial metric precision issue is corrected; the deterministic rerun reproduces exactly the same weights and selection loss. The [check record](evidence/phase-operator-checks.json) pins 285 sources and 18 successful commands, with all preceding 280 unchanged. Rust 1.99/1.88 lint/format, all 19 normalized CPU/Vulkan stages, complete 80-snapshot field parity, exact repeats and 17 input/freeze/query-order checks pass. A separate public coronary-reference preflight preserves labelled boundaries, a volume mesh, 20 field-array suffixes and closed-loop solver inputs; field decoding, correspondence and physical unit/time validation remain pending.
+
+## Imported tetrahedral fields and coronary correspondence
+
+The [bounded VTU reader and native physical workflow](vtu-reference.md) now decode
+that coronary reference and verify all 106,315 points, 583,400 tetrahedra and
+61 selected nodal arrays. The wall and eight ports form an exact, disjoint,
+complete 41,974-face exterior partition; source global node and owning element
+identities match. A research example passes the fields through the existing
+gradient, traction and port APIs under explicit coordinate/velocity/pressure
+scales, with 762 independent numerical comparisons across 20 snapshots. The
+physical library still depends only on core and geometry. The [regression
+record](evidence/vtu-reference-checks.json) pins 292 sources and 18 successful
+commands: 351 workspace tests on each of Rust 1.99 and 1.88, formatting/lint,
+14 rejection checks, 65 exact binary repeats and full-volume numerical checks.
+It covers this addition and the shared VTP codec refactor. The CGS interpretation has supporting source evidence but no
+case-file unit metadata; physical timestamps, trained 3D inference, conservative
+coupled stepping, general volume generation/labeling and physiological API
+integration remain unfinished. No clinical acceptance follows from importing
+the publisher's CFD results.

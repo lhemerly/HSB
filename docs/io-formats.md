@@ -2,7 +2,7 @@
 
 `hemo-io` depends only on core types and geometry within the workspace. `MeshParser`, `DicomSeriesParser` and `VisualizationExporter` are replaceable synchronous ports. Network workers can invoke them without coupling parsers to HTTP, sessions, solvers or the retained dataset. They perform no filesystem or network access.
 
-## Mesh inputs
+## Surface mesh inputs
 
 All mesh inputs return a validated `TriangleMesh` in metres. STL, PLY and VTP require an explicit metres/millimetres option. glTF/GLB uses metres as specified by its format. Exactly coincident vertices are welded and unused vertices removed; nearby samples are never silently moved. Manifold validation and repair remain the responsibility of the geometry/twin construction stage.
 
@@ -16,6 +16,24 @@ All mesh inputs return a validated `TriangleMesh` in metres. STL, PLY and VTP re
 PLY/VTP concave planar polygons use ear clipping after checks for self-crossing edges, repeated vertices and planarity. The operation has a cumulative work budget. Non-planar polygons return an explicit error instead of producing an arbitrary fan.
 
 The VTP layout follows the [VTK XML format](https://docs.vtk.org/en/latest/vtk_file_formats/vtkxml_file_format.html). In base64-appended files, offsets count encoded file positions, not decoded bytes. Both separately padded compression headers and ordinary contiguous base64 are accepted. glTF traversal and accessor layout follow the [glTF 2.0 specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+
+## Tetrahedral research inputs
+
+The separate [`vtu::read_tetrahedral`](vtu-reference.md) interface reads one serial
+linear-tetrahedron `UnstructuredGrid` piece and explicitly selected nodal arrays.
+It shares the VTP numeric codec, preserves vertex/cell order and performs no
+welding. Source coordinates and field values remain unscaled; `into_si` requires
+an explicit coordinate conversion and performs the geometry module's complete
+tetrahedral admission. Fields retain source units until the caller converts
+them. It does not infer physical time, pressure reference or anatomical labels.
+
+Defaults are 500 MB input and cumulative decoded scalar storage, 250,000 points,
+1,500,000 cells and 256 selected arrays with at most 16 components each. External
+pieces, non-tetrahedral cells, mismatched selections, nonfinite values and lossy
+64-bit integer conversions are rejected. Unselected attributes are not decoded
+or certified. This research interface is not part of the REST/MCP surface mesh
+format enum. The [public coronary workflow](vtu-reference.md) documents the exact
+full-volume reference checks and the remaining physical interpretation limits.
 
 ## DICOM volumes
 

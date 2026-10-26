@@ -1,6 +1,7 @@
 //! Bounded, in-memory clinical and geometry IO. Parsers never open files,
 //! resolve URLs, or retain arbitrary source metadata. Every format uses the
-//! same limits and produces validated SI geometry or physical input types.
+//! bounded admission. Surface parsers produce SI geometry; the VTU research
+//! reader retains declared source units until an explicit SI conversion.
 pub mod clinical;
 pub mod dicom;
 pub mod export;
@@ -9,7 +10,9 @@ mod mesh;
 mod ply;
 mod stl;
 mod util;
+mod vtk_xml;
 mod vtp;
+pub mod vtu;
 
 use hemo_core::{Error, Result};
 pub use mesh::{BufferMeshParser, GeometryUnits, MeshFormat, MeshParser, ParseOptions};

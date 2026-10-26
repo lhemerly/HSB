@@ -1,0 +1,290 @@
+//! Bounded serial linear-tetrahedron VTU ingestion with explicit field selection.
+//! Coordinates and selected values retain source units. No units, timestamps,
+//! anatomical labels or pressure reference are inferred from names or ranges.
+use crate::{
+    util::{integer, malformed, product},
+    vtk_xml::{Arrays, child, index, integer_type, named_array, split_appended},
+};
+use hemo_core::{Error, Result};
+use hemo_geom::{
+    Point3,
+    volume::{TetrahedralMesh, VolumeLimits},
+};
+use zeroize::Zeroize;
+
+#[derive(Debug, Clone, Copy)]
+pub struct VtuLimits {
+    pub input_bytes: usize,
+    /// Cumulative decoded f64 scalar storage, including topology arrays.
+    /// Input, XML, decompression buffers and mesh admission use additional memory.
+    pub decoded_bytes: usize,
+    pub vertices: usize,
+    pub cells: usize,
+    pub selected_arrays: usize,
+}
+impl Default for VtuLimits {
+    fn default() -> Self {
+        Self {
+            input_bytes: 500_000_000,
+            decoded_bytes: 500_000_000,
+            vertices: 250_000,
+            cells: 1_500_000,
+            selected_arrays: 256,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct PointArrayRequest<'a> {
+    pub name: &'a str,
+    pub components: usize,
+}
+
+#[derive(Debug)]
+pub struct PointArray {
+    name: String,
+    components: usize,
+    values: Vec<f64>,
+}
+impl PointArray {
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+    pub fn components(&self) -> usize {
+        self.components
+    }
+    /// Interleaved components in unchanged source point order and source units.
+    pub fn values(&self) -> &[f64] {
+        &self.values
+    }
+}
+impl Drop for PointArray {
+    fn drop(&mut self) {
+        self.values.zeroize();
+    }
+}
+
+#[derive(Debug)]
+pub struct TetrahedralSource {
+    positions: Vec<[f64; 3]>,
+    cells: Vec<[u32; 4]>,
+    arrays: Vec<PointArray>,
+}
+impl TetrahedralSource {
+    pub fn positions_source_units(&self) -> &[[f64; 3]] {
+        &self.positions
+    }
+    pub fn cells(&self) -> &[[u32; 4]] {
+        &self.cells
+    }
+    pub fn point_arrays(&self) -> &[PointArray] {
+        &self.arrays
+    }
+
+    /// The caller declares the coordinate unit conversion. This does not certify
+    /// its provenance or convert field values. Full geometric/topological mesh
+    /// admission occurs here, preserving point and cell order.
+    pub fn into_si(
+        mut self,
+        metres_per_source_unit: f64,
+        limits: VolumeLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<ImportedVolume> {
+        if !metres_per_source_unit.is_finite() || metres_per_source_unit <= 0.0 {
+            return Err(Error::InvalidInput(
+                "positive finite source-to-metre scale required",
+            ));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let vertices = self
+            .positions
+            .iter()
+            .map(|p| {
+                Point3::new(
+                    p[0] * metres_per_source_unit,
+                    p[1] * metres_per_source_unit,
+                    p[2] * metres_per_source_unit,
+                )
+            })
+            .collect();
+        let mesh =
+            TetrahedralMesh::new(vertices, std::mem::take(&mut self.cells), limits, cancelled)?;
+        Ok(ImportedVolume {
+            mesh,
+            arrays: std::mem::take(&mut self.arrays),
+        })
+    }
+}
+impl Drop for TetrahedralSource {
+    fn drop(&mut self) {
+        self.positions.zeroize();
+        self.cells.zeroize();
+    }
+}
+
+#[derive(Debug)]
+pub struct ImportedVolume {
+    pub mesh: TetrahedralMesh,
+    arrays: Vec<PointArray>,
+}
+impl ImportedVolume {
+    /// Fields still have source units, with exactly the mesh's point order.
+    pub fn point_arrays(&self) -> &[PointArray] {
+        &self.arrays
+    }
+}
+
+/// Decode one self-contained piece containing only VTK_TETRA (type 10).
+/// Unrequested attributes are not decoded or certified. No source code, path,
+/// external piece or URL is executed/resolved. Integer values beyond the exact
+/// f64 integer range are rejected by the shared decoder.
+pub fn read_tetrahedral(
+    bytes: &[u8],
+    requested: &[PointArrayRequest<'_>],
+    limits: VtuLimits,
+    cancelled: impl Fn() -> bool,
+) -> Result<TetrahedralSource> {
+    let check = || {
+        if cancelled() {
+            Err(Error::Cancelled)
+        } else {
+            Ok(())
+        }
+    };
+    check()?;
+    if bytes.is_empty() {
+        return Err(malformed());
+    }
+    if bytes.len() > limits.input_bytes || requested.len() > limits.selected_arrays {
+        return Err(Error::ResourceLimit("VTU input or field selection"));
+    }
+    for (i, r) in requested.iter().enumerate() {
+        if r.name.is_empty()
+            || r.name.len() > 256
+            || !(1..=16).contains(&r.components)
+            || requested[..i].iter().any(|old| old.name == r.name)
+        {
+            return Err(Error::InvalidInput("VTU field selection"));
+        }
+    }
+    let (xml, appended) = split_appended(bytes)?;
+    let text = std::str::from_utf8(&xml).map_err(|_| malformed())?;
+    let doc = roxmltree::Document::parse_with_options(
+        text,
+        roxmltree::ParsingOptions {
+            allow_dtd: false,
+            nodes_limit: 1_000_000,
+            ..Default::default()
+        },
+    )
+    .map_err(|_| malformed())?;
+    let root = doc.root_element();
+    if !root.has_tag_name("VTKFile") || root.attribute("type") != Some("UnstructuredGrid") {
+        return Err(Error::Unsupported(
+            "VTK dataset must be serial UnstructuredGrid",
+        ));
+    }
+    let arrays = Arrays::new(root, appended, limits.decoded_bytes)?;
+    let piece = child(child(root, "UnstructuredGrid")?, "Piece")?;
+    let n = integer(piece.attribute("NumberOfPoints").ok_or_else(malformed)?)?;
+    let c = integer(piece.attribute("NumberOfCells").ok_or_else(malformed)?)?;
+    if n > limits.vertices || n > u32::MAX as usize || c > limits.cells || c > u32::MAX as usize {
+        return Err(Error::ResourceLimit("VTU point or cell count"));
+    }
+    if n < 4 || c == 0 {
+        return Err(malformed());
+    }
+    let node = child(child(piece, "Points")?, "DataArray")?;
+    if node.attribute("NumberOfComponents") != Some("3")
+        || !matches!(node.attribute("type"), Some("Float32" | "Float64"))
+    {
+        return Err(malformed());
+    }
+    let count = product(n, 3, limits.decoded_bytes / 8)?;
+    let p = arrays.read(node, count)?;
+    if p.len() != count {
+        return Err(malformed());
+    }
+    let positions = p.as_chunks::<3>().0.to_vec();
+    drop(p);
+    check()?;
+    let cell_node = child(piece, "Cells")?;
+    let read_indices = |name, count| -> Result<Vec<f64>> {
+        let node = named_array(cell_node, name)?;
+        if !node.attribute("type").is_some_and(integer_type) {
+            return Err(malformed());
+        }
+        let result = arrays.read(node, count)?;
+        if result.len() != count {
+            return Err(malformed());
+        }
+        Ok(result)
+    };
+    let types = read_indices("types", c)?;
+    if types.iter().any(|&t| t != 10.0) {
+        return Err(Error::Unsupported(
+            "VTU cells must all be linear tetrahedra",
+        ));
+    }
+    drop(types);
+    let ends = read_indices("offsets", c)?;
+    let count = product(c, 4, limits.decoded_bytes / 8)?;
+    if ends
+        .iter()
+        .enumerate()
+        .any(|(i, &end)| end != (4 * (i + 1)) as f64)
+    {
+        return Err(malformed());
+    }
+    drop(ends);
+    check()?;
+    let connectivity = read_indices("connectivity", count)?;
+    let mut cells = Vec::with_capacity(c);
+    for ids in connectivity.as_chunks::<4>().0 {
+        let mut cell = [0; 4];
+        for (i, &id) in ids.iter().enumerate() {
+            cell[i] = index(id, n - 1)? as u32;
+        }
+        let mut sorted = cell;
+        sorted.sort_unstable();
+        if sorted.windows(2).any(|w| w[0] == w[1]) {
+            return Err(malformed());
+        }
+        cells.push(cell);
+    }
+    drop(connectivity);
+    let mut selected = Vec::with_capacity(requested.len());
+    if !requested.is_empty() {
+        let point_data = child(piece, "PointData")?;
+        for r in requested {
+            check()?;
+            let mut found = point_data.children().filter(|node| {
+                node.has_tag_name("DataArray") && node.attribute("Name") == Some(r.name)
+            });
+            let node = found.next().ok_or_else(malformed)?;
+            if found.next().is_some()
+                || integer(node.attribute("NumberOfComponents").unwrap_or("1"))? != r.components
+            {
+                return Err(malformed());
+            }
+            let count = product(n, r.components, limits.decoded_bytes / 8)?;
+            let values = arrays.read(node, count)?;
+            if values.len() != count {
+                return Err(malformed());
+            }
+            selected.push(PointArray {
+                name: r.name.to_owned(),
+                components: r.components,
+                values,
+            });
+        }
+    }
+    check()?;
+    Ok(TetrahedralSource {
+        positions,
+        cells,
+        arrays: selected,
+    })
+}

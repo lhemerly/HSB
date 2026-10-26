@@ -1,0 +1,11 @@
+{
+  "schema": "hemo-coronary-import-comparison-v1",
+  "passed": true,
+  "positions_exact": 106315,
+  "tetrahedra_exact": 583400,
+  "selected_arrays_exact": 61,
+  "boundary_faces": 41974,
+  "volume_m3_under_declared_scale": 1.1277200790007573e-05,
+  "scientific_units_acceptance": false,
+  "full_system_complete": false
+}

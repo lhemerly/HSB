@@ -1,0 +1,1650 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Bounded tetrahedral VTU import and public coronary reference: decoded fields, exact project/result/boundary correspondence, native SI postprocessing under declared unverified CGS scales, 762 independent numerical comparisons, 351 workspace tests per compiler, repeatability and rejection checks. Includes source interpretation evidence, licenses, original/resumed collectors and all logs. No trained model, physiological unit/time or whole-system acceptance.",
+  "archive": "heart-vtu-coronary-reference-2026-10-26.tar.zst",
+  "archive_bytes": 560299130,
+  "archive_sha256": "1ff2123f4c7695b0ef51195f2cb0dab30e8ab009be8da3a32e573c6cf7758ef1",
+  "excluded_rebuildable_directories": [],
+  "records": [
+    {
+      "path": "data/vtu-reference-validation/case-associated-paper.html",
+      "kind": "file",
+      "bytes": 205210,
+      "sha256": "c73cc3585b7da56dbe2f54de792ff872779460784cb79ecd1873380575178847"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields/first-boundary-traction.f64",
+      "kind": "file",
+      "bytes": 1007376,
+      "sha256": "b72ac21a4bdee30e090d9cf998397563f859b71b5e67ad1e731b0939b2a1d419"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields/first-gradient.f64",
+      "kind": "file",
+      "bytes": 42004800,
+      "sha256": "0857dae568bfd0a01685695091ee43aad005908c9aabd720e4a8e600a9fff502"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields/observations.json",
+      "kind": "file",
+      "bytes": 51394,
+      "sha256": "2b76f4469f96d3507160a1754078f0830c9c35be967e902a213492ad3eaa3cc8"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields-repeat/first-boundary-traction.f64",
+      "kind": "file",
+      "bytes": 1007376,
+      "sha256": "b72ac21a4bdee30e090d9cf998397563f859b71b5e67ad1e731b0939b2a1d419"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields-repeat/first-gradient.f64",
+      "kind": "file",
+      "bytes": 42004800,
+      "sha256": "0857dae568bfd0a01685695091ee43aad005908c9aabd720e4a8e600a9fff502"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-fields-repeat/observations.json",
+      "kind": "file",
+      "bytes": 51392,
+      "sha256": "a914865b40e3f9a5a9d9f493e6f062b162726e3d64f5a4ac7f3f74be5acb20ab"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-000.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "da535cff8785d3619800488f76c8a9206a0a17e7bbc8397f9bef1ae7f7dd9f05"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-001.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "063483c5bf410464eb356e92466589db3a0f2f9e13682b2bb1606ece59bb3c9e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-002.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "68c446ad08debe2a15711c928f7a460a3869e3cd836ef56a0ddfc5b8750acca8"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-003.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4acb1a04a64287822661450da60c4b7957a9d6e9e02f39da63208c57c0ddb4c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-004.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "27db310cc1c4c621cf1ddcc3c6faca54e906b2445e59a82a638432efb08a0778"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-005.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "fb9eac0c6e795caf15d2727a5fd38e9d0b233b8ebb0d5c6fd7d47c2ada2ef568"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-006.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "621e16d1b8edb5ba4f9cedeea6f07dc7a837056c07273e05e2ec6b6455399374"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-007.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "1befaf786f61ac6e1e2032d79d62239c96b3cf8cbd0b59e4b79cabc8ac6a05a8"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-008.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "b161b0243653a5d2a848c13fa2e17a8dc1f256600731edce91bf1a7d0d7120a7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-009.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "885c9579d23bad12f81cbce896bec09b0788ee368ac3dbb3929cab39c31fa0c5"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-010.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "6ae8e497e453b254749fb38a76c97b284b33a35c28f771ec1af83e68ec9b72a1"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-011.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "680e46dcde25a1a0e70f03f10b7e6e693628e05cd5359e3bfd58a7659f07cc99"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-012.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "58ad9099bd6416875201941c192f18f854c00e1b79ca55fdb9c112d0259d846d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-013.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eca91cdb4a9b006048d16533551359561b53a5b803f88f2ff812c627a50c4c65"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-014.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "8f33825487c0d3b8daf040c3aed7e0e8b4efd5dbc2b1cbf43a9c76d27906fdc7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-015.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "c09f8583ef2da4a5090e964747f7bbb9befe9d714b38621a2819d3c1e5005b1e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-016.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "3d219d79ff9a2591996a335e680228619dc5abc7ec7351732af2ac0a68cfb017"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-017.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "150936b7728c91a0428901eb8693a03d22a1e007f9056085d74e447854de43a6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-018.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "9781506d065b524d6b3bbb08d702eb8deb778ad8e761d23a6afa6f1001854321"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-019.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eddc626ed3f8300cdd0cc774c2bd9df714898ef2eef332f4a9f625f4157ebc9a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-020.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0e95456f0e8b2650de863f67a6fbe3e3c056d6ae294dac8f5cc17455f4c078b4"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-021.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "6cf54d1464ce9fe012bc2ec10c5cde28095ab5aedb77cf4a33adab4048c5e879"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-022.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "aa8127db613590df9b884184a18ac0f4617da5217cfd4427cb651a2203fcf2c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-023.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ba7e653a6374e2b1a0ed7f0ae0e661ccf39078923ae8e66a5b8739f6fcc0f2e0"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-024.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f425bd05a9a3ae9aaf9dddb1aec4d5ebf67b8967123dcb122f54a669f193f96b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-025.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "91b3151a22184ae88fcca5ef37571a8d6171cbaefba7fea8aed7ed261b6cef63"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-026.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "66469104485360fb219477c86b363776e80c91cc5696ce80be0941270621aa27"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-027.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45ad161c65ea7e7330031d19bef89776be772a3164fb19061c8f48680aa2db4e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-028.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "d15fabb20ddd9eceb4e2a4c8eb17d6c94d450b05b65d010d3aa24b57d4c31ae7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-029.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45e1c5bbc85110a38605406b8a201cea7306cc69c556aff2d9dcaf87b085081b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-030.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2574c20e5fd643b64ff8c6eedcd74f0b272694d3e13561f717618c5945225be2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-031.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "c302a213369ca902d642f53bc20bb7b5a7421988ddb9fcf9b5616b7f3145242e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-032.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f35b675a657adea7a1e2a8b6daaa7c4e20db76862377cfa7a6210b0cda73adf9"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-033.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "3f10530882e3accdf8b111515db952bc3193df838d792115adc5909f2131c2b5"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-034.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "9b798a6c2bc194960315c1d868859ad25991761a27c166991dc7cfe98272a09b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-035.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2d42696d16acca2f4b3ef06f0ce73a771a94045b55afc33324310d04e5657300"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-036.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e13b9d7ca019226eb9f0b655f76aff6b686d31de77e64c05bd8d8f78dd496660"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-037.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "8b94bddbca9be74fbfea64ab1b8dcc90d0821085ddaef338a4610c30978adfcf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-038.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "18a9f49e74355950803b3d0ce7d26748e3b2573df50fbefdc0770a35db5a321c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-039.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "04b67000626dac03e7fdaceda2a141284c90c2179690ba6e09a844b83956ff9b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-040.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2d80b496e3f0ccad2c162bf52f77b6adb4ee8720f00a973320914a5773266f7d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-041.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ab2fca6f43d6f569211b2c72fc9fb72f371fd0f99778a60e3d083cb65e4b661c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-042.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "763ece87b17ea15aab249ae19f08b41e895a37998bde7345d213b1995b1f4eb2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-043.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "7276587e81e491784d98782333d8dc8e5de81f7cf2823ab1d51821d31719ec5d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-044.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2c7e925e817aa43eb0ab3819a60ea977ce3a2a17b8e2c8686eafdb36d989fe33"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-045.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2fa7b17ac86abcc9b196f298288fda58a122cdcbaf30ae20198a1efc7097d53e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-046.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "62aba8562467f34f4534aaf869d2385f7ea98987439287f433bff907f465db6a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-047.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e126797b7f26d6c9606a2fbeebf8d6dd4c09c908f5c1e27a949da48bc3da0958"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-048.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "82472ace8935f13a547b7fd4c5079e1fa0e79bc947caa903e6e2750732c698ba"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-049.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "71a71ed0beec23d122230267eeace64b2dc99dd6ae5c86ad57c02414f7041b83"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-050.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "df371383a34a7d7243bec76bdfb3898e9bc6a71eb6f261e48b4a890d8fffb6e4"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-051.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4d650c298d8c749f4ebcfed9f85cbc81d97ed1d3692dc130d5691fd40a177a59"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-052.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "5292ac0d462cd7b8e7b8e60ff8e50ae22b44779056f92cde12e3419b33bcc059"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-053.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "30f5b8a45d8bb356ba06c913161b0ee953de64e1808286f9efecbe327d5348cf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-054.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "453c626eb201f74dc54a63c1d7d9456e3dd2041db3b8f14a0cfbcec150e064e2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-055.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2cf4646ebbd7c82421e457a6e080337042443d37c3c2d077952f40d4a49d031c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-056.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4b0cb802640b78ad0c511f298da8eaaf69e133785e2423e395eef8068cdb9509"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-057.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f2c05f4f5cc5038c183a41c0b336655772228b88c90ccd32b749744a6c725023"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-058.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "ed60a694365bce03d77783bc5fcc4ab4bb4bd67ba59ccef5294d639bc56e4c94"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-059.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4126bf929a481c27d8f6a3d7fa87facc3fbdd71c0efe49f3fa709189a82e6806"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/array-060.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0317cac31d31df8bfede8b1476fbda7c8f7d19242699a096923de67ebdb61b85"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f9b1533a1529492e08d45ece663dab516bf5c336a4d7b597bc2383e549bba959"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import/result.json",
+      "kind": "file",
+      "bytes": 10402,
+      "sha256": "0e8bec5d1675567acb39440b38bd01e2a148a24505f16c07a6c8ee65db373598"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-000.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "da535cff8785d3619800488f76c8a9206a0a17e7bbc8397f9bef1ae7f7dd9f05"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-001.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "063483c5bf410464eb356e92466589db3a0f2f9e13682b2bb1606ece59bb3c9e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-002.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "68c446ad08debe2a15711c928f7a460a3869e3cd836ef56a0ddfc5b8750acca8"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-003.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4acb1a04a64287822661450da60c4b7957a9d6e9e02f39da63208c57c0ddb4c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-004.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "27db310cc1c4c621cf1ddcc3c6faca54e906b2445e59a82a638432efb08a0778"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-005.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "fb9eac0c6e795caf15d2727a5fd38e9d0b233b8ebb0d5c6fd7d47c2ada2ef568"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-006.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "621e16d1b8edb5ba4f9cedeea6f07dc7a837056c07273e05e2ec6b6455399374"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-007.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "1befaf786f61ac6e1e2032d79d62239c96b3cf8cbd0b59e4b79cabc8ac6a05a8"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-008.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "b161b0243653a5d2a848c13fa2e17a8dc1f256600731edce91bf1a7d0d7120a7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-009.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "885c9579d23bad12f81cbce896bec09b0788ee368ac3dbb3929cab39c31fa0c5"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-010.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "6ae8e497e453b254749fb38a76c97b284b33a35c28f771ec1af83e68ec9b72a1"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-011.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "680e46dcde25a1a0e70f03f10b7e6e693628e05cd5359e3bfd58a7659f07cc99"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-012.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "58ad9099bd6416875201941c192f18f854c00e1b79ca55fdb9c112d0259d846d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-013.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eca91cdb4a9b006048d16533551359561b53a5b803f88f2ff812c627a50c4c65"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-014.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "8f33825487c0d3b8daf040c3aed7e0e8b4efd5dbc2b1cbf43a9c76d27906fdc7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-015.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "c09f8583ef2da4a5090e964747f7bbb9befe9d714b38621a2819d3c1e5005b1e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-016.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "3d219d79ff9a2591996a335e680228619dc5abc7ec7351732af2ac0a68cfb017"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-017.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "150936b7728c91a0428901eb8693a03d22a1e007f9056085d74e447854de43a6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-018.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "9781506d065b524d6b3bbb08d702eb8deb778ad8e761d23a6afa6f1001854321"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-019.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eddc626ed3f8300cdd0cc774c2bd9df714898ef2eef332f4a9f625f4157ebc9a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-020.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0e95456f0e8b2650de863f67a6fbe3e3c056d6ae294dac8f5cc17455f4c078b4"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-021.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "6cf54d1464ce9fe012bc2ec10c5cde28095ab5aedb77cf4a33adab4048c5e879"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-022.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "aa8127db613590df9b884184a18ac0f4617da5217cfd4427cb651a2203fcf2c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-023.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ba7e653a6374e2b1a0ed7f0ae0e661ccf39078923ae8e66a5b8739f6fcc0f2e0"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-024.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f425bd05a9a3ae9aaf9dddb1aec4d5ebf67b8967123dcb122f54a669f193f96b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-025.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "91b3151a22184ae88fcca5ef37571a8d6171cbaefba7fea8aed7ed261b6cef63"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-026.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "66469104485360fb219477c86b363776e80c91cc5696ce80be0941270621aa27"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-027.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45ad161c65ea7e7330031d19bef89776be772a3164fb19061c8f48680aa2db4e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-028.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "d15fabb20ddd9eceb4e2a4c8eb17d6c94d450b05b65d010d3aa24b57d4c31ae7"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-029.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45e1c5bbc85110a38605406b8a201cea7306cc69c556aff2d9dcaf87b085081b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-030.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2574c20e5fd643b64ff8c6eedcd74f0b272694d3e13561f717618c5945225be2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-031.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "c302a213369ca902d642f53bc20bb7b5a7421988ddb9fcf9b5616b7f3145242e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-032.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f35b675a657adea7a1e2a8b6daaa7c4e20db76862377cfa7a6210b0cda73adf9"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-033.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "3f10530882e3accdf8b111515db952bc3193df838d792115adc5909f2131c2b5"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-034.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "9b798a6c2bc194960315c1d868859ad25991761a27c166991dc7cfe98272a09b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-035.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2d42696d16acca2f4b3ef06f0ce73a771a94045b55afc33324310d04e5657300"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-036.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e13b9d7ca019226eb9f0b655f76aff6b686d31de77e64c05bd8d8f78dd496660"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-037.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "8b94bddbca9be74fbfea64ab1b8dcc90d0821085ddaef338a4610c30978adfcf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-038.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "18a9f49e74355950803b3d0ce7d26748e3b2573df50fbefdc0770a35db5a321c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-039.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "04b67000626dac03e7fdaceda2a141284c90c2179690ba6e09a844b83956ff9b"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-040.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2d80b496e3f0ccad2c162bf52f77b6adb4ee8720f00a973320914a5773266f7d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-041.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ab2fca6f43d6f569211b2c72fc9fb72f371fd0f99778a60e3d083cb65e4b661c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-042.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "763ece87b17ea15aab249ae19f08b41e895a37998bde7345d213b1995b1f4eb2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-043.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "7276587e81e491784d98782333d8dc8e5de81f7cf2823ab1d51821d31719ec5d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-044.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2c7e925e817aa43eb0ab3819a60ea977ce3a2a17b8e2c8686eafdb36d989fe33"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-045.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2fa7b17ac86abcc9b196f298288fda58a122cdcbaf30ae20198a1efc7097d53e"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-046.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "62aba8562467f34f4534aaf869d2385f7ea98987439287f433bff907f465db6a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-047.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e126797b7f26d6c9606a2fbeebf8d6dd4c09c908f5c1e27a949da48bc3da0958"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-048.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "82472ace8935f13a547b7fd4c5079e1fa0e79bc947caa903e6e2750732c698ba"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-049.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "71a71ed0beec23d122230267eeace64b2dc99dd6ae5c86ad57c02414f7041b83"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-050.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "df371383a34a7d7243bec76bdfb3898e9bc6a71eb6f261e48b4a890d8fffb6e4"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-051.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4d650c298d8c749f4ebcfed9f85cbc81d97ed1d3692dc130d5691fd40a177a59"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-052.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "5292ac0d462cd7b8e7b8e60ff8e50ae22b44779056f92cde12e3419b33bcc059"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-053.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "30f5b8a45d8bb356ba06c913161b0ee953de64e1808286f9efecbe327d5348cf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-054.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "453c626eb201f74dc54a63c1d7d9456e3dd2041db3b8f14a0cfbcec150e064e2"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-055.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2cf4646ebbd7c82421e457a6e080337042443d37c3c2d077952f40d4a49d031c"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-056.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4b0cb802640b78ad0c511f298da8eaaf69e133785e2423e395eef8068cdb9509"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-057.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f2c05f4f5cc5038c183a41c0b336655772228b88c90ccd32b749744a6c725023"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-058.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "ed60a694365bce03d77783bc5fcc4ab4bb4bd67ba59ccef5294d639bc56e4c94"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-059.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4126bf929a481c27d8f6a3d7fa87facc3fbdd71c0efe49f3fa709189a82e6806"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/array-060.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0317cac31d31df8bfede8b1476fbda7c8f7d19242699a096923de67ebdb61b85"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f9b1533a1529492e08d45ece663dab516bf5c336a4d7b597bc2383e549bba959"
+    },
+    {
+      "path": "data/vtu-reference-validation/checked-import-repeat/result.json",
+      "kind": "file",
+      "bytes": 10394,
+      "sha256": "8fa0897cda150d909fb76ce0e87e51d691efc0a8cfdfbe2a28d1858ac7e8e729"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/build-fields.log",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "7a7bb64a28cdda9b91e6e27f41be455104d929b5d7ad6dd5beca75fc5a47f1f4"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/build-import.log",
+      "kind": "file",
+      "bytes": 322,
+      "sha256": "a91a4a5048a721c9cfeed5deb6043827661285139110421fadff7123291e4ee6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 90080,
+      "sha256": "28bc06f8b30f8871918983732b8b29732404d6325da02c957f38acdc2e3c4458"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/clippy-initial.log",
+      "kind": "file",
+      "bytes": 812,
+      "sha256": "1c74244876e53433bf6299cdebac803fcfb825fcc3221370c3fd1a2d8e7421bf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/clippy-msrv.log",
+      "kind": "file",
+      "bytes": 892,
+      "sha256": "8186ce36db5e57bcd98190dd9c74087030963034b83f75e7b0494356bdcefb70"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/clippy-rust199.log",
+      "kind": "file",
+      "bytes": 412,
+      "sha256": "1203ccd0c6f3c31c92a0ef89190bd11cba9e4da5ecefb69e3b20bfcc894e0868"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/fields-check-initial.log",
+      "kind": "file",
+      "bytes": 255,
+      "sha256": "76f35115288acb0a201d049bf569daff402445b091151f697d077478be0b29d0"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/fields-comparison.log",
+      "kind": "file",
+      "bytes": 16488,
+      "sha256": "e64a34a0543198ffd286bade7a2ffda38c5193db8969b9233177b00fd35d9686"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/fmt-msrv.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/fmt-rust199.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/gpu-clippy-msrv.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "5402c568b01696912ffddd429de6cbfab90bec4aad845c37b0fd2f0ab70847a3"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/gpu-clippy-rust199.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "912c89eac38e165639a66ab3c0bb2ee63e3b6bd58415bcc086f70dec90ae57e6"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-boundary-count.json",
+      "kind": "file",
+      "bytes": 1060685,
+      "sha256": "c649d0628ffa4eb4c54dcd6e0284066628bcd5ddfe099e4ee0b690722ed1bb85"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-boundary-identity.json",
+      "kind": "file",
+      "bytes": 1060719,
+      "sha256": "c6adf3d639d37113fd72abf931d6e1c7d4775f7470b777f490d74a6c7dab643d"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-existing/keep",
+      "kind": "file",
+      "bytes": 4,
+      "sha256": "6ca7ea2feefc88ecb5ed6356ed963f47dc9137f82526fdd25d618ea626d0803f"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-scale.json",
+      "kind": "file",
+      "bytes": 1060711,
+      "sha256": "631f24c0997b6db89a3fc2c304618778df8afb7864b457e1f69d5b647a40817a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-schema.json",
+      "kind": "file",
+      "bytes": 1060680,
+      "sha256": "5a7425ce4e95ff56f96d79b7cff4dfa5231f7bc11fa0c3370aae9665aedaa919"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-snapshot-id.json",
+      "kind": "file",
+      "bytes": 1060714,
+      "sha256": "958833040cd6266ca2b96b810f955f49b6306d114f5f42c086b4938124a1147a"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/volume_reference-units-claim.json",
+      "kind": "file",
+      "bytes": 1060706,
+      "sha256": "88a45605d14df9104f9685fd9778e07205e8ae87023e202cab1ff793aea7ee21"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-duplicate-field.json",
+      "kind": "file",
+      "bytes": 2788,
+      "sha256": "476d76f2a9c9fba8859738fc75e09797e0cb37b3823841d711b035ed3602cb5f"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-existing/keep",
+      "kind": "file",
+      "bytes": 4,
+      "sha256": "6ca7ea2feefc88ecb5ed6356ed963f47dc9137f82526fdd25d618ea626d0803f"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-missing-field.json",
+      "kind": "file",
+      "bytes": 2740,
+      "sha256": "5451769f2d9ae176eeefbc13194f9474d862cb701e73a22fa57c84bdf947a858"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-scale.json",
+      "kind": "file",
+      "bytes": 2742,
+      "sha256": "15e35bd7e929aae48b7887d19ac0af5dde98cf578e3304f5e43063cd6ae378fc"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-schema.json",
+      "kind": "file",
+      "bytes": 2730,
+      "sha256": "4e7856cecd3652b9533c926822eefc7a995372915ba27ef5d3464bde0ed90def"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-unknown.json",
+      "kind": "file",
+      "bytes": 2764,
+      "sha256": "2b79274f88a65826d4d6bbd3d41caa0dac1d1a1d20fb34807fc3d3a90208fe20"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards/vtu_import-wrong-shape.json",
+      "kind": "file",
+      "bytes": 2745,
+      "sha256": "c10d380179ae10bc93b19a43372220fc4a26be4b07cb4f0eb7bd884179cd03cf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/guards-and-repeats.log",
+      "kind": "file",
+      "bytes": 45,
+      "sha256": "bfa5b190a93d1370c359f1dcb4e3a68eefd9d3a5d68491fa2d7dcefb1eb66a33"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/import-comparison.log",
+      "kind": "file",
+      "bytes": 321,
+      "sha256": "d93364f9215c2010e16c4bef5e99150834b594f209d6b17284e4f1646a103184"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/io-tests-initial.log",
+      "kind": "file",
+      "bytes": 6782,
+      "sha256": "2a96198811e5fa9b8aa5bd7fb7f14cd34dfad43343eddc248ea0b143528f0975"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/native-fields-repeat.log",
+      "kind": "file",
+      "bytes": 67,
+      "sha256": "54eb1da57c5c30430d000f781c2f32670d41bd98e42a2dc938459a8c60b9a7b3"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/native-fields.log",
+      "kind": "file",
+      "bytes": 67,
+      "sha256": "54eb1da57c5c30430d000f781c2f32670d41bd98e42a2dc938459a8c60b9a7b3"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/native-import-repeat.log",
+      "kind": "file",
+      "bytes": 7285,
+      "sha256": "7911b019145e3b1fa90c5fa9744789cd3021ea6bcf241d33f997878d76225f99"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/native-import.log",
+      "kind": "file",
+      "bytes": 7293,
+      "sha256": "04d8d13b4fb39b7d801c8aaee7f358bf5f7a38d727b3f2173670ccedee5f2b70"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/preflight-build-fields.log",
+      "kind": "file",
+      "bytes": 214,
+      "sha256": "4f37d2906a8ecae71a00d233a55748aac4bd73a85e2f3c48bb4513b21ff6705f"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/preflight-build-import.log",
+      "kind": "file",
+      "bytes": 2323,
+      "sha256": "57d08e623e58f52d12d099a08e12076d7a5cda327f99bb61217a741a15d050e0"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/python-syntax.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/rejections.py",
+      "kind": "file",
+      "bytes": 3185,
+      "sha256": "57238e0bcd13ceeb0d82d55e7a3e18a758df0eb35c98c6ec202fdd57a5ab29f1"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/run_checks-initial.py",
+      "kind": "file",
+      "bytes": 5068,
+      "sha256": "bb4c96fba239f80bc9955c558ca88afed52bdcf13f09c42e35e19edaef7b0306"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 5921,
+      "sha256": "0a3106fd21cc1ecf0ae0e6eb97fbce87dbe1d6f765ccca5642d1c1ced82b9335"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/workspace-tests-msrv.log",
+      "kind": "file",
+      "bytes": 46509,
+      "sha256": "6083c9f2c2565488984920a1695768d34bcdbf30dec8277b4848499c25ef7cdf"
+    },
+    {
+      "path": "data/vtu-reference-validation/checks/workspace-tests-rust199.log",
+      "kind": "file",
+      "bytes": 52569,
+      "sha256": "3b8c48c55e022efc81c9450ccdc0972eca579fb6db6e6e9574e53b9587edd78f"
+    },
+    {
+      "path": "data/vtu-reference-validation/collector-initial.log",
+      "kind": "file",
+      "bytes": 968,
+      "sha256": "27a4dc9b4dc624c891fbecd3b1ce7679d034ac10b771a8cd6b41f7d4f455a05a"
+    },
+    {
+      "path": "data/vtu-reference-validation/collector-resumed.log",
+      "kind": "file",
+      "bytes": 445,
+      "sha256": "accf603b1773caa7bbcf0cb14db6d16717e7fd62318dcd54660aeed6f9a6f0f7"
+    },
+    {
+      "path": "data/vtu-reference-validation/collector.log",
+      "kind": "file",
+      "bytes": 968,
+      "sha256": "27a4dc9b4dc624c891fbecd3b1ce7679d034ac10b771a8cd6b41f7d4f455a05a"
+    },
+    {
+      "path": "data/vtu-reference-validation/fields-request.json",
+      "kind": "file",
+      "bytes": 1060714,
+      "sha256": "29cef8455a31bf22a611604d50813a92eff7820ea743eca9b75e633f3d562cab"
+    },
+    {
+      "path": "data/vtu-reference-validation/guards.json",
+      "kind": "file",
+      "bytes": 4826,
+      "sha256": "8bee4fa812f7efb7bb33daf0321f4481ee8589c61cc784f3c8806d2ca76b2ccd"
+    },
+    {
+      "path": "data/vtu-reference-validation/import-comparison.json",
+      "kind": "file",
+      "bytes": 321,
+      "sha256": "d93364f9215c2010e16c4bef5e99150834b594f209d6b17284e4f1646a103184"
+    },
+    {
+      "path": "data/vtu-reference-validation/import-comparison.log",
+      "kind": "file",
+      "bytes": 321,
+      "sha256": "d93364f9215c2010e16c4bef5e99150834b594f209d6b17284e4f1646a103184"
+    },
+    {
+      "path": "data/vtu-reference-validation/interpretation-evidence.json",
+      "kind": "file",
+      "bytes": 1567,
+      "sha256": "bda0ad467fec8a22be489b851b9e9363670e44fec0158ec459fbde4163b85918"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-fields/first-boundary-traction.f64",
+      "kind": "file",
+      "bytes": 1007376,
+      "sha256": "b72ac21a4bdee30e090d9cf998397563f859b71b5e67ad1e731b0939b2a1d419"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-fields/first-gradient.f64",
+      "kind": "file",
+      "bytes": 42004800,
+      "sha256": "0857dae568bfd0a01685695091ee43aad005908c9aabd720e4a8e600a9fff502"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-fields/observations.json",
+      "kind": "file",
+      "bytes": 51393,
+      "sha256": "20f3d956736f1431a9553474af9ccf16e49a2812461c2b756fbf97e6c270413a"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-fields.log",
+      "kind": "file",
+      "bytes": 67,
+      "sha256": "54eb1da57c5c30430d000f781c2f32670d41bd98e42a2dc938459a8c60b9a7b3"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-000.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "da535cff8785d3619800488f76c8a9206a0a17e7bbc8397f9bef1ae7f7dd9f05"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-001.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "063483c5bf410464eb356e92466589db3a0f2f9e13682b2bb1606ece59bb3c9e"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-002.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "68c446ad08debe2a15711c928f7a460a3869e3cd836ef56a0ddfc5b8750acca8"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-003.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4acb1a04a64287822661450da60c4b7957a9d6e9e02f39da63208c57c0ddb4c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-004.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "27db310cc1c4c621cf1ddcc3c6faca54e906b2445e59a82a638432efb08a0778"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-005.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "fb9eac0c6e795caf15d2727a5fd38e9d0b233b8ebb0d5c6fd7d47c2ada2ef568"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-006.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "621e16d1b8edb5ba4f9cedeea6f07dc7a837056c07273e05e2ec6b6455399374"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-007.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "1befaf786f61ac6e1e2032d79d62239c96b3cf8cbd0b59e4b79cabc8ac6a05a8"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-008.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "b161b0243653a5d2a848c13fa2e17a8dc1f256600731edce91bf1a7d0d7120a7"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-009.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "885c9579d23bad12f81cbce896bec09b0788ee368ac3dbb3929cab39c31fa0c5"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-010.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "6ae8e497e453b254749fb38a76c97b284b33a35c28f771ec1af83e68ec9b72a1"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-011.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "680e46dcde25a1a0e70f03f10b7e6e693628e05cd5359e3bfd58a7659f07cc99"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-012.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "58ad9099bd6416875201941c192f18f854c00e1b79ca55fdb9c112d0259d846d"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-013.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eca91cdb4a9b006048d16533551359561b53a5b803f88f2ff812c627a50c4c65"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-014.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "8f33825487c0d3b8daf040c3aed7e0e8b4efd5dbc2b1cbf43a9c76d27906fdc7"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-015.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "c09f8583ef2da4a5090e964747f7bbb9befe9d714b38621a2819d3c1e5005b1e"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-016.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "3d219d79ff9a2591996a335e680228619dc5abc7ec7351732af2ac0a68cfb017"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-017.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "150936b7728c91a0428901eb8693a03d22a1e007f9056085d74e447854de43a6"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-018.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "9781506d065b524d6b3bbb08d702eb8deb778ad8e761d23a6afa6f1001854321"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-019.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "eddc626ed3f8300cdd0cc774c2bd9df714898ef2eef332f4a9f625f4157ebc9a"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-020.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0e95456f0e8b2650de863f67a6fbe3e3c056d6ae294dac8f5cc17455f4c078b4"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-021.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "6cf54d1464ce9fe012bc2ec10c5cde28095ab5aedb77cf4a33adab4048c5e879"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-022.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "aa8127db613590df9b884184a18ac0f4617da5217cfd4427cb651a2203fcf2c6"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-023.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ba7e653a6374e2b1a0ed7f0ae0e661ccf39078923ae8e66a5b8739f6fcc0f2e0"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-024.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f425bd05a9a3ae9aaf9dddb1aec4d5ebf67b8967123dcb122f54a669f193f96b"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-025.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "91b3151a22184ae88fcca5ef37571a8d6171cbaefba7fea8aed7ed261b6cef63"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-026.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "66469104485360fb219477c86b363776e80c91cc5696ce80be0941270621aa27"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-027.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45ad161c65ea7e7330031d19bef89776be772a3164fb19061c8f48680aa2db4e"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-028.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "d15fabb20ddd9eceb4e2a4c8eb17d6c94d450b05b65d010d3aa24b57d4c31ae7"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-029.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "45e1c5bbc85110a38605406b8a201cea7306cc69c556aff2d9dcaf87b085081b"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-030.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2574c20e5fd643b64ff8c6eedcd74f0b272694d3e13561f717618c5945225be2"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-031.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "c302a213369ca902d642f53bc20bb7b5a7421988ddb9fcf9b5616b7f3145242e"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-032.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f35b675a657adea7a1e2a8b6daaa7c4e20db76862377cfa7a6210b0cda73adf9"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-033.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "3f10530882e3accdf8b111515db952bc3193df838d792115adc5909f2131c2b5"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-034.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "9b798a6c2bc194960315c1d868859ad25991761a27c166991dc7cfe98272a09b"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-035.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2d42696d16acca2f4b3ef06f0ce73a771a94045b55afc33324310d04e5657300"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-036.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e13b9d7ca019226eb9f0b655f76aff6b686d31de77e64c05bd8d8f78dd496660"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-037.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "8b94bddbca9be74fbfea64ab1b8dcc90d0821085ddaef338a4610c30978adfcf"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-038.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "18a9f49e74355950803b3d0ce7d26748e3b2573df50fbefdc0770a35db5a321c"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-039.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "04b67000626dac03e7fdaceda2a141284c90c2179690ba6e09a844b83956ff9b"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-040.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2d80b496e3f0ccad2c162bf52f77b6adb4ee8720f00a973320914a5773266f7d"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-041.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "ab2fca6f43d6f569211b2c72fc9fb72f371fd0f99778a60e3d083cb65e4b661c"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-042.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "763ece87b17ea15aab249ae19f08b41e895a37998bde7345d213b1995b1f4eb2"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-043.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "7276587e81e491784d98782333d8dc8e5de81f7cf2823ab1d51821d31719ec5d"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-044.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2c7e925e817aa43eb0ab3819a60ea977ce3a2a17b8e2c8686eafdb36d989fe33"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-045.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "2fa7b17ac86abcc9b196f298288fda58a122cdcbaf30ae20198a1efc7097d53e"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-046.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "62aba8562467f34f4534aaf869d2385f7ea98987439287f433bff907f465db6a"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-047.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "e126797b7f26d6c9606a2fbeebf8d6dd4c09c908f5c1e27a949da48bc3da0958"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-048.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "82472ace8935f13a547b7fd4c5079e1fa0e79bc947caa903e6e2750732c698ba"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-049.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "71a71ed0beec23d122230267eeace64b2dc99dd6ae5c86ad57c02414f7041b83"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-050.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "df371383a34a7d7243bec76bdfb3898e9bc6a71eb6f261e48b4a890d8fffb6e4"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-051.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4d650c298d8c749f4ebcfed9f85cbc81d97ed1d3692dc130d5691fd40a177a59"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-052.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "5292ac0d462cd7b8e7b8e60ff8e50ae22b44779056f92cde12e3419b33bcc059"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-053.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "30f5b8a45d8bb356ba06c913161b0ee953de64e1808286f9efecbe327d5348cf"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-054.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "453c626eb201f74dc54a63c1d7d9456e3dd2041db3b8f14a0cfbcec150e064e2"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-055.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "2cf4646ebbd7c82421e457a6e080337042443d37c3c2d077952f40d4a49d031c"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-056.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4b0cb802640b78ad0c511f298da8eaaf69e133785e2423e395eef8068cdb9509"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-057.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f2c05f4f5cc5038c183a41c0b336655772228b88c90ccd32b749744a6c725023"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-058.f64",
+      "kind": "file",
+      "bytes": 850520,
+      "sha256": "ed60a694365bce03d77783bc5fcc4ab4bb4bd67ba59ccef5294d639bc56e4c94"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-059.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "4126bf929a481c27d8f6a3d7fa87facc3fbdd71c0efe49f3fa709189a82e6806"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/array-060.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "0317cac31d31df8bfede8b1476fbda7c8f7d19242699a096923de67ebdb61b85"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/cells.u32",
+      "kind": "file",
+      "bytes": 9334400,
+      "sha256": "e040686bfa495a462b131915ea21be75d04faaba00e81e1b2ad343bfc0f8e2db"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/positions.f64",
+      "kind": "file",
+      "bytes": 2551560,
+      "sha256": "f9b1533a1529492e08d45ece663dab516bf5c336a4d7b597bc2383e549bba959"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import/result.json",
+      "kind": "file",
+      "bytes": 10402,
+      "sha256": "224ce4ce0c4abb56ca56917b21b1ac421b8971f6c875b94d524d0eb8501015dc"
+    },
+    {
+      "path": "data/vtu-reference-validation/native-import.log",
+      "kind": "file",
+      "bytes": 7293,
+      "sha256": "4ee8315a2cfead85c3058741e5d1e0a14da7d66d3188b329223a05024e28a975"
+    },
+    {
+      "path": "data/vtu-reference-validation/physical-comparison.json",
+      "kind": "file",
+      "bytes": 16488,
+      "sha256": "e64a34a0543198ffd286bade7a2ffda38c5193db8969b9233177b00fd35d9686"
+    },
+    {
+      "path": "data/vtu-reference-validation/physical-comparison.log",
+      "kind": "file",
+      "bytes": 16488,
+      "sha256": "e64a34a0543198ffd286bade7a2ffda38c5193db8969b9233177b00fd35d9686"
+    },
+    {
+      "path": "data/vtu-reference-validation/prepare.log",
+      "kind": "file",
+      "bytes": 2521,
+      "sha256": "d6aefede754c31d9ac10a24737e447a8cc66ce4ce06de7a7c55e13958c36aa85"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/KDR13.svpre",
+      "kind": "file",
+      "bytes": 1206,
+      "sha256": "3338232ebb513ac757209b1a813464d91b69087dcf47f938b67b0a2d8f610c38"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/LICENSE",
+      "kind": "file",
+      "bytes": 1767,
+      "sha256": "cdee83acc36c86d5a07a40a7fdc056ecdd4c008b3d43dc5a9a5edc60b9fe538c"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/coronaryModel.txt",
+      "kind": "file",
+      "bytes": 500,
+      "sha256": "23fb389a8accbeebd790963d8c5acc974a492594d01e0db4be1c950bc62b0838"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/fields.npz",
+      "kind": "file",
+      "bytes": 119513778,
+      "sha256": "4b69dc7c8c9c244c00b7440abb4906afb1d57afee4fb79b12fa505a1cb620cad"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/mesh.npz",
+      "kind": "file",
+      "bytes": 16661700,
+      "sha256": "8c136c148a4df14219e8f5a2fa3798950a8aff0a1e053f491ceb7787feb00214"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/native-request.json",
+      "kind": "file",
+      "bytes": 4100,
+      "sha256": "7e1b3e56b34b901aca85954ac9c2adc65e64e5c8ddc5ab537caa27bdfa1f6b01"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/prepare_script.py",
+      "kind": "file",
+      "bytes": 12378,
+      "sha256": "f182d667821af9467410714401d410ba307b06fefddf0e92b497673168eaac9d"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/reference.json",
+      "kind": "file",
+      "bytes": 38382,
+      "sha256": "184ead322563c43f592f91a84b805c9ac201dcfa372443805690296a478af496"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/result.vtu",
+      "kind": "file",
+      "bytes": 151511350,
+      "sha256": "bab59266f6709d8655fa2d371f17e74bcaaf11267f62ea861af530122d4260f8"
+    },
+    {
+      "path": "data/vtu-reference-validation/reference/solver.inp",
+      "kind": "file",
+      "bytes": 1624,
+      "sha256": "c0da3796a2b1e320d8cf4105b5d969f9a8a6976a3523a4350e80870753614ea5"
+    },
+    {
+      "path": "data/vtu-reference-validation/sv-docs-commit.json",
+      "kind": "file",
+      "bytes": 238721,
+      "sha256": "4810081110ebe8558daa2b6b2e66cb1f60d0965f499e3b639890c5ea8170e63b"
+    },
+    {
+      "path": "data/vtu-reference-validation/sv-docs-provenance.json",
+      "kind": "file",
+      "bytes": 673,
+      "sha256": "a43455665a0797f49e7039671c1d33f2910f4d45d6ec9031fe91029795ab5457"
+    },
+    {
+      "path": "data/vtu-reference-validation/sv-flow-solver-documentation.html",
+      "kind": "file",
+      "bytes": 119292,
+      "sha256": "2facef4dbebf9c8174498f3ae1fbd57cf04c2125cfa4604022cfe14c68acbe40"
+    },
+    {
+      "path": "data/vtu-reference-validation/sv-post-solver.cxx",
+      "kind": "file",
+      "bytes": 120991,
+      "sha256": "d579a993c721de7cacf784569fe203312a9d8a11a3186cf0ad833a7cc18eaa79"
+    },
+    {
+      "path": "data/vtu-reference-validation/sv-post-source-provenance.json",
+      "kind": "file",
+      "bytes": 692,
+      "sha256": "32755b2dfa5b9de4569fb36bef88ec62653590b0d25f64c1da3961cac3db1a6f"
+    },
+    {
+      "path": "data/vtu-reference-validation/wall-descriptive.json",
+      "kind": "file",
+      "bytes": 848,
+      "sha256": "4c3b41623edc504f5a6ec421c50403038f0a15c0be7f9398f813481de6c515ce"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-vtu-coronary-reference-2026-10-26.tar.zst.part-001",
+      "bytes": 560299130,
+      "sha256": "1ff2123f4c7695b0ef51195f2cb0dab30e8ab009be8da3a32e573c6cf7758ef1"
+    }
+  ]
+}

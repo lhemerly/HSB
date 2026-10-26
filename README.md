@@ -25,6 +25,13 @@ the need for true CFD initial fields and passes complete native CPU/Vulkan
 parity. Its selected candidate still loses the validation pressure comparison
 to training-field transfer, so the new evaluation case remains unused.
 
+A separate [tetrahedral VTU importer and coronary reference workflow](docs/vtu-reference.md)
+now preserves exact volume/field identity and connects supplied CFD snapshots to
+the existing gradient, traction and port-observation modules. The public case's
+106,315 points, 583,400 tetrahedra and complete wall/eight-port partition are
+verified; all 61 selected arrays match an independent decoder. Physical units
+and timestamp provenance remain explicit interpretation limits.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
@@ -45,7 +52,7 @@ Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. T
 |---|---|---|
 | `hemo-core` | SI quantities, blood/wall models, boundary parameters, waveforms, biomarkers, error contract | None |
 | `hemo-geom` | Validated surfaces, BVH/k-d queries, segmentation/extraction, clipping/caps, checked CSG, spline tubes, 3D Voronoi centerlines and branch graphs | Core |
-| `hemo-io` | Buffer-only STL/PLY/VTP/glTF/GLB and DICOM ingestion, clinical inputs, compressed visualization exports | Core, Geometry |
+| `hemo-io` | Buffer-only surface/DICOM/clinical ingestion, separate tetrahedral VTU field selection, compressed visualization exports | Core, Geometry |
 | `hemo-intervene` | CPU/GPU expansion, atomic anatomy revisions, branch masks, centerline refresh, wall patches, flow restrictions and geometric bypass construction | Core, Geometry |
 | `hemo-solver-0d` | Adaptive ODE integration, RCR circuits, compliant chamber/valve networks, parallel cases | Core |
 | `hemo-solver-1d` | Elastic wave networks, characteristic junctions, RCR/external ODE coupling and conservative restrictions | Core |
@@ -59,7 +66,7 @@ Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. T
 | `hemo-mcp` | Native stdio MCP protocol, six schema-derived tools, scoped cancellation and local host lifecycle | Service, Core, Geometry, IO, Interventions, Twin State, Lifecycle, Dataset |
 | `hemo-api` | Authenticated bounded HTTP transport, public scientific downloads and local server lifecycle | Service, Core, Geometry, IO, Interventions, 1D Solver, Twin State, Lifecycle, Dataset |
 
-Public physical interfaces use SI quantities. Geometry coordinates explicitly use metres. Stateful modules validate their construction, expose immutable views, and return structured errors. Solvers do not depend on HTTP, file formats or storage. The dataset repository accepts only the output of the de-identification boundary.
+Public physical interfaces use SI quantities. Admitted geometry coordinates explicitly use metres; the separate VTU research decoder preserves source coordinates/fields until declared conversions. Stateful modules validate their construction, expose immutable views, and return structured errors. Solvers do not depend on HTTP, file formats or storage. The dataset repository accepts only the output of the de-identification boundary.
 
 ## Scope and evidence
 

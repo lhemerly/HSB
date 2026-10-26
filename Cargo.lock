@@ -1901,8 +1901,10 @@ dependencies = [
  "hemo-core",
  "hemo-coupling",
  "hemo-geom",
+ "hemo-io",
  "hemo-solver-0d",
  "hemo-solver-1d",
+ "serde",
  "serde_json",
 ]
 
