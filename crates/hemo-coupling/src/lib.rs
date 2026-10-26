@@ -1,5 +1,6 @@
 //! Closed 0D chamber/vascular circuits coupled bidirectionally to 1D arteries.
 //! No geometry, patient calibration, API, persistence, or neural-model defaults.
+pub mod multiport;
 use hemo_core::uom::si::{pressure::pascal, time::second, volume::cubic_meter};
 use hemo_core::{
     Error, Pressure, Result, Time, Volume, VolumeRate,
@@ -48,7 +49,7 @@ struct Binding {
 }
 
 #[derive(Debug, Clone)]
-struct CircuitBoundary {
+pub struct CircuitBoundary {
     model: ClosedLoop,
     volumes: Vec<f64>,
     bindings: Vec<Binding>,
@@ -138,24 +139,19 @@ pub struct Circulation {
     circuit: CircuitBoundary,
     options: CirculationOptions,
 }
-impl Circulation {
+impl CircuitBoundary {
+    /// Bind a declared subset of External nodes to the closed 0D model. Other
+    /// nodes must be handled by a composing boundary adapter. This alone does
+    /// not assert that a network/circuit combination is closed or conservative.
     pub fn new(
-        network: Network,
+        network: &Network,
         model: ClosedLoop,
         initial_volumes: &[Volume],
         ports: Vec<PortConnection>,
-        options: CirculationOptions,
+        maximum_step: Time,
     ) -> Result<Self> {
-        positive(
-            options.maximum_step.value,
-            "coupled maximum step must be positive",
-        )?;
-        if options.maximum_steps == 0
-            || options.maximum_attempts < options.maximum_steps
-            || ports.is_empty()
-            || ports.len() > 4096
-            || initial_volumes.len() != model.dimension()
-        {
+        positive(maximum_step.value, "coupled maximum step must be positive")?;
+        if ports.is_empty() || ports.len() > 4096 || initial_volumes.len() != model.dimension() {
             return Err(Error::InvalidInput(
                 "invalid coupled circulation size or limits",
             ));
@@ -210,17 +206,7 @@ impl Circulation {
                 start,
             });
         }
-        if network
-            .nodes()
-            .iter()
-            .enumerate()
-            .any(|(i, n)| matches!(n, NetworkNode::External) && lookup[i].is_none())
-        {
-            return Err(Error::InvalidInput(
-                "every external node must bind to the closed circuit",
-            ));
-        }
-        let mut step_limit = options.maximum_step.value;
+        let mut step_limit = maximum_step.value;
         for (i, compartment) in model.compartments().iter().enumerate() {
             let elastance = match compartment.pressure_law {
                 PressureLaw::Vascular { compliance, .. } => 1.0 / compliance.si(),
@@ -237,7 +223,7 @@ impl Circulation {
         }
         positive(step_limit, "coupled time step underflow")?;
         let state = initial_volumes.iter().map(|v| v.value).collect::<Vec<_>>();
-        let mut circuit = CircuitBoundary {
+        let mut circuit = Self {
             model,
             volumes: vec![0.0; state.len()],
             bindings,
@@ -245,6 +231,46 @@ impl Circulation {
             step_limit,
         };
         circuit.set_state(&state)?;
+        circuit
+            .model
+            .pressures_pa(network.time_seconds(), &circuit.volumes)?;
+        Ok(circuit)
+    }
+    pub fn model(&self) -> &ClosedLoop {
+        &self.model
+    }
+}
+
+impl Circulation {
+    pub fn new(
+        network: Network,
+        model: ClosedLoop,
+        initial_volumes: &[Volume],
+        ports: Vec<PortConnection>,
+        options: CirculationOptions,
+    ) -> Result<Self> {
+        if options.maximum_steps == 0 || options.maximum_attempts < options.maximum_steps {
+            return Err(Error::InvalidInput(
+                "invalid coupled circulation size or limits",
+            ));
+        }
+        let circuit = CircuitBoundary::new(
+            &network,
+            model,
+            initial_volumes,
+            ports,
+            options.maximum_step,
+        )?;
+        if network
+            .nodes()
+            .iter()
+            .enumerate()
+            .any(|(i, n)| matches!(n, NetworkNode::External) && circuit.lookup[i].is_none())
+        {
+            return Err(Error::InvalidInput(
+                "every external node must bind to the closed circuit",
+            ));
+        }
         let result = Self {
             network,
             circuit,

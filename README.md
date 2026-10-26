@@ -56,6 +56,12 @@ return messages to boundary anchors and preserves historical replay. Its
 controlled fit also fails accuracy and is slower on the sampled native graph;
 the default remains unchanged.
 
+A [rigid multiport coupling module](docs/multiport-coupling.md) now matches
+caller-supplied static pressure/flow maps to multiple vessel ends at both 0D/1D
+stages. Synthetic resistor tests cover conservation, feedback and rollback,
+with exact replay of the previous cardiac workflow. An accepted 3D solver,
+stateful domain integration and twin/API wiring remain unfinished.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
@@ -82,7 +88,7 @@ Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. T
 | `hemo-solver-1d` | Elastic wave networks, characteristic junctions, RCR/external ODE coupling and conservative restrictions | Core |
 | `hemo-fields` | SI tetrahedral field/traction metrics, boundary interfaces and bounded conservative face-flux correction | Core, Geometry |
 | `hemo-surrogate-3d` | Released experimental SEGNN velocity adapter, labelled-volume preprocessing, and a separate normalized MeshGraphNet core with CPU/optional Vulkan inference | Core |
-| `hemo-coupling` | Closed chamber/vascular circulation, shared 0D/1D stages, valve ports and volume exchange | Core, Solver 0D, Solver 1D |
+| `hemo-coupling` | Closed chamber/vascular circulation, shared 0D/1D stages, valve ports, rigid multiport matching and volume exchange | Core, Solver 0D, Solver 1D |
 | `hemo-twin-state` | Anatomy-to-network assembly, revision ownership, ROI state and cancellable simulation transactions | Core, Geometry, Interventions, 0D/1D Solvers, Coupling, Dataset |
 | `hemo-lifecycle` | Owned sessions, idle expiry, worker leases, scientific checkpoints, crash recovery and publication retries | Core, Interventions, Twin State, Dataset |
 | `hemo-dataset` | Fixed-schema de-identification and immutable persistent scientific cases | Core |

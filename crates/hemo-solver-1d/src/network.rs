@@ -6,7 +6,7 @@ use crate::{
         CharacteristicPort, CouplingOptions, JunctionModel, VesselEnd, solve_junction, solve_rcr,
         solve_resistive,
     },
-    dynamics::{BoundaryDynamics, BoundaryExchange, Prescribed},
+    dynamics::{BoundaryDynamics, BoundaryExchange, ExternalBoundary, ExternalPort, Prescribed},
     stable_dt, validate_state,
 };
 use hemo_core::uom::si::{
@@ -292,12 +292,27 @@ impl Network {
         &self,
         external: impl Fn(usize, f64) -> Result<Boundary>,
     ) -> Result<Vec<SegmentBoundaryStates>> {
+        self.boundary_states_coupled(&Prescribed(&external), || Ok(()))
+    }
+    /// Sample the same joint boundary contract used at both integration stages.
+    pub fn boundary_states_coupled<D: BoundaryDynamics>(
+        &self,
+        dynamics: &D,
+        control: impl Fn() -> Result<()>,
+    ) -> Result<Vec<SegmentBoundaryStates>> {
+        control()?;
         let states = self
             .segments
             .iter()
             .map(|s| s.vessel.state.as_slice())
             .collect::<Vec<_>>();
-        let stage = self.resolve(&states, &self.capacitor_pa, self.time_seconds, &external)?;
+        let stage = self.resolve(
+            &states,
+            &self.capacitor_pa,
+            self.time_seconds,
+            dynamics,
+            &control,
+        )?;
         Ok(self
             .segments
             .iter()
@@ -420,12 +435,13 @@ impl Network {
             end: port.end,
         })
     }
-    fn resolve(
+    fn resolve<D: BoundaryDynamics>(
         &self,
         states: &[&[[f64; 2]]],
         capacitors: &[f64],
         time: f64,
-        external: &impl Fn(usize, f64) -> Result<Boundary>,
+        dynamics: &D,
+        control: &dyn Fn() -> Result<()>,
     ) -> Result<Stage> {
         let mut boundaries = Vec::with_capacity(self.segments.len());
         // Closed defaults also handle an occluded port that is excluded from a
@@ -450,6 +466,46 @@ impl Network {
             max_head_mismatch: 0.0,
             exchanges: Vec::new(),
         };
+        let requests = self
+            .nodes
+            .iter()
+            .enumerate()
+            .filter_map(|(node, kind)| {
+                if !matches!(kind, NetworkNode::External) {
+                    return None;
+                }
+                let port = self.ports[node][0];
+                let s = states[port.segment];
+                Some(ExternalPort {
+                    node,
+                    blocked: self.blocked(port),
+                    tube: self.segments[port.segment].vessel.tube,
+                    end: port.end,
+                    interior: CellState::from_raw(self.interior(port, states)),
+                    adjacent: CellState::from_raw(
+                        s[if port.end == VesselEnd::Start {
+                            1
+                        } else {
+                            s.len() - 2
+                        }],
+                    ),
+                    extrapolate: self.options.extrapolate_characteristics,
+                })
+            })
+            .collect::<Vec<_>>();
+        let responses = dynamics.resolve_boundaries(time, &requests, control)?;
+        control()?;
+        if responses.len() != requests.len()
+            || responses
+                .iter()
+                .zip(&requests)
+                .any(|(r, p)| r.node != p.node)
+        {
+            return Err(Error::InvalidInput(
+                "external stage response identity or count",
+            ));
+        }
+        let mut response_index = 0;
         for (node_id, node) in self.nodes.iter().enumerate() {
             let active = self.ports[node_id]
                 .iter()
@@ -480,37 +536,59 @@ impl Network {
                     }
                 }
                 NetworkNode::External => {
+                    let response = responses[response_index];
+                    let request = requests[response_index];
+                    response_index += 1;
                     let mut outflow = 0.0;
                     if let Some(&port) = active.first() {
                         let segment = &self.segments[port.segment];
-                        let boundary = external(node_id, time)?;
-                        let state = if let Boundary::Resistive {
-                            pressure,
-                            outward_resistance,
-                            inward_resistance,
-                        } = boundary
-                        {
-                            solve_resistive(
-                                self.characteristic(port, states)?,
-                                pressure.value,
-                                outward_resistance.si(),
-                                inward_resistance.si(),
-                                self.options.coupling,
-                            )?
-                        } else {
-                            segment.vessel.ghost(
-                                self.interior(port, states),
-                                boundary,
-                                port.end == VesselEnd::Start,
-                            )?
+                        let sample = match response.boundary {
+                            ExternalBoundary::Matched(state) => {
+                                request.characteristic()?.validate_matched_state(state)?;
+                                BoundarySample::physical(segment.vessel.tube, state.raw())
+                            }
+                            ExternalBoundary::Prescribed(boundary) => {
+                                let state = if let Boundary::Resistive {
+                                    pressure,
+                                    outward_resistance,
+                                    inward_resistance,
+                                } = boundary
+                                {
+                                    solve_resistive(
+                                        self.characteristic(port, states)?,
+                                        pressure.value,
+                                        outward_resistance.si(),
+                                        inward_resistance.si(),
+                                        self.options.coupling,
+                                    )?
+                                } else {
+                                    segment.vessel.ghost(
+                                        self.interior(port, states),
+                                        boundary,
+                                        port.end == VesselEnd::Start,
+                                    )?
+                                };
+                                BoundarySample::new(segment.vessel.tube, state, boundary)
+                            }
                         };
-                        let sample = BoundarySample::new(segment.vessel.tube, state, boundary);
                         outflow = port.end.sign() * sample.flux[0];
                         stage.external_in -= outflow;
                         stage.boundaries[port.segment][port.end.index()] = sample;
+                    } else if !matches!(
+                        response.boundary,
+                        ExternalBoundary::Prescribed(Boundary::Closed)
+                    ) {
+                        return Err(Error::InvalidInput(
+                            "blocked external node must stay closed",
+                        ));
                     }
+                    let port = self.ports[node_id][0];
+                    let area =
+                        CellState::from_raw(stage.boundaries[port.segment][port.end.index()].state)
+                            .area;
                     stage.exchanges.push(BoundaryExchange {
                         node: node_id,
+                        pressure: self.segments[port.segment].vessel.tube.pressure(area)?,
                         outward_flow: VolumeRate::new::<cubic_meter_per_second>(outflow),
                     });
                 }
@@ -605,9 +683,13 @@ impl Network {
                 .iter()
                 .map(|s| s.vessel.state.as_slice())
                 .collect::<Vec<_>>();
-            let first = self.resolve(&states, &self.capacitor_pa, self.time_seconds, &|n, t| {
-                dynamics.boundary(n, t)
-            })?;
+            let first = self.resolve(
+                &states,
+                &self.capacitor_pa,
+                self.time_seconds,
+                dynamics,
+                control,
+            )?;
             dynamics.rhs(self.time_seconds, &first.exchanges, &mut first_rhs)?;
             validate_dynamics(&first_rhs, dimension)?;
             let boundary_limit = dynamics.maximum_step_seconds(self.time_seconds)?;
@@ -656,7 +738,8 @@ impl Network {
                     &predicted_states,
                     &predicted_pc,
                     self.time_seconds + dt,
-                    &|n, t| predicted_dynamics.boundary(n, t),
+                    &predicted_dynamics,
+                    control,
                 )?;
                 let boundary_limit =
                     predicted_dynamics.maximum_step_seconds(self.time_seconds + dt)?;

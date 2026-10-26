@@ -131,3 +131,89 @@ fn malformed_boundary_state_or_derivative_rolls_back_both_owners() {
         assert_eq!(format!("{boundary:?}"), original);
     }
 }
+
+#[derive(Debug, Clone)]
+struct BadJoint {
+    inner: Driven,
+    kind: &'static str,
+}
+impl BoundaryDynamics for BadJoint {
+    fn state(&self) -> &[f64] {
+        self.inner.state()
+    }
+    fn set_state(&mut self, state: &[f64]) -> Result<()> {
+        self.inner.set_state(state)
+    }
+    fn boundary(&self, node: usize, time: f64) -> Result<Boundary> {
+        self.inner.boundary(node, time)
+    }
+    fn rhs(&self, time: f64, exchanges: &[BoundaryExchange], derivative: &mut [f64]) -> Result<()> {
+        assert!(exchanges.iter().all(|e| e.pressure.value.is_finite()));
+        self.inner.rhs(time, exchanges, derivative)
+    }
+    fn maximum_step_seconds(&self, time: f64) -> Result<f64> {
+        self.inner.maximum_step_seconds(time)
+    }
+    fn resolve_boundaries(
+        &self,
+        time: f64,
+        ports: &[hemo_solver_1d::dynamics::ExternalPort],
+        control: &dyn Fn() -> Result<()>,
+    ) -> Result<Vec<hemo_solver_1d::dynamics::ExternalBoundaryResponse>> {
+        use hemo_solver_1d::dynamics::ExternalBoundary;
+        let mut result = self.inner.resolve_boundaries(time, ports, control)?;
+        match self.kind {
+            "missing" => {
+                result.pop();
+            }
+            "duplicate" => result[1].node = result[0].node,
+            "characteristic" => {
+                let mut state = ports[0]
+                    .characteristic()?
+                    .at_pressure(Pressure::new::<pascal>(10000.))?
+                    .state;
+                state.flow.value += 1e-4;
+                result[0].boundary = ExternalBoundary::Matched(state);
+            }
+            "blocked" => {
+                result[1].boundary = ExternalBoundary::Prescribed(Boundary::Pressure(
+                    Pressure::new::<pascal>(10000.),
+                ))
+            }
+            _ => unreachable!(),
+        }
+        Ok(result)
+    }
+}
+
+#[test]
+fn malformed_joint_responses_never_commit_network_or_boundary_state() {
+    for kind in ["missing", "duplicate", "characteristic", "blocked"] {
+        let mut network = network();
+        if kind == "blocked" {
+            network
+                .set_restriction(0, hemo_core::boundary::FlowRestriction::Closed)
+                .unwrap();
+        }
+        let mut boundary = BadJoint {
+            inner: Driven {
+                state: vec![0., 0.],
+                bad_predictor: false,
+                nonfinite_rhs: false,
+            },
+            kind,
+        };
+        let before = format!("{network:?}{boundary:?}");
+        assert!(
+            network
+                .advance_coupled_bounded(
+                    Time::new::<second>(1e-4),
+                    &mut boundary,
+                    || Ok(()),
+                    budget()
+                )
+                .is_err()
+        );
+        assert_eq!(format!("{network:?}{boundary:?}"), before);
+    }
+}

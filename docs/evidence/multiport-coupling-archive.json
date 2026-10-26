@@ -1,0 +1,395 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Joint multiport static-pressure/flow matching at existing 1D/0D stages, analytic and rollback tests, synthetic native workflow, independent arithmetic and exact legacy cardiac replay. No clinical or full-system acceptance.",
+  "archive": "heart-multiport-coupling-2026-10-26.tar.zst",
+  "archive_bytes": 891544,
+  "archive_sha256": "cbc3ad1749b440b9154d351a14ede849eae25209deb2ff8e2f06d86c7ddb9f47",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/multiport-coupling-validation/checks/audit.json",
+      "kind": "file",
+      "bytes": 2150,
+      "sha256": "d4ab5e0e579353e5ac961bb01331f2162f545b6024d730d5b464609ee5865a06"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 48416,
+      "sha256": "4668096b45be68817934ae33eb6d024f60ffeb292c3c085104ef03865b9130e9"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/collector.log",
+      "kind": "file",
+      "bytes": 559,
+      "sha256": "d1df02f21385312eba447f6a8af683a042d886ae13fa2c04180d34cf60152961"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/fmt-msrv.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/fmt-msrv.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/fmt-rust199.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/fmt-rust199.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/independent-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/independent-audit.stdout",
+      "kind": "file",
+      "bytes": 1972,
+      "sha256": "182836afd9c5f3e61061b3667d54ca4fbb1753c19075a4e04e79d1b783810205"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/legacy.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/legacy.stdout",
+      "kind": "file",
+      "bytes": 690642,
+      "sha256": "3bea0e26a0228e0ce3f26944af62a9073f32c3080698c5fd8bcc3ab895c71caa"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/multiport.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/multiport.stdout",
+      "kind": "file",
+      "bytes": 1012595,
+      "sha256": "3450574bee868f2919ce128ea5b3810384993b57509c6172992e645d83830c54"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/python-syntax.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/python-syntax.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/release-build.stderr",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "3997fc6790b8063b86c119e91f87ac7395ac6cf26135da637dcb229006bc32dc"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/release-build.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/repeat.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/repeat.stdout",
+      "kind": "file",
+      "bytes": 1012595,
+      "sha256": "3450574bee868f2919ce128ea5b3810384993b57509c6172992e645d83830c54"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 4159,
+      "sha256": "a01682906003fe6e964febffdfbfaf5813c33b04c0059629678896ef5e2ef2a3"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-clippy-msrv.stderr",
+      "kind": "file",
+      "bytes": 1072,
+      "sha256": "290be1a17b620431ab28d06e82b0813cb1668169a6eca3b8c239a12c0e05712b"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-clippy-msrv.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-clippy-rust199.stderr",
+      "kind": "file",
+      "bytes": 1072,
+      "sha256": "4ee025540ed858820a9337eb8e81fb2f06b3a845f25d43d620713a95cea64e53"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-clippy-rust199.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-tests-msrv.stderr",
+      "kind": "file",
+      "bytes": 7515,
+      "sha256": "228b2149823e115f07525b4f26608756e2b74a1e3c3da107588c43555510f81f"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-tests-msrv.stdout",
+      "kind": "file",
+      "bytes": 39540,
+      "sha256": "b5d9c23511d14ad08cf2d803eb9a5de6470d598e97804cf0ca09800f2ba8d2c9"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-tests-rust199.stderr",
+      "kind": "file",
+      "bytes": 7515,
+      "sha256": "ebbec16080c2b09d892aa58c99848d226a472a6b3db56608a5d8907b35ceda71"
+    },
+    {
+      "path": "data/multiport-coupling-validation/checks/workspace-tests-rust199.stdout",
+      "kind": "file",
+      "bytes": 39313,
+      "sha256": "9ae1672ed07105151679984a4bd0b583bdda085c068868256064d4fc2e74a4b5"
+    },
+    {
+      "path": "data/multiport-coupling-validation/compile.log",
+      "kind": "file",
+      "bytes": 461,
+      "sha256": "8b83d57d62bebfb8c04b6885621f86750f632ae8fcd17f199e8b30579f8a92c3"
+    },
+    {
+      "path": "data/multiport-coupling-validation/focused-clippy-2.log",
+      "kind": "file",
+      "bytes": 1143,
+      "sha256": "a7ef4a855aa1850a9123377a4de2d1df9a712251f58b45e5bd13b91832f35d92"
+    },
+    {
+      "path": "data/multiport-coupling-validation/focused-clippy-3.log",
+      "kind": "file",
+      "bytes": 156,
+      "sha256": "f0fef38f2f6217fc6532736658c005803dd862dd9b6454ac3f9d6aa2c78e2ee3"
+    },
+    {
+      "path": "data/multiport-coupling-validation/focused-tests-2.log",
+      "kind": "file",
+      "bytes": 4700,
+      "sha256": "0bec4b8cae861f583c5bdf3ff965df6728b330b3bd2254fb2a8ff09ced806420"
+    },
+    {
+      "path": "data/multiport-coupling-validation/focused-tests.log",
+      "kind": "file",
+      "bytes": 825,
+      "sha256": "5f638f4fd56a1630b127f66b124c22794a5749c9736da314b56c79248bf32b7c"
+    },
+    {
+      "path": "data/multiport-coupling-validation/initial-tests.log",
+      "kind": "file",
+      "bytes": 1824,
+      "sha256": "f79bf46e0ef8fc74d5b719da1aa5cdf30f23a3aaa60b573729f033bb81761014"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/audit.log",
+      "kind": "file",
+      "bytes": 394,
+      "sha256": "00965513e3464d753b70962ee70a5f1df45b09e0bafa694d9589e746eb27d6ac"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/legacy.json",
+      "kind": "file",
+      "bytes": 690642,
+      "sha256": "3bea0e26a0228e0ce3f26944af62a9073f32c3080698c5fd8bcc3ab895c71caa"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/legacy.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/multiport.json",
+      "kind": "file",
+      "bytes": 1012415,
+      "sha256": "06434a6abb7ac50ea33513fb8fedad45bb10810a79dcc00d77c2dccc64df174c"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/multiport.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/refinement-diagnosis.json",
+      "kind": "file",
+      "bytes": 504,
+      "sha256": "2cd23ff7033002f6aa6d70a2080fe8f13fb82447fc459cd52f202ae8d9334efd"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/repeat.json",
+      "kind": "file",
+      "bytes": 1012415,
+      "sha256": "06434a6abb7ac50ea33513fb8fedad45bb10810a79dcc00d77c2dccc64df174c"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/repeat.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/rigid_ports.rs",
+      "kind": "file",
+      "bytes": 7963,
+      "sha256": "0f9709769799ef5c7cf16b191a40681dec6dd380abe91f07541abd571caa4a2e"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/runs.json",
+      "kind": "file",
+      "bytes": 544,
+      "sha256": "36b0a69407319f20a9bbf42f112e19af10674e7a9308e8462f1b46d79d9e40f9"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-initial/validate_multiport_coupling.py",
+      "kind": "file",
+      "bytes": 7434,
+      "sha256": "24e20c9c663f09d4bd94b252e3022d321b9587ab5b10c8c26eddc5649ad4418d"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/audit.json",
+      "kind": "file",
+      "bytes": 2168,
+      "sha256": "863d1fb7b9696cc7f911c0c39b4c255e2b07b6a2dd98a35ce191a2295486db5c"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/audit.log",
+      "kind": "file",
+      "bytes": 1990,
+      "sha256": "553bbe2f719d5a665927077d4e51455c6beacc94645e71a20fa27e7a1bcd0756"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/multiport.json",
+      "kind": "file",
+      "bytes": 1012595,
+      "sha256": "3450574bee868f2919ce128ea5b3810384993b57509c6172992e645d83830c54"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/native.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/provenance.json",
+      "kind": "file",
+      "bytes": 611,
+      "sha256": "9abc58d88a63e3b5cb4b2e9dbb78b2df299b58feee6b1774f3d23828c1280956"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/repeat.json",
+      "kind": "file",
+      "bytes": 1012595,
+      "sha256": "3450574bee868f2919ce128ea5b3810384993b57509c6172992e645d83830c54"
+    },
+    {
+      "path": "data/multiport-coupling-validation/native-refined/repeat.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/preceding-ci.json",
+      "kind": "file",
+      "bytes": 210,
+      "sha256": "0b672b830e3cdbc12b362752d10345816f38579434cfda3ac58da8fdf2ea1e70"
+    },
+    {
+      "path": "data/multiport-coupling-validation/prechange/build.log",
+      "kind": "file",
+      "bytes": 452,
+      "sha256": "d00b3bcefc7747b12157ee6768d449981d5f5c80aa19a8e0f66c5102a32474a2"
+    },
+    {
+      "path": "data/multiport-coupling-validation/prechange/old-binary-mismatch.json",
+      "kind": "file",
+      "bytes": 336,
+      "sha256": "917787ea23ddde9e7480aebddc204cfb57322fe760f76d18ba64a7164f4d4b54"
+    },
+    {
+      "path": "data/multiport-coupling-validation/prechange/stderr.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/multiport-coupling-validation/prechange/stdout.json",
+      "kind": "file",
+      "bytes": 690642,
+      "sha256": "3bea0e26a0228e0ce3f26944af62a9073f32c3080698c5fd8bcc3ab895c71caa"
+    },
+    {
+      "path": "data/multiport-coupling-validation/prechange/validation.json",
+      "kind": "file",
+      "bytes": 3644,
+      "sha256": "a9fe54c09e48cc68dc8735a712c141013b31f41a3ebc31a9a998630cda9541a7"
+    },
+    {
+      "path": "data/multiport-coupling-validation/release-build-2.log",
+      "kind": "file",
+      "bytes": 146,
+      "sha256": "e68a6f075500fbf120902c87e08f55dcf098c0c28e75f3fb377a41add9a78249"
+    },
+    {
+      "path": "data/multiport-coupling-validation/release-build.log",
+      "kind": "file",
+      "bytes": 232,
+      "sha256": "7fab5243abcb7bf98b84f41cfa4415ee6556a61325c99ecb4e6e7e6a9ce2f66f"
+    },
+    {
+      "path": "data/multiport-coupling-validation/toolchains.json",
+      "kind": "file",
+      "bytes": 441,
+      "sha256": "c8b6103eff2479d4d8b8d201f0cbc0a862ac82116f431dc799b40f9b784f84e5"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-multiport-coupling-2026-10-26.tar.zst.part-001",
+      "bytes": 891544,
+      "sha256": "cbc3ad1749b440b9154d351a14ede849eae25209deb2ff8e2f06d86c7ddb9f47"
+    }
+  ]
+}

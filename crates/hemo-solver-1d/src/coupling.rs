@@ -141,6 +141,68 @@ impl Characteristic {
         Ok((state, derivative))
     }
 }
+
+/// Static-pressure response along the outgoing 1D characteristic. The flow
+/// derivative is d(outward flow)/d(pressure), in m^3/(s Pa), and is negative.
+#[derive(Debug, Clone, Copy)]
+pub struct PressureResponse {
+    pub state: CellState,
+    pub outward_flow: VolumeRate,
+    pub flow_derivative_m3_s_pa: f64,
+}
+
+impl CharacteristicPort {
+    /// Admissible static-pressure interval with a margin from sonic endpoints.
+    pub fn pressure_interval(self) -> Result<[Pressure; 2]> {
+        let c = Characteristic::new(self)?;
+        let (a, b) = c.speed_bounds();
+        Ok([
+            Pressure::new::<pascal>(c.head(a, JunctionModel::StaticPressure)?),
+            Pressure::new::<pascal>(c.head(b, JunctionModel::StaticPressure)?),
+        ])
+    }
+
+    pub fn at_pressure(self, pressure: Pressure) -> Result<PressureResponse> {
+        if !pressure.value.is_finite() {
+            return Err(Error::InvalidInput("nonfinite characteristic pressure"));
+        }
+        let c = Characteristic::new(self)?;
+        let (a, b) = c.speed_bounds();
+        if pressure.value < c.head(a, JunctionModel::StaticPressure)?
+            || pressure.value > c.head(b, JunctionModel::StaticPressure)?
+        {
+            return Err(Error::Numerical(
+                "pressure outside subcritical port interval",
+            ));
+        }
+        let (state, derivative) = c.at_head(pressure.value, JunctionModel::StaticPressure)?;
+        Ok(PressureResponse {
+            state: CellState::from_raw(state),
+            outward_flow: VolumeRate::new::<cubic_meter_per_second>(self.end.sign() * state[1]),
+            flow_derivative_m3_s_pa: derivative,
+        })
+    }
+
+    /// Check an externally matched face state before it can supply a mass flux.
+    /// This uses the same invariant tolerance as the junction roundoff check.
+    pub fn validate_matched_state(self, state: CellState) -> Result<()> {
+        let characteristic = Characteristic::new(self)?;
+        validate_state(&[state.raw()])?;
+        let speed = self.tube.wave_speed(state.area.value);
+        let velocity = state.flow.value / state.area.value;
+        if !speed.is_finite()
+            || velocity.abs() >= speed
+            || (self.end.sign() * velocity + 4.0 * speed - characteristic.invariant).abs()
+                > 1e-9 * speed.max(1.0)
+        {
+            return Err(Error::Numerical(
+                "external state violates outgoing characteristic",
+            ));
+        }
+        self.tube.pressure(state.area)?;
+        Ok(())
+    }
+}
 fn head(tube: Tube, state: [f64; 2], model: JunctionModel) -> Result<f64> {
     let mut p = tube.pressure(CellState::from_raw(state).area)?.value;
     if matches!(model, JunctionModel::TotalPressure) {
