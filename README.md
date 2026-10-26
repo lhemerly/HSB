@@ -14,7 +14,17 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [regional velocity feasibility diagnostic](docs/coronary-velocity-feasibility.md)
+The latest [nonlinear velocity refinement](docs/coronary-velocity-refinement.md)
+adds an isolated velocity-response module with an immutable pressure response.
+Its fixed 1,000-call fit reduces worst regional training velocity error from
+34.127% to 31.088%, but increases average error and still fails acceptance.
+Pressure stays exact. All 353 sources are pinned, with the preceding 350
+unchanged; 42 checks, 24 numerical derivatives and independent audits of all
+33 reported case trajectories pass. Validation and reserved evaluation remain
+closed. A separately checked affine diagnostic lowers the limiting region's
+numerical fit floor from 30.481% to 28.731%, still above the 20% gate.
+
+The preceding [regional velocity feasibility diagnostic](docs/coronary-velocity-feasibility.md)
 fits each failing training region separately with frozen Fourier features and
 unchanged pressure. Even fitting 0140/lad1 alone leaves 30.481% velocity error,
 with all 1,110 nonzero columns retained, above the 20% gate. Independent solves

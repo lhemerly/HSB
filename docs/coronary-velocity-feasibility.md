@@ -88,3 +88,8 @@ They are backed up in the private
 The latest shared model remains rejected. Physical-unit and timestamp
 provenance, independent clinical accuracy, native response integration and
 the complete cardiovascular system remain unfinished.
+
+The subsequent [velocity-only nonlinear refinement](coronary-velocity-refinement.md)
+now changes those features while keeping pressure exact. Its fixed endpoint
+reaches 31.088% worst regional error; the same regional affine diagnostic over
+the updated features reaches 28.731%. Both remain above the 20% requirement.
