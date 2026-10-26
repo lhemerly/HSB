@@ -43,7 +43,10 @@ adds four admitted public volumes, per-port mesh-geodesic features and inlet-flo
 outlet-pressure conditioning without interior CFD inputs. Native field and port
 comparisons pass. The trained candidates fail accuracy acceptance and two
 source meshes are excluded. New fits use a corrected pressure-offset-invariant
-contract; its full training run remains pending.
+contract; the completed full run also fails accuracy gates. A separate
+[regional audit](docs/coronary-regional-research.md) binds twelve published
+coronary selections to admitted geometry and exposes large local errors that
+the global volume-weighted objective underweights.
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 

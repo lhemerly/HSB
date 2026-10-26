@@ -1,0 +1,983 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Full pressure-gauge-corrected fit and independent audit; publisher-selected coronary region identity, native decoding parity, independently checked regional weights and model errors. No accepted trained solver or scientific acceptance.",
+  "archive": "heart-coronary-regions-2026-10-26.tar.zst",
+  "archive_bytes": 200353163,
+  "archive_sha256": "c42091de194ff757a7fd0547dedd36a53580b83acd4f7505943e63166eae3612",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/model.json",
+      "kind": "file",
+      "bytes": 3697790,
+      "sha256": "86fa37c65afa6749dcea04a0f1fed83bd51f322f8054d522323b5d897adc743f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/normalization.json",
+      "kind": "file",
+      "bytes": 658,
+      "sha256": "d432ecbd26ca7e109fd4bf2b39de34d196e273ddbe89ac0002b5692b75ae0fa6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/progress.json",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "a69c5bc9f3d5169166246f923e4f2e62ac84a40f815e604a80821e4abf36c55b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/selection.json",
+      "kind": "file",
+      "bytes": 624,
+      "sha256": "eeb5e03f9a5ffa617d71962958f182fa5f7260ca932c88cfc387933b17bdc61e"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/train_script.py",
+      "kind": "file",
+      "bytes": 27544,
+      "sha256": "ae5fa5f3a53fd66d204cea3038cd9983f0b3f41b428931d2dcda3bf7a2ab2f52"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/training-config.json",
+      "kind": "file",
+      "bytes": 5582,
+      "sha256": "7d2a32434cdea82ba091bed9210c0ec9d4cb19974a57d7ed743b55a50f4d2a14"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2262,
+      "sha256": "157a9f7dfd90dd2a219b3395a1c22679715b85d0c7fbefb765d2c8af20f19dae"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 6294366,
+      "sha256": "bbc81a56ef375cd88f2515c9d3b3368483753ac14172e642ed5b6d7aef2c6e3f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 3697790,
+      "sha256": "86fa37c65afa6749dcea04a0f1fed83bd51f322f8054d522323b5d897adc743f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 658,
+      "sha256": "d432ecbd26ca7e109fd4bf2b39de34d196e273ddbe89ac0002b5692b75ae0fa6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 7412934,
+      "sha256": "555fcd82cb0e3de70708a244f570985021d1f74a7cfd6e99132204880dcf879f"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 3537,
+      "sha256": "eba948590bd48d057837e7e28eafb8d39edb62c0c46321f2e27635dd569a6c93"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5b9a40af87212ecda7fed0f71aacb86c0b0f283f748b4ea05e996a56e2969d6d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "e1763b1fab58ac76a5f21ca9f39fa1be5ee1aa20d1c53de785f54fc46795b6e3"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "277bbb835a0ff7e0e07b273c7f5a8d5d90f266ec0acae71446c282bafe1eaa0b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c043496e8b1de907226000dd176684ff74c4107e93de8d2a0679afc3394e95cd"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "2cd019763929fe418f7feae0aef39d9385f1c0176bcc8a14c2f88423a81a403d"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4193cb08b09ef80c6116511f94b64482e7c18327806255ac57faad503b6e8925"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "1bce275dcccb5f2387ab6aa55faff102c3f13d59229389d75a6045bb0d519786"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e6a0f347296ba4ca707f0b232e45c8406a21c6ef5c499e82ed481f65f9162133"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "12510af74e3d9c1edd80e46e3461b4918341d013474394c36b80102b75bd300a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "6d9fb08b52367e54a224718de8b45a963fc2c0d5f18c326e9a144585b5e2b4d6"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "2038ec723c5db6f1dad7366a731d8492dd81b4eac2b69a783e305c01296069c1"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "6384cc5ba0f1d083e77256a7768b324b2ffc11db8a0ef1dad7a353e05d3eea21"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f2fd084cc6e7b186a8acae03c42217b4bb582612369bed8be444726e8079282a"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ada5f57b75bbca4281d4384eac539b3067efc97aa2f34f2509968aaab51ae7d9"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "5a593c639635df3452f60871aca1742197c73293b3222f486b0468f9ad6f482b"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4ce2a36a7e43a2af3c1000aa81abd0807a52239e7bb48207f80926e03457a3c3"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e2426fa6c4b857ae4a5084bc4a6e3d6b772fb33f88ca8b1d2d246820aaa59748"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "497cef749f8011e308e4da6eca896999ac1424e3b34ae2434951d1e6e75f5697"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-fit/validation-reference/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "2db8dba21c49d2e3794021f5d27744b27c147bc37ccecc0ef7d6686de8417cab"
+    },
+    {
+      "path": "data/coronary-boundary-model-validation/gauge-invariant-training.log",
+      "kind": "file",
+      "bytes": 5740,
+      "sha256": "41c1999769304d54ef2c43df95f19a6f0f7af270c777c3b57b3ebf2a2e8c3282"
+    },
+    {
+      "path": "data/coronary-regional-validation/checks/validation.json",
+      "kind": "file",
+      "bytes": 3689,
+      "sha256": "472d74337de025e6a1d852b3781d6bc3a278b553099f7ba5ba28f9ddbd2bf4e1"
+    },
+    {
+      "path": "data/coronary-regional-validation/checks.log",
+      "kind": "file",
+      "bytes": 79,
+      "sha256": "c40494c27d4533f8bf997bff49456fde1b74eff24badf74f7987872b13ee2f24"
+    },
+    {
+      "path": "data/coronary-regional-validation/final-checks/checks.json",
+      "kind": "file",
+      "bytes": 75814,
+      "sha256": "1fe03a4cda0ff873909d4b7f815a42a12041edde7729325396c22c353dd9cd5c"
+    },
+    {
+      "path": "data/coronary-regional-validation/final-checks/collector.log",
+      "kind": "file",
+      "bytes": 151,
+      "sha256": "197ce66531b83ca27a47499d941ed1fc1e3b63f1389798abf83e3c7497816eff"
+    },
+    {
+      "path": "data/coronary-regional-validation/final-checks/corrected-fit-audit.log",
+      "kind": "file",
+      "bytes": 4599,
+      "sha256": "a44f6a5061075a2caa574077d51782c9b8d3cac6d2be5baea6ff68d2cf5c47f9"
+    },
+    {
+      "path": "data/coronary-regional-validation/final-checks/corrected-regional-audit.log",
+      "kind": "file",
+      "bytes": 8072,
+      "sha256": "285f627875bce9a884a8c000bff6d128e72637fca37e219acf03f2940892b851"
+    },
+    {
+      "path": "data/coronary-regional-validation/final-checks/run_checks.py",
+      "kind": "file",
+      "bytes": 5080,
+      "sha256": "8c9d9c175b439dc6ecce997fc280768cf5e2c4cd35b68a737b44735c901f6958"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-audit/audit.json",
+      "kind": "file",
+      "bytes": 3374,
+      "sha256": "ff56e39bb9e171cb87fba7640c0b9e4b9e08abebd7ac5ada43817239342bd4a3"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2264553,
+      "sha256": "6a371fe79e803cff6574dfa90d0dca90b53ad53d203f8973c02a755fd3528ca1"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2251261,
+      "sha256": "2e528cc75bdddae799e215f34076322c1a2085675a3a7550f498b598e025ccaf"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2253596,
+      "sha256": "ddf52f29d7beb8cbcef2a06ad6c0235361bde724de0df956a87852f6c30dd72e"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/0141_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2267058,
+      "sha256": "766c21e5645fab197863224c795b4603785675f476f9550c596e929cf74e7951"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/audit.json",
+      "kind": "file",
+      "bytes": 10240,
+      "sha256": "94dedb3e2316281818312205edc5e28839b0265d58285ab6fea711c669dbe434"
+    },
+    {
+      "path": "data/coronary-regional-validation/gauge-fit-regional-audit/audit_script.py",
+      "kind": "file",
+      "bytes": 7775,
+      "sha256": "a0372207f0842feafcf5e536a7bd80f2704bf3a895955166dc9fd4e2679423f9"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2265833,
+      "sha256": "c5f15258bad088767be5079a94a9245294faff5acfb0e093e13838e287db2f14"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2253289,
+      "sha256": "598a071fd458fc7a505fccfccee5e8dcc72ff1f2ccea41c103f34e767ff95d78"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2256026,
+      "sha256": "7ffb4c3f4dbf414a6655473e478455bb982d3adc1ccd3951e38b03482fd8c256"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/0141_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2268659,
+      "sha256": "888409a2ae196ee8b6c548bed5e4e845c9d3f5d25ca8c12c467145d59b47c6fc"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/audit.json",
+      "kind": "file",
+      "bytes": 10185,
+      "sha256": "a7ec5bcd4227a45e37a4bec2b0e5ab91d004cce5f461e6c2de2d50ac7fe1eae1"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit/audit_script.py",
+      "kind": "file",
+      "bytes": 7775,
+      "sha256": "a0372207f0842feafcf5e536a7bd80f2704bf3a895955166dc9fd4e2679423f9"
+    },
+    {
+      "path": "data/coronary-regional-validation/port-fit-audit.log",
+      "kind": "file",
+      "bytes": 8070,
+      "sha256": "f120473f4461df40e07e90cda5bb70bb7d8c688f4365fd67ad68562843791ac8"
+    },
+    {
+      "path": "data/coronary-regional-validation/preparation.log",
+      "kind": "file",
+      "bytes": 1984,
+      "sha256": "e4623a44a9c82f483f05fdd15c4ad8dd06cb7a747df9a6fdb48d819c722df161"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 150856,
+      "sha256": "186ed52c8c0fd99497dd2b09d912e04c4e82b4ef833312edb917a79b63fb91b9"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 1644864,
+      "sha256": "1a1a40aad238a7e2bb25b21b9e9e434bbe9591560a0b2341c3573ae933964903"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 452568,
+      "sha256": "e7f9fb43a6db446d9ab5bc4a498dffeb8dc84f347dac6b244bbacaf37941c371"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 612,
+      "sha256": "879d6c90eb90956a1f6cb368c12c0b986305cb24e999de5219cf61e83c7a0bf0"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/native.log",
+      "kind": "file",
+      "bytes": 503,
+      "sha256": "f5d680f3fb17c8c0cbabfc9e3e71ce23bea414192b7b1bc3a8f0b12146d44192"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 170593,
+      "sha256": "511975fa78b49e6422ba60b07ca56bc4c3f64f7aa69703b459dd8bf98092501d"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/lad0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 5340822,
+      "sha256": "032a13fa6d5e049e0d4d0c649021ebb7137189a01a2a4f128818afca39352a8a"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 140136,
+      "sha256": "e3b79cdda2f675a38b55ea630f2192e816a0b094d2bdbe9e9f872d450f638254"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 1538400,
+      "sha256": "18d224c3207c3d21df85859c5ae0df2d6f8c3209981915818dba0d02a6d556d7"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 420408,
+      "sha256": "ce39651b743c7670ea474ea2ef336d3f6c5090d33fde0d0c3f6d67e5dc8746b6"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 621,
+      "sha256": "2aa99007e972d6fab07c43bfb77d4833d5fd50af9da04a4318f139680f409202"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/native.log",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "c847a3e363a75dab67f2a2b48d974a18a2192b95d11931d445b7708198ed0f3c"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 160248,
+      "sha256": "c65a1ba389c810a525f474803e79c6ebfd7dac2956a7dd6b0dbe16d0a253875b"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 4993336,
+      "sha256": "4f97d6f47097c2395b49a49aff603a0b05d7dd7a83ec2ba0c76cf4fb0bb97284"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 304216,
+      "sha256": "d9ec4e0bce4c875d706d3697190315752cf527c4850f715d520c67b0c4b40f5f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 3418240,
+      "sha256": "0d7c9f9f97127880ca9a71942f5ea16474f67760256e8f1fdd5edfbf1174a23b"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 912648,
+      "sha256": "2655ab45548ddb1e41aaf52234990fa1032f86db570eb204ccb79d26d328fea0"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 621,
+      "sha256": "ce3cefe50ea6061908f25a89a73801b766721a65797dc8b3c918ac93c13d76cc"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/native.log",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "8b94f78dbbb95aeb7027b8f62dcbfaa75a75348fcea7a55b8427c27a89121b47"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 339878,
+      "sha256": "08ea21fcca42579ddd13c85cb326e1d05f7715f37cdd14861afaf338f20463b4"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0136_H_CORO_KD/rca1_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 11078506,
+      "sha256": "e4effc64711637775d98c5ae6d1dcc0bce9572227dcdddb221f489458d0aea39"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 681520,
+      "sha256": "c349d777f25448989c7ddca985b4c3582977f6b9b21fa05b7f342dce10bd9f76"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 7795184,
+      "sha256": "a35723c656cc0968946e6ecd9ea7ea8109168c87ea99ad041f8b8dc11eb6aa81"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 2044560,
+      "sha256": "514867354c20274e8d2b3354ad1b9579f73fd9669a606851bc0c52d065d440bf"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 621,
+      "sha256": "a9e297096329d556e3f56ee77c52583082a5c64e24f2f3a08b4952c38e1654a1"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/native.log",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "c37d6b56f9104d9dd18dcd8a69a73390f24682919b25b0bf11ba49cc75ef60fc"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 764075,
+      "sha256": "6e178d11197845f2dd6d2b6f1fb0948f74af2da0e57aa94cc28303d991a3dc02"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/lca0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 25237505,
+      "sha256": "c05df95efd38c5db5ab3eb0659a1ae18f731f7d2f4efa6130ad65cb92d3df224"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 60560,
+      "sha256": "f4e5c2ba68038c13e8df07081736887a4900d74f6cb75b90c556eb3629211c03"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 643840,
+      "sha256": "94bba1a27940e0fdd5530201f6bbf09baa46f8e2a3af520daa312619c9af6d72"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 181680,
+      "sha256": "9de9caecdd3f3b9d668ad4f36c94a9e7ffd1955ddb0ced132266b24a58fc9215"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 619,
+      "sha256": "7dac37b0817385201635d824c81962acc776ae3d2642517d42e1bf3465123815"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/native.log",
+      "kind": "file",
+      "bytes": 510,
+      "sha256": "7e7d66731d91639b01f3690bc8b4fa24a372e21808c6394e76fa133120f0b6c6"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 75989,
+      "sha256": "da41007ed94992cfbf7b083efcb7a4f619430729d415b16f5c9e41e20a671a47"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 2094594,
+      "sha256": "7dbebaade05c564ec6fe5b38db70e72d042486ff674f808096b78cac025aca25"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 943680,
+      "sha256": "5db096c4b6ca5764fa2dd4bf1298b564f9dacfd1275fc1a932b3c5fb76a58993"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 10913600,
+      "sha256": "7ded896d04a98d8daf466a3478ae6445438adb2a4bfa2bd98c691de90198417c"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 2831040,
+      "sha256": "9e87833017d58f0458a2e75c1881cb76f94d8b2f9006f28444ce3004e2b4e0b0"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 623,
+      "sha256": "7404a85e5ac0fe4b6111478ce1f2ae2bef13302c6e507b85296b4948f46876ce"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/native.log",
+      "kind": "file",
+      "bytes": 514,
+      "sha256": "cf0f01485df799d637de4b57e3d7e58e5fc4f428624fa857e0ce20d7a27e2f6b"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 1059574,
+      "sha256": "40d2a270f56f252dce4febb24ba7fd506d8051a21dea306fb1efc7764eded056"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca1_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 35311974,
+      "sha256": "0de6ca41a13ffc9cf8b0766105d2f74292138f928349d210ae79584ac3c38791"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 1024928,
+      "sha256": "5f5305f7371c83560a42bcd9c9269323878514ebb23bc72511bd51691653c886"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 11880096,
+      "sha256": "a8f58c2615a6f7eccc79839161a26f1454c76d4a09ab857544c5757d4d8ac25d"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 3074784,
+      "sha256": "f929affcf2f44e7beeb4fcf7454f790e28cbc1b3762fb02faeef8bc31f18a908"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 623,
+      "sha256": "7ec316f5420b612c84a61f3f4688f553f9c210a20af3c4befa83214ecb1776c3"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/native.log",
+      "kind": "file",
+      "bytes": 514,
+      "sha256": "7376b6d54a965ed25801052684b3123a037b0a31cf84448b4a35c637a7b4d6bf"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 1150535,
+      "sha256": "f7505281fcd441b2d317566fe1e5c9a312167ceec266e1cb5bdbf56c7d438643"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca2_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 38434364,
+      "sha256": "8322aac57a16a2397a639276e4bbdedcf1eaedbe7b09f112c3c259ac54f08992"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 534528,
+      "sha256": "0ad85000d6a58e6fb1f8a513b2069fffe4b3c5ca1f5bf34b16fbd6d79752d499"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 6086832,
+      "sha256": "1001a8193ee9c1f32101dc20ce4681848d12ac6ba12546e05524bff9e5747cce"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 1603584,
+      "sha256": "46426dc15a81dfdec8b2e3a5b39b8b0f4b8929fba6a3982866d96a689157388a"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 622,
+      "sha256": "a4f0d9ebee12e1515154bfe22ce22303b8696c838cb5ec3d5408683db68499ab"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/native.log",
+      "kind": "file",
+      "bytes": 513,
+      "sha256": "3782ff0f415aac3eaa52a61f003b574e3788341e60e012838d17c10e99bf55b3"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 601101,
+      "sha256": "0e2a6e2adf76dd8da478feb35a7e924f96c9f94390b34a04e41ca5375f4bdb68"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0139_H_CORO_KD/rca3_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 19711693,
+      "sha256": "f34533507b5e0dfb8cab8c255b80fc6172ae13a36d2512681582c9e10eea5161"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 80688,
+      "sha256": "bcc9c65692bb683990c0d6bb7ca517c60cec42a2476b0dc2d3cb2f1c6815ce03"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 866048,
+      "sha256": "a7f07503d4d644f0a67e850d768970d4e2f62c36685db281c8f57200100a319a"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 242064,
+      "sha256": "127ce392cad61378f53d8cc216f80465195c86a5a708829ef78235bd65ec69a6"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 622,
+      "sha256": "bf2b47f8ab0ce0c6c95aa2b49445200d0f1912aa4418b9128077499384654947"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/native.log",
+      "kind": "file",
+      "bytes": 513,
+      "sha256": "0fe32794d9011e03af16740190c5d32aed01c591835008d23ada2938d9d8dc11"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 91178,
+      "sha256": "4cf12404cb331cb720affa63206d2d60f7868c4d7565ee3cd189639d5576e5ef"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 2815362,
+      "sha256": "b386ecfa9528ce32860155fc601a64d6807ea5c41ab5533af0fd27cb76a689dd"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 211848,
+      "sha256": "6da71230bfcef65eb8888a0aa59220055d08102d908e5cda57732b908e070fd5"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 2360736,
+      "sha256": "7c582b4bab2a7cbbddb69dede828d847ca2730644634129fa781dc9bdc5e20fb"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 635544,
+      "sha256": "72fb14054dc6551d40ec6f0ffb3b66380ac104a362ef1efa55c2ba4c083aa64b"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 621,
+      "sha256": "51c516821814de6aaefec7b283a9af594ee6e35c5ab3328b9b4966a8cc79c2aa"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/native.log",
+      "kind": "file",
+      "bytes": 512,
+      "sha256": "0a6e40a697b5a903b272664fb8ecb0d0ddb016a524211aab53c987d255cc1fe9"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 235889,
+      "sha256": "d7692a25832cd3d6ae217016db9a532e01fc62483e5b3de27272503f7b0f250e"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/lad1_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 7655164,
+      "sha256": "dd5d035e90b38c810a6a55bc4d342360b6bb61350c89bd0ed86b724c4c28b42e"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 47936,
+      "sha256": "4bd359fa04c1c567522b9934a91cddbbbd9beb98a50c3e81433a18f09c314c93"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 502864,
+      "sha256": "3956eca99dbe7be12ee027b4d64027575ebe191aff9465cc8276ee5c44c27229"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 143808,
+      "sha256": "a97a3f350caafb88dfcc938084271ec53ad0ede0b81246fc9c13ded05c0a8fbe"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 620,
+      "sha256": "48f2341b14d99b5056d7cee065ebd2c352be7f2b73ac88ae813b06d773f2dfe4"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/native.log",
+      "kind": "file",
+      "bytes": 511,
+      "sha256": "627de9bacb536f91975c5a6d8472b1f5c8fdffff9f193d5c4a20521e84a1295a"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 55749,
+      "sha256": "609178332ce1638aef27d11bd89c3e2e812096c21a2843ed295389fef6b19522"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0140_H_CORO_KD/rca0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 1637607,
+      "sha256": "fa90e41d10353aaab018d4bd9548008d5a3d0a2a28a44c93bc844123218a20c0"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native/array-000.f64",
+      "kind": "file",
+      "bytes": 300744,
+      "sha256": "02147441d6aa1e80bb4ac63d8e5121a9598f3e8ac6a28fd5abf4f1450feb31dc"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native/cells.u32",
+      "kind": "file",
+      "bytes": 3361904,
+      "sha256": "1f89d0a9dba70eb1d6dc4b488e40de65fe0d362fe35631980374b2e35b756e76"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native/positions.f64",
+      "kind": "file",
+      "bytes": 902232,
+      "sha256": "3893634a1f293c76a139a7ad15f95944d4ba245f7be7f5ecac0c8459ad6d9626"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native/result.json",
+      "kind": "file",
+      "bytes": 622,
+      "sha256": "4058434548255dbdddf5b55cffc29eb0c4ca81aac3b4112bc7f143d8467dc299"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native-request.json",
+      "kind": "file",
+      "bytes": 160,
+      "sha256": "fd7ae623ee498635e655acd0dd40bd2a1df6f7602df4db989da406658069861f"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/native.log",
+      "kind": "file",
+      "bytes": 513,
+      "sha256": "cb891a9cac458a3fcd88e0ab9b3a09ccd8faf5e1556b85285719f596ba965c96"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/selection.npz",
+      "kind": "file",
+      "bytes": 331590,
+      "sha256": "e31b7ae3d05da246b1826ba556af3069495081ca777c65cfbdcc91f38f78ea7c"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/0141_H_CORO_KD/rca0_ROI/source.vtu",
+      "kind": "file",
+      "bytes": 10899033,
+      "sha256": "f6c2e0d5e2348451e439c9ec17b3a43429f7e21ffbe2c2cd2715b752f7aeed97"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/preparation.json",
+      "kind": "file",
+      "bytes": 29656,
+      "sha256": "7ecf5939095e75ea591d83ec34b59d7ceb5a08c37531ae722bd3f14533682d56"
+    },
+    {
+      "path": "data/coronary-regional-validation/regions/prepare_script.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-coronary-regions-2026-10-26.tar.zst.part-001",
+      "bytes": 200353163,
+      "sha256": "c42091de194ff757a7fd0547dedd36a53580b83acd4f7505943e63166eae3612"
+    }
+  ]
+}

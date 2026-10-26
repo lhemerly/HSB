@@ -10,11 +10,14 @@ The [coronary boundary checkpoint](coronary-boundary-research.md) adds public
 geometry/boundary-conditioned training preparation: four admitted volumes,
 2,116 native field/port comparisons, 97 audit checks and 70 focused field/IO
 tests on each toolchain. The first model fails accuracy gates and two source
-meshes are excluded. Two admitted-cohort fits also fail. Per-port geometry
+meshes are excluded. Three admitted-cohort fits also fail. Per-port geometry
 features and a corrected pressure-offset-invariant conditioning contract are
-checked; a full corrected fit and reserved evaluation remain pending. The
-[latest record](evidence/coronary-model-checks.json) binds the rejected fits,
-216 pressure-offset frame comparisons and the corrected pipeline smoke test.
+checked; the completed corrected fit has 71.089% global validation velocity
+error. Reserved evaluation remains unopened. The
+[latest record](evidence/coronary-regions-checks.json) binds its independent audit,
+twelve published regions, 36 native array comparisons and 23 analytic/rejection
+checks. The [regional report](coronary-regional-research.md) exposes 121.753%
+velocity error in the supplied validation right-coronary region.
 This does not change the incomplete 3D integration or scientific-acceptance
 status below.
 
