@@ -6,6 +6,11 @@ There is no model, HTTP, storage or GPU dependency. This implements the spatial
 connection between velocity fields and the existing stress/shear primitives;
 it does not predict velocity, infer pressure or complete the 3D neural solver.
 
+The separate [boundary observation module](volume-ports.md) adds exhaustive face
+roles, stable port identities, signed flow, area-mean pressure and exact P1
+pressure-power integration for future circulation coupling. It requires supplied
+SI velocity and pressure and preserves mesh/partition identity.
+
 ## Geometry and physical interfaces
 
 `hemo_geom::volume::TetrahedralMesh::new` accepts positions in metres, indexed

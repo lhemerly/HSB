@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "old_sha256": "dcbb45e24a7b519b03217fb10e5f6272e63c184ba8d508aeb7e687135b6268e3",
+  "new_sha256": "17d4493f496cb98d9244f9b0ca08feb98a9f2960373931c3b41e23e31b351f01",
+  "comparison": "Every physical input and output matches after excluding only the two measured wall times."
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "SI boundary-port integration validation: development and final command logs, independent arithmetic, frozen prior-field comparison, research repository inventories and source-pinned collectors. Earlier private releases retain their own reference inputs and acceptance scopes.",
+  "archive": "heart-volume-ports-2026-10-25.tar.zst",
+  "archive_bytes": 36545,
+  "archive_sha256": "3912c5f61af198fa2cf7224c6dad4b769692d2e2f9c059b4abe4d78d68d4aed3",
+  "excluded_rebuildable_directories": [],
+  "records": [
+    {
+      "path": "data/volume-ports-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 36955,
+      "sha256": "1a515b731a805c0269cb59f89e0f76bb638b8f70c4bb9ffa5decb9fca64d9f50"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/clippy-msrv.log",
+      "kind": "file",
+      "bytes": 1142,
+      "sha256": "8195b8529a98f3670a1e12893b91f0549d536f3887b9e448a34097e0af9cb3ca"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/clippy-rust199.log",
+      "kind": "file",
+      "bytes": 412,
+      "sha256": "1a815517d7ef7144661f0b9f0069af89dc6c1c9cee8c0782873d00a8f4138d53"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/collector.log",
+      "kind": "file",
+      "bytes": 566,
+      "sha256": "02ff5a476ab0b4ce05fe3e24b01b3b25cafb473efb88bcc981db0e9a31a5c8b5"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/compare_fields.py",
+      "kind": "file",
+      "bytes": 823,
+      "sha256": "c60a55a1014b2185d0ea69662756ec3bfc77239d7a3d6072f0cde22d7312c991"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/dependencies.log",
+      "kind": "file",
+      "bytes": 3318,
+      "sha256": "6f77918b799f471a8831b1145850e95e0a9293b2a71bb32708f6556b1d84208d"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/fields-frozen-workflow.log",
+      "kind": "file",
+      "bytes": 1100,
+      "sha256": "beecefbff7830d053acc8ac2e45ff7aaec4501b95d1f82c0981733622ad38c44"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/fields-frozen.log",
+      "kind": "file",
+      "bytes": 288,
+      "sha256": "5a9109a04da2020b2959b888a0c4fc20c1c72a988b05459f45569800ad248824"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/fmt-msrv.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/fmt-rust199.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/ports-independent.log",
+      "kind": "file",
+      "bytes": 31,
+      "sha256": "0f2cfbd10a7d5c249ded60fdd40e34fb31555756c3d776bc64342c78d257fb5e"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/ports-workflow.log",
+      "kind": "file",
+      "bytes": 29,
+      "sha256": "65445c871c5ec83e12d5f242f8eae7a1f0cef1757a736e8707eb4adf7d432272"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/release-examples.log",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "3997fc6790b8063b86c119e91f87ac7395ac6cf26135da637dcb229006bc32dc"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 5533,
+      "sha256": "a5ca6e4d1603ce698f0f259278ae129bcd9d5e2cc63d771a3f001fef3701a9e2"
+    },
+    {
+      "path": "data/volume-ports-validation/checks/tests-msrv.log",
+      "kind": "file",
+      "bytes": 2766,
+      "sha256": "5eb19e89edd72b15ee6d7c6d432555576ce880535edf39ca32f363b6023ebec6"
+    },
+    {
+      "path": "data/volume-ports-validation/clippy-initial.log",
+      "kind": "file",
+      "bytes": 10968,
+      "sha256": "bf5152e9078c79f0001dcf7957d52d38c54b8e7c08ecf1796225a3cc3a0032ba"
+    },
+    {
+      "path": "data/volume-ports-validation/frozen-fields.json",
+      "kind": "file",
+      "bytes": 377956,
+      "sha256": "17d4493f496cb98d9244f9b0ca08feb98a9f2960373931c3b41e23e31b351f01"
+    },
+    {
+      "path": "data/volume-ports-validation/research/deep-vectorised-operators.json",
+      "kind": "file",
+      "bytes": 4440,
+      "sha256": "ee98abe569a9744142d78dce435d57375471ee416edd63e6ae34adfbd34edeab"
+    },
+    {
+      "path": "data/volume-ports-validation/research/lab-gatr.json",
+      "kind": "file",
+      "bytes": 15737,
+      "sha256": "efdf777bb0b447d4222333d88502e6c7714a5f230a3c691472c720e5e173db17"
+    },
+    {
+      "path": "data/volume-ports-validation/tests-initial.log",
+      "kind": "file",
+      "bytes": 3158,
+      "sha256": "ccfefe6da75a04e59d6e80dd355a81a815f32e089032513f6bff4e527d30dfee"
+    },
+    {
+      "path": "data/volume-ports-validation/tests-second.log",
+      "kind": "file",
+      "bytes": 2186,
+      "sha256": "51528612961cadbd81d2f2a2c2f286cc5b62ad5add0bf64d95546e5a74bad486"
+    },
+    {
+      "path": "data/volume-ports-validation/tests-third.log",
+      "kind": "file",
+      "bytes": 2254,
+      "sha256": "ae75fe03afc292f77ca80dd15c455ff2cf6a683ea2471d21993bc46535f64fe1"
+    },
+    {
+      "path": "data/volume-ports-validation/verify_delivery.py",
+      "kind": "file",
+      "bytes": 1971,
+      "sha256": "fb584ebb767accfeb130c30eb24dd1cfbbba81b092261d7a4a1a930e6069e14e"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted."
+}
