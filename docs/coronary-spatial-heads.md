@@ -96,13 +96,10 @@ least-squares problem therefore offers little benefit under the current
 objective. This **does not prove** that the frozen features cannot satisfy all
 regional gates: an average-error optimum can trade one region against another.
 
-The next useful distinction is frozen-feature feasibility under explicit
-global/regional velocity-error constraints. Pressure coefficients can remain
-fixed while testing velocity constraints. Such a test must independently verify
-the constrained objective and exported fields, preserve the 20%/30% gates and
-keep validation closed until a frozen candidate passes. Changing features is
-another option if stable coefficients cannot satisfy those constraints.
-
-An accepted unsteady 3D model, physical unit/time provenance, full-volume native
-inference and conservative stateful 0D/1D/3D integration remain required. No
-Rust, Cargo, hardware, clinical or complete-system acceptance is added here.
+The subsequent [regional feasibility diagnostic](coronary-velocity-feasibility.md)
+now tests that distinction. Even fitting 0140/lad1 alone retains 30.481% velocity
+error, with all nonzero feature columns included. Its independently verified
+numerical minimum shows that this frozen feature space cannot meet every
+regional gate by adjusting only final coefficients. The next experiment needs
+to change the nonlinear spatial representation. No validation or reserved
+evaluation fields were opened, and no accepted model was produced.

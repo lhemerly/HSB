@@ -4,7 +4,17 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [frozen-feature residual-head solve](coronary-spatial-heads.md)
+The latest [regional velocity feasibility diagnostic](coronary-velocity-feasibility.md)
+fits each failing training region separately with frozen Fourier features and
+unchanged pressure. Even fitting 0140/lad1 alone leaves 30.481% velocity error,
+with all 1,110 nonzero columns retained, above the 20% gate. Independent solves
+and all 45 exported case trajectories pass their audits; all fifteen exports
+fail complete accuracy acceptance, and six also fail numerical realization.
+The 350-source check preserves all preceding 348 sources. No model is selected
+and no validation/evaluation fields are opened. The next fit must change the
+nonlinear spatial features or representation, rather than only final weights.
+
+The preceding [frozen-feature residual-head solve](coronary-spatial-heads.md)
 fits both spatial decoders by QR/SVD while preserving the entire base and all
 nonlinear features. The selected Fourier fit retains all 1,161 affine columns,
 but worst regional velocity error remains 34.127%; all candidates fail the

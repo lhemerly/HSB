@@ -14,7 +14,17 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [frozen-feature residual-head fit](docs/coronary-spatial-heads.md)
+The latest [regional velocity feasibility diagnostic](docs/coronary-velocity-feasibility.md)
+fits each failing training region separately with frozen Fourier features and
+unchanged pressure. Even fitting 0140/lad1 alone leaves 30.481% velocity error,
+with all 1,110 nonzero columns retained, above the 20% gate. Independent solves
+and all 45 exported case trajectories pass their audits; all fifteen exports
+fail complete accuracy acceptance, and six also fail numerical realization.
+The 350-source check preserves all preceding 348 sources. No model is selected
+and no validation/evaluation fields are opened. The next fit must change the
+nonlinear spatial features or representation, rather than only final weights.
+
+The preceding [frozen-feature residual-head fit](docs/coronary-spatial-heads.md)
 uses QR/SVD to solve the final decoder layers directly. Its independently audited
 Fourier selection retains full affine rank, but worst regional training velocity
 error remains 34.127%. Every candidate still fails the accuracy gate; validation

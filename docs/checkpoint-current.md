@@ -4,7 +4,17 @@ This checkpoint records a substantial but incomplete implementation of the cardi
 
 The user's decisions remain in force: retain **individual de-identified scientific cases**, disclose that policy through the API, and accept **approximately 85 ms for the ordinary geometric bypass operation for now**. That timing acceptance does not extend to stenting or the complete pipeline. Continue with public model and CFD assets; released weights, usable physical units and dataset provenance still need to be established for a pressure-capable unsteady model.
 
-The latest [frozen-feature residual-head solve](coronary-spatial-heads.md)
+The latest [regional velocity feasibility diagnostic](coronary-velocity-feasibility.md)
+fits each failing training region separately with frozen Fourier features and
+unchanged pressure. Even fitting 0140/lad1 alone leaves 30.481% velocity error,
+with all 1,110 nonzero columns retained, above the 20% gate. Independent solves
+and all 45 exported case trajectories pass their audits; all fifteen exports
+fail complete accuracy acceptance, and six also fail numerical realization.
+The 350-source check preserves all preceding 348 sources. No model is selected
+and no validation/evaluation fields are opened. The next fit must change the
+nonlinear spatial features or representation, rather than only final weights.
+
+The preceding [frozen-feature residual-head solve](coronary-spatial-heads.md)
 fits both spatial decoders by QR/SVD while preserving the entire base and all
 nonlinear features. The selected Fourier fit retains all 1,161 affine columns,
 but worst regional velocity error remains 34.127%; all candidates fail the
@@ -199,7 +209,8 @@ The repository is [lhemerly/heart](https://github.com/lhemerly/heart). Source, t
 | [Matched spatial decoder comparison](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-fit-2026-10-26) | Both fixed 3,000-update endpoints, all reported predictions, initial coefficients, frozen geometry caches, exact source snapshots, training logs and independent audits. Both remain rejected by regional velocity gates. |
 | [Full-batch spatial refinement](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-refinement-2026-10-26) | Both rejected fixed 500-call endpoints, smoke/full predictions, exact source snapshots, optimizer counters, independent audits and an independently checked input-conditioning diagnostic. |
 | [Frozen spatial residual heads](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-heads-2026-10-26) | Frozen features/base kernels, both QR factors, all twelve candidates, requested/exported coefficients, exact source snapshots, logs and independent reversed-order solves and field audits. All candidates remain rejected. |
+| [Regional velocity feasibility](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-feasibility-2026-10-26) | Separate fits of five failing regions, all fifteen rejected exports, QR factors and singular values, exact source snapshots, logs, independent solves and all-case field audits. |
 
-The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-spatial-heads-backup-coverage.json) reconciles current validation files against all twenty-nine release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
+The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-velocity-feasibility-backup-coverage.json) reconciles current validation files against all thirty release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
 
 Restore the original release using the commands in [the frozen checkpoint](../CHECKPOINT.md), then download each supplemental release, verify its `SHA256SUMS` in a separate directory and extract its archive at the repository root. For split archives, concatenate the numbered parts in order and verify the combined archive SHA-256 against the manifest before extraction. Use the module contracts for optional model/reference and hardware checks. Wall times and rebuilt executable hashes need not reproduce across environments.
