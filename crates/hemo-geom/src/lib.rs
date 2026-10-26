@@ -15,6 +15,7 @@ pub mod segmentation;
 pub mod spatial;
 pub mod spline;
 pub mod surface_ops;
+pub mod volume;
 
 pub use kdtree::PointIndex;
 pub use mesh::{HalfEdge, HalfEdgeMesh, TriangleMesh};

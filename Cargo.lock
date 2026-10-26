@@ -1895,6 +1895,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hemo-fields"
+version = "0.1.0"
+dependencies = [
+ "hemo-core",
+ "hemo-geom",
+ "serde_json",
+]
+
+[[package]]
 name = "hemo-geom"
 version = "0.1.0"
 dependencies = [

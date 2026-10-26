@@ -60,3 +60,13 @@ Plane clipping snaps vertices only within the explicit plane tolerance, preserve
 - [SimVascular reduced-order modeling documentation](https://simvascular.github.io/documentation/rom_simulation.html): prior-art context for 0D/1D circulation models and calibration. This code is an independent implementation, not a port validated against svZeroDSolver.
 - [uom documentation](https://docs.rs/uom/0.38.0/uom/): dimensionally typed arithmetic used at module boundaries.
 
+
+## SI volumetric postprocessing
+
+The isolated [physical field module](volume-fields.md) evaluates P1 velocity
+gradients, constitutive viscosity, outward boundary flow and fluid-on-wall
+tangential traction on supplied tetrahedral meshes. Optional pressure is supplied
+explicitly and cancels analytically from shear. Face-based TAWSS/OSI reuse the
+core time quadrature and require the same immutable mesh across frames. Analytic
+spatial refinement and an independent dense-solve comparison verify numerical
+properties; experimental source-unit model outputs remain unconnected.

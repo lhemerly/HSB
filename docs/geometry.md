@@ -72,3 +72,11 @@ Geometry tests compare k-d queries with exhaustive search, check intensity/compo
 [Expansion after resection](post-resection-expansion.md) now uses immutable wall-coordinate updates and tagged-lumen Voronoi refresh. Artificial closure vertices stay fixed; containment and physical-wall clearance remain separate, including disconnected components and nonplanar cut patches.
 
 The separate [tagged-lumen bypass geometry](lumen-bypass.md) preserves original ports and cut caps, supports disconnected remnants and reports component joins. Its [revision, flow, retention and REST/MCP integration](post-resection-bypass.md) is now implemented.
+
+## Tetrahedral volume geometry
+
+The [SI volumetric field contract](volume-fields.md) describes the immutable
+`TetrahedralMesh`, element/face admission, P1 basis gradients, outward boundary
+normals and exact compact surface correspondence. It supports supplied volume
+elements and disconnected components, without constructing a volume mesh from a
+surface or certifying nonadjacent-cell embedding.

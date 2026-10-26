@@ -1,0 +1,14 @@
+{
+  "schema": "hemo-volume-fields-resources-v1",
+  "command": [
+    "target/release/examples/volume_fields",
+    "docs/evidence/volume-fields-workflow.json",
+    "48"
+  ],
+  "wall_seconds": 0.5380414450046374,
+  "user_cpu_seconds": 0.341902,
+  "system_cpu_seconds": 0.192383,
+  "maximum_resident_set_kib": 160508,
+  "native_binary_sha256": "6d4828ce5c058796e22ee156804cce33ba43481976456b8d2951675fc71daab7",
+  "scope": "Entire native example process, including small and bulk mesh construction, field calculation, temporal integration, JSON serialization and destruction. Linux resource.getrusage(RUSAGE_CHILDREN)."
+}
