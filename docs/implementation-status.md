@@ -4,7 +4,15 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [nonlinear velocity refinement](coronary-velocity-refinement.md)
+The latest [fixed-budget velocity continuation](coronary-velocity-continuation.md)
+adds exact, model-bound L-BFGS checkpoints and completes 5,000 further calls.
+Worst regional training velocity error falls from 31.088% to 24.190%, but four
+regions still fail the 20% gate and average error worsens. Pressure stays exact.
+The 356-source check keeps all preceding 353 sources unchanged, audits all 33
+reported case trajectories, and reproduces a real 500-step continuation from
+saved state exactly. Validation and reserved evaluation remain closed.
+
+The preceding [nonlinear velocity refinement](coronary-velocity-refinement.md)
 adds an isolated velocity-response module with an immutable pressure response.
 Its fixed 1,000-call fit reduces worst regional training velocity error from
 34.127% to 31.088%, but increases average error and still fails acceptance.

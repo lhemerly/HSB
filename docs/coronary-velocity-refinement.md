@@ -104,3 +104,8 @@ checked feature-capacity comparison. They are retained under
 [velocity-refinement release](https://github.com/lhemerly/heart/releases/tag/coronary-velocity-refinement-2026-10-26).
 Physical units, timestamps, clinical accuracy, native response integration and
 full-system acceptance remain unestablished.
+
+The subsequent [fixed-budget continuation](coronary-velocity-continuation.md)
+now runs 5,000 additional calls, reaching 24.190% worst regional error with
+pressure unchanged. It adds exact optimizer checkpoints and a real 500-step
+resume replay. Four regions still fail; validation and evaluation remain closed.
