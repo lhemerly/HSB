@@ -1,0 +1,1097 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Geometry-separated source-unit pulsatile experiment: three complete pinned public AneuG blood-field files, exact training scripts, fixed geometry splits, trained selection and evaluation records, normalization/metric audits, native CPU/Vulkan arrays and command logs. Earlier releases retain the reused stable_1 source file and preceding acceptance scopes. No physiological acceptance is asserted.",
+  "archive": "heart-pulsatile-multicase-2026-10-26.tar.zst",
+  "archive_bytes": 9910302844,
+  "archive_sha256": "b2e25068a75f054beea66d30f5cc87a7c9fc2e183788c0b4be16eaca076a3f99",
+  "excluded_rebuildable_directories": [
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/pulsatile-multicase-validation/acquisition-1792988411617247277.json",
+      "kind": "file",
+      "bytes": 892,
+      "sha256": "06570865523faa3a7ce818811a137b97ada0aa8957c244d54f4196b05afa92ad"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/acquisition.log",
+      "kind": "file",
+      "bytes": 4216,
+      "sha256": "ff1d7076c9819e5cc09b914a6af5ea8d42e0a79fec2d67ad2ba24112c58b0544"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/assets/transient_data/stable_0/blood_data.pt",
+      "kind": "file",
+      "bytes": 3600481954,
+      "sha256": "67e26411f2af60c7da563965963b5894acaaf90b6b2ae50524ec3fdd13f4dc7e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/assets/transient_data/stable_3/blood_data.pt",
+      "kind": "file",
+      "bytes": 4324246146,
+      "sha256": "368f64821ae811a235f010edf51b95eb809ccc2f641720156efdf8067c21198d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/assets/transient_data/stable_4/blood_data.pt",
+      "kind": "file",
+      "bytes": 3511542754,
+      "sha256": "0bec7a118338b329e811b77e1e50faf6116ca75f9266f4f9e6195bfa7a5a0703"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/backup-initial-failure.log",
+      "kind": "file",
+      "bytes": 1854,
+      "sha256": "01b42e212788086aea591e3983816567840e442caa6a586c9e19b89a8a208c9e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/backup-preparation.json",
+      "kind": "file",
+      "bytes": 279,
+      "sha256": "b14960f478f6b5aabb6e2c7575cffe816a6551eea7019c0c08b5bec6c74d7471"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/audit.log",
+      "kind": "file",
+      "bytes": 731,
+      "sha256": "bf5942275b7e79b4a668a238d65e277a40515a072e9594dd8194bf59ac4036c9"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 50989,
+      "sha256": "e95fba0f3430cf692a1a1f696ba5988031d2a2fb936ffbec40c1160ea629a8a2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/collector.log",
+      "kind": "file",
+      "bytes": 1147,
+      "sha256": "a0bbecf774f786aa1f2894a95ac01ffc9a10ef4a24f8484d6492d37da0599fab"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluate.log",
+      "kind": "file",
+      "bytes": 2622,
+      "sha256": "21843ca947464dea30311120d96ba3699b7f4ae08d379aa034c07ba5ecaa61c3"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-cpu-rollout-parity.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "e2eb62a39be20279a03a6187ca3f78b9fd4b3daadfa6f0b9f45e7a8f1f002970"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-cpu-rollout.log",
+      "kind": "file",
+      "bytes": 2310,
+      "sha256": "91784a98592c1ed51a74bfcf05895d3f6270e7a022a2bacfd1f5d21e828211ed"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-cpu-step-parity.log",
+      "kind": "file",
+      "bytes": 184,
+      "sha256": "efec3d95c080bbf67a0b453f848565fe5a8cbef7f1a10a2b59a77b08babea7cd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-cpu-step.log",
+      "kind": "file",
+      "bytes": 1546,
+      "sha256": "24695cc2cf76e44e843549759f8a88303833aedc68a7ab9e53de160d6311fab9"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-gpu-rollout-parity.log",
+      "kind": "file",
+      "bytes": 307,
+      "sha256": "8c24164c6536be6dd80e1badfcf6b9c44af03e60fc724a1b113aafde2e170c53"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-gpu-rollout.log",
+      "kind": "file",
+      "bytes": 2448,
+      "sha256": "753c3c4284bb036d9907e3fb05bc7b712f990eb2ff1be84502361fa909b0bdcd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-gpu-step-parity.log",
+      "kind": "file",
+      "bytes": 328,
+      "sha256": "d669ce3aced5ad73710a39ac3674b6613707f2349aea86ca1456689283af8cd0"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/evaluation-gpu-step.log",
+      "kind": "file",
+      "bytes": 1681,
+      "sha256": "3a63a9e3d53d7871b5506f31bc2a0c0a390d2fb4af658da170260f9d8df9a656"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/python-syntax.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/reject-invalid-freeze.log",
+      "kind": "file",
+      "bytes": 623,
+      "sha256": "79672ef7c21fac827ecae2a1a2a370d6a2c441f4b962eef3d37e122c695cfb66"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/rejections.py",
+      "kind": "file",
+      "bytes": 2023,
+      "sha256": "e0b5f7e2cd6d0b874ee11d94065553ae22b48551e9bb2a71b87d1584c3e32db5"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 4287,
+      "sha256": "3d719b7a38c9d164cf970b32b1fe98cfaa005caa32b4a7a00c0029656f9327ac"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/train.log",
+      "kind": "file",
+      "bytes": 2689,
+      "sha256": "19288e0bb2165072c3a4f45206fbd676f74b84fd68ddf61b514a8b9f06ef55d4"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-cpu-rollout-parity.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "c89a45e5bd0de31f716be38570628a7f7e8acf88fb43632b00610cf296a3e6de"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-cpu-rollout.log",
+      "kind": "file",
+      "bytes": 2311,
+      "sha256": "15d0c9e4d356b65179fd2a570bb7243c85871b3e6be4ed65039cdbbe65703c09"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-cpu-step-parity.log",
+      "kind": "file",
+      "bytes": 188,
+      "sha256": "b89ab5e3e8d1b61e527b2b9dcc26806f3cedb626cc5d9fe1f061e3dbdf55903a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-cpu-step.log",
+      "kind": "file",
+      "bytes": 1549,
+      "sha256": "34886d5c70b0a4b58fbb05c8554862abaa6d537d08eb0d5b3829db74c05a766f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-gpu-rollout-parity.log",
+      "kind": "file",
+      "bytes": 308,
+      "sha256": "2369e32dd72133dae7934cd526d39c93a6864a2d2424ce8c524be8d8841107e2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-gpu-rollout.log",
+      "kind": "file",
+      "bytes": 2451,
+      "sha256": "4f5c3ebccac451d383b4efe866c3c72d26fcc3aba1c6b3fa502dcccffe8a13ae"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-gpu-step-parity.log",
+      "kind": "file",
+      "bytes": 328,
+      "sha256": "3070ed19c807a59a8dc59c16b920a1054e1357260456260a38c9d4f350bfd117"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks/validation-gpu-step.log",
+      "kind": "file",
+      "bytes": 1681,
+      "sha256": "ef32ef5cb96e5f53a48a1433d2e9a35a6aca65fd6e0aeb98e3afd11e64014dc9"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/checks.json",
+      "kind": "file",
+      "bytes": 33549,
+      "sha256": "5b75d3efccf18ce81f36074d2edc884d121cafe575e811787c0d029a8e804e77"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/collector.log",
+      "kind": "file",
+      "bytes": 1804,
+      "sha256": "2a15f1181d504e9eb66df4c5e85dbb14c3a30cca381a64deae3ed1fbe021e5fb"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/python-syntax.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/rejections.py",
+      "kind": "file",
+      "bytes": 2023,
+      "sha256": "e0b5f7e2cd6d0b874ee11d94065553ae22b48551e9bb2a71b87d1584c3e32db5"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/run_checks.py",
+      "kind": "file",
+      "bytes": 4329,
+      "sha256": "adac3c94b0820a58cdb82a04fed20517b4b5c0d301818fe3773f1c044fce8069"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/checks-initial-launch/train.log",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/case/sample.json",
+      "kind": "file",
+      "bytes": 461,
+      "sha256": "63b57f804cfdaa480490559305c12308037f550647df6b0551580da6e14f1293"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/case/sample.npz",
+      "kind": "file",
+      "bytes": 2338082,
+      "sha256": "16b22f2f96f47a8c5ba67e743f082bce94077aa2f12b7ebd937a7cbd9f85e03c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/evaluation-start.json",
+      "kind": "file",
+      "bytes": 244,
+      "sha256": "b6d1f108ea025fa2a4bebd3b4dfa77aec9777612192aca770e6e5922bdbb415f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2374,
+      "sha256": "3d23cb9e3981187ea80f8c24214a12ff28ac460a50e0eb4afaba8178a5ade2de"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/graph.json",
+      "kind": "file",
+      "bytes": 2003050,
+      "sha256": "308eddeb3314777990061de5c385ba6449fa3329d4a9ad94dd6ed4e041bd161e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/model.json",
+      "kind": "file",
+      "bytes": 740311,
+      "sha256": "2e405abece1aec5106c653a2dece00c77c41ebe8550a2f7ea8eebb590348ff69"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/normalization.json",
+      "kind": "file",
+      "bytes": 1720,
+      "sha256": "18a31bd98725975119aae2121b422eb995131155116640bee0e29b3415638452"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/predictions.npz",
+      "kind": "file",
+      "bytes": 12185224,
+      "sha256": "ccdbba9e1068bffffe41fd41eab481cb4eedbb0b3cd816efa670d9b8d0fa268a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/reference.json",
+      "kind": "file",
+      "bytes": 2681,
+      "sha256": "aa70a867af8c16e2f2b8bfb6e42514162df17886f48f815db4984310ef72ec9e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/rollout-input.json",
+      "kind": "file",
+      "bytes": 612818,
+      "sha256": "bb8662d3dcd5031c37ce13e1ed9cafc98289dbfa32ab7a406ba0e2aa4faeabe6"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "18359c0fc924bf30d98faa577865081dea1134e0279b433fcfb71a9d0cd831e4"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "027be55fbfbb02e626d32b9da7c28c88995390c19ba96f2885b84d6ec6f75df6"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "1cbb153e8652ac3fe2c34f02766773a19eabf9541af370678e8a4bb91e9d3bba"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "9c5642503ed6ff3556b659dd1999410e95b1a12890a361adf0eb7ae8a591c6fe"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "8752a60b563109479ebc0d214582ecfe208117e99b98c51ad7f10a55bbf7d49c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "ee3031521b2fe564c037ae7a55eb6590c209f5d45664e624e83d235a9696afbe"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "a930a84efe2fe46de8ab1870f2d25e43455a44508ab44b7d804833edd54deb32"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "384110b1603c65172f331041590e6ccc73ca88e7b7fcc7526203983b1fc37929"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "43cbc75d22522a0c661491d085677f5466074860abb8c79009cd80d1f5353e40"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "b396ee08d05de23a6494c84b0446897c9cc7b621bacc9d5e868785d63663bb1a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "4beed3a5fbe491263d2abad454be69f41908aaa3d4bce03780b726244da7bbfd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "3f90ac8f740d2cebbdbfad583062325c54a661f9c8bebab1ad321c61f905d7d7"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "25bcf58cd4f51b43cf798379490af9e8835dbae4f7bb1db44dcb115f47e63393"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "9028dde8ccd73fc68570740524ff305462c4be2acfb7ed8a3e6cd26ab45a71b8"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation/reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "bc58b7262d23acf83aa944bbe9f8d616f66d64f05952b409eda6c768b998189b"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-rollout/frames.f64",
+      "kind": "file",
+      "bytes": 5111808,
+      "sha256": "bc74b94161a006f6c646710b5d7823322e9894654a9140077e46cfbf98473209"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-rollout/native.json",
+      "kind": "file",
+      "bytes": 3195,
+      "sha256": "ccc98380cda9050c69a2d1ac8ea05a9dd72ed3eb1d1afd3ad40025f4b434acdc"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/native.json",
+      "kind": "file",
+      "bytes": 3059,
+      "sha256": "14e35ad221ebcf04db95bb71d93f859954ff636a0290e21bce568ce842a770c5"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "89ca5f41d22529f625d2d5be9286981a63a5a862f029581151b8f84088ef3143"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-01.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "10c38c9d603856455e1bb36a735646d994e16f0c728dd9281a61b529534a0717"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-02.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "3b353d8dc2cd36598b7488ecea6076be79f9646c7c7433ec741b02fb391dead9"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "0ea614dcd214b30d2f0e5fcc3ec6eea19098cef35a31b45dff3f41efcbfe5de6"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "75dc25313e108dc8c7b44e62744102c230f38865628f161d88aef587f9186774"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-05.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "9fe1fee387f49abfb5c42461e41ec02957c0362af2fdd030b82989a6fdfec8ea"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-06.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "d29ae07fc989301539e1b88dbf4e9ae27139949bc966c60bba611905eb3be931"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "32b031b141ea9fa000e42cb0d7766015bcc952e316fb003003af3b4e313b00ef"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "dc251529cba312589713ed02ec4d0b569143337a8e638d225b814453e4632c0b"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-09.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "7c2a24448cffa5a3489df9b2e3166b1a34a2b7bebdce26c00808d02c30956b4a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-10.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "e68d824cba9f3c6c3d32a9612039bb734647fbeb6bf0e5bf6ede1afe6df8d8bc"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "82b757692a16bbf4ca683205cfb875a0801d06774bbfe50ef0dc8b076272a187"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "dca79bea46f836e5bf71df30fab7cc102817a76e9c3bf82c3c5267fae394e860"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-13.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "564aadec1e101d9e069bc6921ec23ba89bab073055043f6a3bea7005c1d6ed42"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-cpu-step/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "95f9f44b6c0158fa3fa5f58557ef32b77aa84b33d6dc790b470654fabacbcb06"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-rollout/frames.f64",
+      "kind": "file",
+      "bytes": 5111808,
+      "sha256": "159def1334cfa3b68fa7fc62673569e77c54f8f89fc4f725ec56b011797ebd61"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-rollout/native.json",
+      "kind": "file",
+      "bytes": 3363,
+      "sha256": "1d5d644264ed6cc78f466cc9d758bd783007fe01a3efdd37d0efdc148f7f8ea7"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/native.json",
+      "kind": "file",
+      "bytes": 3224,
+      "sha256": "bde7ea387acbbe708c759a8d03c4b9a8bcb994cac4a6b46e013eb7cd60de3247"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "f4b3c4e19264f2c65a1e78d129b0aa1cdbccb7419856b1ac31907da4dad9d0c6"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-01.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "330bb57ccb3b09705ac314215612863c62b6f4716a85822cd52ff496cebca18c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-02.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "f5a4e3680854802325855e0d1e26e3d6cd7c844040c7120170e95eb3951bc5cf"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "60d73c3539d631a281393b55913bd0e5d033cfb9014422d93ce18fed21fc68b8"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "0bb555b1e46891e8aa65bef4270b5aecd0ec9b7d3bae66b720a640452c69d0ae"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-05.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "7907709525dd2738f5820433a60028ad5c95e6f6b76fa733ebbdf2c95fb8045c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-06.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "ce9e2bb9dc85601fd52e7cc3b23f8c873efbc9e89dc18d8c576d6ad52707ecfa"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "a97be6253743af62b241670d1e67ce4eb21339f57a71c2a139b2a5e442688b5f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "4adb14c2d3bcf26371f459878e8ee730820b58decc5f1437bd596b767735cb12"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-09.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "d0082d66e9779d1e0923c1a6c5118c0b54274143eca669734bc00be3ef20139a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-10.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "edf8fa3ff3f1fbb7f744b46708cd23cad774373e39dd99e6287f9fc708fec35c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "bfdac63b702ee1dfb9839c0f4e314714f3c97fc236d6958942bee2ab467f6935"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "c00cf6c1469b9a18ad37d1eb56fb3634e1310206d55d4bc24a7bd594a88fe5a7"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-13.f32",
+      "kind": "file",
+      "bytes": 1901312,
+      "sha256": "9d9ef3e2f131528c5c176eb8652712b54d1f96cfdf678fd09ff5a097dd28219f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/evaluation-gpu-step/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "47ca9b1332f1f98295e4eafa5133e9c4087e2b367a1ddfe84df5357343dd70cf"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_0/sample.json",
+      "kind": "file",
+      "bytes": 456,
+      "sha256": "759c132e453909cac46d275c4718810f0ca126771b9b3ee3b4a25093042bc3f2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_0/sample.npz",
+      "kind": "file",
+      "bytes": 2325965,
+      "sha256": "8d6ebc322ab018850448dd9605ebef899e135789405a6f6687b839eb26d0fb1a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_1/sample.json",
+      "kind": "file",
+      "bytes": 456,
+      "sha256": "27820c662d739633b8966c988f817f336daa252a0a0b8d734995b2520329c8e3"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_1/sample.npz",
+      "kind": "file",
+      "bytes": 2317716,
+      "sha256": "185acab8071d9fdee55741adb542d54c6352e0c7e383b6c88b9afcf4e12cfb91"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_4/sample.json",
+      "kind": "file",
+      "bytes": 460,
+      "sha256": "2ae7f6b65615256d12976276ef9f5f610310d039921c9fa501449ccb6c7b8a82"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/cases/stable_4/sample.npz",
+      "kind": "file",
+      "bytes": 2311576,
+      "sha256": "3551133ad48c0c38a3862577203fdf83d1e6dcdd2b5c0c7eabfbbbe4bcd743cd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/model.json",
+      "kind": "file",
+      "bytes": 740311,
+      "sha256": "2e405abece1aec5106c653a2dece00c77c41ebe8550a2f7ea8eebb590348ff69"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/normalization.json",
+      "kind": "file",
+      "bytes": 1665,
+      "sha256": "a88017d91424493813f27ee61d74e8273548d83f3f5ebb32eaf2c8de1a6b495d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/progress.json",
+      "kind": "file",
+      "bytes": 35376,
+      "sha256": "bf9b3482d57432a74f04bf4601f8a37e23331f20889865d9a4ba05bc9d2ceef2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/selection.json",
+      "kind": "file",
+      "bytes": 627,
+      "sha256": "cdd305422a24b1b42e95506445cf16e1bf6a3e33b1fc8ad214ba8be09d2fde3f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/train_script.py",
+      "kind": "file",
+      "bytes": 22328,
+      "sha256": "5ee6793c72545968db45d4f2b554499f2d4e6ef18c607ab22fcc82b54512efc2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/training-config.json",
+      "kind": "file",
+      "bytes": 2021,
+      "sha256": "aa8f5c38857a5fd7a699f3d0ce4769c9dd8d71e8139263c79207b049a88f8c9a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 2023,
+      "sha256": "1137c6b1004d427df919aa27fffa66d8b5d2bec7d255e7c103259330900efabd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 2000909,
+      "sha256": "e7a9b9763c59eadbad782fa4ab766a6d39adc120e0cd4cde221e7e0410849a91"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 740311,
+      "sha256": "2e405abece1aec5106c653a2dece00c77c41ebe8550a2f7ea8eebb590348ff69"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 1721,
+      "sha256": "e079085a91112dc3ea7540d6fac71b6c00ae02e074b01fda8eb211ed4f872e04"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 12169174,
+      "sha256": "10cc75e7b567cf485a8be5fa2a54d70640f7c6ebc7de2bf006f3d97a05b82f6d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 2681,
+      "sha256": "54df7d418ff912d74feae83c3153712c9fe112c2021ca1a01a726cf4d47a4f9a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/rollout-input.json",
+      "kind": "file",
+      "bytes": 605958,
+      "sha256": "df9be599ec9b9a03bcb15e111946fdcd1acc296a22718d97e78eff674dfe26ad"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "9bb16947914b7b9f30a3ef2f13bf52e2f63bf677551cd7b977c6025c13a7cd1d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "e254b0922f0fa7d2040c4e34ca22ab096c9ecf984260c5d9e8711ab3d5c22cbd"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "cee5eb660e37798b8bbe3ad9334da715b3c7778dea925e533a53fdd3ce1b3afa"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "e7e5924d1095f13b4c3a2f9dfccfa25c4b38f151ff16c7bca94a136186b90b0e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "e9a62be2af1628aa2565a196dc8f14ff2925f9ed9474366e515287cc97fd0071"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "f4c91734991cfaeb86492878cb9814db2449d77fe9930e1661fa29b3b35f4500"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "584301ca1fc6a215481555c0389272a274276852d30196f381bde17613b2d420"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "f31d6e4bc4e0cbcf72ba0794535bc708d977b768ca4797a16da1f963eed130bc"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "a3772f85c58b0d8b6bb0a93883d758881d87822ace2f9ca9b34886ac988c72e3"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "44b88ad40e5f4ccebd1dd47363a9bf4370c14fe7989126000f4609af854a52cb"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "3aece009dd2948d6ff23d439ea5cc74dcc2b42afad7ef1b0e3947186ea58110a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "82861f27beaa9e255fa1e58f2c20794242573956923ec04cd53220608e69a674"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "4ddc8eae5dede9cb60a205c21641724a88191098a7aebba4fad8a3e47fadc2d1"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "77304f2f46dd9997eea003666abf58aadbccd7d7c2db071db8421a2f8447b044"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/fit/validation-reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "d2fad536e713e8cd3f8389a7b6440206753b9fc42611b00fef2f4cee79b871fe"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/research/stable_0-inventory.json",
+      "kind": "file",
+      "bytes": 2607,
+      "sha256": "35c69d64d813761250d99df70555d2309f97d848a5ef6ab935e2853c542aca44"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/research/stable_3-inventory.json",
+      "kind": "file",
+      "bytes": 2607,
+      "sha256": "9c11347e493c0e339cfe73b8402a298cab52c6205f62c5aad8838d02e9deae5a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/research/stable_4-inventory.json",
+      "kind": "file",
+      "bytes": 2607,
+      "sha256": "e7c64a02b77f09cf1551f66bc88e718c1ade06258366481fbbac05557e263e69"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-rollout/frames.f64",
+      "kind": "file",
+      "bytes": 5111808,
+      "sha256": "ae59ac34f697e7a0df6f9689f85812c82bf26c17c123c1fac0639fa1d475106b"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-rollout/native.json",
+      "kind": "file",
+      "bytes": 3196,
+      "sha256": "b50faeb06f6973c268dbbcecda0d4f0a63b3cfe2566872b37057dc99ed6a95f4"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/native.json",
+      "kind": "file",
+      "bytes": 3062,
+      "sha256": "c9ade674d6cdacc7fecaa8e72329cf4a559efc3142e2635d1ec3151d4d06e95c"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "883d53be4ca9c4c58d27f7a5acc10823459d69cc4ff2960092a99350992e226b"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-01.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "5950e854c5e8c912d9b0d22cd8e0f80843782be6a8a857ad6f5af65a59edbee4"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-02.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "1f2440df1d23fec8f614ed3d4aeea1c632340b6123f523167f66dfe6ef1c6090"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "d560e5c27e4937f55f50812c49249b4160b77cc391f664a8d7d9fd2e7523da0b"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "929e5ebbf831ca7f88fec4a419b470dc873378fd1bf82ff6d618268fa0934ce2"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-05.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "db98ad5ed37ffe9cd62e5bc577d1fcdba1dc6f487e824701d72fcef26f05ce95"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-06.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "45ac3c2ccde510e734f415a9d65dfd4b9e976d875330c6e1f20d2738ce843b0d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "78519885218242de5e2a8a9e862fd766757cdc06ab356ed0fabefc1058dd2a81"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "b0a6169a103259bf3867685e910caa9b4e0c5d86a1b0f0f1a0921cb3f061bb62"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-09.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "9a15305d70ccf47f8c1179366a3d2d792a5b4e026fbc4675a73d840b914c0099"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-10.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "a89be5e9e523b8e8a40a317d1acba7f89a36d553d85dead82e529cd61d768850"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "316903b55fdc21d7d341424c6ed7038c27f8fd2707868ac0d6f18f4348a00fee"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "4823ab3d7eefd32a563ac7598064b4f1b452e5d71c7fb7c99a89ed644b14e8da"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-13.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "845268f6bae718dcd01b93da562fcda6ecd61d6e947603c630bca1db25d4944a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-cpu-step/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "e54bc0ed62d69d8a504a528403bca59802639cbd4f0937b0a8def73d05502d2f"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-rollout/frames.f64",
+      "kind": "file",
+      "bytes": 5111808,
+      "sha256": "22f296f4ce7fdb8ac991f1a00efbc88c88461083399808f715761c0dd4de6cc6"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-rollout/native.json",
+      "kind": "file",
+      "bytes": 3366,
+      "sha256": "4e1e8ed5dc7467613bfae584a31a932d8cab5f70780038a25449dd97b3d76be5"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/native.json",
+      "kind": "file",
+      "bytes": 3224,
+      "sha256": "92794ae22f94cb480cc1bc0a72e2210b759debfe80ce912a8742e7cdbdfe2755"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-00.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "1e9f066c419f5c7bbee7e9c6b29dbeaa77b5082750277fd4dbed45385c52f8c5"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-01.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "6a4a1fd72f4e503a1c8760b2f08b2b60bc740a20cca55c99b72ee73d38d1ea01"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-02.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "8bf7c2f35dc131cd268fa47ec9109eb883c5a1c518de3d8d913d936ea410cbc4"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-03.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "bc97b4b5ed722f211e6aab420b8ec64c1ebbafa23108569da655cd2a48859a39"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-04.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "b55e6b636450a04776b31b34c12b6e8fc68bea59c70d12905a118024dadc7301"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-05.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "ca9b7429941676c0e327f5395812c05d246af36ab2ebb755b39bab622b09b9cc"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-06.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "3248d67ad2a2ca1a45d9280e24cc0e822b08a52d0fa368fe30fd5fca8b5f4380"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-07.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "fc877f2822760c331e39055ec53217a89083bd105652e15a05ace64db40ec922"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-08.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "2169f4e2090d808ab3a300d659a01c3a1d1d4b401162509689691d4272eaca4a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-09.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "eae855698e428fe4287918dc58733d712506d52f0b00758eb381a6f08a73778e"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-10.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "9907253342c0ba30d5d5d5d86c9007d59f524704e986dfde5c81de0f2759b91a"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-11.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "28d14e3781042bd4dd98fe2141d708fc9a86ccc5840578d36d88944b9adffded"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-12.f32",
+      "kind": "file",
+      "bytes": 262144,
+      "sha256": "0ae2578cdb0459a50e0d5f0a1e3f1173f5c9274a1587ba93ceb0b3b253317a1d"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-13.f32",
+      "kind": "file",
+      "bytes": 1896960,
+      "sha256": "6c8f0a04dbcc17fcc59667de6484576453f8f8dc72bc6493a3731d268c823abf"
+    },
+    {
+      "path": "data/pulsatile-multicase-validation/validation-gpu-step/stage-14.f32",
+      "kind": "file",
+      "bytes": 32768,
+      "sha256": "066f37e8785bca321112a4ae7d9deeb43ff40eefcc6a7a18e41974a01e655fda"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-001",
+      "bytes": 1073741824,
+      "sha256": "7bd4b3d436eb7befcdc2de56805a616351df7d0c14ac93013798c9841de2e3e9"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-002",
+      "bytes": 1073741824,
+      "sha256": "c8fa983c3bbfb03b0a4b36d6dc618469974bbaf73f236c090b8074840fc7d690"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-003",
+      "bytes": 1073741824,
+      "sha256": "1839fc1add17ecd551056a9203f9d4f8b681121738d79b6b151542baaa70b3cc"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-004",
+      "bytes": 1073741824,
+      "sha256": "f388045f2b516be1e54cd7d5c27801066e0b21976ddd419b459a791633f274d2"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-005",
+      "bytes": 1073741824,
+      "sha256": "795397c20b484cbaa36d07b45d7ef1508744ef94c6156324d18cec771be22cae"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-006",
+      "bytes": 1073741824,
+      "sha256": "bff0a9f9304a0aaca1bb6112ac097853fd76103d761c1956e8ccd4578bf66f2d"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-007",
+      "bytes": 1073741824,
+      "sha256": "e2ce861ef89f1c3b39488990f742b60f6fe0bceeaa69cb880be8686ea924c859"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-008",
+      "bytes": 1073741824,
+      "sha256": "6f4215d5d501b63bfe743f8faad670c719e915e2f684b445991cdb41c6071169"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-009",
+      "bytes": 1073741824,
+      "sha256": "5f5d9a48522784edede41350beca7548ac25d7fd050f1ca715405365dd821d9f"
+    },
+    {
+      "name": "heart-pulsatile-multicase-2026-10-26.tar.zst.part-010",
+      "bytes": 246626428,
+      "sha256": "c37b60de66db977bcfa0fead494153d6b93800993c2fa1f6b6360acab7b65dfe"
+    }
+  ]
+}

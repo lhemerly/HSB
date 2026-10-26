@@ -14,7 +14,11 @@ A [pulsatile training experiment](docs/pulsatile-training.md) now exports learne
 pressure/velocity increment records and verifies complete native source-unit
 rollouts. Both initial pilots fail model acceptance: the first loses to
 persistence, and the refined selector retains its untrained baseline. No usable
-trained pulsatile solver is claimed.
+trained pulsatile solver is claimed. A subsequent
+[geometry-separated experiment](docs/pulsatile-multicase.md) improves one-step
+pressure/velocity prediction on an untouched synthetic geometry, but its 78-step
+forecast still loses to persistence. Both complete native trajectories pass
+CPU/Vulkan parity; the model remains research-only.
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 

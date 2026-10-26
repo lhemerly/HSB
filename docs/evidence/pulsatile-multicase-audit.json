@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "scope": "Artifact audit of fixed geometry split, training-only scaling, frozen selection and independently recomputed metrics",
+  "case_roles": {
+    "stable_0": "train",
+    "stable_1": "train",
+    "stable_4": "validation",
+    "stable_3": "evaluation"
+  },
+  "source_node_counts": {
+    "stable_0": 535785,
+    "stable_1": 441558,
+    "stable_4": 522550,
+    "stable_3": 643488
+  },
+  "selected_step": 3000,
+  "training_updated_weights": true,
+  "selection_sha256": "cdd305422a24b1b42e95506445cf16e1bf6a3e33b1fc8ad214ba8be09d2fde3f",
+  "heldout_report_sha256": "3d23cb9e3981187ea80f8c24214a12ff28ac460a50e0eb4afaba8178a5ade2de",
+  "validation_baseline_gate": false,
+  "evaluation_baseline_gate": false,
+  "scientific_acceptance": false,
+  "full_system_complete": false
+}

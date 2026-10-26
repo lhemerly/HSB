@@ -1,0 +1,42 @@
+{
+  "schema": "hemo-pulsatile-multicase-assets-v1",
+  "dataset": "whding123/AneuG-Flow",
+  "revision": "2253227047eab52ae5aba79b6b68cad71f368462",
+  "license": "CC-BY-SA-4.0",
+  "files": [
+    {
+      "case": "stable_0",
+      "split": "train",
+      "path": "transient_data/stable_0/blood_data.pt",
+      "bytes": 3600481954,
+      "sha256": "67e26411f2af60c7da563965963b5894acaaf90b6b2ae50524ec3fdd13f4dc7e",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_0/blood_data.pt"
+    },
+    {
+      "case": "stable_1",
+      "split": "train",
+      "path": "transient_data/stable_1/blood_data.pt",
+      "bytes": 2967276514,
+      "sha256": "9636bf0cae32e6fc58d3725111a2248ee2068f1addaaa27be25b2921a68f0f75",
+      "local_path": "data/public-pulsatile-validation/assets/transient_data/stable_1/blood_data.pt"
+    },
+    {
+      "case": "stable_4",
+      "split": "validation",
+      "path": "transient_data/stable_4/blood_data.pt",
+      "bytes": 3511542754,
+      "sha256": "0bec7a118338b329e811b77e1e50faf6116ca75f9266f4f9e6195bfa7a5a0703",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_4/blood_data.pt"
+    },
+    {
+      "case": "stable_3",
+      "split": "evaluation",
+      "path": "transient_data/stable_3/blood_data.pt",
+      "bytes": 4324246146,
+      "sha256": "368f64821ae811a235f010edf51b95eb809ccc2f641720156efdf8067c21198d",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_3/blood_data.pt"
+    }
+  ],
+  "selection": "Fixed before tensor inspection: stable_0 and existing stable_1 train; stable_4 validation; stable_3 evaluation. stable_2 is absent at the pinned revision, so stable_4 substitutes for the originally intended validation case. No selection by fields or model errors.",
+  "evaluation_policy": "Verify bytes during acquisition, but do not load evaluation tensors until candidate selection is frozen. Evaluation anatomy is distinct within the same synthetic generator, not independent patient data."
+}
