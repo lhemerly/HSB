@@ -4,12 +4,14 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [healthy-coronary import checkpoint](coronary-healthy-preflight.md)
-preserves acquired public archives, native project-mesh admission, 63 codec checks
-and native fixture parity on Rust 1.88/1.99. It pins 365 sources with all preceding
-359 unchanged. Full healthy result geometry/field import and independent audit
-remain pending; the corrected base64 reader has not yet been rerun on that case.
-This does not change any model or scientific acceptance decision.
+The latest [healthy-coronary reference](coronary-healthy-reference.md) completes
+all 201 pressure/velocity snapshot preparations and the wall/26-port partition.
+The solver boundary supplies exact volume-coordinate and face identity; label
+surface discrepancies are recorded without changing the volume geometry.
+Six full-volume arrays match native decoding, with 156 port comparisons across
+three snapshots and two toolchains. The 369-source record passes 83 codec and
+18 identity checks. Geometry features, training and physical unit/time provenance
+remain pending; no model or scientific acceptance decision changes.
 
 The latest model's [training-gated validation](coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst

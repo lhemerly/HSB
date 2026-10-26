@@ -17,6 +17,7 @@ import numpy as np
 from prepare_coronary_reference import VtkReference, sha
 from vtk_inline_reference import InlineVtk
 from vtk_stream_reference import StreamVtk, write_geometry, copy_encoded_arrays
+from coronary_surface_identity import SurfaceIdentity
 
 ROOT = Path('data/coronary-healthy-validation')
 PREFIX = '0066_H_CORO_H/Simulations/0002_0001/'
@@ -34,7 +35,7 @@ def read_member(archive, name):
 
 
 def decoder(raw):
-    return VtkReference(raw) if b'<AppendedData' in raw[:2_000_000] else InlineVtk(raw)
+    return VtkReference(raw) if re.search(rb'<AppendedData\s+encoding="raw"', raw[:2_000_000]) else InlineVtk(raw)
 
 
 def run_native(binary, source, scale, report, request=None):
@@ -52,7 +53,8 @@ def run_native(binary, source, scale, report, request=None):
 def prepare(out, binary, count):
     out.mkdir(parents=True, exist_ok=False); start = time.monotonic()
     sources = {str(Path(__file__)): sha(__file__)}
-    for name in ['vtk_stream_reference.py', 'vtk_inline_reference.py', 'prepare_coronary_reference.py']:
+    for name in ['vtk_stream_reference.py', 'vtk_inline_reference.py', 'prepare_coronary_reference.py',
+                 'coronary_surface_identity.py']:
         p = Path(__file__).with_name(name); sources[str(p)] = sha(p)
     (out/'sources').mkdir()
     for p in sources:
@@ -109,17 +111,24 @@ def prepare(out, binary, count):
         side = np.einsum('ij,ij->i', av, p[bopp]-p[boundary[:, 0]])
         assert np.all(side != 0); av[side > 0] *= -1; area = np.linalg.norm(av, axis=1)
         assert len(boundary) == json.loads((out/'project-admission.json').read_text())['boundary_faces']
-        node_lookup = {int(value): i for i, value in enumerate(ids)}
-        face_lookup = {tuple(face): i for i, face in enumerate(boundary)}
-        labels = np.zeros(len(boundary), dtype=np.int32); ports = []; port_nodes = []
+        identity = SurfaceIdentity(p, ids, boundary, element_ids[bowner])
+        labels = np.zeros(len(boundary), dtype=np.int32); ports = []; port_nodes = []; identifier_conversions = []
+        surface_correspondence = []
         with zipfile.ZipFile(project_path) as project:
+            solver_boundary_path = PREFIX+'check/initial.vtp'
+            solver_boundary_raw = read_member(project, solver_boundary_path)
+            (out/'solver-initial-boundary.vtp').write_bytes(solver_boundary_raw)
+            solver_boundary = identity.bind_solver_boundary(*decoder(solver_boundary_raw).geometry())
+            solver_boundary.update(source_member=solver_boundary_path,
+                                   source_sha256=sha(out/'solver-initial-boundary.vtp'))
             def surface(path):
                 assert path.startswith('mesh-complete/') and '..' not in Path(path).parts
-                sp, sc, sn, se = decoder(read_member(project, PREFIX+path)).geometry()
-                mapped = np.array([node_lookup[int(v)] for v in sn])
-                assert np.array_equal(p[mapped], sp)
-                selected = np.array([face_lookup[tuple(f)] for f in np.sort(mapped[sc], axis=1)])
-                assert len(np.unique(selected)) == len(selected) and np.array_equal(element_ids[bowner[selected]], se)
+                parsed = decoder(read_member(project, PREFIX+path))
+                sp, sc, sn, se = parsed.geometry()
+                for conversion in getattr(parsed, 'identifier_conversions', []):
+                    identifier_conversions.append({'surface': path, **conversion})
+                mapped, selected, correspondence = identity.resolve(sp, sc, sn, se)
+                surface_correspondence.append({'surface': path, **correspondence})
                 return mapped, selected
             noslip = re.findall(r'^noslip_vtp (\S+)\s*$', svpre, re.M); assert len(noslip) == 1
             wall_nodes, wall_faces = surface(noslip[0])
@@ -228,6 +237,9 @@ def prepare(out, binary, count):
               'project_result_points_exact_in_source_order': True,
               'project_result_cells_exact_by_global_element_id': True, 'result_global_node_ids_available': False,
               'complete_disjoint_boundary_partition': True, 'all_pressure_velocity_fields_finite': True,
+              'exact_surface_identifier_conversions': identifier_conversions,
+              'exact_solver_boundary_witness': solver_boundary,
+              'label_surface_correspondence': surface_correspondence,
               'project_native': project_receipt, 'result_native': result_receipt, 'field_native': field_receipt,
               'native_full_volume_field_arrays_exact': len(witnesses), 'diagnostics': diagnostics,
               'source_step_interval': dt*5, 'physical_units_verified': False, 'timestamps_verified': False,

@@ -190,6 +190,65 @@ def checks(output):
         reader.finish()
     checks.append('base64_source_blocks_copied_exactly')
     reject('base64_appended_bad_header', lambda: decode(base64_raw[:len(prefix)]+b'~'+base64_raw[len(prefix)+1:]))
+    bounded = InlineVtk(base64_raw)
+    for key, value in expected.items():
+        np.testing.assert_array_equal(bounded.array(*key), value)
+        checks.append('bounded_appended_'+str(key))
+
+    def polydata(ids=None, appended=True, extra_vertices=0):
+        ids = np.array([101, 102, 103], dtype='<f4') if ids is None else np.asarray(ids, dtype='<f4')
+        values = {('PointData', 'GlobalNodeID'): ids,
+                  ('CellData', 'GlobalElementID'): np.array([91], dtype='<i8'),
+                  ('Points', 'Points'): np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0]], dtype='<f4'),
+                  ('Polys', 'connectivity'): np.array([0, 1, 2], dtype='<i8'),
+                  ('Polys', 'offsets'): np.array([3], dtype='<i8')}
+        xml = ET.Element('VTKFile', type='PolyData', byte_order='LittleEndian', header_type='UInt32',
+                         compressor='vtkZLibDataCompressor')
+        piece = ET.SubElement(ET.SubElement(xml, 'PolyData'), 'Piece', NumberOfPoints='3',
+                              NumberOfPolys='1', NumberOfVerts=str(extra_vertices), NumberOfLines='0', NumberOfStrips='0')
+        payload = bytearray()
+        for section in ['PointData', 'CellData', 'Points', 'Polys']:
+            parent = ET.SubElement(piece, section)
+            for (kind, name), value in values.items():
+                if kind != section:
+                    continue
+                raw = value.tobytes(); packed = zlib.compress(raw)
+                encoded = base64.b64encode(struct.pack('<IIII', 1, 32768, len(raw), len(packed)))+base64.b64encode(packed)
+                attributes = {'Name': name, 'type': 'Float32' if value.dtype.kind == 'f' else 'Int64',
+                              'NumberOfComponents': str(value.shape[1] if value.ndim == 2 else 1)}
+                if appended:
+                    attributes.update(format='appended', offset=str(len(payload)))
+                    payload.extend(encoded+b'\n')
+                else:
+                    attributes['format'] = 'binary'
+                node = ET.SubElement(parent, 'DataArray', **attributes)
+                if not appended:
+                    node.text = encoded.decode('ascii')
+        if appended:
+            ET.SubElement(xml, 'AppendedData', encoding='base64').text = '\n   _'+payload.decode('ascii')
+        return ET.tostring(xml)
+
+    for appended in [False, True]:
+        raw = polydata(appended=appended)
+        (output/('surface-appended.vtp' if appended else 'surface-inline.vtp')).write_bytes(raw)
+        reader = InlineVtk(raw); points, triangles, ids, owners = reader.geometry()
+        np.testing.assert_array_equal(points, [[0, 0, 0], [1, 0, 0], [0, 1, 0]])
+        np.testing.assert_array_equal(triangles, [[0, 1, 2]])
+        np.testing.assert_array_equal(ids, [101, 102, 103]); np.testing.assert_array_equal(owners, [91])
+        assert ids.dtype.kind == 'i' and reader.identifier_conversions == [
+            {'name': 'GlobalNodeID', 'from_dtype': '<f4', 'to_dtype': '<i8', 'exact': True}]
+        checks.append('surface_exact_float_ids_'+str(appended))
+    for label, ids in [('fractional', [101, 102.5, 103]), ('negative', [-1, 102, 103]),
+                       ('duplicate', [101, 101, 103]), ('inexact_range', [101, 102, 2**24+2]),
+                       ('nonfinite', [101, 102, np.nan])]:
+        reject('surface_ids_'+label, lambda ids=ids: InlineVtk(polydata(ids)).geometry())
+    reject('surface_mixed_cells', lambda: InlineVtk(polydata(extra_vertices=1)).geometry())
+    raw = polydata()
+    offsets = re.findall(rb'offset="(\d+)"', raw)
+    reject('bounded_duplicate_offsets', lambda: InlineVtk(raw.replace(b'offset="'+offsets[1]+b'"', b'offset="0"', 1)))
+    reject('bounded_wrong_appended_encoding', lambda: InlineVtk(raw.replace(b'encoding="base64"', b'encoding="raw"')))
+    reject('bounded_missing_appended_marker', lambda: InlineVtk(raw.replace(b'\n   _', b'\n   ')))
+    reject('bounded_corrupt_appended_payload', lambda: InlineVtk(raw.replace(b'\n   _', b'\n   _~')).geometry())
     return checks
 
 

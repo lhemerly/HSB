@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent bounded reader for inline-base64 zlib VTK project geometry."""
+"""Independent bounded reader for inline/appended-base64 zlib project geometry."""
 import base64
 import struct
 import xml.etree.ElementTree as ET
@@ -21,18 +21,35 @@ class InlineVtk:
         assert self.root.get('header_type', 'UInt32') == 'UInt32'
         assert self.root.get('compressor') == 'vtkZLibDataCompressor'
         pieces = self.root.findall('./'+self.root.get('type')+'/Piece'); assert len(pieces) == 1
-        assert self.root.find('AppendedData') is None
         self.piece = pieces[0]; self.maximum_decoded_bytes = maximum_decoded_bytes; self.decoded_bytes = 0
-        assert len(list(self.root.iter('DataArray'))) <= 1024
+        arrays = list(self.root.iter('DataArray')); assert len(arrays) <= 1024
+        appended = self.root.findall('AppendedData'); assert len(appended) <= 1
+        self.appended = None; self.appended_offsets = []; self.identifier_conversions = []
+        if appended:
+            assert appended[0].get('encoding') == 'base64'
+            encoded = (appended[0].text or '').lstrip(); assert encoded.startswith('_')
+            self.appended = encoded[1:].rstrip().encode('ascii')
+            offsets = [int(node.attrib['offset']) for node in arrays if node.get('format') == 'appended']
+            assert offsets and len(set(offsets)) == len(offsets)
+            assert all(0 <= offset < len(self.appended) for offset in offsets)
+            self.appended_offsets = sorted(offsets)
+        assert all(node.get('format') == 'binary' or
+                   (node.get('format') == 'appended' and self.appended is not None) for node in arrays)
 
     def array(self, section, name=None):
         nodes = self.piece.findall(section+'/DataArray')
         if name is not None:
             nodes = [n for n in nodes if n.get('Name') == name]
         assert len(nodes) == 1; node = nodes[0]
-        assert node.get('format') == 'binary' and node.get('type') in TYPES
+        assert node.get('type') in TYPES
         components = int(node.get('NumberOfComponents', '1')); assert 1 <= components <= 16
-        encoded = ''.join((node.text or '').split()).encode('ascii'); assert len(encoded) >= 16
+        if node.get('format') == 'binary':
+            encoded = ''.join((node.text or '').split()).encode('ascii')
+        else:
+            start = int(node.attrib['offset'])
+            end = next((x for x in self.appended_offsets if x > start), len(self.appended))
+            encoded = self.appended[start:end].strip()
+        assert len(encoded) >= 16
         blocks, size, last = struct.unpack('<III', base64.b64decode(encoded[:16], validate=True))
         assert 0 < blocks <= 100_000 and 0 < size <= 1_000_000 and last <= size
         last = last or size; expected = (blocks-1)*size+last
@@ -62,6 +79,8 @@ class InlineVtk:
         volume = self.root.get('type') == 'UnstructuredGrid'
         section, attr, width = ('Cells', 'NumberOfCells', 4) if volume else ('Polys', 'NumberOfPolys', 3)
         count = int(self.piece.attrib[attr]); assert 0 < len(points) <= 1_000_000 and 0 < count <= 5_000_000
+        if not volume:
+            assert all(int(self.piece.get(name, '0')) == 0 for name in ['NumberOfVerts', 'NumberOfLines', 'NumberOfStrips'])
         connectivity = self.array(section, 'connectivity'); offsets = self.array(section, 'offsets')
         assert connectivity.dtype.kind in 'iu' and offsets.dtype.kind in 'iu'
         assert np.array_equal(offsets, np.arange(1, count+1)*width)
@@ -70,6 +89,20 @@ class InlineVtk:
             assert np.all(self.array('Cells', 'types') == 10)
         cells = connectivity.reshape(-1, width).astype(np.uint32)
         ids = self.array('PointData', 'GlobalNodeID'); element_ids = self.array('CellData', 'GlobalElementID')
-        assert ids.dtype.kind in 'iu' and element_ids.dtype.kind in 'iu'
+        def identifiers(values, name):
+            if values.dtype.kind == 'f':
+                # Legacy VTK surfaces encode IDs as floats. Accept only the exact
+                # integer range, never round, interpolate, or infer missing IDs.
+                limit = 2**(24 if values.dtype.itemsize == 4 else 53)
+                assert np.all(values >= 0) and np.all(values <= limit)
+                assert np.array_equal(values, np.trunc(values))
+                converted = values.astype(np.int64)
+                assert np.array_equal(converted.astype(values.dtype), values)
+                self.identifier_conversions.append({'name': name, 'from_dtype': values.dtype.str,
+                                                    'to_dtype': '<i8', 'exact': True})
+                return converted
+            assert values.dtype.kind in 'iu'
+            return values
+        ids = identifiers(ids, 'GlobalNodeID'); element_ids = identifiers(element_ids, 'GlobalElementID')
         assert len(ids) == len(points) and len(np.unique(ids)) == len(ids) and len(element_ids) == count
         return points, cells, ids, element_ids
