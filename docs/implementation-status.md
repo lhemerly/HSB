@@ -6,6 +6,14 @@ Status: **implemented** = code and focused tests exist; **partial** = some requi
 
 The [current checkpoint](checkpoint-current.md) provides a concise status and private backup index. The latest [Rust 1.99 compatibility pass](rust199-compatibility.md) records 318 workspace tests on each of Rust 1.99 and Rust 1.88, four hardware regressions, exact physical-field/preprocessing comparisons and three full-size model parity checks. Earlier acceptance records below retain their original source and toolchain scopes.
 
+The [coronary boundary checkpoint](coronary-boundary-research.md) adds public
+geometry/boundary-conditioned training preparation: four admitted volumes,
+2,116 native field/port comparisons, 97 audit checks and 70 focused field/IO
+tests on each toolchain. The first model fails accuracy gates and two source
+meshes are excluded. Revised features are checked; the revised fit and reserved
+evaluation remain pending. This does not change the incomplete 3D integration
+or scientific-acceptance status below.
+
 The [experimental 3D velocity adapter](surrogate-3d.md) adds native Burn CPU and optional Vulkan inference for a pinned released SEGNN checkpoint. It reproduces per-case normalization, fixed affine parameters, vector gates, three graph scales and skip connections. All 11 stages pass CPU/GPU reference parity on a procedural fixture and two released volumetric cases; repeats are exact and a separate rigid-motion check passes. GPU inference on the 139k/160k-vertex cases takes 0.59–0.69 s, with descriptive CFD relative L2 errors of 5.86%/9.38% on reused synthetic data. [Native preprocessing](surrogate-preprocessing.md) now converts a supplied labelled tetrahedral volume into the three-scale graph, with exact Python tensor parity on both released volumes. The new explicit-start sampling profile is recorded separately from the earlier frozen graphs. Source units and scientific deployment suitability remain unresolved; surface-to-volume meshing, anatomical boundary identification, pressure, physically validated model-to-WSS integration, unsteady boundary coupling and twin/API integration are still pending. The original geometric bypass latency acceptance applies only to the bypass operation.
 
 The latest geometry addition is [bounded planar Boolean recovery](boolean-recovery.md): fixed-coordinate diagonal flips, explicit work/deviation budgets and unchanged final embedding validation. Ten of eleven preserved synthetic contact failures now succeed; one remains rejected. Previously valid outputs retain the original path. This improves the partial bypass implementation without establishing general Boolean or patient-specific robustness.

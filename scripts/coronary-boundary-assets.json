@@ -1,0 +1,21 @@
+{
+  "schema": "hemo-coronary-boundary-assets-v1",
+  "catalog_repository": "SimVascular/vascularmodel",
+  "catalog_commit": "7a1c17dfc9ce4b34eec587fd12f709e8e7baea4e",
+  "catalog_root": "data/phase-operator-validation/research/vmr",
+  "output_root": "data/coronary-boundary-validation",
+  "cases": [
+    {"case": "0136_H_CORO_KD", "legacy": "KDR01", "split": "train", "project_bytes": 287793107, "result_bytes": 359288265},
+    {"case": "0140_H_CORO_KD", "legacy": "KDR13", "split": "train", "reuse": "data/phase-operator-validation/research/vmr-assets", "project_bytes": 216767354, "result_bytes": 149582491, "project_sha256": "9ed57201cd4b5531285cc0d1e7a8e15ef7d2d7895cba9edb889f46ccf8551d52", "result_sha256": "85f41b28f9e2821ea7cb75c40f01a24275ec8e83d55440a9e577d6ed636f4807"},
+    {"case": "0145_H_CORO_KD", "legacy": "KDR57", "split": "train", "project_bytes": 257394578, "result_bytes": 327307733},
+    {"case": "0141_H_CORO_KD", "legacy": "KDR32", "split": "validation", "project_bytes": 273852505, "result_bytes": 320848051},
+    {"case": "0143_H_CORO_KD", "legacy": "KDR34", "split": "evaluation_reserved", "project_bytes": 267219546, "result_bytes": 310389780}
+  ],
+  "selection_policy": "Three development geometries, one validation geometry, and one reserved evaluation geometry. Frozen before decoding new case fields. Distinct catalog Image Numbers; all share the same source study. Cases selected by availability of rigid volume results and bounded asset size, not outcome labels.",
+  "boundary_condition_scope": "Conditional interior-field reconstruction from geometry, inlet flow and outlet pressure histories extracted from reference boundary faces. No interior or initial CFD state is an inference input. Boundary traces are supplied conditions, not predicted circulation.",
+  "evaluation_policy": "Do not acquire or decode evaluation_reserved assets until a trained candidate passes validation gates and its selection is frozen.",
+  "source_units_status": "declared_unverified",
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "scientific_acceptance": false
+}

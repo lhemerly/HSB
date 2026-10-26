@@ -1,0 +1,66 @@
+{
+  "schema": "hemo-coronary-boundary-assets-v2",
+  "catalog_repository": "SimVascular/vascularmodel",
+  "catalog_commit": "7a1c17dfc9ce4b34eec587fd12f709e8e7baea4e",
+  "catalog_root": "data/phase-operator-validation/research/vmr",
+  "output_root": "data/coronary-boundary-revised-validation",
+  "cases": [
+    {
+      "case": "0136_H_CORO_KD",
+      "legacy": "KDR01",
+      "split": "train",
+      "project_bytes": 287793107,
+      "result_bytes": 359288265,
+      "reuse": "data/coronary-boundary-validation/assets",
+      "project_sha256": "c6fd894e9f0769db0e59973fd5a5d2a5ab15f7334fc3744740fec67e985b9498",
+      "result_sha256": "33e0bdd5ca30edafe0ddd1543ee2803ef058f8e625aab20ed7418921ff48dcdf"
+    },
+    {
+      "case": "0140_H_CORO_KD",
+      "legacy": "KDR13",
+      "split": "train",
+      "reuse": "data/phase-operator-validation/research/vmr-assets",
+      "project_bytes": 216767354,
+      "result_bytes": 149582491,
+      "project_sha256": "9ed57201cd4b5531285cc0d1e7a8e15ef7d2d7895cba9edb889f46ccf8551d52",
+      "result_sha256": "85f41b28f9e2821ea7cb75c40f01a24275ec8e83d55440a9e577d6ed636f4807"
+    },
+    {
+      "case": "0144_H_CORO_KD",
+      "legacy": "KDR48",
+      "split": "train",
+      "project_bytes": 340116900,
+      "result_bytes": 527935234
+    },
+    {
+      "case": "0141_H_CORO_KD",
+      "legacy": "KDR32",
+      "split": "validation",
+      "project_bytes": 273852505,
+      "result_bytes": 320848051,
+      "reuse": "data/coronary-boundary-validation/assets",
+      "project_sha256": "79ef54167f3c37e2ddf05c59d4c3204ff7b6d81be3c3c6cd57e335efde1da2b4",
+      "result_sha256": "8159ab6fb14c3d4a5317af2720fe36b91a216dbbf44bc732b46110c532bffba2"
+    },
+    {
+      "case": "0143_H_CORO_KD",
+      "legacy": "KDR34",
+      "split": "evaluation_reserved",
+      "project_bytes": 267219546,
+      "result_bytes": 310389780
+    }
+  ],
+  "selection_policy": "Replace the geometrically rejected training case with the next available bounded rigid coronary case. Preserve the same validation and reserved evaluation geometries. Original pilot remains rejected; this revision is frozen before new case fields are decoded.",
+  "boundary_condition_scope": "Conditional interior-field reconstruction from geometry, inlet flow and outlet pressure histories extracted from reference boundary faces. No interior or initial CFD state is an inference input. Boundary traces are supplied conditions, not predicted circulation.",
+  "evaluation_policy": "Do not acquire or decode evaluation_reserved assets until a trained candidate passes validation gates and its selection is frozen.",
+  "source_units_status": "declared_unverified",
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "scientific_acceptance": false,
+  "supersedes_manifest_sha256": "fb4664bd3d826b23d75b58e730eb6b0702cdd67e22d6b74290e474f6c2cd644b",
+  "excluded_case": {
+    "case": "0145_H_CORO_KD",
+    "reason": "Native admission rejects same-side adjacent tetrahedra; independent NumPy check finds six internal faces with same-sign opposite-vertex orientations. No thresholds were relaxed or cells repaired.",
+    "evidence": "data/coronary-boundary-validation/independent-mesh-quality.json"
+  }
+}

@@ -33,8 +33,11 @@ def sha(path):
 
 class VtkReference:
     """Bounded decoder for the actual pinned raw-appended zlib reference files."""
-    def __init__(self, raw):
-        assert len(raw) < 200_000_000
+    def __init__(self, raw, *, maximum_input_bytes=200_000_000, maximum_decoded_bytes=500_000_000):
+        assert 0 < maximum_input_bytes <= 1_000_000_000
+        assert 0 < maximum_decoded_bytes <= 2_000_000_000
+        assert len(raw) < maximum_input_bytes
+        self.maximum_decoded_bytes = maximum_decoded_bytes
         marker = re.search(rb'<AppendedData\s+encoding="raw"\s*>\s*_', raw)
         assert marker is not None
         end = raw.rfind(b'</AppendedData>')
@@ -70,7 +73,7 @@ class VtkReference:
         last = last or size
         expected = (blocks - 1) * size + last
         self.decoded_bytes += expected
-        assert self.decoded_bytes <= 500_000_000
+        assert self.decoded_bytes <= self.maximum_decoded_bytes
         sizes = struct.unpack_from('<' + 'I' * blocks, data, 12)
         cursor = 12 + 4 * blocks
         output = bytearray()
