@@ -4,7 +4,13 @@ This checkpoint records a substantial but incomplete implementation of the cardi
 
 The user's decisions remain in force: retain **individual de-identified scientific cases**, disclose that policy through the API, and accept **approximately 85 ms for the ordinary geometric bypass operation for now**. That timing acceptance does not extend to stenting or the complete pipeline. Continue with public model and CFD assets; released weights, usable physical units and dataset provenance still need to be established for a pressure-capable unsteady model.
 
-The latest [matched regional-weight experiment](coronary-regional-weighting.md)
+The latest [bounded temporal-objective experiment](coronary-temporal-objective.md)
+is complete and rejected: worst regional training velocity error is 57.187%,
+versus the frozen control's 41.654%. The transformed loss improves but ordinary
+field accuracy degrades. Independent checks pass and the default objective is
+unchanged. No new validation or evaluation fields were opened.
+
+The preceding [matched regional-weight experiment](coronary-regional-weighting.md)
 is complete and remains rejected: control reaches 11.785–16.503% global
 training velocity error but 41.654% worst regional error; lowering the floor
 raises that maximum to 44.259%. Independent audits pass, with no new validation
@@ -90,6 +96,15 @@ floor and acceptance gates remain unchanged. A separately audited label-fitted
 basis diagnostic is preserved as training-only representability evidence;
 it is not a transferable model. No new Rust/GPU/full-workspace run is claimed.
 
+The [temporal-objective record](evidence/coronary-temporal-checks.json) pins
+**335 sources**, with all preceding 332 unchanged, and four successful commands.
+It passes **42 temporal algebra/guard checks**, **18 operator checks**, exact
+identity-control replay, independent metrics for **63 case trajectories**, and
+exact serialized endpoint/kernel replay. The fixed 2,000-update fit takes
+405.13 seconds and remains rejected. A future optimization experiment should
+retain the ordinary field objective; a final-linear-head solve with frozen
+learned features is a candidate, not an implemented or accepted result.
+
 ## Still missing
 
 1. **Complete 3D physics and integration:** establish physical units and supported input domains; construct volume meshes and anatomical boundary labels from new anatomy; produce validated pressure and unsteady boundary-conditioned fields; connect those outputs to the physical field module, 0D/1D circulation, twins and APIs. The released trained adapter predicts steady velocity only, and the experimental pulsatile model fails autonomous forecast acceptance. Observation, kinematic boundary and rigid multiport matching interfaces now exist. A validated 3D domain map, conservative stateful 3D integration and its twin/API pressure feedback remain missing.
@@ -127,7 +142,8 @@ The repository is [lhemerly/heart](https://github.com/lhemerly/heart). Source, t
 | [Coronary representation diagnostics](https://github.com/lhemerly/heart/releases/tag/coronary-representation-2026-10-26) | Training-only temporal regression arrays/coefficient records, withheld-block audits, three fixed-duration anatomy-specific fits, all intermediate predictions, source snapshots, contracts and successful preflight/smoke/full logs. |
 | [Geometry-conditioned response operator](https://github.com/lhemerly/heart/releases/tag/coronary-response-2026-10-26) | Shared response model, full-trajectory training records, every reported prediction, static kernels, independent audits, the original and corrected auditor evidence, source snapshots and regional floor diagnostics. |
 | [Matched regional-weight continuations](https://github.com/lhemerly/heart/releases/tag/coronary-weighting-2026-10-26) | Both rejected fixed endpoints, all reported predictions, loss weights, shared schedule, independent audits, exact source snapshots, smoke/full logs and the separately audited training-only basis diagnostic. |
+| [Bounded temporal objective](https://github.com/lhemerly/heart/releases/tag/coronary-temporal-2026-10-26) | Input-only temporal transforms, rejected fixed endpoint, all prediction arrays, exact identity-control replay, non-identity smoke run, contracts, source snapshots and independent algebra/metric/model audits. |
 
-The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-weighting-backup-coverage.json) reconciles current validation files against all twenty-three release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
+The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-temporal-backup-coverage.json) reconciles current validation files against all twenty-four release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
 
 Restore the original release using the commands in [the frozen checkpoint](../CHECKPOINT.md), then download each supplemental release, verify its `SHA256SUMS` in a separate directory and extract its archive at the repository root. For split archives, concatenate the numbered parts in order and verify the combined archive SHA-256 against the manifest before extraction. Use the module contracts for optional model/reference and hardware checks. Wall times and rebuilt executable hashes need not reproduce across environments.

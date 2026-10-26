@@ -1,0 +1,899 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Input-only bounded temporal loss metric, frozen-control comparison, fixed endpoint, all reports and independent audits. No inference contract or acceptance-gate changes; no clinical or full-system acceptance.",
+  "archive": "heart-coronary-temporal-2026-10-26.tar.zst",
+  "archive_bytes": 105423027,
+  "archive_sha256": "8baaefd9b447b4ea57c7c558b70aba445c2d655aa5f6136c7f4a628258a5a757",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/coronary-temporal-validation/analytic/checks.json",
+      "kind": "file",
+      "bytes": 322,
+      "sha256": "323430d371ff33f7a344d2b4924de3d0aec75d58cf2308f9ee1086c169c675f5"
+    },
+    {
+      "path": "data/coronary-temporal-validation/analytic.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/analytic.stdout",
+      "kind": "file",
+      "bytes": 191,
+      "sha256": "f044893972c950e6232fa24cba0ad9389cd0044e81a58c86e87bab42a2fb3a2b"
+    },
+    {
+      "path": "data/coronary-temporal-validation/audit/checks.json",
+      "kind": "file",
+      "bytes": 7194,
+      "sha256": "d4c61fefc006fc0cf15547458f4faf965c47d79f08cae0e5198a15e4213779eb"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/analytic.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/analytic.stdout",
+      "kind": "file",
+      "bytes": 191,
+      "sha256": "e739057ebb01c186d74c1ee91391c0798bc356157b8d13abbff7b8236b020714"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 49322,
+      "sha256": "c71931791e9a318e9c408c91f1d52065571d6ef74b6d43c677730e9e75f88ae4"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/independent-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/independent-audit.stdout",
+      "kind": "file",
+      "bytes": 189,
+      "sha256": "e9d4bbc398e6c44ec7ee2d8bb9641bfa8e6087e5301fa9114596e9969fabdc5a"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 2845,
+      "sha256": "75f28939f597e4f5651756b498a611d2c00488a043d7167468dfd87e405db099"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/syntax.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/syntax.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/training.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/checks/training.stdout",
+      "kind": "file",
+      "bytes": 8021,
+      "sha256": "1c2051dc3ea5ce4f8c1fe286166dc648581bb4dda7afbb5f6894ecbb168cb870"
+    },
+    {
+      "path": "data/coronary-temporal-validation/final-analytic/checks.json",
+      "kind": "file",
+      "bytes": 322,
+      "sha256": "98e318c973936347cb662b3549cf31ccd8435c29aea8cf78320bb320f710028a"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/completion.json",
+      "kind": "file",
+      "bytes": 295,
+      "sha256": "f5086be4c6992f1bc3db156a474acf6470c0376bf46bd01e5e292c8242461c32"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/contract.json",
+      "kind": "file",
+      "bytes": 4797,
+      "sha256": "2b3842ba06db7c1186973b7a2c252eec38de0c70c6d6c312408c0623249e5e50"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/model.json",
+      "kind": "file",
+      "bytes": 8061617,
+      "sha256": "df28cd6727fb365a4c417c3cdbab315a0ff76e6266bc016fecc3b0a69b21305d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/normalization.json",
+      "kind": "file",
+      "bytes": 1158,
+      "sha256": "93d35e3c75ba6b0e40afbd660a358b736135b46a096e24d259ef505f8d26638a"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3392357,
+      "sha256": "3cb8531aa3ae2f041653ffe6c8ccdf58554a1e2c6b8dfd4f0d64b97cd1060f67"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0100.npz",
+      "kind": "file",
+      "bytes": 3392898,
+      "sha256": "ce9932a76a9113d622f81e8bcadfc3f1c3efd3eeebebdaa9747e8e029368bef1"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0200.npz",
+      "kind": "file",
+      "bytes": 3393182,
+      "sha256": "fd066dbe01987e1d868c58edaf54a9ac06bcca74f6451d38127635e64656eb6d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0300.npz",
+      "kind": "file",
+      "bytes": 3393920,
+      "sha256": "f266975f9bf40e0bfdf33bb1f07cf87067829cdcd7e335d166b16ae5f40e405e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0400.npz",
+      "kind": "file",
+      "bytes": 3394273,
+      "sha256": "c9a182641c26caa5c0b696b4f654818828fe6cd34d4db6e59b1bdb0fb33bad80"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0500.npz",
+      "kind": "file",
+      "bytes": 3394272,
+      "sha256": "f7912b6d9457b954ecf44f343221a556482cbfcf648b4ec98584f29ddffad081"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0600.npz",
+      "kind": "file",
+      "bytes": 3394272,
+      "sha256": "198c32131380b37830a73a8a8ff8539c40dcfecddd24c3c427bd026f08fc29ec"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0700.npz",
+      "kind": "file",
+      "bytes": 3394696,
+      "sha256": "cb8b238a54c6cb7d5198108280b8459eeb913baf867fc60643b45177fce63f53"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0800.npz",
+      "kind": "file",
+      "bytes": 3394592,
+      "sha256": "d20a1c7f412439a7fc25bf5006c7ccd61383c625f478129a74a9018cf1dddf57"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-0900.npz",
+      "kind": "file",
+      "bytes": 3394720,
+      "sha256": "fdf5e8a1a21f81ac2fa2a53117f264dd437fd79c2ecac88163c0619488eeb33d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1000.npz",
+      "kind": "file",
+      "bytes": 3394772,
+      "sha256": "9295112fa5b2a83fafd2f148a624ef929bcb62f2978e46fa075d0d5c1f4c9db9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1100.npz",
+      "kind": "file",
+      "bytes": 3394941,
+      "sha256": "d12ed89f3c1abf0abad0296244854c2d3fb982685ec5c554b88dedb84e8d2d2e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1200.npz",
+      "kind": "file",
+      "bytes": 3394603,
+      "sha256": "47658f0b622830f0d2952ddf1aa616bd8bf0d1225c1e736a9792e66575e8059f"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1300.npz",
+      "kind": "file",
+      "bytes": 3394762,
+      "sha256": "8da4b77a97d26b755157bec2d7b8e4acb31cc4843af094ac9b717b24d64d6042"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1400.npz",
+      "kind": "file",
+      "bytes": 3394727,
+      "sha256": "e88efb4f4992dc3882a89a6b644ac150578f40043520da740aaea5447bb74c66"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1500.npz",
+      "kind": "file",
+      "bytes": 3394818,
+      "sha256": "a7faa71b95cfbd5e0b438a23bfad27565e2e51fed20f304a14bc0fcff5289192"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1600.npz",
+      "kind": "file",
+      "bytes": 3394865,
+      "sha256": "f61bbfb3eee96e7f633b82482bb7502f14e92ddbe9ba2bf80fcd3a6bfe28ef71"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1700.npz",
+      "kind": "file",
+      "bytes": 3394748,
+      "sha256": "82b896646f6a14963b2b260305668915fe676dbf58f3058bd382701a8fa88e7f"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1800.npz",
+      "kind": "file",
+      "bytes": 3394792,
+      "sha256": "0ec99faa1bab36c248772c73420e2fc49cc466f81782dc2eeba5a6be9e38c3f6"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-1900.npz",
+      "kind": "file",
+      "bytes": 3394736,
+      "sha256": "322d28310fb8650823dc47a1b297c9a24282add0fbe17c8e10bc028444283b41"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/prediction-2000.npz",
+      "kind": "file",
+      "bytes": 3394791,
+      "sha256": "40c7d13156cd50e52df084c5a967b09b9f768dda6cb24dcc0de489df520f67f8"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/progress.json",
+      "kind": "file",
+      "bytes": 125676,
+      "sha256": "fc42316f3dc3b4bda72f23a1a369e1bf6a6ccda75c83d999a2af7e46f23d7f75"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/selection.json",
+      "kind": "file",
+      "bytes": 20507,
+      "sha256": "0fc31d71f162ef31fee44a9b7bd8b680fb0ff642dccf7cf8d3064ebf49c3d385"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/coronary_regional_weights.py",
+      "kind": "file",
+      "bytes": 1997,
+      "sha256": "cd74146e98d31ff0b35812e65e75580b4d59a47b2e217a09233460ee69e7d7fc"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/coronary_response_operator.py",
+      "kind": "file",
+      "bytes": 7050,
+      "sha256": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/coronary_temporal_objective.py",
+      "kind": "file",
+      "bytes": 2619,
+      "sha256": "62ebc72136e7546a6159366fef46a17dadb52fe9449b8a428e4b4f47e8049e93"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/diagnose_coronary_representation.py",
+      "kind": "file",
+      "bytes": 15240,
+      "sha256": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/finetune_coronary_regions.py",
+      "kind": "file",
+      "bytes": 10467,
+      "sha256": "9235b91c9f1907f54786f904240e08750bc740de423aa173a6e106fdbbb39b74"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/train_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/train_coronary_response.py",
+      "kind": "file",
+      "bytes": 11622,
+      "sha256": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/train_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 9628,
+      "sha256": "06ea88f2d352817c72285372ed026f55c2ecbb2f3429e4f5fa6b699b69252bd8"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/validate_coronary_finetune.py",
+      "kind": "file",
+      "bytes": 12476,
+      "sha256": "706b889ea115269ef6e3cd26888ed39ace65658e08fd90588b7553e714ea3ea9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/validate_coronary_representation.py",
+      "kind": "file",
+      "bytes": 13947,
+      "sha256": "74519c00e8ece69637463cf7d62a13dcb815c21fa986b112357285e22ee95c6d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/validate_coronary_response.py",
+      "kind": "file",
+      "bytes": 15304,
+      "sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/sources/validate_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 12864,
+      "sha256": "b38ef21afec7e707b63f404c159e377f581490a93d68c2d721a2688bae14c1df"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/temporal-statistics.json",
+      "kind": "file",
+      "bytes": 10100,
+      "sha256": "4e0bf9a8ffb9a487779e5dcbfd93bd9797288262d618ddeb3c921aae70555588"
+    },
+    {
+      "path": "data/coronary-temporal-validation/fit/temporal-transforms.npz",
+      "kind": "file",
+      "bytes": 3579,
+      "sha256": "16af07cd28ec70f1821d38eb0089d69acb37e8f93d431520f11d532328f0f203"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-replay.json",
+      "kind": "file",
+      "bytes": 1270,
+      "sha256": "da637c7fdaa8b76a334adef45d7893fc04f266c7e0c13b0eb63f14953cbb4e9f"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/completion.json",
+      "kind": "file",
+      "bytes": 297,
+      "sha256": "b2c0a33df4041ab2f4a04839c124054dafefabbb1ccd1362a62748e5ce068438"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/contract.json",
+      "kind": "file",
+      "bytes": 4790,
+      "sha256": "56785fdc3a6f61a1d2ab667377f4dad662cd9d0e39a47fe3e65e0b689060842c"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/model.json",
+      "kind": "file",
+      "bytes": 8063710,
+      "sha256": "be69abe2cd15dca7f8a2ab09ad4dc9b8a2e30d1e46f7c958e9e3d499ec12627d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/normalization.json",
+      "kind": "file",
+      "bytes": 1158,
+      "sha256": "93d35e3c75ba6b0e40afbd660a358b736135b46a096e24d259ef505f8d26638a"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3392357,
+      "sha256": "3cb8531aa3ae2f041653ffe6c8ccdf58554a1e2c6b8dfd4f0d64b97cd1060f67"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/prediction-0001.npz",
+      "kind": "file",
+      "bytes": 3390974,
+      "sha256": "fcf8a79d671822c7654ab2b398ac242e9f32b40440d16671bb68379ec4653e0e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/prediction-0002.npz",
+      "kind": "file",
+      "bytes": 3391609,
+      "sha256": "006bcd053ccf64b66a582a612bc3446f71dcc295f86325426ef58825486c6f08"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/prediction-0003.npz",
+      "kind": "file",
+      "bytes": 3391779,
+      "sha256": "c798a4d19f2350abb57a33bcf2ae0987350307c93bca80a242fbf100ba1d659f"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/progress.json",
+      "kind": "file",
+      "bytes": 23870,
+      "sha256": "df5f05eb0d208e2c286ddd4ca03b8ab3f5a3a1f441c6463d946f7776d71f64ca"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/selection.json",
+      "kind": "file",
+      "bytes": 6515,
+      "sha256": "7dbcbcb1d5b884572938e53385f4be1e5c1493c016f65150941fa8ab783008ec"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/coronary_regional_weights.py",
+      "kind": "file",
+      "bytes": 1997,
+      "sha256": "cd74146e98d31ff0b35812e65e75580b4d59a47b2e217a09233460ee69e7d7fc"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/coronary_response_operator.py",
+      "kind": "file",
+      "bytes": 7050,
+      "sha256": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/coronary_temporal_objective.py",
+      "kind": "file",
+      "bytes": 2619,
+      "sha256": "62ebc72136e7546a6159366fef46a17dadb52fe9449b8a428e4b4f47e8049e93"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/diagnose_coronary_representation.py",
+      "kind": "file",
+      "bytes": 15240,
+      "sha256": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/finetune_coronary_regions.py",
+      "kind": "file",
+      "bytes": 10467,
+      "sha256": "9235b91c9f1907f54786f904240e08750bc740de423aa173a6e106fdbbb39b74"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/train_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/train_coronary_response.py",
+      "kind": "file",
+      "bytes": 11622,
+      "sha256": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/train_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 9628,
+      "sha256": "06ea88f2d352817c72285372ed026f55c2ecbb2f3429e4f5fa6b699b69252bd8"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/validate_coronary_finetune.py",
+      "kind": "file",
+      "bytes": 12476,
+      "sha256": "706b889ea115269ef6e3cd26888ed39ace65658e08fd90588b7553e714ea3ea9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/validate_coronary_representation.py",
+      "kind": "file",
+      "bytes": 13947,
+      "sha256": "74519c00e8ece69637463cf7d62a13dcb815c21fa986b112357285e22ee95c6d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/validate_coronary_response.py",
+      "kind": "file",
+      "bytes": 15304,
+      "sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/sources/validate_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 12864,
+      "sha256": "b38ef21afec7e707b63f404c159e377f581490a93d68c2d721a2688bae14c1df"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/temporal-statistics.json",
+      "kind": "file",
+      "bytes": 9238,
+      "sha256": "6810d87f9b0f08da060e2dc9fe36c5d48d59e28d173e06806c4ed7ed9164f620"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke/temporal-transforms.npz",
+      "kind": "file",
+      "bytes": 691,
+      "sha256": "7fa5e7af8a67f9dfdcf81908114324a219bdfbf2826f4adf4e58b3a001e9e169"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke-audit/checks.json",
+      "kind": "file",
+      "bytes": 7189,
+      "sha256": "8e504d8ddebab6790096da00c918f7f4a2d14522a18b2985d2f56a617ab73e21"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke-audit.stdout",
+      "kind": "file",
+      "bytes": 189,
+      "sha256": "900a8eda7028f4c3d8221d3a3f4026a7a4f9eb24783c01c1b46ae3f407fbeff7"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/identity-smoke.stdout",
+      "kind": "file",
+      "bytes": 1189,
+      "sha256": "5d4f20e3b166a8720155795cf06b5e88ef70789e1b1af6e5f8c4b56c0f9f3f74"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/completion.json",
+      "kind": "file",
+      "bytes": 297,
+      "sha256": "04667aeb5aeeaccd13e888973c03780ea2a3a8dca499130a9931c11d97db5873"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/contract.json",
+      "kind": "file",
+      "bytes": 4792,
+      "sha256": "b27698f042ba400c67f5159ee21b80860b1e2956f42475020b059f573ebe4592"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/model.json",
+      "kind": "file",
+      "bytes": 8063681,
+      "sha256": "a9fa31446b51c3df13731342450d33d4df64ddb5d6997e5f43627d789f98dfd5"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/normalization.json",
+      "kind": "file",
+      "bytes": 1158,
+      "sha256": "93d35e3c75ba6b0e40afbd660a358b736135b46a096e24d259ef505f8d26638a"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3392357,
+      "sha256": "3cb8531aa3ae2f041653ffe6c8ccdf58554a1e2c6b8dfd4f0d64b97cd1060f67"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/prediction-0001.npz",
+      "kind": "file",
+      "bytes": 3391692,
+      "sha256": "d4881d5c109c0940cfc1ce97deb61e8b61ff49d97d68c444ec6f2b7d8b9e7482"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/prediction-0002.npz",
+      "kind": "file",
+      "bytes": 3392621,
+      "sha256": "49762b36f3ea48e4944e5de07c0cd19f35e734aafff690e0272fc905c73c8df6"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/prediction-0003.npz",
+      "kind": "file",
+      "bytes": 3392690,
+      "sha256": "34ce441d5e68918b3df2d5cbefd30dbac0eb8c6334ba530bc0836d890db87ad9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/progress.json",
+      "kind": "file",
+      "bytes": 23893,
+      "sha256": "d945d8e80d6d504d3c0937e0333958e6251c6254a44aaa54f5605e00298c2cef"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/selection.json",
+      "kind": "file",
+      "bytes": 6530,
+      "sha256": "5b52061c3eef42137b20a9ef0f28fac71e2631372cf90dc9050463ed13cc1db9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/coronary_regional_weights.py",
+      "kind": "file",
+      "bytes": 1997,
+      "sha256": "cd74146e98d31ff0b35812e65e75580b4d59a47b2e217a09233460ee69e7d7fc"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/coronary_response_operator.py",
+      "kind": "file",
+      "bytes": 7050,
+      "sha256": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/coronary_temporal_objective.py",
+      "kind": "file",
+      "bytes": 2619,
+      "sha256": "62ebc72136e7546a6159366fef46a17dadb52fe9449b8a428e4b4f47e8049e93"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/diagnose_coronary_representation.py",
+      "kind": "file",
+      "bytes": 15240,
+      "sha256": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/finetune_coronary_regions.py",
+      "kind": "file",
+      "bytes": 10467,
+      "sha256": "9235b91c9f1907f54786f904240e08750bc740de423aa173a6e106fdbbb39b74"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/train_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/train_coronary_response.py",
+      "kind": "file",
+      "bytes": 11622,
+      "sha256": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/train_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 9628,
+      "sha256": "06ea88f2d352817c72285372ed026f55c2ecbb2f3429e4f5fa6b699b69252bd8"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/validate_coronary_finetune.py",
+      "kind": "file",
+      "bytes": 12476,
+      "sha256": "706b889ea115269ef6e3cd26888ed39ace65658e08fd90588b7553e714ea3ea9"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/validate_coronary_representation.py",
+      "kind": "file",
+      "bytes": 13947,
+      "sha256": "74519c00e8ece69637463cf7d62a13dcb815c21fa986b112357285e22ee95c6d"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/validate_coronary_response.py",
+      "kind": "file",
+      "bytes": 15304,
+      "sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/sources/validate_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 12864,
+      "sha256": "b38ef21afec7e707b63f404c159e377f581490a93d68c2d721a2688bae14c1df"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/temporal-statistics.json",
+      "kind": "file",
+      "bytes": 10100,
+      "sha256": "4e0bf9a8ffb9a487779e5dcbfd93bd9797288262d618ddeb3c921aae70555588"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke/temporal-transforms.npz",
+      "kind": "file",
+      "bytes": 3579,
+      "sha256": "16af07cd28ec70f1821d38eb0089d69acb37e8f93d431520f11d532328f0f203"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke-audit/checks.json",
+      "kind": "file",
+      "bytes": 7203,
+      "sha256": "f0c74dfcb9060bea158f2278c7a8e204ff7882c47e69fe493204c1483caba5ba"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke-audit.stdout",
+      "kind": "file",
+      "bytes": 189,
+      "sha256": "06c4a231a8ae2d4b15e24d1ab03a124db94f9149d824beb949c9b8b365744c28"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-temporal-validation/smoke.stdout",
+      "kind": "file",
+      "bytes": 1194,
+      "sha256": "64074da07a0eaeecc61f75a26821e570ea67b904451e889d9d7b751e98d6413d"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-coronary-temporal-2026-10-26.tar.zst.part-001",
+      "bytes": 105423027,
+      "sha256": "8baaefd9b447b4ea57c7c558b70aba445c2d655aa5f6136c7f4a628258a5a757"
+    }
+  ]
+}

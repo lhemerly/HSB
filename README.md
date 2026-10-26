@@ -14,6 +14,12 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
+A subsequent [bounded temporal-objective experiment](docs/coronary-temporal-objective.md)
+tests correlated boundary histories against that frozen control. It worsens
+worst regional training velocity error to 57.2%, despite lowering its transformed
+loss. Independent algebra, identity-control replay and endpoint audits pass;
+the default objective and failed scientific acceptance status are unchanged.
+
 The separate [normalized MeshGraphNet core](docs/meshgraphnet.md) provides a general
 multigraph encode-process-decode operator with bounded CPU/Vulkan inference. Its
 procedural reference fixtures use authored untrained coefficients. Trained

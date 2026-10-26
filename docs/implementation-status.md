@@ -4,7 +4,16 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [matched regional-weight experiment](coronary-regional-weighting.md)
+The latest [bounded temporal objective](coronary-temporal-objective.md) fits
+positive definite training weights from boundary inputs alone. Its matched
+2,000-update endpoint worsens worst regional velocity error to 57.187%, versus
+41.654% for the frozen control. The default objective is unchanged. Four checks
+pass over 335 pinned sources; all preceding 332 sources are unchanged. The
+audit covers 42 temporal checks, 18 operator checks, exact identity-control
+replay, 63 reported case trajectories and endpoint coefficients/fields. No
+validation/evaluation fields are opened or scientific acceptance established.
+
+The preceding [matched regional-weight experiment](coronary-regional-weighting.md)
 compares two 2,000-update continuations from the same frozen response model.
 The original floor reaches 11.785–16.503% global training velocity error, but
 41.654% worst regional error; the lower floor reaches 44.259% regionally.
