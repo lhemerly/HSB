@@ -14,7 +14,13 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-A subsequent [bounded temporal-objective experiment](docs/coronary-temporal-objective.md)
+The latest [direct head fit](docs/coronary-linear-heads.md) and
+[full-batch nonlinear refinement](docs/coronary-feature-refinement.md) retain
+the ordinary field objective. They improve training fit modestly, ending at
+11.2–16.2% global velocity error but 40.7% worst regional error. Both independent
+audits pass; scientific acceptance still fails and validation remains closed.
+
+An earlier [bounded temporal-objective experiment](docs/coronary-temporal-objective.md)
 tests correlated boundary histories against that frozen control. It worsens
 worst regional training velocity error to 57.2%, despite lowering its transformed
 loss. Independent algebra, identity-control replay and endpoint audits pass;

@@ -4,7 +4,18 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [bounded temporal objective](coronary-temporal-objective.md) fits
+The latest [affine-head fit](coronary-linear-heads.md) uses frozen learned
+features and streaming QR/SVD, improving the ordinary objective by 5.747% but
+leaving 41.246% worst regional velocity error. Its independent reversed-order
+factorization audit passes. A subsequent [full-batch nonlinear refinement](coronary-feature-refinement.md)
+updates the geometry and decoder features over 300 L-BFGS iterations / 622
+evaluations. It reaches 11.242–16.203% global velocity error and 40.740% worst
+regional error, still rejected. The two records pin 338 then 340 sources, with
+all preceding sources unchanged, four successful commands each, exact initial
+replay, independent metrics and exported-model audits. Neither opens validation
+or evaluation fields; no accepted solver or native integration is claimed.
+
+The preceding [bounded temporal objective](coronary-temporal-objective.md) fits
 positive definite training weights from boundary inputs alone. Its matched
 2,000-update endpoint worsens worst regional velocity error to 57.187%, versus
 41.654% for the frozen control. The default objective is unchanged. Four checks
