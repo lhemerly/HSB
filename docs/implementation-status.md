@@ -4,7 +4,15 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [affine-head fit](coronary-linear-heads.md) uses frozen learned
+The new [spatial response decoder](coronary-spatial-response.md) is checkpointed
+at preflight: matched plain/Fourier residual models, two preserved three-update
+smoke runs, and passing independent audits. The planned 3,000-update comparison
+has not run. Its record pins 343 sources, with all preceding 340 unchanged;
+59 spatial checks, 18 operator checks and 24 reported case trajectories pass.
+No new model-accuracy result, native integration or scientific acceptance is
+claimed.
+
+The latest completed [affine-head fit](coronary-linear-heads.md) uses frozen learned
 features and streaming QR/SVD, improving the ordinary objective by 5.747% but
 leaving 41.246% worst regional velocity error. Its independent reversed-order
 factorization audit passes. A subsequent [full-batch nonlinear refinement](coronary-feature-refinement.md)

@@ -14,7 +14,12 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [direct head fit](docs/coronary-linear-heads.md) and
+The new [spatial response decoder](docs/coronary-spatial-response.md) has passing
+analytic and independent smoke audits. Its full training comparison is pending;
+the private checkpoint preserves both short preflight runs and their exact
+source snapshots. This is work in progress, with no accepted 3D model.
+
+The latest completed [direct head fit](docs/coronary-linear-heads.md) and
 [full-batch nonlinear refinement](docs/coronary-feature-refinement.md) retain
 the ordinary field objective. They improve training fit modestly, ending at
 11.2–16.2% global velocity error but 40.7% worst regional error. Both independent
