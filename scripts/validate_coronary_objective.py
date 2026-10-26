@@ -102,15 +102,16 @@ def main():
     # Verify both pressure layouts and the earlier four-edge layout unchanged.
     historical = [Path('data/coronary-boundary-admitted-validation/fit'),
                   Path('data/coronary-boundary-model-validation/port-fit'),
-                  Path('data/coronary-boundary-model-validation/gauge-invariant-fit')]
+                  Path('data/coronary-boundary-model-validation/gauge-invariant-fit'),
+                  Path('data/coronary-region-objective-validation/fit')]
     current = {n.name: ast.dump(n) for n in ast.parse(Path(pipeline.__file__).read_text()).body
                if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     previous = {n.name: ast.dump(n) for n in ast.parse((historical[-1]/'train_script.py').read_text()).body
                 if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     for name in ['Model', 'load_model_record', 'load_case', 'normalizer', 'geometric_frame',
-                 'graph', 'features', 'predict', 'metrics', 'baselines', 'export_reference']:
+                 'features', 'predict', 'metrics', 'baselines', 'export_reference']:
         assert current[name] == previous[name], name
-    checks.append('all_inference_and_normalization_functions_unchanged')
+    checks.append('model_features_prediction_and_normalization_functions_unchanged')
     replays = []
     for fit in historical:
         config = json.loads((fit/'training-config.json').read_text())
@@ -134,7 +135,7 @@ def main():
                         'all_validation_frames_exact': len(predicted), 'regions_not_inference_inputs': True})
     pipeline.save(args.output/'validation.json', {'passed': True, 'checks': checks, 'historical_replays': replays,
         'source_sha256': {str(Path('scripts')/p): sha(Path('scripts')/p) for p in
-            ['coronary_region_objective.py', 'train_coronary_boundary.py', 'audit_coronary_fit.py', 'validate_coronary_objective.py']},
+            ['coronary_region_objective.py', 'coronary_context_graph.py', 'train_coronary_boundary.py', 'audit_coronary_fit.py', 'validate_coronary_objective.py']},
         'evaluation_assets_loaded': False})
     print(json.dumps({'passed': True, 'checks': len(checks), 'exact_historical_frames': sum(r['all_validation_frames_exact'] for r in replays)}))
 

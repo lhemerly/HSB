@@ -1,0 +1,1031 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Bounded geometry-nearest return messages to port anchors, topology and information-flow checks, exact historical replay, full training, independent audits and native CPU/Vulkan parity. No clinical or full-system acceptance.",
+  "archive": "heart-coronary-context-2026-10-26.tar.zst",
+  "archive_bytes": 415825757,
+  "archive_sha256": "84e754fa07d37ec765f1888556d1dd867989c1e69c90e7db117155eb19483fed",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/coronary-context-validation/analytic/validate_script.py",
+      "kind": "file",
+      "bytes": 7767,
+      "sha256": "888c620dda3be4e712adaeb4aeee8d7f1dde5d759499867861cb80b76b9fe838"
+    },
+    {
+      "path": "data/coronary-context-validation/analytic/validation.json",
+      "kind": "file",
+      "bytes": 1562,
+      "sha256": "87ba2f9b49a6056e37e303131a69281f6a8f13d733799865895b66d021e7e2f7"
+    },
+    {
+      "path": "data/coronary-context-validation/analytic.log",
+      "kind": "file",
+      "bytes": 125,
+      "sha256": "2933b3996c112be1ce902c86130382cdee87017bc0855016a809fbdea51668d4"
+    },
+    {
+      "path": "data/coronary-context-validation/audit/audit.json",
+      "kind": "file",
+      "bytes": 3727,
+      "sha256": "d993b512e90e6f8f0273362f56c2675ab08f556214d88b3570bf1f860c5f352d"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 72479,
+      "sha256": "259d8b834371b6dabe87aff6124c685073fc64c803d0ccf2c0c79aa2a9db4424"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/collector.log",
+      "kind": "file",
+      "bytes": 151,
+      "sha256": "15490e104659dd2431584b152fa547ee3130f4d749e06ae4f295efb404d63fe2"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/full-audit.log",
+      "kind": "file",
+      "bytes": 4901,
+      "sha256": "0864a4a6907354dcb929f6a87a5e00e204a1dc828eb96cd4c5f33e69b98fe885"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/full-training.log",
+      "kind": "file",
+      "bytes": 20627,
+      "sha256": "f65d4bcd24f7e85a4ad3d7d4112d80e665fb18b7403771b38dea1d656584379c"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/regional-audit.log",
+      "kind": "file",
+      "bytes": 8086,
+      "sha256": "088729e4ae97f2a9be8e72622d402ab15bb7bf7f1c5166aef050348c54b210a8"
+    },
+    {
+      "path": "data/coronary-context-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 4690,
+      "sha256": "0561febc00c3e9530c33b7944424e3f59cec8a002434107f29c0e515d487070a"
+    },
+    {
+      "path": "data/coronary-context-validation/comparison.json",
+      "kind": "file",
+      "bytes": 6160,
+      "sha256": "ba8fdd882f71e0c7d950c95c5a688e5bdc9a624c9f52d53956533e636f9a990f"
+    },
+    {
+      "path": "data/coronary-context-validation/experiment-contract.json",
+      "kind": "file",
+      "bytes": 1225,
+      "sha256": "25a42deca49d39a00956abeb786d348c3591c8f6d384165813defedc205c9e63"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/loss-weights.npz",
+      "kind": "file",
+      "bytes": 39551,
+      "sha256": "b8871f381da27af8fb3e31e9756649445a57b41b30c2f2e932f74c35efa990a7"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/model.json",
+      "kind": "file",
+      "bytes": 3691448,
+      "sha256": "88da13de8af09c518c67d1c6f9bb681cc003cc9cc5d8df57492389a57d211dee"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/normalization.json",
+      "kind": "file",
+      "bytes": 724,
+      "sha256": "98da2443f94fe0a73e052490bc25f0d28c864223e7b2f6f6a606eb496316d446"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/progress.json",
+      "kind": "file",
+      "bytes": 52652,
+      "sha256": "db772aa5f15309d4298d0443bb1fe503b01cc91d8819fa0a41c4acbf95873f35"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/regional-objective.json",
+      "kind": "file",
+      "bytes": 3916,
+      "sha256": "434f73b6baa8114dee5552478e2d86d391f12985f3c8ac378978c4bf3b3a9e33"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/selection.json",
+      "kind": "file",
+      "bytes": 624,
+      "sha256": "5f7e15ca2e197dc9219d9d4a861760b252e184a4e244ed0c06a7b9d38d1edb69"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/train_script.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/training-config.json",
+      "kind": "file",
+      "bytes": 7563,
+      "sha256": "7d5f70e12ecd44e4794c25ea640bd9b626f85cd6e4d4ba24729aed04a237b6f7"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 4120,
+      "sha256": "4a3be6aab6b52cb1eb51fc65c1195ff56c414db89aa5ed9bb7ff6e28dbe1515d"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 6645015,
+      "sha256": "66419ac968cb4bd055046b2f7d3e25c51d7be50df1bc34ea0812016094029af7"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 3691448,
+      "sha256": "88da13de8af09c518c67d1c6f9bb681cc003cc9cc5d8df57492389a57d211dee"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 724,
+      "sha256": "98da2443f94fe0a73e052490bc25f0d28c864223e7b2f6f6a606eb496316d446"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 7416026,
+      "sha256": "c9a87100b7d00b2decc966043dd0f7e178d915e001ed42b453da8ec99f37ca50"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 3537,
+      "sha256": "3388ba124d1769c695e701ca11a41983ddd5525572de9c128c9e40dfe1ad314b"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "07882964db1543da2aa746b0becd0ee637beac8afcd4607528db98981cfcf3d0"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a62cd057029a4c75fa16c338030d2872cb578af3f7e45575e89d33b8d2003494"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "1f51ca1d60b8121600dc3055c2ddd2bae3a816771d047a55b071d4d7a5a2ea35"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c719208b6d7f6536faff85a720e9eb3942e5d359b4246b5068246defbd300440"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "14bf83f5f6d9ae9285b8d24a4093664b310be2836409839f0ec5fe63fa99102f"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a89059fc95c1cdc6b04e59c8d5446869892803c84b4b004fef34a51cd4ce198d"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "83fcebcb3dfb0eaf84e7afdcb4f194a0a36072dcf71778c22f36952b5c0edd6c"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "992fe3046d024f2d8687868c719312f6d9c5c33906440db2355ec49d8608f18a"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9d743e4158c411492add8728bfc8a575c38e9cf6e573da3bccbf5da966d59ec3"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "e1c868ba8957ae2635dc4545c0ece301f26115714ffa0a727533bd893b4a0131"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "42cb9894610095c783c27f24062724f3b217801281501adc395fcbe0c321add7"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f135559c03e66492c73ea0121b6223453d06fa33e929840aedcf4cfbf7e365ec"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "79b035df342295564d98e6874967a93456f4ea867121d887261014016c08061b"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "4574c43ae9eb53b705912d91683569cfe89d556d5a4c091580aeeea6fb25afe4"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "f41444637a00b6c87911cf81785ea604be489d7ca163eee9f26c58001dba926d"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5673670947f04025f00010c155f0fbb9b3e02d88ad5c22e41c2817b72b4515ed"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bc24320f4a04600e632cd4967e84e9f97ec5f86c4af316bad87ac914a41b3b25"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "4bd81d34fd1daafdf6eabf44523780678998a081f85ccf136ab76c45d891fe3e"
+    },
+    {
+      "path": "data/coronary-context-validation/fit/validation-reference/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "d08c80c361bd9f2623f83f9a0ee7320f8fb0e7615c9428479c4f35a9230b2128"
+    },
+    {
+      "path": "data/coronary-context-validation/native/checks.json",
+      "kind": "file",
+      "bytes": 67107,
+      "sha256": "b8a857791703eb3eb1cdd43ecf4895c0e85a630ae165e71c853a4bfae2cfa680"
+    },
+    {
+      "path": "data/coronary-context-validation/native/collector.log",
+      "kind": "file",
+      "bytes": 169,
+      "sha256": "cc0a7ecf5fee096c226d0970b0426c2cf55cb4e4a0e83445eeb56157600ecbd0"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/native.json",
+      "kind": "file",
+      "bytes": 3823,
+      "sha256": "038ecd905bcf77129c14ef2b6953701ce5ec34d5f83ec7eee5933f32c3f1a1fc"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0eb11a6509c81e9eb479b1996deee5256480b5f832e8b841b450b8c002b2e752"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8430c8627ded7e6dfce9ec74b60514d1050556d5830ed4a8324241c13c8a8457"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "de77e3c5f7034fa120d8030ff58bfc1e43a8578d8bcae3459431559decf3bd48"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c944e2005ec1a27895c0323a9f4d891420d1a86cacbc8a8b0198fc44fcb4fbee"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b9dbce9fd6f525763cc9d910faa08a8b5d8adb3c37e85de2d15a9f47e36fcf2b"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "75a80809da45cd6b777afee187af0c5a2b0d78291ba7058ac972b291f71f9591"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6510b1cab38efccfe71134e43a6f64688c9ffbfe1d6db435209d0ade070b0ae9"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0efd3a2f534a3a826965bce997110724dc93bea7accf55a8b3afeaad4eabe81a"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd84eb002d98795bf9392f37398083c505e2df18d98293f4a342c783fdfadd09"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3f7f5cc7d8856ef81737b39ef71d59556f0156d20589ca044fb5747e1cb02a10"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3215515fe931cba76375f4d646e2600fadd8a310c8d8ae8fb5cfd4b1f9263b62"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "70b56d9c9bb947d1f420102c6c75277ccf4292606ce5846a0898f82942bb9742"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1b831daa482449f5a468729c321a24f0eda8c5062e5f23f8b58b572f5006a02c"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a884199f6e283c97a3efa1445f192e2ba428b3e34fca51391ebba39838dc0ce9"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "b3074f80565db11896d4be7f2339c37e38ffd58db95379559beb6ab7e9b31eb8"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "84590c4b381d29c0f03efb536d951924907fe095ad3a8215396b2c02d7b5ce7e"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "448f6b713ce6c4f87f89669389bed4c9f6a7cdfd95b3dd0873f0b38a30ef29a4"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ce4d69934807c416627273d050982c2b5f60ade56b5e4739e8a292f9f11e1f94"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "6d8e12cddbd12d7cf6e562c2bd3da1fdaa93750da75a19f4112faa4386e72b89"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu-inference.log",
+      "kind": "file",
+      "bytes": 1893,
+      "sha256": "fda03f2ff29be02d463bd25e2b556ce3efaf5c9f9556135cef81dcc839adc513"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu-parity.json",
+      "kind": "file",
+      "bytes": 12664,
+      "sha256": "cd225f2266af86e4d5ce7cbe98c46f895f25a004e9b9042731de95c03d1f6a76"
+    },
+    {
+      "path": "data/coronary-context-validation/native/cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "c2c45d4dc4b2fde61ba2cfd48164bb69242295f3b9df8542679d0c3bf004fea2"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/native.json",
+      "kind": "file",
+      "bytes": 3986,
+      "sha256": "91ee1201ef2b1aaf63b25e87a6f371ba7a432da5c5161561eb2f53ebddd35763"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "86b1325f58525dd66b136307708c8e211b700d86a1eb8fdf8c99faed08ccdb1a"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "cc5e4fe932e5112edc6b5504c48554785009c046275fa5b4edfbcb54cbf71bbd"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ed5e24470e2b0d431f1a80f91cc0aabd55e76f6a3433ec02ddd7d8e718ef5be8"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1169de6244c4934bb3233a93b923edca701798e418562068c565c7c32a3c1369"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "25cc756d37284af43894adb359461f56b95934f418af7d47331fa74121383365"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6bb8453490a8691ae788e678493bc3546db8f6a766119f063d3dbf16b4d52e26"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "db5a83b2615294efbbea1e28ec4516f53330f594faa5eb8cb5c684a0bfbf2e36"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "68ddb39ec4fa575ed6f1cb492656fcc7c19e2753b9af615d2c9ec7a2b9518e46"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "6afa9985ed6f2b370b7dfaae431964879e6a441e66f24de9cca775e783229f6e"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "eb5947b295b6a5dc6a374637e1bddcfdc44796d733c2dfb67cd4280acf22a865"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "9573413f4975a46a1b73aa6464164c055eea7631914184dd0fc83c02084f09af"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4e71bbfc24edd43d4edf92eb354ae249cab95e95c92c156dce1570cc2bae2e31"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0c0550f610f72c0ef7a5051ef75f5b03332327a6da796b4f9d3f08a659a82d9e"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8e6b792756eecb9a85adda091281b57471118f0ee1346ac0a1f60ad236290177"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "5c0c4d6e57de6dc802931889e05a16ee5d29ee716d4e23cb80cd1bbf1893128c"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "8d85f732fcae6d799c6558ac433cbb1823ab8cd70627f798561b135340763651"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9a42a140a6a7e3eaa4f3aaff873185ef5d211e7853cf5871f90358e1650597f5"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "41b25dbabe0af5bc4f7a1eb9c03dce20c0153e139d0e27323cbcdadf1b5f1dc6"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "9d4da192aaf7b3039775eb0ff57ca800ab2b4847d640c030ee04375ebc33de49"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu-inference.log",
+      "kind": "file",
+      "bytes": 2026,
+      "sha256": "2ed7daae9d24eed5177bb2068f05aae1286af1ff10bae7445502d9e3a3a40e49"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu-parity.json",
+      "kind": "file",
+      "bytes": 12826,
+      "sha256": "ece60608097c5cf8623f70ecdddfe97703b78acdf227dc35a163c448af4adf82"
+    },
+    {
+      "path": "data/coronary-context-validation/native/gpu-parity.log",
+      "kind": "file",
+      "bytes": 327,
+      "sha256": "3068461a066505fbe2bd3cd86531618968c6bccc92326b27441db7bed0f97cdc"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/reference.json",
+      "kind": "file",
+      "bytes": 5724,
+      "sha256": "81cbf8ee7dde61707a157ef681cf6abdb89b3a2eb0d563d79382c6bae7c90f57"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "07882964db1543da2aa746b0becd0ee637beac8afcd4607528db98981cfcf3d0"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a62cd057029a4c75fa16c338030d2872cb578af3f7e45575e89d33b8d2003494"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "1f51ca1d60b8121600dc3055c2ddd2bae3a816771d047a55b071d4d7a5a2ea35"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c719208b6d7f6536faff85a720e9eb3942e5d359b4246b5068246defbd300440"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "14bf83f5f6d9ae9285b8d24a4093664b310be2836409839f0ec5fe63fa99102f"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a89059fc95c1cdc6b04e59c8d5446869892803c84b4b004fef34a51cd4ce198d"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "83fcebcb3dfb0eaf84e7afdcb4f194a0a36072dcf71778c22f36952b5c0edd6c"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "992fe3046d024f2d8687868c719312f6d9c5c33906440db2355ec49d8608f18a"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9d743e4158c411492add8728bfc8a575c38e9cf6e573da3bccbf5da966d59ec3"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "e1c868ba8957ae2635dc4545c0ece301f26115714ffa0a727533bd893b4a0131"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "42cb9894610095c783c27f24062724f3b217801281501adc395fcbe0c321add7"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f135559c03e66492c73ea0121b6223453d06fa33e929840aedcf4cfbf7e365ec"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "79b035df342295564d98e6874967a93456f4ea867121d887261014016c08061b"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "4574c43ae9eb53b705912d91683569cfe89d556d5a4c091580aeeea6fb25afe4"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "f41444637a00b6c87911cf81785ea604be489d7ca163eee9f26c58001dba926d"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5673670947f04025f00010c155f0fbb9b3e02d88ad5c22e41c2817b72b4515ed"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bc24320f4a04600e632cd4967e84e9f97ec5f86c4af316bad87ac914a41b3b25"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "4bd81d34fd1daafdf6eabf44523780678998a081f85ccf136ab76c45d891fe3e"
+    },
+    {
+      "path": "data/coronary-context-validation/native/reference/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "d08c80c361bd9f2623f83f9a0ee7320f8fb0e7615c9428479c4f35a9230b2128"
+    },
+    {
+      "path": "data/coronary-context-validation/native/run_native.py",
+      "kind": "file",
+      "bytes": 3490,
+      "sha256": "a411646215a54a6f329ae6502a1d9e930575c9c36a4d58793452a208be5aac65"
+    },
+    {
+      "path": "data/coronary-context-validation/objective-regression/validate_script.py",
+      "kind": "file",
+      "bytes": 8980,
+      "sha256": "c60f035901d14b38d17ded4948d2875c9734a3bf4eef087462d15f994c53c871"
+    },
+    {
+      "path": "data/coronary-context-validation/objective-regression/validation.json",
+      "kind": "file",
+      "bytes": 2088,
+      "sha256": "5c8e7c021bc60a2b35d15ec719ce8339d3a8344924616effc0f24f64fcb921db"
+    },
+    {
+      "path": "data/coronary-context-validation/objective-regression.log",
+      "kind": "file",
+      "bytes": 62,
+      "sha256": "aca466675bdc0ca70b25b8937b95adf5d79398631ba8e3cf5f0788a715394b77"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2268086,
+      "sha256": "3cf2d3c8e9c238715300afb922475a3333c7ac7489231e6e603173cd1b7d09ac"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2254656,
+      "sha256": "13290a881da9526b6ddd87b741b4e7d593116bc4491a136a5576fe86c534e223"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2257799,
+      "sha256": "8f588b1c68f6b6f634976aa32323217cdd889bfcce85e6e425842e323d4bdd26"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/0141_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2269476,
+      "sha256": "60028fc1cd285740b29f676696aaa3142a7e65f86219dd1f99f6d85b879d0878"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/audit.json",
+      "kind": "file",
+      "bytes": 10188,
+      "sha256": "06d74f0f4815f8073f80d19068c8e85c6f02f78207914b042ddafe643166b43d"
+    },
+    {
+      "path": "data/coronary-context-validation/regional-audit/audit_script.py",
+      "kind": "file",
+      "bytes": 7775,
+      "sha256": "a0372207f0842feafcf5e536a7bd80f2704bf3a895955166dc9fd4e2679423f9"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-audit/audit.json",
+      "kind": "file",
+      "bytes": 3660,
+      "sha256": "4d59d8c8cff8eaaae974a583bfaeaaf0e9a0a10314414e25fd5a7962fe483aba"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-audit.log",
+      "kind": "file",
+      "bytes": 4765,
+      "sha256": "d05bb1ffca1cd86e6a4af013fc33a99204e9632e24c025b9deaecc9fcfc08012"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/dependencies/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/loss-weights.npz",
+      "kind": "file",
+      "bytes": 39551,
+      "sha256": "b8871f381da27af8fb3e31e9756649445a57b41b30c2f2e932f74c35efa990a7"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/model.json",
+      "kind": "file",
+      "bytes": 29425,
+      "sha256": "4a7122e4029f22c09092924fc58d0af1362d0f441e0ce5837c2d2d7b830888d2"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/normalization.json",
+      "kind": "file",
+      "bytes": 724,
+      "sha256": "98da2443f94fe0a73e052490bc25f0d28c864223e7b2f6f6a606eb496316d446"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/progress.json",
+      "kind": "file",
+      "bytes": 11573,
+      "sha256": "19d3763edf0cc60a6e83e8f1cbf325825007be03b1d8c65cb953e6b49c4cb365"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/regional-objective.json",
+      "kind": "file",
+      "bytes": 3916,
+      "sha256": "434f73b6baa8114dee5552478e2d86d391f12985f3c8ac378978c4bf3b3a9e33"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/selection.json",
+      "kind": "file",
+      "bytes": 622,
+      "sha256": "2bae11c803151a53162cb970231d4bd2327d5500f6aafe3d55545b52f4c97ecb"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/train_script.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/training-config.json",
+      "kind": "file",
+      "bytes": 7561,
+      "sha256": "845c6ff1f0ab3a75e1ebb2338f896168b1eaa7c4be02652156ad223392326a87"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/evaluation.json",
+      "kind": "file",
+      "bytes": 4091,
+      "sha256": "4d9957c27e4fb5a199d75c9897cb2388e76650d3c5ee29b8e0e2f5d07b3fdaa2"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/graph.json",
+      "kind": "file",
+      "bytes": 6645015,
+      "sha256": "66419ac968cb4bd055046b2f7d3e25c51d7be50df1bc34ea0812016094029af7"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/model.json",
+      "kind": "file",
+      "bytes": 29425,
+      "sha256": "4a7122e4029f22c09092924fc58d0af1362d0f441e0ce5837c2d2d7b830888d2"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/normalization.json",
+      "kind": "file",
+      "bytes": 724,
+      "sha256": "98da2443f94fe0a73e052490bc25f0d28c864223e7b2f6f6a606eb496316d446"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/predictions.npz",
+      "kind": "file",
+      "bytes": 5722389,
+      "sha256": "c778bb1d50d7a9429eda071acb25844b177a0ecf466c2e509e7ed855edf20c0c"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/reference.json",
+      "kind": "file",
+      "bytes": 1623,
+      "sha256": "ed50601283a51b87ec7526d3824dd242f31836bf68911b962e3880e8345c530e"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-00.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "f6524dc0d5e0022866a2df5913a054075d5f95a63277563108398c5527d2772a"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-01.f32",
+      "kind": "file",
+      "bytes": 1365184,
+      "sha256": "4bb7701215810c2eae9b8922a5092ebf1a7f5e279018a75e882560cbbff63239"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-02.f32",
+      "kind": "file",
+      "bytes": 1365184,
+      "sha256": "73d5ce4815b0a4ad65cda3df5e9b2f4c3d230826cf34c6f95b9dda09b3b1c6d5"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-03.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "3273cbc492c06a7f9ab761b2798d1d6cb3480e2269c5d481076ce8d91dafcaab"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-04.f32",
+      "kind": "file",
+      "bytes": 65792,
+      "sha256": "69614be544bfbbe0be5f3195e8f317324474251938d6915b44dfb11ac87fe92c"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-05.f32",
+      "kind": "file",
+      "bytes": 1365184,
+      "sha256": "94f8ecd21be7f01861f2aff638f692093f9184683f5842614f63311c7cdcf6cc"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-fit/validation-reference/stage-06.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "efba72cd933a9a2ccb8b35094e8499f22c2dac508b6b3b2ad5b3d2802b0bf4c7"
+    },
+    {
+      "path": "data/coronary-context-validation/smoke-training.log",
+      "kind": "file",
+      "bytes": 6997,
+      "sha256": "8a430828713b42040a390bd6ab14fcc90036dca5c4c3026ce5b0a245587c75d2"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-coronary-context-2026-10-26.tar.zst.part-001",
+      "bytes": 415825757,
+      "sha256": "84e754fa07d37ec765f1888556d1dd867989c1e69c90e7db117155eb19483fed"
+    }
+  ]
+}

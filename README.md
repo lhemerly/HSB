@@ -51,6 +51,10 @@ The [region-aware objective](docs/coronary-region-objective.md) now balances
 global and regional training errors and requires both validation gates to pass.
 Its full fit still fails accuracy acceptance. The selected coefficients pass
 19-stage CPU/Vulkan numerical parity on one sampled validation frame.
+The optional [bounded geometry-context graph](docs/coronary-context.md) adds
+return messages to boundary anchors and preserves historical replay. Its
+controlled fit also fails accuracy and is slower on the sampled native graph;
+the default remains unchanged.
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 

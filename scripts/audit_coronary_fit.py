@@ -91,6 +91,11 @@ def main():
     assert config['native_admission_before_training']
     assert config['native_admission_mtime_unix_ns'] <= config['training_started_unix_ns'] < selection['created_unix_ns']
     assert not config['evaluation_assets_loaded'] and not selection['evaluation_assets_loaded']
+    context = norm.get('boundary_context', {'mode': 'send_only'})
+    assert context == config.get('boundary_context', {'mode': 'send_only'})
+    assert context['mode'] == config['settings'].get('boundary_context', 'send_only')
+    if context['mode'] == 'local_return':
+        assert context['return_neighbors'] == config['settings']['return_neighbors']
     assert not list(root.rglob('*0143*'))
     assert config['coordinate_frame'] == 'inlet_outlet' and config['geometry_directions']
     items = [x for x in manifest['cases'] if x['split'] != 'evaluation_reserved']
@@ -171,6 +176,26 @@ def main():
     diagnostics = []
     for case in cases:
         case['graph'] = pipeline.graph(case, norm)
+        # Independently enumerate geometry-nearest return edges, without using
+        # the context helper's sort or descriptor construction.
+        g = case['graph']; n = g['n']; ports = g['ports']
+        returned = set()
+        if context['mode'] == 'local_return':
+            for port in range(ports):
+                ids = sorted(range(n), key=lambda i: (case['geometry']['port_distance_source'][i, port], i))
+                returned.update((i, n+port) for i in ids[:context['return_neighbors']])
+        expected_edges = set(map(tuple, case['geometry']['mesh_edges']))
+        expected_edges.update((n+p, i) for p in range(ports) for i in range(n))
+        expected_edges.update(returned)
+        np.testing.assert_array_equal(g['edges'], sorted(expected_edges))
+        assert np.bincount(g['edges'][:, 1], minlength=n+ports).max() <= 1024
+        for row, (a, b) in enumerate(g['edges']):
+            if (a, b) not in returned or 'port_directions' not in case:
+                continue
+            p = b-n
+            np.testing.assert_array_equal(g['attributes'][row, 4:].numpy(), np.array([
+                case['geometry']['port_distance_source'][a, p]*.01/norm['position_scale'],
+                *case['port_directions'][a, p]], dtype=np.float32))
         prediction = pipeline.predict(model, case, norm)
         observed = metrics(prediction, case, norm)
         # Optimistic label-dependent diagnostic: unavoidable error if velocity
@@ -263,6 +288,7 @@ def main():
              'selection_sha256': sha(args.fit / 'selection.json'), 'selected_step': selection['selected_step'],
              'model_sha256': selection['model_sha256'], 'normalization_training_only': True,
              'port_features': None if port_features is None else str(port_features),
+             'boundary_context': context, 'context_edges_independently_verified': True,
              'native_admission_before_training': True, 'query_order_exact': True,
              'inference_without_field_labels_exact': True,
              'rigid_motion_maximum_normalized_difference': maximum,

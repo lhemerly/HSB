@@ -21,10 +21,11 @@ from prepare_coronary_reference import sha
 from train_pulsatile_meshgraphnet import Model as BaseModel, Mlp, edge_features
 from meshgraphnet_reference import SCHEMA, evaluate, matrix
 import coronary_region_objective as regional
+import coronary_context_graph as context_graph
 
 MANIFEST=Path(__file__).with_name('coronary-boundary-assets.json')
 SEED=20261026
-DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py','prepare_coronary_port_features.py','coronary_region_objective.py','prepare_coronary_regions.py']
+DEPENDENCIES=['train_pulsatile_meshgraphnet.py','meshgraphnet_reference.py','prepare_coronary_boundary.py','prepare_coronary_reference.py','prepare_coronary_directions.py','run_coronary_native.py','prepare_coronary_port_features.py','coronary_region_objective.py','prepare_coronary_regions.py','coronary_context_graph.py']
 
 
 class Model(BaseModel):
@@ -163,19 +164,16 @@ def graph(case,norm):
     static[n:,11:14]=g['port_normals'];static[n:,14]=case['area']/norm['position_scale']**2
     if 'directions' in case:
         extra=np.zeros((n+ports,6));extra[:n]=case['directions'];static=np.concatenate([static,extra],axis=1)
-    # Boundary anchors send to every interior node. They do not receive interior
-    # messages, so their state is not a hidden channel for true field labels.
-    context=np.column_stack([np.repeat(np.arange(n,n+ports),n),np.tile(np.arange(n),ports)])
+    # Optional bounded return messages summarize geometry/boundary latent states.
+    # Interior labels never enter node features or graph construction.
+    context=context_graph.edges(g['port_distance_source'],norm)
     edges=np.concatenate([g['mesh_edges'],context]).astype(np.int64)
     edges=edges[np.lexsort((edges[:,1],edges[:,0]))]
     assert len(np.unique(edges,axis=0))==len(edges)
     assert np.bincount(edges[:,1],minlength=n+ports).max()<=1024
     attributes=edge_features(positions,edges,norm)
     if 'port_directions' in case:
-        extra=np.zeros((len(edges),4),dtype=np.float32)
-        selected=edges[:,0]>=n;port=edges[selected,0]-n;node=edges[selected,1]
-        extra[selected,0]=g['port_distance_source'][node,port]*.01/norm['position_scale']
-        extra[selected,1:]=case['port_directions'][node,port]
+        extra=context_graph.descriptors(edges,n,g['port_distance_source'],case['port_directions'],norm['position_scale'])
         attributes=torch.cat([attributes,torch.from_numpy(extra)],dim=1)
     return {'n':n,'ports':ports,'positions':positions,'static':static.astype(np.float32),'edges':edges,
             'index':torch.from_numpy(edges),'attributes':attributes}
@@ -295,7 +293,11 @@ def train(args):
     cases=[load_case(item,root) for item in manifest['cases'] if item['split']!='evaluation_reserved']
     for c in cases:geometric_frame(c,root,args.coordinate_frame,args.directions,args.port_features)
     training=[c for c in cases if c['split']=='train'];validation=next(c for c in cases if c['split']=='validation')
-    norm=normalizer(training);save(args.output/'normalization.json',norm)
+    norm=normalizer(training)
+    if args.boundary_context=='local_return':
+        norm['boundary_context']={'mode':'local_return','return_neighbors':args.return_neighbors}
+    context_graph.configuration(norm)
+    save(args.output/'normalization.json',norm)
     regional_inputs=None;regional_objective=None
     if args.regions is not None:
         regional_inputs=regional.attach(cases,args.regions,MANIFEST,sha(admission_path))
@@ -327,9 +329,10 @@ def train(args):
             'pressure_gauge_mode':norm['pressure_gauge_mode'],
             'coordinate_frame':args.coordinate_frame,'geometry_directions':args.directions,
             'port_features':None if args.port_features is None else str(args.port_features),
+            'boundary_context':norm.get('boundary_context',{'mode':'send_only'}),
             'regions':None if args.regions is None else str(args.regions),'regional_inputs':regional_inputs,
             'regional_objective_sha256':regional_objective,
-            'edge_feature_definition':'normalized displacement and Euclidean length; when port features are enabled, append mesh-geodesic distance and its unit gradient away from the source port on boundary-anchor edges, zeros on interior mesh edges',
+            'edge_feature_definition':'normalized displacement and Euclidean length; when port features are enabled, append mesh-geodesic distance and its unit gradient away from the attached port at the interior endpoint, in either edge direction; zeros on interior mesh edges',
             'pressure_baseline':'inverse-squared mesh-geodesic-distance blend of outlet mean pressures; reference is outlet-area-weighted mean pressure',
             'objective':'equal-case random sampling; '+('half original volume-weighted MSE and half equal-region relative-field error with training-only RMS floors' if args.regions is not None else 'lumped-volume-weighted interior four-channel MSE')+'. No boundary-node target loss.',
             'selection':('minimum balanced global/regional validation error' if args.regions is not None else 'minimum validation normalized MSE')+' over frames 2 onward, including zero-initialized residual baseline',
@@ -378,7 +381,9 @@ if __name__=='__main__':
     parser.add_argument('--coordinate-frame',choices=['source','inlet_outlet'],default='source');parser.add_argument('--directions',action='store_true')
     parser.add_argument('--port-features',type=Path,help='checked geometry-only descriptors for each boundary port')
     parser.add_argument('--regions',type=Path,help='checked published regions for training loss and stricter validation; never inference features')
+    parser.add_argument('--boundary-context',choices=['send_only','local_return'],default='send_only')
+    parser.add_argument('--return-neighbors',type=int,default=256,help='maximum geometry-nearest interior messages per port, for local_return')
     args=parser.parse_args();MANIFEST=args.manifest
-    if not(1<=args.steps<=10000 and 8<=args.hidden<=64 and 1<=args.processors<=8 and 1<=args.threads<=8 and 1<=args.validate_every<=args.steps and 0<args.learning_rate<=.01):parser.error('invalid training bounds')
+    if not(1<=args.steps<=10000 and 8<=args.hidden<=64 and 1<=args.processors<=8 and 1<=args.threads<=8 and 1<=args.validate_every<=args.steps and 0<args.learning_rate<=.01 and 1<=args.return_neighbors<=1024):parser.error('invalid training bounds')
     torch.set_num_threads(args.threads);torch.manual_seed(SEED);np.random.seed(SEED);torch.use_deterministic_algorithms(True)
     train(args)

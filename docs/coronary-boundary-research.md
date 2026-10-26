@@ -3,7 +3,7 @@
 The public-data pipeline now prepares four admitted coronary volumes for a
 pressure/velocity model conditioned on inlet flow and outlet pressure history.
 **There is no accepted trained model.** The initial fit included a subsequently
-rejected mesh; four further fits use only admitted volumes but still fail accuracy
+rejected mesh; five further fits use only admitted volumes but still fail accuracy
 gates. The code adds per-port mesh descriptors and corrects a nonphysical
 dependence on time-varying uniform pressure offsets. The completed corrected
 full fit also fails. A [regional audit](coronary-regional-research.md) identifies
@@ -11,6 +11,9 @@ large coronary errors that the global volume-weighted objective underweights.
 The subsequent [region-aware fit](coronary-region-objective.md) implements a
 balanced loss and stricter validation selection, but remains rejected. Its exact
 selected coefficients pass normalized native CPU/Vulkan parity on one sample.
+The optional [local-return graph](coronary-context.md) now allows boundary
+anchors to gather surrounding geometry. Its controlled fit remains rejected:
+regional errors improve, but its combined score and native sample timing worsen.
 
 This work uses public assets as requested. Individual de-identified case
 retention and the approximately 85 ms ordinary geometric bypass acceptance

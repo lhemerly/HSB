@@ -57,7 +57,11 @@ regional acceptance and the selected validation objective.
 ## Full fit and native inference
 
 The 4,000-update experiment selects its final update. It still fails both global
-and regional acceptance, despite beating the recorded baselines in both scopes:
+and regional acceptance. Regional errors beat the recorded regional baselines,
+but global velocity error also loses to the mesh-distance-direction baseline
+(71.512%). An earlier version of this narrative incorrectly said that both
+scopes beat every baseline; the frozen evaluation correctly records the global
+baseline gate as false.
 
 | Validation scope | Velocity relative L2 | Pressure-difference relative L2 | Pressure RMSE, declared Pa |
 | --- | ---: | ---: | ---: |
