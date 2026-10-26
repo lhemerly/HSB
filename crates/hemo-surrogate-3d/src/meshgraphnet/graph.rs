@@ -1,11 +1,16 @@
-use super::contract::{self, GraphRecord, Matrix};
+use super::{
+    contract::{self, GraphRecord, Matrix},
+    reduction::ReductionPlan,
+};
 use hemo_core::{Error, Result};
+use serde::Serialize;
 
 #[derive(Debug, Clone, Copy)]
 pub struct GraphLimits {
     pub maximum_nodes: usize,
     pub maximum_edges: usize,
     pub maximum_degree: usize,
+    /// Padded incoming message indices plus node restoration permutations.
     pub maximum_reduction_indices: usize,
     pub maximum_feature_elements: usize,
 }
@@ -31,8 +36,7 @@ pub(super) struct Set {
     pub features: Matrix,
     pub senders: Vec<i32>,
     pub receivers: Vec<i32>,
-    pub incoming: Vec<i32>,
-    pub width: usize,
+    pub reduction: ReductionPlan,
 }
 impl PreparedGraph {
     pub fn new(
@@ -94,32 +98,19 @@ impl PreparedGraph {
         let mut sets = Vec::with_capacity(record.edge_sets.len());
         for set in record.edge_sets {
             let e = set.edges.len();
-            let mut counts = vec![0usize; n];
-            for (i, edge) in set.edges.iter().enumerate() {
-                if i % 4096 == 0 {
-                    check(&cancelled)?;
-                }
-                counts[edge[1] as usize] += 1;
-            }
-            let width = counts.iter().copied().max().unwrap_or(0);
-            let size = n
-                .checked_mul(width)
-                .ok_or(Error::ResourceLimit("MGN reduction size"))?;
-            if width > limits.maximum_degree || size > budget {
-                return Err(Error::ResourceLimit("MGN reduction size"));
-            }
-            budget -= size;
-            let mut incoming = vec![e as i32; size];
-            let mut offsets = vec![0usize; n];
+            let reduction = ReductionPlan::new(
+                n,
+                &set.edges,
+                limits.maximum_degree,
+                &mut budget,
+                &cancelled,
+            )?;
             let mut senders = Vec::with_capacity(e);
             let mut receivers = Vec::with_capacity(e);
             for (i, [a, b]) in set.edges.into_iter().enumerate() {
                 if i % 4096 == 0 {
                     check(&cancelled)?;
                 }
-                let row = b as usize;
-                incoming[row * width + offsets[row]] = i as i32;
-                offsets[row] += 1;
                 senders.push(a as i32);
                 receivers.push(b as i32);
             }
@@ -128,8 +119,7 @@ impl PreparedGraph {
                 features: set.features,
                 senders,
                 receivers,
-                incoming,
-                width,
+                reduction,
             });
         }
         check(&cancelled)?;
@@ -137,6 +127,27 @@ impl PreparedGraph {
             nodes: record.nodes,
             sets,
         })
+    }
+    pub fn reduction_statistics(&self) -> ReductionStatistics {
+        let padded_message_indices = self.sets.iter().map(|s| s.reduction.incoming.len()).sum();
+        let node_restore_indices = self.sets.iter().map(|s| s.reduction.restore.len()).sum();
+        ReductionStatistics {
+            groups: self.sets.iter().map(|s| s.reduction.groups.len()).sum(),
+            padded_message_indices,
+            node_restore_indices,
+            total_indices: padded_message_indices + node_restore_indices,
+            maximum_degree: self
+                .sets
+                .iter()
+                .map(|s| s.reduction.maximum_degree)
+                .max()
+                .unwrap_or(0),
+            legacy_padded_message_indices: self.sets.iter().try_fold(0usize, |sum, s| {
+                self.node_count()
+                    .checked_mul(s.reduction.maximum_degree)
+                    .and_then(|x| sum.checked_add(x))
+            }),
+        }
     }
     pub fn node_count(&self) -> usize {
         self.nodes.rows
@@ -154,4 +165,16 @@ pub(super) fn check(cancelled: &impl Fn() -> bool) -> Result<()> {
     } else {
         Ok(())
     }
+}
+
+/// Logical host index counts, independent of backend allocation/caching.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct ReductionStatistics {
+    pub groups: usize,
+    pub padded_message_indices: usize,
+    pub node_restore_indices: usize,
+    pub total_indices: usize,
+    pub maximum_degree: usize,
+    /// Previous rectangular-layout count; None means it would overflow usize.
+    pub legacy_padded_message_indices: Option<usize>,
 }

@@ -342,3 +342,114 @@ fn finite_coefficients_that_overflow_do_not_return_a_prediction() {
         Err(Error::Numerical(_))
     ));
 }
+
+#[test]
+fn sparse_hubs_fit_the_exact_compact_budget_and_preserve_batch_results() {
+    let f = fixture();
+    let mut record = f.graph;
+    for (i, set) in record.edge_sets.iter_mut().enumerate() {
+        set.edges = vec![[i as u32, i as u32]; 1024];
+        let row = set.features.values[..set.features.columns].to_vec();
+        set.features.rows = 1024;
+        set.features.values = row.repeat(1024);
+    }
+    let limits = GraphLimits {
+        maximum_reduction_indices: 2 * (1024 + 28),
+        ..Default::default()
+    };
+    let graph = PreparedGraph::new(record.clone(), limits, || false).unwrap();
+    let stats = graph.reduction_statistics();
+    assert_eq!(stats.groups, 4);
+    assert_eq!(stats.padded_message_indices, 2048);
+    assert_eq!(stats.node_restore_indices, 56);
+    assert_eq!(stats.total_indices, limits.maximum_reduction_indices);
+    assert_eq!(stats.legacy_padded_message_indices, Some(2 * 28 * 1024));
+    assert!(
+        PreparedGraph::new(
+            record.clone(),
+            GraphLimits {
+                maximum_reduction_indices: limits.maximum_reduction_indices - 1,
+                ..limits
+            },
+            || false
+        )
+        .is_err()
+    );
+    assert!(
+        PreparedGraph::new(
+            record.clone(),
+            GraphLimits {
+                maximum_degree: 1023,
+                ..limits
+            },
+            || false
+        )
+        .is_err()
+    );
+    let net = model(f.model);
+    let expected = net
+        .predict(&graph, Default::default(), || false, None)
+        .unwrap();
+    for maximum_batch_rows in [1, 7, 2048] {
+        let actual = net
+            .predict(
+                &graph,
+                InferenceLimits {
+                    maximum_batch_rows,
+                    ..Default::default()
+                },
+                || false,
+                None,
+            )
+            .unwrap();
+        near(actual.normalized_output(), expected.normalized_output());
+    }
+    let mut trace = Trace(Vec::new());
+    assert!(
+        net.predict(
+            &graph,
+            InferenceLimits {
+                maximum_gather_elements: 1024 * 16 - 1,
+                ..Default::default()
+            },
+            || false,
+            Some(&mut trace)
+        )
+        .is_err()
+    );
+    assert!(trace.0.is_empty());
+    for after in [0, 4, 8, 12] {
+        let calls = Cell::new(0);
+        assert!(matches!(
+            PreparedGraph::new(record.clone(), limits, || {
+                let n = calls.get();
+                calls.set(n + 1);
+                n >= after
+            }),
+            Err(Error::Cancelled)
+        ));
+    }
+}
+
+#[test]
+fn resident_budget_includes_full_node_aggregates_and_restoration() {
+    let f = fixture();
+    let graph = prepare(f.graph);
+    let net = model(f.model);
+    let mut trace = Trace(Vec::new());
+    // This budget admitted the earlier implementation without full aggregates.
+    // The new algorithm must reject it before it starts recording model stages.
+    assert!(matches!(
+        net.predict(
+            &graph,
+            InferenceLimits {
+                maximum_resident_elements: 16_000,
+                ..Default::default()
+            },
+            || false,
+            Some(&mut trace)
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(trace.0.is_empty());
+}

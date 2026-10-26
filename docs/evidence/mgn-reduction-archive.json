@@ -1,0 +1,5193 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Adaptive degree-grouped MeshGraphNet reduction, exact source/binary/input provenance, original and optimized CPU/Vulkan stage comparisons, numerical guards and descriptive timing. Frozen trained-model coefficients and graphs are unchanged. No clinical or full-system acceptance.",
+  "archive": "heart-mgn-reduction-2026-10-26.tar.zst",
+  "archive_bytes": 2259544975,
+  "archive_sha256": "6df849381a338a8cca08dd4146ca8b468398043b3b1afe1282bec0a4831550ed",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/mgn-reduction-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 172733,
+      "sha256": "893c25fae5a9a4ab479d4ecfa9db1214b6ff9f185d1544e3178d4d719eab9278"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/collector.log",
+      "kind": "file",
+      "bytes": 1884,
+      "sha256": "c5c5ce1a8362299a9e7cdeb5e14e7ca52cf43cf7d61c8581f39d30ef8d5453dd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/fmt-msrv.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/fmt-msrv.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/fmt-rust199.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/fmt-rust199.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/gpu-clippy-msrv.stderr",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "567cb9a7ea98e64ac69504a9236ae8b6f771c5512da37b215512acdd3e58029d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/gpu-clippy-msrv.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/gpu-clippy-rust199.stderr",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "b0f1c09649965d6a00b1c9441d51ecf0208f76316a54880f79d1ccff7a9b8184"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/gpu-clippy-rust199.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/independent-layout-comparison.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/independent-layout-comparison.stdout",
+      "kind": "file",
+      "bytes": 1162,
+      "sha256": "2f0e71e5cb8e6ef806378458d129e1f579e68f843adb3fac362d29406b3ea6bc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-cpu-parity.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-cpu-parity.stdout",
+      "kind": "file",
+      "bytes": 188,
+      "sha256": "cdccaae84db090d80923663ec2c130d4360f5d532e8446e15e9b1ded580e7984"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-cpu.stdout",
+      "kind": "file",
+      "bytes": 2151,
+      "sha256": "f30fc78f3cd150f27cb56b1534df5f52e2432160e13e0cc85c7d5250bc0ab824"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-gpu-parity.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-gpu-parity.stdout",
+      "kind": "file",
+      "bytes": 331,
+      "sha256": "7e8c2c18e08f476c1f9edccf907d6d304e580fda25e5726289ab03a792bc6229"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/legacy-hubs-gpu.stdout",
+      "kind": "file",
+      "bytes": 2283,
+      "sha256": "62658285cf7bd8a09cb54d8e68fdfafdee2fd26f09c345ba26262363ef2422fb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-return-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-return-cpu.stdout",
+      "kind": "file",
+      "bytes": 2059,
+      "sha256": "439a38f7eada729d91fec35eb62628addcb6358368ffc856db44d87ec1e09b8d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-return-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-return-gpu.stdout",
+      "kind": "file",
+      "bytes": 2192,
+      "sha256": "502dbe8b820cfa9050dc5c2a68109dbde6d8c4d60ad1dd25fecbcca2186db4ae"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-send-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-send-cpu.stdout",
+      "kind": "file",
+      "bytes": 2057,
+      "sha256": "c3ef2a18ecc4c5a2017603b6c9d06d408af2fafda810bce531da7afeae7d6ae2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-send-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-coronary-send-gpu.stdout",
+      "kind": "file",
+      "bytes": 2190,
+      "sha256": "1b96594f3655ae03fcdefd057d7b74fd4f5241e55f4a90a4b2736f29fa4b6525"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-hubs-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-hubs-cpu.stdout",
+      "kind": "file",
+      "bytes": 2320,
+      "sha256": "9dfaeb24de37ee0b4014a2641477bb273f33fa74e28b90563b8a37ec5e9bc6c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-hubs-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-hubs-gpu.stdout",
+      "kind": "file",
+      "bytes": 2453,
+      "sha256": "94135a27a2dba68e043b91906b6dacd568470b271b3da512322e6d3c9f58c4c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-large-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-large-cpu.stdout",
+      "kind": "file",
+      "bytes": 2358,
+      "sha256": "7a62e89be3edb7f7216aa759818a5bdaff1bfd30a56f95f8914fb33be6c1a524"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-large-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-large-gpu.stdout",
+      "kind": "file",
+      "bytes": 2475,
+      "sha256": "ccd7d68b7890db95e0098c004a0923520e31d55dacb698944a12ebced059e32d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-small-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-small-cpu.stdout",
+      "kind": "file",
+      "bytes": 2267,
+      "sha256": "c57e799244d987d594d74458b0f037c085928ccddd67599445c23f9d7236a4e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-small-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/native-small-gpu.stdout",
+      "kind": "file",
+      "bytes": 2399,
+      "sha256": "2b39a56dcaf2f0d79a22ff243e762f6a41a38a7cf746545e2c3d8833b8e14e18"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-return-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-return-cpu.stdout",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "c2c45d4dc4b2fde61ba2cfd48164bb69242295f3b9df8542679d0c3bf004fea2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-return-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-return-gpu.stdout",
+      "kind": "file",
+      "bytes": 327,
+      "sha256": "3068461a066505fbe2bd3cd86531618968c6bccc92326b27441db7bed0f97cdc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-send-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-send-cpu.stdout",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "43508886c9fefb2754e05fc73e710efcc4494deb40c2149b48de32c000323c22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-send-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-coronary-send-gpu.stdout",
+      "kind": "file",
+      "bytes": 330,
+      "sha256": "a6721291655ddb51b3f08bf299138b583c52ce4c2d6b40c609048e13f5a32086"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-hubs-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-hubs-cpu.stdout",
+      "kind": "file",
+      "bytes": 188,
+      "sha256": "cdccaae84db090d80923663ec2c130d4360f5d532e8446e15e9b1ded580e7984"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-hubs-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-hubs-gpu.stdout",
+      "kind": "file",
+      "bytes": 331,
+      "sha256": "7e8c2c18e08f476c1f9edccf907d6d304e580fda25e5726289ab03a792bc6229"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-large-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-large-cpu.stdout",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "1380c83b8b99013e0774acd8d9209fdddae0bfa8c8fb0a798ce25220ff071855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-large-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-large-gpu.stdout",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "a8350183f083edf6b90fe6a0105b003b0daecd1b0ba920377b39f522ab3977d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-small-cpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-small-cpu.stdout",
+      "kind": "file",
+      "bytes": 185,
+      "sha256": "1cd9085dd5d04bbc994d38a06f94d18375a6c74faee18a7c282127c951f9ed9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-small-gpu.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/parity-small-gpu.stdout",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "160b53b17cf88213d73685fbd1f9eb2acab91857674ef95ce2e260c65b58d971"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/python-syntax.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/python-syntax.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/release-build.stderr",
+      "kind": "file",
+      "bytes": 155,
+      "sha256": "0e3aa9c74b79b1a281c75e55aa9eb569090110c7a0f2d5202655cd73c5884ba0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/release-build.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 5590,
+      "sha256": "ce68548872fb5c2f632bfa641222de8f05dc200fcec0fa43b25363fa3dd15dad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/surrogate-tests-msrv.stderr",
+      "kind": "file",
+      "bytes": 1623,
+      "sha256": "a2829e1b7579fb5a985a2f925c1ba4283eb7c5b5c0f4def2c7452d8dc8a46fd5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/surrogate-tests-msrv.stdout",
+      "kind": "file",
+      "bytes": 2792,
+      "sha256": "520dedda9213c378a62fce97d034ff30e55803bc48208c1a91cd8d55f52f0c8f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/surrogate-tests-rust199.stderr",
+      "kind": "file",
+      "bytes": 444,
+      "sha256": "3672be9c4942e1d69fca6877ea87d7d058c38ca04645819db8aecf45510834ce"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/surrogate-tests-rust199.stdout",
+      "kind": "file",
+      "bytes": 2792,
+      "sha256": "16225f31b205aaa0106ecbb309f3fe19c64bff0b11c7fe3906d3f23af2434d35"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/toolchain-msrv.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/toolchain-msrv.stdout",
+      "kind": "file",
+      "bytes": 196,
+      "sha256": "2775ffb86baebfb4c9959501cdd336fe315dd8e1229ffaede4f428f33862f10d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/toolchain-rust199.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/toolchain-rust199.stdout",
+      "kind": "file",
+      "bytes": 196,
+      "sha256": "b569b0c98ea3133c7252b4b8ea6b39b7b353813df0dd5f5c412c355691424112"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/workspace-clippy-msrv.stderr",
+      "kind": "file",
+      "bytes": 424,
+      "sha256": "ef3ca985b78b8347cb4391cc7586abb1e307a5a6798a4b1200699aeba1cc5ef9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/workspace-clippy-msrv.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/workspace-clippy-rust199.stderr",
+      "kind": "file",
+      "bytes": 424,
+      "sha256": "7e25779ef2f88f885683cec05dc88cc795d624daccee4fa49f58c33f35b1d9dd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/checks/workspace-clippy-rust199.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/comparison.json",
+      "kind": "file",
+      "bytes": 100438,
+      "sha256": "22ea2b8dfbf70b71b665474790005fc7e90b64835ffb2b2b326a25944177af59"
+    },
+    {
+      "path": "data/mgn-reduction-validation/focused-clippy-2.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "f8aac9268d86194da887c4d814f42b86c3295a2490ed036c07610cb1e37f7087"
+    },
+    {
+      "path": "data/mgn-reduction-validation/focused-clippy-final.log",
+      "kind": "file",
+      "bytes": 164,
+      "sha256": "8e8cfc9d457117118e996db6f142bebb39d753adbd454cd0b91060cea48894bf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/focused-tests-2.log",
+      "kind": "file",
+      "bytes": 3221,
+      "sha256": "44d3b81426250c660551c4b0806d163b190309cc4f1be4e4995d68815be59b5a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/focused-tests-final.log",
+      "kind": "file",
+      "bytes": 3328,
+      "sha256": "e5480c4c5db3eff6cf1d0eebb4f417bd0dbe371f736b2b0aeff51415349db66c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/graph.json",
+      "kind": "file",
+      "bytes": 1934553,
+      "sha256": "fbb5286d1903b7f98268b1cb32a7437242b476ba642d4dd78e8e58ffd6a03c81"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/model.json",
+      "kind": "file",
+      "bytes": 309907,
+      "sha256": "d95c244f2cee17d52718971286eb13cba0428d27cbe56f453bbe9b6a1d684c0a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/reference.json",
+      "kind": "file",
+      "bytes": 6692,
+      "sha256": "573eadab8314d644ce05ceddf1f5af9f2dc9cceebfdaf558116eb20c0e4990e9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "bb60ec82612e606624660805bf1d9e5118d8fc2a42524957deb013bc12cbc358"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "52f8837111dacb3d35b3b23f3ca6d9754a7ffdf3727b5d1e17e8791db40a8a05"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "60ad5434e2db71d81dcca8d272523e0d8847ceb921f22ceb6f6541fb0fbda538"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d93137184eebe551b6939d875054f18a770add0f2e600d8bb10ff20b072548c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "138cdcade8ce6e6654bd5429f86d025f2e2016308be3865fc0a0c1ad6ab5270a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "c80dcd4b244c1010f70ad3df30615a2488cd7cf6ea16deee8d71bb97233a9505"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "a256b7acd00a8881ccebb3e5d0cebcaa99dfc8e5b5969dd510b55cceb6527674"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "1fc17f36c8e71d5bbc843f009a4a654de0d21f4567d0b14a69f20f33d0e4c86b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "5e52219d4535cf50d81d8003904e99565900d11761d7063dcbb8a640f6013c5e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "3783fd83a2a9096dd0b4224db81509a8e06649db74d89a16ab28f179ee76b5d6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7f45b7794ae4171aebf68204c16802101a5dbca80a5b3fd0c6ed3e6b91cb4f9a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "615a93c7043e1ff7efacd861be619d4d8a2df3761b10b1f4b1bf250ea3a08378"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "1c6550f565cb1995f88043fabd3b704b80849ce991995ded686c3ea14dd977e2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "295a093209ed97f58db51fe78bf733b94122ad9bca686442d42285a2a6b93455"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "f1f790db720286d21e8246ac703a2f57ccf93c5759a487db1f29cb19c266e6c7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "bf0b675e68def56ba23d1fd526e489422ec927218d4f0eee45dcd823626393cc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d53da52c1dd0753efb37b25c24c0ff131e0973dee84717002d114bed0dd27fda"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "589350ece5bcb1c81f9599078b6ac094ded5604d54b46a2aad8bb45261a9a0d1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "eef9c08207600f2b657b2531a0c084afe6ff6e944369d3d0ab3b0b4653d327b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "4f15995a17fd9b099e893a2c237e24da6e397ceff0869acac4978cc459f72c50"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "73164be5d3ad38dca0fc6407f22f897e711a760fa2dcc6332914b13695f67a6d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "86d1bc13230098878eaea6aa73649adfff78ed8f4742e5c7378ebe81abc6edcf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/hubs-reference.log",
+      "kind": "file",
+      "bytes": 679,
+      "sha256": "22366404e6cc6e94aeaa786a3342f2e8fe82979663bd8ef7a0bdbc3d2626267e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/initial-build.log",
+      "kind": "file",
+      "bytes": 155,
+      "sha256": "0e3aa9c74b79b1a281c75e55aa9eb569090110c7a0f2d5202655cd73c5884ba0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/initial-clippy.log",
+      "kind": "file",
+      "bytes": 1209,
+      "sha256": "c9c2edf6b4e66cada0a02f93cc8cfd8fcb6c4d324acb442361feb6b57488b374"
+    },
+    {
+      "path": "data/mgn-reduction-validation/initial-tests.log",
+      "kind": "file",
+      "bytes": 3065,
+      "sha256": "6091cd0806faf8786969a33a2c380842e35bada5430f0a2ebd335902565d1ebf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/native.json",
+      "kind": "file",
+      "bytes": 4420,
+      "sha256": "13eec24969de5cc60d971bfc8a707f91c25fb434ae78cdfe654a6aa878fd1e0f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "188df1c0af34a982edaa3fc130d192e8e70a1a7c9f48fbc9c315c323295d1833"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d2f5d9f22497914081029cecfa39513c65b506d1c2ab965c504412d9ba654089"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "94b2b271eebddf0ca326e3d67967aa2bf1b0e9bc3763a43abb5a8d79aa048f66"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "91a1cb7c0102daa741ed5d18a064ffa6e3c9db7ab0bd33d842b9993e00fced8b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c1b33d7f4099c2258947932d97e561179456899b91f2f2b6d2838bc54059a546"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "8865429da8d88aee0b4a73c49b9eea9721582525c8cf5ebae511c615d97fd0cd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ae521efa4473c3b5bf71352a80fd4cda347c86f093f659a1328a8a0f4358d76f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c0585ffabff51c469820ebc3b6a48f99bc5cc02110908ac1fe2bc25d8487d90a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "6c2cced784821bdae6888199a92aed12535abccad434d785d3dba488a2317ffa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "ff153a75f291a05ef279660744d4bd3e6f77aa4e5784437406c9a8af39d56faa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "21487acc92b6df3e83e7eabb0fc4cd46f2c20c240dc33eae0494f07a6503fcb6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "d06733f0433e6474003d22bec60c21967e426188530b00eb58efaba4cc7f51c1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6b38f42de3b59a84c23de1921bf8567599b6dccc70ced0038ad08be1cdbb1f72"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "a69f161ecf5464384a1e585fdbb9b6b5b400e07cd6562db20c838d9c77a368bc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "4ac3bf34d69070341daf324c88526bcf58d0c5cd140a904c12cc3308e6738727"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "53021b0e3b66531ec8d9b5cc38d4941bc5ba227466c0fcc9b06621241a5f8a5e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "095b8e6885da773b595fe73bf612b48b0d4d879b2c75a0afc458ab90dfd4047b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e61f300e1e72aaa5333346530dc61baf0cd719a4d0c66e990f0077fa94a70fd4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "7ba16246a1c7700e6b598c07c745568aade9e37d8b405564f507a4fd0e025558"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d069e7112fb06ecb7acd7877bf0dcb2f606b382cf27eda9b23b0f7e3015c4942"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7f8ce2a27083ceea9519462a74cf83167411ce245f76138040c96761b45583a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "717e279e003f0b8d3443672322c800b60d123f0dd4a72efc37de2a690deecc26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14642,
+      "sha256": "9d47edc81aab401b3ed5d83be2bd59e4954d5700cf1f04cb67abd293c18ab577"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/native.json",
+      "kind": "file",
+      "bytes": 4582,
+      "sha256": "25382805e467927b0f7c1c6a61ce4ff83376cfbd006cca36564b595f71824186"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6377f0847a4272618027a2be7c32d451bf061c5d43e7933ec6c9966742384452"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "2636b04c635febc26316f90847c415362f12d7566d44ba9554a3cf540f3c65c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "95aa113d9284415e62ff88945540458beb4b23d3295350bff3e115f07b770648"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "beb667fb2e439a3c50c47d1ab46969c9ad4e939a8444f60083044bdb7f7af709"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9971db8e6d90adad76b1a605d958b644c704ab8a2d76bf108e4ea3f00edc5e94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ad0bac1f8f513bcbd6ae5088444a6be87a46f5d1746f1282ebfeea5272c5e6b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "9d1984e99e0bf87f07491dfd235de9fb360ac0ff04601e3e26ecda2cd1e7cf41"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9a29ba2300a4668c429c1ffad31bc22a0dad8a91341c536bb435fc405a0ede2f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "3c7986add0569c54888648f5ce43d733710f50ca7ade82dd89bee7b8c9bfb28a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7a5b99859b6d6fd4c0908814b36d76c496d0171a04c597f3610cb810ee61a3c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "142d929553a31e66f03866ccd713ba4cf254844911bcee703b2e245f44b5fbaf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "35e5b39a841e8ba1e33d710a5d6c19508cb01ad044f9976b436f8cd46a08ee24"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e9d3b96a71326f3e052bc9d9f346e900fc112d390205144ab22f3fdb61f9e4b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d51ec9c3a5de5373ff767cdcb5389aa40050b879da6cae4919fc15534ef90338"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "87957a53272573ccc90d022b55fd27a79ef8ea013a40251ccb77dd35a7b80ca3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "008fadc7eb7e5d80dc86ce403b8c7ee2f8fbd76a059558a2d068886ae56eb6c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7aa2e701b381c2fc6ee67f5d308816117cafcf31efaadf876c6aebd7f480066f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "f695491305113f8312b26e39661f6f39a7516269033775c65f209941a63a7d59"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "894f9ceb3ebc7aa370014ac28324b7dfcc65ad4bdf6702394e85c388b1a4de69"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "06bc208ae35744922fdf38c59b5cdfe6963c86c5efde5acc2cb827a235c9d915"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "b2963f68db67c3c6df44208dfc6515fef2404cc80111bba747667665bf9686fb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "3ad2bfda62ceffea646188e667515eb46165fcc76c9b75208b9fd79432f6dbc4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/legacy-hubs/hubs-gpu-parity.json",
+      "kind": "file",
+      "bytes": 14819,
+      "sha256": "e11f51018fec096bb37ad84101260932cdbfaf592299fba7cde2cc8ba27b1320"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/native.json",
+      "kind": "file",
+      "bytes": 4032,
+      "sha256": "0848c54128388f3599b81c0f2d94a5e340a346bec0974284de69aaf9fdcddc9b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0eb11a6509c81e9eb479b1996deee5256480b5f832e8b841b450b8c002b2e752"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8430c8627ded7e6dfce9ec74b60514d1050556d5830ed4a8324241c13c8a8457"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "de77e3c5f7034fa120d8030ff58bfc1e43a8578d8bcae3459431559decf3bd48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c944e2005ec1a27895c0323a9f4d891420d1a86cacbc8a8b0198fc44fcb4fbee"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b9dbce9fd6f525763cc9d910faa08a8b5d8adb3c37e85de2d15a9f47e36fcf2b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "75a80809da45cd6b777afee187af0c5a2b0d78291ba7058ac972b291f71f9591"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6510b1cab38efccfe71134e43a6f64688c9ffbfe1d6db435209d0ade070b0ae9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0efd3a2f534a3a826965bce997110724dc93bea7accf55a8b3afeaad4eabe81a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd84eb002d98795bf9392f37398083c505e2df18d98293f4a342c783fdfadd09"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3f7f5cc7d8856ef81737b39ef71d59556f0156d20589ca044fb5747e1cb02a10"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3215515fe931cba76375f4d646e2600fadd8a310c8d8ae8fb5cfd4b1f9263b62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "70b56d9c9bb947d1f420102c6c75277ccf4292606ce5846a0898f82942bb9742"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1b831daa482449f5a468729c321a24f0eda8c5062e5f23f8b58b572f5006a02c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a884199f6e283c97a3efa1445f192e2ba428b3e34fca51391ebba39838dc0ce9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "b3074f80565db11896d4be7f2339c37e38ffd58db95379559beb6ab7e9b31eb8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "84590c4b381d29c0f03efb536d951924907fe095ad3a8215396b2c02d7b5ce7e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "448f6b713ce6c4f87f89669389bed4c9f6a7cdfd95b3dd0873f0b38a30ef29a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ce4d69934807c416627273d050982c2b5f60ade56b5e4739e8a292f9f11e1f94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "6d8e12cddbd12d7cf6e562c2bd3da1fdaa93750da75a19f4112faa4386e72b89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12889,
+      "sha256": "188b3da6952c188f83a789f0a1bb307de2e9b27041acabcf79c9770c70b299a2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/native.json",
+      "kind": "file",
+      "bytes": 4195,
+      "sha256": "47797650e4c57cdc3285b564d65f8505b7903eb7a03a870da8a452cdbaa920bb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "86b1325f58525dd66b136307708c8e211b700d86a1eb8fdf8c99faed08ccdb1a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "cc5e4fe932e5112edc6b5504c48554785009c046275fa5b4edfbcb54cbf71bbd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ed5e24470e2b0d431f1a80f91cc0aabd55e76f6a3433ec02ddd7d8e718ef5be8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1169de6244c4934bb3233a93b923edca701798e418562068c565c7c32a3c1369"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "25cc756d37284af43894adb359461f56b95934f418af7d47331fa74121383365"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6bb8453490a8691ae788e678493bc3546db8f6a766119f063d3dbf16b4d52e26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "db5a83b2615294efbbea1e28ec4516f53330f594faa5eb8cb5c684a0bfbf2e36"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "68ddb39ec4fa575ed6f1cb492656fcc7c19e2753b9af615d2c9ec7a2b9518e46"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "6afa9985ed6f2b370b7dfaae431964879e6a441e66f24de9cca775e783229f6e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "eb5947b295b6a5dc6a374637e1bddcfdc44796d733c2dfb67cd4280acf22a865"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "9573413f4975a46a1b73aa6464164c055eea7631914184dd0fc83c02084f09af"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4e71bbfc24edd43d4edf92eb354ae249cab95e95c92c156dce1570cc2bae2e31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0c0550f610f72c0ef7a5051ef75f5b03332327a6da796b4f9d3f08a659a82d9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8e6b792756eecb9a85adda091281b57471118f0ee1346ac0a1f60ad236290177"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "5c0c4d6e57de6dc802931889e05a16ee5d29ee716d4e23cb80cd1bbf1893128c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "8d85f732fcae6d799c6558ac433cbb1823ab8cd70627f798561b135340763651"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9a42a140a6a7e3eaa4f3aaff873185ef5d211e7853cf5871f90358e1650597f5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "41b25dbabe0af5bc4f7a1eb9c03dce20c0153e139d0e27323cbcdadf1b5f1dc6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "9d4da192aaf7b3039775eb0ff57ca800ab2b4847d640c030ee04375ebc33de49"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-return-gpu-parity.json",
+      "kind": "file",
+      "bytes": 13051,
+      "sha256": "2aaeb95019e287e4a0f0c163f0a0967bfe70f3d6e88be4e43978f145b79e2c99"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/native.json",
+      "kind": "file",
+      "bytes": 4030,
+      "sha256": "5178f0f999f03dcf3e8d591ce64c00101cceb33a411531370e1f360857f52cf4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5630b30c3eff1a67602b7e964e631d64436829c7ff60fc0239ed7e18fc141ee7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ce4fedb558c20e3ea47fd21a184f9ece5eff7c9d4ba79b53d23436aaacd97bec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7b4ca649348eae6d948209e68421cf912d9190ff86f974748b9c5f13e6b6c0f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1d4db3787e3e4161b39be8985fbcae5206d9204ad091364beaa8903d8866b289"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c906d924622a7466966c787ff67feb84f167283e2062d2396dea0af657b3ade2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "a41d74ce1357f831926b09cc3493f7332b273d7c9ec67f64da3761e88a4c1551"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3ee37b6f2e240438798fc7b75062872b796698ad63b08db558b97c5059f551fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5c9345ed7b3e0806813be11c555d0420f4ecbd085b0b7506d0602078b6da269e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "a27082eb2addaab02c1abc1a7780df1f2fab8a387ab1ea54b33ff04fd7d134a2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "6d2e1d7c9f58178168249b0679e6fe51794774ead111215daf78bdce88113637"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "14bc21a38d0d24083610b372ec7366e89abd78665093ed2d7594d0dc62bcb6e4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "adaffa16dc6b6c4cba8029f3bde0d1acba81635d7f69ab5728adfb1006fda165"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4c0783928d99081673215fba3a8efbad47be401782ee0a93fd5fc4b989b3ab68"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7c8f6dc28fd22d6bdc33ad5d9071753321769dd378b873caa6a3ad7b8ef95169"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3c52e7e7251d88010e924c00b88cddcea531ede6f6254ed3bf89e691039912ae"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c941998f246bff138164e8ffd5fc3bb01c10c87f44d10957576a158a198efb60"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f16d3a220b2558a0bf8868674eeeabbbe103e1d8fe5257f699e904e0a246cbf3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "410ed0daf580657a6b781c6cff7967e847aa545a63d033911dff3d72d27b313b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "316aa82336cc0d0942107aac02edfb03ebfcd2e8c821ad6c504da4e4c8bbeb62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12888,
+      "sha256": "04e9752047e1df8303b0575f5d1ff7ee0c8fe2b827560024c52b5284f9ec7546"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/native.json",
+      "kind": "file",
+      "bytes": 4193,
+      "sha256": "8c9884117b1cbb455d84907ab201879153daf65ecd1e4e3cbdc6a03c70d92492"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5bdf5e4872bda6e94565f6f10c5546983e93081de957cbb23b7451a221557e81"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "bc4ef335f5af36245f1e866501695baefb7eee74ccd9e2e8aa446128c280b287"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4a62095af48da122a88f7294e6ee86957d0a4ad6d73c4cb9d9fb7a331f2c83e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "3da508299cbe69769c2ba8f917a3c5807b7892b5426e06fb36bd3d9a391d0e6d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e892c1f37f4a8a667ffd6bf17570762643edd6cf70af52c4d2830854110905c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4c7bd08cead31cb644d66782f004942f6d64c7872ff9059f388fe14773dc20b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "edb8b17ffb89392de092f7701118ff4e0f2884bd798eafe9be6ddb17424db91b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cdcef8b8068e8b5e7ed9d09fafeabe3817335ccd8f9451ed7f3c71aa99273663"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cf8ffda5e96bbf00376b165beeee03928c5fb645fa0682a9a1e200044c120f78"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "e748db1f5a4ec830a2f998da7994716b708d651dc418f39bbfdc2e18b570603e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "02659203cfa703ee17f465cfb9c21a8287c5a7ca534c7e65f8872eb24ca7f8c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd7653d402a1d4019125da965a57225c12a7811234c35bb702d77063b20515e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "88b8181d2c92b53c93f666a4ab3e60e6affd68ae505967a9dfbbb352126ae013"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "d4849633717bcd190b550fafb97cf968628f963f8a28cb2ec1163430502d382c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "fc8217f1b735536af264855c46423b7d2554f255c55f148020103b340d1d03b5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e8f124b2f8cb0d87ffaa9ee6fe09d9a759fe58e7e1f296983a7672eda76c2415"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "ed84eab9216a9cd3219f3081a1d15ddc3abc5280a8b6626b092591243eabbd4c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "12d93401b13b9525c3ba5750cd3ecda8c3371021c9328f6b4fb9cfada364c587"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "31fed9b27dd7366555890af3abc5d9a8c65d698bf7b7289f3bdd69e2f9a438b8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/coronary-send-gpu-parity.json",
+      "kind": "file",
+      "bytes": 13047,
+      "sha256": "a29184b37b4afac60fb4be4a2a02299a2139d097331722009ff7e0071a19cd4d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/native.json",
+      "kind": "file",
+      "bytes": 4632,
+      "sha256": "3c7d7bee364b5acf6cf4bdf0feb6c703a1b56aaaf71b59c46f378307a6a37796"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "188df1c0af34a982edaa3fc130d192e8e70a1a7c9f48fbc9c315c323295d1833"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d2f5d9f22497914081029cecfa39513c65b506d1c2ab965c504412d9ba654089"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "94b2b271eebddf0ca326e3d67967aa2bf1b0e9bc3763a43abb5a8d79aa048f66"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "91a1cb7c0102daa741ed5d18a064ffa6e3c9db7ab0bd33d842b9993e00fced8b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c1b33d7f4099c2258947932d97e561179456899b91f2f2b6d2838bc54059a546"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "8865429da8d88aee0b4a73c49b9eea9721582525c8cf5ebae511c615d97fd0cd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ae521efa4473c3b5bf71352a80fd4cda347c86f093f659a1328a8a0f4358d76f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c0585ffabff51c469820ebc3b6a48f99bc5cc02110908ac1fe2bc25d8487d90a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "6c2cced784821bdae6888199a92aed12535abccad434d785d3dba488a2317ffa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "ff153a75f291a05ef279660744d4bd3e6f77aa4e5784437406c9a8af39d56faa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "21487acc92b6df3e83e7eabb0fc4cd46f2c20c240dc33eae0494f07a6503fcb6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "d06733f0433e6474003d22bec60c21967e426188530b00eb58efaba4cc7f51c1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6b38f42de3b59a84c23de1921bf8567599b6dccc70ced0038ad08be1cdbb1f72"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "a69f161ecf5464384a1e585fdbb9b6b5b400e07cd6562db20c838d9c77a368bc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "4ac3bf34d69070341daf324c88526bcf58d0c5cd140a904c12cc3308e6738727"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "53021b0e3b66531ec8d9b5cc38d4941bc5ba227466c0fcc9b06621241a5f8a5e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "095b8e6885da773b595fe73bf612b48b0d4d879b2c75a0afc458ab90dfd4047b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e61f300e1e72aaa5333346530dc61baf0cd719a4d0c66e990f0077fa94a70fd4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "7ba16246a1c7700e6b598c07c745568aade9e37d8b405564f507a4fd0e025558"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d069e7112fb06ecb7acd7877bf0dcb2f606b382cf27eda9b23b0f7e3015c4942"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7f8ce2a27083ceea9519462a74cf83167411ce245f76138040c96761b45583a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "717e279e003f0b8d3443672322c800b60d123f0dd4a72efc37de2a690deecc26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14870,
+      "sha256": "33bac37233a90bcc43f26690a621f98bb331353bcf6c9a128436e9f4a36e9218"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/native.json",
+      "kind": "file",
+      "bytes": 4795,
+      "sha256": "78b577472de9d745be395083f2f8a532106310c1a1d71fbb2792bf584e7bc62e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6377f0847a4272618027a2be7c32d451bf061c5d43e7933ec6c9966742384452"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "2636b04c635febc26316f90847c415362f12d7566d44ba9554a3cf540f3c65c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "95aa113d9284415e62ff88945540458beb4b23d3295350bff3e115f07b770648"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "beb667fb2e439a3c50c47d1ab46969c9ad4e939a8444f60083044bdb7f7af709"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9971db8e6d90adad76b1a605d958b644c704ab8a2d76bf108e4ea3f00edc5e94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ad0bac1f8f513bcbd6ae5088444a6be87a46f5d1746f1282ebfeea5272c5e6b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "9d1984e99e0bf87f07491dfd235de9fb360ac0ff04601e3e26ecda2cd1e7cf41"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9a29ba2300a4668c429c1ffad31bc22a0dad8a91341c536bb435fc405a0ede2f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "3c7986add0569c54888648f5ce43d733710f50ca7ade82dd89bee7b8c9bfb28a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7a5b99859b6d6fd4c0908814b36d76c496d0171a04c597f3610cb810ee61a3c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "142d929553a31e66f03866ccd713ba4cf254844911bcee703b2e245f44b5fbaf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "35e5b39a841e8ba1e33d710a5d6c19508cb01ad044f9976b436f8cd46a08ee24"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e9d3b96a71326f3e052bc9d9f346e900fc112d390205144ab22f3fdb61f9e4b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d51ec9c3a5de5373ff767cdcb5389aa40050b879da6cae4919fc15534ef90338"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "87957a53272573ccc90d022b55fd27a79ef8ea013a40251ccb77dd35a7b80ca3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "008fadc7eb7e5d80dc86ce403b8c7ee2f8fbd76a059558a2d068886ae56eb6c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7aa2e701b381c2fc6ee67f5d308816117cafcf31efaadf876c6aebd7f480066f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "f695491305113f8312b26e39661f6f39a7516269033775c65f209941a63a7d59"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "894f9ceb3ebc7aa370014ac28324b7dfcc65ad4bdf6702394e85c388b1a4de69"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "06bc208ae35744922fdf38c59b5cdfe6963c86c5efde5acc2cb827a235c9d915"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "b2963f68db67c3c6df44208dfc6515fef2404cc80111bba747667665bf9686fb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "3ad2bfda62ceffea646188e667515eb46165fcc76c9b75208b9fd79432f6dbc4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/hubs-gpu-parity.json",
+      "kind": "file",
+      "bytes": 15048,
+      "sha256": "05d6bd3e98176366022a81e84c91c22760a7955d5519e6528e827bf895cf385c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/native.json",
+      "kind": "file",
+      "bytes": 4670,
+      "sha256": "1e160ecd042c6067e3bb91fa74ee7a5e906e3ccb50aa4dc23ff3999abdb87bc1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "5006f9913178603fd28dd0787467bafb67ebeee9d4a7353777d106a1138a01c2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "41bc385d7ada0d8100bee30918a9417295e399963e1b41b583d7eb7eca01312c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8c5ed0d625c41eb7d80cdecfbc0c89b4fdcb393dc7a4b50512bfda4cc6e8829d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "649c51a1c263f1e32e59deb7125bae388a4e9297107f9e0f335d7a332f6d30c3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "689a9c46fa5f0c302f468e9235e1a98ed1e67da678696c05ec70c5b8cb7dd7df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "42db8934a1d46825440f68adfd361c834b511baadaff295899c9e825ae687c33"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "15acdc191088a12c6ba1f90c71087f3d036126f0ef2b728c478d7776eed9f325"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "84767234226c6440c94a89499c89e160d19cda8871aefcbec2edc352219743cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "70d6908781ae10451030e9db61c4e1db12458090d99af9691737c18bd27938f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1c75841b7ed6a51e8433b541bb56031e23519a3caca6b7643ad16b1512f61867"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0d20b91276376480f640c40274087ddaa84d2da7e226a0646fd63c2b94eaf046"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c0bd8181c68a09787863591faf7c35b9745d69b15d7c23df64225e24024d81d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "f861f4de20c15a07476a4c6a0b63d21449fc021bfc74f3994a47413675c579ad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "2597ed09210ef348a8a45ee58bfc8a70164fe5876e7127a7b246c22c82b49ab2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "eec1e550f450e50bc531d44bb7838f5a1ea2930ca78019c2ae5e003852474f48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "b8cdc7df4be664b92d166be9455f7b0e4f9b42c58fdfa592a4f98b56dcedd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "b151838308916d1fbe919848d3ff2a9b11a66ddf7dc58742fd3099e21685388c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "abc93f6c042fbe79cb7f81ae7b5b152ade20679488060628813b04fcec9bcdc9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "fb18d3260820b4cf4ce1eb9bdd53a27b98333a154a2392c389d5ccbae9a28194"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "eae569b0006c37a3dec5e5984bd95e744354ffcf8d270a395a331f833af45f79"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "cb50e9fe9f5f99e2b8145dd20a1c9f9a7a31739ea9da190bdcc48e6bac73b661"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "ab172a00efde0ef2d429cac595b29f6a18a5d3a7e4778594e550d67f0a9623c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14932,
+      "sha256": "b56dee684187b98ca397b1b9877b7bf5e7037f6a55fd5fe4bca1fc996031eca9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/native.json",
+      "kind": "file",
+      "bytes": 4817,
+      "sha256": "433a21b752e23789f13f501ae4f7a7873c8f2f971a8309b625e23bd55387db63"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "7eaab63f2453623f4634bff3c3f51a54813b0e95dcf5f1004f8d8ee7fe2c2381"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1012613c94ca41bcf5e8c5614e0fb718af9de9f15eefa32fa94531765147ea55"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8fee7acb466237d986944482d28f025a2bb3e11e49efaa0ca93ba79144d768c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "cbcf1a239ed3e0b72a1ebf623b1da206a2b5f3cda0a70cdd88c80a8ef611f538"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "c9cb35818fa7e411baaf295d48da8ec82df4389c2f4a46c7e7c94e43cad7b8c5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "10fc6513fe2e41f5adfb4ba5f9a1b56749eea2561ce4af1ffc97cd55f5915e01"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "bbb67965e00d445288da216fbfd9a41ea7e9fa2a85fea6a71c10dbbfec79b1f3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "e15a62ccf2d9f83377574c8ba188ce57aa2c8fa63a6c2e836841184a4cf4f4cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "33d3b3a406602f84c5762bfe117dca49093a75147126387d4b16b3c3f50f5ea6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "fa01d8ab416a8e2d5ec05ea85e40516c33c40c1ff5d6fb5837764d68df1dc729"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "44e3d9d909eaa87cec3f69d9819b73aea83ceeebb165bea52875396a008d4449"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "77696b62c3e61d161d68efc738f8b2f1ec0cac91a0a44eca219c5f0e53f5ecf2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "50381f63e841a35af638ce39624c22f946e4b707f1935c7dc8a4941b2a984c85"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "df843f32b675da15710848094070669e9fcee027eb50e420bdb3f14c6b3ff458"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "bdfbc9e90db45a36e7f1a35888df825c29c4c2698bad3981bf0a3bb260cd747d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "7cee9b061c21a40a77db140722b7772926ed06c27acfba7858c05e6afa1f4196"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "2531bd099ce186c0843e5f3653d2050204d0570d0a72f3ab4b90b3c4d55b7608"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "e6292821e132f707c0e41de43df1b25560c317f0e6a29942cf24259fb48ece70"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c1c05d0ac797e65573c6f4039eed55cb9d3664d8a28cc6f787ed663f5ba73542"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "a2b490811444e89382d8c92192e1f7371be7f71e2773bcbb88f99916b2c71da3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0645efa8e15ee7160fca7ea1aaee38163a2543aac3f7ef3f9b33558e6b38a8e3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "d8c62e9987ba24deae04ceb37c31fb1d3f160e891ac9e50b2056dd0de89d3314"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/large-gpu-parity.json",
+      "kind": "file",
+      "bytes": 15075,
+      "sha256": "3aa8ebb5a48ceccc66b8666811c389df2eca6f1fac94649c5fe31e08b43e4521"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/mgn_inference",
+      "kind": "file",
+      "bytes": 14773448,
+      "sha256": "d696c4afc56fc25081895dc99a8209bd982f9b67b58ebb16dfa44e28ec40f646"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/native.json",
+      "kind": "file",
+      "bytes": 4579,
+      "sha256": "55700cc2b8a39f1d87523f70acf84ada5033b70c610499296ddae1a36e8a3a12"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "40f6d063e5a4081d3f64eb8361548f716189f5b286cfb89bc08ca243a5b3a398"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f2334198698e60b99e1f18869a19641890c7911c53c7cbec28e9010afe7cb161"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "57bcd8e90f21020364badf7c8a8f54edba5ea13c36ff4f4107ed8967fc269178"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "d880d0a57bf50ba36802a6f689777fa66da96c631ed60bc0d32f3166aff40c89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b836020ece4b73b147893a4198fa142a4d47f0c84d9147903aed3f8eb7522b4e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "22adbb056fcd210ad3269d02bd0a9a2455eba9a0d546607538acc313a50c2aec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "d5d6f7934fc8bd1a42e8cc2ce23088e7cc8fcd1b2734ecc6029e852bccc7d38e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "2b07dab50121aa7a758588162b27dcbb4f294b24de811f79025dcc0e6ebae7e8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "caabe192f259426cdc9128c0ee79640b61597011331442a60fd2f1a0a521a5be"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ab30b6b6fdd2e0786b9b404cd17c10e8053f926bf4f8fcad9704d52302fc4f0a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4127129f2f904e8c1bbdf831d07f5c80ae2baa36118a8dbf05ee7448e1cfa5ac"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "4a92af817e49aea36a8511b5573574e502bd052ad0f1d8b28cb66b5dea72c722"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "92afd32eb90fb52466fe695e8b8eb880344f08ea269f8f38c023498b5f5ec0fd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "4813b76caf4aa72c33de119bdfc5a2a37a473b010e6469b96fe0b8ae1bc33983"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "56de45fd3fa8c80ac777d85ed5e2fd5ffda754c7da9c569174861ed7e3cbd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "98040b05f264f6043b9d5685894339770db227b7c92b7c5a3c393221f6c41513"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "c578b283d41c1a0b3c42d91577dbd0e333ee524f296f47f52531ff2ae5c3689f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "5aaf1d528bf9b13d8a8c8d8efaf7ee7ff637592f02d58eb19f60682afcae2a6a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "56d189163fea9108e4dd47031a6fa71a08937ba43501b44d29bbf50ad2fed0db"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "7e65c00ba4e3137a6e76a63c8bc0b02a91f14381fd64f2258d85966687a51b19"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "6ef6a543238af0db3b606df2737e2b0364215d84cb433f63ba08c3d40ee806df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "5644e189aee5bc2aabb8efcd60dc053dcca43fdb43bd1da764caae783ee69d52"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14767,
+      "sha256": "e074a4acf79bbdac142ddaa726ff970f997c7d1ebb92a90d50b5efb7ef5cdfd9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/native.json",
+      "kind": "file",
+      "bytes": 4741,
+      "sha256": "868fd9c8e681ae4b5f783503a4a2e1dc16d28d63d59bc6bc078301f7106e8f0b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "9e6c04b3b3823661de8ef57445560acc768c089b86aa2fbbcd2720fb27ad88fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f8c4a70e894b57029d46dfff18d305d28fad0398d1a37a637bf181752414164c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5782eb3d0b623703e03e571959f80b55fd479ad2e696dd4d45b8668dd99ce90d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "3c2974f7ca09a3da61deb9a4f0a0ac39c616d19060169cfc3e1322487539af22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "48d3a6f1447e437653676dd76c85b349971b03b8d3e2ebeca4a71b159d05e49d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c830a48721e6762349fd908a832d516d7744bb16090df59f97fdc36ae8b68c31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "1f4597ad66126bda5e9c604fbfd68f1f4b0265cc7f686e45c4cf2b7fbc52a6c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "dbd8d687fee8468796288df4a3b9d9b23bf951fbbb676ae1286a1a64f9d1c047"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5a880ed40ffe33c68aba22ee37a006ae8f01eb32ccb514b76ac953595c099d58"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "63607a3ccfc0c3c7ea381b655aa3192afe24c82923b985858e7f17be51f02e61"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "0fa3433efd9f3cfbd3ade807548ef2ca9d61d34d9f5c230a25dbe1124bdea0b7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c2878bd34639bcd8d87f7296fb5173387f5eba62eed6cbfe682b0a09b82d6b5b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "7b6b978d2d8781eff80b4a1d6dfd756e88cc681b66ad3ba99ed853a8a75067a6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ac940e1bdbca01772ee13aeffffe362f746d0e8cb1b4de0c075d12d01f765f07"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "f3db3307d0f8bb86e9fc27085f3f9ec6579ae4d1135db4f611e9eadf6d006505"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "bd61fefce4cbe00dfa4f883b3dfcf7bb2bf3442496e84eefed8b9641de5b156e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4969cd444fa37955dc12e944c0681fdb9e1b1079d9c0fead8a12da7909151efa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "83c9093b14acf631c0d3b8a3904500ef738710602532cdb62fc5cc008b14a85d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c0fc09a9a24dc62fdd830641044a50548bc22061879ae6c25ac898136d9f0dfa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "52e6f8e8d8f0885d2c88d484569c1b15ec17c46d029d5e9651f595334644cbfb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b63f8b6f93053e9ae961c1ec6e5d4f8f2beba113761fa2c904a3807eb97e6ead"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "4cfb835841589a0fe1cff957ae5527766dbf2596fe6e687255565a915ec20226"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native/small-gpu-parity.json",
+      "kind": "file",
+      "bytes": 14942,
+      "sha256": "fb944ec14e63855001ce8d0650e6feda34f2dba177d77698c8eca97932f8b7cc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/checks.json",
+      "kind": "file",
+      "bytes": 14896,
+      "sha256": "abcca2b7f0e8f2971322d4d3b16717f4f4bf57e05c636d251c750069452b93ae"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/collector.log",
+      "kind": "file",
+      "bytes": 471,
+      "sha256": "60a1cf997939e4e821d766a660ddf46c2c5638501eef2cd8e6f2986a9a5e24e2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/native.json",
+      "kind": "file",
+      "bytes": 4031,
+      "sha256": "83bf4d8d6cba704ee40b4c483ffb7d1284f5801fce67015c98ecbb87f5cf6c54"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0eb11a6509c81e9eb479b1996deee5256480b5f832e8b841b450b8c002b2e752"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8430c8627ded7e6dfce9ec74b60514d1050556d5830ed4a8324241c13c8a8457"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "de77e3c5f7034fa120d8030ff58bfc1e43a8578d8bcae3459431559decf3bd48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c944e2005ec1a27895c0323a9f4d891420d1a86cacbc8a8b0198fc44fcb4fbee"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b9dbce9fd6f525763cc9d910faa08a8b5d8adb3c37e85de2d15a9f47e36fcf2b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "75a80809da45cd6b777afee187af0c5a2b0d78291ba7058ac972b291f71f9591"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6510b1cab38efccfe71134e43a6f64688c9ffbfe1d6db435209d0ade070b0ae9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0efd3a2f534a3a826965bce997110724dc93bea7accf55a8b3afeaad4eabe81a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd84eb002d98795bf9392f37398083c505e2df18d98293f4a342c783fdfadd09"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3f7f5cc7d8856ef81737b39ef71d59556f0156d20589ca044fb5747e1cb02a10"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3215515fe931cba76375f4d646e2600fadd8a310c8d8ae8fb5cfd4b1f9263b62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "70b56d9c9bb947d1f420102c6c75277ccf4292606ce5846a0898f82942bb9742"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1b831daa482449f5a468729c321a24f0eda8c5062e5f23f8b58b572f5006a02c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a884199f6e283c97a3efa1445f192e2ba428b3e34fca51391ebba39838dc0ce9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "b3074f80565db11896d4be7f2339c37e38ffd58db95379559beb6ab7e9b31eb8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "84590c4b381d29c0f03efb536d951924907fe095ad3a8215396b2c02d7b5ce7e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "448f6b713ce6c4f87f89669389bed4c9f6a7cdfd95b3dd0873f0b38a30ef29a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ce4d69934807c416627273d050982c2b5f60ade56b5e4739e8a292f9f11e1f94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "6d8e12cddbd12d7cf6e562c2bd3da1fdaa93750da75a19f4112faa4386e72b89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2058,
+      "sha256": "1c4c92973ae904cb8fdbdaf589c5a9d6178e85b440af73cabf22e7ad8ffad57d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12888,
+      "sha256": "31b64d430712f9b3fa96ee21acc363585740bb97ec1e66621504c8d47df5c12f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "c2c45d4dc4b2fde61ba2cfd48164bb69242295f3b9df8542679d0c3bf004fea2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/native.json",
+      "kind": "file",
+      "bytes": 4193,
+      "sha256": "25368195e6d92881b369d0ee90b2550d2622e1810506dcad277a8670599e8b77"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "86b1325f58525dd66b136307708c8e211b700d86a1eb8fdf8c99faed08ccdb1a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "cc5e4fe932e5112edc6b5504c48554785009c046275fa5b4edfbcb54cbf71bbd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ed5e24470e2b0d431f1a80f91cc0aabd55e76f6a3433ec02ddd7d8e718ef5be8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1169de6244c4934bb3233a93b923edca701798e418562068c565c7c32a3c1369"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "25cc756d37284af43894adb359461f56b95934f418af7d47331fa74121383365"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6bb8453490a8691ae788e678493bc3546db8f6a766119f063d3dbf16b4d52e26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "db5a83b2615294efbbea1e28ec4516f53330f594faa5eb8cb5c684a0bfbf2e36"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "68ddb39ec4fa575ed6f1cb492656fcc7c19e2753b9af615d2c9ec7a2b9518e46"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "6afa9985ed6f2b370b7dfaae431964879e6a441e66f24de9cca775e783229f6e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "eb5947b295b6a5dc6a374637e1bddcfdc44796d733c2dfb67cd4280acf22a865"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "9573413f4975a46a1b73aa6464164c055eea7631914184dd0fc83c02084f09af"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4e71bbfc24edd43d4edf92eb354ae249cab95e95c92c156dce1570cc2bae2e31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0c0550f610f72c0ef7a5051ef75f5b03332327a6da796b4f9d3f08a659a82d9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8e6b792756eecb9a85adda091281b57471118f0ee1346ac0a1f60ad236290177"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "5c0c4d6e57de6dc802931889e05a16ee5d29ee716d4e23cb80cd1bbf1893128c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "8d85f732fcae6d799c6558ac433cbb1823ab8cd70627f798561b135340763651"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9a42a140a6a7e3eaa4f3aaff873185ef5d211e7853cf5871f90358e1650597f5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "41b25dbabe0af5bc4f7a1eb9c03dce20c0153e139d0e27323cbcdadf1b5f1dc6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "9d4da192aaf7b3039775eb0ff57ca800ab2b4847d640c030ee04375ebc33de49"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2190,
+      "sha256": "193d4f63fcd6a6994b97a7c05171805e7c16c2057d8f645989d815f9a699d2df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu-parity.json",
+      "kind": "file",
+      "bytes": 13049,
+      "sha256": "b816d31983c6be1b8c1e8515fdeb27296acbf4b4265892f767b60b92ace3b7fa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-return-gpu-parity.log",
+      "kind": "file",
+      "bytes": 327,
+      "sha256": "3068461a066505fbe2bd3cd86531618968c6bccc92326b27441db7bed0f97cdc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/native.json",
+      "kind": "file",
+      "bytes": 4030,
+      "sha256": "31597e44c742b6bf920bbdeb391fb4911e8a24300073e7f99745c0bbc8af5f1c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5630b30c3eff1a67602b7e964e631d64436829c7ff60fc0239ed7e18fc141ee7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ce4fedb558c20e3ea47fd21a184f9ece5eff7c9d4ba79b53d23436aaacd97bec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7b4ca649348eae6d948209e68421cf912d9190ff86f974748b9c5f13e6b6c0f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1d4db3787e3e4161b39be8985fbcae5206d9204ad091364beaa8903d8866b289"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c906d924622a7466966c787ff67feb84f167283e2062d2396dea0af657b3ade2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "a41d74ce1357f831926b09cc3493f7332b273d7c9ec67f64da3761e88a4c1551"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3ee37b6f2e240438798fc7b75062872b796698ad63b08db558b97c5059f551fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5c9345ed7b3e0806813be11c555d0420f4ecbd085b0b7506d0602078b6da269e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "a27082eb2addaab02c1abc1a7780df1f2fab8a387ab1ea54b33ff04fd7d134a2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "6d2e1d7c9f58178168249b0679e6fe51794774ead111215daf78bdce88113637"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "14bc21a38d0d24083610b372ec7366e89abd78665093ed2d7594d0dc62bcb6e4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "adaffa16dc6b6c4cba8029f3bde0d1acba81635d7f69ab5728adfb1006fda165"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4c0783928d99081673215fba3a8efbad47be401782ee0a93fd5fc4b989b3ab68"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7c8f6dc28fd22d6bdc33ad5d9071753321769dd378b873caa6a3ad7b8ef95169"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3c52e7e7251d88010e924c00b88cddcea531ede6f6254ed3bf89e691039912ae"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c941998f246bff138164e8ffd5fc3bb01c10c87f44d10957576a158a198efb60"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f16d3a220b2558a0bf8868674eeeabbbe103e1d8fe5257f699e904e0a246cbf3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "410ed0daf580657a6b781c6cff7967e847aa545a63d033911dff3d72d27b313b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "316aa82336cc0d0942107aac02edfb03ebfcd2e8c821ad6c504da4e4c8bbeb62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2057,
+      "sha256": "fd6f33d01503454390bf8d70f16b40d042cb621904a6d48367b854218ac45059"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12888,
+      "sha256": "0316f7559920dcc11a067579029f58463b6744ec1113f6ae0b03c222e4e8b4c3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "43508886c9fefb2754e05fc73e710efcc4494deb40c2149b48de32c000323c22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/native.json",
+      "kind": "file",
+      "bytes": 4192,
+      "sha256": "4e3d026d05f23cdc49cbfb807aa3ab8cc550149fb6e1a10d965d41c6185b8f9f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5bdf5e4872bda6e94565f6f10c5546983e93081de957cbb23b7451a221557e81"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "bc4ef335f5af36245f1e866501695baefb7eee74ccd9e2e8aa446128c280b287"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4a62095af48da122a88f7294e6ee86957d0a4ad6d73c4cb9d9fb7a331f2c83e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "3da508299cbe69769c2ba8f917a3c5807b7892b5426e06fb36bd3d9a391d0e6d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e892c1f37f4a8a667ffd6bf17570762643edd6cf70af52c4d2830854110905c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4c7bd08cead31cb644d66782f004942f6d64c7872ff9059f388fe14773dc20b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "edb8b17ffb89392de092f7701118ff4e0f2884bd798eafe9be6ddb17424db91b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cdcef8b8068e8b5e7ed9d09fafeabe3817335ccd8f9451ed7f3c71aa99273663"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cf8ffda5e96bbf00376b165beeee03928c5fb645fa0682a9a1e200044c120f78"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "e748db1f5a4ec830a2f998da7994716b708d651dc418f39bbfdc2e18b570603e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "02659203cfa703ee17f465cfb9c21a8287c5a7ca534c7e65f8872eb24ca7f8c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd7653d402a1d4019125da965a57225c12a7811234c35bb702d77063b20515e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "88b8181d2c92b53c93f666a4ab3e60e6affd68ae505967a9dfbbb352126ae013"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "d4849633717bcd190b550fafb97cf968628f963f8a28cb2ec1163430502d382c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "fc8217f1b735536af264855c46423b7d2554f255c55f148020103b340d1d03b5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e8f124b2f8cb0d87ffaa9ee6fe09d9a759fe58e7e1f296983a7672eda76c2415"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "ed84eab9216a9cd3219f3081a1d15ddc3abc5280a8b6626b092591243eabbd4c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "12d93401b13b9525c3ba5750cd3ecda8c3371021c9328f6b4fb9cfada364c587"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "31fed9b27dd7366555890af3abc5d9a8c65d698bf7b7289f3bdd69e2f9a438b8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2189,
+      "sha256": "03e70505ee8a3f1564bed83b488aee46d9db58b2c6e05a5507e9fcafef510cad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu-parity.json",
+      "kind": "file",
+      "bytes": 13046,
+      "sha256": "97f899a5c3cfdc34a3984c78e71c8e8e9a14511616fa6110ff9d93d6419c94ad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/coronary-send-gpu-parity.log",
+      "kind": "file",
+      "bytes": 330,
+      "sha256": "a6721291655ddb51b3f08bf299138b583c52ce4c2d6b40c609048e13f5a32086"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/native.json",
+      "kind": "file",
+      "bytes": 4632,
+      "sha256": "6f4380fed8cc504ff4f40cd7cf1e59110b33003c0341dda56be255ed1eac95df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "188df1c0af34a982edaa3fc130d192e8e70a1a7c9f48fbc9c315c323295d1833"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d2f5d9f22497914081029cecfa39513c65b506d1c2ab965c504412d9ba654089"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "94b2b271eebddf0ca326e3d67967aa2bf1b0e9bc3763a43abb5a8d79aa048f66"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "91a1cb7c0102daa741ed5d18a064ffa6e3c9db7ab0bd33d842b9993e00fced8b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c1b33d7f4099c2258947932d97e561179456899b91f2f2b6d2838bc54059a546"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "8865429da8d88aee0b4a73c49b9eea9721582525c8cf5ebae511c615d97fd0cd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ae521efa4473c3b5bf71352a80fd4cda347c86f093f659a1328a8a0f4358d76f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "c0585ffabff51c469820ebc3b6a48f99bc5cc02110908ac1fe2bc25d8487d90a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "6c2cced784821bdae6888199a92aed12535abccad434d785d3dba488a2317ffa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "ff153a75f291a05ef279660744d4bd3e6f77aa4e5784437406c9a8af39d56faa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "21487acc92b6df3e83e7eabb0fc4cd46f2c20c240dc33eae0494f07a6503fcb6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "d06733f0433e6474003d22bec60c21967e426188530b00eb58efaba4cc7f51c1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6b38f42de3b59a84c23de1921bf8567599b6dccc70ced0038ad08be1cdbb1f72"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "a69f161ecf5464384a1e585fdbb9b6b5b400e07cd6562db20c838d9c77a368bc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "4ac3bf34d69070341daf324c88526bcf58d0c5cd140a904c12cc3308e6738727"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "53021b0e3b66531ec8d9b5cc38d4941bc5ba227466c0fcc9b06621241a5f8a5e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "095b8e6885da773b595fe73bf612b48b0d4d879b2c75a0afc458ab90dfd4047b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e61f300e1e72aaa5333346530dc61baf0cd719a4d0c66e990f0077fa94a70fd4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "7ba16246a1c7700e6b598c07c745568aade9e37d8b405564f507a4fd0e025558"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d069e7112fb06ecb7acd7877bf0dcb2f606b382cf27eda9b23b0f7e3015c4942"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7f8ce2a27083ceea9519462a74cf83167411ce245f76138040c96761b45583a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "717e279e003f0b8d3443672322c800b60d123f0dd4a72efc37de2a690deecc26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2320,
+      "sha256": "ea1d9fe4d27e1d59ef429a8f2a53d552255444ced991389edcd0a8e126fc4562"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14870,
+      "sha256": "ed4bcc36aefc860a8e014f60f49e432cd4cda6064bec610e10d064601643c830"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-cpu-parity.log",
+      "kind": "file",
+      "bytes": 188,
+      "sha256": "cdccaae84db090d80923663ec2c130d4360f5d532e8446e15e9b1ded580e7984"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/native.json",
+      "kind": "file",
+      "bytes": 4794,
+      "sha256": "38c5aa0efef561d5dc27e51b7c5e3a752120b45e8f1329ed9f316782d12610d2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "6377f0847a4272618027a2be7c32d451bf061c5d43e7933ec6c9966742384452"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "2636b04c635febc26316f90847c415362f12d7566d44ba9554a3cf540f3c65c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "95aa113d9284415e62ff88945540458beb4b23d3295350bff3e115f07b770648"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "beb667fb2e439a3c50c47d1ab46969c9ad4e939a8444f60083044bdb7f7af709"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9971db8e6d90adad76b1a605d958b644c704ab8a2d76bf108e4ea3f00edc5e94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "ad0bac1f8f513bcbd6ae5088444a6be87a46f5d1746f1282ebfeea5272c5e6b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "9d1984e99e0bf87f07491dfd235de9fb360ac0ff04601e3e26ecda2cd1e7cf41"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "9a29ba2300a4668c429c1ffad31bc22a0dad8a91341c536bb435fc405a0ede2f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "3c7986add0569c54888648f5ce43d733710f50ca7ade82dd89bee7b8c9bfb28a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7a5b99859b6d6fd4c0908814b36d76c496d0171a04c597f3610cb810ee61a3c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "142d929553a31e66f03866ccd713ba4cf254844911bcee703b2e245f44b5fbaf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "35e5b39a841e8ba1e33d710a5d6c19508cb01ad044f9976b436f8cd46a08ee24"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "e9d3b96a71326f3e052bc9d9f346e900fc112d390205144ab22f3fdb61f9e4b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "d51ec9c3a5de5373ff767cdcb5389aa40050b879da6cae4919fc15534ef90338"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "87957a53272573ccc90d022b55fd27a79ef8ea013a40251ccb77dd35a7b80ca3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "008fadc7eb7e5d80dc86ce403b8c7ee2f8fbd76a059558a2d068886ae56eb6c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "7aa2e701b381c2fc6ee67f5d308816117cafcf31efaadf876c6aebd7f480066f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "f695491305113f8312b26e39661f6f39a7516269033775c65f209941a63a7d59"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 262336,
+      "sha256": "894f9ceb3ebc7aa370014ac28324b7dfcc65ad4bdf6702394e85c388b1a4de69"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "06bc208ae35744922fdf38c59b5cdfe6963c86c5efde5acc2cb827a235c9d915"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 499328,
+      "sha256": "b2963f68db67c3c6df44208dfc6515fef2404cc80111bba747667665bf9686fb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 65584,
+      "sha256": "3ad2bfda62ceffea646188e667515eb46165fcc76c9b75208b9fd79432f6dbc4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2452,
+      "sha256": "0181dabd99f4d91cf7bc3af57a050d15d8692968340f2c465a06935423e3046f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu-parity.json",
+      "kind": "file",
+      "bytes": 15047,
+      "sha256": "84030a2bc894d07cc990fcd84057d0f9a885fd4f1f5ea8901b2a4cc8e29bc247"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/hubs-gpu-parity.log",
+      "kind": "file",
+      "bytes": 331,
+      "sha256": "7e8c2c18e08f476c1f9edccf907d6d304e580fda25e5726289ab03a792bc6229"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/native.json",
+      "kind": "file",
+      "bytes": 4661,
+      "sha256": "38d0ce758dd28cd86d4ec803f48f4a4ec1ee108eaef6f0a81420c1d39cc3e65a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "5006f9913178603fd28dd0787467bafb67ebeee9d4a7353777d106a1138a01c2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "41bc385d7ada0d8100bee30918a9417295e399963e1b41b583d7eb7eca01312c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8c5ed0d625c41eb7d80cdecfbc0c89b4fdcb393dc7a4b50512bfda4cc6e8829d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "649c51a1c263f1e32e59deb7125bae388a4e9297107f9e0f335d7a332f6d30c3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "689a9c46fa5f0c302f468e9235e1a98ed1e67da678696c05ec70c5b8cb7dd7df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "42db8934a1d46825440f68adfd361c834b511baadaff295899c9e825ae687c33"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "15acdc191088a12c6ba1f90c71087f3d036126f0ef2b728c478d7776eed9f325"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "84767234226c6440c94a89499c89e160d19cda8871aefcbec2edc352219743cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "70d6908781ae10451030e9db61c4e1db12458090d99af9691737c18bd27938f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1c75841b7ed6a51e8433b541bb56031e23519a3caca6b7643ad16b1512f61867"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0d20b91276376480f640c40274087ddaa84d2da7e226a0646fd63c2b94eaf046"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c0bd8181c68a09787863591faf7c35b9745d69b15d7c23df64225e24024d81d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "f861f4de20c15a07476a4c6a0b63d21449fc021bfc74f3994a47413675c579ad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "2597ed09210ef348a8a45ee58bfc8a70164fe5876e7127a7b246c22c82b49ab2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "eec1e550f450e50bc531d44bb7838f5a1ea2930ca78019c2ae5e003852474f48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "b8cdc7df4be664b92d166be9455f7b0e4f9b42c58fdfa592a4f98b56dcedd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "b151838308916d1fbe919848d3ff2a9b11a66ddf7dc58742fd3099e21685388c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "abc93f6c042fbe79cb7f81ae7b5b152ade20679488060628813b04fcec9bcdc9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "fb18d3260820b4cf4ce1eb9bdd53a27b98333a154a2392c389d5ccbae9a28194"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "eae569b0006c37a3dec5e5984bd95e744354ffcf8d270a395a331f833af45f79"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "cb50e9fe9f5f99e2b8145dd20a1c9f9a7a31739ea9da190bdcc48e6bac73b661"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "ab172a00efde0ef2d429cac595b29f6a18a5d3a7e4778594e550d67f0a9623c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2349,
+      "sha256": "f579963acbf9a80143283a466cbeb01bfa04a4c6415cdf7093b1d1f758cd3322"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14923,
+      "sha256": "4704a9ab4eec8801b9fc4e87b424f7619c2c11836dc1327a4699df08d7215402"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "1380c83b8b99013e0774acd8d9209fdddae0bfa8c8fb0a798ce25220ff071855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/native.json",
+      "kind": "file",
+      "bytes": 4823,
+      "sha256": "ceca63c25baf94caeea0c3babb8066735df5f8f1d59c77b3b7429aeb54533c0b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "7eaab63f2453623f4634bff3c3f51a54813b0e95dcf5f1004f8d8ee7fe2c2381"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1012613c94ca41bcf5e8c5614e0fb718af9de9f15eefa32fa94531765147ea55"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8fee7acb466237d986944482d28f025a2bb3e11e49efaa0ca93ba79144d768c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "cbcf1a239ed3e0b72a1ebf623b1da206a2b5f3cda0a70cdd88c80a8ef611f538"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "c9cb35818fa7e411baaf295d48da8ec82df4389c2f4a46c7e7c94e43cad7b8c5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "10fc6513fe2e41f5adfb4ba5f9a1b56749eea2561ce4af1ffc97cd55f5915e01"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "bbb67965e00d445288da216fbfd9a41ea7e9fa2a85fea6a71c10dbbfec79b1f3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "e15a62ccf2d9f83377574c8ba188ce57aa2c8fa63a6c2e836841184a4cf4f4cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "33d3b3a406602f84c5762bfe117dca49093a75147126387d4b16b3c3f50f5ea6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "fa01d8ab416a8e2d5ec05ea85e40516c33c40c1ff5d6fb5837764d68df1dc729"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "44e3d9d909eaa87cec3f69d9819b73aea83ceeebb165bea52875396a008d4449"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "77696b62c3e61d161d68efc738f8b2f1ec0cac91a0a44eca219c5f0e53f5ecf2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "50381f63e841a35af638ce39624c22f946e4b707f1935c7dc8a4941b2a984c85"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "df843f32b675da15710848094070669e9fcee027eb50e420bdb3f14c6b3ff458"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "bdfbc9e90db45a36e7f1a35888df825c29c4c2698bad3981bf0a3bb260cd747d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "7cee9b061c21a40a77db140722b7772926ed06c27acfba7858c05e6afa1f4196"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "2531bd099ce186c0843e5f3653d2050204d0570d0a72f3ab4b90b3c4d55b7608"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "e6292821e132f707c0e41de43df1b25560c317f0e6a29942cf24259fb48ece70"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c1c05d0ac797e65573c6f4039eed55cb9d3664d8a28cc6f787ed663f5ba73542"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "a2b490811444e89382d8c92192e1f7371be7f71e2773bcbb88f99916b2c71da3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0645efa8e15ee7160fca7ea1aaee38163a2543aac3f7ef3f9b33558e6b38a8e3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "d8c62e9987ba24deae04ceb37c31fb1d3f160e891ac9e50b2056dd0de89d3314"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2481,
+      "sha256": "be1e7bda4eccf6be4baeec8d47cd99e56f9a29ea7b5b9bfc5b22d774c626b04b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu-parity.json",
+      "kind": "file",
+      "bytes": 15081,
+      "sha256": "a7d1272cd810b34ede52e9cdb080af8685326783446a0a86e8afe8deeb2a954b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/large-gpu-parity.log",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "a8350183f083edf6b90fe6a0105b003b0daecd1b0ba920377b39f522ab3977d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/run.py",
+      "kind": "file",
+      "bytes": 1630,
+      "sha256": "6077ce1520b1468af21b1fbda6df08dfca748631d6febb33f580ef470f62ade4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/native.json",
+      "kind": "file",
+      "bytes": 4579,
+      "sha256": "4038b5bbfd8d5b3f397623bc62735c4c68fcf6d34386f73a0b0261871c09929f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "40f6d063e5a4081d3f64eb8361548f716189f5b286cfb89bc08ca243a5b3a398"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f2334198698e60b99e1f18869a19641890c7911c53c7cbec28e9010afe7cb161"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "57bcd8e90f21020364badf7c8a8f54edba5ea13c36ff4f4107ed8967fc269178"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "d880d0a57bf50ba36802a6f689777fa66da96c631ed60bc0d32f3166aff40c89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b836020ece4b73b147893a4198fa142a4d47f0c84d9147903aed3f8eb7522b4e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "22adbb056fcd210ad3269d02bd0a9a2455eba9a0d546607538acc313a50c2aec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "d5d6f7934fc8bd1a42e8cc2ce23088e7cc8fcd1b2734ecc6029e852bccc7d38e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "2b07dab50121aa7a758588162b27dcbb4f294b24de811f79025dcc0e6ebae7e8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "caabe192f259426cdc9128c0ee79640b61597011331442a60fd2f1a0a521a5be"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ab30b6b6fdd2e0786b9b404cd17c10e8053f926bf4f8fcad9704d52302fc4f0a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4127129f2f904e8c1bbdf831d07f5c80ae2baa36118a8dbf05ee7448e1cfa5ac"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "4a92af817e49aea36a8511b5573574e502bd052ad0f1d8b28cb66b5dea72c722"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "92afd32eb90fb52466fe695e8b8eb880344f08ea269f8f38c023498b5f5ec0fd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "4813b76caf4aa72c33de119bdfc5a2a37a473b010e6469b96fe0b8ae1bc33983"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "56de45fd3fa8c80ac777d85ed5e2fd5ffda754c7da9c569174861ed7e3cbd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "98040b05f264f6043b9d5685894339770db227b7c92b7c5a3c393221f6c41513"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "c578b283d41c1a0b3c42d91577dbd0e333ee524f296f47f52531ff2ae5c3689f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "5aaf1d528bf9b13d8a8c8d8efaf7ee7ff637592f02d58eb19f60682afcae2a6a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "56d189163fea9108e4dd47031a6fa71a08937ba43501b44d29bbf50ad2fed0db"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "7e65c00ba4e3137a6e76a63c8bc0b02a91f14381fd64f2258d85966687a51b19"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "6ef6a543238af0db3b606df2737e2b0364215d84cb433f63ba08c3d40ee806df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "5644e189aee5bc2aabb8efcd60dc053dcca43fdb43bd1da764caae783ee69d52"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2267,
+      "sha256": "0feebd2aa90f243844b7dfd7d5a6c91c6748b589e9c38d85945f0da5d2a8a69e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14767,
+      "sha256": "d94e6a43ae9585fdece8c7b44f6fc089f46ff1c1faef4d6fac2ad9e8ba9ae9bf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-cpu-parity.log",
+      "kind": "file",
+      "bytes": 185,
+      "sha256": "1cd9085dd5d04bbc994d38a06f94d18375a6c74faee18a7c282127c951f9ed9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/native.json",
+      "kind": "file",
+      "bytes": 4742,
+      "sha256": "e05e6ce1c778749d20b14e7a1585cdea7470ce395d3c95b8a8a88d84c8a74793"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "9e6c04b3b3823661de8ef57445560acc768c089b86aa2fbbcd2720fb27ad88fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f8c4a70e894b57029d46dfff18d305d28fad0398d1a37a637bf181752414164c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5782eb3d0b623703e03e571959f80b55fd479ad2e696dd4d45b8668dd99ce90d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "3c2974f7ca09a3da61deb9a4f0a0ac39c616d19060169cfc3e1322487539af22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "48d3a6f1447e437653676dd76c85b349971b03b8d3e2ebeca4a71b159d05e49d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c830a48721e6762349fd908a832d516d7744bb16090df59f97fdc36ae8b68c31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "1f4597ad66126bda5e9c604fbfd68f1f4b0265cc7f686e45c4cf2b7fbc52a6c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "dbd8d687fee8468796288df4a3b9d9b23bf951fbbb676ae1286a1a64f9d1c047"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5a880ed40ffe33c68aba22ee37a006ae8f01eb32ccb514b76ac953595c099d58"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "63607a3ccfc0c3c7ea381b655aa3192afe24c82923b985858e7f17be51f02e61"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "0fa3433efd9f3cfbd3ade807548ef2ca9d61d34d9f5c230a25dbe1124bdea0b7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c2878bd34639bcd8d87f7296fb5173387f5eba62eed6cbfe682b0a09b82d6b5b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "7b6b978d2d8781eff80b4a1d6dfd756e88cc681b66ad3ba99ed853a8a75067a6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ac940e1bdbca01772ee13aeffffe362f746d0e8cb1b4de0c075d12d01f765f07"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "f3db3307d0f8bb86e9fc27085f3f9ec6579ae4d1135db4f611e9eadf6d006505"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "bd61fefce4cbe00dfa4f883b3dfcf7bb2bf3442496e84eefed8b9641de5b156e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4969cd444fa37955dc12e944c0681fdb9e1b1079d9c0fead8a12da7909151efa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "83c9093b14acf631c0d3b8a3904500ef738710602532cdb62fc5cc008b14a85d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c0fc09a9a24dc62fdd830641044a50548bc22061879ae6c25ac898136d9f0dfa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "52e6f8e8d8f0885d2c88d484569c1b15ec17c46d029d5e9651f595334644cbfb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b63f8b6f93053e9ae961c1ec6e5d4f8f2beba113761fa2c904a3807eb97e6ead"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "4cfb835841589a0fe1cff957ae5527766dbf2596fe6e687255565a915ec20226"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2400,
+      "sha256": "23b23f5aa4c088513739db12dd7d51623336847e7e9abbecdbaa30db52ce7aa5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu-parity.json",
+      "kind": "file",
+      "bytes": 14943,
+      "sha256": "5b57a6e3ff430504359c1943a971b3fe65b3f1e2a270d4b966a5fc8032bbb85a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/small-gpu-parity.log",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "160b53b17cf88213d73685fbd1f9eb2acab91857674ef95ce2e260c65b58d971"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/examples/mgn_inference.rs",
+      "kind": "file",
+      "bytes": 5266,
+      "sha256": "58a0a0c36c392045919da954300e41de9c02c6b30d80ea4a9ae64a316a06c69d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/examples/mgn_pulsatile_rollout.rs",
+      "kind": "file",
+      "bytes": 11386,
+      "sha256": "e74ab6ead9015dba8e76919a8816e430d8bbb4cf575bd24b8505a00ff44f59ab"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/examples/mgn_source_phase.rs",
+      "kind": "file",
+      "bytes": 10053,
+      "sha256": "d00c9c525c5bd27ad2b3c5a8edecb02dcbf130b2c49134c21311ff89303e5b43"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/examples/segnn_inference.rs",
+      "kind": "file",
+      "bytes": 5580,
+      "sha256": "7c3a89b1c22b7b7cfb894b3fdc54f30c90eba076212c2d97b9dae58ce7086eb0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/examples/segnn_preprocess.rs",
+      "kind": "file",
+      "bytes": 2407,
+      "sha256": "5e84c2fffdcb6ba2167cb5be30e050d292e21a54b708a2448169c14c9d231668"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/contract.rs",
+      "kind": "file",
+      "bytes": 5800,
+      "sha256": "87b844d1a3f17521e4f9f469318dfbea5f96e36941d67d6c14f997592e4a06ba"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/graph.rs",
+      "kind": "file",
+      "bytes": 8300,
+      "sha256": "e685ff53693c940a64b9d8868a6792a771c0177b7b712aa296f24a966b81f6d7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/inference.rs",
+      "kind": "file",
+      "bytes": 21048,
+      "sha256": "19d0cc3c246140d123fe7dd357c7a53e0bc65594063c6d490cc4329c7690998b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/lib.rs",
+      "kind": "file",
+      "bytes": 759,
+      "sha256": "fad692e1dcbccc05788635a15cfd956ec9abc49bae58745542010e2a4af5c216"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/meshgraphnet/contract.rs",
+      "kind": "file",
+      "bytes": 8028,
+      "sha256": "64552a3ec2cb91bd8634711431926b03bb82eca5fadbd693b6a774f5e44858b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/meshgraphnet/graph.rs",
+      "kind": "file",
+      "bytes": 5988,
+      "sha256": "a08145117ea0238411c5d87611d58049a9737b6f0fca02dd597293db2e205c85"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/meshgraphnet/inference.rs",
+      "kind": "file",
+      "bytes": 17417,
+      "sha256": "9a73fe9cbf40704e17bd2e9edd4cc2675f27ebb9a9be85b735f4f9f533b4f4fa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/meshgraphnet/mod.rs",
+      "kind": "file",
+      "bytes": 527,
+      "sha256": "637c9ac604199a0e2fab2633eb1fc633036a5c39c414611c704aaeca60b9cfa8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/meshgraphnet/reduction.rs",
+      "kind": "file",
+      "bytes": 6404,
+      "sha256": "2c6b1a74cb930a13b36f0994c9aed4e6eee5380adafdf646aa60403933177101"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/preprocess/kdtree.rs",
+      "kind": "file",
+      "bytes": 9959,
+      "sha256": "eba03fb25352f8cab79214b373e4b91c6495127cd3e8152d45e5f216f9276e66"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/preprocess/mod.rs",
+      "kind": "file",
+      "bytes": 10852,
+      "sha256": "f88dddc64118096fdbb8751ed9856c1dd3e3342dd0d081416e9b1c7712a4b5f0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/src/preprocess/volume.rs",
+      "kind": "file",
+      "bytes": 8834,
+      "sha256": "7a69a35a15d7ae7bff11030c57c3ec1029ecc85aec5db9dd283d7691baf83c35"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/tests/contracts.rs",
+      "kind": "file",
+      "bytes": 9445,
+      "sha256": "49f9fa5a261a71302f575adb61a0725fa98a787c200c0b4b75a04ba1a4f94579"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/tests/meshgraphnet.rs",
+      "kind": "file",
+      "bytes": 13690,
+      "sha256": "7a137abbeac0492ff1d565b93e81e79138af1ddeda6a5b5d5b24541862498e3a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/native-initial/source/crates/hemo-surrogate-3d/tests/preprocessing.rs",
+      "kind": "file",
+      "bytes": 9738,
+      "sha256": "9d875b9daa043729beda76d3a7d50355c9b7bf68b860627f68becaca07a991b3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/checks.json",
+      "kind": "file",
+      "bytes": 48299,
+      "sha256": "ede2aac966811bd3f7b2f94cc8e38ee78e49e605d8cd365aa747b8b84769a5e4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/collector.log",
+      "kind": "file",
+      "bytes": 389,
+      "sha256": "87e1845787c7ab6d80ead79fc4825d1f2b0821c372eaf18f36a5279a2c6b465b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/native.json",
+      "kind": "file",
+      "bytes": 3829,
+      "sha256": "46a52dd841f4f3f04e0fdf9d02bc8ce87911518e9ad23a4c1c39a5a89b37276d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0eb11a6509c81e9eb479b1996deee5256480b5f832e8b841b450b8c002b2e752"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8430c8627ded7e6dfce9ec74b60514d1050556d5830ed4a8324241c13c8a8457"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "de77e3c5f7034fa120d8030ff58bfc1e43a8578d8bcae3459431559decf3bd48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c944e2005ec1a27895c0323a9f4d891420d1a86cacbc8a8b0198fc44fcb4fbee"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "b9dbce9fd6f525763cc9d910faa08a8b5d8adb3c37e85de2d15a9f47e36fcf2b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "75a80809da45cd6b777afee187af0c5a2b0d78291ba7058ac972b291f71f9591"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6510b1cab38efccfe71134e43a6f64688c9ffbfe1d6db435209d0ade070b0ae9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0efd3a2f534a3a826965bce997110724dc93bea7accf55a8b3afeaad4eabe81a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd84eb002d98795bf9392f37398083c505e2df18d98293f4a342c783fdfadd09"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3f7f5cc7d8856ef81737b39ef71d59556f0156d20589ca044fb5747e1cb02a10"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "3215515fe931cba76375f4d646e2600fadd8a310c8d8ae8fb5cfd4b1f9263b62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "70b56d9c9bb947d1f420102c6c75277ccf4292606ce5846a0898f82942bb9742"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1b831daa482449f5a468729c321a24f0eda8c5062e5f23f8b58b572f5006a02c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "a884199f6e283c97a3efa1445f192e2ba428b3e34fca51391ebba39838dc0ce9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "b3074f80565db11896d4be7f2339c37e38ffd58db95379559beb6ab7e9b31eb8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "84590c4b381d29c0f03efb536d951924907fe095ad3a8215396b2c02d7b5ce7e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "448f6b713ce6c4f87f89669389bed4c9f6a7cdfd95b3dd0873f0b38a30ef29a4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ce4d69934807c416627273d050982c2b5f60ade56b5e4739e8a292f9f11e1f94"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "6d8e12cddbd12d7cf6e562c2bd3da1fdaa93750da75a19f4112faa4386e72b89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu-inference.log",
+      "kind": "file",
+      "bytes": 1899,
+      "sha256": "7b8af8601dd1b8e1b50b821395a6437380b3bd415d52c07835bb307aca34838c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12670,
+      "sha256": "842bf601d44d576c47237fe4fff1a56ba9051954f4839ac4ce76365856814abb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "c2c45d4dc4b2fde61ba2cfd48164bb69242295f3b9df8542679d0c3bf004fea2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/native.json",
+      "kind": "file",
+      "bytes": 3986,
+      "sha256": "0213524a6e255ec82fafda4805ce6a04715b46fb4c750c8dbea46f17a641c074"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "86b1325f58525dd66b136307708c8e211b700d86a1eb8fdf8c99faed08ccdb1a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "cc5e4fe932e5112edc6b5504c48554785009c046275fa5b4edfbcb54cbf71bbd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "ed5e24470e2b0d431f1a80f91cc0aabd55e76f6a3433ec02ddd7d8e718ef5be8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1169de6244c4934bb3233a93b923edca701798e418562068c565c7c32a3c1369"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "25cc756d37284af43894adb359461f56b95934f418af7d47331fa74121383365"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "6bb8453490a8691ae788e678493bc3546db8f6a766119f063d3dbf16b4d52e26"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "db5a83b2615294efbbea1e28ec4516f53330f594faa5eb8cb5c684a0bfbf2e36"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "68ddb39ec4fa575ed6f1cb492656fcc7c19e2753b9af615d2c9ec7a2b9518e46"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "6afa9985ed6f2b370b7dfaae431964879e6a441e66f24de9cca775e783229f6e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "eb5947b295b6a5dc6a374637e1bddcfdc44796d733c2dfb67cd4280acf22a865"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "9573413f4975a46a1b73aa6464164c055eea7631914184dd0fc83c02084f09af"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4e71bbfc24edd43d4edf92eb354ae249cab95e95c92c156dce1570cc2bae2e31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "0c0550f610f72c0ef7a5051ef75f5b03332327a6da796b4f9d3f08a659a82d9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "8e6b792756eecb9a85adda091281b57471118f0ee1346ac0a1f60ad236290177"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "5c0c4d6e57de6dc802931889e05a16ee5d29ee716d4e23cb80cd1bbf1893128c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "8d85f732fcae6d799c6558ac433cbb1823ab8cd70627f798561b135340763651"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "9a42a140a6a7e3eaa4f3aaff873185ef5d211e7853cf5871f90358e1650597f5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10921472,
+      "sha256": "41b25dbabe0af5bc4f7a1eb9c03dce20c0153e139d0e27323cbcdadf1b5f1dc6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "9d4da192aaf7b3039775eb0ff57ca800ab2b4847d640c030ee04375ebc33de49"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2026,
+      "sha256": "74f08cc49df99a5ce732e93628d1e90a8d451e30549c8e996d8647e7f77e9d3e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu-parity.json",
+      "kind": "file",
+      "bytes": 12826,
+      "sha256": "4e8b276ac8c61643a60311813faa4c5e24415939e33a502c14e0b40a38bbee0b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-return-gpu-parity.log",
+      "kind": "file",
+      "bytes": 327,
+      "sha256": "3068461a066505fbe2bd3cd86531618968c6bccc92326b27441db7bed0f97cdc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/native.json",
+      "kind": "file",
+      "bytes": 3823,
+      "sha256": "a15b358b8b4263627f799dd30b72a9c471658dd26c1d27786b4ad3861c04e81c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5630b30c3eff1a67602b7e964e631d64436829c7ff60fc0239ed7e18fc141ee7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "ce4fedb558c20e3ea47fd21a184f9ece5eff7c9d4ba79b53d23436aaacd97bec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7b4ca649348eae6d948209e68421cf912d9190ff86f974748b9c5f13e6b6c0f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "1d4db3787e3e4161b39be8985fbcae5206d9204ad091364beaa8903d8866b289"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c906d924622a7466966c787ff67feb84f167283e2062d2396dea0af657b3ade2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "a41d74ce1357f831926b09cc3493f7332b273d7c9ec67f64da3761e88a4c1551"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3ee37b6f2e240438798fc7b75062872b796698ad63b08db558b97c5059f551fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5c9345ed7b3e0806813be11c555d0420f4ecbd085b0b7506d0602078b6da269e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "a27082eb2addaab02c1abc1a7780df1f2fab8a387ab1ea54b33ff04fd7d134a2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "6d2e1d7c9f58178168249b0679e6fe51794774ead111215daf78bdce88113637"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "14bc21a38d0d24083610b372ec7366e89abd78665093ed2d7594d0dc62bcb6e4"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "adaffa16dc6b6c4cba8029f3bde0d1acba81635d7f69ab5728adfb1006fda165"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "4c0783928d99081673215fba3a8efbad47be401782ee0a93fd5fc4b989b3ab68"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "7c8f6dc28fd22d6bdc33ad5d9071753321769dd378b873caa6a3ad7b8ef95169"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "3c52e7e7251d88010e924c00b88cddcea531ede6f6254ed3bf89e691039912ae"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "c941998f246bff138164e8ffd5fc3bb01c10c87f44d10957576a158a198efb60"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "f16d3a220b2558a0bf8868674eeeabbbe103e1d8fe5257f699e904e0a246cbf3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "410ed0daf580657a6b781c6cff7967e847aa545a63d033911dff3d72d27b313b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "316aa82336cc0d0942107aac02edfb03ebfcd2e8c821ad6c504da4e4c8bbeb62"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu-inference.log",
+      "kind": "file",
+      "bytes": 1893,
+      "sha256": "405d6c0e4efb516f0ba51b04cb1725eff2859aa6a1683c358017bf9222f7b469"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu-parity.json",
+      "kind": "file",
+      "bytes": 12665,
+      "sha256": "73ec25663e69aed8c345f9109b027c7bf685cf722f782dc18f1b64473cd02998"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "43508886c9fefb2754e05fc73e710efcc4494deb40c2149b48de32c000323c22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/native.json",
+      "kind": "file",
+      "bytes": 3985,
+      "sha256": "c8a81dee7dce0e8a2ba036810e4e2a7b27b1ee16f856932cae05bf3130dd25b5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "5bdf5e4872bda6e94565f6f10c5546983e93081de957cbb23b7451a221557e81"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "bc4ef335f5af36245f1e866501695baefb7eee74ccd9e2e8aa446128c280b287"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4a62095af48da122a88f7294e6ee86957d0a4ad6d73c4cb9d9fb7a331f2c83e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "3da508299cbe69769c2ba8f917a3c5807b7892b5426e06fb36bd3d9a391d0e6d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e892c1f37f4a8a667ffd6bf17570762643edd6cf70af52c4d2830854110905c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "4c7bd08cead31cb644d66782f004942f6d64c7872ff9059f388fe14773dc20b0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "edb8b17ffb89392de092f7701118ff4e0f2884bd798eafe9be6ddb17424db91b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cdcef8b8068e8b5e7ed9d09fafeabe3817335ccd8f9451ed7f3c71aa99273663"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "cf8ffda5e96bbf00376b165beeee03928c5fb645fa0682a9a1e200044c120f78"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "e748db1f5a4ec830a2f998da7994716b708d651dc418f39bbfdc2e18b570603e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "02659203cfa703ee17f465cfb9c21a8287c5a7ca534c7e65f8872eb24ca7f8c9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "bd7653d402a1d4019125da965a57225c12a7811234c35bb702d77063b20515e0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "88b8181d2c92b53c93f666a4ab3e60e6affd68ae505967a9dfbbb352126ae013"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "d4849633717bcd190b550fafb97cf968628f963f8a28cb2ec1163430502d382c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "fc8217f1b735536af264855c46423b7d2554f255c55f148020103b340d1d03b5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "e8f124b2f8cb0d87ffaa9ee6fe09d9a759fe58e7e1f296983a7672eda76c2415"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 526336,
+      "sha256": "ed84eab9216a9cd3219f3081a1d15ddc3abc5280a8b6626b092591243eabbd4c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 10397184,
+      "sha256": "12d93401b13b9525c3ba5750cd3ecda8c3371021c9328f6b4fb9cfada364c587"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 32896,
+      "sha256": "31fed9b27dd7366555890af3abc5d9a8c65d698bf7b7289f3bdd69e2f9a438b8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2025,
+      "sha256": "84ea9437be71473272b00d51b185e31cd11bf232b93ea8db742ea9449bc89429"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu-parity.json",
+      "kind": "file",
+      "bytes": 12823,
+      "sha256": "f7a726015a2fbce09d4b16c2b5a99bf19c56ea65bba14d9e33f2bf91dd81e10e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/coronary-send-gpu-parity.log",
+      "kind": "file",
+      "bytes": 330,
+      "sha256": "a6721291655ddb51b3f08bf299138b583c52ce4c2d6b40c609048e13f5a32086"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/native.json",
+      "kind": "file",
+      "bytes": 4450,
+      "sha256": "827373f823dd354bbd633d845a9ddcb3018b0ffd518f08f2f057c73f27cf99dc"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "5006f9913178603fd28dd0787467bafb67ebeee9d4a7353777d106a1138a01c2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "41bc385d7ada0d8100bee30918a9417295e399963e1b41b583d7eb7eca01312c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8c5ed0d625c41eb7d80cdecfbc0c89b4fdcb393dc7a4b50512bfda4cc6e8829d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "649c51a1c263f1e32e59deb7125bae388a4e9297107f9e0f335d7a332f6d30c3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "689a9c46fa5f0c302f468e9235e1a98ed1e67da678696c05ec70c5b8cb7dd7df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "42db8934a1d46825440f68adfd361c834b511baadaff295899c9e825ae687c33"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "15acdc191088a12c6ba1f90c71087f3d036126f0ef2b728c478d7776eed9f325"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "84767234226c6440c94a89499c89e160d19cda8871aefcbec2edc352219743cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "70d6908781ae10451030e9db61c4e1db12458090d99af9691737c18bd27938f1"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1c75841b7ed6a51e8433b541bb56031e23519a3caca6b7643ad16b1512f61867"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0d20b91276376480f640c40274087ddaa84d2da7e226a0646fd63c2b94eaf046"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c0bd8181c68a09787863591faf7c35b9745d69b15d7c23df64225e24024d81d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "f861f4de20c15a07476a4c6a0b63d21449fc021bfc74f3994a47413675c579ad"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "2597ed09210ef348a8a45ee58bfc8a70164fe5876e7127a7b246c22c82b49ab2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "eec1e550f450e50bc531d44bb7838f5a1ea2930ca78019c2ae5e003852474f48"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "b8cdc7df4be664b92d166be9455f7b0e4f9b42c58fdfa592a4f98b56dcedd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "b151838308916d1fbe919848d3ff2a9b11a66ddf7dc58742fd3099e21685388c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "abc93f6c042fbe79cb7f81ae7b5b152ade20679488060628813b04fcec9bcdc9"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "fb18d3260820b4cf4ce1eb9bdd53a27b98333a154a2392c389d5ccbae9a28194"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "eae569b0006c37a3dec5e5984bd95e744354ffcf8d270a395a331f833af45f79"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "cb50e9fe9f5f99e2b8145dd20a1c9f9a7a31739ea9da190bdcc48e6bac73b661"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "ab172a00efde0ef2d429cac595b29f6a18a5d3a7e4778594e550d67f0a9623c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2181,
+      "sha256": "8c669efe4fc127d4134af46eea540004bbc36d721154a30eda5ea7459c150a8e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14696,
+      "sha256": "752ed4665684cd5db444192ad71769e79625078b11472fc1bfcf755613f045e7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-cpu-parity.log",
+      "kind": "file",
+      "bytes": 187,
+      "sha256": "1380c83b8b99013e0774acd8d9209fdddae0bfa8c8fb0a798ce25220ff071855"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/native.json",
+      "kind": "file",
+      "bytes": 4613,
+      "sha256": "878df12f9ecc957fe65ea6720e41918e105ecc4011a76c35fa4c7642da5f84fd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "7eaab63f2453623f4634bff3c3f51a54813b0e95dcf5f1004f8d8ee7fe2c2381"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "1012613c94ca41bcf5e8c5614e0fb718af9de9f15eefa32fa94531765147ea55"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "8fee7acb466237d986944482d28f025a2bb3e11e49efaa0ca93ba79144d768c0"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "cbcf1a239ed3e0b72a1ebf623b1da206a2b5f3cda0a70cdd88c80a8ef611f538"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "c9cb35818fa7e411baaf295d48da8ec82df4389c2f4a46c7e7c94e43cad7b8c5"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "10fc6513fe2e41f5adfb4ba5f9a1b56749eea2561ce4af1ffc97cd55f5915e01"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "bbb67965e00d445288da216fbfd9a41ea7e9fa2a85fea6a71c10dbbfec79b1f3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "e15a62ccf2d9f83377574c8ba188ce57aa2c8fa63a6c2e836841184a4cf4f4cf"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "33d3b3a406602f84c5762bfe117dca49093a75147126387d4b16b3c3f50f5ea6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "fa01d8ab416a8e2d5ec05ea85e40516c33c40c1ff5d6fb5837764d68df1dc729"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "44e3d9d909eaa87cec3f69d9819b73aea83ceeebb165bea52875396a008d4449"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "77696b62c3e61d161d68efc738f8b2f1ec0cac91a0a44eca219c5f0e53f5ecf2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "50381f63e841a35af638ce39624c22f946e4b707f1935c7dc8a4941b2a984c85"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "df843f32b675da15710848094070669e9fcee027eb50e420bdb3f14c6b3ff458"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "bdfbc9e90db45a36e7f1a35888df825c29c4c2698bad3981bf0a3bb260cd747d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "7cee9b061c21a40a77db140722b7772926ed06c27acfba7858c05e6afa1f4196"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "2531bd099ce186c0843e5f3653d2050204d0570d0a72f3ab4b90b3c4d55b7608"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "e6292821e132f707c0e41de43df1b25560c317f0e6a29942cf24259fb48ece70"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 4411008,
+      "sha256": "c1c05d0ac797e65573c6f4039eed55cb9d3664d8a28cc6f787ed663f5ba73542"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 25820352,
+      "sha256": "a2b490811444e89382d8c92192e1f7371be7f71e2773bcbb88f99916b2c71da3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 2205504,
+      "sha256": "0645efa8e15ee7160fca7ea1aaee38163a2543aac3f7ef3f9b33558e6b38a8e3"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 1102752,
+      "sha256": "d8c62e9987ba24deae04ceb37c31fb1d3f160e891ac9e50b2056dd0de89d3314"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2314,
+      "sha256": "91eab63ec3aa88ac8b1f500eecf6cc6a11b2033728492b749ab2809f70eb72cb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu-parity.json",
+      "kind": "file",
+      "bytes": 14855,
+      "sha256": "3cff4e5e01264df621283659a95dde05e0012ff154abbfb59adc36ca5e712595"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/large-gpu-parity.log",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "a8350183f083edf6b90fe6a0105b003b0daecd1b0ba920377b39f522ab3977d8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/mgn_inference",
+      "kind": "file",
+      "bytes": 14755288,
+      "sha256": "9a6a20000da6d58a7984d27e0beed2f1001d3b699022a0c17896c652f2ea1dfd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/run.py",
+      "kind": "file",
+      "bytes": 2615,
+      "sha256": "1dec5d73edd831e2d5c81b8395efcfc118d9f39690389b4da1cbc5c02393451d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/native.json",
+      "kind": "file",
+      "bytes": 4381,
+      "sha256": "14f955b95b43811c2e8c7f43a777b40e406114f35a9063fe82044a7b7ee45904"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "40f6d063e5a4081d3f64eb8361548f716189f5b286cfb89bc08ca243a5b3a398"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f2334198698e60b99e1f18869a19641890c7911c53c7cbec28e9010afe7cb161"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "57bcd8e90f21020364badf7c8a8f54edba5ea13c36ff4f4107ed8967fc269178"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "d880d0a57bf50ba36802a6f689777fa66da96c631ed60bc0d32f3166aff40c89"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b836020ece4b73b147893a4198fa142a4d47f0c84d9147903aed3f8eb7522b4e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "22adbb056fcd210ad3269d02bd0a9a2455eba9a0d546607538acc313a50c2aec"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "d5d6f7934fc8bd1a42e8cc2ce23088e7cc8fcd1b2734ecc6029e852bccc7d38e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "2b07dab50121aa7a758588162b27dcbb4f294b24de811f79025dcc0e6ebae7e8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "caabe192f259426cdc9128c0ee79640b61597011331442a60fd2f1a0a521a5be"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ab30b6b6fdd2e0786b9b404cd17c10e8053f926bf4f8fcad9704d52302fc4f0a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4127129f2f904e8c1bbdf831d07f5c80ae2baa36118a8dbf05ee7448e1cfa5ac"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "4a92af817e49aea36a8511b5573574e502bd052ad0f1d8b28cb66b5dea72c722"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "92afd32eb90fb52466fe695e8b8eb880344f08ea269f8f38c023498b5f5ec0fd"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "4813b76caf4aa72c33de119bdfc5a2a37a473b010e6469b96fe0b8ae1bc33983"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "56de45fd3fa8c80ac777d85ed5e2fd5ffda754c7da9c569174861ed7e3cbd17b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "98040b05f264f6043b9d5685894339770db227b7c92b7c5a3c393221f6c41513"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "c578b283d41c1a0b3c42d91577dbd0e333ee524f296f47f52531ff2ae5c3689f"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "5aaf1d528bf9b13d8a8c8d8efaf7ee7ff637592f02d58eb19f60682afcae2a6a"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "56d189163fea9108e4dd47031a6fa71a08937ba43501b44d29bbf50ad2fed0db"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "7e65c00ba4e3137a6e76a63c8bc0b02a91f14381fd64f2258d85966687a51b19"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "6ef6a543238af0db3b606df2737e2b0364215d84cb433f63ba08c3d40ee806df"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "5644e189aee5bc2aabb8efcd60dc053dcca43fdb43bd1da764caae783ee69d52"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu-inference.log",
+      "kind": "file",
+      "bytes": 2112,
+      "sha256": "96f627a8ef6b9e5722fa58e727acfa9560b088690fd6e989a15d533e5a9d3546"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu-parity.json",
+      "kind": "file",
+      "bytes": 14553,
+      "sha256": "6773e0860b49c37e506de31a04ed3e3d9d45d9e32245d1cee610b6886a4fa8da"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-cpu-parity.log",
+      "kind": "file",
+      "bytes": 185,
+      "sha256": "1cd9085dd5d04bbc994d38a06f94d18375a6c74faee18a7c282127c951f9ed9e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/native.json",
+      "kind": "file",
+      "bytes": 4544,
+      "sha256": "fa330a8791777dca95b2eabe5c9b6df5b54dc8fcf43d256860765a817ee6e688"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-00.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "9e6c04b3b3823661de8ef57445560acc768c089b86aa2fbbcd2720fb27ad88fe"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-01.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "f8c4a70e894b57029d46dfff18d305d28fad0398d1a37a637bf181752414164c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-02.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5782eb3d0b623703e03e571959f80b55fd479ad2e696dd4d45b8668dd99ce90d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-03.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "3c2974f7ca09a3da61deb9a4f0a0ac39c616d19060169cfc3e1322487539af22"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-04.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "48d3a6f1447e437653676dd76c85b349971b03b8d3e2ebeca4a71b159d05e49d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-05.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c830a48721e6762349fd908a832d516d7744bb16090df59f97fdc36ae8b68c31"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-06.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "1f4597ad66126bda5e9c604fbfd68f1f4b0265cc7f686e45c4cf2b7fbc52a6c8"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-07.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "dbd8d687fee8468796288df4a3b9d9b23bf951fbbb676ae1286a1a64f9d1c047"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-08.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "5a880ed40ffe33c68aba22ee37a006ae8f01eb32ccb514b76ac953595c099d58"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-09.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "63607a3ccfc0c3c7ea381b655aa3192afe24c82923b985858e7f17be51f02e61"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-10.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "0fa3433efd9f3cfbd3ade807548ef2ca9d61d34d9f5c230a25dbe1124bdea0b7"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-11.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c2878bd34639bcd8d87f7296fb5173387f5eba62eed6cbfe682b0a09b82d6b5b"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-12.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "7b6b978d2d8781eff80b4a1d6dfd756e88cc681b66ad3ba99ed853a8a75067a6"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-13.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "ac940e1bdbca01772ee13aeffffe362f746d0e8cb1b4de0c075d12d01f765f07"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-14.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "f3db3307d0f8bb86e9fc27085f3f9ec6579ae4d1135db4f611e9eadf6d006505"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-15.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "bd61fefce4cbe00dfa4f883b3dfcf7bb2bf3442496e84eefed8b9641de5b156e"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-16.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "4969cd444fa37955dc12e944c0681fdb9e1b1079d9c0fead8a12da7909151efa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-17.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "83c9093b14acf631c0d3b8a3904500ef738710602532cdb62fc5cc008b14a85d"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-18.f32",
+      "kind": "file",
+      "bytes": 1792,
+      "sha256": "c0fc09a9a24dc62fdd830641044a50548bc22061879ae6c25ac898136d9f0dfa"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-19.f32",
+      "kind": "file",
+      "bytes": 7104,
+      "sha256": "52e6f8e8d8f0885d2c88d484569c1b15ec17c46d029d5e9651f595334644cbfb"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-20.f32",
+      "kind": "file",
+      "bytes": 896,
+      "sha256": "b63f8b6f93053e9ae961c1ec6e5d4f8f2beba113761fa2c904a3807eb97e6ead"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu/stage-21.f32",
+      "kind": "file",
+      "bytes": 448,
+      "sha256": "4cfb835841589a0fe1cff957ae5527766dbf2596fe6e687255565a915ec20226"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu-inference.log",
+      "kind": "file",
+      "bytes": 2245,
+      "sha256": "4cb3e7dfac0aeaffe728087c27a5ef2e13f1a2c423c144618483bd8a860d998c"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu-parity.json",
+      "kind": "file",
+      "bytes": 14729,
+      "sha256": "11817cc513ca0199cefd6f409bea1f7bdfcd082965ac09cd39db2825d9c80cc2"
+    },
+    {
+      "path": "data/mgn-reduction-validation/prechange/small-gpu-parity.log",
+      "kind": "file",
+      "bytes": 329,
+      "sha256": "160b53b17cf88213d73685fbd1f9eb2acab91857674ef95ce2e260c65b58d971"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-mgn-reduction-2026-10-26.tar.zst.part-001",
+      "bytes": 1073741824,
+      "sha256": "40963334b63aa837b0b786cb5cd9a9752720ac6d91afbfc68395ce9dbd636731"
+    },
+    {
+      "name": "heart-mgn-reduction-2026-10-26.tar.zst.part-002",
+      "bytes": 1073741824,
+      "sha256": "249ad7750fed2c6a0d30a67e272396c7da61e72fabf36d09d748b62af780b6bb"
+    },
+    {
+      "name": "heart-mgn-reduction-2026-10-26.tar.zst.part-003",
+      "bytes": 112061327,
+      "sha256": "85b88bfa92d09d1c92c0a7fb22f93543eaf845980e84a5f54e91a6ceed443499"
+    }
+  ]
+}

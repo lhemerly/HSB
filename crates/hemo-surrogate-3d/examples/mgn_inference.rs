@@ -87,7 +87,7 @@ fn run<B: Backend<FloatElem = f32, IntElem = i32>>(
         }
     }
     let report = json!({"schema":SCHEMA,"kind":"normalized_model_space_tensors","backend":backend,
-        "nodes":graph.node_count(),"output_columns":first.normalized_output().columns,
+        "nodes":graph.node_count(),"reduction":graph.reduction_statistics(),"output_columns":first.normalized_output().columns,
         "traced_inference_including_io_seconds":traced_seconds,
         "inference_including_graph_upload_readback_seconds":times,
         "maximum_repeat_difference":maximum_repeat_difference,"trace":trace.stages});

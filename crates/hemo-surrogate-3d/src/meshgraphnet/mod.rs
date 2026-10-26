@@ -5,6 +5,7 @@
 pub mod contract;
 mod graph;
 mod inference;
+mod reduction;
 
-pub use graph::{GraphLimits, PreparedGraph};
+pub use graph::{GraphLimits, PreparedGraph, ReductionStatistics};
 pub use inference::{InferenceLimits, MeshGraphNet, Prediction, Stage, TraceSink};

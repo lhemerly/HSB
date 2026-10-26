@@ -62,6 +62,11 @@ stages. Synthetic resistor tests cover conservation, feedback and rollback,
 with exact replay of the previous cardiac workflow. An accepted 3D solver,
 stateful domain integration and twin/API wiring remain unfinished.
 
+The [native MeshGraphNet reduction planner](docs/mgn-reduction.md) now chooses
+compact degree groups or an identity layout per edge type. It reduces hub-driven
+padding and separates MLP batching from high-degree reductions while preserving
+frozen model/graph inputs and checking all CPU/Vulkan stages.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.

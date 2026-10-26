@@ -4,7 +4,15 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The [current checkpoint](checkpoint-current.md) provides a concise status and private backup index. The latest [multiport check record](evidence/multiport-coupling-checks.json) pins 321 sources and records 369 workspace tests on each of Rust 1.99 and 1.88, both lint/format passes, 2,422 independent arithmetic checks and exact original cardiac replay. The preceding [Rust 1.99 compatibility pass](rust199-compatibility.md) records 318 workspace tests on each of Rust 1.99 and Rust 1.88, four hardware regressions, exact physical-field/preprocessing comparisons and three full-size model parity checks. Earlier acceptance records below retain their original source and toolchain scopes.
+The [current checkpoint](checkpoint-current.md) provides a concise status and private backup index. The preceding [multiport check record](evidence/multiport-coupling-checks.json) pins 321 sources and records 369 workspace tests on each of Rust 1.99 and 1.88, both lint/format passes, 2,422 independent arithmetic checks and exact original cardiac replay. The preceding [Rust 1.99 compatibility pass](rust199-compatibility.md) records 318 workspace tests on each of Rust 1.99 and Rust 1.88, four hardware regressions, exact physical-field/preprocessing comparisons and three full-size model parity checks. Earlier acceptance records below retain their original source and toolchain scopes.
+
+The [compact native reduction module](mgn-reduction.md) selects a degree-grouped
+or identity layout per edge type and separates MLP/reduction batching. Its
+[check record](evidence/mgn-reduction-checks.json) pins 324 sources, 37 commands
+and 29 surrogate tests on both supported Rust versions. All 208 native stages
+remain bit-for-bit identical, and independent PyTorch/CPU/Vulkan checks pass.
+The return-edge coronary sample improves from 130.7 to 46.4 ms on the RX 6600 XT;
+its learned-model accuracy remains rejected and full-system latency is pending.
 
 The [coronary boundary checkpoint](coronary-boundary-research.md) adds public
 geometry/boundary-conditioned training preparation: four admitted volumes,

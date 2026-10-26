@@ -13,8 +13,8 @@ The update equations follow the Apache-2.0
 [DeepMind core](https://github.com/google-deepmind/deepmind-research/blob/f5de0ede8430809180254ee957abf36ed62579ef/meshgraphnets/core_model.py),
 copyright 2020 DeepMind Technologies Limited. The
 [license](../crates/hemo-surrogate-3d/LICENSE-meshgraphnets.txt) is retained.
-This Rust implementation uses Burn tensors, bounded batches and padded gather
-reductions. It does not execute the upstream TensorFlow/Sonnet implementation.
+This Rust implementation uses Burn tensors, bounded batches and
+[adaptive degree-grouped gather reductions](mgn-reduction.md). It does not execute the upstream TensorFlow/Sonnet implementation.
 The corresponding upstream `cfd_model.py` wrapper is a **2D velocity** model;
 it is not a source of released 3D cardiovascular pressure weights.
 
@@ -51,7 +51,8 @@ meaning are supplied by a future model-specific adapter; the core cannot infer
 them from a generic matrix.
 
 Default admission limits are 500,000 nodes, four million total edges, degree
-1,024, 32 million padded reduction indices and 64 million input feature elements.
+1,024, 32 million reduction indices (including any node restoration permutations)
+and 64 million input feature elements.
 Model defaults are latent width 512, 32 processors, eight layers per MLP and
 16,777,216 parameters. Explicit hard ceilings additionally constrain model
 limits to width 4,096, 256 processors, 32 layers and 67,108,864 parameters.
@@ -60,7 +61,9 @@ These are admission limits, not claims that every combination fits inference.
 Inference separately budgets resident logical tensor elements, matrix
 multiply-add work and batch/gather sizes. Default ceilings are 67,108,864 resident
 elements, 50 billion multiply-adds, 2,048 batch rows and 8,388,608 gather elements.
-Batch size also respects the widest input/layer and incoming degree. Every
+MLP batch size respects the widest input/layer. Reduction groups separately
+respect their incoming degree, and the resident estimate includes full node
+aggregates and restoration copies. Every
 reduction dispatch produces at most 65,535 scalar outputs, avoiding the known
 CubeCL 0.6 Vulkan reduction-tail limitation. Driver allocations and allocator
 caches are outside these logical estimates; no hard device-memory guarantee or
@@ -110,7 +113,7 @@ elementwise and norm tolerances and at least two exactly repeated untraced
 predictions. Hardware observations apply only to the specified operator/fixture;
 they do not establish complete-pipeline or clinical latency.
 
-The [acceptance record](evidence/meshgraphnet-checks.json) pins 273 source files
+The original [acceptance record](evidence/meshgraphnet-checks.json) pins 273 source files
 and 17 successful commands. **25 surrogate tests pass on each of Rust 1.99 and
 1.88**, with workspace lint/format and GPU-enabled crate lint checks on both.
 All 22 stages pass the fixed tolerances in four comparisons:

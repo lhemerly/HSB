@@ -184,6 +184,13 @@ impl<B: Backend<FloatElem = f32, IntElem = i32>> MeshGraphNet<B> {
             .and_then(|x| x.checked_mul(6))
             .and_then(|x| x.checked_add(inputs))
             .and_then(|x| {
+                // Full node aggregates and their group-order restoration copy.
+                n.checked_mul(self.hidden)?
+                    .checked_mul(graph.sets.len())?
+                    .checked_mul(2)?
+                    .checked_add(x)
+            })
+            .and_then(|x| {
                 n.checked_mul(self.decoder.output)
                     .and_then(|out| x.checked_add(out.checked_mul(2)?))
             })
@@ -215,18 +222,20 @@ impl<B: Backend<FloatElem = f32, IntElem = i32>> MeshGraphNet<B> {
                 account(mlp, s.features.rows)?;
             }
         }
-        // Each reduction dispatch produces <=65,535 scalar outputs. This also
-        // avoids CubeCL 0.6's large-output reduction dispatch tail on Vulkan.
-        let mut batch = limits
+        // MLP batching is independent of the largest graph degree. Reduction
+        // batches separately respect gather size and the Vulkan output bound.
+        let batch = limits
             .maximum_batch_rows
             .min(limits.maximum_gather_elements / max_width);
-        batch = batch.min(65_535 / self.hidden);
         for s in &graph.sets {
             let width = s
-                .width
+                .reduction
+                .maximum_degree
                 .checked_mul(self.hidden)
                 .ok_or(Error::ResourceLimit("MGN gather size"))?;
-            batch = batch.min(limits.maximum_gather_elements / width);
+            if width > limits.maximum_gather_elements {
+                return Err(Error::ResourceLimit("MGN batch or gather size"));
+            }
         }
         if batch == 0 {
             return Err(Error::ResourceLimit("MGN batch or gather size"));
@@ -292,26 +301,57 @@ impl<B: Backend<FloatElem = f32, IntElem = i32>> MeshGraphNet<B> {
                     Tensor::cat(vec![delta.clone(), Tensor::zeros([1, h], &self.device)], 0)
                 })
                 .collect();
+            let mut aggregates = Vec::with_capacity(graph.sets.len());
+            for (set, delta) in graph.sets.iter().zip(&padded) {
+                let mut group_parts = Vec::new();
+                for group in &set.reduction.groups {
+                    let reduction_batch = batch
+                        .min(65_535 / h)
+                        .min(limits.maximum_gather_elements / (group.width.max(1) * h));
+                    for start in (0..group.rows).step_by(reduction_batch) {
+                        check(&cancelled)?;
+                        let end = (start + reduction_batch).min(group.rows);
+                        let values = if group.width == 0 {
+                            Tensor::zeros([end - start, h], &self.device)
+                        } else {
+                            let selected = delta.clone().select(
+                                0,
+                                indices(
+                                    &set.reduction.incoming[group.offset + start * group.width
+                                        ..group.offset + end * group.width],
+                                    &self.device,
+                                ),
+                            );
+                            if group.width == 1 {
+                                selected
+                            } else {
+                                selected
+                                    .reshape([end - start, group.width, h])
+                                    .sum_dim(1)
+                                    .reshape([end - start, h])
+                            }
+                        };
+                        group_parts.push(values);
+                    }
+                }
+                check(&cancelled)?;
+                let summed = Tensor::cat(group_parts, 0);
+                aggregates.push(if set.reduction.restore.is_empty() {
+                    summed
+                } else {
+                    summed.select(0, indices(&set.reduction.restore, &self.device))
+                });
+            }
             let mut parts = Vec::new();
             for start in (0..n).step_by(batch) {
                 check(&cancelled)?;
                 let end = (start + batch).min(n);
                 let mut input = vec![nodes.clone().slice([start..end, 0..h])];
-                for (set, delta) in graph.sets.iter().zip(&padded) {
-                    let selected = delta.clone().select(
-                        0,
-                        indices(
-                            &set.incoming[start * set.width..end * set.width],
-                            &self.device,
-                        ),
-                    );
-                    input.push(
-                        selected
-                            .reshape([end - start, set.width, h])
-                            .sum_dim(1)
-                            .reshape([end - start, h]),
-                    );
-                }
+                input.extend(
+                    aggregates
+                        .iter()
+                        .map(|a| a.clone().slice([start..end, 0..h])),
+                );
                 parts.push(processor.nodes.apply_batch(Tensor::cat(input, 1)));
             }
             let node_delta = Tensor::cat(parts, 0);
