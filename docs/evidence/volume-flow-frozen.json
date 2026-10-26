@@ -1,0 +1,9 @@
+{
+  "ports_equal": true,
+  "old_ports_sha256": "cd527d475c83ff83eae948b693f92acea0d252edcfd60f45ee22294399b4f1f8",
+  "new_ports_sha256": "cd527d475c83ff83eae948b693f92acea0d252edcfd60f45ee22294399b4f1f8",
+  "passed": true,
+  "old_sha256": "dcbb45e24a7b519b03217fb10e5f6272e63c184ba8d508aeb7e687135b6268e3",
+  "new_sha256": "9773bb2a53c7d31734c34626209e81ac4c9224644d70cf9f3511dec0c013270b",
+  "comparison": "Every physical input and output matches after excluding only the two measured wall times."
+}

@@ -1,0 +1,34 @@
+{
+  "verified": true,
+  "recorded_utc": "2026-10-26T02:07:54.492230+00:00",
+  "checks_sha256": "5c01b10151b58a4f06941486d6f0eb8d7084fd034a40eae4bf85ded0133fd899",
+  "sources_verified": 260,
+  "command_logs_verified": 13,
+  "artifacts_verified": 3,
+  "native_binaries_verified": 3,
+  "test_counts": {
+    "tests-rust199": {
+      "passed": 26,
+      "failed": 0,
+      "ignored": 0
+    },
+    "tests-msrv": {
+      "passed": 26,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "local_document_links_checked": 177,
+  "documentation_sha256": {
+    "README.md": "a940b4e9d8769be4717a751243e0639600ad66f37c2c8625e30a6dd878a5ffd4",
+    "docs/implementation-status.md": "a8d7bdf840addba6bb2acf13bfa31e587e199deb32eb62abdc932df14f1767e1",
+    "docs/volume-fields.md": "dc29b604232763de0e2504cedf7fbfb9de97cbb8307d801d67cdf7a174fa97eb",
+    "docs/volume-ports.md": "aa5ab584becf93d467d6cfd6d3632a1ae461adae24a3c9e2aa1dbef99efd773f",
+    "docs/volume-flow-conditions.md": "1c882bd0b837da1f10e3c1e498e3157fb84eb5ff374b84de21ab8b0459652c9e",
+    "docs/checkpoint-current.md": "5605e13a9ffbef887aa7f89550ee7af035f3693aa9d351eacd5ea43063fc3169"
+  },
+  "verifier_sha256": "2d7bee4a935d4e728a2c8c2bcb1902a2a8639f05cb4ed2b5cb9130a26a1100ec",
+  "full_system_complete": false,
+  "full_coupling_complete": false,
+  "scientific_acceptance": false
+}

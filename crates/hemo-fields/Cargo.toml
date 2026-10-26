@@ -11,6 +11,9 @@ hemo-geom.workspace = true
 
 [dev-dependencies]
 serde_json.workspace = true
+hemo-coupling.workspace = true
+hemo-solver-0d.workspace = true
+hemo-solver-1d.workspace = true
 
 [lints]
 workspace = true

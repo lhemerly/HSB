@@ -1899,7 +1899,10 @@ name = "hemo-fields"
 version = "0.1.0"
 dependencies = [
  "hemo-core",
+ "hemo-coupling",
  "hemo-geom",
+ "hemo-solver-0d",
+ "hemo-solver-1d",
  "serde_json",
 ]
 

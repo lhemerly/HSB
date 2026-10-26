@@ -1,0 +1,64 @@
+{
+  "schema": "heart-private-backup-coverage-v2",
+  "verified": true,
+  "recorded_utc": "2026-10-26T02:07:54.444667+00:00",
+  "current_validation_files": 2575,
+  "current_validation_bytes": 4641449728,
+  "releases": [
+    {
+      "tag": "checkpoint-2026-10-25",
+      "manifest": "heart-validation-2026-10-25.manifest.json",
+      "manifest_sha256": "803a8a56ee5192c7211c005387f1b61305e62481ddb09045d844998edce6d202",
+      "files": 2246,
+      "archive_sha256": "38d49c6e877e2bc616828ae4e55cc6055ba02352ad1e5ded3571c98c66f5512b"
+    },
+    {
+      "tag": "native-preprocessing-2026-10-25",
+      "manifest": "heart-native-preprocessing-2026-10-25.manifest.json",
+      "manifest_sha256": "fdd9a60db279b5593fa2b9f3fe4075b9c759c55627edf2f0709fe3801a02e9f1",
+      "files": 177,
+      "archive_sha256": "1d435e86ae1777388f0ee977b5235c8ffb1419f14c395c66a47abf770403d203"
+    },
+    {
+      "tag": "physical-volume-fields-2026-10-25",
+      "manifest": "heart-volume-fields-2026-10-25.manifest.json",
+      "manifest_sha256": "aec5e145efc7dc896b1a37eeceb012550ea983f9aa88a46bd0f412e4124e8e87",
+      "files": 34,
+      "archive_sha256": "294ddf77775cc16415af2e7b8c9a91685ccddc4903c4feaeddc73a50ff38929d"
+    },
+    {
+      "tag": "checkpoint-update-2026-10-25",
+      "manifest": "heart-rust199-2026-10-25.manifest.json",
+      "manifest_sha256": "468b72ea4c37810def2f099474b19bd8bedcd6b2dbe241bd27fdb793870f9b08",
+      "files": 70,
+      "archive_sha256": "55d8c82dccc94ad759492cff85381f245d714b60578fe22cf14dfd1cf9e7ee0b"
+    },
+    {
+      "tag": "volume-boundary-exchange-2026-10-25",
+      "manifest": "heart-volume-ports-2026-10-25.manifest.json",
+      "manifest_sha256": "411bfac06d7c3545d6e65c5e7b2902de7b3f1e4b7c56271b03879c78aeade40e",
+      "files": 23,
+      "archive_sha256": "3912c5f61af198fa2cf7224c6dad4b769692d2e2f9c059b4abe4d78d68d4aed3"
+    },
+    {
+      "tag": "volume-flow-conditions-2026-10-25",
+      "manifest": "heart-volume-flow-2026-10-25.manifest.json",
+      "manifest_sha256": "21bea3fab1639484b367a6688e96a10fdd42869b46b4ab83408b2a78846d96b5",
+      "files": 25,
+      "archive_sha256": "429c9d24a25cfd665b3c687d082e735ebcaba3bb14cf91bda37eef0c137cba1c"
+    }
+  ],
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference"
+  ],
+  "latest_archive_members_verified": 25,
+  "scope": "All current validation files outside the stated rebuildable environment/cache exclusions match six private-release manifests. Source, specification, scripts and reports are preserved in Git. Release upload is verified separately.",
+  "full_system_complete": false
+}

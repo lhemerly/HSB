@@ -1,6 +1,7 @@
 //! Physical postprocessing of SI nodal fields on immutable tetrahedral meshes.
 //! No surrogate, transport or storage dependency. No implicit unit conversion,
 //! pressure inference, smoothing, or no-slip correction of supplied velocities.
+pub mod flow_conditions;
 pub mod ports;
 
 use hemo_core::uom::si::{frequency::hertz, pressure::pascal};
