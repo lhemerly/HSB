@@ -16,7 +16,7 @@ The timing decision does not relax stent or complete-pipeline targets.
 
 | Area | Current capability |
 | --- | --- |
-| Architecture | Fifteen isolated Rust crates, typed physical interfaces, pinned dependencies and Rust 1.88 compatibility. Numerical modules are separate from transport and storage. |
+| Architecture | Sixteen isolated Rust crates, typed physical interfaces, pinned dependencies and Rust 1.88 compatibility. Numerical modules are separate from transport and storage. |
 | Inputs and geometry | Bounded clinical, supported DICOM and surface/volume-mesh ingestion; seeded segmentation, surface extraction, spatial queries, centerlines, clipping/capping and visualization exports. General anatomical labeling and robust automatic volume generation remain incomplete. |
 | Interventions | Immutable stent, angioplasty, occlusion, bypass and resection revisions with rollback, geometry/material/boundary correspondence and stale-worker rejection. Composed workflows are exposed through REST and MCP. |
 | Circulation | Native 0D chambers/valves/circuits, 1D arterial networks/junctions/RCR outlets and conservative closed 0D/1D coupling in twin sessions and both adapters. |
@@ -25,6 +25,10 @@ The timing decision does not relax stent or complete-pipeline targets.
 | Native geometry descriptors | Bounded tetrahedral-edge graph distances, deterministic multi-source ownership, mesh-Voronoi coarsening and local distance gradients. The reusable interface accepts admitted geometry only. See [native geodesics](native-geodesic.md). |
 | Services and retention | Authenticated REST, six native MCP tools, generated contracts, bounded uploads, live pressure/flow streams, cancellation, expiry, durable individual-case checkpoints, crash recovery and immutable case list/download APIs. |
 | Public CFD preparation | Four admitted coronary development volumes and a healthy 701,795-vertex / 3,831,813-tetrahedron volume with complete wall/26-port partition and 201 pressure/velocity snapshots. Exact boundary identity and native field/port witnesses are preserved. Source physical units and timestamps remain unverified. |
+
+## Direct numerical flow research
+
+An isolated D3Q19 lattice-Boltzmann research module now provides CPU and optional hardware Vulkan execution with explicit trial/commit state and cancellation. Fixed synthetic channel and three-dimensional shear benchmarks pass their declared gates on both backends. A separate nonlinear three-component Beltrami case **fails its pressure-refinement gate** on both backends: the middle grid is less accurate than the coarse grid. An independent audit reproduces the failure; a post-hoc pressure trace is suggestive of an acoustic transient but does not establish its cause. This is not acceptance of general 3D flow, clinical accuracy, or 3D/0D/1D coupling. See [direct-flow results](direct-flow-benchmark.md).
 
 ## Latest evidence and model status
 
@@ -75,7 +79,7 @@ for the geometry-only addition.
 
 ## Still missing
 
-1. **Accepted unsteady 3D physics:** verify units and supported domains, extend
+1. **Accepted unsteady 3D physics:** resolve and revalidate the direct solver pressure-refinement failure, extend boundary and geometry coverage, verify units and supported domains, extend
    anatomy coverage and obtain a model that passes independent pressure and
    velocity accuracy gates, and validate behavior on changed anatomy.
 2. **Complete circulation integration:** connect an accepted stateful 3D model
@@ -112,3 +116,6 @@ The [backup coverage record](evidence/healthy-coronary-case-backup-coverage.json
 reconciles **9,625 validation files (44,820,859,744 bytes)** against **38 private
 release manifests**. Local archive-member verification and remote uploaded asset
 size/digest verification are separate checks.
+
+
+The new [direct-flow private release](https://github.com/lhemerly/heart/releases/tag/direct-flow-checkpoint-2026-10-26) preserves the complete synthetic direct-flow validation directory, including failures, source snapshots and exact executables. The earlier 38-release coverage record is historical and does not include these new files. Rebuildable `target/`, environments and caches are not backed up. Restore the new files with `gh release download direct-flow-checkpoint-2026-10-26 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the `.tar.zst` archive from the repository root.

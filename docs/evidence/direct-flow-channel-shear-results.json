@@ -1,0 +1,2079 @@
+{
+  "schema": "hemo-direct-flow-benchmark-results-v1",
+  "plan_sha256": "3f8a560ffc7f8e1c91b3b79b81f493bdec5ba219d5e72b4150dd29755408e844",
+  "contract_sha256": "6a09ba00bae37c83f961257089c182dd1bdb5b451b1923b962fbf9e1e52b42c7",
+  "runs": [
+    {
+      "name": "nonuniform-8-1-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "nonuniform",
+        "8",
+        "1",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/nonuniform-8-1-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.010545475000981241,
+      "stdout_sha256": "90831465906c83502d0fe2ce2a35aee0509fb4acef64863932297cb84d08b4e5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.000562,
+      "system_cpu_seconds": 0.0016799999999999999,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "nonuniform",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000141859055,
+          "final_maximum_density_departure": 0.004522085189819336,
+          "initial_mass_lattice": 512.0000026226044,
+          "maximum_mach": 0.010951159733313457,
+          "relative_mass_drift": 2.258457221238075e-08,
+          "steps": 1
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 9.2474e-05,
+        "output_write_s": 3.1074e-05,
+        "physical_time_s": 0.002197802197802198,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 1,
+        "timestep_s": 0.002197802197802198,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.000248793,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.000501081,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "a3822b15f97a1a7049b4f61574984b8a0ed73628847c1555fb9d45ef57327e93",
+        "initial.f32": "1ff9d55205bde67175073ede91aa1e5fc74e7a60e4dabcee7497f353994965a6",
+        "report.json": "84c6558796a9b77e60ea55d00055c1587969481b62844e364b1a04013cf1aea8",
+        "trial.f32": "7fbb1d61551f36fb46673dafdd5c99404098a5b55817048751ac677aa9ff38e6",
+        "velocity.f64": "695ba9dcb8c362408ef2cecb7d7a77e3f564a395be26d7acf3a887ff26be23f5"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "nonuniform-8-1-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "nonuniform",
+        "8",
+        "1",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/nonuniform-8-1-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.041275566996773705,
+      "stdout_sha256": "2a6c6d5827411188d4a7a0d113f41e6e18443da96fcaefe43c7fc608b4e983c4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.009762999999999999,
+      "system_cpu_seconds": 0.028311,
+      "peak_sampled_device_wide_vram_bytes": 941166592,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 4,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "nonuniform",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000119805336,
+          "final_maximum_density_departure": 0.004522085189819336,
+          "initial_mass_lattice": 512.0000026226044,
+          "maximum_mach": 0.010951143787686315,
+          "relative_mass_drift": 1.8277205526828766e-08,
+          "steps": 1
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 8.9845e-05,
+        "output_write_s": 3.3735e-05,
+        "physical_time_s": 0.002197802197802198,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 1,
+        "timestep_s": 0.002197802197802198,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 116816,
+          "chunks": 1,
+          "device_s": 2.144e-05,
+          "input_setup_s": 0.000744365,
+          "readback_s": 0.000333935,
+          "solve_s": 0.00021868,
+          "solver_setup_s": 0.033659008
+        },
+        "total_wall_s": 0.038291056,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "4fb0cf4dd830f4452791b6fbd89132c73aaf84419eafbffcff552b7a8e555187",
+        "initial.f32": "1ff9d55205bde67175073ede91aa1e5fc74e7a60e4dabcee7497f353994965a6",
+        "report.json": "f7e283e7d78a99aea8e3c4401d03ce232ca8851e90dd704ebcfae5b9785819fa",
+        "trial.f32": "c68da0bb855af6e9a261d760ec420382f5cc593521eb6a04da77c849e9a243a0",
+        "velocity.f64": "e714a678136d5c6666d405b6adbe899750f7afcef980e3dd2e069ff6396d3678"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-8-91-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "8",
+        "91",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/channel-8-91-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.010510687017813325,
+      "stdout_sha256": "2620f65f7c602429f54a5ac9072b6e43612c81ea5e344ff205d560b396602c2c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.012225999999999999,
+      "system_cpu_seconds": 0.000941,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0015487670898,
+          "final_maximum_density_departure": 3.4570693969726562e-06,
+          "initial_mass_lattice": 512.0,
+          "maximum_mach": 0.13343576436845928,
+          "relative_mass_drift": 3.0249357223510742e-06,
+          "steps": 91
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 7.3078e-05,
+        "output_write_s": 3.2277e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 91,
+        "timestep_s": 0.002197802197802198,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.003140373,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.003382551,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "6bafcbb0436c8f82e4abfed866f050efb83e25738fa1eb30deff03aa874476e4",
+        "initial.f32": "e22969b9140216b4cb5ebde5544b830075cb853f07519a4c7850f07c9b8f5747",
+        "report.json": "40364b41a940d983275f630715244abb6d1433c25880a6551a08a9368524d679",
+        "trial.f32": "40910191141a9743d70e53d1ec23d52d0d98058b65e994a43f97b73e45e39068",
+        "velocity.f64": "080fa8afae772f5c46b86735c5c6ea8417600b8db9d5c2a01dc76940a65dd4bc"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-8-91-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "8",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/channel-8-91-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.051278781989822164,
+      "stdout_sha256": "4fe0de2d23b500edab1abc65dc6864b378751bd587c19bb12b5b3621118a8281",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.012643999999999999,
+      "system_cpu_seconds": 0.017879,
+      "peak_sampled_device_wide_vram_bytes": 944771072,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0014343261719,
+          "final_maximum_density_departure": 3.2186508178710938e-06,
+          "initial_mass_lattice": 512.0,
+          "maximum_mach": 0.13343575040934377,
+          "relative_mass_drift": 2.8014183044433594e-06,
+          "steps": 91
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 7.7366e-05,
+        "output_write_s": 4.2778e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 91,
+        "timestep_s": 0.002197802197802198,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 116848,
+          "chunks": 2,
+          "device_s": 0.00178556,
+          "input_setup_s": 0.000670745,
+          "readback_s": 0.000551502,
+          "solve_s": 0.010082474,
+          "solver_setup_s": 0.017378886
+        },
+        "total_wall_s": 0.044784521,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "529d0ab0d0062e2739cb8117792927085958567dc30521c5a209147bf4f9edad",
+        "initial.f32": "e22969b9140216b4cb5ebde5544b830075cb853f07519a4c7850f07c9b8f5747",
+        "report.json": "ad1c9b0d98d6c0834b8159e9a84ef548ce612268474ef9f73e62291a475d77d7",
+        "trial.f32": "724742f882601fbdf73ca4d4ba31138205e5379e17bfc6d95e812ca0774569d3",
+        "velocity.f64": "54b670cb746cbb2dca4b03f51c817d8140e50bd818a6489cf5672ee1db5d142b"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-363-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "363",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/channel-16-363-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.09122042398666963,
+      "stdout_sha256": "22937d45c0f35accab00fb41705e99b9bb7fdfc1cce5107ca66f7c47fda91e4f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.254283,
+      "system_cpu_seconds": 0.021287999999999998,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.0390625,
+          "final_maximum_density_departure": 1.0609626770019531e-05,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.06721302077286033,
+          "relative_mass_drift": 9.298322368067602e-06,
+          "steps": 363
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.000532887,
+        "output_write_s": 9.4891e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 363,
+        "timestep_s": 0.0005509641873278238,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.079366548,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.080671752,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "c5b9d0d5a3ab2b087ca1ca37d04e8d0b606bafcacee1577b61f4a3084a00693b",
+        "initial.f32": "dc74472ed6c4ff8dc45a9bec1ace4ea19a0bcb3c649be0c1a8bb7f0315770520",
+        "report.json": "f8fc249a7e1a7ced76f9deb1ec3dd50f197ea9c73d74ffb5d519a230686b42e7",
+        "trial.f32": "301c981264f6fe47b08d441a7bda04643442124d0810bc54d9587ea0540f4909",
+        "velocity.f64": "3188e31c2a631d08d69c7a23852d90c11daa4eaf3de794078a8bb01e54b1b72b"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-363-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "363",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/channel-16-363-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.05139791299006902,
+      "stdout_sha256": "b1eaa6ee38b6b1a044a95aa85924f97a865ba96ffa3b4add4604984e3730b56e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39344,
+      "user_cpu_seconds": 0.014261999999999999,
+      "system_cpu_seconds": 0.019396999999999998,
+      "peak_sampled_device_wide_vram_bytes": 954028032,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.036834716797,
+          "final_maximum_density_departure": 9.5367431640625e-06,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.06721309005423498,
+          "relative_mass_drift": 8.754430114166212e-06,
+          "steps": 363
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.000530367,
+        "output_write_s": 8.9072e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 363,
+        "timestep_s": 0.0005509641873278238,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 934128,
+          "chunks": 6,
+          "device_s": 0.0071705200000000005,
+          "input_setup_s": 0.000892849,
+          "readback_s": 0.000910644,
+          "solve_s": 0.017813516,
+          "solver_setup_s": 0.016996422
+        },
+        "total_wall_s": 0.04754373,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "608d04113f1453423dc20968168c3cb490ab4958b7a237739ebde37a0d86b100",
+        "initial.f32": "dc74472ed6c4ff8dc45a9bec1ace4ea19a0bcb3c649be0c1a8bb7f0315770520",
+        "report.json": "709f403629abb92630f6dce3eba84f6b62d477460b88aad6763b29a2bcb36875",
+        "trial.f32": "929a606162c45e5027f24bf525a571043424774aade72f365b05fd214fd99167",
+        "velocity.f64": "8b0465c37161fe2e5f6c1f6cbf89ee7d0428fdd49fa4b96ccb0f0e7acf2994b2"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-32-1450-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "32",
+        "1450",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/channel-32-1450-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 2.052166184002999,
+      "stdout_sha256": "43e5b4a5f180e9f833a99a98adae3697ae96e43a47435d85f5d865655ff36cbb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 7.792334,
+      "system_cpu_seconds": 0.069191,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 32768,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32769.37060546875,
+          "final_maximum_density_departure": 4.303455352783203e-05,
+          "initial_mass_lattice": 32768.0078125,
+          "maximum_mach": 0.03368672912032799,
+          "relative_mass_drift": 4.158913097640493e-05,
+          "steps": 1450
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.004231651,
+        "output_write_s": 0.000539917,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5999349381912817,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.000125,
+        "status": "numerical_trial_committed",
+        "steps": 1450,
+        "timestep_s": 0.00013793103448275863,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 2.037680916,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 2.047254554,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "157175d8119daed15dec871a15a41abf69c2896f68e01228bc515b84aa93b398",
+        "initial.f32": "656165a090c3451188f99a3b097b87bc174ce8f15c04efc7f4a62d149c26edba",
+        "report.json": "73181774a543341b288e8bfa7ac373afd7c86b17478cc896fecfbcf0e0b3b834",
+        "trial.f32": "5ea5b9d55deedbfb8c4325a719235916bc50218bd5c063b77475252fe83db897",
+        "velocity.f64": "1ec945d9ac868fdf14445c7b673a26f10c3e64b23e8b62febe5b1470058139ab"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-32-1450-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "32",
+        "1450",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/channel-32-1450-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.15339856297941878,
+      "stdout_sha256": "a63c67fa90d5c61b02250fdc267b5270facf9fbb3aff61db7c9cca8a7d253973",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 46708,
+      "user_cpu_seconds": 0.027833999999999998,
+      "system_cpu_seconds": 0.028976,
+      "peak_sampled_device_wide_vram_bytes": 962416640,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 15,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 32768,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32769.331787109375,
+          "final_maximum_density_departure": 4.2319297790527344e-05,
+          "initial_mass_lattice": 32768.0078125,
+          "maximum_mach": 0.03368860385131055,
+          "relative_mass_drift": 4.040448894393478e-05,
+          "steps": 1450
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.004201803,
+        "output_write_s": 0.000552598,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5999349381912817,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.000125,
+        "status": "numerical_trial_committed",
+        "steps": 1450,
+        "timestep_s": 0.00013793103448275863,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 7471888,
+          "chunks": 23,
+          "device_s": 0.08019416,
+          "input_setup_s": 0.002767983,
+          "readback_s": 0.004208988,
+          "solve_s": 0.10366967,
+          "solver_setup_s": 0.017654754
+        },
+        "total_wall_s": 0.143985316,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "8d7993914bb1933fa7e2c5bf4ff4b3953c04d80359ba262db28055bfe02d774d",
+        "initial.f32": "656165a090c3451188f99a3b097b87bc174ce8f15c04efc7f4a62d149c26edba",
+        "report.json": "cde8d7965892d61ad91588bce124b0da969bfa0147d3d979b8dca7fb2e365f46",
+        "trial.f32": "27cac455919773a358808395efd63a6750b64b3bb15889f9809b66c86fd7aca9",
+        "velocity.f64": "772d20db50622e1466a657df67a456283bb51d1fd2f8d39ab027b3683c700839"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-8-23-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "8",
+        "23",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/shear-8-23-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.010468830005265772,
+      "stdout_sha256": "88862c6ea587b184bd0c4b395945dbebad8033b078814107824a365cb4349128",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.004639,
+      "system_cpu_seconds": 0.0009239999999999999,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0003824234009,
+          "final_maximum_density_departure": 2.384185791015625e-05,
+          "initial_mass_lattice": 512.0000152587891,
+          "maximum_mach": 0.06427816283249797,
+          "relative_mass_drift": 7.171183611376364e-07,
+          "steps": 23
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 7.6023e-05,
+        "output_write_s": 4.7293e-05,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.001401347,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.001660243,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "15180d666aa34aae1932dccc783dd51102b3385ab012e84882707fdc43cb617f",
+        "initial.f32": "da9854961dcb5da18d688827fb52ecb832dfcda40ebaf4c2c4e0c225eabad76b",
+        "report.json": "9f311befdee431a61ff520aa83c0bc81c70a13530af042124e23b0067f2ef8fa",
+        "trial.f32": "0b3ec8e68fb55b7ab2d3777daf75330a9a5ab457dee9e0ac6af2bd9d035c3dd2",
+        "velocity.f64": "a7b90c97c09055d0da1c3982a266a51485a85acb704dbbf7655b5e302e188c94"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-8-23-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "8",
+        "23",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/shear-8-23-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.030858295009238645,
+      "stdout_sha256": "ecb2dffd10ecb1fb00e9ffba5942200c81d17b51db3de203f5d86efc5d855e59",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.005712999999999999,
+      "system_cpu_seconds": 0.018078999999999998,
+      "peak_sampled_device_wide_vram_bytes": 944803840,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 3,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 512,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0004682540894,
+          "final_maximum_density_departure": 2.384185791015625e-05,
+          "initial_mass_lattice": 512.0000152587891,
+          "maximum_mach": 0.06427816283249797,
+          "relative_mass_drift": 8.847564194613966e-07,
+          "steps": 23
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 8.1947e-05,
+        "output_write_s": 4.0622e-05,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.0005,
+        "status": "numerical_trial_committed",
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 116816,
+          "chunks": 1,
+          "device_s": 0.00051044,
+          "input_setup_s": 0.000739792,
+          "readback_s": 0.000490614,
+          "solve_s": 0.003123446,
+          "solver_setup_s": 0.01717758
+        },
+        "total_wall_s": 0.025635504,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "487c6efccadea82b32044063b351b4d7eba5fc87a303d3814efd8492da2d91a0",
+        "initial.f32": "da9854961dcb5da18d688827fb52ecb832dfcda40ebaf4c2c4e0c225eabad76b",
+        "report.json": "92719dd6faaf79f5fbe13c85bd03aa475aeda4bf411c133e58e5e46293543c8c",
+        "trial.f32": "3ed2e3855b13dbf5ac4a3746eaf6b2f21cf24fb42d173a9ce003d109498e7621",
+        "velocity.f64": "7093a1884c02677d41f24a9f5ac2d90e9afdcf1beea2c5205ed3792bb8b8a7cd"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-16-91-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "16",
+        "91",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/shear-16-91-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.030631142988568172,
+      "stdout_sha256": "60d93bab77dd85d90cec95168f7e6ebbdf54d6e912fef189814b7dac76e40f98",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.061213,
+      "system_cpu_seconds": 0.0038729999999999997,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.010200500488,
+          "final_maximum_density_departure": 4.5299530029296875e-06,
+          "initial_mass_lattice": 4096.000106811523,
+          "maximum_mach": 0.03661819287572715,
+          "relative_mass_drift": 2.4642794682616653e-06,
+          "steps": 91
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.000536529,
+        "output_write_s": 9.0722e-05,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.019104479,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.020399166,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "3e95d9ccf94c30ae028d3ad00cd7149362a98d022a6804bb4b3e762756429257",
+        "initial.f32": "2abb6c56a4aead1e41bd186133191ed1e55b4543c89bf1c1d3a3dd8d878a0c34",
+        "report.json": "5496fc8a8b22cd1bb02d9ebac1fbe390f4d787235d8ef719aa41e4dcae724943",
+        "trial.f32": "310278766f4448dbdcdea38d78c5652d489bd87c43c74f37b17e67806641f1c3",
+        "velocity.f64": "4c76c5286d376d7ed603e8506b90e954d2ab598b7b3ff4b687b59ddf4326eb79"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-16-91-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "16",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/shear-16-91-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.04110586899332702,
+      "stdout_sha256": "a7e75beebb21b47c88a48fe9890171cb430ec5367c02c54f1cfd74997b872ed0",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39452,
+      "user_cpu_seconds": 0.012471999999999999,
+      "system_cpu_seconds": 0.01959,
+      "peak_sampled_device_wide_vram_bytes": 954028032,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 4,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.011375427246,
+          "final_maximum_density_departure": 4.76837158203125e-06,
+          "initial_mass_lattice": 4096.000106811523,
+          "maximum_mach": 0.03661819287572715,
+          "relative_mass_drift": 2.751126813693716e-06,
+          "steps": 91
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.00053762,
+        "output_write_s": 8.5634e-05,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 934000,
+          "chunks": 2,
+          "device_s": 0.0023020000000000002,
+          "input_setup_s": 0.000933878,
+          "readback_s": 0.000978607,
+          "solve_s": 0.010826993,
+          "solver_setup_s": 0.017162474
+        },
+        "total_wall_s": 0.038356245,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "f3f16b7af071d6e4a813e42cc2c674ac6254b54db84b78ceef8623e7fc4b560e",
+        "initial.f32": "2abb6c56a4aead1e41bd186133191ed1e55b4543c89bf1c1d3a3dd8d878a0c34",
+        "report.json": "c8a22eaa16dbdfffda7d5467cd6df3f4f29144a5350ce7a309242bcc61e8b51a",
+        "trial.f32": "019514932512e0d93a362e8e2174a15ff653ad1968729ccd733a350c84aac38c",
+        "velocity.f64": "bb2e67ad787d3b8291cefd272840a9712997fe88e773a20859ef7a641e0a1042"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-32-363-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "32",
+        "363",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/shear-32-363-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.4765386279905215,
+      "stdout_sha256": "cf171b2e81581d03a6cd9fc116d0fad139aeecd7c99b6498dadc8ddb877a5002",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 1.755624,
+      "system_cpu_seconds": 0.010898999999999999,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 32768,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.2801361084,
+          "final_maximum_density_departure": 9.417533874511719e-06,
+          "initial_mass_lattice": 32767.998947143555,
+          "maximum_mach": 0.01890257902209844,
+          "relative_mass_drift": 8.581206478286418e-06,
+          "steps": 363
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.003672715,
+        "output_write_s": 0.000560577,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.000125,
+        "status": "numerical_trial_committed",
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.464339893,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.473338776,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "d00961c505937ff123269720dc38ceccd6b71701c538a474eebaebc365985c9c",
+        "initial.f32": "ff21d3b72213e3ff4c356db0cf47f0965ef28badd6c782830c4abe081cc8acf7",
+        "report.json": "ec844fd4e5ea572f7b5cabf765db2c020e188c70295a116eef441a2bb940a7fa",
+        "trial.f32": "c9842f13f08eb561594bd2e4097a5b8a6b58beb4715a320f23a026943c388b6b",
+        "velocity.f64": "eda445092c8a0625a02b805e8687214a512e38e359219eca3c20c9edfc37b135"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "shear-32-363-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "shear",
+        "32",
+        "363",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/shear-32-363-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.08208559601916932,
+      "stdout_sha256": "4616580ab8553b60972d566d9637be693d998a56f4048e58b395c92cd19c5d74",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 46576,
+      "user_cpu_seconds": 0.016894,
+      "system_cpu_seconds": 0.031798,
+      "peak_sampled_device_wide_vram_bytes": 962416640,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 8,
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "shear",
+        "cells": 32768,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.28772735596,
+          "final_maximum_density_departure": 9.5367431640625e-06,
+          "initial_mass_lattice": 32767.998947143555,
+          "maximum_mach": 0.01890257902209844,
+          "relative_mass_drift": 8.81287297604949e-06,
+          "steps": 363
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.003664663,
+        "output_write_s": 0.000543363,
+        "physical_time_s": 0.05,
+        "pressure_reference": "periodic isothermal lattice equation of state; no pressure boundary solve",
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.000125,
+        "status": "numerical_trial_committed",
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 7471344,
+          "chunks": 6,
+          "device_s": 0.02504516,
+          "input_setup_s": 0.002869556,
+          "readback_s": 0.004069654,
+          "solve_s": 0.036873867,
+          "solver_setup_s": 0.018455176
+        },
+        "total_wall_s": 0.077549635,
+        "wall_y": false
+      },
+      "output_sha256": {
+        "density.f64": "ca8945629b77cb9883137ae1c6c6340c30cb7a511e9b3834f02951e5e356ad58",
+        "initial.f32": "ff21d3b72213e3ff4c356db0cf47f0965ef28badd6c782830c4abe081cc8acf7",
+        "report.json": "02a98ecea618af1820dd8eca7b36a8095b0121ee101d3231731fe80a4d473a86",
+        "trial.f32": "fafb80eb01bb318ed8cc5fcf3fdaaa93b9e87d43f22a4c156bf762d0a3ea6316",
+        "velocity.f64": "bd82fc475928a4ad90e9c3e3209f54db3b35a15e9a2b4be8cea433c283e650fa"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-726-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "726",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/channel-16-726-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.16273299002205022,
+      "stdout_sha256": "ba278edb0104eae4ee5846cd15bd0b812ef2309062e0ea83c48bb5e6534f534f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 0.523063,
+      "system_cpu_seconds": 0.023347999999999997,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.095672607422,
+          "final_maximum_density_departure": 2.384185791015625e-05,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.03359507354357982,
+          "relative_mass_drift": 2.3119146080219366e-05,
+          "steps": 726
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.00054052,
+        "output_write_s": 0.000108471,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5498986433806331,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 726,
+        "timestep_s": 0.0002754820936639119,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.157612984,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.158936252,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "90132bd307e8ff22872032bb36149377ca76307bbb86a39defc6c9c2d510bffc",
+        "initial.f32": "c597d669af1e40a44308e2ce64df4288a722c98f6908a847a8295bcfe9191fc6",
+        "report.json": "cda6ebc950eeaa0a7c5e3978958f29331a9319618691aff27ce029cc97ced856",
+        "trial.f32": "3ddd5dd304b588868e1f26fc5a192ecf908eac5cac2a60436e04ff27171b7e21",
+        "velocity.f64": "6a167805cab8992ef9366153c75d10ed9cd33d7fbfff541d8b03b6f7ab3f9bc9"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-726-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "726",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/channel-16-726-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.061561060982057825,
+      "stdout_sha256": "384558e92f8981eb9b2a730d0a46ce8b5a8b4d2652ee54890199d107fc288e61",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39284,
+      "user_cpu_seconds": 0.017483,
+      "system_cpu_seconds": 0.020364,
+      "peak_sampled_device_wide_vram_bytes": 954028032,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 6,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.083221435547,
+          "final_maximum_density_departure": 2.1338462829589844e-05,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.033595295318834914,
+          "relative_mass_drift": 2.0079309921428035e-05,
+          "steps": 726
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.000556969,
+        "output_write_s": 9.1075e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5498986433806331,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 726,
+        "timestep_s": 0.0002754820936639119,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 934320,
+          "chunks": 12,
+          "device_s": 0.01277728,
+          "input_setup_s": 0.000937139,
+          "readback_s": 0.000898308,
+          "solve_s": 0.027394785,
+          "solver_setup_s": 0.019356689
+        },
+        "total_wall_s": 0.055815754,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "86b732ff9c073d70d6245683e8e0e3688f2d214340b02476368cad95975a6848",
+        "initial.f32": "c597d669af1e40a44308e2ce64df4288a722c98f6908a847a8295bcfe9191fc6",
+        "report.json": "222019dd8c2435dda37e44864cb4bbe2729b5b66f88d5f44b88fdc848f9f268c",
+        "trial.f32": "13a537d595bf1f128044db35391f9d1c3451b5b4fea97bb86cbc6878fe9bddc2",
+        "velocity.f64": "af8bd3ded5ff5249f5a5822e9072d484cf6bdcc2b79567109a9a660e42ffcc6d"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-1452-cpu",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "1452",
+        "cpu",
+        "data/direct-flow-validation/campaign-v4/channel-16-1452-cpu"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.31346423499053344,
+      "stdout_sha256": "963780234da724cf9f428f4f73135297e7c5cd104bf025a50c9942439da2b0af",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": null,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39060,
+      "user_cpu_seconds": 1.05249,
+      "system_cpu_seconds": 0.028322,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "kind": "CPU",
+          "precision": "f32",
+          "threads": 4
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.164642333984,
+          "final_maximum_density_departure": 4.220008850097656e-05,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.016785182944980777,
+          "relative_mass_drift": 3.995745421470076e-05,
+          "steps": 1452
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.000541248,
+        "output_write_s": 0.000112359,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5249493216903165,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 1452,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.301558012,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.302898158,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "1ce740c2cba4101f784eb837f9d54628c73a304c508d22cc825d90613a566c3e",
+        "initial.f32": "d8bbe4263c5e7379b60694e7949d94b9e31456b3d014e0e46992d01525fdfbc9",
+        "report.json": "5812f2a0f41cc25f832ad29fa66acdad0d2de212539d018be4e72d04a4fc064a",
+        "trial.f32": "5cd352498f906c40d59a5b5f4f62f4abfdadf940fde7bb26c72f1fab236ced00",
+        "velocity.f64": "a3185d9ee7a5c4411e6b6893e074ed761eb87c8296bab0d77af58d7d1a4aa02a"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    },
+    {
+      "name": "channel-16-1452-vulkan",
+      "command": [
+        "data/direct-flow-validation/campaign-v4/direct_flow_benchmark",
+        "channel",
+        "16",
+        "1452",
+        "vulkan",
+        "data/direct-flow-validation/campaign-v4/channel-16-1452-vulkan"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_seconds": 0.07168933399952948,
+      "stdout_sha256": "500060bcd68ace4b2c4679f91a101dd924263deb088b5ed76a6658b09380ebed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "initial_vram_bytes": 931135488,
+      "host_rss_measurement": "linux wait4 ru_maxrss KiB",
+      "maximum_rss_kib": 39408,
+      "user_cpu_seconds": 0.015172999999999999,
+      "system_cpu_seconds": 0.025168,
+      "peak_sampled_device_wide_vram_bytes": 954028032,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 7,
+      "report": {
+        "acceleration_x_m_s2": 0.09433962264150944,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "precision": "f32",
+          "threads": null,
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "benchmark_gates_evaluated": false,
+        "case": "channel",
+        "cells": 4096,
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.173248291016,
+          "final_maximum_density_departure": 4.458427429199219e-05,
+          "initial_mass_lattice": 4096.0009765625,
+          "maximum_mach": 0.016784674904561776,
+          "relative_mass_drift": 4.205851744210065e-05,
+          "steps": 1452
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "dynamic_viscosity_pa_s": 0.004,
+        "general_3d_flow_acceptance": false,
+        "initial_setup_s": 0.00055362,
+        "output_write_s": 8.7664e-05,
+        "physical_time_s": 0.2,
+        "pressure_reference": "imposed affine gradient; no pressure boundary solve",
+        "relaxation_time": 0.5249493216903165,
+        "schema": "hemo-direct-flow-benchmark-run-v1",
+        "spacing_m": 0.00025,
+        "status": "numerical_trial_committed",
+        "steps": 1452,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 934672,
+          "chunks": 23,
+          "device_s": 0.021057000000000003,
+          "input_setup_s": 0.001002482,
+          "readback_s": 0.000976902,
+          "solve_s": 0.041751657,
+          "solver_setup_s": 0.01746506
+        },
+        "total_wall_s": 0.068499532,
+        "wall_y": true
+      },
+      "output_sha256": {
+        "density.f64": "5e90c9bb82ed9ef0a87d594b1d9a0532ff59f0341631a7bfae02846d813aa9de",
+        "initial.f32": "d8bbe4263c5e7379b60694e7949d94b9e31456b3d014e0e46992d01525fdfbc9",
+        "report.json": "5bb4bb38e35b57b7929b05097b455fed9149572ea73456813bf76177c29d1473",
+        "trial.f32": "31f8e53117acb5f179d1884e96874340f7e2c9efaba0c8b2f81d3f557b9727da",
+        "velocity.f64": "731f213793837ef53aa1bd6f16bc1e80959d501ea09b7421804926cb6e446a27"
+      },
+      "status": "completed",
+      "resource_gates": {
+        "elapsed_below_120s": true,
+        "host_rss_below_2gib": true,
+        "gpu_buffer_below_128mib": true,
+        "gpu_headroom_at_least_1gib": true
+      }
+    }
+  ],
+  "metrics": {
+    "nonuniform-8-1-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.010951159733313457,
+      "relative_mass_drift": 2.258457221238075e-08,
+      "final_maximum_density_departure": 0.004522085189819336,
+      "basic_gate": true
+    },
+    "nonuniform-8-1-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.010951143787686315,
+      "relative_mass_drift": 1.8277205526828766e-08,
+      "final_maximum_density_departure": 0.004522085189819336,
+      "basic_gate": true
+    },
+    "channel-8-91-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.13343576436845928,
+      "relative_mass_drift": 3.0249357223510742e-06,
+      "final_maximum_density_departure": 3.4570693969726562e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.016394219789909667,
+      "transverse_relative_l2": 4.630817453164918e-06,
+      "transverse_gate": true,
+      "flow_m3_s": 2.030896588601172e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.0008203694764183498,
+      "outward_inlet_m3_s": -2.030896588601172e-07,
+      "outward_outlet_m3_s": 2.030896588601172e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-8-91-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.13343575040934377,
+      "relative_mass_drift": 2.8014183044433594e-06,
+      "final_maximum_density_departure": 3.2186508178710938e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.016394080243101867,
+      "transverse_relative_l2": 1.7730424952126782e-06,
+      "transverse_gate": true,
+      "flow_m3_s": 2.030897164903581e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.000820085941731615,
+      "outward_inlet_m3_s": -2.0308971649035807e-07,
+      "outward_outlet_m3_s": 2.0308971649035807e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-16-363-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.06721302077286033,
+      "relative_mass_drift": 9.298322368067602e-06,
+      "final_maximum_density_departure": 1.0609626770019531e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.004159321714076796,
+      "transverse_relative_l2": 6.6157718425755135e-06,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0321031798433973e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.00022673935346362108,
+      "outward_inlet_m3_s": -2.0321031798433973e-07,
+      "outward_outlet_m3_s": 2.0321031798433973e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-16-363-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.06721309005423498,
+      "relative_mass_drift": 8.754430114166212e-06,
+      "final_maximum_density_departure": 9.5367431640625e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.004159055498364742,
+      "transverse_relative_l2": 6.419425306809419e-06,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0321030192601028e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.0002268183587451969,
+      "outward_inlet_m3_s": -2.0321030192601023e-07,
+      "outward_outlet_m3_s": 2.0321030192601023e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-32-1450-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.03368672912032799,
+      "relative_mass_drift": 4.158913097640493e-05,
+      "final_maximum_density_departure": 4.303455352783203e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.0010529841745415263,
+      "transverse_relative_l2": 3.212608186576697e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0323300196105264e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.00011513658846796957,
+      "outward_inlet_m3_s": -2.0323300196105264e-07,
+      "outward_outlet_m3_s": 2.0323300196105264e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-32-1450-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.03368860385131055,
+      "relative_mass_drift": 4.040448894393478e-05,
+      "final_maximum_density_departure": 4.2319297790527344e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.0010421384511022842,
+      "transverse_relative_l2": 1.8899825034792776e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0324246010750356e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 6.860350879613521e-05,
+      "outward_inlet_m3_s": -2.0324246010750356e-07,
+      "outward_outlet_m3_s": 2.0324246010750356e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "shear-8-23-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.06427816283249797,
+      "relative_mass_drift": 7.171183611376364e-07,
+      "final_maximum_density_departure": 2.384185791015625e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.09987661192369296,
+      "transverse_relative_l2": 0.0008966225015092677,
+      "transverse_gate": true
+    },
+    "shear-8-23-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.06427816283249797,
+      "relative_mass_drift": 8.847564194613966e-07,
+      "final_maximum_density_departure": 2.384185791015625e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.09987660004934373,
+      "transverse_relative_l2": 0.0008952285313686946,
+      "transverse_gate": true
+    },
+    "shear-16-91-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.03661819287572715,
+      "relative_mass_drift": 2.4642794682616653e-06,
+      "final_maximum_density_departure": 4.5299530029296875e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.0251051726829954,
+      "transverse_relative_l2": 1.8405897716070416e-05,
+      "transverse_gate": true
+    },
+    "shear-16-91-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.03661819287572715,
+      "relative_mass_drift": 2.751126813693716e-06,
+      "final_maximum_density_departure": 4.76837158203125e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.02510521030297567,
+      "transverse_relative_l2": 2.804571700615055e-05,
+      "transverse_gate": true
+    },
+    "shear-32-363-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.01890257902209844,
+      "relative_mass_drift": 8.581206478286418e-06,
+      "final_maximum_density_departure": 9.417533874511719e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.006286764287118387,
+      "transverse_relative_l2": 7.169978353391407e-05,
+      "transverse_gate": true
+    },
+    "shear-32-363-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.01890257902209844,
+      "relative_mass_drift": 8.81287297604949e-06,
+      "final_maximum_density_departure": 9.5367431640625e-06,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.006294332635041259,
+      "transverse_relative_l2": 6.110136350048335e-05,
+      "transverse_gate": true
+    },
+    "channel-16-726-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.03359507354357982,
+      "relative_mass_drift": 2.3119146080219366e-05,
+      "final_maximum_density_departure": 2.384185791015625e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.005373778357292319,
+      "transverse_relative_l2": 1.633538635685901e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0296027141157536e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.001456942031387625,
+      "outward_inlet_m3_s": -2.0296027141157536e-07,
+      "outward_outlet_m3_s": 2.0296027141157536e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-16-726-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.033595295318834914,
+      "relative_mass_drift": 2.0079309921428035e-05,
+      "final_maximum_density_departure": 2.1338462829589844e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.005373891834618749,
+      "transverse_relative_l2": 4.2676271292140326e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0296109186543617e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.0014529054852133855,
+      "outward_inlet_m3_s": -2.0296109186543614e-07,
+      "outward_outlet_m3_s": 2.0296109186543614e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-16-1452-cpu": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.016785182944980777,
+      "relative_mass_drift": 3.995745421470076e-05,
+      "final_maximum_density_departure": 4.220008850097656e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.006262035859021915,
+      "transverse_relative_l2": 8.773634533399499e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.027102073014248e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.002687230991395877,
+      "outward_inlet_m3_s": -2.027102073014248e-07,
+      "outward_outlet_m3_s": 2.027102073014248e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    },
+    "channel-16-1452-vulkan": {
+      "finite_fields": true,
+      "positive_density": true,
+      "maximum_mach": 0.016784674904561776,
+      "relative_mass_drift": 4.205851744210065e-05,
+      "final_maximum_density_departure": 4.458427429199219e-05,
+      "basic_gate": true,
+      "velocity_relative_l2": 0.006254124882666155,
+      "transverse_relative_l2": 5.250748821626037e-05,
+      "transverse_gate": true,
+      "flow_m3_s": 2.0270950179139613e-07,
+      "reference_flow_m3_s": 2.0325640421001765e-07,
+      "flow_relative_error": 0.002690702026079475,
+      "outward_inlet_m3_s": -2.0270950179139615e-07,
+      "outward_outlet_m3_s": 2.0270950179139615e-07,
+      "outward_net_m3_s": 0.0,
+      "imposed_pressure_drop_pa": 0.4
+    }
+  },
+  "comparisons": {
+    "channel_cpu_spatial": {
+      "errors": [
+        0.016394219789909667,
+        0.004159321714076796,
+        0.0010529841745415263
+      ],
+      "ratios": [
+        3.941560888263372,
+        3.950032502518646
+      ],
+      "flow_errors": [
+        0.0008203694764183498,
+        0.00022673935346362108,
+        0.00011513658846796957
+      ]
+    },
+    "channel_vulkan_spatial": {
+      "errors": [
+        0.016394080243101867,
+        0.004159055498364742,
+        0.0010421384511022842
+      ],
+      "ratios": [
+        3.941779629905803,
+        3.990885754158338
+      ],
+      "flow_errors": [
+        0.000820085941731615,
+        0.0002268183587451969,
+        6.860350879613521e-05
+      ]
+    },
+    "shear_cpu_spatial": {
+      "errors": [
+        0.09987661192369296,
+        0.0251051726829954,
+        0.006286764287118387
+      ],
+      "ratios": [
+        3.978328019681093,
+        3.9933376752228535
+      ],
+      "flow_errors": null
+    },
+    "shear_vulkan_spatial": {
+      "errors": [
+        0.09987660004934373,
+        0.02510521030297567,
+        0.006294332635041259
+      ],
+      "ratios": [
+        3.9783215852012024,
+        3.988542035928025
+      ],
+      "flow_errors": null
+    },
+    "cpu_time": {
+      "coarse_to_middle": 0.0013007143695659426,
+      "middle_to_fine": 0.001153714327737161
+    },
+    "vulkan_time": {
+      "coarse_to_middle": 0.0012997320034183416,
+      "middle_to_fine": 0.0011582017387496582
+    },
+    "parity_nonuniform-8-1-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 2.320327504819017e-06,
+      "max_absolute_m_s": 4.237517714489585e-09
+    },
+    "parity_channel-8-91-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 4.434995573946319e-06,
+      "max_absolute_m_s": 9.364885779739042e-08
+    },
+    "parity_channel-16-363-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 8.070221683861996e-06,
+      "max_absolute_m_s": 2.358017630754716e-07
+    },
+    "parity_channel-32-1450-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 6.254306806029086e-05,
+      "max_absolute_m_s": 1.0245865436075974e-06
+    },
+    "parity_shear-8-23-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 1.3195244562233178e-05,
+      "max_absolute_m_s": 4.069973783771271e-08
+    },
+    "parity_shear-16-91-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 3.285442693017457e-05,
+      "max_absolute_m_s": 1.2034517656189793e-07
+    },
+    "parity_shear-32-363-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 0.00010525344296925084,
+      "max_absolute_m_s": 3.9553867051012046e-07
+    },
+    "parity_channel-16-726-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 4.097790163880277e-05,
+      "max_absolute_m_s": 1.18829258870079e-06
+    },
+    "parity_channel-16-1452-cpu": {
+      "same_initial_state": true,
+      "velocity_relative_l2": 0.00010289706800992549,
+      "max_absolute_m_s": 3.089834744542941e-06
+    },
+    "independent_one_step_cpu": {
+      "maximum_population_error": 1.5346267723259643e-07,
+      "maximum_tolerance_fraction": 0.04574518074548293,
+      "populations": 9728
+    },
+    "independent_one_step_vulkan": {
+      "maximum_population_error": 1.438012354748608e-07,
+      "maximum_tolerance_fraction": 0.04574518074548293,
+      "populations": 9728
+    }
+  },
+  "gates": {
+    "all_runs_completed": true,
+    "all_resource_limits": true,
+    "finite_mass_mach_all": true,
+    "transverse_all_analytic": true,
+    "channel_cpu_fine_flow": true,
+    "channel_cpu_refinement": true,
+    "channel_cpu_fine_accuracy": true,
+    "channel_vulkan_fine_flow": true,
+    "channel_vulkan_refinement": true,
+    "channel_vulkan_fine_accuracy": true,
+    "shear_cpu_refinement": true,
+    "shear_cpu_fine_accuracy": true,
+    "shear_vulkan_refinement": true,
+    "shear_vulkan_fine_accuracy": true,
+    "cpu_fixed_grid_time_sensitivity": true,
+    "vulkan_fixed_grid_time_sensitivity": true,
+    "parity_nonuniform-8-1-cpu": true,
+    "parity_channel-8-91-cpu": true,
+    "parity_channel-16-363-cpu": true,
+    "parity_channel-32-1450-cpu": true,
+    "parity_shear-8-23-cpu": true,
+    "parity_shear-16-91-cpu": true,
+    "parity_shear-32-363-cpu": true,
+    "parity_channel-16-726-cpu": true,
+    "parity_channel-16-1452-cpu": true,
+    "independent_one_step_cpu": true,
+    "independent_one_step_vulkan": true,
+    "all_declared_runs_present": true,
+    "campaign_time_and_disk": true
+  },
+  "passed_all_declared_gates": true,
+  "failed_gates": [],
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "crates/hemo-solver-3d/Cargo.toml": "e3cb0b299c713b2920ee0c103e9e60788ef58a1bc8a092acca3c8968d14011b6",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "3f09b4bf1abd802addc050dad5c94bd9e383e4dcf7dcc0ed99301a0712beb1e5",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/lib.rs": "b77e9568e1488f63c3c837737f845fc6a41bc2c9290728a5a31e9be55c4d47b1",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "docs/direct-flow-benchmark-measurement-addendum.md": "31ed9416b4656ba5e08241ebd78eb04b48f7cf0aacec29302f1cb405d70dd705",
+    "docs/direct-flow-benchmark-plan.md": "3f8a560ffc7f8e1c91b3b79b81f493bdec5ba219d5e72b4150dd29755408e844",
+    "scripts/benchmark_direct_flow.py": "5ced9b17d8d9b739c07eb769c1fa3eb849da9709062a2ba19494221330d82634"
+  },
+  "binary_sha256": "59fbec8c528ca2cc34112fe7ee777a271415e3eeffaf2de8926ddb0f26cb706e",
+  "wall_seconds": 3.9763319859921467,
+  "output_bytes_before_results": 36422812,
+  "clinical_acceptance": false,
+  "general_3d_flow_acceptance": false,
+  "patient_data_loaded": false,
+  "upload_or_publication": false
+}

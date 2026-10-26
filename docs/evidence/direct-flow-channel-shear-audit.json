@@ -1,0 +1,177 @@
+{
+  "schema": "hemo-direct-flow-independent-audit-v1",
+  "passed": true,
+  "checks": [
+    "all_plan_source_build_binary_and_contract_hashes",
+    "all_18_reported_gates_pass",
+    "all_run_commands_parameters_and_resource_measurements",
+    "raw_distribution_to_si_velocity_density_and_mass",
+    "hardware_vulkan_identity_and_memory_headroom",
+    "independent_continuum_reference_at_every_grid",
+    "independent_joint_refinement_and_flow_error_gates",
+    "fixed_grid_timestep_relaxation_sensitivity",
+    "all_nine_identical_input_cpu_vulkan_pairs",
+    "independent_scalar_one_step_all_9728_populations_per_backend"
+  ],
+  "benchmark_results_sha256": "e3aa51f21fd9717b1cfc4a00af75602c34f78812be90407cb306e467e69bd4b0",
+  "contract_sha256": "6a09ba00bae37c83f961257089c182dd1bdb5b451b1923b962fbf9e1e52b42c7",
+  "source_sha256": {
+    "scripts/audit_direct_flow_benchmark.py": "4def4a187362b54d6ccaeb04ab6995ecebc7cfca44a680896bfd16d71cc4ea1b",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3"
+  },
+  "runs": 18,
+  "measurements": {
+    "nonuniform-8-1-cpu": {
+      "mass_drift": 1.793887327572463e-08,
+      "final_mach": 0.010951159978049263,
+      "normalized_discrete_divergence": 2.0015125269744085
+    },
+    "nonuniform-8-1-vulkan": {
+      "mass_drift": 1.638545632509647e-08,
+      "final_mach": 0.010951144821490962,
+      "normalized_discrete_divergence": 2.0015118276586388
+    },
+    "channel-8-91-cpu": {
+      "mass_drift": 3.0198133356140744e-06,
+      "final_mach": 0.13343574118219415,
+      "normalized_discrete_divergence": 1.9162462162622775e-05,
+      "error": 0.016394270939997214,
+      "transverse": 4.630817867000498e-06,
+      "flow_error": 0.0008204649428949328,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-8-91-vulkan": {
+      "mass_drift": 2.772780032023192e-06,
+      "final_mach": 0.1334357502427133,
+      "normalized_discrete_divergence": 8.70282238049997e-06,
+      "error": 0.01639412341608271,
+      "transverse": 1.7730425908122647e-06,
+      "flow_error": 0.0008201399461387614,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-16-363-cpu": {
+      "mass_drift": 9.53685954385719e-06,
+      "final_mach": 0.06721301335131297,
+      "normalized_discrete_divergence": 5.880170581669569e-05,
+      "error": 0.0041593207816320345,
+      "transverse": 6.615771861072459e-06,
+      "flow_error": 0.00022675740831014577,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-16-363-vulkan": {
+      "mass_drift": 8.980045061557362e-06,
+      "final_mach": 0.06721309317311931,
+      "normalized_discrete_divergence": 6.381203047795704e-05,
+      "error": 0.004159048987473682,
+      "transverse": 6.419425570603302e-06,
+      "flow_error": 0.00022683388436552755,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-32-1450-cpu": {
+      "mass_drift": 4.178896670214982e-05,
+      "final_mach": 0.03368673251408629,
+      "normalized_discrete_divergence": 0.00030899593940217725,
+      "error": 0.0010530283064157913,
+      "transverse": 3.2126082824414275e-05,
+      "flow_error": 0.00011515644389852322,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-32-1450-vulkan": {
+      "mass_drift": 4.062277624616861e-05,
+      "final_mach": 0.03368860806346557,
+      "normalized_discrete_divergence": 0.00020719571256771195,
+      "error": 0.0010421450409500317,
+      "transverse": 1.8899823794993165e-05,
+      "flow_error": 6.8564158171714e-05,
+      "outward_balance_m3_s": 0.0
+    },
+    "shear-8-23-cpu": {
+      "mass_drift": 7.199123475132296e-07,
+      "final_mach": 0.022802477889797987,
+      "normalized_discrete_divergence": 0.01014376708917676,
+      "error": 0.09987654783526774,
+      "transverse": 0.0008966224601101359
+    },
+    "shear-8-23-vulkan": {
+      "mass_drift": 9.063514847529319e-07,
+      "final_mach": 0.022802473280117593,
+      "normalized_discrete_divergence": 0.010128111064061184,
+      "error": 0.09987662600960776,
+      "transverse": 0.0008952285599445075
+    },
+    "shear-16-91-cpu": {
+      "mass_drift": 2.459972124224663e-06,
+      "final_mach": 0.014069790039609134,
+      "normalized_discrete_divergence": 0.00025986472972457255,
+      "error": 0.025105134148565418,
+      "transverse": 1.8405897247594284e-05
+    },
+    "shear-16-91-vulkan": {
+      "mass_drift": 2.7592468079262744e-06,
+      "final_mach": 0.014069778422648805,
+      "normalized_discrete_divergence": 0.0003621312408394036,
+      "error": 0.02510516053630221,
+      "transverse": 2.8045715296571408e-05
+    },
+    "shear-32-363-cpu": {
+      "mass_drift": 8.53543303303006e-06,
+      "final_mach": 0.007402871947656557,
+      "normalized_discrete_divergence": 0.0013984781607761453,
+      "error": 0.006286741593574375,
+      "transverse": 7.169978146634842e-05
+    },
+    "shear-32-363-vulkan": {
+      "mass_drift": 8.762111851190468e-06,
+      "final_mach": 0.007403089786257553,
+      "normalized_discrete_divergence": 0.001285752268710955,
+      "error": 0.006294337118762968,
+      "transverse": 6.11013641193228e-05
+    },
+    "channel-16-726-cpu": {
+      "mass_drift": 2.336653406409539e-05,
+      "final_mach": 0.033595073405266386,
+      "normalized_discrete_divergence": 0.0001892624421439937,
+      "error": 0.005373813015472169,
+      "transverse": 1.6335385928918128e-05,
+      "flow_error": 0.0014569477118597375,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-16-726-vulkan": {
+      "mass_drift": 2.0321225671748877e-05,
+      "final_mach": 0.03359529900679481,
+      "normalized_discrete_divergence": 0.00024493290690380683,
+      "error": 0.0053739188126781376,
+      "transverse": 4.267626566962455e-05,
+      "flow_error": 0.0014528485993319012,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-16-1452-cpu": {
+      "mass_drift": 4.0175043379164777e-05,
+      "final_mach": 0.016785189453921417,
+      "normalized_discrete_divergence": 0.0005744151062058086,
+      "error": 0.00626200168784948,
+      "transverse": 8.773633207434097e-05,
+      "flow_error": 0.002687108571327036,
+      "outward_balance_m3_s": 0.0
+    },
+    "channel-16-1452-vulkan": {
+      "mass_drift": 4.2307306381994536e-05,
+      "final_mach": 0.016784671397805213,
+      "normalized_discrete_divergence": 0.0005239077745662085,
+      "error": 0.006254189030382812,
+      "transverse": 5.250749272861734e-05,
+      "flow_error": 0.002690827558974483,
+      "outward_balance_m3_s": 0.0
+    }
+  },
+  "maximum_si_velocity_reconstruction_error_m_s": 1.0413262554326286e-08,
+  "maximum_density_reconstruction_error_kg_m3": 0.00026654452085494995,
+  "independent_one_step_maximum_population_error": {
+    "cpu": 1.5346267723259643e-07,
+    "vulkan": 1.438012354748608e-07
+  },
+  "wall_seconds": 0.43941633400390856,
+  "clinical_acceptance": false,
+  "general_3d_flow_acceptance": false,
+  "upload_or_publication": false
+}

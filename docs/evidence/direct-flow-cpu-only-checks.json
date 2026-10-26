@@ -1,0 +1,85 @@
+{
+  "schema": "hemo-direct-flow-cpu-only-checks-v1",
+  "passed": true,
+  "all_original_numerical_files_bitwise_equal": true,
+  "gpu_request_explicitly_rejected": true,
+  "no_gpu_or_burn_runtime_dependencies": true,
+  "build_sha256": "7858413c04f0d85182feb863aefba8daa939de9c135c969e686329fbf8d25855",
+  "binary_sha256": "7a4e3665acb10ce01b63fe62ffcb19bc02ed16a5b5ea6137299a5bd4e018a995",
+  "script_sha256": "28ae2d972b2a53b40753be863af6f07ae81ae78ca7c582059f1b0aa9bcaefd64",
+  "cargo_tree_sha256": "ac83f339667bae9b744f45a7e177035c2e09acc67b212e7ee158651f6a576b5c",
+  "cases": [
+    {
+      "case": "channel",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/cpu-only-v1/direct_flow_benchmark-cpu",
+        "channel",
+        "32",
+        "1450",
+        "cpu",
+        "data/direct-flow-validation/cpu-only-v1/channel-cpu"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.2708675249887165,
+      "stdout_sha256": "fa1fb51ced021b7bf6bc7d6977a8d5b4fb1ee8a30540eabd2d7443abe11d81d2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytewise_equal": {
+        "initial.f32": true,
+        "trial.f32": true,
+        "velocity.f64": true,
+        "density.f64": true
+      }
+    },
+    {
+      "case": "beltrami",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/cpu-only-v1/direct_flow_benchmark-cpu",
+        "beltrami",
+        "32",
+        "363",
+        "cpu",
+        "data/direct-flow-validation/cpu-only-v1/beltrami-cpu"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.515057587006595,
+      "stdout_sha256": "02d5d942aa417ff9f2629ed2b13137da2c23960aa643f20c5121e15351f2cd72",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytewise_equal": {
+        "initial.f32": true,
+        "trial.f32": true,
+        "velocity.f64": true,
+        "density.f64": true
+      }
+    },
+    {
+      "case": "channel",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/cpu-only-v1/direct_flow_benchmark-cpu",
+        "channel",
+        "8",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/cpu-only-v1/channel-vulkan"
+      ],
+      "exit_code": 1,
+      "wall_seconds": 0.001459786988561973,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3f522ac84b9a2b13d4dfffdec003c54abdf910ae38b98636169fe2ab5e448a9f",
+      "explicit_failure": {
+        "backend": "vulkan",
+        "benchmark_passed": false,
+        "case": "channel",
+        "error": "Vulkan support was not enabled at build time",
+        "n": 8,
+        "status": "failed",
+        "steps": 91
+      }
+    }
+  ],
+  "wall_seconds": 2.9134933759924024,
+  "clinical_acceptance": false,
+  "upload_or_publication": false
+}

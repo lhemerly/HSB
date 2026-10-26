@@ -1,0 +1,51 @@
+{
+  "schema": "hemo-direct-flow-replay-audit-v1",
+  "verified": true,
+  "before_results_sha256": "5160031ff06cd836e6aa95ada59aed94d21310a4c46b991b65f00dca0764d1a3",
+  "after_results_sha256": "e2987b5d12fdfffd7f5a66b3e90225c0b2e461005b1a8d0634e4a24021f0541e",
+  "script_sha256": "9d3f3e9a7a391ea2657c164041776a482c0032ca204630460e86d47cc8db6ccb",
+  "cases": 12,
+  "numerical_files_compared": 48,
+  "all_numerical_files_bitwise_equal": true,
+  "different_files": [],
+  "gates_identical": true,
+  "before_benchmark_passed": false,
+  "after_benchmark_passed": false,
+  "before_failed_gates": [
+    "cpu_velocity_pressure_refinement",
+    "vulkan_velocity_pressure_refinement"
+  ],
+  "after_failed_gates": [
+    "cpu_velocity_pressure_refinement",
+    "vulkan_velocity_pressure_refinement"
+  ],
+  "binary_source_binding": {
+    "contract_path": "data/direct-flow-validation/final-build-checks/checks.json",
+    "contract_sha256": "7858413c04f0d85182feb863aefba8daa939de9c135c969e686329fbf8d25855",
+    "binary_sha256": "59fbec8c528ca2cc34112fe7ee777a271415e3eeffaf2de8926ddb0f26cb706e",
+    "source_snapshot_root": "data/direct-flow-validation/final-build-checks/sources",
+    "source_sha256": {
+      "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+      "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+      "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+      "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+      "crates/hemo-solver-3d/Cargo.toml": "e3cb0b299c713b2920ee0c103e9e60788ef58a1bc8a092acca3c8968d14011b6",
+      "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "3f09b4bf1abd802addc050dad5c94bd9e383e4dcf7dcc0ed99301a0712beb1e5",
+      "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+      "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+      "crates/hemo-solver-3d/src/lib.rs": "b77e9568e1488f63c3c837737f845fc6a41bc2c9290728a5a31e9be55c4d47b1",
+      "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+      "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+      "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+      "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+      "docs/direct-flow-beltrami-plan.md": "3678926a00d287ec00388d56e3aacd3eb7f5262c08123867068b593d2bfe6acb",
+      "docs/direct-flow-benchmark-measurement-addendum.md": "31ed9416b4656ba5e08241ebd78eb04b48f7cf0aacec29302f1cb405d70dd705",
+      "docs/direct-flow-benchmark-plan.md": "3f8a560ffc7f8e1c91b3b79b81f493bdec5ba219d5e72b4150dd29755408e844",
+      "docs/direct-flow-cpu-portability-check.md": "35ef8912af4e6d035d3b41098d120d9a087b5884b319db500e495bad0aab9b62",
+      "docs/direct-flow-failure-exit-check.md": "f9008107fc4c0c0f537f6dd3cc4932dc2a4aa9b86b8e2b4778451374348af7eb",
+      "docs/direct-flow-pressure-diagnostic-plan.md": "7c728e5c9d081373054199b48806349749d7b63284274303afad423f5c561ca8"
+    }
+  },
+  "scientific_acceptance": false,
+  "upload_or_publication": false
+}

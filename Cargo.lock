@@ -2039,6 +2039,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "hemo-solver-3d"
+version = "0.1.0"
+dependencies = [
+ "hemo-core",
+ "pollster",
+ "rayon",
+ "serde_json",
+ "wgpu 27.0.1",
+]
+
+[[package]]
 name = "hemo-surrogate-3d"
 version = "0.1.0"
 dependencies = [

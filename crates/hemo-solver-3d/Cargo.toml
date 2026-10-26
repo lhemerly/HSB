@@ -1,0 +1,25 @@
+[package]
+name = "hemo-solver-3d"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+gpu = ["dep:wgpu", "dep:pollster"]
+
+[dependencies]
+hemo-core.workspace = true
+rayon.workspace = true
+wgpu = { version = "27.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "dx12", "wgsl"], optional = true }
+pollster = { version = "1.0.1", optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[[example]]
+name = "direct_flow_benchmark"
+
+[lints]
+workspace = true

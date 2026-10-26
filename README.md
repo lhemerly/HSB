@@ -177,6 +177,9 @@ The retention requirement supersedes the original specification: **de-identified
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
 
+
+**Current checkpoint:** The current direction is the broader heart simulation platform described in [HEART_VISION.md](HEART_VISION.md) and [HEART_SPEC_ADJUSTMENT.md](HEART_SPEC_ADJUSTMENT.md). A new experimental direct numerical flow module passes its fixed synthetic channel and shear gates on CPU and Vulkan, but fails a separate three-component pressure-refinement gate. It is not accepted as general 3D flow or clinical physics. See the [current checkpoint](docs/checkpoint-current.md) and [direct-flow results](docs/direct-flow-benchmark.md).
+
 ## Build and check
 
 ```sh
