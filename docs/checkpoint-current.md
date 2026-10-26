@@ -4,6 +4,12 @@ This checkpoint records a substantial but incomplete implementation of the cardi
 
 The user's decisions remain in force: retain **individual de-identified scientific cases**, disclose that policy through the API, and accept **approximately 85 ms for the ordinary geometric bypass operation for now**. That timing acceptance does not extend to stenting or the complete pipeline. Continue with public model and CFD assets; released weights, usable physical units and dataset provenance still need to be established for a pressure-capable unsteady model.
 
+The latest [matched regional-weight experiment](coronary-regional-weighting.md)
+is complete and remains rejected: control reaches 11.785–16.503% global
+training velocity error but 41.654% worst regional error; lowering the floor
+raises that maximum to 44.259%. Independent audits pass, with no new validation
+or evaluation fields opened. The full system remains incomplete.
+
 ## Implemented
 
 | Area | Current capability |
@@ -25,6 +31,11 @@ The user's decisions remain in force: retain **individual de-identified scientif
 Module contracts and entry points are indexed in [README](../README.md). The [implementation tracker](implementation-status.md) contains requirement-level details and historical evidence.
 
 ## Verified behavior
+
+Local evidence is recorded below. The preceding response checkpoint's
+[hosted CI run](https://github.com/lhemerly/heart/actions/runs/40340758690)
+did not execute any job steps: GitHub reported failed account payments or a
+spending limit. This is an operational CI blocker, and no hosted pass is claimed.
 
 The latest [compact neural reduction record](evidence/mgn-reduction-checks.json) pins **324 sources and 37 successful commands**. **29 surrogate tests pass on each of Rust 1.99 and 1.88**, with workspace/GPU crate Clippy and formatting. All **208 native CPU/Vulkan stages are bit-for-bit identical to the prior executable**, all independent PyTorch comparisons pass, and repeats are exact. On the sampled return-edge coronary graph, reduction indices fall from 526,336 to 62,016 and median GPU inference from **130.7 to 46.4 ms**. The [report](mgn-reduction.md) includes all graphs and timing regressions. Frozen weights/graphs and failed model-quality decisions remain unchanged. This isolated module change has no new full-workspace, full-volume or scientific acceptance claim.
 
@@ -70,6 +81,15 @@ The latest [representation diagnostics](coronary-representation.md) isolate temp
 
 The latest [geometry-conditioned response prototype](coronary-response-operator.md) computes static spatial kernels once and contracts them with boundary history. Its shared 3,000-update fit reaches **18.871/16.693/13.334% global training velocity error**, but worst regional errors remain **31.547/43.014/51.828%**. Validation stays unopened because the stronger training prerequisite fails. The [final record](evidence/coronary-response-checks.json) pins **329 sources**, with all preceding 326 unchanged, four successful commands and a preserved/corrected auditor memory-layout failure. Exact kernel equality, all 54 selected-frame replays, independent metrics and separate float64 contraction pass. This is a Python research prototype without native response/service integration or scientific acceptance.
 
+The [regional-weight check record](evidence/coronary-weighting-checks.json)
+pins **332 sources**, with all preceding 329 unchanged, and four successful
+commands. **24 weight/gate checks**, **18 operator checks**, all **126 reported
+case trajectories**, exact endpoint/kernel replay and independent contraction
+pass. The paired 2,000-update fits take 807.75 seconds. The default training
+floor and acceptance gates remain unchanged. A separately audited label-fitted
+basis diagnostic is preserved as training-only representability evidence;
+it is not a transferable model. No new Rust/GPU/full-workspace run is claimed.
+
 ## Still missing
 
 1. **Complete 3D physics and integration:** establish physical units and supported input domains; construct volume meshes and anatomical boundary labels from new anatomy; produce validated pressure and unsteady boundary-conditioned fields; connect those outputs to the physical field module, 0D/1D circulation, twins and APIs. The released trained adapter predicts steady velocity only, and the experimental pulsatile model fails autonomous forecast acceptance. Observation, kinematic boundary and rigid multiport matching interfaces now exist. A validated 3D domain map, conservative stateful 3D integration and its twin/API pressure feedback remain missing.
@@ -106,7 +126,8 @@ The repository is [lhemerly/heart](https://github.com/lhemerly/heart). Source, t
 | [Compact native neural reductions](https://github.com/lhemerly/heart/releases/tag/mgn-reduction-2026-10-26) | Original and optimized executables, unchanged model/graph bindings, all CPU/Vulkan stage arrays and repeats, high-degree reference, layout/budget tests, independent comparison and source/command provenance. |
 | [Coronary representation diagnostics](https://github.com/lhemerly/heart/releases/tag/coronary-representation-2026-10-26) | Training-only temporal regression arrays/coefficient records, withheld-block audits, three fixed-duration anatomy-specific fits, all intermediate predictions, source snapshots, contracts and successful preflight/smoke/full logs. |
 | [Geometry-conditioned response operator](https://github.com/lhemerly/heart/releases/tag/coronary-response-2026-10-26) | Shared response model, full-trajectory training records, every reported prediction, static kernels, independent audits, the original and corrected auditor evidence, source snapshots and regional floor diagnostics. |
+| [Matched regional-weight continuations](https://github.com/lhemerly/heart/releases/tag/coronary-weighting-2026-10-26) | Both rejected fixed endpoints, all reported predictions, loss weights, shared schedule, independent audits, exact source snapshots, smoke/full logs and the separately audited training-only basis diagnostic. |
 
-The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-response-backup-coverage.json) reconciles current validation files against all twenty-two release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
+The original [backup coverage record](evidence/checkpoint-backup-coverage.json) verifies the 2,527 files present at the compatibility checkpoint. The [latest coverage record](evidence/coronary-weighting-backup-coverage.json) reconciles current validation files against all twenty-three release manifests. Archive members and uploaded asset sizes/digests are verified. Rebuildable `target/` outputs, Python environments and caches are excluded; dependency/version records are retained. External research assets remain private backups with their respective terms tracked in each source record, including AneuG-Flow's CC BY-SA 4.0 attribution and VMR's research-and-development copyright notice. No patient dataset has been published.
 
 Restore the original release using the commands in [the frozen checkpoint](../CHECKPOINT.md), then download each supplemental release, verify its `SHA256SUMS` in a separate directory and extract its archive at the repository root. For split archives, concatenate the numbered parts in order and verify the combined archive SHA-256 against the manifest before extraction. Use the module contracts for optional model/reference and hardware checks. Wall times and rebuilt executable hashes need not reproduce across environments.

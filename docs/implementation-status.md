@@ -4,7 +4,16 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The [geometry-conditioned response prototype](coronary-response-operator.md)
+The latest [matched regional-weight experiment](coronary-regional-weighting.md)
+compares two 2,000-update continuations from the same frozen response model.
+The original floor reaches 11.785–16.503% global training velocity error, but
+41.654% worst regional error; the lower floor reaches 44.259% regionally.
+Both endpoints remain rejected and no validation/evaluation fields are loaded.
+All 332 source hashes match the check record; all preceding 329 sources remain
+unchanged. Independent weight, metric, coefficient and replay checks pass.
+The default floor and scientific acceptance status are unchanged.
+
+The preceding [geometry-conditioned response prototype](coronary-response-operator.md)
 separates static spatial kernels from boundary-history contraction. Its shared
 model reaches 18.871%, 16.693% and 13.334% global training velocity error after
 3,000 full-trajectory updates; regional errors still reach 51.828%, so validation

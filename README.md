@@ -6,10 +6,12 @@ A [pinned public pulsatile CFD reference](docs/public-pulsatile-reference.md) no
 
 The [training-only representation diagnostics](docs/coronary-representation.md)
 led to a new [geometry-conditioned response operator](docs/coronary-response-operator.md).
-Its shared model reduces training velocity errors to 13–19%, but regional errors
-still reach 52%; it remains unaccepted and validation/evaluation fields stay
-closed. Independent equations, coefficient round trips and frozen-model replay
-pass. See the [current checkpoint](docs/checkpoint-current.md) for completed
+Its shared model reduces training velocity errors to 13–19%. A subsequent
+[matched regional-weight experiment](docs/coronary-regional-weighting.md)
+reaches 12–17% globally, but regional errors still reach 42–44%; both endpoints
+remain unaccepted and validation/evaluation fields stay closed for these fits.
+Independent equations, coefficient round trips and frozen-model replay pass.
+See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
 The separate [normalized MeshGraphNet core](docs/meshgraphnet.md) provides a general

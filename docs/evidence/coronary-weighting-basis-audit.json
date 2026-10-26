@@ -1,0 +1,176 @@
+{
+  "passed": true,
+  "scope": "Training labels fitted independently at each sample point; no temporal or geometry generalization or scientific acceptance.",
+  "script_sha256": "cded96ff7f86e425e4f28a7f03e3265a95c0b668ecb1085ec945428842fe236f",
+  "diagnostic_script_sha256": "144e2e61ccdfc61ff53805310db4091fc976ae34df573c420b07954ea1199345",
+  "diagnostic_report_sha256": "f87b901aed265f16b3e1cb74e86194e7ea9fee6a621740ba6cfbf77d81451de9",
+  "audit_environment": {
+    "python": "3.11.14",
+    "numpy": "1.26.4"
+  },
+  "cases": [
+    {
+      "case": "0136_H_CORO_KD",
+      "actual_case_arrays_and_conditions_exact": true,
+      "methods": {
+        "minimum_norm": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 3.897283632078384e-15,
+              "pressure_difference_relative_l2": 8.95204199947578e-15
+            },
+            "lad0": {
+              "velocity_relative_l2": 2.449412940907996e-14,
+              "pressure_difference_relative_l2": 3.948365024410109e-15
+            },
+            "rca0": {
+              "velocity_relative_l2": 1.9083966534887476e-14,
+              "pressure_difference_relative_l2": 9.388281352395676e-15
+            },
+            "rca1": {
+              "velocity_relative_l2": 2.179464569228288e-14,
+              "pressure_difference_relative_l2": 7.574656060855569e-15
+            }
+          },
+          "maximum_normalized_prediction_difference": 1.8177262356802201e-13
+        },
+        "ridge": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 0.027820337334104796,
+              "pressure_difference_relative_l2": 0.014515053102393963
+            },
+            "lad0": {
+              "velocity_relative_l2": 0.03324018095890001,
+              "pressure_difference_relative_l2": 0.004537025877579532
+            },
+            "rca0": {
+              "velocity_relative_l2": 0.023813411828387095,
+              "pressure_difference_relative_l2": 0.014696795556177528
+            },
+            "rca1": {
+              "velocity_relative_l2": 0.04983037267475904,
+              "pressure_difference_relative_l2": 0.006542915170510691
+            }
+          },
+          "maximum_normalized_prediction_difference": 1.721634980930605e-14
+        }
+      }
+    },
+    {
+      "case": "0139_H_CORO_KD",
+      "actual_case_arrays_and_conditions_exact": true,
+      "methods": {
+        "minimum_norm": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 3.3170972155389935e-15,
+              "pressure_difference_relative_l2": 2.012775572509707e-15
+            },
+            "lca0": {
+              "velocity_relative_l2": 2.986937544357392e-14,
+              "pressure_difference_relative_l2": 2.126117937678587e-15
+            },
+            "rca0": {
+              "velocity_relative_l2": 1.438988570781719e-14,
+              "pressure_difference_relative_l2": 1.947546991942934e-15
+            },
+            "rca1": {
+              "velocity_relative_l2": 2.224252890845994e-14,
+              "pressure_difference_relative_l2": 1.6028244801774811e-15
+            },
+            "rca2": {
+              "velocity_relative_l2": 2.0971026154873104e-14,
+              "pressure_difference_relative_l2": 7.000706807277684e-16
+            },
+            "rca3": {
+              "velocity_relative_l2": 2.067493288324796e-14,
+              "pressure_difference_relative_l2": 1.8765843849742664e-15
+            }
+          },
+          "maximum_normalized_prediction_difference": 9.649163497773855e-14
+        },
+        "ridge": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 0.020495744581681397,
+              "pressure_difference_relative_l2": 0.007900259371327377
+            },
+            "lca0": {
+              "velocity_relative_l2": 0.14647047414689993,
+              "pressure_difference_relative_l2": 0.0069273224007235104
+            },
+            "rca0": {
+              "velocity_relative_l2": 0.037804573540832484,
+              "pressure_difference_relative_l2": 0.009075876031155606
+            },
+            "rca1": {
+              "velocity_relative_l2": 0.08605148155592776,
+              "pressure_difference_relative_l2": 0.005970897928301763
+            },
+            "rca2": {
+              "velocity_relative_l2": 0.08252925058604971,
+              "pressure_difference_relative_l2": 0.0032917422951161436
+            },
+            "rca3": {
+              "velocity_relative_l2": 0.07186906082496525,
+              "pressure_difference_relative_l2": 0.0031440055233824434
+            }
+          },
+          "maximum_normalized_prediction_difference": 3.0488112964039224e-14
+        }
+      }
+    },
+    {
+      "case": "0140_H_CORO_KD",
+      "actual_case_arrays_and_conditions_exact": true,
+      "methods": {
+        "minimum_norm": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 2.5897501001311895e-14,
+              "pressure_difference_relative_l2": 1.5425814626546356e-14
+            },
+            "lad0": {
+              "velocity_relative_l2": 1.6401223410587052e-13,
+              "pressure_difference_relative_l2": 1.0145927624817841e-14
+            },
+            "lad1": {
+              "velocity_relative_l2": 1.645968286462282e-13,
+              "pressure_difference_relative_l2": 9.607365747578878e-15
+            },
+            "rca0": {
+              "velocity_relative_l2": 1.2380835705520082e-13,
+              "pressure_difference_relative_l2": 1.3474537732752823e-14
+            }
+          },
+          "maximum_normalized_prediction_difference": 4.593362167145666e-13
+        },
+        "ridge": {
+          "metrics": {
+            "global": {
+              "velocity_relative_l2": 0.03574298081970333,
+              "pressure_difference_relative_l2": 0.009821157315200458
+            },
+            "lad0": {
+              "velocity_relative_l2": 0.05436191574171375,
+              "pressure_difference_relative_l2": 0.0049874592495011884
+            },
+            "lad1": {
+              "velocity_relative_l2": 0.19602057890506994,
+              "pressure_difference_relative_l2": 0.004644431655575141
+            },
+            "rca0": {
+              "velocity_relative_l2": 0.026571936620565752,
+              "pressure_difference_relative_l2": 0.005449392843438988
+            }
+          },
+          "maximum_normalized_prediction_difference": 1.2812167299948688e-14
+        }
+      }
+    }
+  ],
+  "validation_assets_loaded": false,
+  "evaluation_assets_loaded": false,
+  "wall_seconds": 1.06513017101679
+}
