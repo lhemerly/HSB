@@ -14,7 +14,13 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [full-batch spatial refinement](docs/coronary-spatial-refinement.md)
+The latest [frozen-feature residual-head fit](docs/coronary-spatial-heads.md)
+uses QR/SVD to solve the final decoder layers directly. Its independently audited
+Fourier selection retains full affine rank, but worst regional training velocity
+error remains 34.127%. Every candidate still fails the accuracy gate; validation
+and reserved evaluation remain closed.
+
+The preceding [full-batch spatial refinement](docs/coronary-spatial-refinement.md)
 updates only the residual decoders over 500 calls per arm. Training objectives
 improve by 1.62–1.75%, but worst regional velocity error remains 34.1% for the
 Fourier model, above the 20% gate. Independent gradient, field and model audits

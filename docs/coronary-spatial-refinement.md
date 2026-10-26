@@ -100,9 +100,10 @@ both initial/final models, all reported predictions, source snapshots, counters,
 smoke/full logs and the diagnostic with its independent verifier. They are
 preserved in the private [refinement release](https://github.com/lhemerly/heart/releases/tag/coronary-spatial-refinement-2026-10-26).
 
-A direct final-layer solve with frozen residual features can next distinguish
-remaining head-optimization error from the spatial representation's limits.
-It must retain the ordinary objective and original regional gates. An accepted
+The subsequent [direct final-layer solve](coronary-spatial-heads.md) now records
+that experiment under the same ordinary objective and regional gates. It
+improves the fit modestly but remains rejected; it does not by itself prove
+regional infeasibility of the frozen feature space. An accepted
 unsteady model, verified physical provenance, full-volume native execution and
 conservative stateful 0D/1D/3D integration remain required by the specification.
 No new Rust, Cargo, hardware or complete-system acceptance is claimed here.

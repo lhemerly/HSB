@@ -4,7 +4,16 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [full-batch spatial refinement](coronary-spatial-refinement.md)
+The latest [frozen-feature residual-head solve](coronary-spatial-heads.md)
+fits both spatial decoders by QR/SVD while preserving the entire base and all
+nonlinear features. The selected Fourier fit retains all 1,161 affine columns,
+but worst regional velocity error remains 34.127%; all candidates fail the
+unchanged accuracy gate. Four commands pass over 348 sources, with all preceding
+345 unchanged, including independent reversed-order solves and exact replay of
+36 candidate case trajectories. Validation and reserved evaluation remain
+closed. Average-error optimality does not establish regional feasibility.
+
+The preceding [full-batch spatial refinement](coronary-spatial-refinement.md)
 completes 500 L-BFGS calls per arm, with the original base model frozen. Training
 objectives improve by 1.62–1.75%, but Fourier worst regional velocity error is
 still 34.143% and the plain arm remains at 37.001%. Both fail the unchanged 20%

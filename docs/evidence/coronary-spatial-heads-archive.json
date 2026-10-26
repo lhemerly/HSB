@@ -1,0 +1,785 @@
+{
+  "schema": "heart-private-validation-supplement-v1",
+  "scope": "Direct frozen-feature affine residual-head QR/SVD fits for both spatial modes, with the entire original additive base and nonlinear prefixes unchanged. All twelve candidates, captured features, QR factors, requested/exported coefficients, predictions, source snapshots and independent reversed-order solve and field audits. All candidates fail regional velocity acceptance; no validation/evaluation fields, native integration or clinical/full-system acceptance.",
+  "archive": "heart-coronary-spatial-heads-2026-10-26.tar.zst",
+  "archive_bytes": 120911692,
+  "archive_sha256": "488fc62edfe7852265e84f3ecd5a1b38f07e8b23a855684bf8a8d03420af12aa",
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/phase-operator-validation/checks/__pycache__"
+  ],
+  "records": [
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic/checks.json",
+      "kind": "file",
+      "bytes": 431,
+      "sha256": "855cf5b4ee47b6362a65dd3cddb3ccd66c4c90d1c5b5734548fe1b7de6a5478d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic/sources/coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 2694,
+      "sha256": "7e64ceb6016a8ea844704b5d9873e4c997c8e01c21d154c2e74bd08171af450a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic/sources/fit_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 12270,
+      "sha256": "e836d6668afafd0068fc5b8ecc4f61b90ea245e576de7adf03bf9c67731f7a6c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic/sources/validate_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 18945,
+      "sha256": "f5a7deb11a9e3355cf75b06d641667bb9082e89c5a73eaa84eb4775e03c02792"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/analytic.stdout",
+      "kind": "file",
+      "bytes": 268,
+      "sha256": "7877c3c87e66ec0a1d851807c2e1eff596019f153b192da99aeaac13be5638c7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/audit/checks.json",
+      "kind": "file",
+      "bytes": 18391,
+      "sha256": "3bd375cb29df29235ed6920475a07f14719d7a19bea53bb0d8736209dab92d6e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/analytic.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/analytic.stdout",
+      "kind": "file",
+      "bytes": 268,
+      "sha256": "b6deab3600217299880d0ebf0b09cd6d1f15d6aada1291634ed34d3aaed6776a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/checks.json",
+      "kind": "file",
+      "bytes": 62795,
+      "sha256": "5253077473add2491df112b839e6ec87976a5f4d8b7a8332c93a24a7a2906907"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/collector.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/collector.stdout",
+      "kind": "file",
+      "bytes": 158,
+      "sha256": "10e96845cfd2a53fc09fc5ee636a827ddf401f6a21b2dadec6b231f768412984"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/fitting.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/fitting.stdout",
+      "kind": "file",
+      "bytes": 3432,
+      "sha256": "b0ed39770227aceb487d1659b5193725e27ed53e8a2656fecf1f2de5157dfc40"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/independent-audit.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/independent-audit.stdout",
+      "kind": "file",
+      "bytes": 502,
+      "sha256": "72f07021af29c1928f0007ee29c2ec5162b90f4802899421b56ac3d40d1607b5"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/run_checks.py",
+      "kind": "file",
+      "bytes": 2988,
+      "sha256": "33c0f0d51bc36b3179fd553130169e467db39208f6671641395711e17afdf55e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/syntax.stderr",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/checks/syntax.stdout",
+      "kind": "file",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/final-analytic/checks.json",
+      "kind": "file",
+      "bytes": 431,
+      "sha256": "74a917376a8fbae83c0d87bf7d718f37b2dd34bc02bab6e419da3101a7e88150"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/completion.json",
+      "kind": "file",
+      "bytes": 321,
+      "sha256": "406b67bc28a8ab7f67dde95eb7a14272bc8f04874d8d3e6ce278b8ed7b71c501"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/contract.json",
+      "kind": "file",
+      "bytes": 6105,
+      "sha256": "64378338fe4621b5e7ce17f42e4985082edec635db9c3bf7ad3261153d06c8bb"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/factors.npz",
+      "kind": "file",
+      "bytes": 10481705,
+      "sha256": "b8666a4d1ad64f4f4096eb61f651e061b5e2fc679b82aeff0eade871c01dbf31"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/features/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 3005101,
+      "sha256": "f96e2153e4dbb39c3ab7bb7d9e9a55d3ed57c3300797dfa12e62d8274c8a3d1a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/features/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2559660,
+      "sha256": "6c885e58d0fa618391a5a15204306b9043f681d7e67119a9085d990dbb0c1ca4"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/features/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 3009327,
+      "sha256": "fd34db6d62ee42ef56383a39bda24a54777e6801fd47f32ae3c2fea9602645b8"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/features.json",
+      "kind": "file",
+      "bytes": 666,
+      "sha256": "24d0a8540e68e1db671d32d28ad655934c550702626335c6ed843bb9883b1bdf"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/initial/model.json",
+      "kind": "file",
+      "bytes": 11328132,
+      "sha256": "93d868bd73bf0195208482982d3f69d47313a40c7960293449b9118794887873"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/initial/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391553,
+      "sha256": "00488ad31d2e1ac0695a15088e46fe0c4316b851e980d58914811b12f508d08e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/initial/report.json",
+      "kind": "file",
+      "bytes": 6030,
+      "sha256": "7b6c3129e9d0d50080d97bee58529730f9fb3952f8957b9d10669baedddca835"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-02/model.json",
+      "kind": "file",
+      "bytes": 11327991,
+      "sha256": "5008a571af7924b6ee76a3ed5847533d45f5128fcbbfa8913d278839bc8cfe63"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-02/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391864,
+      "sha256": "af4e9afaac98488c52c50b8eb6d7bfae8d9319e4a32f612774226e666d0a4bdd"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-02/report.json",
+      "kind": "file",
+      "bytes": 6029,
+      "sha256": "7e74e1df71f37cee9c66cf85a7929627f63d5da0691a2c5b8d50a5ff969d23e2"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-02/solve.json",
+      "kind": "file",
+      "bytes": 123251,
+      "sha256": "b67909ec0799da9d073aac636f5070b693e4caaa50157b22fe6a2576c8245d1e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-02/solve.npz",
+      "kind": "file",
+      "bytes": 57054,
+      "sha256": "1585995533c3349e6feb3fef521563645fb92b8cdf9a72fefa856fb6b5110441"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-03/model.json",
+      "kind": "file",
+      "bytes": 11327494,
+      "sha256": "4cc5c48360739fefd96631c3f7e28453fc829cd9aa8b521931c81fc402e6e0f7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-03/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391488,
+      "sha256": "03cf8d09bc48f3b1b1198a5ec0ff0a6833c7d44fa1f47bc8f987990ba1ed1fde"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-03/report.json",
+      "kind": "file",
+      "bytes": 6032,
+      "sha256": "6f5a1e557c665f7622c7e7808ba9688808128ba27464fa1134d675ec5d85715d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-03/solve.json",
+      "kind": "file",
+      "bytes": 123255,
+      "sha256": "ddaa83f60844e854d0d9bf377ba16a759e7121008af92f832bdd4462cb19d9d7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-03/solve.npz",
+      "kind": "file",
+      "bytes": 57149,
+      "sha256": "7ff6eed0a0df39aa5fae56d263ce7c3938d434dd022037a2e3162d7a8f0cbc24"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-04/model.json",
+      "kind": "file",
+      "bytes": 11327494,
+      "sha256": "4cc5c48360739fefd96631c3f7e28453fc829cd9aa8b521931c81fc402e6e0f7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-04/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391488,
+      "sha256": "03cf8d09bc48f3b1b1198a5ec0ff0a6833c7d44fa1f47bc8f987990ba1ed1fde"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-04/report.json",
+      "kind": "file",
+      "bytes": 6032,
+      "sha256": "6f5a1e557c665f7622c7e7808ba9688808128ba27464fa1134d675ec5d85715d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-04/solve.json",
+      "kind": "file",
+      "bytes": 123257,
+      "sha256": "418754999ebc9d6d808c1567f794ea0d93ed6646395ab821da97eb2c8c0cf1e6"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-04/solve.npz",
+      "kind": "file",
+      "bytes": 57149,
+      "sha256": "7ff6eed0a0df39aa5fae56d263ce7c3938d434dd022037a2e3162d7a8f0cbc24"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-05/model.json",
+      "kind": "file",
+      "bytes": 11327494,
+      "sha256": "4cc5c48360739fefd96631c3f7e28453fc829cd9aa8b521931c81fc402e6e0f7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-05/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391488,
+      "sha256": "03cf8d09bc48f3b1b1198a5ec0ff0a6833c7d44fa1f47bc8f987990ba1ed1fde"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-05/report.json",
+      "kind": "file",
+      "bytes": 6032,
+      "sha256": "6f5a1e557c665f7622c7e7808ba9688808128ba27464fa1134d675ec5d85715d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-05/solve.json",
+      "kind": "file",
+      "bytes": 123255,
+      "sha256": "befbed15e07d61c382ec7336a5a4ffabfa1d455a49ea1515e6450c691b4f7d86"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-05/solve.npz",
+      "kind": "file",
+      "bytes": 57149,
+      "sha256": "7ff6eed0a0df39aa5fae56d263ce7c3938d434dd022037a2e3162d7a8f0cbc24"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-06/model.json",
+      "kind": "file",
+      "bytes": 11327494,
+      "sha256": "4cc5c48360739fefd96631c3f7e28453fc829cd9aa8b521931c81fc402e6e0f7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-06/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391488,
+      "sha256": "03cf8d09bc48f3b1b1198a5ec0ff0a6833c7d44fa1f47bc8f987990ba1ed1fde"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-06/report.json",
+      "kind": "file",
+      "bytes": 6032,
+      "sha256": "6f5a1e557c665f7622c7e7808ba9688808128ba27464fa1134d675ec5d85715d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-06/solve.json",
+      "kind": "file",
+      "bytes": 123255,
+      "sha256": "fffdc3ddace60666efcaabc0d92a432af93dc140fa3f1267cfd0fac1201eaf4d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/fourier/rcond-1e-06/solve.npz",
+      "kind": "file",
+      "bytes": 57149,
+      "sha256": "7ff6eed0a0df39aa5fae56d263ce7c3938d434dd022037a2e3162d7a8f0cbc24"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/model.json",
+      "kind": "file",
+      "bytes": 11327494,
+      "sha256": "4cc5c48360739fefd96631c3f7e28453fc829cd9aa8b521931c81fc402e6e0f7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/normalization.json",
+      "kind": "file",
+      "bytes": 1158,
+      "sha256": "93d35e3c75ba6b0e40afbd660a358b736135b46a096e24d259ef505f8d26638a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/factors.npz",
+      "kind": "file",
+      "bytes": 10263587,
+      "sha256": "c17d98e2195be3936e24ddeb3dded6122d6cf5b40228d070a2fafcd97a2c7ec0"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/features/0136_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 3042238,
+      "sha256": "c8c602b9c7a2283eb50917398f011e77aa8666936fbe024a037141e5d24817ff"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/features/0139_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 2756501,
+      "sha256": "bb7359c425ba5412a63ec8869f9335fcc92ee64be95116c67b6a27fc0d2f88e6"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/features/0140_H_CORO_KD.npz",
+      "kind": "file",
+      "bytes": 3027284,
+      "sha256": "5982f231d2e44abf79920bfbe615de053d050647dee1034906948ab76bf59cd1"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/features.json",
+      "kind": "file",
+      "bytes": 666,
+      "sha256": "bdbfc160490e94506d117c82b151bf0adbd9943e775bcaad9ba8621281c0d459"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/initial/model.json",
+      "kind": "file",
+      "bytes": 11328422,
+      "sha256": "090f8c1fcb846dcd5227190b9fab914dc0c7df4f0a3934d281bac05126dd7c7d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/initial/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391445,
+      "sha256": "743522abedfec803f444e76b35adec739bf1ea2df21763bb8c6f90f67eb9d0fc"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/initial/report.json",
+      "kind": "file",
+      "bytes": 6021,
+      "sha256": "babfddd12fabbbcdb0e6550e99c4768964660752aa08846040512dfe944b7fc1"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-02/model.json",
+      "kind": "file",
+      "bytes": 11328102,
+      "sha256": "76bb7c9422dbab873207108856e8672ec9f27b461fdf32b1144ea52f0fb09560"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-02/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391131,
+      "sha256": "32739036c3256efc4dcdd217ff1eb25b56476ff702d0d575c293defcadc1395d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-02/report.json",
+      "kind": "file",
+      "bytes": 6027,
+      "sha256": "6f3a8a9c9d504307aa57265199e9c12abbb10123b1f3f2f4b0980eae015f157c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-02/solve.json",
+      "kind": "file",
+      "bytes": 124191,
+      "sha256": "2400a001386906a108bd0ab9aadd8ff4c4c89fad7a8196cf00b7a15c79aa61b7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-02/solve.npz",
+      "kind": "file",
+      "bytes": 57203,
+      "sha256": "33aa1d13ec86628afd927958eb8bc058e5aa42ddfe90a85c743d10e162e88508"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-03/model.json",
+      "kind": "file",
+      "bytes": 11327174,
+      "sha256": "bef0a7d19c916ed7bcbbc28b24d4a2411882c8fb098dbc1de166d3e06ef99d1f"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-03/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391139,
+      "sha256": "6116917d248b62bdc1ab4bc2ef5fac17a9435b5a6482cd306dcdda311fc8faff"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-03/report.json",
+      "kind": "file",
+      "bytes": 6021,
+      "sha256": "2e203a7a59e144a5f48ca88dccd63a58835c5573c840cf466497c0ef9c21c1f0"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-03/solve.json",
+      "kind": "file",
+      "bytes": 124193,
+      "sha256": "4003f40d2dfb5adc8c7d613708ed2fb0aa824213c5e00e43806da37b0f06f927"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-03/solve.npz",
+      "kind": "file",
+      "bytes": 57293,
+      "sha256": "dc9084238dd6348bddc47eafa417098510f24c6be1d69c2bfbda4f6d5323b9b9"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-04/model.json",
+      "kind": "file",
+      "bytes": 11327170,
+      "sha256": "cdffdff9d2cd057ef5815b348536afd07c4d6e1504e6976a5c05420f71fe607b"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-04/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391304,
+      "sha256": "2a2b84893a08ed4f609be0887f5d369e27bb07f384361ff6d98b6eb538ed626e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-04/report.json",
+      "kind": "file",
+      "bytes": 6028,
+      "sha256": "3703aae7feab457ee8e43f3fc958d3b9f9031c89de1d5c2ad0281170a46afb23"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-04/solve.json",
+      "kind": "file",
+      "bytes": 124196,
+      "sha256": "bd53193c76cae5840b6046562c36af91722d37b36e69370c8d314b88e8950467"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-04/solve.npz",
+      "kind": "file",
+      "bytes": 57322,
+      "sha256": "2e18bd45b014f78ff3071c6f4012e5dbd55311e039c0317987bd46447d95a76c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-05/model.json",
+      "kind": "file",
+      "bytes": 11327170,
+      "sha256": "cdffdff9d2cd057ef5815b348536afd07c4d6e1504e6976a5c05420f71fe607b"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-05/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391304,
+      "sha256": "2a2b84893a08ed4f609be0887f5d369e27bb07f384361ff6d98b6eb538ed626e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-05/report.json",
+      "kind": "file",
+      "bytes": 6028,
+      "sha256": "3703aae7feab457ee8e43f3fc958d3b9f9031c89de1d5c2ad0281170a46afb23"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-05/solve.json",
+      "kind": "file",
+      "bytes": 124194,
+      "sha256": "e33e122690f265232c790c790feec8d4264bb574058ad149c49e092a79ce3f17"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-05/solve.npz",
+      "kind": "file",
+      "bytes": 57322,
+      "sha256": "2e18bd45b014f78ff3071c6f4012e5dbd55311e039c0317987bd46447d95a76c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-06/model.json",
+      "kind": "file",
+      "bytes": 11327170,
+      "sha256": "cdffdff9d2cd057ef5815b348536afd07c4d6e1504e6976a5c05420f71fe607b"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-06/prediction-0000.npz",
+      "kind": "file",
+      "bytes": 3391304,
+      "sha256": "2a2b84893a08ed4f609be0887f5d369e27bb07f384361ff6d98b6eb538ed626e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-06/report.json",
+      "kind": "file",
+      "bytes": 6028,
+      "sha256": "3703aae7feab457ee8e43f3fc958d3b9f9031c89de1d5c2ad0281170a46afb23"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-06/solve.json",
+      "kind": "file",
+      "bytes": 124194,
+      "sha256": "2adeb686766ef031ed0c0366205d58f45bbefe3594416bbc86224b1b040db02f"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/plain/rcond-1e-06/solve.npz",
+      "kind": "file",
+      "bytes": 57322,
+      "sha256": "2e18bd45b014f78ff3071c6f4012e5dbd55311e039c0317987bd46447d95a76c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/selection.json",
+      "kind": "file",
+      "bytes": 81580,
+      "sha256": "0b0c8a62fd07e6b8ba24452395e4ef9f7e308972710dea8425f34698a4fd1101"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_context_graph.py",
+      "kind": "file",
+      "bytes": 2457,
+      "sha256": "f205c512079c988761ab9a56e77d7a4f063d3a2b775f7150bb6fa1aa5effe1a2"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 5560,
+      "sha256": "385324f976be255a53c42839716888f52b18e2ddce0386a0660b3fe49886866b"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_region_objective.py",
+      "kind": "file",
+      "bytes": 7718,
+      "sha256": "cc8f21efe20870136ca44289e20d08a79d5640320fe792b97d28b758d7dbe2b4"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_regional_weights.py",
+      "kind": "file",
+      "bytes": 1997,
+      "sha256": "cd74146e98d31ff0b35812e65e75580b4d59a47b2e217a09233460ee69e7d7fc"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_response_operator.py",
+      "kind": "file",
+      "bytes": 7050,
+      "sha256": "7bc216ae6e9ed01af79608e145f145c8304bcc793d45e9161cc7eaac7d34f098"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 2694,
+      "sha256": "7e64ceb6016a8ea844704b5d9873e4c997c8e01c21d154c2e74bd08171af450a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_spatial_response.py",
+      "kind": "file",
+      "bytes": 5215,
+      "sha256": "2d73ee4e5bc2c8480a46dc761510de170b2dd09e0b4f04267589e9ddef9604ba"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/coronary_temporal_objective.py",
+      "kind": "file",
+      "bytes": 2619,
+      "sha256": "62ebc72136e7546a6159366fef46a17dadb52fe9449b8a428e4b4f47e8049e93"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/diagnose_coronary_representation.py",
+      "kind": "file",
+      "bytes": 15240,
+      "sha256": "55a6d3096d1fbc57823a3253cdf6ab69f63e886ff83e5b498e5da4c5f6657a87"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/finetune_coronary_regions.py",
+      "kind": "file",
+      "bytes": 10467,
+      "sha256": "9235b91c9f1907f54786f904240e08750bc740de423aa173a6e106fdbbb39b74"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/fit_coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 10600,
+      "sha256": "1e17234b3174c0574c5d5e421ede79d62e3b43a93d3d4622e6bc10c285d1d6d0"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/fit_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 12270,
+      "sha256": "e836d6668afafd0068fc5b8ecc4f61b90ea245e576de7adf03bf9c67731f7a6c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/meshgraphnet_reference.py",
+      "kind": "file",
+      "bytes": 7263,
+      "sha256": "1cf903b4fe3058057dddfcd6e261a04dceae38a74cf00e4482dfff4d5151a784"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/prepare_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 16218,
+      "sha256": "9ec5590f621ae3593ab0e09d914befe3584cf43ea5aee92fb183925f68f99b21"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/prepare_coronary_directions.py",
+      "kind": "file",
+      "bytes": 3708,
+      "sha256": "8a805e012b7538afde214d2f3dd09c2f140d1b66f9b88b7abded640adac23cca"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/prepare_coronary_port_features.py",
+      "kind": "file",
+      "bytes": 6075,
+      "sha256": "5de2631b9abe54f209b149ce0630c27f74078d40c82bc7e3d5b3de82eef580d6"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/prepare_coronary_reference.py",
+      "kind": "file",
+      "bytes": 12645,
+      "sha256": "f10e5620f1bcab2eba831ce2a92b9d5b46cb44d7c001251d1cc16ce1147bce05"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/prepare_coronary_regions.py",
+      "kind": "file",
+      "bytes": 12117,
+      "sha256": "f10bbe0b5dcd5e1690b35ce3c793f842b0ee28324a205ecb81c2d700404f38de"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/refine_coronary_features.py",
+      "kind": "file",
+      "bytes": 7966,
+      "sha256": "08ab93eb254c9c1a2f7e671a9dc469ea0599adac846a0a78da70a591ef34c983"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/refine_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 11182,
+      "sha256": "0ffeddaa051c84081050534579b19ad47d06a0e7e61cfd07e7d79038d4a41711"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/run_coronary_native.py",
+      "kind": "file",
+      "bytes": 5062,
+      "sha256": "e205e462d80f2f845aca8f5d35fd0f9f027146574b8376f811019284d50b150c"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/train_coronary_boundary.py",
+      "kind": "file",
+      "bytes": 29586,
+      "sha256": "efd0a044272a2ece577cd6d55abacbc0c146811fdf97be8c2f8b386e221329d5"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/train_coronary_response.py",
+      "kind": "file",
+      "bytes": 11622,
+      "sha256": "2c689bdc3f5f360b1f8c88059c9324953b042a05fd554abf6eb9589edc0ecb71"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/train_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 10858,
+      "sha256": "9422d5fa6d1235ff5df5c4e6cd4a2805556c393a43e8534e2bedcc7bbfcc336f"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/train_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 9628,
+      "sha256": "06ea88f2d352817c72285372ed026f55c2ecbb2f3429e4f5fa6b699b69252bd8"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/train_pulsatile_meshgraphnet.py",
+      "kind": "file",
+      "bytes": 19990,
+      "sha256": "e923eb428d6564f4fc46f6d8ac65a4aaae2b251afc3eab39e94a4e7538ba4224"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_finetune.py",
+      "kind": "file",
+      "bytes": 12476,
+      "sha256": "706b889ea115269ef6e3cd26888ed39ace65658e08fd90588b7553e714ea3ea9"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_linear_heads.py",
+      "kind": "file",
+      "bytes": 16610,
+      "sha256": "096e47bb8ea442169cbcd5ec5456633780e704107703e33148dc1c39b3ef81c8"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_refinement.py",
+      "kind": "file",
+      "bytes": 7723,
+      "sha256": "dc902ec69db4c6ef2be5bd1539641544cc678058e172ed82fbe310041f360d2a"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_representation.py",
+      "kind": "file",
+      "bytes": 13947,
+      "sha256": "74519c00e8ece69637463cf7d62a13dcb815c21fa986b112357285e22ee95c6d"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_response.py",
+      "kind": "file",
+      "bytes": 15304,
+      "sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_spatial.py",
+      "kind": "file",
+      "bytes": 16483,
+      "sha256": "6e99790a62c7afd8434157b151d5ba76ed5cfbe8c052cfd88b1f6a1a052c5bd7"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_spatial_heads.py",
+      "kind": "file",
+      "bytes": 18945,
+      "sha256": "f5a7deb11a9e3355cf75b06d641667bb9082e89c5a73eaa84eb4775e03c02792"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_spatial_refinement.py",
+      "kind": "file",
+      "bytes": 15025,
+      "sha256": "cf85f67887af039a533331e8beafedf8728c4e556004ee7401dd0016b6670ab5"
+    },
+    {
+      "path": "data/coronary-spatial-heads-validation/fit/sources/validate_coronary_temporal.py",
+      "kind": "file",
+      "bytes": 12864,
+      "sha256": "b38ef21afec7e707b63f404c159e377f581490a93d68c2d721a2688bae14c1df"
+    }
+  ],
+  "external_assets": "Private research backup only. No public redistribution license or patient/clinical validation is asserted.",
+  "parts": [
+    {
+      "name": "heart-coronary-spatial-heads-2026-10-26.tar.zst.part-001",
+      "bytes": 120911692,
+      "sha256": "488fc62edfe7852265e84f3ecd5a1b38f07e8b23a855684bf8a8d03420af12aa"
+    }
+  ]
+}
