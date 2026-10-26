@@ -7,6 +7,7 @@
 pub mod contract;
 mod graph;
 mod inference;
+pub mod meshgraphnet;
 pub mod preprocess;
 
 pub use burn_ndarray::NdArray;

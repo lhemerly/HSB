@@ -1,0 +1,641 @@
+{
+  "passed": true,
+  "kind": "procedural_3d_graph_authored_untrained_coefficients",
+  "nodes": 28,
+  "edges": [
+    111,
+    14
+  ],
+  "native": {
+    "backend": {
+      "kind": "Burn NdArray CPU f32"
+    },
+    "inference_including_graph_upload_readback_seconds": [
+      0.0004798,
+      0.000452715
+    ],
+    "kind": "normalized_model_space_tensors",
+    "maximum_repeat_difference": 0.0,
+    "nodes": 28,
+    "output_columns": 4,
+    "schema": "meshgraphnets-encode-process-decode-normalized-v1",
+    "trace": [
+      {
+        "file": "stage-00.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": "node_encoding"
+      },
+      {
+        "file": "stage-01.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "edge_encoding": {
+            "set": 0
+          }
+        }
+      },
+      {
+        "file": "stage-02.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "edge_encoding": {
+            "set": 1
+          }
+        }
+      },
+      {
+        "file": "stage-03.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-04.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-05.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-06.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-07.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-08.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-09.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-10.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-11.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-12.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-13.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-14.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-15.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-16.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-17.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-18.f32",
+        "shape": [
+          28,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-19.f32",
+        "shape": [
+          111,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-20.f32",
+        "shape": [
+          14,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-21.f32",
+        "shape": [
+          28,
+          4
+        ],
+        "stage": "decoded"
+      }
+    ],
+    "traced_inference_including_io_seconds": 0.001254894
+  },
+  "stage_errors": [
+    {
+      "stage": "node_encoding",
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.4234696344501575e-07,
+      "maximum_absolute_error": 4.76837158203125e-07,
+      "maximum_error_over_reference_peak": 1.8006299323755422e-07,
+      "native_sha256": "40f6d063e5a4081d3f64eb8361548f716189f5b286cfb89bc08ca243a5b3a398"
+    },
+    {
+      "stage": {
+        "edge_encoding": {
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 8.368560881378908e-08,
+      "maximum_absolute_error": 2.384185791015625e-07,
+      "maximum_error_over_reference_peak": 9.638256940508823e-08,
+      "native_sha256": "f2334198698e60b99e1f18869a19641890c7911c53c7cbec28e9010afe7cb161"
+    },
+    {
+      "stage": {
+        "edge_encoding": {
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 1.3282488844890543e-07,
+      "maximum_absolute_error": 3.5762786865234375e-07,
+      "maximum_error_over_reference_peak": 1.5598993552935966e-07,
+      "native_sha256": "57bcd8e90f21020364badf7c8a8f54edba5ea13c36ff4f4107ed8967fc269178"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 1.570349039594197e-07,
+      "maximum_absolute_error": 1.0728836059570312e-06,
+      "maximum_error_over_reference_peak": 3.596640737551127e-07,
+      "native_sha256": "d880d0a57bf50ba36802a6f689777fa66da96c631ed60bc0d32f3166aff40c89"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 0,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 2.2444123524297412e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 4.0947328734470597e-07,
+      "native_sha256": "b836020ece4b73b147893a4198fa142a4d47f0c84d9147903aed3f8eb7522b4e"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 0
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.5105304146599752e-07,
+      "maximum_absolute_error": 5.364418029785156e-07,
+      "maximum_error_over_reference_peak": 2.2828511410603142e-07,
+      "native_sha256": "22adbb056fcd210ad3269d02bd0a9a2455eba9a0d546607538acc313a50c2aec"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 0
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.312839783785293e-07,
+      "maximum_absolute_error": 7.152557373046875e-07,
+      "maximum_error_over_reference_peak": 1.7121270644828145e-07,
+      "native_sha256": "d5d6f7934fc8bd1a42e8cc2ce23088e7cc8fcd1b2734ecc6029e852bccc7d38e"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 1.207445603538911e-07,
+      "maximum_absolute_error": 1.0728836059570312e-06,
+      "maximum_error_over_reference_peak": 2.700012582058632e-07,
+      "native_sha256": "2b07dab50121aa7a758588162b27dcbb4f294b24de811f79025dcc0e6ebae7e8"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 0,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 1.5934702147621124e-07,
+      "maximum_absolute_error": 1.0132789611816406e-06,
+      "maximum_error_over_reference_peak": 2.5251598010245373e-07,
+      "native_sha256": "caabe192f259426cdc9128c0ee79640b61597011331442a60fd2f1a0a521a5be"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 1.9921089076512157e-07,
+      "maximum_absolute_error": 1.1026859283447266e-06,
+      "maximum_error_over_reference_peak": 3.8833803663173805e-07,
+      "native_sha256": "ab30b6b6fdd2e0786b9b404cd17c10e8053f926bf4f8fcad9704d52302fc4f0a"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 1,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 2.3301896231255966e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 4.6021160069188213e-07,
+      "native_sha256": "4127129f2f904e8c1bbdf831d07f5c80ae2baa36118a8dbf05ee7448e1cfa5ac"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 1
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 2.0017239216457524e-07,
+      "maximum_absolute_error": 8.344650268554688e-07,
+      "maximum_error_over_reference_peak": 3.3703455047102023e-07,
+      "native_sha256": "4a92af817e49aea36a8511b5573574e502bd052ad0f1d8b28cb66b5dea72c722"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 1
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.3771846156941077e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 1.6772084810394937e-07,
+      "native_sha256": "92afd32eb90fb52466fe695e8b8eb880344f08ea269f8f38c023498b5f5ec0fd"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 1.4425725926301313e-07,
+      "maximum_absolute_error": 1.430511474609375e-06,
+      "maximum_error_over_reference_peak": 3.269348193320046e-07,
+      "native_sha256": "4813b76caf4aa72c33de119bdfc5a2a37a473b010e6469b96fe0b8ae1bc33983"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 1,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 1.6771526401470332e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 2.0609913285850842e-07,
+      "native_sha256": "56de45fd3fa8c80ac777d85ed5e2fd5ffda754c7da9c569174861ed7e3cbd17b"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 2.6848356024795124e-07,
+      "maximum_absolute_error": 1.5497207641601562e-06,
+      "maximum_error_over_reference_peak": 7.058794655428197e-07,
+      "native_sha256": "98040b05f264f6043b9d5685894339770db227b7c92b7c5a3c393221f6c41513"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 2,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 2.964315539569046e-07,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 3.667882080525417e-07,
+      "native_sha256": "c578b283d41c1a0b3c42d91577dbd0e333ee524f296f47f52531ff2ae5c3689f"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 2
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.9016913117452805e-07,
+      "maximum_absolute_error": 8.940696716308594e-07,
+      "maximum_error_over_reference_peak": 3.0695023739122095e-07,
+      "native_sha256": "5aaf1d528bf9b13d8a8c8d8efaf7ee7ff637592f02d58eb19f60682afcae2a6a"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 2
+        }
+      },
+      "shape": [
+        28,
+        16
+      ],
+      "relative_l2": 1.7138367032849496e-07,
+      "maximum_absolute_error": 1.430511474609375e-06,
+      "maximum_error_over_reference_peak": 2.439419060482143e-07,
+      "native_sha256": "56d189163fea9108e4dd47031a6fa71a08937ba43501b44d29bbf50ad2fed0db"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        111,
+        16
+      ],
+      "relative_l2": 1.8793108393028146e-07,
+      "maximum_absolute_error": 1.6689300537109375e-06,
+      "maximum_error_over_reference_peak": 3.29270697391574e-07,
+      "native_sha256": "7e65c00ba4e3137a6e76a63c8bc0b02a91f14381fd64f2258d85966687a51b19"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 2,
+          "set": 1
+        }
+      },
+      "shape": [
+        14,
+        16
+      ],
+      "relative_l2": 2.008681866961055e-07,
+      "maximum_absolute_error": 1.5795230865478516e-06,
+      "maximum_error_over_reference_peak": 3.157012102721597e-07,
+      "native_sha256": "6ef6a543238af0db3b606df2737e2b0364215d84cb433f63ba08c3d40ee806df"
+    },
+    {
+      "stage": "decoded",
+      "shape": [
+        28,
+        4
+      ],
+      "relative_l2": 1.9208184530446968e-07,
+      "maximum_absolute_error": 1.2665987014770508e-07,
+      "maximum_error_over_reference_peak": 1.8648476050924994e-07,
+      "native_sha256": "5644e189aee5bc2aabb8efcd60dc053dcca43fdb43bd1da764caae783ee69d52"
+    }
+  ],
+  "scientific_accuracy_evaluation": false,
+  "acceptance": {
+    "relative_l2": 2e-05,
+    "maximum_error_over_reference_peak": 5e-05,
+    "per_element_absolute": 3e-05,
+    "per_element_relative": 2e-05,
+    "minimum_untraced_repeats": 2,
+    "maximum_repeat_difference": 0.0
+  },
+  "reference_manifest_sha256": "efa68334de9c97608e6c9e2f45f385d0f5dd3a32f495343fdd73ab77496d3edd",
+  "native_manifest_sha256": "76d1b9be02263cedfa5d5bb4e99780dbf4983c51bc394f5a93cf3143a190ba14"
+}

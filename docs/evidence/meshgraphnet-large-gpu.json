@@ -1,0 +1,646 @@
+{
+  "passed": true,
+  "kind": "procedural_3d_graph_authored_untrained_coefficients",
+  "nodes": 68922,
+  "edges": [
+    403443,
+    34461
+  ],
+  "native": {
+    "backend": {
+      "api": "Vulkan",
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "kind": "Burn Wgpu f32",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)"
+    },
+    "inference_including_graph_upload_readback_seconds": [
+      0.219685199,
+      0.219156945
+    ],
+    "kind": "normalized_model_space_tensors",
+    "maximum_repeat_difference": 0.0,
+    "nodes": 68922,
+    "output_columns": 4,
+    "schema": "meshgraphnets-encode-process-decode-normalized-v1",
+    "trace": [
+      {
+        "file": "stage-00.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": "node_encoding"
+      },
+      {
+        "file": "stage-01.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "edge_encoding": {
+            "set": 0
+          }
+        }
+      },
+      {
+        "file": "stage-02.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "edge_encoding": {
+            "set": 1
+          }
+        }
+      },
+      {
+        "file": "stage-03.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-04.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-05.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-06.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-07.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-08.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 0
+          }
+        }
+      },
+      {
+        "file": "stage-09.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-10.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-11.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-12.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-13.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-14.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 1
+          }
+        }
+      },
+      {
+        "file": "stage-15.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-16.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "edge_delta": {
+            "set": 1,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-17.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "node_delta": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-18.f32",
+        "shape": [
+          68922,
+          16
+        ],
+        "stage": {
+          "processed_nodes": {
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-19.f32",
+        "shape": [
+          403443,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 0,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-20.f32",
+        "shape": [
+          34461,
+          16
+        ],
+        "stage": {
+          "processed_edges": {
+            "set": 1,
+            "step": 2
+          }
+        }
+      },
+      {
+        "file": "stage-21.f32",
+        "shape": [
+          68922,
+          4
+        ],
+        "stage": "decoded"
+      }
+    ],
+    "traced_inference_including_io_seconds": 0.949341064
+  },
+  "stage_errors": [
+    {
+      "stage": "node_encoding",
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 9.489479348656759e-08,
+      "maximum_absolute_error": 9.5367431640625e-07,
+      "maximum_error_over_reference_peak": 3.4087232124421126e-07,
+      "native_sha256": "7eaab63f2453623f4634bff3c3f51a54813b0e95dcf5f1004f8d8ee7fe2c2381"
+    },
+    {
+      "stage": {
+        "edge_encoding": {
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 7.63033111511097e-08,
+      "maximum_absolute_error": 4.76837158203125e-07,
+      "maximum_error_over_reference_peak": 2.1142060268402684e-07,
+      "native_sha256": "1012613c94ca41bcf5e8c5614e0fb718af9de9f15eefa32fa94531765147ea55"
+    },
+    {
+      "stage": {
+        "edge_encoding": {
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 7.082332057684014e-08,
+      "maximum_absolute_error": 3.5762786865234375e-07,
+      "maximum_error_over_reference_peak": 1.5686663292988281e-07,
+      "native_sha256": "8fee7acb466237d986944482d28f025a2bb3e11e49efaa0ca93ba79144d768c0"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 1.3899706342633876e-07,
+      "maximum_absolute_error": 1.5497207641601562e-06,
+      "maximum_error_over_reference_peak": 5.103031781838954e-07,
+      "native_sha256": "cbcf1a239ed3e0b72a1ebf623b1da206a2b5f3cda0a70cdd88c80a8ef611f538"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 0,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 2.171962908807325e-07,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "maximum_error_over_reference_peak": 6.460304617898419e-07,
+      "native_sha256": "c9cb35818fa7e411baaf295d48da8ec82df4389c2f4a46c7e7c94e43cad7b8c5"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 0
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 1.388275385221914e-07,
+      "maximum_absolute_error": 1.1920928955078125e-06,
+      "maximum_error_over_reference_peak": 4.913109689890412e-07,
+      "native_sha256": "10fc6513fe2e41f5adfb4ba5f9a1b56749eea2561ce4af1ffc97cd55f5915e01"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 0
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 1.0966271886030982e-07,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "maximum_error_over_reference_peak": 3.8594667799291516e-07,
+      "native_sha256": "bbb67965e00d445288da216fbfd9a41ea7e9fa2a85fea6a71c10dbbfec79b1f3"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 0,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 1.0263239562847385e-07,
+      "maximum_absolute_error": 1.6689300537109375e-06,
+      "maximum_error_over_reference_peak": 3.8402702145789386e-07,
+      "native_sha256": "e15a62ccf2d9f83377574c8ba188ce57aa2c8fa63a6c2e836841184a4cf4f4cf"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 0,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 1.577881857762531e-07,
+      "maximum_absolute_error": 1.9073486328125e-06,
+      "maximum_error_over_reference_peak": 4.410404452832544e-07,
+      "native_sha256": "33d3b3a406602f84c5762bfe117dca49093a75147126387d4b16b3c3f50f5ea6"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 2.032434743495294e-07,
+      "maximum_absolute_error": 1.6689300537109375e-06,
+      "maximum_error_over_reference_peak": 5.802241538528997e-07,
+      "native_sha256": "fa01d8ab416a8e2d5ec05ea85e40516c33c40c1ff5d6fb5837764d68df1dc729"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 1,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 2.4029989505321044e-07,
+      "maximum_absolute_error": 1.5497207641601562e-06,
+      "maximum_error_over_reference_peak": 7.389757886520149e-07,
+      "native_sha256": "44e3d9d909eaa87cec3f69d9819b73aea83ceeebb165bea52875396a008d4449"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 1
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 2.0099532515788972e-07,
+      "maximum_absolute_error": 2.205371856689453e-06,
+      "maximum_error_over_reference_peak": 8.012016118617336e-07,
+      "native_sha256": "77696b62c3e61d161d68efc738f8b2f1ec0cac91a0a44eca219c5f0e53f5ecf2"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 1
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 1.305526474053411e-07,
+      "maximum_absolute_error": 2.384185791015625e-06,
+      "maximum_error_over_reference_peak": 3.650514090947886e-07,
+      "native_sha256": "50381f63e841a35af638ce39624c22f946e4b707f1935c7dc8a4941b2a984c85"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 1,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 1.402034828438588e-07,
+      "maximum_absolute_error": 2.6226043701171875e-06,
+      "maximum_error_over_reference_peak": 5.276259174455384e-07,
+      "native_sha256": "df843f32b675da15710848094070669e9fcee027eb50e420bdb3f14c6b3ff458"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 1,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 1.936032730359149e-07,
+      "maximum_absolute_error": 2.384185791015625e-06,
+      "maximum_error_over_reference_peak": 5.297472131058613e-07,
+      "native_sha256": "bdfbc9e90db45a36e7f1a35888df825c29c4c2698bad3981bf0a3bb260cd747d"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 2.57915953981326e-07,
+      "maximum_absolute_error": 2.86102294921875e-06,
+      "maximum_error_over_reference_peak": 1.3214261094858794e-06,
+      "native_sha256": "7cee9b061c21a40a77db140722b7772926ed06c27acfba7858c05e6afa1f4196"
+    },
+    {
+      "stage": {
+        "edge_delta": {
+          "step": 2,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 2.544361557914609e-07,
+      "maximum_absolute_error": 2.3245811462402344e-06,
+      "maximum_error_over_reference_peak": 8.226967086815766e-07,
+      "native_sha256": "2531bd099ce186c0843e5f3653d2050204d0570d0a72f3ab4b90b3c4d55b7608"
+    },
+    {
+      "stage": {
+        "node_delta": {
+          "step": 2
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 1.9793230626530848e-07,
+      "maximum_absolute_error": 2.384185791015625e-06,
+      "maximum_error_over_reference_peak": 8.104133578164612e-07,
+      "native_sha256": "e6292821e132f707c0e41de43df1b25560c317f0e6a29942cf24259fb48ece70"
+    },
+    {
+      "stage": {
+        "processed_nodes": {
+          "step": 2
+        }
+      },
+      "shape": [
+        68922,
+        16
+      ],
+      "relative_l2": 1.675336040190616e-07,
+      "maximum_absolute_error": 2.86102294921875e-06,
+      "maximum_error_over_reference_peak": 3.9849787554140916e-07,
+      "native_sha256": "c1c05d0ac797e65573c6f4039eed55cb9d3664d8a28cc6f787ed663f5ba73542"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 2,
+          "set": 0
+        }
+      },
+      "shape": [
+        403443,
+        16
+      ],
+      "relative_l2": 1.7401890108867816e-07,
+      "maximum_absolute_error": 3.039836883544922e-06,
+      "maximum_error_over_reference_peak": 6.310114356099104e-07,
+      "native_sha256": "a2b490811444e89382d8c92192e1f7371be7f71e2773bcbb88f99916b2c71da3"
+    },
+    {
+      "stage": {
+        "processed_edges": {
+          "step": 2,
+          "set": 1
+        }
+      },
+      "shape": [
+        34461,
+        16
+      ],
+      "relative_l2": 1.9139008972231624e-07,
+      "maximum_absolute_error": 2.86102294921875e-06,
+      "maximum_error_over_reference_peak": 4.753331411931147e-07,
+      "native_sha256": "0645efa8e15ee7160fca7ea1aaee38163a2543aac3f7ef3f9b33558e6b38a8e3"
+    },
+    {
+      "stage": "decoded",
+      "shape": [
+        68922,
+        4
+      ],
+      "relative_l2": 1.9398842888395132e-07,
+      "maximum_absolute_error": 3.2782554626464844e-07,
+      "maximum_error_over_reference_peak": 4.826664389651176e-07,
+      "native_sha256": "d8c62e9987ba24deae04ceb37c31fb1d3f160e891ac9e50b2056dd0de89d3314"
+    }
+  ],
+  "scientific_accuracy_evaluation": false,
+  "acceptance": {
+    "relative_l2": 2e-05,
+    "maximum_error_over_reference_peak": 5e-05,
+    "per_element_absolute": 3e-05,
+    "per_element_relative": 2e-05,
+    "minimum_untraced_repeats": 2,
+    "maximum_repeat_difference": 0.0
+  },
+  "reference_manifest_sha256": "74af0a2762c67488864040fe9dbcfe59c6c265d871e3f6785114d76b10c59f52",
+  "native_manifest_sha256": "56e842f18c7d8cc04065bd49cfbdc017d357e4d30e28807d9889723b93d48620"
+}

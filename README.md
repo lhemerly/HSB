@@ -4,6 +4,12 @@ Modular native Rust implementation of the [system specification](cardiovascular_
 
 A [pinned public pulsatile CFD reference](docs/public-pulsatile-reference.md) now provides inspected pressure/velocity data for model preparation. Its timing, unit metadata and volume connectivity remain explicit integration gaps; no pressure-capable weights or physiological API output are claimed.
 
+The separate [normalized MeshGraphNet core](docs/meshgraphnet.md) provides a general
+multigraph encode-process-decode operator with bounded CPU/Vulkan inference. Its
+procedural reference fixtures use authored untrained coefficients. Trained
+pressure/velocity weights, physical feature mappings and unsteady coupling remain
+unfinished.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
@@ -29,7 +35,7 @@ Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. T
 | `hemo-solver-0d` | Adaptive ODE integration, RCR circuits, compliant chamber/valve networks, parallel cases | Core |
 | `hemo-solver-1d` | Elastic wave networks, characteristic junctions, RCR/external ODE coupling and conservative restrictions | Core |
 | `hemo-fields` | SI tetrahedral velocity gradients, boundary flow, wall traction and temporal shear metrics for supplied fields | Core, Geometry |
-| `hemo-surrogate-3d` | Experimental released SEGNN velocity inference with Burn CPU/optional GPU backends, native labelled-volume preprocessing and versioned source-unit records | Core |
+| `hemo-surrogate-3d` | Released experimental SEGNN velocity adapter, labelled-volume preprocessing, and a separate normalized MeshGraphNet core with CPU/optional Vulkan inference | Core |
 | `hemo-coupling` | Closed chamber/vascular circulation, shared 0D/1D stages, valve ports and volume exchange | Core, Solver 0D, Solver 1D |
 | `hemo-twin-state` | Anatomy-to-network assembly, revision ownership, ROI state and cancellable simulation transactions | Core, Geometry, Interventions, 0D/1D Solvers, Coupling, Dataset |
 | `hemo-lifecycle` | Owned sessions, idle expiry, worker leases, scientific checkpoints, crash recovery and publication retries | Core, Interventions, Twin State, Dataset |
