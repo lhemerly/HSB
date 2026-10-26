@@ -4,12 +4,13 @@ Modular native Rust implementation of the [system specification](cardiovascular_
 
 A [pinned public pulsatile CFD reference](docs/public-pulsatile-reference.md) now provides inspected pressure/velocity data for model preparation. Its timing, unit metadata and volume connectivity remain explicit integration gaps; no pressure-capable weights or physiological API output are claimed.
 
-The latest [training-only representation diagnostics](docs/coronary-representation.md)
-identify substantial spatial fitting error and poor temporal-block transfer even
-within the admitted training cohort. Fixed per-anatomy fits and independent
-audits are preserved; no new transferable model is accepted and the reserved
-evaluation remains sealed. See the [current checkpoint](docs/checkpoint-current.md)
-for completed modules, remaining work and private artifact backups.
+The [training-only representation diagnostics](docs/coronary-representation.md)
+led to a new [geometry-conditioned response operator](docs/coronary-response-operator.md).
+Its shared model reduces training velocity errors to 13–19%, but regional errors
+still reach 52%; it remains unaccepted and validation/evaluation fields stay
+closed. Independent equations, coefficient round trips and frozen-model replay
+pass. See the [current checkpoint](docs/checkpoint-current.md) for completed
+modules, remaining work and private artifact backups.
 
 The separate [normalized MeshGraphNet core](docs/meshgraphnet.md) provides a general
 multigraph encode-process-decode operator with bounded CPU/Vulkan inference. Its

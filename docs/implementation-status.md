@@ -4,7 +4,16 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [training-only representation diagnostics](coronary-representation.md)
+The [geometry-conditioned response prototype](coronary-response-operator.md)
+separates static spatial kernels from boundary-history contraction. Its shared
+model reaches 18.871%, 16.693% and 13.334% global training velocity error after
+3,000 full-trajectory updates; regional errors still reach 51.828%, so validation
+and reserved evaluation remain closed. The final check record pins 329 sources,
+with all preceding 326 unchanged. Corrected independent evaluation passes exact
+coefficient/replay checks; the initial floating-layout auditor failure is
+preserved. No native integration or scientifically accepted model is claimed.
+
+The preceding [training-only representation diagnostics](coronary-representation.md)
 add an isolated temporal response and per-anatomy fitting audit. All preceding
 324 sources are unchanged; the new record pins 326 sources and four successful
 commands. Additional fixed-length fits reduce training velocity errors to

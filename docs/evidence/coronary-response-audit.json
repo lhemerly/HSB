@@ -1,0 +1,68 @@
+{
+  "analytic": {
+    "checks": 18,
+    "gradient_check_input_elements": 132,
+    "serialized_geometry_stages": 11
+  },
+  "script_sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e",
+  "audit": {
+    "selected_step": 3000,
+    "training_gate_passed": false,
+    "training_pinned_auditor_sha256": "a4fcc7bac3cf6f6bb9df12f428835838c80283d9be971919eb33a0efb9af92ea",
+    "current_auditor_sha256": "28b81006da760cfc042ce9dfabf70cd3159a42f155f3c540d7def25e24967e9e",
+    "cases": [
+      {
+        "case": "0136_H_CORO_KD",
+        "global": {
+          "normalized_mse": 0.03911946224380021,
+          "velocity_relative_l2": 0.18871179205643585,
+          "velocity_component_rmse_declared_m_s": 0.0567250194003469,
+          "pressure_rmse_declared_pa": 49.84383646362834,
+          "pressure_difference_relative_l2": 0.08787130889951952
+        },
+        "independent_geometry_stages": 19,
+        "kernels_exact": true,
+        "replay_exact": true,
+        "contraction_f64_max_absolute_error": 1.5609610066746882e-06,
+        "cached_cpu_all_frames_mean_seconds_10_repeats": 0.0002549687982536852
+      },
+      {
+        "case": "0140_H_CORO_KD",
+        "global": {
+          "normalized_mse": 0.016486078485083027,
+          "velocity_relative_l2": 0.16693170031954963,
+          "velocity_component_rmse_declared_m_s": 0.03874599296125148,
+          "pressure_rmse_declared_pa": 24.33083959612296,
+          "pressure_difference_relative_l2": 0.057941643981668386
+        },
+        "independent_geometry_stages": 19,
+        "kernels_exact": true,
+        "replay_exact": true,
+        "contraction_f64_max_absolute_error": 5.917803695965063e-07,
+        "cached_cpu_all_frames_mean_seconds_10_repeats": 0.00023824139789212494
+      },
+      {
+        "case": "0139_H_CORO_KD",
+        "global": {
+          "normalized_mse": 0.024937990072875175,
+          "velocity_relative_l2": 0.13334357713789893,
+          "velocity_component_rmse_declared_m_s": 0.03920492754901965,
+          "pressure_rmse_declared_pa": 56.525104168888426,
+          "pressure_difference_relative_l2": 0.08236290701384022
+        },
+        "independent_geometry_stages": 19,
+        "kernels_exact": true,
+        "replay_exact": true,
+        "contraction_f64_max_absolute_error": 1.3063643775623746e-06,
+        "cached_cpu_all_frames_mean_seconds_10_repeats": 0.00025335839891340586
+      }
+    ],
+    "training_metrics_checked": 39,
+    "validation_assets_loaded": false,
+    "validation": null,
+    "evaluation_assets_loaded": false,
+    "scientific_acceptance": false
+  },
+  "passed": true,
+  "wall_seconds": 2.7350919119780883
+}
