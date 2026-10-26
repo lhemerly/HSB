@@ -14,7 +14,13 @@ Independent equations, coefficient round trips and frozen-model replay pass.
 See the [current checkpoint](docs/checkpoint-current.md) for completed
 modules, remaining work and private artifact backups.
 
-The latest [training-gated validation](docs/coronary-velocity-gate.md) completes
+The latest [healthy-coronary import checkpoint](docs/coronary-healthy-preflight.md)
+preserves complete public project/result archives and a natively admitted project
+mesh with 701,795 vertices. Bounded codecs pass 63 checks, with exact native
+fixture fields on Rust 1.88/1.99. Full healthy result preparation remains
+unfinished; both failed attempts and the corrected reader are backed up.
+
+The latest model's [training-gated validation](docs/coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst
 regional velocity error reaches 19.502%. The frozen endpoint then fails
 validation, with 94.957% global and 155.405% regional velocity error and pressure

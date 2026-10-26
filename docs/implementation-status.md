@@ -4,7 +4,14 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-The latest [training-gated validation](coronary-velocity-gate.md) completes
+The latest [healthy-coronary import checkpoint](coronary-healthy-preflight.md)
+preserves acquired public archives, native project-mesh admission, 63 codec checks
+and native fixture parity on Rust 1.88/1.99. It pins 365 sources with all preceding
+359 unchanged. Full healthy result geometry/field import and independent audit
+remain pending; the corrected base64 reader has not yet been rerun on that case.
+This does not change any model or scientific acceptance decision.
+
+The latest model's [training-gated validation](coronary-velocity-gate.md) completes
 another fixed 5,000-call exact resume and passes every training gate: worst
 regional velocity error reaches 19.502%. The frozen endpoint then fails
 validation, with 94.957% global and 155.405% regional velocity error and pressure
