@@ -285,8 +285,10 @@ fn glb_vertex_fields_survive_an_independent_accessor_reader_and_gzip() {
         let view = accessor.view().unwrap();
         let start = view.offset() + accessor.offset();
         let values: Vec<_> = blob[start..start + 4 * expected.len()]
-            .chunks_exact(4)
-            .map(|b| f32::from_le_bytes(b.try_into().unwrap()))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|b| f32::from_le_bytes(*b))
             .collect();
         assert_eq!(values, expected);
     }

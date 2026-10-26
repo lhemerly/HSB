@@ -1,0 +1,42 @@
+{
+  "verified": true,
+  "recorded_utc": "2026-10-26T01:03:25.242735+00:00",
+  "checks_sha256": "ce64294034a511a3101b1a108c77fda77343827590563265c3288901b7243cd2",
+  "sources_verified": 251,
+  "command_logs_verified": 23,
+  "artifacts_verified": 6,
+  "native_binaries_verified": 3,
+  "reference_manifests_and_frozen_graphs_verified": 2,
+  "test_counts": {
+    "test-rust199": {
+      "passed": 318,
+      "failed": 0,
+      "ignored": 3
+    },
+    "test-msrv-cpu": {
+      "passed": 318,
+      "failed": 0,
+      "ignored": 0
+    },
+    "gpu-intervention": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "gpu-reductions": {
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    }
+  },
+  "documentation_sha256": {
+    "README.md": "852f15f56c9437dfadcf8397020a7108121cc845d4ac95f2aff728bd2b93cf03",
+    "docs/checkpoint-current.md": "2ee342d6f10104d2c18181063adee7b861e1cad6b3eab4daa7469cbb4d2d26b0",
+    "docs/implementation-status.md": "5d13373f7ccd520714e1b6466fb33697b08e503bd54d5f642d3525b2d8647454",
+    "docs/rust199-compatibility.md": "15dd8138425357e082a5d6b576bebd9f6850ad714fc1c0b3b2dafa5dea2a3c1a"
+  },
+  "local_document_links_checked": 156,
+  "verifier_sha256": "5d2b1ef3ac050ffcd42d451c958dd4664a33bfffb44eb252d3590e009cc80e01",
+  "full_system_complete": false,
+  "scientific_acceptance": false
+}

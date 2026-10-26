@@ -203,7 +203,9 @@ impl MeshBoolean for Boolmesh {
                 .collect();
             let triangles = raw
                 .hs
-                .chunks_exact(3)
+                .as_chunks::<3>()
+                .0
+                .iter()
                 .map(|h| [h[0].tail as u32, h[1].tail as u32, h[2].tail as u32])
                 .collect();
             let mut result = HalfEdgeMesh::new(TriangleMesh::new(vertices, triangles)?)?;

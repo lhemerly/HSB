@@ -13,7 +13,7 @@ pub(crate) fn parse(bytes: &[u8], output: &mut MeshBuilder) -> Result<()> {
                 return Err(Error::ResourceLimit("STL triangle count"));
             }
             output.check_vertices(product(count, 3, output.options.limits.vertices)?)?;
-            for triangle in bytes[84..].chunks_exact(50) {
+            for triangle in bytes[84..].as_chunks::<50>().0.iter() {
                 let mut indices = [0; 3];
                 for (i, index) in indices.iter_mut().enumerate() {
                     let at = 12 + 12 * i;

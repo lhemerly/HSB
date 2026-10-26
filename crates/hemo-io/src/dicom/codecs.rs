@@ -54,7 +54,7 @@ impl Codec {
                 // jpeg-decoder emits native-endian 16-bit samples; compressed
                 // DICOM uses Explicit VR Little Endian around the pixel stream.
                 if cfg!(target_endian = "big") && allocated == 16 {
-                    for value in output.chunks_exact_mut(2) {
+                    for value in output.as_chunks_mut::<2>().0 {
                         value.swap(0, 1);
                     }
                 }
@@ -87,7 +87,9 @@ pub(super) fn frame_ranges(
     }
     let offsets = data
         .offset_table
-        .chunks_exact(4)
+        .as_chunks::<4>()
+        .0
+        .iter()
         .map(|b| Endian::Little.u32(b).map(|v| v as usize))
         .collect::<Result<Vec<_>>>()?;
     if offsets[0] != 0 || offsets.windows(2).any(|w| w[0] >= w[1]) {

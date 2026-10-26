@@ -99,7 +99,9 @@ fn raw_union(left: &HalfEdgeMesh, right: &HalfEdgeMesh) -> Result<HalfEdgeMesh> 
         .collect();
     let faces = raw
         .hs
-        .chunks_exact(3)
+        .as_chunks::<3>()
+        .0
+        .iter()
         .map(|h| [h[0].tail as u32, h[1].tail as u32, h[2].tail as u32])
         .collect();
     HalfEdgeMesh::new(TriangleMesh::new(points, faces)?)

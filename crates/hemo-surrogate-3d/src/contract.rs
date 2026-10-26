@@ -114,7 +114,9 @@ impl ModelRecord {
                     if norm.epsilon != 1e-5
                         || norm.bias[12..].iter().any(|b| *b != 0.0)
                         || norm.weight[12..]
-                            .chunks_exact(3)
+                            .as_chunks::<3>()
+                            .0
+                            .iter()
                             .any(|v| v[0] != v[1] || v[1] != v[2])
                     {
                         return Err(Error::InvalidInput("SEGNN per-case normalization contract"));

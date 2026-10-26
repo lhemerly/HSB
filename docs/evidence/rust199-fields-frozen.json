@@ -1,0 +1,6 @@
+{
+  "passed": true,
+  "comparison": "All authored inputs and physical arrays exactly equal after excluding only measured wall times.",
+  "old_sha256": "68152b329f3bbca6761fd293a11938ef53da3b98bc76647f7a6ee690111677f3",
+  "new_sha256": "dcbb45e24a7b519b03217fb10e5f6272e63c184ba8d508aeb7e687135b6268e3"
+}

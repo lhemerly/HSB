@@ -99,7 +99,7 @@ pub(crate) fn parse(bytes: &[u8], output: &mut MeshBuilder) -> Result<()> {
             return Err(malformed());
         }
         let base = output.vertices.len() as u32;
-        for p in values.chunks_exact(3) {
+        for p in values.as_chunks::<3>().0.iter() {
             output.vertex(Point3::new(p[0], p[1], p[2]))?;
         }
         for (tag, attr, strip) in [

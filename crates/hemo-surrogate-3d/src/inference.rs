@@ -215,7 +215,12 @@ impl<B: Backend<FloatElem = f32, IntElem = i32>> Segnn<B> {
         check_cancel(&cancelled)?;
         Ok(VelocityPrediction {
             source_units: contract::SourceUnits::UnspecifiedSourceUnits,
-            vectors: values.chunks_exact(3).map(|v| [v[0], v[1], v[2]]).collect(),
+            vectors: values
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|v| [v[0], v[1], v[2]])
+                .collect(),
         })
     }
 

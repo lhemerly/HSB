@@ -152,7 +152,12 @@ impl PreparedGraph {
                 }
                 lengths.push(length);
             }
-            for (row, count) in node_attr.chunks_exact_mut(4).zip(&incoming.counts) {
+            for (row, count) in node_attr
+                .as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .zip(&incoming.counts)
+            {
                 for value in row {
                     *value /= count;
                 }

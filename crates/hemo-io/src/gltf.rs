@@ -313,7 +313,7 @@ fn append_mesh(
         output.check_vertices(accessor.count)?;
         let positions = reader.read(position, 3)?;
         let base = output.vertices.len() as u32;
-        for xyz in positions.chunks_exact(3) {
+        for xyz in positions.as_chunks::<3>().0.iter() {
             output.vertex(matrix.transform_point(&Point3::new(xyz[0], xyz[1], xyz[2])))?;
         }
         let indices = if let Some(index) = primitive.indices {
@@ -347,7 +347,7 @@ fn append_mesh(
         };
         match primitive.mode.unwrap_or(4) {
             4 if indices.len() % 3 == 0 => {
-                for f in indices.chunks_exact(3) {
+                for f in indices.as_chunks::<3>().0.iter() {
                     face([f[0], f[1], f[2]])?;
                 }
             }

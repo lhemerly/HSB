@@ -4,6 +4,8 @@ Modular native Rust implementation of the [system specification](cardiovascular_
 
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
+The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
+
 ## Build and check
 
 ```sh
@@ -12,7 +14,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo fmt --all -- --check
 ```
 
-Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. Tests, Clippy and formatting have been exercised locally with Rust 1.88 and 1.95. CI checks the minimum and stable toolchains as well. The initial hosted checkpoint run passed the workspace tests on both toolchains but exhausted runner disk space during later checks; a separate CI correction reduces debug artifacts. Current hosted status is available in [GitHub Actions](https://github.com/lhemerly/heart/actions). Default tests require no external service, model download or GPU. Explicit hardware checks and a synthetic benchmark are documented in [the intervention contract](docs/interventions.md).
+Rust 2024 edition, minimum Rust 1.88. Dependencies are pinned by `Cargo.lock`. The current compatibility pass exercises tests, Clippy and formatting on Rust 1.88 and 1.99; earlier frozen snapshots also cover Rust 1.95. CI checks the minimum and stable toolchains. The [compatibility notes](docs/rust199-compatibility.md) document the runner-storage correction and Rust 1.99 lint update. Current hosted status is available in [GitHub Actions](https://github.com/lhemerly/heart/actions); local acceptance does not imply that a hosted run has completed. Default tests require no external service, model download or GPU. Explicit hardware checks and a synthetic benchmark are documented in [the intervention contract](docs/interventions.md).
 
 ## Module boundaries
 
