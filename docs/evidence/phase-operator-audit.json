@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "scope": "Geometry-only source-ordinal features, training-only scaling/reference baselines and frozen validation selection",
+  "case_roles": {
+    "stable_0": "train",
+    "stable_1": "train",
+    "stable_3": "train",
+    "stable_4": "validation",
+    "stable_5": "evaluation"
+  },
+  "selected_step": 1500,
+  "selection_sha256": "18eab9816b51bd264cde2d9e866bde929d969970108a2899cedb3094981405e2",
+  "training_updated_weights": true,
+  "validation_baseline_gate": false,
+  "heldout_evaluated": false,
+  "heldout_baseline_gate": null,
+  "no_CFD_field_inputs": true,
+  "scientific_acceptance": false,
+  "full_system_complete": false
+}

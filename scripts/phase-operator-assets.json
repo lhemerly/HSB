@@ -1,0 +1,65 @@
+{
+  "schema": "hemo-direct-phase-assets-v1",
+  "dataset": "whding123/AneuG-Flow",
+  "revision": "2253227047eab52ae5aba79b6b68cad71f368462",
+  "license": "CC-BY-SA-4.0",
+  "files": [
+    {
+      "case": "stable_0",
+      "split": "train",
+      "path": "transient_data/stable_0/blood_data.pt",
+      "bytes": 3600481954,
+      "sha256": "67e26411f2af60c7da563965963b5894acaaf90b6b2ae50524ec3fdd13f4dc7e",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_0/blood_data.pt",
+      "sample_path": "data/pulsatile-multicase-validation/fit/cases/stable_0/sample.npz",
+      "sample_sha256": "8d6ebc322ab018850448dd9605ebef899e135789405a6f6687b839eb26d0fb1a",
+      "sample_metadata_path": "data/pulsatile-multicase-validation/fit/cases/stable_0/sample.json",
+      "sample_metadata_sha256": "759c132e453909cac46d275c4718810f0ca126771b9b3ee3b4a25093042bc3f2"
+    },
+    {
+      "case": "stable_1",
+      "split": "train",
+      "path": "transient_data/stable_1/blood_data.pt",
+      "bytes": 2967276514,
+      "sha256": "9636bf0cae32e6fc58d3725111a2248ee2068f1addaaa27be25b2921a68f0f75",
+      "local_path": "data/public-pulsatile-validation/assets/transient_data/stable_1/blood_data.pt",
+      "sample_path": "data/pulsatile-multicase-validation/fit/cases/stable_1/sample.npz",
+      "sample_sha256": "185acab8071d9fdee55741adb542d54c6352e0c7e383b6c88b9afcf4e12cfb91",
+      "sample_metadata_path": "data/pulsatile-multicase-validation/fit/cases/stable_1/sample.json",
+      "sample_metadata_sha256": "27820c662d739633b8966c988f817f336daa252a0a0b8d734995b2520329c8e3"
+    },
+    {
+      "case": "stable_3",
+      "split": "train",
+      "path": "transient_data/stable_3/blood_data.pt",
+      "bytes": 4324246146,
+      "sha256": "368f64821ae811a235f010edf51b95eb809ccc2f641720156efdf8067c21198d",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_3/blood_data.pt",
+      "sample_path": "data/pulsatile-multicase-validation/evaluation/case/sample.npz",
+      "sample_sha256": "16b22f2f96f47a8c5ba67e743f082bce94077aa2f12b7ebd937a7cbd9f85e03c",
+      "sample_metadata_path": "data/pulsatile-multicase-validation/evaluation/case/sample.json",
+      "sample_metadata_sha256": "63b57f804cfdaa480490559305c12308037f550647df6b0551580da6e14f1293"
+    },
+    {
+      "case": "stable_4",
+      "split": "validation",
+      "path": "transient_data/stable_4/blood_data.pt",
+      "bytes": 3511542754,
+      "sha256": "0bec7a118338b329e811b77e1e50faf6116ca75f9266f4f9e6195bfa7a5a0703",
+      "local_path": "data/pulsatile-multicase-validation/assets/transient_data/stable_4/blood_data.pt",
+      "sample_path": "data/pulsatile-multicase-validation/fit/cases/stable_4/sample.npz",
+      "sample_sha256": "3551133ad48c0c38a3862577203fdf83d1e6dcdd2b5c0c7eabfbbbe4bcd743cd",
+      "sample_metadata_path": "data/pulsatile-multicase-validation/fit/cases/stable_4/sample.json",
+      "sample_metadata_sha256": "2ae7f6b65615256d12976276ef9f5f610310d039921c9fa501449ccb6c7b8a82"
+    },
+    {
+      "case": "stable_5",
+      "split": "evaluation",
+      "path": "transient_data/stable_5/blood_data.pt",
+      "bytes": 3198269794,
+      "sha256": "a452d4a548a409758836b1a3feac1a66319ba94358b6c860724ad813579d5bd9",
+      "local_path": "data/phase-operator-validation/assets/transient_data/stable_5/blood_data.pt"
+    }
+  ],
+  "selection_policy": "stable_0, stable_1 and previously observed stable_3 are training/development data. stable_4 selects the checkpoint. stable_5 fixed as fresh evaluation before decoding its tensor data; evaluation follows frozen selection. No physiological or independent-patient acceptance is inferred."
+}

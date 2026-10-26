@@ -20,6 +20,11 @@ pressure/velocity prediction on an untouched synthetic geometry, but its 78-step
 forecast still loses to persistence. Both complete native trajectories pass
 CPU/Vulkan parity; the model remains research-only.
 
+A [direct geometry-and-index operator](docs/direct-phase-operator.md) removes
+the need for true CFD initial fields and passes complete native CPU/Vulkan
+parity. Its selected candidate still loses the validation pressure comparison
+to training-field transfer, so the new evaluation case remains unused.
+
 The retention requirement supersedes the original specification: **de-identified individual cases are retained for an open scientific dataset**. They are not aggregate-only records. See [the retention policy](docs/data-policy.md). Raw clinical inputs and publicly retained scientific cases have separate types and storage paths.
 
 The [current checkpoint](docs/checkpoint-current.md) summarizes implemented behavior, validation, remaining work and the private backup releases. The [original checkpoint](CHECKPOINT.md) remains a frozen historical snapshot.
