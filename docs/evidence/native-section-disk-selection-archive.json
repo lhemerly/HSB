@@ -1,0 +1,27 @@
+{
+  "schema": "native-section-disk-selection-archive-v1",
+  "archive": "data/native-section-disk-selection-v1.tar.gz",
+  "archive_bytes": 9018293,
+  "sha256": "36d868cfcf53123ab1a2e2d2988588fbb3cef28dc9a3e529554ab010e6ac0abd",
+  "verified_members": 22,
+  "manifest_sha256": "1d68edf36e03f9a21eff994ed24e807cc2f4264a9528ed3e93ea063904e0700b",
+  "run_sha256": "1301f98cb8c20450f4982f3ddf296130e1cac21e0e74fc57b1b10d50a2d599aa",
+  "audit_sha256": "15e4f12f060c0f7c0c710c7518d7c6cf7670b56627c9c2fcbd376af66ed6b42f",
+  "binary_sha256": "436c2204989ba87c5ec16316b526e4cd3f8cf078a931001539abd279dcf345cf",
+  "checks": [
+    {
+      "toolchain": "195",
+      "tests_passed": 54,
+      "tests_sha256": "425cd0ab66e749f04b76a02a86773282bd582695ec2cf47b1043a69b4534e9a8",
+      "clippy_sha256": "48fd945d14fc4c0a6e11549fa2256b6d2cc1bdaa668c2c9aadc9952063dfd399",
+      "clippy_warnings_denied": true
+    },
+    {
+      "toolchain": "188",
+      "tests_passed": 54,
+      "tests_sha256": "b1acb8c34e6313b8a9f9dfc615e374fae692f38ba9aef58ab3396dae5abee7d2",
+      "clippy_sha256": "351f90f65e26829ad5bbd74d8cd0610d7acb1c941f211f5a52e6341a06683c73",
+      "clippy_warnings_denied": true
+    }
+  ]
+}

@@ -17,6 +17,8 @@ pub mod segmentation;
 pub mod spatial;
 pub mod spline;
 pub mod surface_ops;
+pub mod tetra_exclusion_graph;
+pub mod tetra_plane_split;
 pub mod tetra_port_graph;
 pub mod volume;
 pub mod voxel_links;

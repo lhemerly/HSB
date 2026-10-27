@@ -1,0 +1,29 @@
+{
+  "schema": "coronary-cycle-outlet-strata-audit-v1",
+  "passed": true,
+  "diagnostic_sha256": "ad702641c5b597153304d9aa693a61aaca643ceadaad11756c7cbe15237b08af",
+  "audit_script_sha256": "5187dc29450b4cbd86c39aa485e1f6ae407c2b85038427e06a7e49b5c37b24bc",
+  "distance_arrays_verified": 25,
+  "nodes_verified": 701795,
+  "cells_integrated": 3831813,
+  "max_absolute_differences": {
+    "node_count": 0.0,
+    "volume": 2.5423219085496385e-11,
+    "initial_squared_norm": 1.0822986951097846e-10,
+    "difference_squared_norm": 2.000888343900442e-11,
+    "volume_fraction": 4.829470157119431e-14,
+    "fraction_squared_error": 7.771561172376096e-16,
+    "relative_l2": 6.328271240363392e-15
+  },
+  "independent_full_volume_relative_l2": 0.4595390385553894,
+  "unchanged_failed_gates": [
+    "end_start_velocity",
+    "end_start_mean_free_pressure"
+  ],
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "clinical_validation": false,
+  "reserved_evaluation_loaded": false,
+  "wall_seconds": 3.2901831780036446,
+  "peak_rss_kib": 213468
+}

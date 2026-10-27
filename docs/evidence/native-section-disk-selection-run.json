@@ -1,0 +1,39 @@
+{
+  "schema": "native-section-disk-selection-run-v1",
+  "command": [
+    "/dev/shm/heart-interior-section-target/debug/examples/interior_disk_reference",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu",
+    "/dev/shm/heart-native-section-disk-v1/request.json",
+    "/dev/shm/heart-native-section-disk-v1/native.json"
+  ],
+  "exit_code": 0,
+  "timeout": false,
+  "rss_exceeded": false,
+  "peak_rss_kib": 891096,
+  "wall_seconds": 87.2967159950058,
+  "total_wall_seconds": 87.74809710198315,
+  "source_sha256": {
+    "docs/native-section-disk-selection-plan.md": "5818e0c64dde4fb251c9fe92e39622474cbcdc92ccfb95e3d09309a8d65de0be",
+    "/home/luizh/Projects/heart/scripts/run_native_section_disk_selection.py": "532984acbda5391e65a93badfb12d0a01a01e3f3eda28d9164e962e3fb96658f",
+    "scripts/audit_native_section_disk_selection.py": "f445710a2d95f80ab1890759108eb46dc7ccf50b398c59770b3e69aecc3c11a0",
+    "crates/hemo-fields/examples/interior_disk_reference.rs": "3bbd716185d482fa50d10fab715e50c810dd46f990b8893ab4a932e210c07495",
+    "crates/hemo-fields/src/interior_section.rs": "4132694f354ed3a7dc76e60c9e25781eafa3eaae6dca726b4f787fb771942a58",
+    "crates/hemo-fields/src/section_selection.rs": "1ee48976119695939516afbb6e2a883ea6506469e3e4bdf4270662a6b7962017",
+    "crates/hemo-fields/src/lib.rs": "af2d9c35b3ab5de8dee9e3c2d8b134b54ceee7e46df38bc5231d11e2b8615bdf",
+    "crates/hemo-fields/tests/section_selection.rs": "b4a0316608c6ffa6a16e892f473f08b5d761da327f9cbe07a0512ea5896b3bbe",
+    "Cargo.lock": "41aa2d5f034b9964d83c3b3bde6e1f86246add02acfde1f577fd6ee7fbd3794b"
+  },
+  "binary_sha256": "436c2204989ba87c5ec16316b526e4cd3f8cf078a931001539abd279dcf345cf",
+  "input_sha256": {
+    "docs/evidence/coronary-cut-fields-result.json": "a33496c31b5cf237757e5c2640d5ceeaae902178ead860f025ee0dfbe2fffe85",
+    "docs/evidence/coronary-cut-fields-audit.json": "58cfab4164442fce9dc2d5f01c61aff6ddb45dadd54f485b70feefa7d13edf73",
+    "docs/evidence/coronary-cut-section-result.json": "bcf8b797fa2c071545fbf35305e05f7b618fa0b96907a8d98c0ea2ddbbd6a40e",
+    "docs/evidence/native-interior-section-checks.json": "efe7e0070a220a1913e8673c2396b4fba41c7c971f516a6cf061e279a9b2e692",
+    "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d"
+  },
+  "request_sha256": "dc9efe298a7dbb30433bc127a6611e30c33f13214e5ee77c58a087640a3ea86e",
+  "stdout_sha256": "964e950e33d3de4ffa89cd81a73716d9a83475089119ea4f6ae5ce150f7ef545",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "output_sha256": "8c8e9388b4776303204a119e25500c790a6bb4b46cbf70ca260f20dd192e8750"
+}

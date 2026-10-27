@@ -1,0 +1,9 @@
+{
+  "schema": "coronary-cut-section-archive-v1",
+  "archive": "data/coronary-healthy-validation/cycle-cut-section.tar.gz",
+  "sha256": "bad6644b9952ddc3a33eb7c3abec8e1309872c9927d5d5a718fbd9fb85c8cf58",
+  "verified_members": 9,
+  "manifest_sha256": "d47c0cb2cf2f9f5bb3b1b80fafbe9a64510e651c17887e95e4d7cf785f738185",
+  "result_sha256": "bcf8b797fa2c071545fbf35305e05f7b618fa0b96907a8d98c0ea2ddbbd6a40e",
+  "audit_sha256": "7cc57a923a4f84db746a05b158f701a0f0affe2bea14ed22f990802f4118060b"
+}

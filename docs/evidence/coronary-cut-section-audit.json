@@ -1,0 +1,31 @@
+{
+  "schema": "coronary-cut-section-audit-v1",
+  "passed": true,
+  "diagnostic_sha256": "bcf8b797fa2c071545fbf35305e05f7b618fa0b96907a8d98c0ea2ddbbd6a40e",
+  "audit_script_sha256": "6dccdf74f33bf67a35e3b199cae598b8b2657fb78256a56a68920f85c3d6ea73",
+  "cases": [
+    {
+      "name": "LAD",
+      "loops": 5,
+      "edge_vertices": 743,
+      "selected_loop": 3,
+      "accepted": true
+    },
+    {
+      "name": "RCA",
+      "loops": 4,
+      "edge_vertices": 775,
+      "selected_loop": 1,
+      "accepted": true
+    }
+  ],
+  "max_point_error_source": 1.9767300185881776e-12,
+  "max_area_error_source_squared": 8.162359677044151e-13,
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "clinical_validation": false,
+  "closed_subdomain_constructed": false,
+  "reserved_evaluation_loaded": false,
+  "wall_seconds": 2.6238136229803786,
+  "peak_rss_kib": 83296
+}

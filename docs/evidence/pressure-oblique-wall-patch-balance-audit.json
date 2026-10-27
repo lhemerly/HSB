@@ -1,0 +1,216 @@
+{
+  "schema": "pressure-oblique-wall-patch-balance-audit-v1",
+  "status": "failed",
+  "audit_integrity": "passed",
+  "candidate_gates_passed": false,
+  "run_sha256": "ded04a511d9d996f85a771ec4effd3dcbd3256e6fd7ff412451b76a7ce2e9492",
+  "audit_script_sha256": "8a98a776ee75b64916290557456842c4c4daf4683ebc3974d981101b4867eef3",
+  "results": {
+    "n8-1x-patch": {
+      "checks": {
+        "completed": true,
+        "positive_terminal": true,
+        "peak_mach": true,
+        "mass": true,
+        "wall_source": true,
+        "collision_source": true,
+        "cell_wall": false,
+        "cell_collision": true,
+        "patch_wall": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true
+      },
+      "passed": false,
+      "reason": null,
+      "steps": 91,
+      "metrics": {
+        "velocity_error": 0.025847310069023303,
+        "pressure_error": 0.03060843016913967,
+        "transverse_fraction": 0.004574473523060493,
+        "port_flow_error": [
+          0.02019093936220684,
+          0.020531721590516267
+        ]
+      },
+      "missing_inward_count": 3,
+      "patch_cell_counts": [
+        44,
+        44
+      ],
+      "max_local_wall_imbalance": 0.004278880102125187,
+      "max_patch_wall_imbalance": 1.7780915628762273e-17,
+      "max_reconstruction_error": 3.8163916471489756e-17,
+      "max_ledger_error_kg": 1.3234889800848443e-22,
+      "mass_without_sources": 1.9359502308143037e-19,
+      "wall_source": 7.95105536080899e-20,
+      "collision_source": 1.4603123490182208e-19,
+      "control_metrics": {
+        "velocity_error": 0.03493713381206681,
+        "pressure_error": 0.06525936516207942,
+        "transverse_fraction": 0.01042320640519354,
+        "port_flow_error": [
+          0.033705219861902946,
+          0.031244447093079383
+        ]
+      }
+    },
+    "n16-1x-patch": {
+      "checks": {
+        "completed": true,
+        "positive_terminal": true,
+        "peak_mach": true,
+        "mass": true,
+        "wall_source": true,
+        "collision_source": true,
+        "cell_wall": false,
+        "cell_collision": true,
+        "patch_wall": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true
+      },
+      "passed": false,
+      "reason": null,
+      "steps": 363,
+      "metrics": {
+        "velocity_error": 0.009719949493178746,
+        "pressure_error": 0.01148024975271435,
+        "transverse_fraction": 0.0011968672482231299,
+        "port_flow_error": [
+          0.010705378807176978,
+          0.010159122692619597
+        ]
+      },
+      "missing_inward_count": 9,
+      "patch_cell_counts": [
+        89,
+        89
+      ],
+      "max_local_wall_imbalance": 0.001870959206276043,
+      "max_patch_wall_imbalance": 9.432558900623889e-18,
+      "max_reconstruction_error": 1.22514845490862e-17,
+      "max_ledger_error_kg": 9.926167350636332e-24,
+      "mass_without_sources": 1.058518328586045e-16,
+      "wall_source": 4.3614524722363967e-20,
+      "collision_source": 4.109151881843561e-21,
+      "control_metrics": {
+        "velocity_error": 0.01714860614356896,
+        "pressure_error": 0.058010673698163914,
+        "transverse_fraction": 0.004776404604095193,
+        "port_flow_error": [
+          0.01794223915954713,
+          0.017394760400923914
+        ]
+      }
+    },
+    "n16-2x-patch": {
+      "checks": {
+        "completed": true,
+        "positive_terminal": true,
+        "peak_mach": true,
+        "mass": true,
+        "wall_source": true,
+        "collision_source": true,
+        "cell_wall": false,
+        "cell_collision": true,
+        "patch_wall": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true
+      },
+      "passed": false,
+      "reason": null,
+      "steps": 726,
+      "metrics": {
+        "velocity_error": 0.010045142401206028,
+        "pressure_error": 0.015973895313346684,
+        "transverse_fraction": 0.0012088344223610754,
+        "port_flow_error": [
+          0.00985183452834028,
+          0.00979605431796429
+        ]
+      },
+      "missing_inward_count": 9,
+      "patch_cell_counts": [
+        89,
+        89
+      ],
+      "max_local_wall_imbalance": 0.00090136741859252,
+      "max_patch_wall_imbalance": 2.710505431213761e-18,
+      "max_reconstruction_error": 5.44811591673966e-18,
+      "max_ledger_error_kg": 1.6543612251060553e-23,
+      "mass_without_sources": 4.656582477222476e-17,
+      "wall_source": 6.3472605240805724e-21,
+      "collision_source": 2.4571231607145375e-20,
+      "control_metrics": {
+        "velocity_error": 0.019017614976020447,
+        "pressure_error": 0.06380777202049809,
+        "transverse_fraction": 0.004912504727501131,
+        "port_flow_error": [
+          0.01853076298520988,
+          0.018462103531272478
+        ]
+      }
+    },
+    "n16-4x-patch": {
+      "checks": {
+        "completed": true,
+        "positive_terminal": true,
+        "peak_mach": true,
+        "mass": true,
+        "wall_source": true,
+        "collision_source": true,
+        "cell_wall": false,
+        "cell_collision": true,
+        "patch_wall": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true
+      },
+      "passed": false,
+      "reason": null,
+      "steps": 1452,
+      "metrics": {
+        "velocity_error": 0.010678001975730832,
+        "pressure_error": 0.01806409865250141,
+        "transverse_fraction": 0.0012267418605550642,
+        "port_flow_error": [
+          0.009871335070432894,
+          0.009871321768951323
+        ]
+      },
+      "missing_inward_count": 9,
+      "patch_cell_counts": [
+        89,
+        89
+      ],
+      "max_local_wall_imbalance": 0.00043903506241982425,
+      "max_patch_wall_imbalance": 1.0028870095490916e-18,
+      "max_reconstruction_error": 3.1285161906837583e-18,
+      "max_ledger_error_kg": 8.271806125530277e-24,
+      "mass_without_sources": 6.107292981545656e-18,
+      "wall_source": 3.198239770182756e-20,
+      "collision_source": 1.6107350413145508e-20,
+      "control_metrics": {
+        "velocity_error": 0.020665675766135393,
+        "pressure_error": 0.0682275121271315,
+        "transverse_fraction": 0.005013744816146173,
+        "port_flow_error": [
+          0.019535114388040762,
+          0.01953324425867726
+        ]
+      }
+    }
+  },
+  "sensitivity": {
+    "velocity_1x_2x": 0.0026097819947806995,
+    "velocity_2x_4x": 0.0008950832652081822,
+    "passed": true
+  },
+  "wall_s": 2.5021110130182933
+}

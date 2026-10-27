@@ -1,0 +1,9 @@
+{
+  "schema": "coronary-cycle-outlet-strata-archive-v1",
+  "archive": "data/coronary-healthy-validation/cycle-outlet-strata.tar.gz",
+  "sha256": "12bafcc61ec5835df4066926ac33176b0277abe580acaec359460f98d1f60fec",
+  "verified_members": 13,
+  "manifest_sha256": "74b8ac029f61c2c87fcc2c4e4cf17600a55b1c5f6a4cc8888cd535fb93f86411",
+  "result_sha256": "ad702641c5b597153304d9aa693a61aaca643ceadaad11756c7cbe15237b08af",
+  "audit_sha256": "293f69ada451a1493e347ad98b38172a16e87efbd2e860dcfc947186a00194f0"
+}

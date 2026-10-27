@@ -1,0 +1,38 @@
+{
+  "schema": "native-interior-section-checks-v1",
+  "source_sha256": {
+    "Cargo.lock": "41aa2d5f034b9964d83c3b3bde6e1f86246add02acfde1f577fd6ee7fbd3794b",
+    "crates/hemo-fields/Cargo.toml": "228b9adbf7a80773ca247b014e6f54e583eeea2ecfefcf5eda59954dca82b455",
+    "crates/hemo-fields/src/lib.rs": "b0dba8e18b5d1aa11e1ba3c7ec820bdaa0c996cc841cf559c936f60db5f206f2",
+    "crates/hemo-fields/src/interior_section.rs": "4132694f354ed3a7dc76e60c9e25781eafa3eaae6dca726b4f787fb771942a58",
+    "crates/hemo-fields/tests/interior_section.rs": "f9f589eff9b2cf5788d751a06a615a42db015d9ba0f3626d7241f7e901c29eba",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "docs/native-interior-section-plan.md": "6cf3d88d464e385b9f2c590c10b28ff4b1d2e8dee7252a59f65decbaa7e02875"
+  },
+  "runs": [
+    {
+      "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+      "package_tests_passed": 49,
+      "test_log": "data/native-interior-section-v1/heart-interior-section-final-tests-195.log",
+      "test_sha256": "d6fc94c77274ef7cd8b8b4448b38ed8bc9e0f4a52dbf2393fab3f9e93f6398e1",
+      "clippy_log": "data/native-interior-section-v1/heart-interior-section-final-clippy-195.log",
+      "clippy_sha256": "954859836668abfe7e8127e7adb752bbe54628afe6dbf9f8eb8a0e8aadef9322",
+      "clippy_warnings_denied": true
+    },
+    {
+      "toolchain": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+      "package_tests_passed": 49,
+      "test_log": "data/native-interior-section-v1/heart-interior-section-final-tests-188.log",
+      "test_sha256": "527eb22e79fc380bbf4133eb46b513a30b13f840fe3594acc4d71f8e61e65f10",
+      "clippy_log": "data/native-interior-section-v1/heart-interior-section-final-clippy-188.log",
+      "clippy_sha256": "954859836668abfe7e8127e7adb752bbe54628afe6dbf9f8eb8a0e8aadef9322",
+      "clippy_warnings_denied": true
+    }
+  ],
+  "format_check_passed": true,
+  "git_diff_check_passed": true,
+  "initial_test_failure": "constant pressure produced a spurious nonzero mean-free norm; centered averaging and constant-preserving interpolation fixed the focused regression",
+  "source_hash_scope": "selected sources and lockfile, not full dependency closure",
+  "real_case_native_integration_verified": false,
+  "clinical_validation": false
+}

@@ -1,7 +1,8 @@
 # Current engineering checkpoint
 
 For a concise summary of the latest checkpoint, see
-[Engineering checkpoint — 2026-10-27](checkpoint-2026-10-27.md).
+[Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md).
+The [earlier engineering checkpoint](checkpoint-2026-10-27.md) is retained.
 
 The cardiovascular digital twin is substantially implemented but incomplete. No
 clinical, production or full-system acceptance is claimed. The source and research
@@ -103,6 +104,29 @@ A [local extension of the missing pressure-link neighbor](pressure-oblique-local
 A [same-state corner counterfactual](pressure-oblique-corner-counterfactual.md) finds that applying the earlier halfway rule for one update at each N=16 local-extension stop removes that immediate Mach crossing. It does not establish a stable trajectory or validate either boundary.
 
 A [wall-aware virtual pressure-link sample](pressure-oblique-wall-virtual.md) fails its fixed stage: N=8 exceeds the transverse limit, and two N=16 runs stop on nonpositive populations at a shared pressure/wall-adjacent cell. The construction remains research-only.
+
+A [halfway pressure-link experiment](pressure-oblique-halfway-link.md) completes all four reused oblique runs and passes the N=16 checks, but still fails the N=8 transverse gate. It does not enforce the true cap positions and is not an accepted boundary fix.
+
+A [wall-patch balance diagnostic](pressure-oblique-wall-patch-balance.md) reduces pressure and transverse errors on those cases while balancing each wall in aggregate. It fails the retained per-cell wall-balance check and redistributes numerical mass nonlocally, so it remains research-only.
+
+A [one-hop wall correction](pressure-oblique-wall-edge-balance.md) limits that redistribution to neighboring wall cells and records equal-and-opposite numerical edge transfers. Its field checks pass on the reused cases, but the original per-cell wall gate still fails, and the edge transfers are not derived physical fluxes.
+
+A [coronary outlet-distance analysis](coronary-cycle-outlet-strata.md) finds the failed endpoint velocity mismatch is concentrated in three of 25 geometric strata. These are not verified anatomical subdomains; the full-volume periodicity gates and source-unit/time uncertainties remain unchanged.
+
+A [coronary cut-section preflight](coronary-cut-section-preflight.md) independently reconstructs two candidate path-plane loops on the admitted boundary. It has not constructed closed subdomains or validated anatomical identity or periodic flow.
+
+A [section-field diagnostic](coronary-cut-fields.md) checks the supplied P1 fields on those cuts. Both fail the fixed 1% endpoint velocity and mean-free pressure checks, although their three sampled cut/outlet flow comparisons pass. The original full-volume failure and unit/time uncertainties remain unchanged.
+
+The [native interior-section primitive](native-interior-section.md) integrates supplied P1 fields and compares paired sections on an explicit caller-owned cell selection. Analytical tests pass on both supported Rust toolchains; a [public-case replay](native-coronary-section-replay.md) matches independent integrals under unverified conversion assumptions. Anatomical identity and closed-domain selection remain open.
+
+A [bounded native disk selector](native-section-disk-selection.md) now finds the two public-case section cell sets exactly and reproduces the earlier field observations. It rejects ambiguous disk and plane crossings; anatomical identity, physical units and closed domains remain open.
+
+A [whole-cell exclusion connectivity operation](coronary-cut-connectivity.md) separates the public mesh into the three expected source-port groups after removing the two cut-cell layers. An exhaustive shared-face audit passes, but the jagged removed-cell interfaces are not conforming planar caps or validated anatomical domains.
+
+An in-progress [tetrahedron plane split](tetra-plane-split-plan.md) computes cut
+caps, clipped volumes, and linear-field moment weights for an individual cell.
+Three analytic tests pass on Rust 1.95 and 1.88. It has not yet been independently
+audited on the public coronary mesh or assembled into a conforming mesh.
 
 A [retrospective pressure-error decomposition](pressure-oblique-error-decomposition.md) found that the unchanged N=16 cases accumulate a larger mean-offset share at smaller timesteps, while the manufactured-velocity oracle shows a different mix of residual errors. The fixed pressure gates still fail; this is not a boundary correction.
 

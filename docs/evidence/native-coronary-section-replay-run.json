@@ -1,0 +1,37 @@
+{
+  "schema": "native-coronary-section-replay-v1",
+  "command": [
+    "/dev/shm/heart-interior-section-target/debug/examples/interior_section_reference",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu",
+    "/dev/shm/heart-native-coronary-section-v1/request.json",
+    "/dev/shm/heart-native-coronary-section-v1/native.json"
+  ],
+  "exit_code": 0,
+  "timeout": false,
+  "rss_exceeded": false,
+  "peak_rss_kib": 891072,
+  "wall_seconds": 83.53845606299001,
+  "total_wall_seconds": 84.33538018897525,
+  "source_sha256": {
+    "docs/native-coronary-section-replay-plan.md": "c29ea8166d0a00de794c736443414ac90c0d6db1d5db4778568d6935cad43fe9",
+    "/home/luizh/Projects/heart/scripts/run_native_coronary_section_replay.py": "a1ef8283eecd4f5144e50bd89a77e055910bb557aff22c54c5c5789a6870100b",
+    "scripts/audit_native_coronary_section_replay.py": "79e42b86084e6905ce47bb8ecac6652e9ba2903148364553cb646229767aee4d",
+    "crates/hemo-fields/examples/interior_section_reference.rs": "21251272d7d512d0af2e898d515f3db51181dc4d165e838869e4af1f06877ce5",
+    "crates/hemo-fields/src/interior_section.rs": "4132694f354ed3a7dc76e60c9e25781eafa3eaae6dca726b4f787fb771942a58",
+    "crates/hemo-fields/tests/interior_section.rs": "f9f589eff9b2cf5788d751a06a615a42db015d9ba0f3626d7241f7e901c29eba",
+    "Cargo.lock": "41aa2d5f034b9964d83c3b3bde6e1f86246add02acfde1f577fd6ee7fbd3794b"
+  },
+  "binary_sha256": "656272b7c9d02ad05a7db26096ea2af20859cc4e479a7788940c6022559a30d5",
+  "input_sha256": {
+    "docs/evidence/coronary-cut-fields-result.json": "a33496c31b5cf237757e5c2640d5ceeaae902178ead860f025ee0dfbe2fffe85",
+    "docs/evidence/coronary-cut-fields-audit.json": "58cfab4164442fce9dc2d5f01c61aff6ddb45dadd54f485b70feefa7d13edf73",
+    "docs/evidence/coronary-cut-section-result.json": "bcf8b797fa2c071545fbf35305e05f7b618fa0b96907a8d98c0ea2ddbbd6a40e",
+    "docs/evidence/native-interior-section-checks.json": "efe7e0070a220a1913e8673c2396b4fba41c7c971f516a6cf061e279a9b2e692",
+    "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d"
+  },
+  "request_sha256": "6b1272bcc9aa55e2c5e7ba837856ddf76f295dd66df0a1880124c8d74aa8071a",
+  "stdout_sha256": "964e950e33d3de4ffa89cd81a73716d9a83475089119ea4f6ae5ce150f7ef545",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "output_sha256": "a7b6e53447869fec44e51ccf77b3ee90e2150d53be3b4b7c660aa3ed64c051ef"
+}

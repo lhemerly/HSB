@@ -1,0 +1,28 @@
+{
+  "schema": "coronary-cut-connectivity-archive-v1",
+  "archive": "data/coronary-cut-connectivity-v1.tar.gz",
+  "archive_bytes": 36692646,
+  "sha256": "e8d296772c8310729812143e7f8a11e63f702534517f69a13d7dbd5c90efd02a",
+  "verified_members": 34,
+  "manifest_sha256": "82de0fa1b6fa289ce0b3268095b91415ee504ae0947ead8fabb1f9131adaa431",
+  "run_sha256": "3ce7e9c16d46702d9ed175c31f76b2e722bd081fbe6332a53fb288192dd17a70",
+  "audit_sha256": "875a8c319cda2b34ea04734e2e04f5620fc896e9bd74981a135539c05f0b18ba",
+  "binary_sha256": "ac171e0fd8d6e4c577cf20bb1db58e4ad3b7a80c4cc57da4b3470d92c51d138d",
+  "hypothesis_passed": true,
+  "checks": [
+    {
+      "toolchain": "195",
+      "tests_passed": 97,
+      "tests_sha256": "caffd94c017e83eb4b275f1b94c1547dd9a7acdad05a5a610ee0eb8e880cedb6",
+      "clippy_sha256": "ba225a2e8badd99d087b3100454860647f94ea2f321458c5f28100ef006433a1",
+      "example_clippy_sha256": "ede3df67cb3f117b10c3ec16d1c1989212680b136037a2625b785ce615190abe"
+    },
+    {
+      "toolchain": "188",
+      "tests_passed": 97,
+      "tests_sha256": "f9f37349b48421056a4c6fc3bde697eb748e4de5d2bcb6b896ece723e03a4c44",
+      "clippy_sha256": "6a7d39d92932aebc98a89b27edf0500d90be8232c9aef225005eff406bd5e6c8",
+      "example_clippy_sha256": "ea8f0f9d3ca15d136b13ca4d5efcb506092fb8624c6f081c2a0dfd2178e7d0b0"
+    }
+  ]
+}
