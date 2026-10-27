@@ -116,9 +116,9 @@ fn three_ports_on_irregular_mask_have_independently_reconstructed_transfers() {
             }
         }
     }
-    let exchange = &trial.diagnostics.exchanges[0];
+    let exchange = &trial.diagnostics().exchanges[0];
     let mass_scale = config.density_kg_m3 * config.spacing_m.powi(3);
-    let initial_mass = trial.diagnostics.initial_interior_mass_kg;
+    let initial_mass = trial.diagnostics().initial_interior_mass_kg;
     assert_eq!(
         exchange.ports.iter().map(|p| p.port_id).collect::<Vec<_>>(),
         vec![3, 7, 42]
@@ -131,7 +131,7 @@ fn three_ports_on_irregular_mask_have_independently_reconstructed_transfers() {
     );
     assert!(exchange.ports[0].outward_mass_kg < 0.);
     assert!(exchange.ports[1].outward_mass_kg > 0.);
-    assert!(trial.diagnostics.mass_balance_residual_kg.abs() / initial_mass < 1e-12);
+    assert!(trial.diagnostics().mass_balance_residual_kg.abs() / initial_mass < 1e-12);
     let saved = staged.sparse().shifted_populations().to_vec();
     trial.commit(limit).unwrap();
     assert_eq!(staged.sparse().shifted_populations(), saved);

@@ -215,12 +215,12 @@ fn cube_mapping_has_exact_interior_port_nodes_and_preserves_walls() {
         },
     ];
     let trial = state.trial_cpu(&vec![row; 8], || false).unwrap();
-    let exchange = &trial.diagnostics.exchanges[1];
+    let exchange = &trial.diagnostics().exchanges[1];
     assert!(exchange.ports[0].outward_mass_kg < 0.);
     assert!(exchange.ports[1].outward_mass_kg > 0.);
     assert!(
-        trial.diagnostics.mass_balance_residual_kg.abs()
-            / trial.diagnostics.initial_interior_mass_kg
+        trial.diagnostics().mass_balance_residual_kg.abs()
+            / trial.diagnostics().initial_interior_mass_kg
             < 1e-8
     );
     trial.commit(accept()).unwrap();
@@ -367,8 +367,8 @@ fn mapped_cube_cpu_vulkan_pressure_agree() {
         let (gpu_trial, timing) = gpu.trial(&state, &schedule, || false).unwrap();
         assert!(timing.allocated_buffer_bytes <= 128 * 1024 * 1024);
         assert!(
-            gpu_trial.diagnostics.mass_balance_residual_kg.abs()
-                / gpu_trial.diagnostics.initial_interior_mass_kg
+            gpu_trial.diagnostics().mass_balance_residual_kg.abs()
+                / gpu_trial.diagnostics().initial_interior_mass_kg
                 < 1e-8
         );
         let max = cpu
@@ -396,10 +396,10 @@ fn mapped_cube_cpu_vulkan_pressure_agree() {
             assert!((a.density_kg_m3 - b.density_kg_m3).abs() * scale <= 0.001);
         }
         for (a, b) in cpu
-            .diagnostics
+            .diagnostics()
             .exchanges
             .iter()
-            .zip(&gpu_trial.diagnostics.exchanges)
+            .zip(&gpu_trial.diagnostics().exchanges)
         {
             for (u, v) in a.ports.iter().zip(&b.ports) {
                 let error = (u.outward_mass_kg - v.outward_mass_kg).abs();

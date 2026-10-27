@@ -146,6 +146,9 @@ impl GpuSolver {
         steps: usize,
         cancelled: impl Fn() -> bool,
     ) -> Result<(Trial, Timing)> {
+        if !committed.committed {
+            return Err(Error::InvalidInput("D3Q19 staged state"));
+        }
         committed.config.check_steps(steps)?;
         let p = committed.config.parameters()?;
         let final_steps = committed
@@ -391,8 +394,9 @@ impl GpuSolver {
             };
             drop(mapped);
             readback.unmap();
-            let state =
+            let mut state =
                 State::from_populations(committed.config.clone(), populations, final_steps)?;
+            state.committed = false;
             let (final_mass, maximum_density_departure, final_speed2) = state.summarize()?;
             let maximum_mach =
                 f64::from(initial_speed2.max(final_speed2).max(gpu_speed2) * 3.).sqrt();

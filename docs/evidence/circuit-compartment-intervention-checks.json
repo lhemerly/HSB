@@ -1,0 +1,42 @@
+{
+  "schema": "circuit-compartment-intervention-checks-v1",
+  "scope": "Native 0D model parameter change; no physiological or clinical validation",
+  "source_sha256": {
+    "crates/hemo-solver-0d/src/circuit.rs": "1b104de74284bb81a190f5cd49fc24bf0cf4a93db3ec964ac9d251c1258b15e0",
+    "crates/hemo-solver-0d/src/comparison.rs": "43f26ede42a5d213f2125f2803004a54f7c52adfd93f0b97d8d54bb747c42670",
+    "crates/hemo-solver-0d/tests/comparison.rs": "3a78458161fa39ed075b53104a7d276e3ed0d0104de8d7c6f96e4c18e9c541fb",
+    "scripts/check_circuit_legacy_refactor.py": "14fdfabd1b18a9be9a0b98d98bcb82c52dc5cce35e3e6dc590cc31ff642d72db",
+    "docs/circuit-compartment-intervention-plan.md": "9ebededaf900ed262de302000254b24b9dd153bb8d4f5a288926aa952e481ba2"
+  },
+  "checks": [
+    {
+      "command": "cargo +1.88.0 test -p hemo-solver-0d --locked --offline",
+      "result": "22 tests passed across unit, comparison, numerics and pressure-volume suites"
+    },
+    {
+      "command": "cargo +1.95.0 test -p hemo-solver-0d --test comparison --locked --offline",
+      "result": "8 passed"
+    },
+    {
+      "command": "cargo +1.88.0 test -p hemo-research --test sensitivity --locked --offline",
+      "result": "13 passed"
+    },
+    {
+      "command": "cargo +1.88.0 clippy -p hemo-solver-0d -p hemo-research --all-targets --locked --offline -- -D warnings",
+      "result": "passed"
+    },
+    {
+      "command": "cargo +1.95.0 check -p hemo-research -p hemo-api -p hemo-mcp --locked --offline",
+      "result": "passed"
+    },
+    {
+      "command": "cargo +1.88.0 fmt --all -- --check",
+      "result": "passed"
+    }
+  ],
+  "legacy_regression_audit_sha256": "615ee5fec9120963a5f2ff4edbc39499946fd45c3ad40b2ab047a5dd288eedc6",
+  "archive": "data/circuit-legacy-refactor.tar.zst",
+  "archive_sha256": "4e37ddb7e5174d0e4493fe536edbbdb501bdff3a43ca5251a3278e5bdbbd4c9f",
+  "archive_members_verified": 37,
+  "note": "CARGO_INCREMENTAL=0 was used for Cargo tests and checks. Selected source hashes do not cover the complete dependency closure."
+}

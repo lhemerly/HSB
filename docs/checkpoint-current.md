@@ -1,5 +1,8 @@
 # Current engineering checkpoint
 
+For a concise summary of the latest checkpoint, see
+[Engineering checkpoint — 2026-10-27](checkpoint-2026-10-27.md).
+
 The cardiovascular digital twin is substantially implemented but incomplete. No
 clinical, production or full-system acceptance is claimed. The source and research
 artifacts through the earlier checkpoint are backed up in the private [lhemerly/heart](https://github.com/lhemerly/heart)
@@ -69,6 +72,54 @@ establish a free-mode eigenvalue or a validated boundary correction.
 
 A [local Jacobian mode analysis](pressure-oblique-linearized-mode.md) verifies amplifying modes for the experimental wall-aware update at both tested oblique timesteps. The modes concentrate near a pressure ghost and its neighboring interior cell. This is a local linearization at a nonstationary base state, not proof of nonlinear causation; the unchanged searches do not establish stability.
 
+A [wall-velocity strength diagnostic](pressure-oblique-blend-diagnostic.md) found that intermediate strengths avoid the early Mach crossings on the two sampled oblique timesteps, but violate the intended wall condition and still fail velocity and pressure accuracy limits. No boundary fix has been accepted.
+
+A [nonequilibrium attenuation diagnostic](pressure-oblique-nonequilibrium.md) preserves the tested wall and pressure checks and avoids two early Mach crossings, but fails the oblique velocity, pressure, flow and timestep gates. No boundary fix has been accepted.
+
+A [manufactured ghost-velocity diagnostic](pressure-oblique-velocity-oracle.md) substantially reduces oblique timestep sensitivity and smaller-step pressure error, but still fails the fixed accuracy stage. The analytical velocity is an unavailable oracle in general flows; no boundary fix has been accepted.
+
+A [local ghost-velocity fit](pressure-oblique-local-fit.md) was rejected under its original six-neighbor rule; a separately tested four-neighbor follow-up failed accuracy and, at the smallest timestep, positivity or Mach checks. No pressure-boundary fix has been accepted.
+
+A [convex tangential interpolation experiment](pressure-oblique-convex-velocity.md) passes the fixed N=16 timestep-sensitivity check on reused oblique cases, but all four candidate cases still fail velocity accuracy and some fail pressure or transverse limits. It remains research-only.
+
+A [wall-anchored convex follow-up](pressure-oblique-wall-anchored-convex.md) also fails the fixed accuracy stage; on these cases velocity and flow errors are higher than for the earlier convex method. No boundary fix has been accepted.
+
+A [geometrically interpolated wall-link experiment](pressure-oblique-interpolated-wall.md) reduces the observed reference errors, but fails the uncorrected mass-conservation and nonincreasing timestep-sensitivity gates. The separately reported wall source closes an accounting identity; it is not physical conservation.
+
+A [local rest-population wall balance](pressure-oblique-wall-rest-balance.md) cancels that numerical wall source in the tested cases and passes their collision-accounted ledger checks, but fails the fixed transverse, pressure and timestep-sensitivity stage. Collision mass remains nonzero, and no boundary fix has been accepted.
+
+A [combined wall and collision balance](pressure-oblique-wall-collision-balance.md) also cancels the measured collision source in those synthetic runs, but the transverse, pressure and timestep-sensitivity gates still fail. The corrections remain experimental.
+
+An [exact cap-fraction experiment](pressure-oblique-exact-cap.md) stops early on Mach or positivity checks in three of four reused oblique cases. The bounded pressure-fraction rule remains unchanged, and the stage remains failed.
+
+A [first-stop localization](pressure-oblique-exact-stop-diagnostic.md) places the 2x nonpositive population at a small-fraction outlet ghost and the two Mach maxima in interior cells. A same-state bounded-ghost substitution removes the former endpoint violation but leaves the interior Mach violations; it is not a trajectory or a boundary fix.
+
+A [link-wise stencil inventory](pressure-oblique-linkwise-feasibility.md) verifies 270 cap-first incoming links in the reused oblique grids. Twelve lack the next inward fluid node, and individual intersections can differ materially within a shared ghost; a corner treatment and per-link geometry remain necessary before testing a link-wise pressure closure.
+
+A [link-wise pressure-closure experiment](pressure-oblique-link-closure.md) reaches the end of all four reused oblique runs and passes the N=16 individual and timestep checks. Its fixed stage fails because N=8 transverse velocity exceeds 1%; the halfway fallback at wall-adjacent links and the method remain unvalidated and research-only.
+
+A [local extension of the missing pressure-link neighbor](pressure-oblique-local-extension.md) also fails: all three N=16 runs stop at the Mach limit, and the completed N=8 case misses pressure and transverse gates. The prior link-wise and exact-fraction failures remain unresolved.
+
+A [same-state corner counterfactual](pressure-oblique-corner-counterfactual.md) finds that applying the earlier halfway rule for one update at each N=16 local-extension stop removes that immediate Mach crossing. It does not establish a stable trajectory or validate either boundary.
+
+A [wall-aware virtual pressure-link sample](pressure-oblique-wall-virtual.md) fails its fixed stage: N=8 exceeds the transverse limit, and two N=16 runs stop on nonpositive populations at a shared pressure/wall-adjacent cell. The construction remains research-only.
+
+A [retrospective pressure-error decomposition](pressure-oblique-error-decomposition.md) found that the unchanged N=16 cases accumulate a larger mean-offset share at smaller timesteps, while the manufactured-velocity oracle shows a different mix of residual errors. The fixed pressure gates still fail; this is not a boundary correction.
+
+A [paired mass-ledger accounting](pressure-oblique-oracle-ledger.md) reconstructs the global mean pressure in all eight reused oblique states. The oracle changes both large opposing port exchanges; the accounting does not establish a causal correction.
+
+The five acceptance-controlled 3D solver trials now keep their [acceptance diagnostics](solver-trial-acceptance.md) read-only, so changing a detached report cannot bypass their commit or validation limits.
+
+The rigid multiport matcher now [checks the last allowed Newton update](multiport-final-iteration.md) before reporting iteration exhaustion. Final validation remains bounded by the map-evaluation budget.
+
+The 1D junction and resistive-port solvers now also [check their final allowed root update](one-dimensional-root-iteration.md), retaining their existing pressure, flow and characteristic acceptance checks.
+
+[Retained case reads](dataset-read-validation.md) now validate the strict generalized schema and requested identity before file-backed or HTTP delivery. A [compatibility audit](dataset-read-compatibility.md) passes 70 selected historical synthetic cases; incompatible older records still require an explicit migration, and consent, licensing and public hosting remain unresolved.
+
+On Unix, the shared retained-record reader now rejects final-component symlink and FIFO replacements at open and verifies the opened file. Ancestor replacement and other storage-integrity concerns remain outside that guarantee; see the [reader notes](dataset-read-validation.md).
+
+The [3D staged-state guards](solver-staged-state.md) prevent unaccepted trial clones from advancing across all five solver paths and reject staged dense-to-sparse and sparse-to-pressure conversions. Raw-population import remains caller-provenanced.
+
 The user's decisions are recorded: retain **individual de-identified scientific
 cases**, disclose retention through the API, continue with **public model/CFD
 assets**, and accept **approximately 85 ms for ordinary geometric bypass for now**.
@@ -94,6 +145,8 @@ audit passed all 54 chamber/state/scenario combinations against the specified
 sampling and saved-reference checks. It reports endpoint mismatch and depends
 on the selected pressure datum; it does not establish patient-specific or
 clinically validated pumping work.
+
+The [sampled mean-pressure metric](synthetic-mean-pressure.md) adds final-cycle compartment pressure comparisons for synthetic scenarios. An independent reconstruction matches 27 values and 18 differences from previously saved trajectories; the result is not a physiological validation.
 
 An opt-in [synthetic elastic cavity connected to a closed 0D/1D circulation](elastic-cavity-circulation.md) now stages and commits the wall and network together. Its prescribed synthetic volume and pressure checks pass, with prior cavity histories replayed bit for bit. This remains quasi-static and lacks 3D momentum and a complete network energy ledger.
 A separate [exchange-step refinement](elastic-cavity-exchange-refinement.md)
@@ -209,6 +262,14 @@ A [shifted aligned pressure-end control](aligned-pressure-timestep-control.md)
 shows much smaller N=16 timestep changes than the oblique case, but still fails
 the fixed nonincreasing-difference gate. Individual aligned accuracy checks pass;
 the orientation-dependent mechanism remains unresolved.
+
+An optional [paired-change classification](circuit-change-classification.md) now summarizes the signs of scenario-specific differences against a caller-selected tolerance. It suppresses an overall classification for incomplete pairs and does not infer clinical significance or rank repairs.
+
+The stateless [HTTP and MCP sensitivity adapters](circuit-sensitivity-service.md) now run bounded synthetic comparisons and paired analysis together, validating selections before solving and preserving incomplete-result semantics. They are local research interfaces and do not establish clinical validity.
+
+The native 0D comparator also accepts [explicit chamber-elastance actions](circuit-compartment-intervention.md), with scenario-relative parameters, failure isolation and an analytical two-compartment check. A separate [version-2 manifest and service contract](circuit-action-manifest.md) now exposes the action; it is not a clinical repair model.
+
+A [synthetic chamber-action grid](circuit-chamber-action-grid.md) passes fixed standard/refined and independent terminal-cycle checks across two pulmonary-load scenarios. It is an illustrative 0D calculation, not patient validation or an intervention ranking.
 
 ## Direct numerical flow research
 
@@ -811,3 +872,5 @@ raw evidence remain local.
 
 
 The [boundary research supplement](https://github.com/lhemerly/heart/releases/tag/boundary-research-checkpoint-2026-10-27) backs up the later data described above. The [coverage record](evidence/boundary-research-backup-coverage.json) records 5,726 new or changed files and independent verification of each archive member. Earlier release archives were not redownloaded for this reconciliation. Restore prior releases first, then download this supplement with `gh release download boundary-research-checkpoint-2026-10-27 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the archive from the repository root. Historical statements above that describe work as local refer to when those studies were performed. Rebuildable environments, caches, nested Git metadata and symlinks remain excluded.
+
+A [vascular-compliance action and synthetic grid](circuit-vascular-action-grid.md) now pass standard/refined and independent terminal-cycle checks for eight model states. This is local numerical evidence, not patient-specific or clinical validation.

@@ -153,6 +153,7 @@ pub struct State {
     config: Config,
     populations: Vec<f32>,
     steps: usize,
+    committed: bool,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -168,16 +169,27 @@ pub struct Diagnostics {
 #[derive(Debug)]
 pub struct Trial {
     state: State,
-    pub diagnostics: Diagnostics,
+    diagnostics: Diagnostics,
 }
 impl Trial {
+    /// Immutable solver-generated diagnostics used for acceptance.
+    ///
+    /// ```compile_fail
+    /// use hemo_solver_3d::Trial;
+    /// fn alter(trial: &mut Trial) {
+    ///     trial.diagnostics().maximum_mach = 0.0;
+    /// }
+    /// ```
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.diagnostics
+    }
     pub fn state(&self) -> &State {
         &self.state
     }
     /// The caller supplies explicit conservation and low-Mach acceptance limits.
     /// Inspection of diagnostics precedes commit; failure leaves the original
     /// committed state untouched.
-    pub fn commit(self, limits: Acceptance) -> Result<State> {
+    pub fn commit(mut self, limits: Acceptance) -> Result<State> {
         if !limits.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&limits.maximum_mach)
             || !limits.maximum_relative_mass_drift.is_finite()
@@ -193,6 +205,7 @@ impl Trial {
         {
             return Err(Error::Numerical("D3Q19 trial acceptance"));
         }
+        self.state.committed = true;
         Ok(self.state)
     }
 }
@@ -293,7 +306,12 @@ impl State {
             config,
             populations,
             steps,
+            committed: true,
         })
+    }
+    /// True for initialized, explicitly imported, or accepted states.
+    pub fn is_committed(&self) -> bool {
+        self.committed
     }
     pub fn config(&self) -> &Config {
         &self.config
@@ -338,6 +356,9 @@ impl State {
     /// A bounded, reproducible four-thread CPU trial. `cancelled` must be a
     /// side-effect-free, thread-safe observation and is checked during each step.
     pub fn trial_cpu(&self, steps: usize, cancelled: impl Fn() -> bool + Sync) -> Result<Trial> {
+        if !self.committed {
+            return Err(Error::InvalidInput("D3Q19 staged state"));
+        }
         self.config.check_steps(steps)?;
         let p = self.config.parameters()?;
         let final_steps = self
@@ -380,7 +401,8 @@ impl State {
         if cancelled() {
             return Err(Error::Cancelled);
         }
-        let state = Self::from_populations(self.config.clone(), old, final_steps)?;
+        let mut state = Self::from_populations(self.config.clone(), old, final_steps)?;
+        state.committed = false;
         let (final_mass, maximum_density_departure, final_speed2) = state.summarize()?;
         peak_speed2 = peak_speed2.max(final_speed2);
         Ok(Trial {

@@ -105,7 +105,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             },
         ];
         let trial = state.trial_cpu(&[pressure], || false)?;
-        let diag = &trial.diagnostics;
+        let diag = trial.diagnostics();
         if step == 0 {
             initial_mass = diag.initial_interior_mass_kg;
         }

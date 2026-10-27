@@ -1,0 +1,702 @@
+{
+  "schema": "pressure-oblique-wall-rest-balance-audit-v1",
+  "status": "failed",
+  "audit_integrity": "passed",
+  "run_sha256": "26ea22419e716ecf6d402da63f8d7254f233086ab769e8cad5d7da913b25c522",
+  "audit_script_sha256": "650707ec55a8ae5105c0abe66df5b5ef95ecbc2ada6a0524637c57bd6466704e",
+  "results": {
+    "n8-1x-convex": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": false,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 91,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.07043002886827354,
+        "pressure_error": 0.12348213324971667,
+        "transverse_fraction": 0.0249935283047092,
+        "port_flow_error": [
+          0.06066160685214092,
+          0.059364097876866875
+        ]
+      },
+      "first_step_error": 1.734723475976807e-17,
+      "terminal_step_error": 1.734723475976807e-17,
+      "terminal_ledger_error_kg": 5.029258124322408e-22,
+      "mass_without_wall_correction": 3.745534335234439e-17,
+      "expanded_mass_residual": 3.745534335234439e-17,
+      "cumulative_wall_mass_kg": 0.0,
+      "cumulative_raw_wall_mass_kg": 0.0,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0,
+      "last_independent_cell_balance_population": 0.0,
+      "initial_mass_kg": 0.00013672758307719051,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 1.0239248559871033e-09,
+          "velocity_error_lattice": 1.9784460528193826e-12
+        },
+        {
+          "pressure_error_pa": 2.9388580857954892e-09,
+          "velocity_error_lattice": 1.220277576902129e-10
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 362,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n8-1x-bfl": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": false,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 91,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.029048263635559422,
+        "pressure_error": 0.027364107621884678,
+        "transverse_fraction": 0.004107385902705465,
+        "port_flow_error": [
+          0.02648880409713017,
+          0.017762609331018715
+        ]
+      },
+      "first_step_error": 1.9081958235744878e-17,
+      "terminal_step_error": 4.85722573273506e-17,
+      "terminal_ledger_error_kg": 7.940933880509066e-23,
+      "mass_without_wall_correction": 0.0010040056194930333,
+      "expanded_mass_residual": 2.2263427654364492e-17,
+      "cumulative_wall_mass_kg": 1.3727526174920288e-07,
+      "cumulative_raw_wall_mass_kg": 1.3727526174920288e-07,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.004026897421257877,
+      "last_independent_cell_balance_population": 0.004026897421257877,
+      "initial_mass_kg": 0.00013672758307719051,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 1.0301361413669423e-09,
+          "velocity_error_lattice": 2.043965474304854e-12
+        },
+        {
+          "pressure_error_pa": 2.385703969886149e-09,
+          "velocity_error_lattice": 1.1719885305294664e-10
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 362,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n8-1x-rest": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": false,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 91,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.031037242292640654,
+        "pressure_error": 0.07569301307709843,
+        "transverse_fraction": 0.010485811414313307,
+        "port_flow_error": [
+          0.025904486733382092,
+          0.023883153077511817
+        ]
+      },
+      "first_step_error": 2.0816681711721685e-17,
+      "terminal_step_error": 2.7755575615628914e-17,
+      "terminal_ledger_error_kg": 5.293955920339377e-23,
+      "mass_without_wall_correction": 1.7340328904320485e-16,
+      "expanded_mass_residual": 1.7342512520059343e-16,
+      "cumulative_wall_mass_kg": 2.9856050234335843e-24,
+      "cumulative_raw_wall_mass_kg": 1.5854355190642209e-07,
+      "cumulative_rest_mass_kg": -1.5854355190642209e-07,
+      "max_reported_cell_balance_population": 1.734723475976807e-18,
+      "last_independent_cell_balance_population": 8.673617379884035e-19,
+      "initial_mass_kg": 0.00013672758307719051,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 1.0239248559871033e-09,
+          "velocity_error_lattice": 2.0439852067843933e-12
+        },
+        {
+          "pressure_error_pa": 2.413989307485769e-09,
+          "velocity_error_lattice": 1.1709727631981082e-10
+        }
+      ],
+      "baseline_archive_error": null,
+      "wall_links_per_plane": 362,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-1x-convex": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 363,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.0600796730754396,
+        "pressure_error": 0.08637724729931782,
+        "transverse_fraction": 0.008939524740890666,
+        "port_flow_error": [
+          0.05670943061154443,
+          0.057171231034206585
+        ]
+      },
+      "first_step_error": 4.7704895589362195e-18,
+      "terminal_step_error": 6.5052130349130266e-18,
+      "terminal_ledger_error_kg": 3.3087224502121107e-23,
+      "mass_without_wall_correction": 2.906981227259184e-17,
+      "expanded_mass_residual": 2.906981227259184e-17,
+      "cumulative_wall_mass_kg": 0.0,
+      "cumulative_raw_wall_mass_kg": 0.0,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0,
+      "last_independent_cell_balance_population": 0.0,
+      "initial_mass_kg": 6.711104483277679e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.275735559309973e-10,
+          "velocity_error_lattice": 2.393082341447736e-13
+        },
+        {
+          "pressure_error_pa": 5.375302832586842e-09,
+          "velocity_error_lattice": 4.622486204572396e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-1x-bfl": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": false,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 363,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.014216742657733226,
+        "pressure_error": 0.025768129322909002,
+        "transverse_fraction": 0.0009158667030944759,
+        "port_flow_error": [
+          0.014469776194993848,
+          0.015751387100165878
+        ]
+      },
+      "first_step_error": 5.637851296924623e-18,
+      "terminal_step_error": 8.239936510889834e-18,
+      "terminal_ledger_error_kg": 7.279189390466644e-23,
+      "mass_without_wall_correction": 5.2104300743425485e-05,
+      "expanded_mass_residual": 1.1158937689629433e-16,
+      "cumulative_wall_mass_kg": -3.4967740631800016e-09,
+      "cumulative_raw_wall_mass_kg": -3.4967740631800016e-09,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0015653790066053224,
+      "last_independent_cell_balance_population": 0.0015653790066053224,
+      "initial_mass_kg": 6.711104483277679e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.275735559309973e-10,
+          "velocity_error_lattice": 2.4429813911836656e-13
+        },
+        {
+          "pressure_error_pa": 6.026129906864358e-09,
+          "velocity_error_lattice": 5.1484073948504516e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-1x-rest": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": true,
+      "completed": true,
+      "steps": 363,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.01879164819259326,
+        "pressure_error": 0.06218119584686428,
+        "transverse_fraction": 0.004763067513116294,
+        "port_flow_error": [
+          0.019809229562231905,
+          0.02033196900594449
+        ]
+      },
+      "first_step_error": 5.637851296924623e-18,
+      "terminal_step_error": 9.107298248878237e-18,
+      "terminal_ledger_error_kg": 1.9852334701272664e-23,
+      "mass_without_wall_correction": 8.125927702358696e-17,
+      "expanded_mass_residual": 8.126404128842613e-17,
+      "cumulative_wall_mass_kg": 3.1973479121693874e-25,
+      "cumulative_raw_wall_mass_kg": -7.804083972767337e-09,
+      "cumulative_rest_mass_kg": 7.804083972767337e-09,
+      "max_reported_cell_balance_population": 4.336808689942018e-19,
+      "last_independent_cell_balance_population": 4.336808689942018e-19,
+      "initial_mass_kg": 6.711104483277679e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.275735559309973e-10,
+          "velocity_error_lattice": 2.442990200326317e-13
+        },
+        {
+          "pressure_error_pa": 8.113557975045665e-09,
+          "velocity_error_lattice": 5.2171472003648134e-11
+        }
+      ],
+      "baseline_archive_error": null,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-2x-convex": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 726,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.06808834107092952,
+        "pressure_error": 0.11496902692821245,
+        "transverse_fraction": 0.009646594859869923,
+        "port_flow_error": [
+          0.06414622141829676,
+          0.06400519224914852
+        ]
+      },
+      "first_step_error": 1.734723475976807e-18,
+      "terminal_step_error": 3.0357660829594124e-18,
+      "terminal_ledger_error_kg": 3.308722450212111e-24,
+      "mass_without_wall_correction": 5.130498825155785e-18,
+      "expanded_mass_residual": 5.130498825155785e-18,
+      "cumulative_wall_mass_kg": 0.0,
+      "cumulative_raw_wall_mass_kg": 0.0,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0,
+      "last_independent_cell_balance_population": 0.0,
+      "initial_mass_kg": 6.711119945822087e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.280970200162264e-10,
+          "velocity_error_lattice": 5.933878131155097e-14
+        },
+        {
+          "pressure_error_pa": 9.410103679490265e-09,
+          "velocity_error_lattice": 2.2788102351303796e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-2x-bfl": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": false,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 726,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.01778313184634367,
+        "pressure_error": 0.038974524942352005,
+        "transverse_fraction": 0.0009321832365325255,
+        "port_flow_error": [
+          0.018311490761216413,
+          0.018857330973327136
+        ]
+      },
+      "first_step_error": 6.505213034913027e-19,
+      "terminal_step_error": 4.336808689942018e-18,
+      "terminal_ledger_error_kg": 3.639594695233322e-23,
+      "mass_without_wall_correction": 5.272554794931768e-05,
+      "expanded_mass_residual": 1.212646551142227e-16,
+      "cumulative_wall_mass_kg": -3.538474764962509e-09,
+      "cumulative_raw_wall_mass_kg": -3.538474764962509e-09,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0007818914894305221,
+      "last_independent_cell_balance_population": 0.0007818914894305221,
+      "initial_mass_kg": 6.711119945822087e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.280970200162264e-10,
+          "velocity_error_lattice": 6.05762049679312e-14
+        },
+        {
+          "pressure_error_pa": 1.0996615581351356e-08,
+          "velocity_error_lattice": 2.5352608467449356e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-2x-rest": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": true,
+      "completed": true,
+      "steps": 726,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.019011975015223538,
+        "pressure_error": 0.07540917918480065,
+        "transverse_fraction": 0.004916217559223175,
+        "port_flow_error": [
+          0.018567564878312355,
+          0.01841147719679246
+        ]
+      },
+      "first_step_error": 6.505213034913027e-19,
+      "terminal_step_error": 2.168404344971009e-18,
+      "terminal_ledger_error_kg": 1.1580528575742387e-23,
+      "mass_without_wall_correction": 3.221275358449164e-17,
+      "expanded_mass_residual": 3.221219841489149e-17,
+      "cumulative_wall_mass_kg": -3.725809776881469e-26,
+      "cumulative_raw_wall_mass_kg": -8.557097534499404e-09,
+      "cumulative_rest_mass_kg": 8.557097534499404e-09,
+      "max_reported_cell_balance_population": 1.0842021724855044e-19,
+      "last_independent_cell_balance_population": 1.0842021724855044e-19,
+      "initial_mass_kg": 6.711119945822087e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.280970200162264e-10,
+          "velocity_error_lattice": 6.057625240177625e-14
+        },
+        {
+          "pressure_error_pa": 1.4718774348433142e-08,
+          "velocity_error_lattice": 2.5760575096678284e-11
+        }
+      ],
+      "baseline_archive_error": null,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-4x-convex": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 1452,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.07334534911528395,
+        "pressure_error": 0.13029448684216502,
+        "transverse_fraction": 0.009932675309342004,
+        "port_flow_error": [
+          0.07001589354493225,
+          0.0697348651218324
+        ]
+      },
+      "first_step_error": 2.981555974335137e-19,
+      "terminal_step_error": 9.75781955236954e-19,
+      "terminal_ledger_error_kg": 4.1359030627651384e-24,
+      "mass_without_wall_correction": 1.2166516452237573e-16,
+      "expanded_mass_residual": 1.2166516452237573e-16,
+      "cumulative_wall_mass_kg": 0.0,
+      "cumulative_raw_wall_mass_kg": 0.0,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0,
+      "last_independent_cell_balance_population": 0.0,
+      "initial_mass_kg": 6.711123811458187e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.302385787255654e-10,
+          "velocity_error_lattice": 1.4804487591889813e-14
+        },
+        {
+          "pressure_error_pa": 1.7465512609400215e-08,
+          "velocity_error_lattice": 1.125273810763383e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-4x-bfl": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": false,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 1452,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.025435680784652765,
+        "pressure_error": 0.07082279516521513,
+        "transverse_fraction": 0.0009578459644773028,
+        "port_flow_error": [
+          0.026101284537142444,
+          0.02661307651259454
+        ]
+      },
+      "first_step_error": 1.8973538018496328e-19,
+      "terminal_step_error": 2.0599841277224584e-18,
+      "terminal_ledger_error_kg": 1.9852334701272664e-23,
+      "mass_without_wall_correction": 6.930765099463327e-05,
+      "expanded_mass_residual": 1.3922902425739602e-16,
+      "cumulative_wall_mass_kg": -4.651322269072514e-09,
+      "cumulative_raw_wall_mass_kg": -4.651322269072514e-09,
+      "cumulative_rest_mass_kg": 0.0,
+      "max_reported_cell_balance_population": 0.0003904286002744055,
+      "last_independent_cell_balance_population": 0.0003904286002744055,
+      "initial_mass_kg": 6.711123811458187e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.302385787255654e-10,
+          "velocity_error_lattice": 1.5113209925340324e-14
+        },
+        {
+          "pressure_error_pa": 2.037082849731765e-08,
+          "velocity_error_lattice": 1.236877245590351e-11
+        }
+      ],
+      "baseline_archive_error": 0.0,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    },
+    "n16-4x-rest": {
+      "checks": {
+        "completed": true,
+        "finite_positive_terminal": true,
+        "reported_peak_mach": true,
+        "mass_without_wall_correction": true,
+        "expanded_accounting": true,
+        "local_wall_balance": true,
+        "ghost": true,
+        "velocity": true,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 1452,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.01734618253851008,
+        "pressure_error": 0.11735010497538712,
+        "transverse_fraction": 0.0050660906016383985,
+        "port_flow_error": [
+          0.012536653907882857,
+          0.012308545681902575
+        ]
+      },
+      "first_step_error": 1.6263032587282567e-19,
+      "terminal_step_error": 9.75781955236954e-19,
+      "terminal_ledger_error_kg": 9.098986738083304e-24,
+      "mass_without_wall_correction": 1.4152157015965132e-16,
+      "expanded_mass_residual": 1.415300546012308e-16,
+      "cumulative_wall_mass_kg": -5.694013791103368e-25,
+      "cumulative_raw_wall_mass_kg": -1.0680109915847565e-08,
+      "cumulative_rest_mass_kg": 1.0680109915847565e-08,
+      "max_reported_cell_balance_population": 5.421010862427522e-20,
+      "last_independent_cell_balance_population": 2.710505431213761e-20,
+      "initial_mass_kg": 6.711123811458187e-05,
+      "ghost_checks_first_terminal": [
+        {
+          "pressure_error_pa": 5.302385787255654e-10,
+          "velocity_error_lattice": 1.5113205690175588e-14
+        },
+        {
+          "pressure_error_pa": 2.7421350865266113e-08,
+          "velocity_error_lattice": 1.269317962369898e-11
+        }
+      ],
+      "baseline_archive_error": null,
+      "wall_links_per_plane": 742,
+      "wall_fallback_per_plane": {
+        "no_wall": 0,
+        "cap_first_or_tied": 0,
+        "missing_second_fluid": 3
+      }
+    }
+  },
+  "sensitivity": {
+    "convex": {
+      "velocity_1x_2x": 0.008802175265690146,
+      "velocity_2x_4x": 0.005963020350340735,
+      "passed": true
+    },
+    "bfl": {
+      "velocity_1x_2x": 0.00451415786797483,
+      "velocity_2x_4x": 0.00811028810327742,
+      "passed": false
+    },
+    "rest": {
+      "velocity_1x_2x": 0.0036400496997124787,
+      "velocity_2x_4x": 0.006382213386977397,
+      "passed": false
+    }
+  },
+  "candidate_gates_passed": false,
+  "wall_s": 3.6785227099899203,
+  "peak_rss_kib": 687728,
+  "clinical_validation": false
+}

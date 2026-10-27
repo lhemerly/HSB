@@ -186,10 +186,25 @@ fn trial_fields_restore_and_rejection_preserve_committed_state() {
     assert_eq!(initial.shifted_populations(), snapshot);
     assert_eq!(initial.steps(), 0);
     let clone = trial.state().clone();
+    assert!(!clone.is_committed());
+    assert!(
+        matches!(clone.trial_cpu(1, || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    assert!(hemo_solver_3d::voxel::sparse::SparseState::from_dense(&clone, || false).is_err());
+    assert!(
+        !clone
+            .clone()
+            .with_collision_mode(hemo_solver_3d::voxel::CollisionMode::RestMassCorrection)
+            .is_committed()
+    );
     let saved = clone.shifted_populations().to_vec();
     let restored = VoxelState::from_shifted(clone.domain().clone(), saved, clone.steps()).unwrap();
     assert_eq!(restored.fields().unwrap(), clone.fields().unwrap());
     assert_eq!(restored.time_s(), 5. * config().timestep_s);
+    assert!(trial.diagnostics().maximum_mach > 0.);
+    let mut detached = *trial.diagnostics();
+    detached.maximum_mach = 0.;
+    assert_eq!(detached.maximum_mach, 0.);
     assert!(matches!(
         trial.commit(Acceptance {
             maximum_mach: 0.,
@@ -204,6 +219,8 @@ fn trial_fields_restore_and_rejection_preserve_committed_state() {
         .commit(limits())
         .unwrap();
     assert_eq!(committed.steps(), 5);
+    assert!(committed.is_committed());
+    assert!(hemo_solver_3d::voxel::sparse::SparseState::from_dense(&committed, || false).is_ok());
     let split = committed
         .trial_cpu(3, || false)
         .unwrap()
@@ -279,12 +296,20 @@ fn gpu_parity_cancellation_and_failure_report_progress() {
     let before = initial.shifted_populations().to_vec();
     let cpu = initial.trial_cpu(1, || false).unwrap();
     let (other, timing) = gpu.trial(&initial, 1, || false).unwrap();
+    let staged = other.state().clone();
+    assert!(!staged.is_committed());
+    assert!(
+        matches!(gpu.trial(&staged, 1, || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    let accepted = other.commit(limits()).unwrap();
+    assert!(accepted.is_committed());
+    assert!(gpu.trial(&accepted, 1, || false).is_ok());
     assert!(timing.allocated_buffer_bytes < 128 * 1024 * 1024);
     for (&a, &b) in cpu
         .state()
         .shifted_populations()
         .iter()
-        .zip(other.state().shifted_populations())
+        .zip(accepted.shifted_populations())
     {
         assert!((a - b).abs() < 2e-6);
     }

@@ -1,0 +1,48 @@
+{
+  "schema": "sparse-pressure-trial-acceptance-checks-v1",
+  "toolchain": "Rust 1.88.0",
+  "checks": [
+    {
+      "command": "cargo test -p hemo-solver-3d --test sparse_pressure --test sparse_pressure_multiport --locked --offline",
+      "outcome": "passed; 4 and 1 tests"
+    },
+    {
+      "command": "cargo test -p hemo-solver-3d --doc --locked --offline",
+      "outcome": "passed; one compile-fail documentation test"
+    },
+    {
+      "command": "cargo check -p hemo-solver-3d --all-targets --features gpu --locked --offline",
+      "outcome": "passed"
+    },
+    {
+      "command": "cargo check -p hemo-coupling --example voxel_pressure_synthetic --features voxel-geometry,pressure-channel-gpu --locked --offline",
+      "outcome": "passed"
+    },
+    {
+      "command": "cargo clippy -p hemo-solver-3d --all-targets --features gpu --locked --offline -- -D warnings",
+      "outcome": "passed"
+    },
+    {
+      "command": "cargo test -p hemo-solver-3d --test sparse_pressure_gpu --features gpu --locked --offline pressure_gpu_matches_cpu_over_multiple_chunks_and_preserves_state -- --ignored --exact",
+      "outcome": "passed; Vulkan backend; no separate hardware identity recorded for this check"
+    },
+    {
+      "command": "cargo fmt --all -- --check and git diff --check",
+      "outcome": "passed"
+    }
+  ],
+  "early_attempts": [
+    "Cargo rejected a command combining --doc with explicitly selected integration tests; reran separately.",
+    "The new regression initially used the wrong local type alias and did not compile; corrected to SparseAcceptance.",
+    "The first coupling example check omitted required features; passed with both required features enabled."
+  ],
+  "source_sha256": {
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure.rs": "937a74146be307d4765ddffcdeffe820ae26fdcabf999a09e0aeb65ff5c6f8ca",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/gpu.rs": "96d203143c1ed76e7ebb090968b708322bf83d9ebc223e741788eb68cb1266c9",
+    "crates/hemo-solver-3d/tests/sparse_pressure.rs": "5273bfeba9e23fbb8e121856ffc80284fa867fe7e1b918c8acfd45a424827642",
+    "crates/hemo-solver-3d/tests/sparse_pressure_multiport.rs": "9a0222d65e30bf7f7e872a6bda23e23177e08c81faf382f24c62b844773a5bdc",
+    "crates/hemo-solver-3d/tests/sparse_pressure_gpu.rs": "776134893d5cdccc922b28186995014b6a2b05e3129e6065de6868d2ca556020",
+    "crates/hemo-coupling/examples/voxel_pressure_synthetic.rs": "02c0dfd3518001b63325f2d71c49c6bd4cfdbf2297a17126025afef1e132d355"
+  },
+  "scope": "Compact pressure trial only. The aligned channel and general sparse voxel trials have mutable diagnostics and remain to be fixed. Selected hashes are not complete build provenance. No 3D physics validation follows."
+}

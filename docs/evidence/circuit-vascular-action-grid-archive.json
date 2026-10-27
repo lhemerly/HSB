@@ -1,0 +1,7 @@
+{
+  "archive": "data/circuit-vascular-action-grid.tar.zst",
+  "sha256": "036a24090b6fdb3bdffaf3e65ca13140a28934a88e28d5763a3508d58b0db9d6",
+  "verified_members": 87,
+  "verification": "Each member path, size, and SHA-256 independently checked against source files.",
+  "scope": "Run, source snapshots, exact executable, logs, both audit versions, and independent terminal-cycle references; not a complete dependency closure."
+}

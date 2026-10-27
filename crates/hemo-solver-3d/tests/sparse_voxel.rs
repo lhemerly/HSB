@@ -98,17 +98,17 @@ fn exact_dense_equivalence_across_masks_modes_forces_and_splits() {
                         );
                     }
                     assert_eq!(
-                        s.diagnostics.initial_mass_lattice,
-                        d.diagnostics.initial_mass_lattice
+                        s.diagnostics().initial_mass_lattice,
+                        d.diagnostics().initial_mass_lattice
                     );
                     assert_eq!(
-                        s.diagnostics.final_mass_lattice,
-                        d.diagnostics.final_mass_lattice
+                        s.diagnostics().final_mass_lattice,
+                        d.diagnostics().final_mass_lattice
                     );
-                    assert_eq!(s.diagnostics.maximum_mach, d.diagnostics.maximum_mach);
+                    assert_eq!(s.diagnostics().maximum_mach, d.diagnostics().maximum_mach);
                     assert_eq!(
-                        s.diagnostics.maximum_density_departure,
-                        d.diagnostics.maximum_density_departure
+                        s.diagnostics().maximum_density_departure,
+                        d.diagnostics().maximum_density_departure
                     );
                     let df = d.state().fields().unwrap();
                     let sf = s.state().fields().unwrap();
@@ -188,7 +188,20 @@ fn rejected_sparse_trial_preserves_committed_state() {
     let state = SparseState::from_dense(&dense, || false).unwrap();
     let original = state.shifted_populations().to_vec();
     let trial = state.trial_cpu(2, || false).unwrap();
-    assert!(trial.diagnostics.maximum_mach > 0.);
+    let staged = trial.state().clone();
+    assert!(!staged.is_committed());
+    assert!(
+        matches!(staged.trial_cpu(1, || false), Err(e) if matches!(e.cause, hemo_core::Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    assert!(
+        !staged
+            .with_collision_mode(CollisionMode::Legacy)
+            .is_committed()
+    );
+    assert!(trial.diagnostics().maximum_mach > 0.);
+    let mut detached = *trial.diagnostics();
+    detached.maximum_mach = 0.;
+    assert_eq!(detached.maximum_mach, 0.);
     assert!(
         trial
             .commit(Acceptance {
@@ -199,4 +212,11 @@ fn rejected_sparse_trial_preserves_committed_state() {
     );
     assert_eq!(state.steps(), 0);
     assert_eq!(state.shifted_populations(), original);
+    let accepted = state
+        .trial_cpu(2, || false)
+        .unwrap()
+        .commit(acceptance())
+        .unwrap();
+    assert!(accepted.is_committed());
+    assert!(accepted.trial_cpu(1, || false).is_ok());
 }

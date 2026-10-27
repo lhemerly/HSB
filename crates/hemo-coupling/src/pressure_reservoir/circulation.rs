@@ -344,7 +344,7 @@ impl MultiscaleState {
             channel_target(&self.channel.channel, current)?,
             cancelled,
         )?;
-        let probe_exchange = probe.diagnostics.exchanges[0];
+        let probe_exchange = probe.diagnostics().exchanges[0];
         probe.validate(limits.channel)?;
         let cfg = self.channel.channel.config();
         let dt = cfg.timestep_s;
@@ -404,7 +404,7 @@ impl MultiscaleState {
             channel_target(&self.channel.channel, target)?,
             cancelled,
         )?;
-        let d = trial.diagnostics.clone();
+        let d = trial.diagnostics().clone();
         let exchange = d.exchanges[0];
         let transfer_error = (exchange.inlet_outward_mass_kg
             - probe_exchange.inlet_outward_mass_kg)
@@ -516,9 +516,7 @@ mod tests {
             cancelled: &(impl Fn() -> bool + Sync),
         ) -> std::result::Result<super::super::PressureChannelTrial, ChannelFailure> {
             self.trials += 1;
-            let mut trial = CpuBackend.trial(channel, sample, cancelled)?;
-            trial.diagnostics.maximum_mach = 0.2;
-            Ok(trial)
+            CpuBackend.trial(channel, sample, cancelled)
         }
         fn correct(
             &mut self,
@@ -540,10 +538,12 @@ mod tests {
             trials: 0,
             corrections: 0,
         };
+        let mut strict_limits = fixture::limits();
+        strict_limits.channel.maximum_mach = 0.;
         let failure = state
             .trial_with_backend(
                 1,
-                fixture::limits(),
+                strict_limits,
                 fixture::budget(),
                 &|_| false,
                 &mut backend,

@@ -133,7 +133,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let begin = Instant::now();
         let trial = base.trial_cpu(2, || false)?;
         let elapsed = begin.elapsed().as_secs_f64();
-        let diag = trial.diagnostics;
+        let diag = *trial.diagnostics();
         let state = trial.commit(accept)?;
         let split = base
             .trial_cpu(1, || false)?

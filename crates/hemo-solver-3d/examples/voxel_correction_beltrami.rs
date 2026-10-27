@@ -98,7 +98,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err("vulkan feature not compiled".into());
         }
     };
-    let diag = trial.diagnostics;
+    let diag = *trial.diagnostics();
     let result = trial.state();
     save_f32(&dir.join("final-shifted.f32"), result.shifted_populations())?;
     let mut rho = BufWriter::new(

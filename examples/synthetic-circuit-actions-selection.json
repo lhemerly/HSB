@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {
+      "id": "flow-ratio",
+      "kind": "mean_connection_flow_ratio",
+      "index": 5,
+      "denominator_index": 1,
+      "minimum_denominator_flow_m3_s": 1e-08,
+      "change_tolerance": 0.01
+    },
+    {
+      "id": "lv-work",
+      "kind": "sampled_pressure_volume_work",
+      "index": 0,
+      "pressure_reference_pa": 0.0,
+      "change_tolerance": 0.01
+    }
+  ]
+}

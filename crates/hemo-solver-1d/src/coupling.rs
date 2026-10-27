@@ -29,6 +29,7 @@ pub enum JunctionModel {
 }
 #[derive(Debug, Clone, Copy)]
 pub struct CouplingOptions {
+    /// Maximum root updates; the state reached by the final update is checked.
     pub maximum_iterations: usize,
     pub pressure_tolerance_pa: f64,
     pub flow_tolerance_m3_s: f64,
@@ -263,7 +264,7 @@ pub fn solve_junction(
         ));
     }
     let mut h = 0.5 * lower + 0.5 * upper;
-    for _ in 0..options.maximum_iterations {
+    for iteration in 0..=options.maximum_iterations {
         let (mut states, residual, derivative) = evaluate(h)?;
         if residual.abs() <= options.flow_tolerance_m3_s
             && (residual / derivative).abs() <= options.pressure_tolerance_pa
@@ -303,6 +304,9 @@ pub fn solve_junction(
                 ),
                 maximum_head_mismatch: Pressure::new::<pascal>(mismatch),
             });
+        }
+        if iteration == options.maximum_iterations {
+            break;
         }
         if residual > 0.0 {
             lower = h;
@@ -370,10 +374,13 @@ pub(crate) fn solve_resistive(
         return Err(Error::Numerical("RCR solution leaves subcritical interval"));
     }
     let mut c = characteristic.speed.clamp(lower, upper);
-    for _ in 0..options.maximum_iterations {
+    for iteration in 0..=options.maximum_iterations {
         let (state, residual, derivative) = evaluate(c)?;
         if residual.abs() <= options.pressure_tolerance_pa {
             return Ok(state);
+        }
+        if iteration == options.maximum_iterations {
+            break;
         }
         if residual < 0.0 {
             lower = c;
@@ -388,4 +395,163 @@ pub(crate) fn solve_resistive(
         };
     }
     Err(Error::Numerical("RCR port solve did not converge"))
+}
+
+#[cfg(test)]
+mod final_iteration_tests {
+    use super::*;
+    use hemo_core::uom::si::{
+        area::square_meter, dynamic_viscosity::pascal_second, length::meter,
+        mass_density::kilogram_per_cubic_meter,
+    };
+    use hemo_core::{Area, DynamicViscosity, Length, MassDensity};
+
+    fn port(end: VesselEnd, flow: f64) -> CharacteristicPort {
+        let tube = Tube::new(
+            Length::new::<meter>(1.),
+            Area::new::<square_meter>(1e-4),
+            Pressure::new::<pascal>(10_000.),
+            Pressure::new::<pascal>(50_000.),
+            MassDensity::new::<kilogram_per_cubic_meter>(1000.),
+            DynamicViscosity::new::<pascal_second>(0.004),
+        )
+        .unwrap();
+        CharacteristicPort {
+            tube,
+            interior: CellState {
+                area: tube.reference_area(),
+                flow: VolumeRate::new::<cubic_meter_per_second>(flow),
+            },
+            end,
+        }
+    }
+
+    #[test]
+    fn junction_accepts_state_reached_by_final_allowed_update() {
+        let ports = [
+            port(VesselEnd::End, 2e-6),
+            port(VesselEnd::Start, 1e-6),
+            port(VesselEnd::End, -1e-6),
+        ];
+        let reference =
+            solve_junction(&ports, JunctionModel::StaticPressure, Default::default()).unwrap();
+        let options = CouplingOptions {
+            maximum_iterations: 5,
+            ..Default::default()
+        };
+        assert!(
+            solve_junction(
+                &ports,
+                JunctionModel::StaticPressure,
+                CouplingOptions {
+                    maximum_iterations: 4,
+                    ..options
+                }
+            )
+            .is_err()
+        );
+        let actual = solve_junction(&ports, JunctionModel::StaticPressure, options).unwrap();
+        assert!(
+            (actual.common_head.value - reference.common_head.value).abs()
+                <= options.pressure_tolerance_pa
+        );
+        assert!(
+            actual.flow_residual_before_roundoff_correction.value.abs()
+                <= options.flow_tolerance_m3_s
+        );
+        assert!(
+            actual.maximum_head_mismatch.value
+                <= options.pressure_tolerance_pa * 4.
+                    + 32. * f64::EPSILON * actual.common_head.value.abs()
+        );
+        let net: f64 = actual
+            .states
+            .iter()
+            .zip(ports)
+            .map(|(s, p)| p.end.sign() * s.flow.value)
+            .sum();
+        assert_eq!(net, 0.);
+    }
+
+    #[test]
+    fn resistive_port_accepts_state_reached_by_final_allowed_update() {
+        let p = port(VesselEnd::End, 2e-6);
+        let reference = solve_resistive(p, 9_999., 1e8, 1e8, Default::default()).unwrap();
+        let options = CouplingOptions {
+            maximum_iterations: 3,
+            ..Default::default()
+        };
+        assert!(
+            solve_resistive(
+                p,
+                9_999.,
+                1e8,
+                1e8,
+                CouplingOptions {
+                    maximum_iterations: 2,
+                    ..options
+                }
+            )
+            .is_err()
+        );
+        let actual = solve_resistive(p, 9_999., 1e8, 1e8, options).unwrap();
+        let pressure = p
+            .tube
+            .pressure(Area::new::<square_meter>(actual[0]))
+            .unwrap()
+            .value;
+        assert!((pressure - 1e8 * actual[1] - 9_999.).abs() <= options.pressure_tolerance_pa);
+        assert!((actual[0] - reference[0]).abs() <= 1e-15);
+        assert!((actual[1] - reference[1]).abs() <= 1e-15);
+    }
+
+    #[test]
+    fn resistive_final_check_preserves_orientation_and_directional_law() {
+        for end in [VesselEnd::Start, VesselEnd::End] {
+            for reservoir in [9_900., 10_100.] {
+                let p = port(end, 0.);
+                let reference =
+                    solve_resistive(p, reservoir, 1e8, 3e8, Default::default()).unwrap();
+                let (limit, actual) = (1..=12)
+                    .find_map(|limit| {
+                        let options = CouplingOptions {
+                            maximum_iterations: limit,
+                            ..Default::default()
+                        };
+                        solve_resistive(p, reservoir, 1e8, 3e8, options)
+                            .ok()
+                            .map(|state| (limit, state))
+                    })
+                    .expect("bounded solve must converge");
+                assert!(limit > 1);
+                assert!(
+                    solve_resistive(
+                        p,
+                        reservoir,
+                        1e8,
+                        3e8,
+                        CouplingOptions {
+                            maximum_iterations: limit - 1,
+                            ..Default::default()
+                        }
+                    )
+                    .is_err()
+                );
+                let outward = end.sign() * actual[1];
+                assert_eq!(outward.is_sign_positive(), reservoir < 10_000.);
+                let resistance = if outward >= 0. { 1e8 } else { 3e8 };
+                let pressure = p
+                    .tube
+                    .pressure(Area::new::<square_meter>(actual[0]))
+                    .unwrap()
+                    .value;
+                assert!(
+                    (pressure - resistance * outward - reservoir).abs()
+                        <= CouplingOptions::default().pressure_tolerance_pa
+                );
+                assert!((actual[0] - reference[0]).abs() <= 1e-15);
+                assert!((actual[1] - reference[1]).abs() <= 1e-15);
+            }
+        }
+    }
 }

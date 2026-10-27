@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {"id": "lv_mean_pressure", "kind": "sampled_mean_pressure", "index": 0},
+    {"id": "systemic_mean_pressure", "kind": "sampled_mean_pressure", "index": 1},
+    {"id": "rv_mean_pressure", "kind": "sampled_mean_pressure", "index": 4}
+  ]
+}

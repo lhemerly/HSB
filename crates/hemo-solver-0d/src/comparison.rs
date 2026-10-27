@@ -43,6 +43,74 @@ pub struct ComparisonRequest {
     pub candidates: Vec<Candidate>,
     pub plan: ComparisonPlan,
 }
+
+/// Explicit candidate transformations supported by the extended native API.
+#[derive(Debug, Clone, Copy)]
+pub enum CandidateAction {
+    RestrictConnection {
+        connection_index: usize,
+        restriction: FlowRestriction,
+    },
+    ScaleChamberElastance {
+        compartment_index: usize,
+        minimum_multiplier: f64,
+        maximum_multiplier: f64,
+    },
+    ScaleVascularCompliance {
+        compartment_index: usize,
+        multiplier: f64,
+    },
+}
+impl CandidateAction {
+    /// Apply the declared action to an independent copy of a scenario model.
+    pub fn apply(self, baseline: &ClosedLoop) -> Result<ClosedLoop> {
+        match self {
+            Self::RestrictConnection {
+                connection_index,
+                restriction,
+            } => baseline.with_restricted_connection(connection_index, restriction),
+            Self::ScaleChamberElastance {
+                compartment_index,
+                minimum_multiplier,
+                maximum_multiplier,
+            } => baseline.with_scaled_chamber_elastance(
+                compartment_index,
+                minimum_multiplier,
+                maximum_multiplier,
+            ),
+            Self::ScaleVascularCompliance {
+                compartment_index,
+                multiplier,
+            } => baseline.with_scaled_vascular_compliance(compartment_index, multiplier),
+        }
+    }
+    fn closed_connection(self) -> Option<usize> {
+        match self {
+            Self::RestrictConnection {
+                connection_index,
+                restriction: FlowRestriction::Closed,
+            } => Some(connection_index),
+            _ => None,
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct ActionCandidate {
+    pub id: String,
+    pub action: CandidateAction,
+}
+#[derive(Debug, Clone)]
+pub struct ActionComparisonRequest {
+    pub scenarios: Vec<Scenario>,
+    pub candidates: Vec<ActionCandidate>,
+    pub plan: ComparisonPlan,
+}
+#[derive(Debug, Clone)]
+pub struct ActionComparisonReport {
+    /// Exact scenarios, actions and plan used to compute these results.
+    pub request: ActionComparisonRequest,
+    pub scenarios: Vec<ScenarioReport>,
+}
 #[derive(Debug, Clone)]
 pub struct Checks {
     pub relative_volume_drift: f64,
@@ -128,8 +196,12 @@ fn validate_ids<'a>(ids: impl Iterator<Item = &'a str>) -> Result<()> {
     Ok(())
 }
 
-fn output_times(request: &ComparisonRequest, directional: bool) -> Result<Vec<f64>> {
-    let plan = request.plan;
+fn output_times(
+    scenarios: &[Scenario],
+    candidate_ids: &[&str],
+    plan: ComparisonPlan,
+    directional: bool,
+) -> Result<Vec<f64>> {
     positive(plan.period_s, "comparison period")?;
     plan.integrator.validate()?;
     let limits = plan.limits;
@@ -152,24 +224,23 @@ fn output_times(request: &ComparisonRequest, directional: bool) -> Result<Vec<f6
     }
     if !(3..=10_000).contains(&plan.cycles)
         || !(4..=4096).contains(&plan.samples_per_cycle)
-        || request.scenarios.is_empty()
-        || request.candidates.is_empty()
+        || scenarios.is_empty()
+        || candidate_ids.is_empty()
     {
         return Err(Error::InvalidInput("comparison size or schedule"));
     }
-    validate_ids(request.scenarios.iter().map(|v| v.id.as_str()))?;
-    validate_ids(request.candidates.iter().map(|v| v.id.as_str()))?;
-    let runs = request
-        .scenarios
+    validate_ids(scenarios.iter().map(|v| v.id.as_str()))?;
+    validate_ids(candidate_ids.iter().copied())?;
+    let runs = scenarios
         .len()
-        .checked_mul(request.candidates.len().saturating_add(1))
+        .checked_mul(candidate_ids.len().saturating_add(1))
         .ok_or(Error::ResourceLimit("comparison run count"))?;
     if runs > 64 || runs.saturating_mul(plan.integrator.maximum_attempts) > 50_000_000 {
         return Err(Error::ResourceLimit("comparison work budget"));
     }
-    let first = &request.scenarios[0].baseline;
+    let first = &scenarios[0].baseline;
     let shape: Vec<_> = first.connections().iter().map(|c| (c.from, c.to)).collect();
-    for s in &request.scenarios {
+    for s in scenarios {
         if s.initial_volumes.len() != first.compartments().len()
             || s.baseline.compartments().len() != first.compartments().len()
             || s.baseline.connections().len() != shape.len()
@@ -487,37 +558,80 @@ pub fn compare_with_directional_transfers(request: &ComparisonRequest) -> Result
 }
 
 fn compare_inner(request: &ComparisonRequest, directional: bool) -> Result<ComparisonReport> {
-    let times = output_times(request, directional)?;
-    let mut reports = Vec::with_capacity(request.scenarios.len());
-    for scenario in &request.scenarios {
+    let candidates: Vec<_> = request
+        .candidates
+        .iter()
+        .map(|candidate| ActionCandidate {
+            id: candidate.id.clone(),
+            action: CandidateAction::RestrictConnection {
+                connection_index: candidate.connection_index,
+                restriction: candidate.restriction,
+            },
+        })
+        .collect();
+    let scenarios = compare_scenarios(&request.scenarios, &candidates, request.plan, directional)?;
+    Ok(ComparisonReport {
+        request: request.clone(),
+        scenarios,
+    })
+}
+
+/// Compare explicitly specified connection and chamber-parameter actions.
+/// Passing numerical checks does not establish physiological validity.
+pub fn compare_actions(request: &ActionComparisonRequest) -> Result<ActionComparisonReport> {
+    compare_actions_inner(request, false)
+}
+
+/// The same actions, retaining separate gross forward and reverse transfers.
+pub fn compare_actions_with_directional_transfers(
+    request: &ActionComparisonRequest,
+) -> Result<ActionComparisonReport> {
+    compare_actions_inner(request, true)
+}
+
+fn compare_actions_inner(
+    request: &ActionComparisonRequest,
+    directional: bool,
+) -> Result<ActionComparisonReport> {
+    let scenarios = compare_scenarios(
+        &request.scenarios,
+        &request.candidates,
+        request.plan,
+        directional,
+    )?;
+    Ok(ActionComparisonReport {
+        request: request.clone(),
+        scenarios,
+    })
+}
+
+fn compare_scenarios(
+    scenarios: &[Scenario],
+    candidates: &[ActionCandidate],
+    plan: ComparisonPlan,
+    directional: bool,
+) -> Result<Vec<ScenarioReport>> {
+    let ids: Vec<_> = candidates.iter().map(|c| c.id.as_str()).collect();
+    let times = output_times(scenarios, &ids, plan, directional)?;
+    let mut reports = Vec::with_capacity(scenarios.len());
+    for scenario in scenarios {
         let edges = scenario.baseline.connections().len();
         let baseline = outcome(evaluate(
             &scenario.baseline,
             scenario,
             &times,
-            request.plan,
+            plan,
             edges,
             None,
             directional,
         ));
-        let mut candidates = Vec::with_capacity(request.candidates.len());
-        for candidate in &request.candidates {
-            let closed = matches!(candidate.restriction, FlowRestriction::Closed)
-                .then_some(candidate.connection_index);
-            let result = scenario
-                .baseline
-                .with_restricted_connection(candidate.connection_index, candidate.restriction)
-                .and_then(|model| {
-                    evaluate(
-                        &model,
-                        scenario,
-                        &times,
-                        request.plan,
-                        edges,
-                        closed,
-                        directional,
-                    )
-                });
+        let mut candidate_reports = Vec::with_capacity(candidates.len());
+        for candidate in candidates {
+            let model = candidate.action.apply(&scenario.baseline);
+            let closed = candidate.action.closed_connection();
+            let result = model.and_then(|model| {
+                evaluate(&model, scenario, &times, plan, edges, closed, directional)
+            });
             let candidate_outcome = outcome(result);
             let delta = if let (
                 RunOutcome::PassedNumericalChecks(a),
@@ -528,7 +642,7 @@ fn compare_inner(request: &ComparisonRequest, directional: bool) -> Result<Compa
             } else {
                 None
             };
-            candidates.push(CandidateReport {
+            candidate_reports.push(CandidateReport {
                 candidate_id: candidate.id.clone(),
                 outcome: candidate_outcome,
                 difference: delta,
@@ -537,11 +651,8 @@ fn compare_inner(request: &ComparisonRequest, directional: bool) -> Result<Compa
         reports.push(ScenarioReport {
             scenario_id: scenario.id.clone(),
             baseline,
-            candidates,
+            candidates: candidate_reports,
         });
     }
-    Ok(ComparisonReport {
-        request: request.clone(),
-        scenarios: reports,
-    })
+    Ok(reports)
 }

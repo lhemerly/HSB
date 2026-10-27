@@ -1,0 +1,197 @@
+{
+  "schema": "pressure-oblique-exact-stop-audit-v1",
+  "status": "passed",
+  "analysis_sha256": "22466c9eb98fbfd1fe6af2c2b4885ae6c40ab85b9996c55fc1377877c528b559",
+  "run_sha256": "6eb71fe319389e2993bbc3e2d9e5aa1a85e6e1175a873a4119edfd153ce62d43",
+  "audit_script_sha256": "994a01464e8a154a6bffa9d3c983b15b43b12d741d5a5cc373edb4774d9da17c",
+  "results": {
+    "n8-1x-exact": {
+      "exact_population_error": 2.220446049250313e-16,
+      "bounded_population_error": 2.0816681711721685e-17,
+      "proxy_error_pa": 2.220446049250313e-16,
+      "exact": {
+        "minimum_population": {
+          "value": 0.016443177631764873,
+          "direction": 10,
+          "dense_index": 1072,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "maximum_mach": {
+          "value": 0.16779783887993988,
+          "dense_index": 1072,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 1
+      },
+      "same_state_bounded": {
+        "minimum_population": {
+          "value": 0.016443177631764873,
+          "direction": 10,
+          "dense_index": 1072,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "maximum_mach": {
+          "value": 0.16779783887993988,
+          "dense_index": 1072,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 1
+      }
+    },
+    "n16-1x-exact": {
+      "exact_population_error": 8.673617379884035e-18,
+      "bounded_population_error": 3.469446951953614e-18,
+      "proxy_error_pa": 1.249000902703301e-16,
+      "exact": {
+        "minimum_population": {
+          "value": 0.023315033640328667,
+          "direction": 8,
+          "dense_index": 3328,
+          "kind": "pressure_ghost",
+          "port": 2,
+          "true_fraction": 0.4425469382825501,
+          "bounded_fraction": 0.44254693388938904
+        },
+        "maximum_mach": {
+          "value": 0.06746649007231212,
+          "dense_index": 3255,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 0
+      },
+      "same_state_bounded": {
+        "minimum_population": {
+          "value": 0.02331503364022476,
+          "direction": 8,
+          "dense_index": 3328,
+          "kind": "pressure_ghost",
+          "port": 2,
+          "true_fraction": 0.4425469382825501,
+          "bounded_fraction": 0.44254693388938904
+        },
+        "maximum_mach": {
+          "value": 0.06746649007231212,
+          "dense_index": 3255,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 0
+      }
+    },
+    "n16-2x-exact": {
+      "exact_population_error": 2.7755575615628914e-17,
+      "bounded_population_error": 3.469446951953614e-18,
+      "proxy_error_pa": 4.440892098500626e-16,
+      "exact": {
+        "minimum_population": {
+          "value": -0.002437531475620338,
+          "direction": 8,
+          "dense_index": 3118,
+          "kind": "pressure_ghost",
+          "port": 2,
+          "true_fraction": 0.06552816296952449,
+          "bounded_fraction": 0.25
+        },
+        "maximum_mach": {
+          "value": 0.10699443034452304,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 1,
+        "mach_over_limit_cells": 0
+      },
+      "same_state_bounded": {
+        "minimum_population": {
+          "value": 0.01398144289740514,
+          "direction": 8,
+          "dense_index": 3047,
+          "kind": "pressure_ghost",
+          "port": 2,
+          "true_fraction": 0.1092136049492075,
+          "bounded_fraction": 0.25
+        },
+        "maximum_mach": {
+          "value": 0.10699443034452304,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 0
+      }
+    },
+    "n16-4x-exact": {
+      "exact_population_error": 2.7755575615628914e-17,
+      "bounded_population_error": 1.0408340855860843e-17,
+      "proxy_error_pa": 1.7763568394002505e-15,
+      "exact": {
+        "minimum_population": {
+          "value": 0.016476961444560533,
+          "direction": 10,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "maximum_mach": {
+          "value": 0.1586831020861345,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 1
+      },
+      "same_state_bounded": {
+        "minimum_population": {
+          "value": 0.016476961444560533,
+          "direction": 10,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "maximum_mach": {
+          "value": 0.1586831020861345,
+          "dense_index": 3046,
+          "kind": "interior",
+          "port": null,
+          "true_fraction": null,
+          "bounded_fraction": null
+        },
+        "nonpositive_populations": 0,
+        "mach_over_limit_cells": 1
+      }
+    }
+  }
+}

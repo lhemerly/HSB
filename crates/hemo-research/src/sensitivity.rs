@@ -1,25 +1,30 @@
 //! Scenario envelopes for explicitly selected paired numerical observables.
 //! These ranges cover only supplied scenarios and do not establish clinical benefit.
-use crate::{Manifest, file_sha256, read_bounded, sha256, verify_bundle};
+use crate::{
+    ActionManifest, BundleManifest, Manifest, file_sha256, read_bounded, sha256, verify_bundle,
+};
 use hemo_solver_0d::circuit::{
     Compartment,
     pressure_volume::{PressureVolumeWork, sampled_pressure_volume_work},
 };
+use hemo_solver_0d::comparison::ActionCandidate;
+use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::{collections::HashSet, error::Error, fs::File, io::Write, path::Path};
 
 type AnyResult<T> = std::result::Result<T, Box<dyn Error>>;
+type PressureTrajectory = (Vec<f64>, Vec<f64>, Vec<f64>);
 const SELECTION_LIMIT: u64 = 64 * 1024;
 const REPORT_LIMIT: u64 = 256 * 1024 * 1024;
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Selection {
     pub schema_version: u32,
     pub metrics: Vec<Metric>,
 }
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Metric {
     pub id: String,
@@ -32,8 +37,11 @@ pub struct Metric {
     /// Pressure datum used only by the sampled pressure-volume path integral.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pressure_reference_pa: Option<f64>,
+    /// Caller-selected nonnegative tolerance in this metric's output unit.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub change_tolerance: Option<f64>,
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum MetricKind {
     MeanConnectionFlow,
@@ -42,6 +50,7 @@ pub enum MetricKind {
     ReverseConnectionFlow,
     SampledPressureMinimum,
     SampledPressureMaximum,
+    SampledMeanPressure,
     FinalVolume,
     SampledPressureVolumeWork,
 }
@@ -52,7 +61,9 @@ impl MetricKind {
             | Self::ForwardConnectionFlow
             | Self::ReverseConnectionFlow => "m3/s",
             Self::MeanConnectionFlowRatio => "1",
-            Self::SampledPressureMinimum | Self::SampledPressureMaximum => "Pa",
+            Self::SampledPressureMinimum
+            | Self::SampledPressureMaximum
+            | Self::SampledMeanPressure => "Pa",
             Self::FinalVolume => "m3",
             Self::SampledPressureVolumeWork => "J",
         }
@@ -170,6 +181,7 @@ fn value(summary: &Value, metric: &Metric) -> AnyResult<f64> {
         }
         MetricKind::SampledPressureMinimum => ("sampled_pressure_range_pa", Some(0)),
         MetricKind::SampledPressureMaximum => ("sampled_pressure_range_pa", Some(1)),
+        MetricKind::SampledMeanPressure => return Err("mean pressure requires trajectory".into()),
         MetricKind::FinalVolume => ("final_volume_m3", None),
         MetricKind::SampledPressureVolumeWork => {
             return Err("pressure-volume work requires trajectory".into());
@@ -187,13 +199,13 @@ fn value(summary: &Value, metric: &Metric) -> AnyResult<f64> {
         .ok_or_else(|| "nonfinite metric".into())
 }
 
-fn pressure_volume_work(
+fn pressure_trajectory(
     run: &Value,
     summary: Option<&Value>,
     metric: &Metric,
     compartment: &Compartment,
     manifest: &Manifest,
-) -> AnyResult<Option<PressureVolumeWork>> {
+) -> AnyResult<Option<PressureTrajectory>> {
     if summary.is_none() {
         return Ok(None);
     }
@@ -235,6 +247,19 @@ fn pressure_volume_work(
         v.push(volume);
         p.push(compartment.pressure_pa(at, volume));
     }
+    Ok(Some((t, p, v)))
+}
+
+fn pressure_volume_work(
+    run: &Value,
+    summary: Option<&Value>,
+    metric: &Metric,
+    compartment: &Compartment,
+    manifest: &Manifest,
+) -> AnyResult<Option<PressureVolumeWork>> {
+    let Some((t, p, v)) = pressure_trajectory(run, summary, metric, compartment, manifest)? else {
+        return Ok(None);
+    };
     Ok(Some(sampled_pressure_volume_work(
         &t,
         &p,
@@ -243,6 +268,39 @@ fn pressure_volume_work(
             .pressure_reference_pa
             .ok_or("missing pressure reference")?,
     )?))
+}
+
+fn sampled_mean_pressure(
+    run: &Value,
+    summary: Option<&Value>,
+    metric: &Metric,
+    compartment: &Compartment,
+    manifest: &Manifest,
+) -> AnyResult<Option<f64>> {
+    let Some((t, p, _)) = pressure_trajectory(run, summary, metric, compartment, manifest)? else {
+        return Ok(None);
+    };
+    let duration = t[t.len() - 1] - t[0];
+    if !duration.is_finite() || duration <= 0. || p.iter().any(|x| !x.is_finite()) {
+        return Err("invalid sampled pressure or interval".into());
+    }
+    let mut sum = 0.;
+    let mut correction = 0.;
+    for i in 0..p.len() - 1 {
+        let dt = t[i + 1] - t[i];
+        if !dt.is_finite() || dt <= 0. {
+            return Err("nonincreasing pressure sample times".into());
+        }
+        let term = (0.5 * p[i] + 0.5 * p[i + 1]) * (dt / duration);
+        let adjusted = term - correction;
+        let next = sum + adjusted;
+        correction = (next - sum) - adjusted;
+        sum = next;
+    }
+    if !sum.is_finite() {
+        return Err("sampled mean pressure overflow".into());
+    }
+    Ok(Some(sum))
 }
 
 // Return unavailable rather than treating an undefined ratio as a failed run.
@@ -312,14 +370,102 @@ fn check_interval(summary: Option<&Value>, manifest: &Manifest) -> AnyResult<()>
     Ok(())
 }
 
-/// Compute finite paired scenario ranges from a verified comparison report.
-/// Results must not be interpreted as uncertainty probabilities or rankings.
-pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> AnyResult<Value> {
-    manifest.validate()?;
+/// Validate the caller's metric selection before starting a service solve.
+pub fn validate_selection(manifest: &Manifest, selection: &Selection) -> AnyResult<()> {
     if selection.schema_version != 1 || selection.metrics.is_empty() || selection.metrics.len() > 32
     {
         return Err("invalid metric selection size or schema".into());
     }
+    let first = manifest.scenarios.first().ok_or("no scenarios")?;
+    let ncomp = first.compartments.len();
+    let nedge = first.connections.len();
+    let mut seen = HashSet::new();
+    for metric in &selection.metrics {
+        if metric.id.trim().is_empty() || metric.id.len() > 64 || !seen.insert(&metric.id) {
+            return Err("invalid metric identity".into());
+        }
+        let limit = if matches!(
+            metric.kind,
+            MetricKind::MeanConnectionFlow
+                | MetricKind::MeanConnectionFlowRatio
+                | MetricKind::ForwardConnectionFlow
+                | MetricKind::ReverseConnectionFlow
+        ) {
+            nedge
+        } else {
+            ncomp
+        };
+        if metric.index >= limit {
+            return Err("metric index out of range".into());
+        }
+        if metric
+            .change_tolerance
+            .is_some_and(|v| !v.is_finite() || v < 0.)
+        {
+            return Err("invalid change tolerance".into());
+        }
+        if metric.kind == MetricKind::MeanConnectionFlowRatio {
+            if metric.denominator_index.is_none_or(|i| i >= nedge)
+                || metric
+                    .minimum_denominator_flow_m3_s
+                    .is_none_or(|v| !v.is_finite() || v <= 0.)
+            {
+                return Err("invalid flow ratio denominator or threshold".into());
+            }
+        } else if metric.denominator_index.is_some()
+            || metric.minimum_denominator_flow_m3_s.is_some()
+        {
+            return Err("ratio parameters on another metric".into());
+        }
+        if metric.kind == MetricKind::SampledPressureVolumeWork {
+            if metric.pressure_reference_pa.is_none_or(|x| !x.is_finite()) {
+                return Err("pressure-volume metric requires finite pressure reference".into());
+            }
+        } else if metric.pressure_reference_pa.is_some() {
+            return Err("pressure reference on another metric".into());
+        }
+    }
+    let directional_requested = selection.metrics.iter().any(|m| {
+        matches!(
+            m.kind,
+            MetricKind::ForwardConnectionFlow | MetricKind::ReverseConnectionFlow
+        )
+    });
+    if directional_requested && !manifest.include_directional_transfers {
+        return Err("directional metrics require directional integration".into());
+    }
+    Ok(())
+}
+
+/// Compute finite paired scenario ranges from a verified comparison report.
+/// Results must not be interpreted as uncertainty probabilities or rankings.
+pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> AnyResult<Value> {
+    analyze_inner(manifest, report, selection, None)
+}
+
+/// Analyze version-2 actions, reconstructing each changed chamber law.
+pub fn analyze_actions(
+    manifest: &ActionManifest,
+    report: &Value,
+    selection: &Selection,
+) -> AnyResult<Value> {
+    manifest.validate()?;
+    let request = manifest.request()?;
+    analyze_inner(
+        &manifest.analysis_projection(),
+        report,
+        selection,
+        Some(&request.candidates),
+    )
+}
+
+fn analyze_inner(
+    manifest: &Manifest,
+    report: &Value,
+    selection: &Selection,
+    actions: Option<&[ActionCandidate]>,
+) -> AnyResult<Value> {
+    manifest.validate()?;
     let first = manifest.scenarios.first().ok_or("no scenarios")?;
     let ncomp = first.compartments.len();
     let nedge = first.connections.len();
@@ -365,55 +511,13 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
     {
         return Err("invalid candidate identity".into());
     }
-    seen.clear();
-    for metric in &selection.metrics {
-        if metric.id.trim().is_empty() || metric.id.len() > 64 || !seen.insert(&metric.id) {
-            return Err("invalid metric identity".into());
-        }
-        let limit = if matches!(
-            metric.kind,
-            MetricKind::MeanConnectionFlow
-                | MetricKind::MeanConnectionFlowRatio
-                | MetricKind::ForwardConnectionFlow
-                | MetricKind::ReverseConnectionFlow
-        ) {
-            nedge
-        } else {
-            ncomp
-        };
-        if metric.index >= limit {
-            return Err("metric index out of range".into());
-        }
-        if metric.kind == MetricKind::MeanConnectionFlowRatio {
-            if metric.denominator_index.is_none_or(|i| i >= nedge)
-                || metric
-                    .minimum_denominator_flow_m3_s
-                    .is_none_or(|v| !v.is_finite() || v <= 0.)
-            {
-                return Err("invalid flow ratio denominator or threshold".into());
-            }
-        } else if metric.denominator_index.is_some()
-            || metric.minimum_denominator_flow_m3_s.is_some()
-        {
-            return Err("ratio parameters on another metric".into());
-        }
-        if metric.kind == MetricKind::SampledPressureVolumeWork {
-            if metric.pressure_reference_pa.is_none_or(|x| !x.is_finite()) {
-                return Err("pressure-volume metric requires finite pressure reference".into());
-            }
-        } else if metric.pressure_reference_pa.is_some() {
-            return Err("pressure reference on another metric".into());
-        }
-    }
+    validate_selection(manifest, selection)?;
     let directional_requested = selection.metrics.iter().any(|m| {
         matches!(
             m.kind,
             MetricKind::ForwardConnectionFlow | MetricKind::ReverseConnectionFlow
         )
     });
-    if directional_requested && !manifest.include_directional_transfers {
-        return Err("directional metrics require directional integration".into());
-    }
     if report.get("schema_version").and_then(Value::as_u64) != Some(1)
         || report.get("case_id").and_then(Value::as_str) != Some(manifest.case_id.as_str())
         || report.get("status").and_then(Value::as_str) != Some("completed")
@@ -466,32 +570,72 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
         for metric in &selection.metrics {
             let mut pairs = Vec::new();
             let mut extreme: Option<(f64, &str, f64, &str)> = None;
+            let mut counts = [0usize; 3];
             for (si, (scenario, expected)) in scenarios.iter().zip(&manifest.scenarios).enumerate()
             {
                 let baseline = &scenario["baseline"];
                 let run = &scenario["candidates"][ci]["outcome"];
                 let base_summary = summary(baseline, ncomp, nedge)?;
                 let candidate_summary = summary(run, ncomp, nedge)?;
-                let (b_pv, c_pv) = if metric.kind == MetricKind::SampledPressureVolumeWork {
-                    let compartment = &request.scenarios[si].baseline.compartments()[metric.index];
-                    (
-                        pressure_volume_work(
-                            baseline,
-                            base_summary,
-                            metric,
-                            compartment,
-                            manifest,
-                        )?,
-                        pressure_volume_work(
-                            run,
-                            candidate_summary,
-                            metric,
-                            compartment,
-                            manifest,
-                        )?,
-                    )
+                let (b_pv, c_pv, b_mean, c_mean) = if matches!(
+                    metric.kind,
+                    MetricKind::SampledPressureVolumeWork | MetricKind::SampledMeanPressure
+                ) {
+                    let model = &request.scenarios[si].baseline;
+                    let compartment = &model.compartments()[metric.index];
+                    let candidate_model = if candidate_summary.is_some() {
+                        match actions.and_then(|items| items.get(ci)).map(|item| item.action) {
+                            Some(action @ (hemo_solver_0d::comparison::CandidateAction::ScaleChamberElastance { .. }
+                            | hemo_solver_0d::comparison::CandidateAction::ScaleVascularCompliance { .. })) => Some(action.apply(model)?),
+                            _ => None,
+                        }
+                    } else {
+                        None
+                    };
+                    let candidate_compartment = candidate_model
+                        .as_ref()
+                        .map_or(compartment, |m| &m.compartments()[metric.index]);
+                    if metric.kind == MetricKind::SampledPressureVolumeWork {
+                        (
+                            pressure_volume_work(
+                                baseline,
+                                base_summary,
+                                metric,
+                                compartment,
+                                manifest,
+                            )?,
+                            pressure_volume_work(
+                                run,
+                                candidate_summary,
+                                metric,
+                                candidate_compartment,
+                                manifest,
+                            )?,
+                            None,
+                            None,
+                        )
+                    } else {
+                        (
+                            None,
+                            None,
+                            sampled_mean_pressure(
+                                baseline,
+                                base_summary,
+                                metric,
+                                compartment,
+                                manifest,
+                            )?,
+                            sampled_mean_pressure(
+                                run,
+                                candidate_summary,
+                                metric,
+                                candidate_compartment,
+                                manifest,
+                            )?,
+                        )
+                    }
                 } else {
-                    (None, None)
+                    (None, None, None, None)
                 };
                 let (b, b_status, c, c_status) =
                     if metric.kind == MetricKind::SampledPressureVolumeWork {
@@ -504,6 +648,21 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
                             },
                             c_pv.map(|x| x.work_j),
                             if c_pv.is_some() {
+                                "available"
+                            } else {
+                                "run_not_passed"
+                            },
+                        )
+                    } else if metric.kind == MetricKind::SampledMeanPressure {
+                        (
+                            b_mean,
+                            if b_mean.is_some() {
+                                "available"
+                            } else {
+                                "run_not_passed"
+                            },
+                            c_mean,
+                            if c_mean.is_some() {
                                 "available"
                             } else {
                                 "run_not_passed"
@@ -534,6 +693,20 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
                 }
                 let mut pair = json!({"scenario_id":expected.id,"baseline_status":status(baseline)?,"candidate_status":status(run)?,
                     "baseline":b,"candidate":c,"difference":delta});
+                if let Some(tolerance) = metric.change_tolerance {
+                    let class = delta.map(|d| {
+                        let index = if d > tolerance {
+                            0
+                        } else if d < -tolerance {
+                            1
+                        } else {
+                            2
+                        };
+                        counts[index] += 1;
+                        ["above_tolerance", "below_tolerance", "within_tolerance"][index]
+                    });
+                    pair["change_class"] = json!(class);
+                }
                 if metric.kind == MetricKind::MeanConnectionFlowRatio {
                     pair["baseline_metric_status"] = json!(b_status);
                     pair["candidate_metric_status"] = json!(c_status);
@@ -541,6 +714,9 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
                 if metric.kind == MetricKind::SampledPressureVolumeWork {
                     pair["baseline_volume_change_m3"] = json!(b_pv.map(|x| x.volume_change_m3));
                     pair["candidate_volume_change_m3"] = json!(c_pv.map(|x| x.volume_change_m3));
+                    pair["sample_count"] = json!(manifest.plan.samples_per_cycle + 1);
+                }
+                if metric.kind == MetricKind::SampledMeanPressure {
                     pair["sample_count"] = json!(manifest.plan.samples_per_cycle + 1);
                 }
                 pairs.push(pair);
@@ -554,10 +730,33 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
             } else {
                 None
             };
-            metrics_out.push(
-                json!({"metric":metric,"unit":metric.kind.unit(),"scenario_pairs":pairs,
-                "complete":complete,"paired_difference_envelope":envelope}),
-            );
+            let mut result = json!({"metric":metric,"unit":metric.kind.unit(),"scenario_pairs":pairs,
+                "complete":complete,"paired_difference_envelope":envelope});
+            if let Some(tolerance) = metric.change_tolerance {
+                let classification = if complete {
+                    let kinds = counts.iter().filter(|&&count| count > 0).count();
+                    Some(if kinds == 1 {
+                        ["above_tolerance", "below_tolerance", "within_tolerance"][counts
+                            .iter()
+                            .position(|&count| count > 0)
+                            .ok_or("empty scenarios")?]
+                    } else {
+                        "mixed"
+                    })
+                } else {
+                    None
+                };
+                result["change_summary"] = json!({
+                    "tolerance": tolerance,
+                    "unit": metric.kind.unit(),
+                    "above_tolerance": counts[0],
+                    "below_tolerance": counts[1],
+                    "within_tolerance": counts[2],
+                    "unavailable": pairs.len() - counts.iter().sum::<usize>(),
+                    "classification": classification,
+                });
+            }
+            metrics_out.push(result);
         }
         candidates_out.push(json!({"candidate_id":candidate.id,"metrics":metrics_out}));
     }
@@ -593,11 +792,14 @@ pub fn analyze_bundle(
     {
         return Err("bundle changed after verification".into());
     }
-    let manifest = Manifest::parse(&manifest_bytes)?;
+    let manifest = BundleManifest::parse(&manifest_bytes)?;
     let report: Value = serde_json::from_slice(&report_bytes)?;
     let selection_bytes = read_bounded(selection_path, SELECTION_LIMIT)?;
     let selection: Selection = serde_json::from_slice(&selection_bytes)?;
-    let mut result = analyze(&manifest, &report, &selection)?;
+    let mut result = match &manifest {
+        BundleManifest::Legacy(m) => analyze(m, &report, &selection)?,
+        BundleManifest::Actions(m) => analyze_actions(m, &report, &selection)?,
+    };
     result["provenance"] = json!({"manifest_sha256":record.manifest_sha256,"report_sha256":record.report_sha256,
       "selection_sha256":sha256(&selection_bytes),"executable_sha256":file_sha256(executable)?});
     let data = serde_json::to_vec_pretty(&result)?;

@@ -1,0 +1,387 @@
+{
+  "schema": "pressure-oblique-local-fit-audit-v1",
+  "status": "failed",
+  "audit_integrity": "passed",
+  "run_sha256": "d8bdd462f4673b112ced346fb1a1ff5e3bc9b01cd58c8e1e7eff7787c30bb045",
+  "audit_script_sha256": "d90eff7047f26a1820a33ecdcec9185fe40e666b0533574f2c8b3cc1c0b4c935",
+  "results": {
+    "n8-1x-baseline": {
+      "checks": {
+        "completed": true,
+        "finite_positive_until_stop": true,
+        "mach_until_stop": true,
+        "mass": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": false,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 91,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.07396934476047334,
+        "pressure_error": 0.13943479345417667,
+        "transverse_fraction": 0.024708291024204448,
+        "port_flow_error": [
+          0.06829948452122626,
+          0.06063399184729996
+        ]
+      },
+      "first_step_error": 1.734723475976807e-17,
+      "terminal_step_error": 2.0816681711721685e-17,
+      "terminal_ledger_error_kg": 2.3822801641527197e-22,
+      "independent_mass_residual_relative": 1.6767408632888878e-16,
+      "ghost_first": {
+        "pressure_error_pa": 1.0239254904520953e-09,
+        "velocity_error_lattice": 2.138263524575912e-14,
+        "wall_linear_interpolation_proxy_lattice": 0.0006290187812496857,
+        "passed": true
+      },
+      "ghost_terminal": {
+        "pressure_error_pa": 5.994770267595853e-09,
+        "velocity_error_lattice": 1.3141043808673203e-11,
+        "wall_linear_interpolation_proxy_lattice": 0.004229927718208801,
+        "passed": true
+      },
+      "archived_endpoint_error": 3.469446951953614e-17
+    },
+    "n8-1x-affine": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 1191,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n8-1x-wall": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 1191,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-1x-baseline": {
+      "checks": {
+        "completed": true,
+        "finite_positive_until_stop": true,
+        "mach_until_stop": true,
+        "mass": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 363,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.07360422852986856,
+        "pressure_error": 0.11326273601138416,
+        "transverse_fraction": 0.008912035911606097,
+        "port_flow_error": [
+          0.07500321445579802,
+          0.07603471502668845
+        ]
+      },
+      "first_step_error": 4.7704895589362195e-18,
+      "terminal_step_error": 8.673617379884035e-18,
+      "terminal_ledger_error_kg": 3.308722450212111e-24,
+      "independent_mass_residual_relative": 8.14102650245788e-18,
+      "ghost_first": {
+        "pressure_error_pa": 5.275736821277391e-10,
+        "velocity_error_lattice": 3.4600957082159267e-16,
+        "wall_linear_interpolation_proxy_lattice": 8.461591454734928e-05,
+        "passed": true
+      },
+      "ghost_terminal": {
+        "pressure_error_pa": 1.263371325789132e-08,
+        "velocity_error_lattice": 8.175057852888301e-13,
+        "wall_linear_interpolation_proxy_lattice": 0.0053942914681232865,
+        "passed": true
+      },
+      "archived_endpoint_error": 5.4643789493269423e-17
+    },
+    "n16-1x-affine": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-1x-wall": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-2x-baseline": {
+      "checks": {
+        "completed": true,
+        "finite_positive_until_stop": true,
+        "mach_until_stop": true,
+        "mass": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": false
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 726,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.10321557067778188,
+        "pressure_error": 0.21163988268130485,
+        "transverse_fraction": 0.00930169107938068,
+        "port_flow_error": [
+          0.10852425088164606,
+          0.10793368143527919
+        ]
+      },
+      "first_step_error": 1.734723475976807e-18,
+      "terminal_step_error": 2.3852447794681098e-18,
+      "terminal_ledger_error_kg": 1.6543612251060553e-23,
+      "independent_mass_residual_relative": 8.704900409048104e-17,
+      "ghost_first": {
+        "pressure_error_pa": 5.280968938194846e-10,
+        "velocity_error_lattice": 2.1297796425762128e-17,
+        "wall_linear_interpolation_proxy_lattice": 2.1327830306544034e-05,
+        "passed": true
+      },
+      "ghost_terminal": {
+        "pressure_error_pa": 3.0744323719910826e-08,
+        "velocity_error_lattice": 1.8894261155644188e-13,
+        "wall_linear_interpolation_proxy_lattice": 0.0026547852011529092,
+        "passed": true
+      },
+      "archived_endpoint_error": 1.553119612085485e-17
+    },
+    "n16-2x-affine": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-2x-wall": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-4x-baseline": {
+      "checks": {
+        "completed": true,
+        "finite_positive_until_stop": true,
+        "mach_until_stop": true,
+        "mass": true,
+        "ghost": true,
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": false
+      },
+      "passed": false,
+      "completed": true,
+      "steps": 1452,
+      "reason": null,
+      "metrics": {
+        "velocity_error": 0.14432422312653814,
+        "pressure_error": 0.46965571399630185,
+        "transverse_fraction": 0.00912752331673676,
+        "port_flow_error": [
+          0.15268596027230852,
+          0.15260097260689706
+        ]
+      },
+      "first_step_error": 2.981555974335137e-19,
+      "terminal_step_error": 1.3552527156068805e-18,
+      "terminal_ledger_error_kg": 2.2333876538931747e-23,
+      "independent_mass_residual_relative": 1.5010012901970332e-16,
+      "ghost_first": {
+        "pressure_error_pa": 5.302387049223073e-10,
+        "velocity_error_lattice": 1.3383120566617945e-18,
+        "wall_linear_interpolation_proxy_lattice": 5.342935157403607e-06,
+        "passed": true
+      },
+      "ghost_terminal": {
+        "pressure_error_pa": 6.611567243351019e-08,
+        "velocity_error_lattice": 5.44286837822483e-14,
+        "wall_linear_interpolation_proxy_lattice": 0.0011674341250887716,
+        "passed": true
+      },
+      "archived_endpoint_error": 1.1563693795915708e-17
+    },
+    "n16-4x-affine": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    },
+    "n16-4x-wall": {
+      "checks": {
+        "stencil": false
+      },
+      "passed": false,
+      "completed": false,
+      "reason": "insufficient_stencil",
+      "rejected_nodes": [
+        {
+          "ghost": 295,
+          "neighbors": 5
+        },
+        {
+          "ghost": 1139,
+          "neighbors": 4
+        },
+        {
+          "ghost": 1210,
+          "neighbors": 4
+        },
+        {
+          "ghost": 3821,
+          "neighbors": 5
+        }
+      ]
+    }
+  },
+  "sensitivity": {
+    "baseline": {
+      "velocity_1x_2x": 0.032487709170189484,
+      "velocity_2x_4x": 0.044679363776053915,
+      "passed": false
+    },
+    "affine": {
+      "passed": false,
+      "missing": true
+    },
+    "wall": {
+      "passed": false,
+      "missing": true
+    }
+  },
+  "candidate_oblique_gates_passed": {
+    "affine": false,
+    "wall": false
+  },
+  "wall_s": 0.6407347889908124,
+  "peak_rss_kib": 687728,
+  "clinical_validation": false
+}

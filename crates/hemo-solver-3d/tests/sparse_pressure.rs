@@ -101,14 +101,20 @@ fn varying_pressure_dense_exact_and_storage_ledger_agrees() {
                 s.state().sparse().shifted_populations(),
                 d.state().shifted_populations()
             );
-            let mass = d.diagnostics.initial_interior_mass_kg;
-            assert!((s.diagnostics.initial_interior_mass_kg - mass).abs() / mass < 1e-12);
+            let mass = d.diagnostics().initial_interior_mass_kg;
+            assert!((s.diagnostics().initial_interior_mass_kg - mass).abs() / mass < 1e-12);
             assert!(
-                (s.diagnostics.final_interior_mass_kg - d.diagnostics.final_interior_mass_kg).abs()
+                (s.diagnostics().final_interior_mass_kg - d.diagnostics().final_interior_mass_kg)
+                    .abs()
                     / mass
                     < 1e-12
             );
-            for (a, b) in s.diagnostics.exchanges.iter().zip(&d.diagnostics.exchanges) {
+            for (a, b) in s
+                .diagnostics()
+                .exchanges
+                .iter()
+                .zip(&d.diagnostics().exchanges)
+            {
                 assert_eq!(a.end_time_s, b.end_time_s);
                 assert!(
                     (a.ports[0].outward_mass_kg - b.inlet_outward_mass_kg).abs() / mass < 1e-12
@@ -120,7 +126,7 @@ fn varying_pressure_dense_exact_and_storage_ledger_agrees() {
                     (a.collision_mass_change_kg - b.collision_mass_change_kg).abs() / mass < 1e-12
                 );
             }
-            assert!(s.diagnostics.mass_balance_residual_kg.abs() / mass < 1e-8);
+            assert!(s.diagnostics().mass_balance_residual_kg.abs() / mass < 1e-8);
             s.commit(pressure_limits()).unwrap();
             d.commit(dense_limits()).unwrap();
         }
@@ -318,7 +324,7 @@ fn experimental_diagonal_is_explicit_and_retains_topology_and_trial_checks() {
     assert!(
         PressureDomain::new_with_experimental_diagonal(blocked, &[node], &[5], || false).is_err()
     );
-    let state = PressureState::new(domain, SparseState::at_rest(base).unwrap()).unwrap();
+    let state = PressureState::new(domain.clone(), SparseState::at_rest(base).unwrap()).unwrap();
     let original = state.sparse().shifted_populations().to_vec();
     let schedule = vec![
         vec![PortPressure {
@@ -328,13 +334,38 @@ fn experimental_diagonal_is_explicit_and_retains_topology_and_trial_checks() {
         2
     ];
     let trial = state.trial_cpu(&schedule, || false).unwrap();
+    let staged = trial.state().clone();
+    assert!(!staged.is_committed());
     assert!(
-        trial.diagnostics.mass_balance_residual_kg.abs()
-            / trial.diagnostics.initial_interior_mass_kg
+        matches!(staged.trial_cpu(&schedule, || false), Err(e) if matches!(e.cause, hemo_core::Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    assert!(staged.sparse().trial_cpu(1, || false).is_err());
+    assert!(PressureState::new(domain, staged.sparse().clone()).is_err());
+    assert!(
+        trial.diagnostics().mass_balance_residual_kg.abs()
+            / trial.diagnostics().initial_interior_mass_kg
             < 1e-8
     );
-    trial.commit(pressure_limits()).unwrap();
+    let mut detached_report = trial.diagnostics().clone();
+    assert!(detached_report.maximum_mach > 0.);
+    detached_report.maximum_mach = 0.;
+    assert_eq!(detached_report.maximum_mach, 0.);
+    assert!(
+        trial
+            .commit(SparseAcceptance {
+                maximum_mach: 0.,
+                maximum_relative_mass_balance_residual: 1e-8,
+            })
+            .is_err()
+    );
     assert_eq!(state.sparse().shifted_populations(), original);
+    let accepted = state
+        .trial_cpu(&schedule, || false)
+        .unwrap()
+        .commit(pressure_limits())
+        .unwrap();
+    assert!(accepted.is_committed());
+    assert!(accepted.trial_cpu(&schedule, || false).is_ok());
 }
 
 #[test]
@@ -419,8 +450,8 @@ fn experimental_fraction_is_bounded_and_imposes_midpoint_pressure() {
     let interior = (fields[37].density_kg_m3 - cfg.density_kg_m3) * scale;
     assert!(((ghost + interior) / 2. - 0.1).abs() < 1e-4);
     assert!(
-        trial.diagnostics.mass_balance_residual_kg.abs()
-            / trial.diagnostics.initial_interior_mass_kg
+        trial.diagnostics().mass_balance_residual_kg.abs()
+            / trial.diagnostics().initial_interior_mass_kg
             < 1e-8
     );
     trial.commit(pressure_limits()).unwrap();

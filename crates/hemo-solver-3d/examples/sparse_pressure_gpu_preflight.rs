@@ -157,7 +157,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         (state.trial_cpu(std::slice::from_ref(&row), || false)?, None)
     };
-    let diag = trial.diagnostics.clone();
+    let diag = trial.diagnostics().clone();
     let next = trial.commit(acceptance)?;
     f32s(&out.join("one.f32"), next.sparse().shifted_populations())?;
     let report = json!({"schema":"sparse-pressure-gpu-preflight-v1","backend":backend,"mode":mode,"dimensions":cfg.dimensions,"spacing_m":cfg.spacing_m,"timestep_s":cfg.timestep_s,"density_kg_m3":cfg.density_kg_m3,"viscosity_pa_s":cfg.dynamic_viscosity_pa_s,"pressure_pa":[0.1,-0.1,0.02],"ports":[3,7,42],"fluid_cells":state.sparse().domain().fluid_cells(),"identity":identity,"initial_interior_mass_kg":diag.initial_interior_mass_kg,"final_interior_mass_kg":diag.final_interior_mass_kg,"residual_kg":diag.mass_balance_residual_kg,"maximum_mach":diag.maximum_mach,"exchange":{"ports":diag.exchanges[0].ports.iter().map(|p|json!({"port_id":p.port_id,"outward_mass_kg":p.outward_mass_kg})).collect::<Vec<_>>(),"collision_mass_change_kg":diag.exchanges[0].collision_mass_change_kg},"gpu":timing.map(|t|json!({"setup_s":t.input_setup_seconds,"solve_s":t.solve_seconds,"readback_s":t.readback_seconds,"device_s":t.device_seconds,"allocated_buffer_bytes":t.allocated_buffer_bytes,"chunks":t.chunks,"chunk_capacity":t.chunk_capacity})),"wall_s":begin.elapsed().as_secs_f64()});

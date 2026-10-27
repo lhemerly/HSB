@@ -403,3 +403,76 @@ fn checkpoint_recovery_rejects_extra_fields_duplicate_keys_and_unquantized_value
         Err(StoreError::InvalidRecord)
     ));
 }
+
+#[test]
+fn public_case_reads_validate_shape_identity_and_size_without_rewriting_bytes() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = FileDataset::open(dir.path()).unwrap();
+    let case = StructuredDeidentifier.deidentify(&fixture()).unwrap();
+    let original = serde_json::to_vec(&case).unwrap();
+    store.put(&case).unwrap();
+    assert_eq!(store.get_json(case.id()).unwrap(), original);
+    let valid: Value = serde_json::from_slice(&original).unwrap();
+    let pretty = serde_json::to_vec_pretty(&valid).unwrap();
+    let path = dir.path().join(format!("{}.json", case.id()));
+    std::fs::write(&path, &pretty).unwrap();
+    assert_eq!(store.get_json(case.id()).unwrap(), pretty);
+    assert!(matches!(store.put(&case), Err(StoreError::Conflict)));
+    let mut extra = valid.clone();
+    extra["patient_name"] = "PRIVATE-SENTINEL".into();
+    let mut wrong_id = valid.clone();
+    wrong_id["case_id"] = uuid::Uuid::new_v4().to_string().into();
+    let mut unrounded = valid.clone();
+    unrounded["inputs"]["cardiac_output_l_min"] = 5.123.into();
+    let mut wrong_schema = valid.clone();
+    wrong_schema["schema_version"] = 1.into();
+    let duplicate = String::from_utf8(original.clone()).unwrap().replace(
+        "\"engine_version\":",
+        "\"engine_version\":\"9.9.9\",\"engine_version\":",
+    );
+    let mut invalid = vec![b"not-json".to_vec(), duplicate.into_bytes()];
+    invalid.extend(
+        [extra, wrong_id, unrounded, wrong_schema]
+            .iter()
+            .map(|v| serde_json::to_vec(v).unwrap()),
+    );
+    for bytes in invalid {
+        std::fs::write(&path, &bytes).unwrap();
+        assert!(matches!(
+            store.get_json(case.id()),
+            Err(StoreError::InvalidRecord)
+        ));
+        assert!(matches!(
+            validate_public_json(case.id(), &bytes),
+            Err(StoreError::InvalidRecord)
+        ));
+        assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    }
+    let oversized = vec![b' '; 16 * 1024 * 1024 + 1];
+    assert!(matches!(
+        validate_public_json(case.id(), &oversized),
+        Err(StoreError::SizeLimit)
+    ));
+    std::fs::write(&path, &oversized).unwrap();
+    assert!(matches!(
+        store.get_json(case.id()),
+        Err(StoreError::SizeLimit)
+    ));
+    std::fs::write(&path, &original).unwrap();
+    assert_eq!(store.get_json(case.id()).unwrap(), original);
+}
+
+#[test]
+fn open_existing_never_creates_missing_dataset() {
+    let temp = tempfile::tempdir().unwrap();
+    let absent = temp.path().join("missing").join("dataset");
+    assert!(FileDataset::open_existing(&absent).is_err());
+    assert!(!absent.exists());
+    let regular = temp.path().join("file");
+    std::fs::write(&regular, b"x").unwrap();
+    assert!(matches!(
+        FileDataset::open_existing(&regular),
+        Err(StoreError::InvalidRecord)
+    ));
+    assert!(FileDataset::open_existing(temp.path()).is_ok());
+}

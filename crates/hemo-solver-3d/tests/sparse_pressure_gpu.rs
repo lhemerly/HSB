@@ -65,11 +65,18 @@ fn pressure_gpu_matches_cpu_over_multiple_chunks_and_preserves_state() {
         for count in [1, 7, 70] {
             let cpu = base.trial_cpu(&schedule[..count], || false).unwrap();
             let (trial, timing) = gpu.trial(&base, &schedule[..count], || false).unwrap();
+            if count == 1 {
+                let staged = trial.state().clone();
+                assert!(!staged.is_committed());
+                assert!(gpu.trial(&staged, &schedule[..1], || false).is_err());
+                assert!(staged.trial_cpu(&schedule[..1], || false).is_err());
+                assert!(staged.sparse().trial_cpu(1, || false).is_err());
+            }
             assert!(timing.allocated_buffer_bytes <= 128 * 1024 * 1024);
             assert!(timing.chunk_capacity <= 64);
             assert!(
-                trial.diagnostics.mass_balance_residual_kg.abs()
-                    / trial.diagnostics.initial_interior_mass_kg
+                trial.diagnostics().mass_balance_residual_kg.abs()
+                    / trial.diagnostics().initial_interior_mass_kg
                     <= 1e-8
             );
             let max = cpu
@@ -92,10 +99,10 @@ fn pressure_gpu_matches_cpu_over_multiple_chunks_and_preserves_state() {
                 assert!((a.density_kg_m3 - b.density_kg_m3).abs() * scale <= 0.001);
             }
             for (a, b) in cpu
-                .diagnostics
+                .diagnostics()
                 .exchanges
                 .iter()
-                .zip(&trial.diagnostics.exchanges)
+                .zip(&trial.diagnostics().exchanges)
             {
                 for (x, y) in a.ports.iter().zip(&b.ports) {
                     assert_eq!(x.port_id, y.port_id);
@@ -104,7 +111,11 @@ fn pressure_gpu_matches_cpu_over_multiple_chunks_and_preserves_state() {
                 assert!((a.collision_mass_change_kg - b.collision_mass_change_kg).abs() <= 1e-11);
             }
             cpu.commit(limits()).unwrap();
-            trial.commit(limits()).unwrap();
+            let accepted = trial.commit(limits()).unwrap();
+            assert!(accepted.is_committed());
+            if count == 1 {
+                assert!(gpu.trial(&accepted, &schedule[..1], || false).is_ok());
+            }
         }
         let full = gpu
             .trial(&base, &schedule[..7], || false)
@@ -234,15 +245,15 @@ fn three_port_irregular_mask_gpu_matches_cpu() {
         .fold(0f32, f32::max);
     assert!(max <= 2e-7);
     assert!(
-        actual.diagnostics.mass_balance_residual_kg.abs()
-            / actual.diagnostics.initial_interior_mass_kg
+        actual.diagnostics().mass_balance_residual_kg.abs()
+            / actual.diagnostics().initial_interior_mass_kg
             <= 1e-8
     );
     for (a, b) in cpu
-        .diagnostics
+        .diagnostics()
         .exchanges
         .iter()
-        .zip(&actual.diagnostics.exchanges)
+        .zip(&actual.diagnostics().exchanges)
     {
         assert_eq!(
             b.ports.iter().map(|p| p.port_id).collect::<Vec<_>>(),
@@ -419,8 +430,8 @@ fn fractional_pressure_gpu_preserves_unit_fraction_and_matches_cpu() {
         .fold(0f32, f32::max);
     assert!(max <= 2e-7);
     assert!(
-        device.diagnostics.mass_balance_residual_kg.abs()
-            / device.diagnostics.initial_interior_mass_kg
+        device.diagnostics().mass_balance_residual_kg.abs()
+            / device.diagnostics().initial_interior_mass_kg
             <= 1e-8
     );
 }

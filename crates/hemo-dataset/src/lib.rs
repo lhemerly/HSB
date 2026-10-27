@@ -12,7 +12,7 @@ pub use checkpoint::{
 pub use record::{CaseDeidentifier, DeidentifiedCase, ScientificCase, StructuredDeidentifier};
 pub use store::{
     DatasetRepository, FileDataset, FileOutbox, PublicationOutbox, Receipt, StoreError,
-    publish_verified, stage_verified,
+    publish_verified, stage_verified, validate_public_json,
 };
 
 /// Machine-readable public schema. The API serves this exact schema alongside

@@ -220,6 +220,9 @@ impl SparseVoxelGpu {
         progress: &Cell<usize>,
         gpu_status: &Cell<u32>,
     ) -> Result<(SparseTrial, Timing)> {
+        if !committed.committed {
+            return Err(Error::InvalidInput("sparse voxel staged state"));
+        }
         let cells = committed.domain.fluid_cells();
         if steps == 0
             || steps > MAX_STEPS
@@ -544,9 +547,10 @@ impl SparseVoxelGpu {
             };
             drop(mapped);
             readback.unmap();
-            let state =
+            let mut state =
                 SparseState::from_shifted(committed.domain.clone(), populations, final_steps)?
                     .with_collision_mode(committed.mode);
+            state.committed = false;
             let (final_mass, maximum_density_departure, final_speed2) = state.summarize()?;
             let maximum_mach =
                 f64::from(initial_speed2.max(final_speed2).max(gpu_speed2) * 3.).sqrt();

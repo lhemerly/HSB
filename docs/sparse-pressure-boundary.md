@@ -89,3 +89,9 @@ interface energy, moving walls and clinical use remain open. The source
 coronary case's units, waveform and boundary conditions remain unverified. The
 earlier Beltrami pressure-refinement failure is unchanged. This work remains
 local and has not been added to the earlier private GitHub checkpoint.
+
+## Trial acceptance diagnostics
+
+A compact pressure trial now exposes its solver-generated diagnostics through `trial.diagnostics()` as a shared reference. The former public mutable `trial.diagnostics` field let a caller alter the values used by `commit`, including replacing the measured maximum Mach or mass residual before acceptance. The field is now private; a caller may clone and annotate a report, but those edits do not change the solver's acceptance checks. This is a source-level API change for users of the experimental compact pressure adapter.
+
+A regression constructs a nonzero-Mach trial, changes a detached report to zero, and confirms that a zero-Mach acceptance limit still rejects the trial while the original state remains unchanged. A compile-fail documentation check enforces that the borrowed diagnostics cannot be edited. The existing CPU sparse-pressure and multiport tests pass; all GPU-feature solver targets and the mapped-port coupling example compile, and one explicitly requested Vulkan CPU/GPU parity test passes. The [check record](evidence/sparse-pressure-trial-acceptance-checks.json) lists commands and scope. This does not resolve the separate oblique pressure accuracy failures. A subsequent [solver-wide follow-up](solver-trial-acceptance.md) applies the same protection to the aligned channel and the other acceptance-controlled 3D trial types.

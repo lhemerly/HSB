@@ -97,7 +97,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             write_f32(&dir.join(format!("{step:04}-stream.f32")), &streamed)?;
         }
         let trial = state.trial_cpu(1, || false)?;
-        let next = trial.state().clone();
+        let next = trial.commit(hemo_solver_3d::Acceptance {
+            maximum_mach: 0.15,
+            maximum_relative_mass_drift: 0.1,
+        })?;
         let after = mass(next.shifted_populations());
         if sampled {
             write_f32(

@@ -248,7 +248,7 @@ impl CheckpointStore for FileCheckpoints {
         result
     }
     fn load(&self, id: Uuid) -> Result<Checkpoint, StoreError> {
-        let checkpoint = Checkpoint::recover(&self.files.get_json(id)?)?;
+        let checkpoint = Checkpoint::recover(&self.files.read_raw_json(id)?)?;
         if checkpoint.case.id() != id {
             return Err(StoreError::InvalidRecord);
         }

@@ -134,7 +134,7 @@ fn run(
     let f32_start = Instant::now();
     for (i, target) in schedule.iter().enumerate() {
         let trial = cpu.trial_cpu(&[*target], || false)?;
-        let d = &trial.diagnostics;
+        let d = trial.diagnostics();
         let x = d.exchanges[0];
         single.push(json!({"step":i+1,"inlet_outward_mass_kg":x.inlet_outward_mass_kg,"outlet_outward_mass_kg":x.outlet_outward_mass_kg,"collision_mass_change_kg":x.collision_mass_change_kg,"channel_initial_mass_kg":d.initial_interior_mass_kg,"channel_final_mass_kg":d.final_interior_mass_kg,"channel_mass_residual_kg":d.mass_balance_residual_kg,"maximum_mach":d.maximum_mach}));
         cpu = trial.commit(ChannelAcceptance {

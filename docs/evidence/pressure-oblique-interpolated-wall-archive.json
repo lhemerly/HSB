@@ -1,0 +1,7 @@
+{
+  "archive": "data/direct-flow-validation/pressure-oblique-interpolated-wall.tar.gz",
+  "sha256": "85980deb3b9e2e677a6b7b36a0236fdf272099d03577708a3fef3a53dbf6e369",
+  "members_verified": 98,
+  "verification": "Every regular-file path, size and SHA-256 checked against source.",
+  "scope": "Run outputs, wall and cap stencils, full ledgers, logs, selected scripts and audit; original input fixtures and earlier comparison states remain in previous archives."
+}

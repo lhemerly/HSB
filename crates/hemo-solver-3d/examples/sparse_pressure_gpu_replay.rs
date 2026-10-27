@@ -44,7 +44,7 @@ fn advance(
 ) -> Result<(PressureState, Value), Box<dyn std::error::Error>> {
     let begin = Instant::now();
     let (trial, t) = gpu.trial(state, schedule, || false)?;
-    let d = trial.diagnostics.clone();
+    let d = trial.diagnostics().clone();
     let result = trial.commit(accept())?;
     let exchanges:Vec<_>=d.exchanges.iter().map(|e|json!({"end_time_s":e.end_time_s,"inlet_outward_mass_kg":e.ports[0].outward_mass_kg,"outlet_outward_mass_kg":e.ports[1].outward_mass_kg,"collision_mass_change_kg":e.collision_mass_change_kg})).collect();
     Ok((

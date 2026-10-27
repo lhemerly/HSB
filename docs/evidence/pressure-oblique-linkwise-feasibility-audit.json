@@ -1,0 +1,23 @@
+{
+  "schema": "pressure-oblique-linkwise-feasibility-audit-v1",
+  "status": "passed",
+  "analysis_sha256": "778df3f1f2426a895291f2c35e39a8dfba80eeaa439e311f11aee9af2252fed8",
+  "audit_sha256": "1f28ee7f9a477a50ec01451185b20748cd2241e3f64ad9c523545f8569d62dc3",
+  "run_sha256": "6eb71fe319389e2993bbc3e2d9e5aa1a85e6e1175a873a4119edfd153ce62d43",
+  "cases": {
+    "n8-1x-exact": {
+      "links_verified": 89,
+      "maximum_fraction_discrepancy": 7.549516567451064e-15,
+      "missing_first_neighbor_reasons": {
+        "outside_wall": 3
+      }
+    },
+    "n16-1x-exact": {
+      "links_verified": 181,
+      "maximum_fraction_discrepancy": 1.2045919817182948e-14,
+      "missing_first_neighbor_reasons": {
+        "outside_wall": 9
+      }
+    }
+  }
+}

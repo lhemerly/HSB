@@ -571,6 +571,9 @@ impl PressureChannelGpu {
         progress: &Cell<usize>,
         gpu_status: &Cell<u32>,
     ) -> Result<(PressureChannelTrial, Timing)> {
+        if !committed.committed {
+            return Err(Error::InvalidInput("pressure channel staged state"));
+        }
         let cfg = &committed.config;
         let steps = schedule.len();
         cfg.check_steps(steps)?;
@@ -1026,6 +1029,7 @@ impl PressureChannelGpu {
                     shifted: values,
                     steps: final_steps,
                     collision_mode: committed.collision_mode,
+                    committed: false,
                 },
                 diagnostics: ChannelDiagnostics {
                     steps,

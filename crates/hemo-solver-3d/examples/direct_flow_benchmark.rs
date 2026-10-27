@@ -182,7 +182,7 @@ fn execute(
             )
         }
     };
-    let d = trial.diagnostics;
+    let d = *trial.diagnostics();
     // Save a diagnostic candidate before the independent benchmark gates; a
     // failing trial is retained but cannot be described as a successful solve.
     write_f32(&out.join("trial.f32"), trial.state().populations())?;

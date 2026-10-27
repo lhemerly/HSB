@@ -1,0 +1,238 @@
+{
+  "schema": "synthetic-mean-pressure-audit-v1",
+  "status": "passed",
+  "unique_run_metric_values": 27,
+  "paired_differences": 18,
+  "absolute_tolerance_pa": 1e-07,
+  "maximum_error_pa": 1.8189894035458565e-12,
+  "analysis_sha256": "5e926980350ec16f4218398c34c96cfbdc42dd0bba65101e19a8299725ccac7b",
+  "selection_sha256": "fe4f5ed56ac8fdf66ea47d23b7243b8518b1606da36191e109ed86221a7e0c3d",
+  "manifest_sha256": "f4e24e3dc3004488467a50f10c1f0fa89d1b51ae742720d79643932b9c4d0e91",
+  "report_sha256": "0dcd6e4faae72121902934f894dc48102f320f2a557e229485b149a1104cd9ec",
+  "executable_sha256": "65d428a7475b37c45e8e140075655a5d3f70cab9f832c6dedbf98b745ed145e9",
+  "auditor_sha256": "228f0967de9ac407f81a2113e8e00a6ddcbd73261ae2367bff4605696255534a",
+  "selected_source_sha256": {
+    "Cargo.lock": "41aa2d5f034b9964d83c3b3bde6e1f86246add02acfde1f577fd6ee7fbd3794b",
+    "crates/hemo-research/src/sensitivity.rs": "d6020d0249bf76b27bfa90f2c0fb2c6e5c03050f252cb3ac69acf9d746dc596e",
+    "crates/hemo-solver-0d/src/circuit.rs": "ec3f550296946c09c61da96673d1ff19a102bb0ac6b61b16f0c49dfc9564b1a4",
+    "docs/synthetic-mean-pressure-plan.md": "ab5e80d9b9b3a7f95a70e77dc2a1304ace4249a9e30e98499f46027f9cea9151"
+  },
+  "rows": [
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4187.6767803766115,
+      "candidate_pa": 4561.77392445679,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4187.6767803766115,
+      "candidate_pa": 4723.942135757086,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 11769.17733643,
+      "candidate_pa": 12703.487865210158,
+      "absolute_errors_pa": [
+        1.8189894035458565e-12,
+        0.0,
+        1.8189894035458565e-12
+      ]
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 11769.17733643,
+      "candidate_pa": 13120.217633225597,
+      "absolute_errors_pa": [
+        1.8189894035458565e-12,
+        1.8189894035458565e-12,
+        0.0
+      ]
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1418.8726912823854,
+      "candidate_pa": 1264.841781336736,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1418.8726912823854,
+      "candidate_pa": 1193.7295754516274,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4540.776004646062,
+      "candidate_pa": 5002.76035920804,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4540.776004646062,
+      "candidate_pa": 5206.630180650774,
+      "absolute_errors_pa": [
+        0.0,
+        9.094947017729282e-13,
+        9.094947017729282e-13
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 13594.673716350213,
+      "candidate_pa": 14824.18785630694,
+      "absolute_errors_pa": [
+        1.8189894035458565e-12,
+        0.0,
+        1.8189894035458565e-12
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 13594.673716350213,
+      "candidate_pa": 15384.13699234551,
+      "absolute_errors_pa": [
+        1.8189894035458565e-12,
+        0.0,
+        1.8189894035458565e-12
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1408.3834462926004,
+      "candidate_pa": 1232.4065499764445,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1408.3834462926004,
+      "candidate_pa": 1149.4167485916257,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4847.4017100655565,
+      "candidate_pa": 5392.080135066854,
+      "absolute_errors_pa": [
+        0.0,
+        9.094947017729282e-13,
+        9.094947017729282e-13
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "metric": "lv_mean_pressure",
+      "baseline_pa": 4847.4017100655565,
+      "candidate_pa": 5636.078277510441,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 15200.08728848667,
+      "candidate_pa": 16722.292025005172,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "metric": "systemic_mean_pressure",
+      "baseline_pa": 15200.08728848667,
+      "candidate_pa": 17427.682910896874,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1398.8041185169836,
+      "candidate_pa": 1203.337230410649,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "metric": "rv_mean_pressure",
+      "baseline_pa": 1398.8041185169836,
+      "candidate_pa": 1109.524942973296,
+      "absolute_errors_pa": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ]
+}

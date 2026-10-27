@@ -1,0 +1,486 @@
+{
+  "candidates": [
+    {
+      "id": "partial",
+      "action": {
+        "kind": "restrict_connection",
+        "connection_index": 8,
+        "restriction": {
+          "kind": "resistance_multiplier",
+          "multiplier": 4.0
+        }
+      }
+    },
+    {
+      "id": "lv-elastance-plus-10-percent",
+      "action": {
+        "kind": "scale_chamber_elastance",
+        "compartment_index": 0,
+        "minimum_multiplier": 1.1,
+        "maximum_multiplier": 1.1
+      }
+    }
+  ],
+  "case_id": "synthetic-eight-compartment-shunt",
+  "case_kind": "synthetic",
+  "plan": {
+    "cycles": 500,
+    "integrator": {
+      "absolute_tolerance_m3": 1e-14,
+      "initial_step_s": 0.0001,
+      "maximum_attempts": 250000,
+      "maximum_step_s": 0.004,
+      "minimum_step_s": 1e-10,
+      "relative_tolerance": 1e-08
+    },
+    "limits": {
+      "maximum_periodic_volume_difference": 0.005,
+      "maximum_relative_volume_drift": 1e-09,
+      "node_balance_absolute_m3": 1e-13,
+      "node_balance_relative": 1e-10,
+      "periodic_volume_floor_m3": 1e-06
+    },
+    "period_s": 0.8,
+    "samples_per_cycle": 200
+  },
+  "scenarios": [
+    {
+      "compartments": [
+        {
+          "initial_volume_m3": 9.3e-05,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 266644774.83,
+            "minimum_elastance_pa_per_m3": 7999343.2449,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.0008349999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.1250923637684845e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0007
+        },
+        {
+          "initial_volume_m3": 0.003,
+          "pressure_law": {
+            "compliance_m3_per_pa": 7.500615758456562e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0025
+        },
+        {
+          "initial_volume_m3": 8.999999999999999e-05,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000176,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 106657909.93200001,
+            "minimum_elastance_pa_per_m3": 3999671.62245,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000175,
+          "pressure_law": {
+            "compliance_m3_per_pa": 3.750307879228281e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-05
+        },
+        {
+          "initial_volume_m3": 0.0005499999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.8751539396141404e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.00039999999999999996
+        },
+        {
+          "initial_volume_m3": 0.00013,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        }
+      ],
+      "connections": [
+        {
+          "forward_resistance_pa_s_per_m3": 1333223.8741500003,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 13332238741.500002,
+          "to": 1
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 106657909.93200001,
+          "from": 1,
+          "reverse_resistance_pa_s_per_m3": 106657909.93200001,
+          "to": 2
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 2666447.7483000006,
+          "from": 2,
+          "reverse_resistance_pa_s_per_m3": 2666447.7483000006,
+          "to": 3
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 3,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 4
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 4,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 5
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 13332238.741500001,
+          "from": 5,
+          "reverse_resistance_pa_s_per_m3": 13332238.741500001,
+          "to": 6
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 6,
+          "reverse_resistance_pa_s_per_m3": 666611.9370750001,
+          "to": 7
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 7,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 0
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 66661193.7075,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 66661193.7075,
+          "to": 4
+        }
+      ],
+      "id": "low"
+    },
+    {
+      "compartments": [
+        {
+          "initial_volume_m3": 9.3e-05,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 266644774.83,
+            "minimum_elastance_pa_per_m3": 7999343.2449,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.0008349999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.1250923637684845e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0007
+        },
+        {
+          "initial_volume_m3": 0.003,
+          "pressure_law": {
+            "compliance_m3_per_pa": 7.500615758456562e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0025
+        },
+        {
+          "initial_volume_m3": 8.999999999999999e-05,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000176,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 106657909.93200001,
+            "minimum_elastance_pa_per_m3": 3999671.62245,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000175,
+          "pressure_law": {
+            "compliance_m3_per_pa": 3.750307879228281e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-05
+        },
+        {
+          "initial_volume_m3": 0.0005499999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.8751539396141404e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.00039999999999999996
+        },
+        {
+          "initial_volume_m3": 0.00013,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        }
+      ],
+      "connections": [
+        {
+          "forward_resistance_pa_s_per_m3": 1333223.8741500003,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 13332238741.500002,
+          "to": 1
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 133322387.415,
+          "from": 1,
+          "reverse_resistance_pa_s_per_m3": 133322387.415,
+          "to": 2
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 2666447.7483000006,
+          "from": 2,
+          "reverse_resistance_pa_s_per_m3": 2666447.7483000006,
+          "to": 3
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 3,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 4
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 4,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 5
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 13332238.741500001,
+          "from": 5,
+          "reverse_resistance_pa_s_per_m3": 13332238.741500001,
+          "to": 6
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 6,
+          "reverse_resistance_pa_s_per_m3": 666611.9370750001,
+          "to": 7
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 7,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 0
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 66661193.7075,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 66661193.7075,
+          "to": 4
+        }
+      ],
+      "id": "nominal"
+    },
+    {
+      "compartments": [
+        {
+          "initial_volume_m3": 9.3e-05,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 266644774.83,
+            "minimum_elastance_pa_per_m3": 7999343.2449,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.0008349999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.1250923637684845e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0007
+        },
+        {
+          "initial_volume_m3": 0.003,
+          "pressure_law": {
+            "compliance_m3_per_pa": 7.500615758456562e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.0025
+        },
+        {
+          "initial_volume_m3": 8.999999999999999e-05,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000176,
+          "pressure_law": {
+            "active_fraction": 0.4,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 106657909.93200001,
+            "minimum_elastance_pa_per_m3": 3999671.62245,
+            "period_s": 0.8,
+            "phase": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        },
+        {
+          "initial_volume_m3": 0.000175,
+          "pressure_law": {
+            "compliance_m3_per_pa": 3.750307879228281e-08,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 9.999999999999999e-05
+        },
+        {
+          "initial_volume_m3": 0.0005499999999999999,
+          "pressure_law": {
+            "compliance_m3_per_pa": 1.8751539396141404e-07,
+            "kind": "vascular",
+            "reference_pressure_pa": 0.0
+          },
+          "unstressed_volume_m3": 0.00039999999999999996
+        },
+        {
+          "initial_volume_m3": 0.00013,
+          "pressure_law": {
+            "active_fraction": 0.2,
+            "kind": "chamber",
+            "maximum_elastance_pa_per_m3": 33330596.85375,
+            "minimum_elastance_pa_per_m3": 6666119.370750001,
+            "period_s": 0.8,
+            "phase": 0.75
+          },
+          "unstressed_volume_m3": 9.999999999999999e-06
+        }
+      ],
+      "connections": [
+        {
+          "forward_resistance_pa_s_per_m3": 1333223.8741500003,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 13332238741.500002,
+          "to": 1
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 159986864.898,
+          "from": 1,
+          "reverse_resistance_pa_s_per_m3": 159986864.898,
+          "to": 2
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 2666447.7483000006,
+          "from": 2,
+          "reverse_resistance_pa_s_per_m3": 2666447.7483000006,
+          "to": 3
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 3,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 4
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 4,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 5
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 13332238.741500001,
+          "from": 5,
+          "reverse_resistance_pa_s_per_m3": 13332238.741500001,
+          "to": 6
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 6,
+          "reverse_resistance_pa_s_per_m3": 666611.9370750001,
+          "to": 7
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 666611.9370750001,
+          "from": 7,
+          "reverse_resistance_pa_s_per_m3": 6666119370.750001,
+          "to": 0
+        },
+        {
+          "forward_resistance_pa_s_per_m3": 66661193.7075,
+          "from": 0,
+          "reverse_resistance_pa_s_per_m3": 66661193.7075,
+          "to": 4
+        }
+      ],
+      "id": "high"
+    }
+  ],
+  "schema_version": 2,
+  "source_description": "Eight-compartment toy circulation and resistive shunt; synthetic numerical fixture, not patient data.",
+  "source_revision": "prior-fixture-sha256:1303e935e32f58923e34fad0b1b07703abdffc2c7d75ded559c89b75da9cbb64; prior-comparison-results-sha256:23d5dc6c23c1c3ff3ac254803c617c1cdf5d7e4cabc145ba299e7e7fb3bc4776"
+}

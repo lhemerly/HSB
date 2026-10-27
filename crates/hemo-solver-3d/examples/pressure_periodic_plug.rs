@@ -50,7 +50,7 @@ fn advance(
     } else {
         (state.trial_cpu(schedule, || false)?, None)
     };
-    let d = trial.diagnostics.clone();
+    let d = trial.diagnostics().clone();
     let next = trial.commit(Acceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_balance_residual: 1e-8,

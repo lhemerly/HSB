@@ -1,0 +1,57 @@
+{
+  "schema": "circuit-legacy-refactor-check-v1",
+  "status": "passed",
+  "prior_campaign_sha256": "874607b931fb9cc6231d7b2c39e4058754dd0c1d63c8c216485d9306a3033296",
+  "prior_executable_sha256": "521daa54090f183b69c1548aeb2941c24ada2768f34172f278200f3344e6d5d6",
+  "new_executable_sha256": "88f67685a672ed5a6c2d01a81b2d03ac49a787cffdbf3b0e724fe5dd1117cfcd",
+  "source_manifest_sha256": "d47cc376bdb671990f1f2fb318d0c9ce2b87f8311b45b67b59bc4e54ef01aeb4",
+  "results": {
+    "net": {
+      "manifest_sha256": "45705c13b0efa9e6dfee63d01843e6d1d4c7c62913499a36f3a6cdbf8f002f83",
+      "runs": {
+        "old": {
+          "exit_code": 0,
+          "wall_s": 0.7571514119917993,
+          "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "report_sha256": "ac2b3402fbc2c0c56400bb78049500403e3940ed5e5c179768e5819a092f97fe"
+        },
+        "new": {
+          "exit_code": 0,
+          "wall_s": 10.338397864979925,
+          "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "report_sha256": "ac2b3402fbc2c0c56400bb78049500403e3940ed5e5c179768e5819a092f97fe"
+        }
+      },
+      "first_difference_paths": [],
+      "reports_exactly_equal": true,
+      "all_prior_runs_passed": true
+    },
+    "directional": {
+      "manifest_sha256": "90afddadb96ac62c79c95e93310648a70a55f47f5d765032e5f575a31789bd00",
+      "runs": {
+        "old": {
+          "exit_code": 0,
+          "wall_s": 0.8365602040139493,
+          "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "report_sha256": "b16fbcd119416b4a94d1453a0c8ba87d50c30e6d6d16874cf482ebe7361e0f01"
+        },
+        "new": {
+          "exit_code": 0,
+          "wall_s": 13.037552269990556,
+          "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "report_sha256": "b16fbcd119416b4a94d1453a0c8ba87d50c30e6d6d16874cf482ebe7361e0f01"
+        }
+      },
+      "first_difference_paths": [],
+      "reports_exactly_equal": true,
+      "all_prior_runs_passed": true
+    }
+  },
+  "wall_s": 25.059927483001957,
+  "child_peak_rss_kib": 67584,
+  "clinical_validation": false
+}

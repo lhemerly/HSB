@@ -62,7 +62,7 @@ fn generated_contract_validates_against_pinned_openapi_and_json_schema_standards
             assert!(ids.insert(operation["operationId"].as_str().unwrap()));
         }
     }
-    assert_eq!(ids.len(), 17);
+    assert_eq!(ids.len(), 20);
     assert_eq!(doc["x-hemo-data-policy"], json!(policy::current_policy()));
     assert_eq!(
         doc["paths"]["/v1/twins"]["post"]["parameters"][0]["schema"]["const"],
@@ -95,6 +95,50 @@ fn checked_in_contract_matches_generator() {
         *contract::document(),
         "Regenerate with cargo run -p hemo-api --example export_openapi --locked > docs/openapi.json"
     );
+}
+
+#[test]
+fn synthetic_sensitivity_example_matches_request_contract() {
+    let request: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-sensitivity-request.json"
+    ))
+    .unwrap();
+    let schema = &contract::document()["components"]["schemas"]["ServiceSensitivityRequest"];
+    contract::assert_valid(schema, &request);
+    let _: hemo_research::ServiceSensitivityRequest = serde_json::from_value(request).unwrap();
+}
+
+#[test]
+fn version_two_action_examples_match_request_contracts() {
+    let manifest: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-manifest.json"
+    ))
+    .unwrap();
+    let request: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    contract::assert_valid(
+        &contract::document()["components"]["schemas"]["ActionManifest"],
+        &manifest,
+    );
+    contract::assert_valid(
+        &contract::document()["components"]["schemas"]["ServiceActionSensitivityRequest"],
+        &request,
+    );
+    let _: hemo_research::ActionManifest = serde_json::from_value(manifest).unwrap();
+    let _: hemo_research::ServiceActionSensitivityRequest =
+        serde_json::from_value(request).unwrap();
+    let vascular: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-vascular-actions.json"
+    ))
+    .unwrap();
+    contract::assert_valid(
+        &contract::document()["components"]["schemas"]["ServiceActionSensitivityRequest"],
+        &vascular,
+    );
+    let _: hemo_research::ServiceActionSensitivityRequest =
+        serde_json::from_value(vascular).unwrap();
 }
 #[test]
 fn request_schemas_match_strict_parser_variants_and_reject_invalid_shapes() {

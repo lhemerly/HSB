@@ -1,0 +1,58 @@
+{
+  "schema": "dataset-read-validation-checks-v1",
+  "checks": [
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo test -p hemo-dataset -p hemo-lifecycle -p hemo-api -p hemo-mcp --tests --locked --offline",
+      "outcome": "passed; 104 tests including HTTP, MCP, checkpoint and retention regressions"
+    },
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo test -p hemo-api --test openapi --locked --offline",
+      "outcome": "passed; 5 tests after OpenAPI regeneration"
+    },
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo test -p hemo-dataset --test publication --locked --offline public_case_reads_validate_shape_identity_and_size_without_rewriting_bytes",
+      "outcome": "passed; includes final wrong-schema test"
+    },
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo test -p hemo-api --test http --locked --offline dataset_download_rejects_invalid_custom_repository_bytes_without_leaking_them",
+      "outcome": "passed; includes final wrong-schema test"
+    },
+    {
+      "toolchain": "1.95.0",
+      "command": "cargo test -p hemo-dataset --test publication --locked --offline",
+      "outcome": "passed; 13 tests including final wrong-schema test"
+    },
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo clippy -p hemo-dataset -p hemo-lifecycle -p hemo-api -p hemo-mcp --all-targets --locked --offline -- -D warnings",
+      "outcome": "passed"
+    },
+    {
+      "toolchain": "1.88.0",
+      "command": "cargo fmt --all -- --check; git diff --check",
+      "outcome": "passed"
+    }
+  ],
+  "scope": [
+    "Synthetic cases only; no external publication or patient data.",
+    "Current-schema validation is not a provenance, consent, licensing or anonymity determination.",
+    "Older schema records now fail closed; no migration is included.",
+    "Selected hashes do not capture the full dependency closure."
+  ],
+  "source_sha256": {
+    "docs/dataset-read-validation-plan.md": "deb11fda0d7c7ad847d0bd9f2bd39643769666930f52a45dea67019fa19b2515",
+    "crates/hemo-dataset/src/lib.rs": "e3e58ced56e9c3c4c7007c0a4a73a5fd7ee80e80931a93e5c09a70c28c471a45",
+    "crates/hemo-dataset/src/store.rs": "c24317bee31513d3c25ed3aa18a314f094caa1b6bc4af3afee23d4b008eb7274",
+    "crates/hemo-dataset/src/checkpoint.rs": "52629dc12f7dc41aafa1b4d05d53fc34f357f4b36caa9dc8bf28c9388ed6bdd2",
+    "crates/hemo-dataset/src/record.rs": "ed7d65c36274ed76b614ea169f74aa6dca8c230c3459554acc1b5e6707d85a3a",
+    "crates/hemo-dataset/tests/publication.rs": "dc95bfb216f29c842dfb773273320004cc99cd0629646c13eaa35892b57a126a",
+    "crates/hemo-api/src/transport.rs": "473e7a29044bfb616bf9341e033167b53c9e0e2992a8aea8daa336028949d00d",
+    "crates/hemo-api/src/openapi/mod.rs": "31b33bf031c11978e3f38ac04274881e4371dc13d8dabef1be5d9d75f882bc91",
+    "crates/hemo-api/tests/http.rs": "cdc72451b57b538f098ec26a639e050b1d1c9ee89ab309d1442d5cbc711bb697",
+    "docs/openapi.json": "f6e628cc67a13b6e8e93e7824b2a06508ca467a057327a1e52d7743ee1f2cac8"
+  }
+}

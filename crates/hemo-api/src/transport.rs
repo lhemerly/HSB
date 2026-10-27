@@ -47,6 +47,9 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Stream => on(method, crate::stream::upgrade),
             Endpoint::Ticket => on(method, crate::stream::mint_ticket),
             Endpoint::ResearchComparison => on(method, research_comparison),
+            Endpoint::ResearchSensitivity => on(method, research_sensitivity),
+            Endpoint::ResearchActionComparison => on(method, research_action_comparison),
+            Endpoint::ResearchActionSensitivity => on(method, research_action_sensitivity),
             Endpoint::Policy => on(method, || async { Json(policy::current_policy()) }),
             Endpoint::DatasetSchema => on(method, || async { Json(hemo_dataset::json_schema()) }),
             Endpoint::Cases => on(method, list_cases),
@@ -398,6 +401,96 @@ async fn research_comparison(State(api): State<Api>, request: Request) -> Result
     })
     .await
 }
+async fn research_sensitivity(State(api): State<Api>, request: Request) -> Result<Response> {
+    let permit = api.permit()?;
+    let input: hemo_research::ServiceSensitivityRequest = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    let limit = api
+        .0
+        .options
+        .export_bytes
+        .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES);
+    blocking(permit, move || {
+        let response = hemo_research::execute_service_sensitivity(&input)?;
+        let mut output = LimitedJson {
+            bytes: Vec::new(),
+            limit,
+            exceeded: false,
+        };
+        if serde_json::to_writer(&mut output, &response).is_err() {
+            if output.exceeded {
+                return Err(ApiError(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    "result_too_large",
+                    "sensitivity response exceeds byte limit",
+                ));
+            }
+            return Err(ApiError::internal());
+        }
+        Ok(([(header::CONTENT_TYPE, "application/json")], output.bytes).into_response())
+    })
+    .await
+}
+async fn research_action_comparison(State(api): State<Api>, request: Request) -> Result<Response> {
+    let permit = api.permit()?;
+    let manifest: hemo_research::ActionManifest = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    let limit = api
+        .0
+        .options
+        .export_bytes
+        .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES);
+    blocking(permit, move || {
+        let response = hemo_research::execute_action_service(&manifest)?;
+        limited_research_response(&response, limit)
+    })
+    .await
+}
+async fn research_action_sensitivity(State(api): State<Api>, request: Request) -> Result<Response> {
+    let permit = api.permit()?;
+    let input: hemo_research::ServiceActionSensitivityRequest = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    let limit = api
+        .0
+        .options
+        .export_bytes
+        .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES);
+    blocking(permit, move || {
+        let response = hemo_research::execute_action_service_sensitivity(&input)?;
+        limited_research_response(&response, limit)
+    })
+    .await
+}
+fn limited_research_response(response: &Value, limit: usize) -> Result<Response> {
+    let mut output = LimitedJson {
+        bytes: Vec::new(),
+        limit,
+        exceeded: false,
+    };
+    if serde_json::to_writer(&mut output, response).is_err() {
+        if output.exceeded {
+            return Err(ApiError(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "result_too_large",
+                "research response exceeds byte limit",
+            ));
+        }
+        return Err(ApiError::internal());
+    }
+    Ok(([(header::CONTENT_TYPE, "application/json")], output.bytes).into_response())
+}
 async fn status(
     State(api): State<Api>,
     Extension(owner): Extension<OwnerId>,
@@ -568,11 +661,9 @@ async fn list_cases(
 async fn case(State(api): State<Api>, Path(value): Path<String>) -> Result<Response> {
     let id = id(&value)?;
     blocking(api.control_permit()?, move || {
-        Ok((
-            [(header::CONTENT_TYPE, "application/json")],
-            api.0.repository.get_json(id)?,
-        )
-            .into_response())
+        let bytes = api.0.repository.get_json(id)?;
+        hemo_dataset::validate_public_json(id, &bytes)?;
+        Ok(([(header::CONTENT_TYPE, "application/json")], bytes).into_response())
     })
     .await
 }

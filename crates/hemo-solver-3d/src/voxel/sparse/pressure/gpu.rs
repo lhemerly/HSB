@@ -262,6 +262,9 @@ impl PressureGpu {
         progress: &Cell<usize>,
         gpu_status: &Cell<u32>,
     ) -> Result<(Trial, Timing)> {
+        if !state.is_committed() {
+            return Err(Error::InvalidInput("pressure boundary staged state"));
+        }
         let d = &state.domain.inner;
         let cfg = d.base.config();
         let steps = schedule.len();
@@ -771,8 +774,9 @@ impl PressureGpu {
             if !residual.is_finite() {
                 return Err(Error::Numerical("compact pressure GPU mass ledger"));
             }
-            let sparse = SparseState::from_shifted(d.base.clone(), values, final_steps)?
+            let mut sparse = SparseState::from_shifted(d.base.clone(), values, final_steps)?
                 .with_collision_mode(state.state.mode);
+            sparse.committed = false;
             let state = PressureState {
                 domain: state.domain.clone(),
                 state: sparse,

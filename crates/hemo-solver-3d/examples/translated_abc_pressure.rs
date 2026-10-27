@@ -118,7 +118,7 @@ fn execute(
             )
         }
     };
-    let d = trial.diagnostics;
+    let d = *trial.diagnostics();
     write_f32(&out.join("trial.f32"), trial.state().populations())?;
     let state = trial.commit(Acceptance {
         maximum_mach: 0.15,

@@ -1,0 +1,11 @@
+# Read-only 3D trial acceptance diagnostics
+
+All five acceptance-controlled 3D trial types now expose solver-produced diagnostics through `trial.diagnostics()` as a shared reference: the direct D3Q19 solver, dense voxel solver, sparse voxel solver, aligned pressure channel and compact pressure boundary. Previously, a caller could mutate the public diagnostics field before `commit` or channel `validate`, replacing the measured Mach number or mass balance and thereby bypassing the caller's requested acceptance limit. Editing a detached copy no longer changes the trial. These are source-level API changes; users must replace field access with the accessor and copy or clone the report before consuming the trial when necessary.
+
+The aligned pressure channel retains its internal CPU and Vulkan retarget operations: after reconstructing boundary populations, the solver updates its own Mach diagnostic before validation. The multiscale coupling test now produces a real trial and uses a zero-Mach limit to check rejection before correction, instead of manufacturing a rejection by modifying the trial report. A failed acceptance leaves the original committed state unchanged.
+
+On Rust 1.88, 27 focused CPU integration tests and five compile-fail documentation checks passed; they cover all five types and detached-report rejection. The pressure-channel coupling suite passed 47 tests, including CPU retarget parity and the multiscale rejection, and the mapped-port suite passed three tests. Both affected crates passed all-target, all-feature checks and strict Clippy. An explicitly enabled Vulkan retarget parity and provenance test passed; the separate compact-pressure Vulkan regression is recorded in the [earlier check](evidence/sparse-pressure-trial-acceptance-checks.json). The [follow-up record](evidence/solver-trial-acceptance-checks.json) lists the commands, selected file hashes and initial failed checks.
+
+These changes protect software acceptance against caller modification. They do not add physical convergence or clinical validation, establish that the caller's limits are appropriate, or resolve the failed oblique pressure boundary checks.
+
+The [aligned-channel staged-state guard](pressure-channel-staged-state.md) separately prevents an unaccepted in-memory trial clone from starting another solve or entering the reservoir coupling.

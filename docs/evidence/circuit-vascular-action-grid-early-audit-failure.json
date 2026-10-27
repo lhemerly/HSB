@@ -1,0 +1,5 @@
+{
+  "stage": "audit report serialization",
+  "error": "NumPy boolean was not JSON serializable in the modified-law distinguishability gate",
+  "resolution": "Converted the independently computed discrepancy to a Python float and its gate to bool, then reran all audit calculations with unchanged data and thresholds."
+}

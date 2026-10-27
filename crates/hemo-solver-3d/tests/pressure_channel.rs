@@ -69,15 +69,17 @@ fn single_step_cpu_retarget_matches_a_fresh_trial_and_keeps_failures_atomic() {
         ] {
             let old = state.trial_cpu(&[probe], || false).unwrap();
             old.validate(limits()).unwrap();
+            assert!(!old.state().is_committed());
             let reused = old.retarget_cpu(target, || false).unwrap();
+            assert!(!reused.state().is_committed());
             let fresh = state.trial_cpu(&[target], || false).unwrap();
             assert_eq!(
                 reused.state().shifted_populations(),
                 fresh.state().shifted_populations()
             );
             assert_eq!(
-                format!("{:?}", reused.diagnostics),
-                format!("{:?}", fresh.diagnostics)
+                format!("{:?}", reused.diagnostics()),
+                format!("{:?}", fresh.diagnostics())
             );
             assert_eq!(
                 reused.commit(limits()).unwrap().shifted_populations(),
@@ -160,7 +162,7 @@ fn collision_correction_is_opt_in_and_survives_split_trials() {
     let b = corrected.trial_cpu(&samples, || false).unwrap();
     let sum = |trial: &hemo_solver_3d::pressure_channel::PressureChannelTrial| {
         trial
-            .diagnostics
+            .diagnostics()
             .exchanges
             .iter()
             .map(|e| e.collision_mass_change_kg)
@@ -214,14 +216,14 @@ fn unequal_pressures_restore_time_and_transactional_split_match() {
     let whole = state.trial_cpu(&seq, || false).unwrap();
     assert_eq!(state.shifted_populations(), before);
     assert_eq!(state.steps(), 0);
-    assert_eq!(whole.diagnostics.exchanges.len(), 4);
+    assert_eq!(whole.diagnostics().exchanges.len(), 4);
     assert!(
-        whole.diagnostics.mass_balance_residual_kg.abs()
-            / whole.diagnostics.initial_interior_mass_kg
+        whole.diagnostics().mass_balance_residual_kg.abs()
+            / whole.diagnostics().initial_interior_mass_kg
             < 1e-8
     );
     assert_eq!(
-        whole.diagnostics.exchanges[0].end_time_s,
+        whole.diagnostics().exchanges[0].end_time_s,
         config().timestep_s
     );
     let full = whole.commit(limits()).unwrap();
@@ -279,9 +281,9 @@ fn mass_ledger_uses_outward_signs_and_density_storage() {
         .filter(|(i, _)| i % nx > 0 && i % nx + 1 < nx)
         .map(|(_, c)| c.density_kg_m3 * cfg.spacing_m.powi(3))
         .sum::<f64>();
-    assert!((final_mass - trial.diagnostics.final_interior_mass_kg).abs() < 1e-14);
-    let exchange = &trial.diagnostics.exchanges;
-    let balance = final_mass - trial.diagnostics.initial_interior_mass_kg
+    assert!((final_mass - trial.diagnostics().final_interior_mass_kg).abs() < 1e-14);
+    let exchange = &trial.diagnostics().exchanges;
+    let balance = final_mass - trial.diagnostics().initial_interior_mass_kg
         + exchange
             .iter()
             .map(|x| {
@@ -321,13 +323,16 @@ fn failures_and_cancellation_do_not_change_committed_state() {
     assert!(
         matches!(state.trial_cpu(&schedule(),cancelled),Err(f) if f.cause==Error::Cancelled && f.completed_steps<4)
     );
-    let rejected = state
-        .trial_cpu(&schedule()[..2], || false)
-        .unwrap()
-        .commit(ChannelAcceptance {
-            maximum_mach: 0.,
-            maximum_relative_mass_balance_residual: 1e-8,
-        });
+    let trial = state.trial_cpu(&schedule()[..2], || false).unwrap();
+    assert!(trial.diagnostics().maximum_mach > 0.);
+    let mut detached = trial.diagnostics().clone();
+    detached.maximum_mach = 0.;
+    detached.mass_balance_residual_kg = 0.;
+    assert_eq!(detached.maximum_mach, 0.);
+    let rejected = trial.commit(ChannelAcceptance {
+        maximum_mach: 0.,
+        maximum_relative_mass_balance_residual: 1e-8,
+    });
     assert!(matches!(rejected, Err(Error::Numerical(_))));
     assert_eq!(state.shifted_populations(), before);
     assert_eq!(state.steps(), 0);
@@ -409,4 +414,40 @@ fn pressure_plane_residual_matches_full_field_on_nonuniform_state() {
         state.boundary_pressure_residual_pa([f64::NAN, 0.]),
         Err(Error::InvalidInput(_))
     ));
+}
+
+#[test]
+fn staged_channel_clone_cannot_advance_until_trial_is_accepted() {
+    let initial = initial();
+    let before = initial.shifted_populations().to_vec();
+    assert!(initial.is_committed());
+    let trial = initial.trial_cpu(&schedule()[..2], || false).unwrap();
+    assert!(!trial.state().is_committed());
+    let cloned = trial.state().clone();
+    let changed_mode = cloned
+        .clone()
+        .with_collision_mode(CollisionMode::RestMassCorrection);
+    assert!(!changed_mode.is_committed());
+    assert!(matches!(cloned.trial_cpu(&schedule()[..1], || false),
+        Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0));
+    assert!(matches!(changed_mode.trial_cpu(&schedule()[..1], || false),
+        Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0));
+    assert!(trial.diagnostics().maximum_mach > 0.);
+    assert!(
+        trial
+            .commit(ChannelAcceptance {
+                maximum_mach: 0.,
+                maximum_relative_mass_balance_residual: 1e-8,
+            })
+            .is_err()
+    );
+    assert!(!cloned.is_committed());
+    assert_eq!(initial.shifted_populations(), before);
+    let committed = initial
+        .trial_cpu(&schedule()[..1], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    assert!(committed.is_committed());
+    assert!(committed.trial_cpu(&schedule()[..1], || false).is_ok());
 }

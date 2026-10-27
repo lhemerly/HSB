@@ -15,7 +15,9 @@ use std::collections::BTreeSet;
 
 #[derive(Debug, Clone, Copy)]
 pub struct MatchOptions {
+    /// Maximum number of Newton updates; the last updated state is checked.
     pub maximum_iterations: usize,
+    /// All map calls, including final probes and post-correction validation.
     pub maximum_evaluations: usize,
     pub pressure_tolerance_pa: f64,
     pub flow_tolerance_m3_s: f64,
@@ -53,6 +55,7 @@ pub struct MatchSolution {
     pub states: Vec<CellState>,
     pub pressures: Vec<Pressure>,
     pub domain_outward_flows: Vec<VolumeRate>,
+    /// Number of Newton updates taken before accepting this state.
     pub iterations: usize,
     pub evaluations: usize,
     pub maximum_flow_mismatch_m3_s: f64,
@@ -231,10 +234,17 @@ pub fn match_rigid_ports(
     };
     let n = ports.len();
     let mut e = matching.evaluate(&p)?;
-    for iteration in 0..options.maximum_iterations {
+    // Count Newton updates, not convergence checks. The state produced by the
+    // last permitted update still needs its residual and pressure-step check.
+    for iteration in 0..=options.maximum_iterations {
         control()?;
         if e.norm == 0. {
             return matching.finish(&p, e, iteration);
+        }
+        if iteration == options.maximum_iterations
+            && e.norm > options.flow_tolerance_m3_s / (4. * n as f64)
+        {
+            return Err(Error::Numerical("multiport matching did not converge"));
         }
         let mut jacobian = vec![vec![0.; n]; n];
         for column in 0..n {
@@ -264,6 +274,9 @@ pub fn match_rigid_ports(
             && update <= options.pressure_tolerance_pa
         {
             return matching.finish(&p, e, iteration);
+        }
+        if iteration == options.maximum_iterations {
+            return Err(Error::Numerical("multiport matching did not converge"));
         }
         let mut fraction = 1_f64;
         for i in 0..n {

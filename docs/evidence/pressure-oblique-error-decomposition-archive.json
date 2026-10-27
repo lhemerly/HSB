@@ -1,0 +1,7 @@
+{
+  "archive": "data/direct-flow-validation/pressure-oblique-error-decomposition.tar.gz",
+  "sha256": "1309ae3b70a9990b7b418c20aab187873dfefb33f6ad657dac2cc6fdf3653022",
+  "members_verified": 10,
+  "verification": "Each archive member name, size and SHA-256 compared with its staged source.",
+  "input_states": "Prior separately verified pressure-oblique-velocity-oracle.tar.zst archive; input data are not duplicated here."
+}

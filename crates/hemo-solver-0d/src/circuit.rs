@@ -286,6 +286,52 @@ impl ClosedLoop {
         Self::new(self.compartments.clone(), links)
     }
 
+    /// Return an independent circuit with scaled elastance in one chamber.
+    /// The multipliers describe a model parameter change, not a tissue repair.
+    pub fn with_scaled_chamber_elastance(
+        &self,
+        index: usize,
+        minimum_multiplier: f64,
+        maximum_multiplier: f64,
+    ) -> Result<Self> {
+        positive(minimum_multiplier, "minimum elastance multiplier")?;
+        positive(maximum_multiplier, "maximum elastance multiplier")?;
+        let mut compartments = self.compartments.clone();
+        let compartment = compartments
+            .get_mut(index)
+            .ok_or(Error::InvalidInput("circuit compartment index"))?;
+        let PressureLaw::Chamber { mut elastance } = compartment.pressure_law else {
+            return Err(Error::InvalidInput("compartment is not a chamber"));
+        };
+        elastance.minimum_pa_per_m3 *= minimum_multiplier;
+        elastance.maximum_pa_per_m3 *= maximum_multiplier;
+        elastance.validate()?;
+        compartment.pressure_law = PressureLaw::Chamber { elastance };
+        Self::new(compartments, self.connections.clone())
+    }
+
+    /// Return an independent circuit with one vascular compliance scaled.
+    /// This changes a lumped model parameter, not anatomical tissue mechanics.
+    pub fn with_scaled_vascular_compliance(&self, index: usize, multiplier: f64) -> Result<Self> {
+        positive(multiplier, "vascular compliance multiplier")?;
+        let mut compartments = self.compartments.clone();
+        let compartment = compartments
+            .get_mut(index)
+            .ok_or(Error::InvalidInput("circuit compartment index"))?;
+        let PressureLaw::Vascular {
+            compliance,
+            reference_pressure,
+        } = compartment.pressure_law
+        else {
+            return Err(Error::InvalidInput("compartment is not vascular"));
+        };
+        compartment.pressure_law = PressureLaw::Vascular {
+            compliance: Compliance::from_si(compliance.si() * multiplier)?,
+            reference_pressure,
+        };
+        Self::new(compartments, self.connections.clone())
+    }
+
     pub fn pressures_pa(&self, time_seconds: f64, volumes_m3: &[f64]) -> Result<Vec<f64>> {
         if volumes_m3.len() != self.dimension()
             || !time_seconds.is_finite()

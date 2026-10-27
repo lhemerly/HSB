@@ -147,7 +147,7 @@ fn protocol_lifecycle_notifications_identity_and_schemas() {
         Action::None
     ));
     let tools = reply(p.accept(request(4, "tools/list", json!({}))));
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 7);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 10);
     for tool in tools["result"]["tools"].as_array().unwrap() {
         assert_eq!(tool["inputSchema"]["type"], "object");
         for schema in ["inputSchema", "outputSchema"] {
@@ -533,6 +533,464 @@ fn synthetic_circuit_small() -> Value {
     value["plan"]["cycles"] = json!(3);
     value["plan"]["samples_per_cycle"] = json!(4);
     value
+}
+
+#[test]
+fn synthetic_sensitivity_tool_matches_service_and_checks_its_schema() {
+    let h = Harness::new();
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "analyze_synthetic_circuit_sensitivity")
+        .unwrap();
+    assert_eq!(tool["annotations"]["readOnlyHint"], true);
+    let example: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-sensitivity-request.json"
+    ))
+    .unwrap();
+    assert!(jsonschema::is_valid(&tool["inputSchema"], &example));
+    let input = json!({"manifest":synthetic_circuit_small(),"selection":{
+        "schema_version":1,"metrics":[
+            {"id":"shunt","kind":"mean_connection_flow","index":8,"change_tolerance":0.0},
+            {"id":"ratio","kind":"mean_connection_flow_ratio","index":5,"denominator_index":1,"minimum_denominator_flow_m3_s":1e-8,"change_tolerance":0.01},
+            {"id":"work","kind":"sampled_pressure_volume_work","index":0,"pressure_reference_pa":0.0},
+            {"id":"mean-pressure","kind":"sampled_mean_pressure","index":0}
+        ]
+    }});
+    assert!(jsonschema::is_valid(&tool["inputSchema"], &input));
+    let request: hemo_research::ServiceSensitivityRequest =
+        serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_service_sensitivity(&request).unwrap();
+    let result = h.call("analyze_synthetic_circuit_sensitivity", input.clone());
+    assert_eq!(result["isError"], false);
+    assert_eq!(result["structuredContent"]["data"], expected);
+    assert!(jsonschema::is_valid(
+        &tool["outputSchema"],
+        &result["structuredContent"]
+    ));
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+
+    let mut invalid = input.clone();
+    invalid["selection"]["metrics"][0]["index"] = json!(999);
+    assert!(
+        h.service
+            .execute(
+                "analyze_synthetic_circuit_sensitivity",
+                invalid,
+                &Cancellation::default()
+            )
+            .is_err()
+    );
+    let cancelled = Cancellation::default();
+    cancelled.cancel();
+    assert_eq!(
+        h.service
+            .execute(
+                "analyze_synthetic_circuit_sensitivity",
+                input.clone(),
+                &cancelled
+            )
+            .unwrap_err()
+            .code,
+        "cancelled"
+    );
+    let small = Service::new(
+        h.service.registry.clone(),
+        h.service.owner,
+        h.clock.clone(),
+        ServiceOptions {
+            export_bytes: 64,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        small
+            .execute(
+                "analyze_synthetic_circuit_sensitivity",
+                input.clone(),
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    let mut unknown = input;
+    unknown["patient_name"] = json!("SECRET-SENTINEL");
+    assert!(!jsonschema::is_valid(&tool["inputSchema"], &unknown));
+    let result = catalog::tool_result(h.service.execute(
+        "analyze_synthetic_circuit_sensitivity",
+        unknown,
+        &Cancellation::default(),
+    ));
+    assert_eq!(result["isError"], true);
+    assert!(!result.to_string().contains("SECRET-SENTINEL"));
+}
+
+#[tokio::test]
+async fn synthetic_sensitivity_stdio_uses_the_same_service() {
+    let h = Harness::new();
+    let input = json!({"manifest":synthetic_circuit_small(),"selection":{
+        "schema_version":1,"metrics":[{"id":"flow","kind":"mean_connection_flow","index":8,"change_tolerance":0.0}]
+    }});
+    let expected = h
+        .service
+        .execute(
+            "analyze_synthetic_circuit_sensitivity",
+            input.clone(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+    let (mut client, task) = start(&h, Default::default(), 1_000_000);
+    client.initialize().await;
+    client
+        .send(request(
+            2,
+            "tools/call",
+            json!({"name":"analyze_synthetic_circuit_sensitivity","arguments":input}),
+        ))
+        .await;
+    let response = client.recv().await;
+    assert_eq!(response["id"], 2);
+    assert_eq!(response["result"]["isError"], false);
+    assert_eq!(response["result"]["structuredContent"]["data"], expected);
+    client.writer.shutdown().await.unwrap();
+    tokio::time::timeout(Duration::from_secs(5), task)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+}
+
+#[test]
+fn synthetic_sensitivity_tool_classifies_a_numerically_passing_pair() {
+    let h = Harness::new();
+    let mut manifest: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-http-manifest.json"
+    ))
+    .unwrap();
+    manifest["scenarios"].as_array_mut().unwrap().truncate(1);
+    manifest["candidates"].as_array_mut().unwrap().truncate(1);
+    let input = json!({"manifest":manifest,"selection":{"schema_version":1,"metrics":[{
+        "id":"ratio","kind":"mean_connection_flow_ratio","index":5,
+        "denominator_index":1,"minimum_denominator_flow_m3_s":1e-8,"change_tolerance":0.01
+    }]}});
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "analyze_synthetic_circuit_sensitivity")
+        .unwrap();
+    let response = h.call("analyze_synthetic_circuit_sensitivity", input);
+    assert_eq!(response["isError"], false);
+    assert!(jsonschema::is_valid(
+        &tool["outputSchema"],
+        &response["structuredContent"]
+    ));
+    let metric =
+        &response["structuredContent"]["data"]["sensitivity"]["candidates"][0]["metrics"][0];
+    let pair = &metric["scenario_pairs"][0];
+    assert_eq!(metric["complete"], true);
+    assert_eq!(
+        metric["change_summary"]["classification"],
+        "below_tolerance"
+    );
+    assert!((pair["baseline"].as_f64().unwrap() - 1.3999425813540054).abs() < 1e-5);
+    assert!((pair["candidate"].as_f64().unwrap() - 1.1099670060488387).abs() < 1e-5);
+}
+
+#[test]
+fn version_two_action_tools_share_service_and_validate_schemas() {
+    let h = Harness::new();
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["plan"]["cycles"] = json!(3);
+    input["manifest"]["plan"]["samples_per_cycle"] = json!(4);
+    input["manifest"]["candidates"].as_array_mut().unwrap().push(json!({
+        "id":"invalid","action":{"kind":"scale_chamber_elastance","compartment_index":999,"minimum_multiplier":1.0,"maximum_multiplier":1.0}
+    }));
+    let catalog = catalog::tools();
+    let analysis_tool = catalog
+        .iter()
+        .find(|v| v["name"] == "analyze_synthetic_circuit_actions")
+        .unwrap();
+    let compare_tool = catalog
+        .iter()
+        .find(|v| v["name"] == "compare_synthetic_circuit_actions")
+        .unwrap();
+    let example_manifest: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-manifest.json"
+    ))
+    .unwrap();
+    let example_request: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    assert!(jsonschema::is_valid(
+        &compare_tool["inputSchema"],
+        &example_manifest
+    ));
+    assert!(jsonschema::is_valid(
+        &analysis_tool["inputSchema"],
+        &example_request
+    ));
+    assert!(jsonschema::is_valid(&analysis_tool["inputSchema"], &input));
+    assert!(jsonschema::is_valid(
+        &compare_tool["inputSchema"],
+        &input["manifest"]
+    ));
+    let response = h.call("analyze_synthetic_circuit_actions", input.clone());
+    assert_eq!(response["isError"], false);
+    assert!(jsonschema::is_valid(
+        &analysis_tool["outputSchema"],
+        &response["structuredContent"]
+    ));
+    let comparison = h.call(
+        "compare_synthetic_circuit_actions",
+        input["manifest"].clone(),
+    );
+    assert_eq!(comparison["isError"], false);
+    assert!(jsonschema::is_valid(
+        &compare_tool["outputSchema"],
+        &comparison["structuredContent"]
+    ));
+    assert_eq!(
+        comparison["structuredContent"]["data"],
+        response["structuredContent"]["data"]["comparison"]
+    );
+    assert_eq!(
+        comparison["structuredContent"]["data"]["report"]["scenarios"][0]["candidates"][2]["outcome"]
+            ["status"],
+        "failed"
+    );
+    assert!(response["structuredContent"]["data"]["sensitivity"]["candidates"][2]["metrics"][0]["change_summary"]["classification"].is_null());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+    let cancel = Cancellation::default();
+    cancel.cancel();
+    assert_eq!(
+        h.service
+            .execute("analyze_synthetic_circuit_actions", input.clone(), &cancel)
+            .unwrap_err()
+            .code,
+        "cancelled"
+    );
+    let small = Service::new(
+        h.service.registry.clone(),
+        h.service.owner,
+        h.clock.clone(),
+        ServiceOptions {
+            export_bytes: 64,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        small
+            .execute(
+                "analyze_synthetic_circuit_actions",
+                input.clone(),
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    let mut over_budget = input.clone();
+    over_budget["manifest"]["plan"]["integrator"]["maximum_attempts"] = json!(2_400_001);
+    assert_eq!(
+        h.service
+            .execute(
+                "analyze_synthetic_circuit_actions",
+                over_budget,
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    let mut invalid = input;
+    invalid["selection"]["metrics"][0]["index"] = json!(999);
+    assert!(
+        h.service
+            .execute(
+                "analyze_synthetic_circuit_actions",
+                invalid,
+                &Cancellation::default()
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn vascular_action_tool_matches_service_and_schema() {
+    let h = Harness::new();
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-vascular-actions.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["plan"]["cycles"] = json!(3);
+    input["manifest"]["plan"]["samples_per_cycle"] = json!(4);
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "analyze_synthetic_circuit_actions")
+        .unwrap();
+    assert!(jsonschema::is_valid(&tool["inputSchema"], &input));
+    let request: hemo_research::ServiceActionSensitivityRequest =
+        serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_action_service_sensitivity(&request).unwrap();
+    let response = h.call("analyze_synthetic_circuit_actions", input);
+    assert_eq!(response["isError"], false);
+    assert_eq!(response["structuredContent"]["data"], expected);
+    assert!(jsonschema::is_valid(
+        &tool["outputSchema"],
+        &response["structuredContent"]
+    ));
+}
+
+#[test]
+fn vascular_action_tool_reports_scaled_pressure_in_a_passing_case() {
+    let h = Harness::new();
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-vascular-actions.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    let compartment = input["manifest"]["scenarios"][0]["compartments"][1].clone();
+    let compliance = compartment["pressure_law"]["compliance_m3_per_pa"]
+        .as_f64()
+        .unwrap()
+        * 2.;
+    let reference = compartment["pressure_law"]["reference_pressure_pa"]
+        .as_f64()
+        .unwrap();
+    let unstressed = compartment["unstressed_volume_m3"].as_f64().unwrap();
+    let response = h.call("analyze_synthetic_circuit_actions", input);
+    assert_eq!(response["isError"], false);
+    let run = &response["structuredContent"]["data"]["comparison"]["report"]["scenarios"][0]["candidates"]
+        [0]["outcome"];
+    assert_eq!(run["status"], "passed_numerical_checks");
+    let volumes = run["data"]["trajectory"]["volumes_m3"].as_array().unwrap();
+    let peak = volumes[volumes.len() - 201..]
+        .iter()
+        .map(|v| reference + (v[1].as_f64().unwrap() - unstressed) / compliance)
+        .fold(f64::NEG_INFINITY, f64::max);
+    assert!(
+        (run["data"]["summary"]["sampled_pressure_range_pa"][1][1]
+            .as_f64()
+            .unwrap()
+            - peak)
+            .abs()
+            < 1e-8
+    );
+    assert_eq!(
+        response["structuredContent"]["data"]["sensitivity"]["candidates"][0]["metrics"][1]["complete"],
+        true
+    );
+}
+
+#[tokio::test]
+async fn version_two_action_sensitivity_runs_through_stdio() {
+    let h = Harness::new();
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["plan"]["cycles"] = json!(3);
+    input["manifest"]["plan"]["samples_per_cycle"] = json!(4);
+    let expected = h
+        .service
+        .execute(
+            "analyze_synthetic_circuit_actions",
+            input.clone(),
+            &Cancellation::default(),
+        )
+        .unwrap();
+    let (mut client, task) = start(&h, Default::default(), 1_000_000);
+    client.initialize().await;
+    client
+        .send(request(
+            2,
+            "tools/call",
+            json!({"name":"analyze_synthetic_circuit_actions","arguments":input}),
+        ))
+        .await;
+    let response = client.recv().await;
+    assert_eq!(response["id"], 2);
+    assert_eq!(response["result"]["isError"], false);
+    assert_eq!(response["result"]["structuredContent"]["data"], expected);
+    client.writer.shutdown().await.unwrap();
+    tokio::time::timeout(Duration::from_secs(5), task)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+}
+
+#[test]
+fn version_two_action_tool_reports_work_with_changed_chamber_law() {
+    let h = Harness::new();
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    input["selection"]["metrics"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"lv-mean","kind":"sampled_mean_pressure","index":0}));
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "analyze_synthetic_circuit_actions")
+        .unwrap();
+    assert!(jsonschema::is_valid(&tool["inputSchema"], &input));
+    let response = h.call("analyze_synthetic_circuit_actions", input);
+    assert_eq!(response["isError"], false);
+    assert!(jsonschema::is_valid(
+        &tool["outputSchema"],
+        &response["structuredContent"]
+    ));
+    let metric =
+        &response["structuredContent"]["data"]["sensitivity"]["candidates"][0]["metrics"][1];
+    let pair = &metric["scenario_pairs"][0];
+    assert_eq!(metric["complete"], true);
+    assert!((pair["baseline"].as_f64().unwrap() - 1.4198100535350693).abs() < 1e-6);
+    assert!((pair["candidate"].as_f64().unwrap() - 1.3955488612615357).abs() < 1e-6);
+    assert_eq!(pair["change_class"], "below_tolerance");
+    let mean = &response["structuredContent"]["data"]["sensitivity"]["candidates"][0]["metrics"][2];
+    assert_eq!(mean["complete"], true);
+    assert_eq!(mean["unit"], "Pa");
+    assert_eq!(mean["scenario_pairs"][0]["sample_count"], 201);
+    assert!(
+        mean["scenario_pairs"][0]["candidate"]
+            .as_f64()
+            .unwrap()
+            .is_finite()
+    );
 }
 
 #[test]

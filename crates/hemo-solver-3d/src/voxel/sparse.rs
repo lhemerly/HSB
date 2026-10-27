@@ -183,6 +183,7 @@ pub struct SparseState {
     shifted: Vec<f32>,
     steps: usize,
     mode: CollisionMode,
+    committed: bool,
 }
 impl SparseState {
     /// All compact centered populations are zero; this is a closed static-mask
@@ -206,10 +207,18 @@ impl SparseState {
             shifted,
             steps,
             mode: CollisionMode::Legacy,
+            committed: true,
         })
+    }
+    /// True for initialized, explicitly imported, or accepted states.
+    pub fn is_committed(&self) -> bool {
+        self.committed
     }
     /// Convert an existing dense committed state; no interpolation is involved.
     pub fn from_dense(state: &VoxelState, cancelled: impl Fn() -> bool) -> Result<Self> {
+        if !state.is_committed() {
+            return Err(Error::InvalidInput("dense voxel staged state"));
+        }
         let domain = SparseDomain::new(
             state.domain().config().clone(),
             &state.domain().mask,
@@ -279,6 +288,13 @@ impl SparseState {
         steps: usize,
         cancelled: impl Fn() -> bool + Sync,
     ) -> std::result::Result<SparseTrial, Failure> {
+        if !self.committed {
+            return Err(Failure::new(
+                Error::InvalidInput("sparse voxel staged state"),
+                0,
+                None,
+            ));
+        }
         if steps == 0
             || steps > MAX_STEPS
             || self
@@ -376,9 +392,10 @@ impl SparseState {
         if cancelled() {
             return Err(Failure::new(Error::Cancelled, steps, None));
         }
-        let state = Self::from_shifted(self.domain.clone(), old, final_steps)
+        let mut state = Self::from_shifted(self.domain.clone(), old, final_steps)
             .map_err(|e| Failure::new(e, steps, None))?
             .with_collision_mode(self.mode);
+        state.committed = false;
         let (final_mass, departure, final_peak) = state
             .summarize()
             .map_err(|e| Failure::new(e, steps, None))?;
@@ -397,13 +414,24 @@ impl SparseState {
 #[derive(Debug)]
 pub struct SparseTrial {
     state: SparseState,
-    pub diagnostics: Diagnostics,
+    diagnostics: Diagnostics,
 }
 impl SparseTrial {
+    /// Immutable solver-generated diagnostics used for acceptance.
+    ///
+    /// ```compile_fail
+    /// use hemo_solver_3d::voxel::sparse::SparseTrial;
+    /// fn alter(trial: &mut SparseTrial) {
+    ///     trial.diagnostics().maximum_mach = 0.0;
+    /// }
+    /// ```
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.diagnostics
+    }
     pub fn state(&self) -> &SparseState {
         &self.state
     }
-    pub fn commit(self, limits: Acceptance) -> Result<SparseState> {
+    pub fn commit(mut self, limits: Acceptance) -> Result<SparseState> {
         if !limits.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&limits.maximum_mach)
             || !limits.maximum_relative_mass_drift.is_finite()
@@ -419,6 +447,7 @@ impl SparseTrial {
         {
             return Err(Error::Numerical("sparse voxel trial acceptance"));
         }
+        self.state.committed = true;
         Ok(self.state)
     }
 }

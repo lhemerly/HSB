@@ -145,6 +145,7 @@ pub struct VoxelState {
     pub(crate) shifted: Vec<f32>,
     pub(crate) steps: usize,
     pub(crate) collision_mode: CollisionMode,
+    pub(crate) committed: bool,
 }
 
 /// Opt-in correction of collision mass using the rest population.
@@ -164,13 +165,24 @@ pub struct FluidCell {
 #[derive(Debug)]
 pub struct VoxelTrial {
     pub(crate) state: VoxelState,
-    pub diagnostics: Diagnostics,
+    diagnostics: Diagnostics,
 }
 impl VoxelTrial {
+    /// Immutable solver-generated diagnostics used for acceptance.
+    ///
+    /// ```compile_fail
+    /// use hemo_solver_3d::voxel::VoxelTrial;
+    /// fn alter(trial: &mut VoxelTrial) {
+    ///     trial.diagnostics().maximum_mach = 0.0;
+    /// }
+    /// ```
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.diagnostics
+    }
     pub fn state(&self) -> &VoxelState {
         &self.state
     }
-    pub fn commit(self, limits: Acceptance) -> Result<VoxelState> {
+    pub fn commit(mut self, limits: Acceptance) -> Result<VoxelState> {
         if !limits.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&limits.maximum_mach)
             || !limits.maximum_relative_mass_drift.is_finite()
@@ -186,6 +198,7 @@ impl VoxelTrial {
         {
             return Err(Error::Numerical("voxel trial acceptance"));
         }
+        self.state.committed = true;
         Ok(self.state)
     }
 }
@@ -311,7 +324,12 @@ impl VoxelState {
             shifted,
             steps,
             collision_mode: CollisionMode::Legacy,
+            committed: true,
         })
+    }
+    /// True for initialized, explicitly imported, or accepted states.
+    pub fn is_committed(&self) -> bool {
+        self.committed
     }
     /// Changing mode does not alter the stored populations. Restoring from
     /// raw populations defaults to legacy and requires explicit reselection.
@@ -379,6 +397,13 @@ impl VoxelState {
         steps: usize,
         cancelled: impl Fn() -> bool + Sync,
     ) -> std::result::Result<VoxelTrial, Failure> {
+        if !self.committed {
+            return Err(Failure::new(
+                Error::InvalidInput("voxel staged state"),
+                0,
+                None,
+            ));
+        }
         let cfg = &self.domain.config;
         cfg.check_steps(steps)
             .map_err(|e| Failure::new(e, 0, None))?;
@@ -480,9 +505,10 @@ impl VoxelState {
         if cancelled() {
             return Err(Failure::new(Error::Cancelled, steps, None));
         }
-        let state = Self::from_shifted(self.domain.clone(), old, final_steps)
+        let mut state = Self::from_shifted(self.domain.clone(), old, final_steps)
             .map_err(|e| Failure::new(e, steps, None))?
             .with_collision_mode(self.collision_mode);
+        state.committed = false;
         let (final_mass, departure, final_peak) = state
             .summarize()
             .map_err(|e| Failure::new(e, steps, None))?;

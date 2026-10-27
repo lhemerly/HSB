@@ -1,0 +1,6 @@
+{
+  "archive": "data/circuit-change-classification.tar.zst",
+  "sha256": "7918f853a679e702d27133f7acf68a60f0ed2c9aa3336c2db7c39d7552348959",
+  "members_verified": 21,
+  "verification": "All archive files checked against source path, size and SHA-256; selected source snapshots do not cover the full dependency closure."
+}

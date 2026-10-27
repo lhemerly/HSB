@@ -135,7 +135,7 @@ fn run(
     if state.shifted_populations() != before {
         return Err("committed state mutated".into());
     }
-    let d = trial.diagnostics;
+    let d = *trial.diagnostics();
     let committed = trial.commit(Acceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_drift: 0.002,

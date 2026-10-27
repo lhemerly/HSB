@@ -1,0 +1,20 @@
+{
+  "schema": "multiport-final-iteration-checks-v1",
+  "toolchain": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "source_sha256": {
+    "crates/hemo-coupling/src/multiport.rs": "508d196403fc9e6e93e61c4b53f7cb19d9279308fe745089d9c4dddbfe9cc0d7",
+    "crates/hemo-coupling/tests/multiport.rs": "f2268d98367585ff8b07df0195fb626f092ca427cfb17cc9615255621fe837dd",
+    "crates/hemo-coupling/Cargo.toml": "6e97a951ad4afb1e9a1a1339459ec0eeddcdba03786579891f0c340d95aecba1",
+    "Cargo.lock": "41aa2d5f034b9964d83c3b3bde6e1f86246add02acfde1f577fd6ee7fbd3794b",
+    "docs/multiport-final-iteration.md": "2576c3bedcfdbc0450e7ef16c8aadb399d14c54bce8fde8254d207547d78a049"
+  },
+  "observed_pre_fix": "A 0.01 Pa one-port regression met independently checked final residual and update limits but returned multiport matching did not converge.",
+  "successful_commands": [
+    "cargo +1.88.0 test -p hemo-coupling --test multiport --locked --offline",
+    "cargo +1.88.0 test -p hemo-coupling -p hemo-solver-1d --features hemo-coupling/pressure-channel --locked --offline",
+    "cargo +1.88.0 clippy -p hemo-coupling --all-targets --features pressure-channel --locked --offline -- -D warnings",
+    "cargo +1.88.0 fmt --all --check",
+    "git diff --check"
+  ],
+  "scope": "Synthetic CPU numerical and transactional regression; no accepted 3D pressure map or clinical claim."
+}

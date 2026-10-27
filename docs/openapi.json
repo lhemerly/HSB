@@ -1,6 +1,155 @@
 {
   "components": {
     "schemas": {
+      "ActionCandidateInput": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ActionInput"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "ActionInput": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "connection_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "restrict_connection",
+                "type": "string"
+              },
+              "restriction": {
+                "$ref": "#/components/schemas/SyntheticCircuitRestrictionInput"
+              }
+            },
+            "required": [
+              "kind",
+              "connection_index",
+              "restriction"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "compartment_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "scale_chamber_elastance",
+                "type": "string"
+              },
+              "maximum_multiplier": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_multiplier": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "compartment_index",
+              "minimum_multiplier",
+              "maximum_multiplier"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "compartment_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "const": "scale_vascular_compliance",
+                "type": "string"
+              },
+              "multiplier": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "kind",
+              "compartment_index",
+              "multiplier"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "ActionManifest": {
+        "additionalProperties": false,
+        "description": "Version-2 synthetic comparison with explicitly typed candidate actions.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ActionCandidateInput"
+            },
+            "type": "array"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "case_kind": {
+            "$ref": "#/components/schemas/SyntheticCircuitCaseKind"
+          },
+          "include_directional_transfers": {
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/SyntheticCircuitPlanInput"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/SyntheticCircuitScenarioInput"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "maximum": 2,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "source_description": {
+            "type": "string"
+          },
+          "source_revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "case_kind",
+          "case_id",
+          "source_description",
+          "source_revision",
+          "scenarios",
+          "candidates",
+          "plan"
+        ],
+        "type": "object"
+      },
       "BranchFrame": {
         "additionalProperties": false,
         "properties": {
@@ -175,6 +324,54 @@
         "required": [
           "next_after",
           "cases"
+        ],
+        "type": "object"
+      },
+      "ChangeSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "above_tolerance": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "below_tolerance": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "classification": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tolerance": {
+            "format": "double",
+            "type": "number"
+          },
+          "unavailable": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "within_tolerance": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tolerance",
+          "unit",
+          "above_tolerance",
+          "below_tolerance",
+          "within_tolerance",
+          "unavailable",
+          "classification"
         ],
         "type": "object"
       },
@@ -1286,6 +1483,73 @@
         ],
         "type": "string"
       },
+      "Metric": {
+        "additionalProperties": false,
+        "properties": {
+          "change_tolerance": {
+            "description": "Caller-selected nonnegative tolerance in this metric's output unit.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "denominator_index": {
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "index": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MetricKind"
+          },
+          "minimum_denominator_flow_m3_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "pressure_reference_pa": {
+            "description": "Pressure datum used only by the sampled pressure-volume path integral.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "index"
+        ],
+        "type": "object"
+      },
+      "MetricKind": {
+        "enum": [
+          "mean_connection_flow",
+          "mean_connection_flow_ratio",
+          "forward_connection_flow",
+          "reverse_connection_flow",
+          "sampled_pressure_minimum",
+          "sampled_pressure_maximum",
+          "sampled_mean_pressure",
+          "final_volume",
+          "sampled_pressure_volume_work"
+        ],
+        "type": "string"
+      },
       "ModelInfo": {
         "additionalProperties": false,
         "properties": {
@@ -1944,6 +2208,300 @@
         ],
         "type": "object"
       },
+      "Selection": {
+        "additionalProperties": false,
+        "properties": {
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/Metric"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "metrics"
+        ],
+        "type": "object"
+      },
+      "SensitivityCandidate": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "metrics": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityMetric"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "metrics"
+        ],
+        "type": "object"
+      },
+      "SensitivityEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "maximum": {
+            "format": "double",
+            "type": "number"
+          },
+          "maximum_scenario_id": {
+            "type": "string"
+          },
+          "minimum": {
+            "format": "double",
+            "type": "number"
+          },
+          "minimum_scenario_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "minimum",
+          "minimum_scenario_id",
+          "maximum",
+          "maximum_scenario_id"
+        ],
+        "type": "object"
+      },
+      "SensitivityMetric": {
+        "additionalProperties": false,
+        "properties": {
+          "change_summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "metric": {
+            "$ref": "#/components/schemas/Metric"
+          },
+          "paired_difference_envelope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SensitivityEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario_pairs": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityPair"
+            },
+            "type": "array"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric",
+          "unit",
+          "scenario_pairs",
+          "complete",
+          "paired_difference_envelope"
+        ],
+        "type": "object"
+      },
+      "SensitivityPair": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "baseline_metric_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseline_status": {
+            "type": "string"
+          },
+          "baseline_volume_change_m3": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "candidate": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "candidate_metric_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_status": {
+            "type": "string"
+          },
+          "candidate_volume_change_m3": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "change_class": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "difference": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sample_count": {
+            "format": "uint",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "scenario_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "baseline_status",
+          "candidate_status",
+          "baseline",
+          "candidate",
+          "difference"
+        ],
+        "type": "object"
+      },
+      "SensitivityReport": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/SensitivityCandidate"
+            },
+            "type": "array"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "clinical_validation": {
+            "type": "boolean"
+          },
+          "interpretation": {
+            "type": "string"
+          },
+          "scenario_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "case_id",
+          "clinical_validation",
+          "interpretation",
+          "scenario_ids",
+          "candidates"
+        ],
+        "type": "object"
+      },
+      "ServiceActionResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/ActionManifest"
+          },
+          "normalized_manifest_sha256": {
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/Report"
+          },
+          "solver_version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "manifest",
+          "normalized_manifest_sha256",
+          "solver_version",
+          "report"
+        ],
+        "type": "object"
+      },
+      "ServiceActionSensitivityRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/ActionManifest"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/Selection"
+          }
+        },
+        "required": [
+          "manifest",
+          "selection"
+        ],
+        "type": "object"
+      },
+      "ServiceActionSensitivityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/ServiceActionResponse"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/SensitivityReport"
+          }
+        },
+        "required": [
+          "comparison",
+          "sensitivity"
+        ],
+        "type": "object"
+      },
       "ServiceResponse": {
         "additionalProperties": false,
         "properties": {
@@ -1965,6 +2523,39 @@
           "normalized_manifest_sha256",
           "solver_version",
           "report"
+        ],
+        "type": "object"
+      },
+      "ServiceSensitivityRequest": {
+        "additionalProperties": false,
+        "description": "Stateless comparison and analysis from the same bounded solver run.",
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/SyntheticCircuitManifest"
+          },
+          "selection": {
+            "$ref": "#/components/schemas/Selection"
+          }
+        },
+        "required": [
+          "manifest",
+          "selection"
+        ],
+        "type": "object"
+      },
+      "ServiceSensitivityResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "comparison": {
+            "$ref": "#/components/schemas/ServiceResponse"
+          },
+          "sensitivity": {
+            "$ref": "#/components/schemas/SensitivityReport"
+          }
+        },
+        "required": [
+          "comparison",
+          "sensitivity"
         ],
         "type": "object"
       },
@@ -3220,7 +3811,7 @@
     },
     "/v1/dataset/cases/{id}": {
       "get": {
-        "description": "Exact stored JSON bytes, with independent case identity and no patient identifiers or raw spatial coordinates. License/attribution metadata and external hosting remain pending.",
+        "description": "Exact stored JSON bytes are returned only after strict generalized-case and requested-identity validation; invalid records return 503. License/attribution metadata and external hosting remain pending.",
         "operationId": "getDatasetCase",
         "parameters": [
           {
@@ -3640,6 +4231,776 @@
         "summary": "Read the generated OpenAPI 3.1 contract"
       }
     },
+    "/v1/research/circuit-action-comparisons": {
+      "post": {
+        "description": "Authenticated and bounded synthetic research input. Explicit connection and chamber-elastance changes are model parameters, not clinically validated interventions. No twin or retained case is created. Disconnect cannot preempt an admitted solve.",
+        "operationId": "compareSyntheticCircuitActions",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionManifest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceActionResponse"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "example": "Invalid URL parameter",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Malformed request or parameters.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Authentication required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upload deadline exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request or response exceeds the configured byte limit.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "application/json required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Invalid model input, numerical failure or work budget exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal operation failure.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Capacity or storage unavailable; retry after reconciliation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Compare version-2 synthetic circuit actions"
+      }
+    },
+    "/v1/research/circuit-action-sensitivity": {
+      "post": {
+        "description": "Authenticated and bounded synthetic input. The analysis reconstructs candidate chamber pressure laws for pressure-volume work; invalid or incomplete pairs do not produce an overall classification. Tolerances are caller-selected, not clinical thresholds. No twin or retained case is created.",
+        "operationId": "analyzeSyntheticCircuitActions",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceActionSensitivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceActionSensitivityResponse"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "example": "Invalid URL parameter",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Malformed request or parameters.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Authentication required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upload deadline exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request or response exceeds the configured byte limit.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "application/json required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Invalid model input, numerical failure or work budget exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal operation failure.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Capacity or storage unavailable; retry after reconciliation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Compare and analyze version-2 synthetic circuit actions"
+      }
+    },
     "/v1/research/circuit-comparisons": {
       "post": {
         "description": "Authenticated, bounded synthetic research input; synthetic is a caller declaration, not a de-identification test. No twin or scientific case is created. Results include each numerical outcome and trace, and do not establish clinical validity. The normalized manifest hash binds compact typed JSON, not the original request bytes. Disconnect does not interrupt an admitted CPU solve; the worker retains its capacity permit until completion. This endpoint does not provide durable manifests, 3D flow, clinical predictions or anatomical repair validation.",
@@ -4023,6 +5384,391 @@
           }
         ],
         "summary": "Run a stateless synthetic 0D circuit comparison"
+      }
+    },
+    "/v1/research/circuit-sensitivity": {
+      "post": {
+        "description": "Authenticated and bounded synthetic research input. Runs the comparison and its selected paired analysis together; no twin or retained case is created. Tolerances are caller-selected and do not establish clinical significance. Failed or undefined pairs do not yield a complete classification. Disconnect cannot preempt an admitted solve.",
+        "operationId": "analyzeSyntheticCircuitSensitivity",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceSensitivityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceSensitivityResponse"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "example": "Invalid URL parameter",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Malformed request or parameters.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Authentication required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Upload deadline exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request or response exceeds the configured byte limit.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "application/json required.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Invalid model input, numerical failure or work budget exceeded.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Internal operation failure.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Capacity or storage unavailable; retry after reconciliation.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "description": "Full retention disclosure.",
+                "schema": {
+                  "const": "</v1/data-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Run a synthetic comparison with paired scenario analysis"
       }
     },
     "/v1/twins": {

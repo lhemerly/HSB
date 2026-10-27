@@ -96,6 +96,19 @@ impl PublicationOutbox for FileOutbox {
         Ok(())
     }
 }
+/// Check stored or returned bytes against the generalized case contract and
+/// requested identity. This validates structure, not provenance or anonymity.
+pub fn validate_public_json(case_id: Uuid, bytes: &[u8]) -> Result<(), StoreError> {
+    if bytes.len() as u64 > MAX_RECORD_BYTES {
+        return Err(StoreError::SizeLimit);
+    }
+    let case = DeidentifiedCase::recover(bytes)?;
+    if case.id() != case_id {
+        return Err(StoreError::InvalidRecord);
+    }
+    Ok(())
+}
+
 /// Retry the same case ID/bytes even when a previous put returned an error
 /// after taking effect. A success also verifies the exact stored representation.
 pub fn publish_verified(
@@ -135,6 +148,15 @@ pub fn stage_verified(
     Ok(receipt)
 }
 impl FileDataset {
+    /// Open an existing dataset directory without creating or modifying it.
+    pub fn open_existing(directory: impl AsRef<Path>) -> Result<Self, StoreError> {
+        let directory = directory.as_ref().canonicalize()?;
+        if !directory.is_dir() {
+            return Err(StoreError::InvalidRecord);
+        }
+        Ok(Self { directory })
+    }
+
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, StoreError> {
         let absolute = std::env::current_dir()?.join(directory.as_ref());
         let mut probe = absolute.as_path();
@@ -158,6 +180,64 @@ impl FileDataset {
     pub(crate) fn record_path(&self, id: Uuid) -> PathBuf {
         self.directory.join(format!("{id}.json"))
     }
+
+    // Checkpoint envelopes are a different format; their owner validates them
+    // after this bounded raw read. Public repository reads validate below.
+    pub(crate) fn read_raw_json(&self, case_id: Uuid) -> Result<Vec<u8>, StoreError> {
+        let path = self.record_path(case_id);
+        let metadata = fs::symlink_metadata(&path).map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                StoreError::NotFound
+            } else {
+                e.into()
+            }
+        })?;
+        if !metadata.file_type().is_file() {
+            return Err(StoreError::Conflict);
+        }
+        if metadata.len() > MAX_RECORD_BYTES {
+            return Err(StoreError::SizeLimit);
+        }
+        let file = open_record_file(&path)?;
+        let mut bytes = Vec::new();
+        file.take(MAX_RECORD_BYTES + 1).read_to_end(&mut bytes)?;
+        if bytes.len() as u64 > MAX_RECORD_BYTES {
+            return Err(StoreError::SizeLimit);
+        }
+        Ok(bytes)
+    }
+}
+
+fn open_record_file(path: &Path) -> Result<File, StoreError> {
+    let mut options = OpenOptions::new();
+    options.read(true);
+    // The path may change after symlink_metadata. Refuse a final symlink
+    // atomically and avoid blocking if it is replaced by a FIFO.
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK);
+    }
+    let file = options.open(path).map_err(|e| {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            StoreError::NotFound
+        } else {
+            #[cfg(unix)]
+            if e.raw_os_error() == Some(libc::ELOOP) {
+                return StoreError::Conflict;
+            }
+            e.into()
+        }
+    })?;
+    // Verify the opened object, rather than relying only on path metadata.
+    let opened = file.metadata()?;
+    if !opened.file_type().is_file() {
+        return Err(StoreError::Conflict);
+    }
+    if opened.len() > MAX_RECORD_BYTES {
+        return Err(StoreError::SizeLimit);
+    }
+    Ok(file)
 }
 
 impl DatasetRepository for FileDataset {
@@ -190,7 +270,7 @@ impl DatasetRepository for FileDataset {
         match fs::hard_link(&temporary, &destination) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                if self.get_json(case.id())? != bytes {
+                if self.read_raw_json(case.id())? != bytes {
                     return Err(StoreError::Conflict);
                 }
             }
@@ -203,27 +283,8 @@ impl DatasetRepository for FileDataset {
     }
 
     fn get_json(&self, case_id: Uuid) -> Result<Vec<u8>, StoreError> {
-        let path = self.record_path(case_id);
-        let metadata = fs::symlink_metadata(&path).map_err(|e| {
-            if e.kind() == std::io::ErrorKind::NotFound {
-                StoreError::NotFound
-            } else {
-                e.into()
-            }
-        })?;
-        if !metadata.file_type().is_file() {
-            return Err(StoreError::Conflict);
-        }
-        if metadata.len() > MAX_RECORD_BYTES {
-            return Err(StoreError::SizeLimit);
-        }
-        let mut bytes = Vec::new();
-        File::open(path)?
-            .take(MAX_RECORD_BYTES + 1)
-            .read_to_end(&mut bytes)?;
-        if bytes.len() as u64 > MAX_RECORD_BYTES {
-            return Err(StoreError::SizeLimit);
-        }
+        let bytes = self.read_raw_json(case_id)?;
+        validate_public_json(case_id, &bytes)?;
         Ok(bytes)
     }
 
@@ -259,5 +320,58 @@ struct TemporaryPath(PathBuf);
 impl Drop for TemporaryPath {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.0);
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    // Exercise the open separately from the earlier path check. These entries
+    // represent replacements made after that check, without a timing race.
+    #[test]
+    fn opened_record_refuses_symlink_and_nonregular_replacements() {
+        let dir = tempfile::tempdir().unwrap();
+        let regular = dir.path().join("regular");
+        fs::write(&regular, b"record").unwrap();
+        let mut bytes = Vec::new();
+        open_record_file(&regular)
+            .unwrap()
+            .read_to_end(&mut bytes)
+            .unwrap();
+        assert_eq!(bytes, b"record");
+
+        let link = dir.path().join("link");
+        symlink(&regular, &link).unwrap();
+        assert!(matches!(open_record_file(&link), Err(StoreError::Conflict)));
+        assert!(matches!(
+            open_record_file(dir.path()),
+            Err(StoreError::Conflict)
+        ));
+        assert!(matches!(
+            open_record_file(&dir.path().join("missing")),
+            Err(StoreError::NotFound)
+        ));
+        let oversized = dir.path().join("oversized");
+        File::create(&oversized)
+            .unwrap()
+            .set_len(MAX_RECORD_BYTES + 1)
+            .unwrap();
+        assert!(matches!(
+            open_record_file(&oversized),
+            Err(StoreError::SizeLimit)
+        ));
+
+        let fifo = dir.path().join("fifo");
+        assert!(
+            std::process::Command::new("mkfifo")
+                .arg(&fifo)
+                .status()
+                .unwrap()
+                .success()
+        );
+        // There is no writer; blocking open would hang here.
+        assert!(matches!(open_record_file(&fifo), Err(StoreError::Conflict)));
     }
 }

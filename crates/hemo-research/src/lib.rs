@@ -10,8 +10,10 @@ use hemo_solver_0d::{
     IntegratorOptions,
     circuit::{ClosedLoop, Compartment, Connection, Elastance, PressureLaw},
     comparison::{
-        Candidate, ComparisonPlan, ComparisonReport, ComparisonRequest, NumericalLimits, RunData,
-        RunOutcome, Scenario, compare, compare_with_directional_transfers,
+        ActionCandidate, ActionComparisonRequest, Candidate, CandidateAction, ComparisonPlan,
+        ComparisonReport, ComparisonRequest, NumericalLimits, RunData, RunOutcome, Scenario,
+        ScenarioReport, compare, compare_actions, compare_actions_with_directional_transfers,
+        compare_with_directional_transfers,
     },
 };
 use schemars::JsonSchema;
@@ -57,6 +59,60 @@ pub struct Manifest {
     pub scenarios: Vec<ScenarioInput>,
     pub candidates: Vec<CandidateInput>,
     pub plan: PlanInput,
+}
+
+/// Stateless comparison and analysis from the same bounded solver run.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceSensitivityRequest {
+    pub manifest: Manifest,
+    pub selection: sensitivity::Selection,
+}
+
+/// Version-2 synthetic comparison with explicitly typed candidate actions.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ActionManifest {
+    #[schemars(range(min = 2, max = 2))]
+    pub schema_version: u32,
+    pub case_kind: CaseKind,
+    pub case_id: String,
+    pub source_description: String,
+    pub source_revision: String,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub include_directional_transfers: bool,
+    pub scenarios: Vec<ScenarioInput>,
+    pub candidates: Vec<ActionCandidateInput>,
+    pub plan: PlanInput,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ActionCandidateInput {
+    pub id: String,
+    pub action: ActionInput,
+}
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum ActionInput {
+    RestrictConnection {
+        connection_index: usize,
+        restriction: RestrictionInput,
+    },
+    ScaleChamberElastance {
+        compartment_index: usize,
+        minimum_multiplier: f64,
+        maximum_multiplier: f64,
+    },
+    ScaleVascularCompliance {
+        compartment_index: usize,
+        multiplier: f64,
+    },
+}
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceActionSensitivityRequest {
+    pub manifest: ActionManifest,
+    pub selection: sensitivity::Selection,
 }
 fn is_false(value: &bool) -> bool {
     !value
@@ -278,6 +334,95 @@ impl Manifest {
     }
 }
 
+impl ActionManifest {
+    pub fn parse(bytes: &[u8]) -> AnyResult<Self> {
+        if bytes.len() as u64 > MAX_INPUT {
+            return Err("manifest exceeds input limit".into());
+        }
+        let manifest: Self = serde_json::from_slice(bytes)?;
+        manifest.validate()?;
+        Ok(manifest)
+    }
+
+    pub fn validate(&self) -> AnyResult<()> {
+        if self.schema_version != 2 {
+            return Err("unsupported action manifest schema".into());
+        }
+        self.analysis_projection().validate()
+    }
+
+    // Reuse the version-1 scenario/plan conversion and analysis identity
+    // checks. Placeholder restrictions are never used for action execution.
+    pub(crate) fn analysis_projection(&self) -> Manifest {
+        Manifest {
+            schema_version: 1,
+            case_kind: self.case_kind.clone(),
+            case_id: self.case_id.clone(),
+            source_description: self.source_description.clone(),
+            source_revision: self.source_revision.clone(),
+            include_directional_transfers: self.include_directional_transfers,
+            scenarios: self.scenarios.clone(),
+            candidates: self
+                .candidates
+                .iter()
+                .map(|candidate| CandidateInput {
+                    id: candidate.id.clone(),
+                    connection_index: 0,
+                    restriction: RestrictionInput::ResistanceMultiplier { multiplier: 1. },
+                })
+                .collect(),
+            plan: self.plan.clone(),
+        }
+    }
+
+    pub fn request(&self) -> AnyResult<ActionComparisonRequest> {
+        self.validate()?;
+        let base = self.analysis_projection().request()?;
+        let candidates = self
+            .candidates
+            .iter()
+            .map(|candidate| ActionCandidate {
+                id: candidate.id.clone(),
+                action: match &candidate.action {
+                    ActionInput::RestrictConnection {
+                        connection_index,
+                        restriction,
+                    } => CandidateAction::RestrictConnection {
+                        connection_index: *connection_index,
+                        restriction: match restriction {
+                            RestrictionInput::Closed => FlowRestriction::Closed,
+                            RestrictionInput::ResistanceMultiplier { multiplier } => {
+                                FlowRestriction::ResistanceMultiplier(*multiplier)
+                            }
+                        },
+                    },
+                    ActionInput::ScaleChamberElastance {
+                        compartment_index,
+                        minimum_multiplier,
+                        maximum_multiplier,
+                    } => CandidateAction::ScaleChamberElastance {
+                        compartment_index: *compartment_index,
+                        minimum_multiplier: *minimum_multiplier,
+                        maximum_multiplier: *maximum_multiplier,
+                    },
+                    ActionInput::ScaleVascularCompliance {
+                        compartment_index,
+                        multiplier,
+                    } => CandidateAction::ScaleVascularCompliance {
+                        compartment_index: *compartment_index,
+                        multiplier: *multiplier,
+                    },
+                },
+            })
+            .collect();
+        Ok(ActionComparisonRequest {
+            scenarios: base.scenarios,
+            candidates,
+            plan: base.plan,
+        })
+    }
+}
+
 fn run_data(d: &RunData) -> Value {
     let mut value = json!({"checks":{"passed":d.checks.passed,"relative_volume_drift":d.checks.relative_volume_drift,
         "periodic_volume_difference":d.checks.periodic_volume_difference,"node_balance_tolerance_fraction":d.checks.node_balance_tolerance_fraction},
@@ -309,7 +454,10 @@ fn outcome(o: &RunOutcome) -> Value {
     }
 }
 fn report_value(case_id: &str, report: &ComparisonReport) -> Value {
-    let scenarios:Vec<_>=report.scenarios.iter().map(|s| {
+    report_scenarios(case_id, &report.scenarios)
+}
+fn report_scenarios(case_id: &str, rows: &[ScenarioReport]) -> Value {
+    let scenarios:Vec<_>=rows.iter().map(|s| {
         let candidates:Vec<_>=s.candidates.iter().map(|c| {
             let difference=c.difference.as_ref().map(|d| {
                 let mut value=json!({"mean_connection_flow_m3_s":d.mean_connection_flow_m3_s,
@@ -330,61 +478,12 @@ pub fn execute_service(manifest: &Manifest) -> hemo_core::Result<Value> {
     manifest
         .validate()
         .map_err(|_| hemo_core::Error::InvalidInput("invalid synthetic manifest metadata"))?;
-    let runs = manifest
-        .scenarios
-        .len()
-        .saturating_mul(manifest.candidates.len().saturating_add(1));
-    let attempts = runs.saturating_mul(manifest.plan.integrator.maximum_attempts);
-    let graph_work = manifest
-        .scenarios
-        .iter()
-        .map(|s| {
-            s.compartments
-                .len()
-                .saturating_add(s.connections.len().saturating_mul(
-                    if manifest.include_directional_transfers {
-                        2
-                    } else {
-                        1
-                    },
-                ))
-        })
-        .max()
-        .unwrap_or(0);
-    let graph_trace = manifest
-        .scenarios
-        .iter()
-        .map(|s| {
-            s.compartments
-                .len()
-                .saturating_add(s.connections.len().saturating_mul(
-                    if manifest.include_directional_transfers {
-                        3
-                    } else {
-                        1
-                    },
-                ))
-        })
-        .max()
-        .unwrap_or(0);
-    let samples = manifest
-        .plan
-        .samples_per_cycle
-        .saturating_mul(2)
-        .saturating_add(2);
-    if runs > SERVICE_MAX_RUNS
-        || attempts > SERVICE_MAX_ATTEMPTS
-        || attempts.saturating_mul(graph_work) > SERVICE_MAX_ATTEMPT_GRAPH_PRODUCT
-        || runs.saturating_mul(samples).saturating_mul(graph_trace) > SERVICE_MAX_TRACE_SCALARS
-        || manifest
-            .scenarios
-            .iter()
-            .any(|s| s.compartments.len() > 32 || s.connections.len() > 64)
-    {
-        return Err(hemo_core::Error::ResourceLimit(
-            "synthetic comparison service budget",
-        ));
-    }
+    enforce_service_budget(
+        &manifest.scenarios,
+        manifest.candidates.len(),
+        &manifest.plan,
+        manifest.include_directional_transfers,
+    )?;
     let request = manifest
         .request()
         .map_err(|_| hemo_core::Error::InvalidInput("invalid synthetic circuit manifest"))?;
@@ -399,6 +498,110 @@ pub fn execute_service(manifest: &Manifest) -> hemo_core::Result<Value> {
         json!({"manifest":manifest,"normalized_manifest_sha256":sha256(&normalized),
         "solver_version":hemo_solver_0d::SOLVER_VERSION,"report":report_value(&manifest.case_id,&report)}),
     )
+}
+
+fn enforce_service_budget(
+    scenarios: &[ScenarioInput],
+    candidates: usize,
+    plan: &PlanInput,
+    directional: bool,
+) -> hemo_core::Result<()> {
+    let runs = scenarios.len().saturating_mul(candidates.saturating_add(1));
+    let attempts = runs.saturating_mul(plan.integrator.maximum_attempts);
+    let graph_work = scenarios
+        .iter()
+        .map(|s| {
+            s.compartments.len().saturating_add(
+                s.connections
+                    .len()
+                    .saturating_mul(if directional { 2 } else { 1 }),
+            )
+        })
+        .max()
+        .unwrap_or(0);
+    let graph_trace = scenarios
+        .iter()
+        .map(|s| {
+            s.compartments.len().saturating_add(
+                s.connections
+                    .len()
+                    .saturating_mul(if directional { 3 } else { 1 }),
+            )
+        })
+        .max()
+        .unwrap_or(0);
+    let samples = plan.samples_per_cycle.saturating_mul(2).saturating_add(2);
+    if runs > SERVICE_MAX_RUNS
+        || attempts > SERVICE_MAX_ATTEMPTS
+        || attempts.saturating_mul(graph_work) > SERVICE_MAX_ATTEMPT_GRAPH_PRODUCT
+        || runs.saturating_mul(samples).saturating_mul(graph_trace) > SERVICE_MAX_TRACE_SCALARS
+        || scenarios
+            .iter()
+            .any(|s| s.compartments.len() > 32 || s.connections.len() > 64)
+    {
+        return Err(hemo_core::Error::ResourceLimit(
+            "synthetic comparison service budget",
+        ));
+    }
+    Ok(())
+}
+
+/// Run one bounded comparison, then analyze its actual numerical outcomes.
+pub fn execute_service_sensitivity(
+    request: &ServiceSensitivityRequest,
+) -> hemo_core::Result<Value> {
+    sensitivity::validate_selection(&request.manifest, &request.selection)
+        .map_err(|_| hemo_core::Error::InvalidInput("invalid sensitivity selection"))?;
+    let comparison = execute_service(&request.manifest)?;
+    let analysis =
+        sensitivity::analyze(&request.manifest, &comparison["report"], &request.selection)
+            .map_err(|_| hemo_core::Error::Numerical("comparison sensitivity analysis failed"))?;
+    Ok(json!({"comparison": comparison, "sensitivity": analysis}))
+}
+
+/// Execute version-2 candidate actions with the same stateless work limits.
+pub fn execute_action_service(manifest: &ActionManifest) -> hemo_core::Result<Value> {
+    manifest
+        .validate()
+        .map_err(|_| hemo_core::Error::InvalidInput("invalid action manifest metadata"))?;
+    enforce_service_budget(
+        &manifest.scenarios,
+        manifest.candidates.len(),
+        &manifest.plan,
+        manifest.include_directional_transfers,
+    )?;
+    let request = manifest
+        .request()
+        .map_err(|_| hemo_core::Error::InvalidInput("invalid action manifest"))?;
+    let report = if manifest.include_directional_transfers {
+        compare_actions_with_directional_transfers(&request)?
+    } else {
+        compare_actions(&request)?
+    };
+    let normalized = serde_json::to_vec(manifest)
+        .map_err(|_| hemo_core::Error::Numerical("manifest serialization"))?;
+    Ok(
+        json!({"manifest":manifest,"normalized_manifest_sha256":sha256(&normalized),
+        "solver_version":hemo_solver_0d::SOLVER_VERSION,
+        "report":report_scenarios(&manifest.case_id, &report.scenarios)}),
+    )
+}
+
+/// Run version-2 actions and analyze the same outcomes and pressure laws.
+pub fn execute_action_service_sensitivity(
+    request: &ServiceActionSensitivityRequest,
+) -> hemo_core::Result<Value> {
+    request
+        .manifest
+        .validate()
+        .map_err(|_| hemo_core::Error::InvalidInput("invalid action manifest metadata"))?;
+    sensitivity::validate_selection(&request.manifest.analysis_projection(), &request.selection)
+        .map_err(|_| hemo_core::Error::InvalidInput("invalid sensitivity selection"))?;
+    let comparison = execute_action_service(&request.manifest)?;
+    let analysis =
+        sensitivity::analyze_actions(&request.manifest, &comparison["report"], &request.selection)
+            .map_err(|_| hemo_core::Error::Numerical("action sensitivity analysis failed"))?;
+    Ok(json!({"comparison":comparison,"sensitivity":analysis}))
 }
 
 pub fn sha256(bytes: &[u8]) -> String {
@@ -466,6 +669,44 @@ pub struct BundleResult {
     pub replay_matches: Option<bool>,
 }
 
+pub(crate) enum BundleManifest {
+    Legacy(Manifest),
+    Actions(ActionManifest),
+}
+impl BundleManifest {
+    pub(crate) fn parse(bytes: &[u8]) -> AnyResult<Self> {
+        if bytes.len() as u64 > MAX_INPUT {
+            return Err("manifest exceeds input limit".into());
+        }
+        let version = serde_json::from_slice::<Value>(bytes)?
+            .get("schema_version")
+            .and_then(Value::as_u64)
+            .ok_or("missing manifest version")?;
+        match version {
+            1 => Ok(Self::Legacy(Manifest::parse(bytes)?)),
+            2 => Ok(Self::Actions(ActionManifest::parse(bytes)?)),
+            _ => Err("unsupported manifest schema".into()),
+        }
+    }
+    fn case_id(&self) -> &str {
+        match self {
+            Self::Legacy(m) => &m.case_id,
+            Self::Actions(m) => &m.case_id,
+        }
+    }
+    fn validate_request(&self) -> AnyResult<()> {
+        match self {
+            Self::Legacy(m) => {
+                m.request()?;
+            }
+            Self::Actions(m) => {
+                m.request()?;
+            }
+        }
+        Ok(())
+    }
+}
+
 /// Run and write a new synthetic bundle. A rejected numerical request is
 /// recorded in the report and returned as a failure to the caller.
 pub fn run_bundle(
@@ -474,23 +715,38 @@ pub fn run_bundle(
     executable_sha256: &str,
     replay_expected: Option<&str>,
 ) -> AnyResult<BundleResult> {
-    let manifest = Manifest::parse(manifest_bytes)?;
-    let request = manifest.request()?;
+    let manifest = BundleManifest::parse(manifest_bytes)?;
+    manifest.validate_request()?;
     if !valid_sha(executable_sha256) || replay_expected.is_some_and(|v| !valid_sha(v)) {
         return Err("invalid digest".into());
     }
     fs::create_dir(output)?;
     let started = Instant::now();
-    let result = if manifest.include_directional_transfers {
-        compare_with_directional_transfers(&request)
-    } else {
-        compare(&request)
+    let result = match &manifest {
+        BundleManifest::Legacy(m) => {
+            let request = m.request()?;
+            if m.include_directional_transfers {
+                compare_with_directional_transfers(&request)
+            } else {
+                compare(&request)
+            }
+            .map(|r| report_value(&m.case_id, &r))
+        }
+        BundleManifest::Actions(m) => {
+            let request = m.request()?;
+            if m.include_directional_transfers {
+                compare_actions_with_directional_transfers(&request)
+            } else {
+                compare_actions(&request)
+            }
+            .map(|r| report_scenarios(&m.case_id, &r.scenarios))
+        }
     };
     let failed = result.is_err();
     let report = match result {
-        Ok(r) => report_value(&manifest.case_id, &r),
+        Ok(r) => r,
         Err(e) => {
-            json!({"schema_version":1,"case_id":manifest.case_id,"status":"request_failed","clinical_validation":false,"error":e.to_string()})
+            json!({"schema_version":1,"case_id":manifest.case_id(),"status":"request_failed","clinical_validation":false,"error":e.to_string()})
         }
     };
     let mut report_bytes = serde_json::to_vec(&report)?;
@@ -503,7 +759,7 @@ pub fn run_bundle(
     let replay_matches = replay_expected.map(|expected| expected == report_sha);
     let record = RunRecord {
         schema_version: 1,
-        case_id: manifest.case_id,
+        case_id: manifest.case_id().to_owned(),
         status: if failed {
             "request_failed"
         } else {
@@ -576,12 +832,12 @@ pub fn verify_bundle(path: &Path) -> AnyResult<RunRecord> {
     {
         return Err("bundle checksum mismatch".into());
     }
-    let manifest = Manifest::parse(&manifest_bytes)?;
-    manifest.request()?;
+    let manifest = BundleManifest::parse(&manifest_bytes)?;
+    manifest.validate_request()?;
     let record: RunRecord = serde_json::from_slice(&record_bytes)?;
     let report: Value = serde_json::from_slice(&report_bytes)?;
     if record.schema_version != 1
-        || record.case_id != manifest.case_id
+        || record.case_id != manifest.case_id()
         || record.manifest_sha256 != checks.manifest_sha256
         || record.report_sha256 != checks.report_sha256
         || !valid_sha(&record.executable_sha256)
@@ -589,7 +845,7 @@ pub fn verify_bundle(path: &Path) -> AnyResult<RunRecord> {
         || record.wall_seconds < 0.0
         || !matches!(record.status.as_str(), "completed" | "request_failed")
         || report.get("schema_version").and_then(Value::as_u64) != Some(1)
-        || report.get("case_id").and_then(Value::as_str) != Some(manifest.case_id.as_str())
+        || report.get("case_id").and_then(Value::as_str) != Some(manifest.case_id())
         || report.get("status").and_then(Value::as_str) != Some(record.status.as_str())
         || record.replay_of_report_sha256.is_some() != record.report_bitwise_matches.is_some()
         || record

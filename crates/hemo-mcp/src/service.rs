@@ -294,6 +294,11 @@ impl Service {
             "query_clinical_metrics" => self.metrics(parse(arguments)?).map(|v| json!(v)),
             "export_visualization_payload" => self.export(parse(arguments)?).map(|v| json!(v)),
             "compare_synthetic_circuits" => self.compare_synthetic(arguments, cancel),
+            "analyze_synthetic_circuit_sensitivity" => {
+                self.sensitivity_synthetic(arguments, cancel)
+            }
+            "compare_synthetic_circuit_actions" => self.action_synthetic(arguments, cancel, false),
+            "analyze_synthetic_circuit_actions" => self.action_synthetic(arguments, cancel, true),
             "destroy_twin" => {
                 let input: Destroy = parse(arguments)?;
                 let status =
@@ -323,6 +328,55 @@ impl Service {
                 .export_bytes
                 .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES),
             "synthetic comparison output bytes",
+        )?;
+        Ok(data)
+    }
+    fn sensitivity_synthetic(&self, arguments: Value, cancel: &Cancellation) -> Result<Value> {
+        bounded_json(
+            &arguments,
+            self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+            "synthetic sensitivity input bytes",
+        )?;
+        let request: hemo_research::ServiceSensitivityRequest =
+            serde_json::from_value(arguments).map_err(|_| ToolError::invalid())?;
+        let data = hemo_research::execute_service_sensitivity(&request)?;
+        cancel.check()?;
+        bounded_json(
+            &data,
+            self.options
+                .export_bytes
+                .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES),
+            "synthetic sensitivity output bytes",
+        )?;
+        Ok(data)
+    }
+    fn action_synthetic(
+        &self,
+        arguments: Value,
+        cancel: &Cancellation,
+        analyze: bool,
+    ) -> Result<Value> {
+        bounded_json(
+            &arguments,
+            self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+            "synthetic action input bytes",
+        )?;
+        let data = if analyze {
+            let request: hemo_research::ServiceActionSensitivityRequest =
+                serde_json::from_value(arguments).map_err(|_| ToolError::invalid())?;
+            hemo_research::execute_action_service_sensitivity(&request)?
+        } else {
+            let manifest: hemo_research::ActionManifest =
+                serde_json::from_value(arguments).map_err(|_| ToolError::invalid())?;
+            hemo_research::execute_action_service(&manifest)?
+        };
+        cancel.check()?;
+        bounded_json(
+            &data,
+            self.options
+                .export_bytes
+                .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES),
+            "synthetic action output bytes",
         )?;
         Ok(data)
     }

@@ -158,6 +158,146 @@ fn characteristic_derivative_matches_centered_difference_and_rejects_invalid_sta
 }
 
 #[test]
+fn final_allowed_newton_update_is_checked_before_iteration_exhaustion() {
+    let tube = network(8, false, Default::default()).segments()[0]
+        .vessel()
+        .tube();
+    let initial_pressure = tube.pressure(tube.reference_area()).unwrap().value;
+    let port = known_port(initial_pressure + 0.01, 0., VesselEnd::End);
+    let first = port
+        .at_pressure(Pressure::new::<pascal>(initial_pressure))
+        .unwrap();
+    let trial_pressure =
+        initial_pressure - first.outward_flow.value / first.flow_derivative_m3_s_pa;
+    let trial = port
+        .at_pressure(Pressure::new::<pascal>(trial_pressure))
+        .unwrap();
+    let options = MatchOptions {
+        maximum_iterations: 1,
+        ..Default::default()
+    };
+    // This case needs an update: the initial residual cannot meet the gate.
+    assert!(first.outward_flow.value.abs() > options.flow_tolerance_m3_s / 4.);
+    // Independent characteristic evaluation shows the one-update state meets
+    // both the residual and estimated pressure-update limits.
+    assert!(trial.outward_flow.value.abs() <= options.flow_tolerance_m3_s / 4.);
+    assert!(
+        (trial.outward_flow.value / trial.flow_derivative_m3_s_pa).abs()
+            <= options.pressure_tolerance_pa
+    );
+    let solution = match_rigid_ports(&[port], |_, _| Ok(vec![q(0.)]), options, &|| Ok(())).unwrap();
+    assert_eq!(solution.iterations, 1);
+    assert!(solution.evaluations <= options.maximum_evaluations);
+    assert!(solution.maximum_flow_mismatch_m3_s <= options.flow_tolerance_m3_s);
+    assert_eq!(solution.states[0].flow.value, 0.);
+    assert!((solution.pressures[0].value - trial_pressure).abs() <= options.pressure_tolerance_pa);
+
+    let remaining_update = (trial.outward_flow.value / trial.flow_derivative_m3_s_pa).abs();
+    assert!(remaining_update > 0.);
+    assert!(matches!(
+        match_rigid_ports(
+            &[port],
+            |_, _| Ok(vec![q(0.)]),
+            MatchOptions {
+                pressure_tolerance_pa: remaining_update * 0.1,
+                ..options
+            },
+            &|| Ok(())
+        ),
+        Err(Error::Numerical("multiport matching did not converge"))
+    ));
+    // The final check and final map validation remain subject to the same
+    // response-evaluation budget as every other map query.
+    assert!(matches!(
+        match_rigid_ports(
+            &[port],
+            |_, _| Ok(vec![q(0.)]),
+            MatchOptions {
+                maximum_evaluations: 3,
+                ..options
+            },
+            &|| Ok(())
+        ),
+        Err(Error::ResourceLimit("multiport response evaluation budget"))
+    ));
+}
+
+#[test]
+fn final_update_is_checked_for_two_active_ports_with_both_orientations() {
+    let tube = network(8, false, Default::default()).segments()[0]
+        .vessel()
+        .tube();
+    let p0 = tube.pressure(tube.reference_area()).unwrap().value;
+    let ends = [VesselEnd::Start, VesselEnd::End];
+    let ports = [
+        known_port(p0 + 0.005, 0., ends[0]),
+        known_port(p0 - 0.005, 0., ends[1]),
+    ];
+    let options = MatchOptions {
+        maximum_iterations: 1,
+        ..Default::default()
+    };
+    for port in ports {
+        let initial = port.at_pressure(Pressure::new::<pascal>(p0)).unwrap();
+        assert!(initial.outward_flow.value.abs() > options.flow_tolerance_m3_s / 8.);
+        let trial_p = p0 - initial.outward_flow.value / initial.flow_derivative_m3_s_pa;
+        let trial = port.at_pressure(Pressure::new::<pascal>(trial_p)).unwrap();
+        assert!(trial.outward_flow.value.abs() <= options.flow_tolerance_m3_s / 8.);
+        assert!(
+            (trial.outward_flow.value / trial.flow_derivative_m3_s_pa).abs()
+                <= options.pressure_tolerance_pa
+        );
+    }
+    let result =
+        match_rigid_ports(&ports, |_, _| Ok(vec![q(0.), q(0.)]), options, &|| Ok(())).unwrap();
+    assert_eq!(result.iterations, 1);
+    assert_eq!(
+        ends.iter()
+            .zip(&result.states)
+            .map(|(end, state)| sign(*end) * state.flow.value)
+            .sum::<f64>(),
+        0.
+    );
+    assert!(result.maximum_flow_mismatch_m3_s <= options.flow_tolerance_m3_s);
+    for (port, state) in ports.iter().zip(&result.states) {
+        port.validate_matched_state(*state).unwrap();
+    }
+}
+
+#[test]
+fn exhausted_update_with_large_residual_does_not_query_another_jacobian() {
+    let tube = network(8, false, Default::default()).segments()[0]
+        .vessel()
+        .tube();
+    let p0 = tube.pressure(tube.reference_area()).unwrap().value;
+    let port = known_port(p0 + 100., 0., VesselEnd::End);
+    let options = MatchOptions {
+        maximum_iterations: 1,
+        maximum_evaluations: 3,
+        ..Default::default()
+    };
+    let initial = port.at_pressure(Pressure::new::<pascal>(p0)).unwrap();
+    let p1 = p0 - initial.outward_flow.value / initial.flow_derivative_m3_s_pa;
+    let after = port.at_pressure(Pressure::new::<pascal>(p1)).unwrap();
+    assert!(after.outward_flow.value.abs() > options.flow_tolerance_m3_s / 4.);
+    let calls = std::cell::Cell::new(0);
+    let result = match_rigid_ports(
+        &[port],
+        |_, _| {
+            calls.set(calls.get() + 1);
+            Ok(vec![q(0.)])
+        },
+        options,
+        &|| Ok(()),
+    );
+    assert!(matches!(
+        result,
+        Err(Error::Numerical("multiport matching did not converge"))
+    ));
+    assert_eq!(calls.get(), 3);
+}
+
+#[test]
 fn matching_rejects_nonconservative_bad_dimension_nonfinite_and_exhausted_maps() {
     let ports = [
         known_port(14000., 2e-5, VesselEnd::End),

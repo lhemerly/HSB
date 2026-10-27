@@ -90,7 +90,7 @@ fn advance(
     } else {
         (state.trial_cpu(schedule, || false)?, None)
     };
-    let diag = trial.diagnostics.clone();
+    let diag = trial.diagnostics().clone();
     eprintln!(
         "trial_diagnostics {}",
         json!({"steps":diag.steps,"maximum_mach":diag.maximum_mach,"initial_interior_mass_kg":diag.initial_interior_mass_kg,"mass_balance_residual_kg":diag.mass_balance_residual_kg})

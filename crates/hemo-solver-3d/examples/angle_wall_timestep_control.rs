@@ -46,7 +46,7 @@ fn run(
     } else {
         (state.trial_cpu(steps, || false)?, None)
     };
-    let d = trial.diagnostics;
+    let d = *trial.diagnostics();
     let next = trial.commit(Acceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_drift: 1e-4,

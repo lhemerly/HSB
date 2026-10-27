@@ -44,6 +44,13 @@ pressure intervals. Defaults are 32 iterations, 2,048 map evaluations, `1e-6 Pa`
 pressure tolerance and `1e-14 m³/s` flow tolerance; hard bounds are 128 iterations
 and 8,192 evaluations. Map execution itself remains the caller's responsibility.
 
+The iteration limit counts Newton updates. The state reached by the last allowed
+update is checked against the same flow-residual and estimated pressure-update
+tolerances before acceptance. If its residual already exceeds the flow limit,
+matching fails without another Jacobian; otherwise any final Jacobian probes and
+post-correction map check still consume the evaluation budget. Exhausting that
+budget fails even if the last update may have reached a solution.
+
 Only the converged net-flow roundoff residual is removed from the last active
 port. The characteristic is checked again and the map is reevaluated at the
 actual resulting tube pressures. Invalid IDs, nonfinite or nonconservative maps,
@@ -58,7 +65,7 @@ interface energy conservation.
 
 ## Evidence and reproduction
 
-Ten multiport tests cover analytic two/three-port solutions, both orientations,
+Multiport tests cover analytic two/three-port solutions, both orientations,
 characteristic derivatives, malformed maps, bounds, closed ports, volume
 conservation, load feedback, time refinement, nested adapters and rollback.
 A separate joint-stage test rejects malformed responses atomically. The
@@ -66,6 +73,11 @@ A separate joint-stage test rejects malformed responses atomically. The
 commands, logs, toolchains, executables and the independent arithmetic audit. It
 pins 321 sources and 12 successful commands, including all 369 workspace tests,
 Clippy with warnings denied and formatting on each of Rust 1.99 and 1.88.
+
+A later [final-iteration regression](multiport-final-iteration.md) verifies the
+last permitted update, both port orientations, genuine nonconvergence and the
+map-evaluation limit. Its focused and coupling/1D CPU checks are newer than that
+historical full-workspace record.
 
 The [native example](../crates/hemo-coupling/examples/rigid_ports.rs) connects two
 1D vessels and a four-chamber 0D circuit through an explicitly authored,

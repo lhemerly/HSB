@@ -1,5 +1,6 @@
 //! Schemas for the stateless service response. Numerical values are SI.
-use super::Manifest;
+use super::sensitivity::Metric;
+use super::{ActionManifest, Manifest};
 use schemars::JsonSchema;
 
 #[allow(dead_code)]
@@ -10,6 +11,105 @@ pub struct ServiceResponse {
     normalized_manifest_sha256: String,
     solver_version: String,
     report: Report,
+}
+
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceSensitivityResponse {
+    comparison: ServiceResponse,
+    sensitivity: SensitivityReport,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceActionResponse {
+    manifest: ActionManifest,
+    normalized_manifest_sha256: String,
+    solver_version: String,
+    report: Report,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceActionSensitivityResponse {
+    comparison: ServiceActionResponse,
+    sensitivity: SensitivityReport,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SensitivityReport {
+    schema_version: u32,
+    case_id: String,
+    clinical_validation: bool,
+    interpretation: String,
+    scenario_ids: Vec<String>,
+    candidates: Vec<SensitivityCandidate>,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SensitivityCandidate {
+    candidate_id: String,
+    metrics: Vec<SensitivityMetric>,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SensitivityMetric {
+    metric: Metric,
+    unit: String,
+    scenario_pairs: Vec<SensitivityPair>,
+    complete: bool,
+    paired_difference_envelope: Option<SensitivityEnvelope>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    change_summary: Option<ChangeSummary>,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SensitivityPair {
+    scenario_id: String,
+    baseline_status: String,
+    candidate_status: String,
+    baseline: Option<f64>,
+    candidate: Option<f64>,
+    difference: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    baseline_metric_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    candidate_metric_status: Option<String>,
+    // Outer Option indicates the field is omitted; inner Option represents null.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    change_class: Option<Option<String>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    baseline_volume_change_m3: Option<Option<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    candidate_volume_change_m3: Option<Option<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    sample_count: Option<usize>,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct SensitivityEnvelope {
+    minimum: f64,
+    minimum_scenario_id: String,
+    maximum: f64,
+    maximum_scenario_id: String,
+}
+#[allow(dead_code)]
+#[derive(JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct ChangeSummary {
+    tolerance: f64,
+    unit: String,
+    above_tolerance: usize,
+    below_tolerance: usize,
+    within_tolerance: usize,
+    unavailable: usize,
+    classification: Option<String>,
 }
 #[allow(dead_code)]
 #[derive(JsonSchema)]

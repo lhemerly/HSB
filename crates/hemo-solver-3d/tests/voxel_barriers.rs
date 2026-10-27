@@ -149,7 +149,11 @@ fn correction_is_explicit_and_preserved_across_cpu_trials() {
     let split = corrected
         .trial_cpu(2, || false)
         .unwrap()
-        .state()
+        .commit(hemo_solver_3d::Acceptance {
+            maximum_mach: 0.15,
+            maximum_relative_mass_drift: 0.1,
+        })
+        .unwrap()
         .trial_cpu(2, || false)
         .unwrap();
     assert_eq!(
@@ -232,7 +236,13 @@ fn corrected_cpu_vulkan_one_step_and_split_match() {
         assert!(diff < 1e-6);
         let (whole, _) = gpu.trial(&initial, 4, || false).unwrap();
         let (half, _) = gpu.trial(&initial, 2, || false).unwrap();
-        let (split, _) = gpu.trial(half.state(), 2, || false).unwrap();
+        let half = half
+            .commit(hemo_solver_3d::Acceptance {
+                maximum_mach: 0.15,
+                maximum_relative_mass_drift: 0.1,
+            })
+            .unwrap();
+        let (split, _) = gpu.trial(&half, 2, || false).unwrap();
         assert_eq!(
             whole.state().collision_mode(),
             CollisionMode::RestMassCorrection

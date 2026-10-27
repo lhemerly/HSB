@@ -1,0 +1,6 @@
+{
+  "archive": "data/direct-flow-validation/pressure-oblique-velocity-oracle.tar.zst",
+  "sha256": "f59f1a69067a7fd7ee76bf106992d5cb42f0b10f888155ce542f712f2a9562d1",
+  "members_verified": 71,
+  "verification": "Every regular file checked against its source path, size and SHA-256."
+}

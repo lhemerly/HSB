@@ -1,0 +1,10 @@
+{
+  "stage": "independent audit",
+  "failure": "AssertionError on first or terminal ghost check at full-strength 2x crossing",
+  "measured_terminal_velocity_errors_lattice": {
+    "2x": 1.163105819990129e-09,
+    "4x": 1.1444159370155305e-09
+  },
+  "predeclared_limit": 1e-09,
+  "resolution": "The final audit reports the original threshold failure as a failed gate and continues; it does not relax the threshold. An intermediate audit report incorrectly classified positivity when stopping for Mach; that report is retained and corrected in the final audit."
+}

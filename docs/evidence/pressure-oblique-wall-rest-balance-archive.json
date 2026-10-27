@@ -1,0 +1,7 @@
+{
+  "archive": "data/direct-flow-validation/pressure-oblique-wall-rest-balance.tar.gz",
+  "sha256": "61e0e0a7349b3613503f608880352264f4490cf84b510216edae9799da14fa8e",
+  "members_verified": 98,
+  "verification": "Every regular-file path, size and SHA-256 checked against source.",
+  "scope": "Run outputs, wall and cap stencils, six-column ledgers, logs, selected scripts and audit; input fixtures and prior control states remain in earlier archives."
+}

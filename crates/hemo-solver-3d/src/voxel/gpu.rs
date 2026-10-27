@@ -214,6 +214,9 @@ impl VoxelGpu {
         progress: &Cell<usize>,
         gpu_status: &Cell<u32>,
     ) -> Result<(VoxelTrial, Timing)> {
+        if !committed.committed {
+            return Err(Error::InvalidInput("voxel staged state"));
+        }
         committed.domain.config.check_steps(steps)?;
         let p = committed.domain.config.parameters()?;
         let final_steps = committed
@@ -531,9 +534,10 @@ impl VoxelGpu {
             };
             drop(mapped);
             readback.unmap();
-            let state =
+            let mut state =
                 VoxelState::from_shifted(committed.domain.clone(), populations, final_steps)?
                     .with_collision_mode(committed.collision_mode);
+            state.committed = false;
             let (final_mass, maximum_density_departure, final_speed2) = state.summarize()?;
             let maximum_mach =
                 f64::from(initial_speed2.max(final_speed2).max(gpu_speed2) * 3.).sqrt();

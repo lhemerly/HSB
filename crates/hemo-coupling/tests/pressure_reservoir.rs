@@ -8,7 +8,7 @@ use hemo_coupling::pressure_reservoir::{CollisionSourceLedger, CoupledState, Cou
 use hemo_solver_0d::circuit::{Compartment, Elastance, PressureLaw};
 use hemo_solver_3d::{
     Config,
-    pressure_channel::{ChannelAcceptance, CollisionMode, PressureChannelState},
+    pressure_channel::{ChannelAcceptance, CollisionMode, PressureChannelState, PressureSample},
 };
 
 fn reservoir() -> Compartment {
@@ -525,4 +525,40 @@ fn mismatches_rejection_cancellation_and_bounds_leave_state_unchanged() {
     assert_eq!(original.channel().shifted_populations(), before);
     assert_eq!(original.volumes(), volumes);
     assert_eq!(original.time_s(), 0.);
+}
+
+#[test]
+fn coupled_constructors_reject_staged_channel_clones() {
+    let original = state();
+    let before = original.channel().shifted_populations().to_vec();
+    let trial = original
+        .channel()
+        .trial_cpu(
+            &[PressureSample {
+                inlet_pa: 0.,
+                outlet_pa: 0.,
+            }],
+            || false,
+        )
+        .unwrap();
+    let staged = trial.state().clone();
+    assert!(!staged.is_committed());
+    let reservoirs = *original.reservoirs();
+    let volumes = original.volumes();
+    assert!(matches!(
+        CoupledState::new(staged.clone(), reservoirs, volumes, 1e-5),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        CoupledState::restore_with_source_ledger(
+            staged,
+            reservoirs,
+            volumes,
+            1e-5,
+            original.collision_source_ledger()
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert_eq!(original.channel().shifted_populations(), before);
+    assert!(original.channel().is_committed());
 }

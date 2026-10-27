@@ -1,0 +1,463 @@
+{
+  "schema": "circuit-vascular-action-grid-audit-v1",
+  "status": "passed",
+  "clinical_validation": false,
+  "run_sha256": "41d0891168ba84c84dddbbf964426290aaa1da252ca6945ab16cba45e3fbcaa8",
+  "audit_script_sha256": "7589bb21b2faa2fc37318587264eaa5156a459f0b83b2b1fd6b57d551660f8aa",
+  "rows": [
+    {
+      "scenario": "p05_r1",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0014388371434746025,
+        "flow_refinement_fraction": 0.009082705032894909,
+        "pressure_refinement_fraction": 6.848903163664826e-06,
+        "reference_refinement_fraction": 0.02896286934973306,
+        "reference_agreement_fraction": 0.006868955408885588,
+        "work_refinement_fraction": 0.0003052678763738597
+      },
+      "work_j": [
+        1.7653536012590476,
+        0.2630821361460492,
+        -2.828466607378787e-08
+      ],
+      "volume_change_m3": [
+        -1.0096330238865137e-12,
+        -1.58075673861377e-13,
+        2.457638693248443e-12
+      ],
+      "max_work_reconstruction_error_j": 2.220446049250313e-16,
+      "max_wrong_pressure_law_discrepancy_pa": null,
+      "reference_sha256": "1d4a64bed60e6e9f3fc64e997788efb47984deb41723676f15b384edc7242b51",
+      "standard_checks": {
+        "drift": 3.3872904481313526e-13,
+        "periodic": 2.0615825464762675e-08,
+        "balance_fraction": 0.00047672609444992506,
+        "direction_fraction": 0.0,
+        "summary_fraction": 1.965264759011758e-07
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "compliance50",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true,
+        "modified_law_distinguishable": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0010053381141176404,
+        "flow_refinement_fraction": 0.008248111726738802,
+        "pressure_refinement_fraction": 6.672992799857604e-06,
+        "reference_refinement_fraction": 0.022799026556258876,
+        "reference_agreement_fraction": 0.011047915358017158,
+        "work_refinement_fraction": 7.930612117252754e-05
+      },
+      "work_j": [
+        2.0492779497809095,
+        0.29001626324943414,
+        7.948801782639656e-09
+      ],
+      "volume_change_m3": [
+        2.3177967249481124e-12,
+        -9.59254729685291e-13,
+        -8.627434704144843e-13
+      ],
+      "max_work_reconstruction_error_j": 1.765623237892644e-16,
+      "max_wrong_pressure_law_discrepancy_pa": 10627.149246693927,
+      "reference_sha256": "c3f4e47952594529e57d8bfded86b3a7e2bb435c2371b918a5ea445a7241bf07",
+      "standard_checks": {
+        "drift": 1.2612133559741778e-13,
+        "periodic": 3.8747288996535575e-08,
+        "balance_fraction": 0.0005367912691327856,
+        "direction_fraction": 0.0,
+        "summary_fraction": 4.904192520163174e-07
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "compliance200",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true,
+        "modified_law_distinguishable": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0012935768013138677,
+        "flow_refinement_fraction": 0.00879314874048529,
+        "pressure_refinement_fraction": 1.0729551940224719e-05,
+        "reference_refinement_fraction": 0.02146401128494211,
+        "reference_agreement_fraction": 0.0058235216202602025,
+        "work_refinement_fraction": 0.0002887654243214434
+      },
+      "work_j": [
+        1.3964193793870348,
+        0.210157550173512,
+        -2.698523520285913e-08
+      ],
+      "volume_change_m3": [
+        -1.0548025398005728e-12,
+        2.909545705493538e-13,
+        2.311726439614692e-12
+      ],
+      "max_work_reconstruction_error_j": 2.7755575615628914e-17,
+      "max_wrong_pressure_law_discrepancy_pa": 14401.69130319944,
+      "reference_sha256": "c6f49ee8002a0a505bf9225220cda2098a959bfcfc842d8a069e345b1446a894",
+      "standard_checks": {
+        "drift": 5.605516051332415e-13,
+        "periodic": 3.9188795692590755e-08,
+        "balance_fraction": 0.00041578108902818873,
+        "direction_fraction": 0.0,
+        "summary_fraction": 2.3620644872527625e-07
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0011303274023321402,
+        "flow_refinement_fraction": 0.013628054264365313,
+        "pressure_refinement_fraction": 4.028177706936003e-06,
+        "reference_refinement_fraction": 0.03463381046814711,
+        "reference_agreement_fraction": 0.011219891080470628,
+        "work_refinement_fraction": 6.962769310319321e-05
+      },
+      "work_j": [
+        1.639868771899426,
+        0.24501775597999587,
+        6.239722522417661e-09
+      ],
+      "volume_change_m3": [
+        -2.9097544144117415e-13,
+        2.7807479084131226e-13,
+        -4.980573245494391e-13
+      ],
+      "max_work_reconstruction_error_j": 2.220446049250313e-16,
+      "max_wrong_pressure_law_discrepancy_pa": null,
+      "reference_sha256": "6d8fe2178df44a0f54ea92931b030cf4d616ecb89a26b507894ca23df6aa730c",
+      "standard_checks": {
+        "drift": 4.100053629940703e-13,
+        "periodic": 1.983388168747433e-08,
+        "balance_fraction": 0.0004886404319305897,
+        "direction_fraction": 0.0,
+        "summary_fraction": 3.647902168930913e-07
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0010735982319937756,
+        "flow_refinement_fraction": 0.011309311806964269,
+        "pressure_refinement_fraction": 8.189894460347854e-06,
+        "reference_refinement_fraction": 0.023819407093684488,
+        "reference_agreement_fraction": 0.011036664910016246,
+        "work_refinement_fraction": 7.713474455207909e-05
+      },
+      "work_j": [
+        0.5042504792854029,
+        0.514379373804504,
+        -8.06753126331378e-09
+      ],
+      "volume_change_m3": [
+        -6.848974377004699e-13,
+        5.560157640294855e-13,
+        1.1059136462501784e-12
+      ],
+      "max_work_reconstruction_error_j": 6.917209860457518e-17,
+      "max_wrong_pressure_law_discrepancy_pa": null,
+      "reference_sha256": "eb9e612b3a4bdab4d0b692a5ac169a7f61bba0e46be5f1f323594790826257a5",
+      "standard_checks": {
+        "drift": 1.0913492332065289e-13,
+        "periodic": 4.7895521750566466e-08,
+        "balance_fraction": 0.0008923977458378398,
+        "direction_fraction": 0.0,
+        "summary_fraction": 6.108427459218177e-07
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "compliance50",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true,
+        "modified_law_distinguishable": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.00043162628035484357,
+        "flow_refinement_fraction": 0.014776266582949562,
+        "pressure_refinement_fraction": 1.6210482896332827e-06,
+        "reference_refinement_fraction": 0.03772990200356939,
+        "reference_agreement_fraction": 0.00209231381317682,
+        "work_refinement_fraction": 1.0693322487583181e-05
+      },
+      "work_j": [
+        0.5377866955771748,
+        0.5380363374377987,
+        -3.3240481101968946e-10
+      ],
+      "volume_change_m3": [
+        -2.3649119229758597e-13,
+        -3.968090504617716e-14,
+        5.77609791593825e-14
+      ],
+      "max_work_reconstruction_error_j": 1.1102230246251565e-16,
+      "max_wrong_pressure_law_discrepancy_pa": 6416.497410075782,
+      "reference_sha256": "881c1563e8aeee07fada3b8d979462b8a4f761341c5b272d7937e25405e71fd0",
+      "standard_checks": {
+        "drift": 1.1612932837579137e-13,
+        "periodic": 5.4492548899849844e-08,
+        "balance_fraction": 0.0009661981822952091,
+        "direction_fraction": 0.0,
+        "summary_fraction": 2.6299285544385483e-07
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "compliance200",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true,
+        "modified_law_distinguishable": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.001378271973331298,
+        "flow_refinement_fraction": 0.011152899304059882,
+        "pressure_refinement_fraction": 4.540734208988533e-06,
+        "reference_refinement_fraction": 0.055058586284813464,
+        "reference_agreement_fraction": 0.0065494581916137095,
+        "work_refinement_fraction": 0.00011171110063786276
+      },
+      "work_j": [
+        0.4431217241911928,
+        0.4486123156461952,
+        -1.1892311829701384e-08
+      ],
+      "volume_change_m3": [
+        -7.162313006136428e-13,
+        -3.3093441723953954e-13,
+        1.5468753665134893e-12
+      ],
+      "max_work_reconstruction_error_j": 5.551115123125783e-17,
+      "max_wrong_pressure_law_discrepancy_pa": 9402.095257795972,
+      "reference_sha256": "5aad7cc94affc8ee7bb4b86b281a93b3d69dcdbcd6ca2bb6908063b21b707127",
+      "standard_checks": {
+        "drift": 1.0258460747536446e-13,
+        "periodic": 4.55167457753772e-08,
+        "balance_fraction": 0.0003153022017073482,
+        "direction_fraction": 0.0,
+        "summary_fraction": 1.7486759719707365e-07
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "work_refinement": true,
+        "work_reconstruction": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0011171166642892903,
+        "flow_refinement_fraction": 0.007031097483132822,
+        "pressure_refinement_fraction": 2.356530393590289e-06,
+        "reference_refinement_fraction": 0.02673165406664975,
+        "reference_agreement_fraction": 0.004344757850521917,
+        "work_refinement_fraction": 5.678802080505945e-05
+      },
+      "work_j": [
+        0.5171710411314184,
+        0.5067242486262706,
+        4.796044246290062e-09
+      ],
+      "volume_change_m3": [
+        2.412362979731589e-13,
+        -1.0029902798060208e-13,
+        -6.401188173271732e-13
+      ],
+      "max_work_reconstruction_error_j": 1.1102230246251565e-16,
+      "max_wrong_pressure_law_discrepancy_pa": null,
+      "reference_sha256": "4af4b75bc4462c65848355b96760114706871ce9c89b6033c7745342d3c04a19",
+      "standard_checks": {
+        "drift": 3.5083047578154947e-14,
+        "periodic": 1.3179884554018372e-08,
+        "balance_fraction": 0.001037548650000845,
+        "direction_fraction": 0.0,
+        "summary_fraction": 6.618830189193923e-07
+      }
+    }
+  ],
+  "wall_s": 3.0492189079814125,
+  "peak_rss_kib": 687728
+}

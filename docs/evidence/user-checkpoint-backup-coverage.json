@@ -1,0 +1,34 @@
+{
+  "schema": "heart-user-checkpoint-supplement-v1",
+  "scope": "Current project data reconciled against the prior private release manifests; rebuildable environments, caches, nested .git and symlinks excluded.",
+  "scanned_files": 40779,
+  "scanned_bytes": 52795475557,
+  "matched_preexisting": 40754,
+  "files": 25,
+  "bytes": 51869267,
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/phase-operator-validation/checks/__pycache__",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__"
+  ],
+  "additional_exclusions": [
+    ".git",
+    "__pycache__",
+    "symlinks"
+  ],
+  "skipped_file_symlinks": 0,
+  "base_release_count": 44,
+  "archive_members_verified": 25,
+  "archive_bytes": 51830833,
+  "archive_sha256": "cd2a5d8b4842fa0f93b253551013162f3cd40874bdba84069f037bc0d9933d58",
+  "manifest_bytes": 6158,
+  "manifest_sha256": "51b7f4119b825eff248a34ad732603d655cb58ffa9348681a242569a0a6e423c",
+  "verification": "All supplement archive members streamed and verified against their path, size and SHA-256. Reconciliation used local copies of previous release manifests; prior remote archives were not downloaded again."
+}

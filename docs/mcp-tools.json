@@ -3516,6 +3516,5020 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Run a bounded synthetic circuit comparison and paired scenario sensitivity analysis in one stateless operation. The tolerance is caller-selected, incomplete comparisons do not yield an overall classification, and results do not establish clinical significance. Synthetic is a declaration, not a de-identification or consent test; do not submit patient data. Cancellation cannot preempt an already running solve.",
+      "inputSchema": {
+        "$defs": {
+          "Metric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_tolerance": {
+                "description": "Caller-selected nonnegative tolerance in this metric's output unit.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "denominator_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "$ref": "#/$defs/MetricKind"
+              },
+              "minimum_denominator_flow_m3_s": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pressure_reference_pa": {
+                "description": "Pressure datum used only by the sampled pressure-volume path integral.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "index"
+            ],
+            "type": "object"
+          },
+          "MetricKind": {
+            "enum": [
+              "mean_connection_flow",
+              "mean_connection_flow_ratio",
+              "forward_connection_flow",
+              "reverse_connection_flow",
+              "sampled_pressure_minimum",
+              "sampled_pressure_maximum",
+              "sampled_mean_pressure",
+              "final_volume",
+              "sampled_pressure_volume_work"
+            ],
+            "type": "string"
+          },
+          "Selection": {
+            "additionalProperties": false,
+            "properties": {
+              "metrics": {
+                "items": {
+                  "$ref": "#/$defs/Metric"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "schema_version",
+              "metrics"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "connection_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "restriction": {
+                "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+              }
+            },
+            "required": [
+              "id",
+              "connection_index",
+              "restriction"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitManifest": {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCandidateInput"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "case_kind": {
+                "$ref": "#/$defs/SyntheticCircuitCaseKind"
+              },
+              "include_directional_transfers": {
+                "description": "Opt in to separate gross forward and reverse connection transfers.",
+                "type": "boolean"
+              },
+              "plan": {
+                "$ref": "#/$defs/SyntheticCircuitPlanInput"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "maximum": 1,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "source_description": {
+                "type": "string"
+              },
+              "source_revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_kind",
+              "case_id",
+              "source_description",
+              "source_revision",
+              "scenarios",
+              "candidates",
+              "plan"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Stateless comparison and analysis from the same bounded solver run.",
+        "properties": {
+          "manifest": {
+            "$ref": "#/$defs/SyntheticCircuitManifest"
+          },
+          "selection": {
+            "$ref": "#/$defs/Selection"
+          }
+        },
+        "required": [
+          "manifest",
+          "selection"
+        ],
+        "title": "ServiceSensitivityRequest",
+        "type": "object"
+      },
+      "name": "analyze_synthetic_circuit_sensitivity",
+      "outputSchema": {
+        "$defs": {
+          "Candidate": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "difference": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "outcome": {
+                "$ref": "#/$defs/Outcome"
+              }
+            },
+            "required": [
+              "candidate_id",
+              "outcome",
+              "difference"
+            ],
+            "type": "object"
+          },
+          "ChangeSummary": {
+            "additionalProperties": false,
+            "properties": {
+              "above_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "below_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "classification": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tolerance": {
+                "format": "double",
+                "type": "number"
+              },
+              "unavailable": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "within_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tolerance",
+              "unit",
+              "above_tolerance",
+              "below_tolerance",
+              "within_tolerance",
+              "unavailable",
+              "classification"
+            ],
+            "type": "object"
+          },
+          "Checks": {
+            "additionalProperties": false,
+            "properties": {
+              "directional_tolerance_fraction": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "node_balance_tolerance_fraction": {
+                "format": "double",
+                "type": "number"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "passed",
+              "relative_volume_drift",
+              "periodic_volume_difference",
+              "node_balance_tolerance_fraction"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Difference": {
+            "additionalProperties": false,
+            "properties": {
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "DirectionalMeans": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "reverse_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "forward_m3_s",
+              "reverse_m3_s"
+            ],
+            "type": "object"
+          },
+          "DirectionalTrace": {
+            "additionalProperties": false,
+            "properties": {
+              "cumulative_forward_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "cumulative_reverse_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cumulative_forward_m3",
+              "cumulative_reverse_m3"
+            ],
+            "type": "object"
+          },
+          "Metric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_tolerance": {
+                "description": "Caller-selected nonnegative tolerance in this metric's output unit.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "denominator_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "$ref": "#/$defs/MetricKind"
+              },
+              "minimum_denominator_flow_m3_s": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pressure_reference_pa": {
+                "description": "Pressure datum used only by the sampled pressure-volume path integral.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "index"
+            ],
+            "type": "object"
+          },
+          "MetricKind": {
+            "enum": [
+              "mean_connection_flow",
+              "mean_connection_flow_ratio",
+              "forward_connection_flow",
+              "reverse_connection_flow",
+              "sampled_pressure_minimum",
+              "sampled_pressure_maximum",
+              "sampled_mean_pressure",
+              "final_volume",
+              "sampled_pressure_volume_work"
+            ],
+            "type": "string"
+          },
+          "Outcome": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "passed_numerical_checks",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "rejected_numerically",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "error"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Report": {
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/Scenario"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_id",
+              "status",
+              "clinical_validation",
+              "scenarios"
+            ],
+            "type": "object"
+          },
+          "RunData": {
+            "additionalProperties": false,
+            "properties": {
+              "checks": {
+                "$ref": "#/$defs/Checks"
+              },
+              "summary": {
+                "$ref": "#/$defs/Summary"
+              },
+              "trajectory": {
+                "$ref": "#/$defs/Trajectory"
+              }
+            },
+            "required": [
+              "checks",
+              "summary",
+              "trajectory"
+            ],
+            "type": "object"
+          },
+          "Scenario": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline": {
+                "$ref": "#/$defs/Outcome"
+              },
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/Candidate"
+                },
+                "type": "array"
+              },
+              "scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario_id",
+              "baseline",
+              "candidates"
+            ],
+            "type": "object"
+          },
+          "SensitivityCandidate": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "metrics": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityMetric"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "candidate_id",
+              "metrics"
+            ],
+            "type": "object"
+          },
+          "SensitivityEnvelope": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_scenario_id": {
+                "type": "string"
+              },
+              "minimum": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "minimum",
+              "minimum_scenario_id",
+              "maximum",
+              "maximum_scenario_id"
+            ],
+            "type": "object"
+          },
+          "SensitivityMetric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_summary": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ChangeSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "metric": {
+                "$ref": "#/$defs/Metric"
+              },
+              "paired_difference_envelope": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SensitivityEnvelope"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scenario_pairs": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityPair"
+                },
+                "type": "array"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "metric",
+              "unit",
+              "scenario_pairs",
+              "complete",
+              "paired_difference_envelope"
+            ],
+            "type": "object"
+          },
+          "SensitivityPair": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "baseline_metric_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "baseline_status": {
+                "type": "string"
+              },
+              "baseline_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "candidate": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "candidate_metric_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "candidate_status": {
+                "type": "string"
+              },
+              "candidate_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "change_class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "difference": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sample_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario_id",
+              "baseline_status",
+              "candidate_status",
+              "baseline",
+              "candidate",
+              "difference"
+            ],
+            "type": "object"
+          },
+          "SensitivityReport": {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityCandidate"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "interpretation": {
+                "type": "string"
+              },
+              "scenario_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_id",
+              "clinical_validation",
+              "interpretation",
+              "scenario_ids",
+              "candidates"
+            ],
+            "type": "object"
+          },
+          "ServiceResponse": {
+            "additionalProperties": false,
+            "properties": {
+              "manifest": {
+                "$ref": "#/$defs/SyntheticCircuitManifest"
+              },
+              "normalized_manifest_sha256": {
+                "type": "string"
+              },
+              "report": {
+                "$ref": "#/$defs/Report"
+              },
+              "solver_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "manifest",
+              "normalized_manifest_sha256",
+              "solver_version",
+              "report"
+            ],
+            "type": "object"
+          },
+          "ServiceSensitivityResponse": {
+            "additionalProperties": false,
+            "properties": {
+              "comparison": {
+                "$ref": "#/$defs/ServiceResponse"
+              },
+              "sensitivity": {
+                "$ref": "#/$defs/SensitivityReport"
+              }
+            },
+            "required": [
+              "comparison",
+              "sensitivity"
+            ],
+            "type": "object"
+          },
+          "Summary": {
+            "additionalProperties": false,
+            "properties": {
+              "cycle_end_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "cycle_start_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cycle_start_s",
+              "cycle_end_s",
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "connection_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "id": {
+                "type": "string"
+              },
+              "restriction": {
+                "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+              }
+            },
+            "required": [
+              "id",
+              "connection_index",
+              "restriction"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitManifest": {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCandidateInput"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "case_kind": {
+                "$ref": "#/$defs/SyntheticCircuitCaseKind"
+              },
+              "include_directional_transfers": {
+                "description": "Opt in to separate gross forward and reverse connection transfers.",
+                "type": "boolean"
+              },
+              "plan": {
+                "$ref": "#/$defs/SyntheticCircuitPlanInput"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "maximum": 1,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "source_description": {
+                "type": "string"
+              },
+              "source_revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_kind",
+              "case_id",
+              "source_description",
+              "source_revision",
+              "scenarios",
+              "candidates",
+              "plan"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Trajectory": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cumulative_transfer_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalTrace"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rejected_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "times_seconds": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "volumes_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "times_seconds",
+              "volumes_m3",
+              "cumulative_transfer_m3",
+              "accepted_steps",
+              "rejected_steps"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ServiceSensitivityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Run a bounded synthetic version-2 comparison of explicit connection and chamber-elastance actions. Numerical checks do not establish clinical validity; synthetic is a declaration, not a consent or de-identification test. No twin or retained case is created. Cancellation cannot preempt an already running solve.",
+      "inputSchema": {
+        "$defs": {
+          "ActionCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/ActionInput"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "type": "object"
+          },
+          "ActionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "connection_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "restrict_connection",
+                    "type": "string"
+                  },
+                  "restriction": {
+                    "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "connection_index",
+                  "restriction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_chamber_elastance",
+                    "type": "string"
+                  },
+                  "maximum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "minimum_multiplier",
+                  "maximum_multiplier"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_vascular_compliance",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Version-2 synthetic comparison with explicitly typed candidate actions.",
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/$defs/ActionCandidateInput"
+            },
+            "type": "array"
+          },
+          "case_id": {
+            "type": "string"
+          },
+          "case_kind": {
+            "$ref": "#/$defs/SyntheticCircuitCaseKind"
+          },
+          "include_directional_transfers": {
+            "type": "boolean"
+          },
+          "plan": {
+            "$ref": "#/$defs/SyntheticCircuitPlanInput"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+            },
+            "type": "array"
+          },
+          "schema_version": {
+            "format": "uint32",
+            "maximum": 2,
+            "minimum": 2,
+            "type": "integer"
+          },
+          "source_description": {
+            "type": "string"
+          },
+          "source_revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "case_kind",
+          "case_id",
+          "source_description",
+          "source_revision",
+          "scenarios",
+          "candidates",
+          "plan"
+        ],
+        "title": "ActionManifest",
+        "type": "object"
+      },
+      "name": "compare_synthetic_circuit_actions",
+      "outputSchema": {
+        "$defs": {
+          "ActionCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/ActionInput"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "type": "object"
+          },
+          "ActionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "connection_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "restrict_connection",
+                    "type": "string"
+                  },
+                  "restriction": {
+                    "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "connection_index",
+                  "restriction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_chamber_elastance",
+                    "type": "string"
+                  },
+                  "maximum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "minimum_multiplier",
+                  "maximum_multiplier"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_vascular_compliance",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "ActionManifest": {
+            "additionalProperties": false,
+            "description": "Version-2 synthetic comparison with explicitly typed candidate actions.",
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/ActionCandidateInput"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "case_kind": {
+                "$ref": "#/$defs/SyntheticCircuitCaseKind"
+              },
+              "include_directional_transfers": {
+                "type": "boolean"
+              },
+              "plan": {
+                "$ref": "#/$defs/SyntheticCircuitPlanInput"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "maximum": 2,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "source_description": {
+                "type": "string"
+              },
+              "source_revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_kind",
+              "case_id",
+              "source_description",
+              "source_revision",
+              "scenarios",
+              "candidates",
+              "plan"
+            ],
+            "type": "object"
+          },
+          "Candidate": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "difference": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "outcome": {
+                "$ref": "#/$defs/Outcome"
+              }
+            },
+            "required": [
+              "candidate_id",
+              "outcome",
+              "difference"
+            ],
+            "type": "object"
+          },
+          "Checks": {
+            "additionalProperties": false,
+            "properties": {
+              "directional_tolerance_fraction": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "node_balance_tolerance_fraction": {
+                "format": "double",
+                "type": "number"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "passed",
+              "relative_volume_drift",
+              "periodic_volume_difference",
+              "node_balance_tolerance_fraction"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Difference": {
+            "additionalProperties": false,
+            "properties": {
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "DirectionalMeans": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "reverse_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "forward_m3_s",
+              "reverse_m3_s"
+            ],
+            "type": "object"
+          },
+          "DirectionalTrace": {
+            "additionalProperties": false,
+            "properties": {
+              "cumulative_forward_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "cumulative_reverse_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cumulative_forward_m3",
+              "cumulative_reverse_m3"
+            ],
+            "type": "object"
+          },
+          "Outcome": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "passed_numerical_checks",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "rejected_numerically",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "error"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Report": {
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/Scenario"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_id",
+              "status",
+              "clinical_validation",
+              "scenarios"
+            ],
+            "type": "object"
+          },
+          "RunData": {
+            "additionalProperties": false,
+            "properties": {
+              "checks": {
+                "$ref": "#/$defs/Checks"
+              },
+              "summary": {
+                "$ref": "#/$defs/Summary"
+              },
+              "trajectory": {
+                "$ref": "#/$defs/Trajectory"
+              }
+            },
+            "required": [
+              "checks",
+              "summary",
+              "trajectory"
+            ],
+            "type": "object"
+          },
+          "Scenario": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline": {
+                "$ref": "#/$defs/Outcome"
+              },
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/Candidate"
+                },
+                "type": "array"
+              },
+              "scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario_id",
+              "baseline",
+              "candidates"
+            ],
+            "type": "object"
+          },
+          "ServiceActionResponse": {
+            "additionalProperties": false,
+            "properties": {
+              "manifest": {
+                "$ref": "#/$defs/ActionManifest"
+              },
+              "normalized_manifest_sha256": {
+                "type": "string"
+              },
+              "report": {
+                "$ref": "#/$defs/Report"
+              },
+              "solver_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "manifest",
+              "normalized_manifest_sha256",
+              "solver_version",
+              "report"
+            ],
+            "type": "object"
+          },
+          "Summary": {
+            "additionalProperties": false,
+            "properties": {
+              "cycle_end_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "cycle_start_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cycle_start_s",
+              "cycle_end_s",
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Trajectory": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cumulative_transfer_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalTrace"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rejected_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "times_seconds": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "volumes_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "times_seconds",
+              "volumes_m3",
+              "cumulative_transfer_m3",
+              "accepted_steps",
+              "rejected_steps"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ServiceActionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Run a bounded synthetic version-2 action comparison with paired sensitivity analysis. Chamber work uses the changed chamber law. Incomplete results suppress overall classification; tolerances are caller-selected, not clinical thresholds. No twin or retained case is created. Cancellation cannot preempt an already running solve.",
+      "inputSchema": {
+        "$defs": {
+          "ActionCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/ActionInput"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "type": "object"
+          },
+          "ActionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "connection_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "restrict_connection",
+                    "type": "string"
+                  },
+                  "restriction": {
+                    "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "connection_index",
+                  "restriction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_chamber_elastance",
+                    "type": "string"
+                  },
+                  "maximum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "minimum_multiplier",
+                  "maximum_multiplier"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_vascular_compliance",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "ActionManifest": {
+            "additionalProperties": false,
+            "description": "Version-2 synthetic comparison with explicitly typed candidate actions.",
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/ActionCandidateInput"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "case_kind": {
+                "$ref": "#/$defs/SyntheticCircuitCaseKind"
+              },
+              "include_directional_transfers": {
+                "type": "boolean"
+              },
+              "plan": {
+                "$ref": "#/$defs/SyntheticCircuitPlanInput"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "maximum": 2,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "source_description": {
+                "type": "string"
+              },
+              "source_revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_kind",
+              "case_id",
+              "source_description",
+              "source_revision",
+              "scenarios",
+              "candidates",
+              "plan"
+            ],
+            "type": "object"
+          },
+          "Metric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_tolerance": {
+                "description": "Caller-selected nonnegative tolerance in this metric's output unit.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "denominator_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "$ref": "#/$defs/MetricKind"
+              },
+              "minimum_denominator_flow_m3_s": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pressure_reference_pa": {
+                "description": "Pressure datum used only by the sampled pressure-volume path integral.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "index"
+            ],
+            "type": "object"
+          },
+          "MetricKind": {
+            "enum": [
+              "mean_connection_flow",
+              "mean_connection_flow_ratio",
+              "forward_connection_flow",
+              "reverse_connection_flow",
+              "sampled_pressure_minimum",
+              "sampled_pressure_maximum",
+              "sampled_mean_pressure",
+              "final_volume",
+              "sampled_pressure_volume_work"
+            ],
+            "type": "string"
+          },
+          "Selection": {
+            "additionalProperties": false,
+            "properties": {
+              "metrics": {
+                "items": {
+                  "$ref": "#/$defs/Metric"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "schema_version",
+              "metrics"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "manifest": {
+            "$ref": "#/$defs/ActionManifest"
+          },
+          "selection": {
+            "$ref": "#/$defs/Selection"
+          }
+        },
+        "required": [
+          "manifest",
+          "selection"
+        ],
+        "title": "ServiceActionSensitivityRequest",
+        "type": "object"
+      },
+      "name": "analyze_synthetic_circuit_actions",
+      "outputSchema": {
+        "$defs": {
+          "ActionCandidateInput": {
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/$defs/ActionInput"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "action"
+            ],
+            "type": "object"
+          },
+          "ActionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "connection_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "restrict_connection",
+                    "type": "string"
+                  },
+                  "restriction": {
+                    "$ref": "#/$defs/SyntheticCircuitRestrictionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "connection_index",
+                  "restriction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_chamber_elastance",
+                    "type": "string"
+                  },
+                  "maximum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "minimum_multiplier",
+                  "maximum_multiplier"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compartment_index": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "scale_vascular_compliance",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compartment_index",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "ActionManifest": {
+            "additionalProperties": false,
+            "description": "Version-2 synthetic comparison with explicitly typed candidate actions.",
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/ActionCandidateInput"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "case_kind": {
+                "$ref": "#/$defs/SyntheticCircuitCaseKind"
+              },
+              "include_directional_transfers": {
+                "type": "boolean"
+              },
+              "plan": {
+                "$ref": "#/$defs/SyntheticCircuitPlanInput"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitScenarioInput"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "maximum": 2,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "source_description": {
+                "type": "string"
+              },
+              "source_revision": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_kind",
+              "case_id",
+              "source_description",
+              "source_revision",
+              "scenarios",
+              "candidates",
+              "plan"
+            ],
+            "type": "object"
+          },
+          "Candidate": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "difference": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Difference"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "outcome": {
+                "$ref": "#/$defs/Outcome"
+              }
+            },
+            "required": [
+              "candidate_id",
+              "outcome",
+              "difference"
+            ],
+            "type": "object"
+          },
+          "ChangeSummary": {
+            "additionalProperties": false,
+            "properties": {
+              "above_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "below_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "classification": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "tolerance": {
+                "format": "double",
+                "type": "number"
+              },
+              "unavailable": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "within_tolerance": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tolerance",
+              "unit",
+              "above_tolerance",
+              "below_tolerance",
+              "within_tolerance",
+              "unavailable",
+              "classification"
+            ],
+            "type": "object"
+          },
+          "Checks": {
+            "additionalProperties": false,
+            "properties": {
+              "directional_tolerance_fraction": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "node_balance_tolerance_fraction": {
+                "format": "double",
+                "type": "number"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "passed",
+              "relative_volume_drift",
+              "periodic_volume_difference",
+              "node_balance_tolerance_fraction"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Difference": {
+            "additionalProperties": false,
+            "properties": {
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "DirectionalMeans": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "reverse_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "forward_m3_s",
+              "reverse_m3_s"
+            ],
+            "type": "object"
+          },
+          "DirectionalTrace": {
+            "additionalProperties": false,
+            "properties": {
+              "cumulative_forward_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "cumulative_reverse_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cumulative_forward_m3",
+              "cumulative_reverse_m3"
+            ],
+            "type": "object"
+          },
+          "Metric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_tolerance": {
+                "description": "Caller-selected nonnegative tolerance in this metric's output unit.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "denominator_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "kind": {
+                "$ref": "#/$defs/MetricKind"
+              },
+              "minimum_denominator_flow_m3_s": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "pressure_reference_pa": {
+                "description": "Pressure datum used only by the sampled pressure-volume path integral.",
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "index"
+            ],
+            "type": "object"
+          },
+          "MetricKind": {
+            "enum": [
+              "mean_connection_flow",
+              "mean_connection_flow_ratio",
+              "forward_connection_flow",
+              "reverse_connection_flow",
+              "sampled_pressure_minimum",
+              "sampled_pressure_maximum",
+              "sampled_mean_pressure",
+              "final_volume",
+              "sampled_pressure_volume_work"
+            ],
+            "type": "string"
+          },
+          "Outcome": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "passed_numerical_checks",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "$ref": "#/$defs/RunData"
+                  },
+                  "status": {
+                    "const": "rejected_numerically",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "data"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "error": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "const": "failed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "error"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "Report": {
+            "additionalProperties": false,
+            "properties": {
+              "case_id": {
+                "type": "string"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "scenarios": {
+                "items": {
+                  "$ref": "#/$defs/Scenario"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_id",
+              "status",
+              "clinical_validation",
+              "scenarios"
+            ],
+            "type": "object"
+          },
+          "RunData": {
+            "additionalProperties": false,
+            "properties": {
+              "checks": {
+                "$ref": "#/$defs/Checks"
+              },
+              "summary": {
+                "$ref": "#/$defs/Summary"
+              },
+              "trajectory": {
+                "$ref": "#/$defs/Trajectory"
+              }
+            },
+            "required": [
+              "checks",
+              "summary",
+              "trajectory"
+            ],
+            "type": "object"
+          },
+          "Scenario": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline": {
+                "$ref": "#/$defs/Outcome"
+              },
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/Candidate"
+                },
+                "type": "array"
+              },
+              "scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario_id",
+              "baseline",
+              "candidates"
+            ],
+            "type": "object"
+          },
+          "SensitivityCandidate": {
+            "additionalProperties": false,
+            "properties": {
+              "candidate_id": {
+                "type": "string"
+              },
+              "metrics": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityMetric"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "candidate_id",
+              "metrics"
+            ],
+            "type": "object"
+          },
+          "SensitivityEnvelope": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_scenario_id": {
+                "type": "string"
+              },
+              "minimum": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "minimum",
+              "minimum_scenario_id",
+              "maximum",
+              "maximum_scenario_id"
+            ],
+            "type": "object"
+          },
+          "SensitivityMetric": {
+            "additionalProperties": false,
+            "properties": {
+              "change_summary": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ChangeSummary"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "metric": {
+                "$ref": "#/$defs/Metric"
+              },
+              "paired_difference_envelope": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SensitivityEnvelope"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "scenario_pairs": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityPair"
+                },
+                "type": "array"
+              },
+              "unit": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "metric",
+              "unit",
+              "scenario_pairs",
+              "complete",
+              "paired_difference_envelope"
+            ],
+            "type": "object"
+          },
+          "SensitivityPair": {
+            "additionalProperties": false,
+            "properties": {
+              "baseline": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "baseline_metric_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "baseline_status": {
+                "type": "string"
+              },
+              "baseline_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "candidate": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "candidate_metric_status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "candidate_status": {
+                "type": "string"
+              },
+              "candidate_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "change_class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "difference": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "sample_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "scenario_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "scenario_id",
+              "baseline_status",
+              "candidate_status",
+              "baseline",
+              "candidate",
+              "difference"
+            ],
+            "type": "object"
+          },
+          "SensitivityReport": {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "$ref": "#/$defs/SensitivityCandidate"
+                },
+                "type": "array"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "interpretation": {
+                "type": "string"
+              },
+              "scenario_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "schema_version",
+              "case_id",
+              "clinical_validation",
+              "interpretation",
+              "scenario_ids",
+              "candidates"
+            ],
+            "type": "object"
+          },
+          "ServiceActionResponse": {
+            "additionalProperties": false,
+            "properties": {
+              "manifest": {
+                "$ref": "#/$defs/ActionManifest"
+              },
+              "normalized_manifest_sha256": {
+                "type": "string"
+              },
+              "report": {
+                "$ref": "#/$defs/Report"
+              },
+              "solver_version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "manifest",
+              "normalized_manifest_sha256",
+              "solver_version",
+              "report"
+            ],
+            "type": "object"
+          },
+          "ServiceActionSensitivityResponse": {
+            "additionalProperties": false,
+            "properties": {
+              "comparison": {
+                "$ref": "#/$defs/ServiceActionResponse"
+              },
+              "sensitivity": {
+                "$ref": "#/$defs/SensitivityReport"
+              }
+            },
+            "required": [
+              "comparison",
+              "sensitivity"
+            ],
+            "type": "object"
+          },
+          "Summary": {
+            "additionalProperties": false,
+            "properties": {
+              "cycle_end_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "cycle_start_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalMeans"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "final_volume_m3": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "mean_connection_flow_m3_s": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "sampled_pressure_range_pa": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "cycle_start_s",
+              "cycle_end_s",
+              "mean_connection_flow_m3_s",
+              "sampled_pressure_range_pa",
+              "final_volume_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitCaseKind": {
+            "enum": [
+              "synthetic"
+            ],
+            "type": "string"
+          },
+          "SyntheticCircuitCompartmentInput": {
+            "additionalProperties": false,
+            "properties": {
+              "initial_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_law": {
+                "$ref": "#/$defs/SyntheticCircuitPressureLawInput"
+              },
+              "unstressed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "initial_volume_m3",
+              "unstressed_volume_m3",
+              "pressure_law"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitConnectionInput": {
+            "additionalProperties": false,
+            "properties": {
+              "forward_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "from": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reverse_resistance_pa_s_per_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "to": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "from",
+              "to",
+              "forward_resistance_pa_s_per_m3",
+              "reverse_resistance_pa_s_per_m3"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitIntegratorInput": {
+            "additionalProperties": false,
+            "properties": {
+              "absolute_tolerance_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "initial_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_attempts": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "minimum_step_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "relative_tolerance": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "relative_tolerance",
+              "absolute_tolerance_m3",
+              "initial_step_s",
+              "minimum_step_s",
+              "maximum_step_s",
+              "maximum_attempts"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitLimitsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "maximum_periodic_volume_difference": {
+                "format": "double",
+                "type": "number"
+              },
+              "maximum_relative_volume_drift": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_absolute_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "node_balance_relative": {
+                "format": "double",
+                "type": "number"
+              },
+              "periodic_volume_floor_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "maximum_relative_volume_drift",
+              "maximum_periodic_volume_difference",
+              "periodic_volume_floor_m3",
+              "node_balance_absolute_m3",
+              "node_balance_relative"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPlanInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "integrator": {
+                "$ref": "#/$defs/SyntheticCircuitIntegratorInput"
+              },
+              "limits": {
+                "$ref": "#/$defs/SyntheticCircuitLimitsInput"
+              },
+              "period_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "samples_per_cycle": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "period_s",
+              "cycles",
+              "samples_per_cycle",
+              "integrator",
+              "limits"
+            ],
+            "type": "object"
+          },
+          "SyntheticCircuitPressureLawInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "compliance_m3_per_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "vascular",
+                    "type": "string"
+                  },
+                  "reference_pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "compliance_m3_per_pa",
+                  "reference_pressure_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "active_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "chamber",
+                    "type": "string"
+                  },
+                  "maximum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "minimum_elastance_pa_per_m3": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "period_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "phase": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "minimum_elastance_pa_per_m3",
+                  "maximum_elastance_pa_per_m3",
+                  "period_s",
+                  "active_fraction",
+                  "phase"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitRestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "SyntheticCircuitScenarioInput": {
+            "additionalProperties": false,
+            "properties": {
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitCompartmentInput"
+                },
+                "type": "array"
+              },
+              "connections": {
+                "items": {
+                  "$ref": "#/$defs/SyntheticCircuitConnectionInput"
+                },
+                "type": "array"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "compartments",
+              "connections"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Trajectory": {
+            "additionalProperties": false,
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cumulative_transfer_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "directional": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/DirectionalTrace"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rejected_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "times_seconds": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "volumes_m3": {
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "times_seconds",
+              "volumes_m3",
+              "cumulative_transfer_m3",
+              "accepted_steps",
+              "rejected_steps"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ServiceActionSensitivityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

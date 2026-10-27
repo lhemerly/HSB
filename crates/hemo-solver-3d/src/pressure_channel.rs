@@ -24,6 +24,7 @@ pub struct PressureChannelState {
     shifted: Vec<f32>,
     steps: usize,
     collision_mode: CollisionMode,
+    committed: bool,
 }
 
 /// Experimental rest-population mass correction is explicit and opt-in.
@@ -85,12 +86,23 @@ enum RetargetProvenance {
 #[derive(Debug)]
 pub struct PressureChannelTrial {
     state: PressureChannelState,
-    pub diagnostics: ChannelDiagnostics,
+    diagnostics: ChannelDiagnostics,
     // Available only for a single step: initial and post-collision interior
     // peak, with the backend provenance needed for boundary reconstruction.
     retarget_provenance: Option<RetargetProvenance>,
 }
 impl PressureChannelTrial {
+    /// Immutable solver-generated diagnostics used for acceptance.
+    ///
+    /// ```compile_fail
+    /// use hemo_solver_3d::pressure_channel::PressureChannelTrial;
+    /// fn alter(trial: &mut PressureChannelTrial) {
+    ///     trial.diagnostics().maximum_mach = 0.0;
+    /// }
+    /// ```
+    pub fn diagnostics(&self) -> &ChannelDiagnostics {
+        &self.diagnostics
+    }
     pub fn state(&self) -> &PressureChannelState {
         &self.state
     }
@@ -111,8 +123,9 @@ impl PressureChannelTrial {
         }
         Ok(())
     }
-    pub fn commit(self, limits: ChannelAcceptance) -> Result<PressureChannelState> {
+    pub fn commit(mut self, limits: ChannelAcceptance) -> Result<PressureChannelState> {
         self.validate(limits)?;
+        self.state.committed = true;
         Ok(self.state)
     }
 
@@ -305,7 +318,13 @@ impl PressureChannelState {
             shifted,
             steps,
             collision_mode: CollisionMode::Legacy,
+            committed: true,
         })
+    }
+    /// Whether this state can be advanced as a committed starting state.
+    /// Explicit raw-population restoration remains caller-provenanced.
+    pub fn is_committed(&self) -> bool {
+        self.committed
     }
     /// Initialize a reference-grid field from density ratios and SI velocities.
     /// Correct the represented f32 density in the rest population; rounding
@@ -447,6 +466,13 @@ impl PressureChannelState {
         schedule: &[PressureSample],
         cancelled: impl Fn() -> bool + Sync,
     ) -> std::result::Result<PressureChannelTrial, Failure> {
+        if !self.committed {
+            return Err(Failure::new(
+                Error::InvalidInput("pressure channel staged state"),
+                0,
+                None,
+            ));
+        }
         let cfg = &self.config;
         let count = schedule.len();
         cfg.check_steps(count)
@@ -683,6 +709,7 @@ impl PressureChannelState {
                 shifted: old,
                 steps: end,
                 collision_mode: self.collision_mode,
+                committed: false,
             },
             diagnostics: ChannelDiagnostics {
                 steps: count,

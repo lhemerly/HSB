@@ -71,7 +71,7 @@ fn run(
     let trial = state
         .trial_cpu(&target, || false)
         .map_err(|e| format!("trial: {e}"))?;
-    let d = trial.diagnostics.clone();
+    let d = trial.diagnostics().clone();
     let state = trial.commit(ChannelAcceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_balance_residual: 1e-8,

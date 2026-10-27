@@ -141,6 +141,330 @@ fn synthetic_manifest() -> Value {
 }
 
 #[tokio::test]
+async fn synthetic_sensitivity_is_authenticated_bounded_and_stateless() {
+    let h = Harness::new(Default::default());
+    let path = "/v1/research/circuit-sensitivity";
+    let polls = Arc::new(AtomicUsize::new(0));
+    let mut unauth = req("POST", path, None, counted_pending(polls.clone()));
+    unauth
+        .headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    decoded(h.app(), unauth, StatusCode::UNAUTHORIZED).await;
+    assert_eq!(polls.load(Ordering::SeqCst), 0);
+
+    let mut manifest = synthetic_manifest();
+    manifest["scenarios"].as_array_mut().unwrap().truncate(1);
+    manifest["candidates"].as_array_mut().unwrap().truncate(1);
+    manifest["plan"]["cycles"] = json!(3);
+    manifest["plan"]["samples_per_cycle"] = json!(4);
+    let selection = json!({"schema_version":1,"metrics":[{
+        "id":"shunt","kind":"mean_connection_flow","index":8,"change_tolerance":0.0
+    }]});
+    let input = json!({"manifest":manifest,"selection":selection});
+    let request: hemo_research::ServiceSensitivityRequest =
+        serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_service_sensitivity(&request).unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", path, input.clone()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(response, expected);
+    assert_eq!(response["sensitivity"]["clinical_validation"], false);
+    assert!(response["sensitivity"]["candidates"][0]["metrics"][0]["change_summary"].is_object());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+
+    let mut invalid = input.clone();
+    invalid["selection"]["metrics"][0]["index"] = json!(999);
+    decoded(
+        h.app(),
+        json_req("POST", path, invalid),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut over_budget = input.clone();
+    over_budget["manifest"]["plan"]["integrator"]["maximum_attempts"] = json!(2_400_001);
+    decoded(
+        h.app(),
+        json_req("POST", path, over_budget),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut exhausted = input.clone();
+    exhausted["manifest"]["plan"]["integrator"]["maximum_attempts"] = json!(1);
+    let partial = decoded(h.app(), json_req("POST", path, exhausted), StatusCode::OK).await;
+    let metric = &partial["sensitivity"]["candidates"][0]["metrics"][0];
+    assert_eq!(metric["complete"], false);
+    assert!(metric["change_summary"]["classification"].is_null());
+    assert!(metric["scenario_pairs"][0]["change_class"].is_null());
+    let small = Harness::new(ApiOptions {
+        export_bytes: 64,
+        ..Default::default()
+    });
+    decoded(
+        small.app(),
+        json_req("POST", path, input.clone()),
+        StatusCode::PAYLOAD_TOO_LARGE,
+    )
+    .await;
+    let mut unknown = input;
+    unknown["patient_name"] = json!("SECRET-SENTINEL");
+    let error = decoded(
+        h.app(),
+        json_req("POST", path, unknown),
+        StatusCode::BAD_REQUEST,
+    )
+    .await;
+    assert!(!error.to_string().contains("SECRET-SENTINEL"));
+}
+
+#[tokio::test]
+async fn synthetic_sensitivity_classifies_a_numerically_passing_pair() {
+    let h = Harness::new(Default::default());
+    let mut manifest = synthetic_manifest();
+    manifest["scenarios"].as_array_mut().unwrap().truncate(1);
+    manifest["candidates"].as_array_mut().unwrap().truncate(1);
+    let input = json!({"manifest":manifest,"selection":{"schema_version":1,"metrics":[{
+        "id":"ratio","kind":"mean_connection_flow_ratio","index":5,
+        "denominator_index":1,"minimum_denominator_flow_m3_s":1e-8,"change_tolerance":0.01
+    }, {"id":"lv_mean","kind":"sampled_mean_pressure","index":0}]}});
+    let output = decoded(
+        h.app(),
+        json_req("POST", "/v1/research/circuit-sensitivity", input),
+        StatusCode::OK,
+    )
+    .await;
+    let metric = &output["sensitivity"]["candidates"][0]["metrics"][0];
+    let pair = &metric["scenario_pairs"][0];
+    assert_eq!(metric["complete"], true);
+    assert_eq!(
+        metric["change_summary"]["classification"],
+        "below_tolerance"
+    );
+    assert_eq!(pair["change_class"], "below_tolerance");
+    assert!((pair["baseline"].as_f64().unwrap() - 1.3999425813540054).abs() < 1e-5);
+    assert!((pair["candidate"].as_f64().unwrap() - 1.1099670060488387).abs() < 1e-5);
+    let mean = &output["sensitivity"]["candidates"][0]["metrics"][1];
+    assert_eq!(mean["complete"], true);
+    assert_eq!(mean["unit"], "Pa");
+    assert_eq!(mean["scenario_pairs"][0]["sample_count"], 201);
+    assert!(
+        (mean["scenario_pairs"][0]["baseline"].as_f64().unwrap() - 4187.6767803766115).abs() < 1e-5
+    );
+}
+
+#[tokio::test]
+async fn version_two_actions_are_authenticated_bounded_and_isolate_failures() {
+    let h = Harness::new(Default::default());
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["plan"]["cycles"] = json!(3);
+    input["manifest"]["plan"]["samples_per_cycle"] = json!(4);
+    input["manifest"]["candidates"].as_array_mut().unwrap().push(json!({
+        "id":"invalid","action":{"kind":"scale_chamber_elastance","compartment_index":999,"minimum_multiplier":1.0,"maximum_multiplier":1.0}
+    }));
+    let path = "/v1/research/circuit-action-sensitivity";
+    let polls = Arc::new(AtomicUsize::new(0));
+    let mut unauth = req("POST", path, None, counted_pending(polls.clone()));
+    unauth
+        .headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    decoded(h.app(), unauth, StatusCode::UNAUTHORIZED).await;
+    assert_eq!(polls.load(Ordering::SeqCst), 0);
+    let parsed: hemo_research::ServiceActionSensitivityRequest =
+        serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_action_service_sensitivity(&parsed).unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", path, input.clone()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(response, expected);
+    assert_eq!(
+        response["comparison"]["report"]["scenarios"][0]["candidates"][2]["outcome"]["status"],
+        "failed"
+    );
+    assert!(
+        response["sensitivity"]["candidates"][2]["metrics"][0]["change_summary"]["classification"]
+            .is_null()
+    );
+    let comparison = decoded(
+        h.app(),
+        json_req(
+            "POST",
+            "/v1/research/circuit-action-comparisons",
+            input["manifest"].clone(),
+        ),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(comparison, response["comparison"]);
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+    let mut invalid_selection = input.clone();
+    invalid_selection["selection"]["metrics"][0]["index"] = json!(999);
+    decoded(
+        h.app(),
+        json_req("POST", path, invalid_selection),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut version = input.clone();
+    version["manifest"]["schema_version"] = json!(1);
+    decoded(
+        h.app(),
+        json_req("POST", path, version),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut over_budget = input.clone();
+    over_budget["manifest"]["plan"]["integrator"]["maximum_attempts"] = json!(2_400_001);
+    decoded(
+        h.app(),
+        json_req("POST", path, over_budget),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let small = Harness::new(ApiOptions {
+        export_bytes: 64,
+        ..Default::default()
+    });
+    decoded(
+        small.app(),
+        json_req("POST", path, input.clone()),
+        StatusCode::PAYLOAD_TOO_LARGE,
+    )
+    .await;
+    let mut unknown = input;
+    unknown["manifest"]["patient_name"] = json!("SECRET-SENTINEL");
+    let error = decoded(
+        h.app(),
+        json_req("POST", path, unknown),
+        StatusCode::BAD_REQUEST,
+    )
+    .await;
+    assert!(!error.to_string().contains("SECRET-SENTINEL"));
+}
+
+#[tokio::test]
+async fn version_two_chamber_work_uses_candidate_pressure_law() {
+    let h = Harness::new(Default::default());
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-actions-sensitivity.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    let response = decoded(
+        h.app(),
+        json_req("POST", "/v1/research/circuit-action-sensitivity", input),
+        StatusCode::OK,
+    )
+    .await;
+    let metric = &response["sensitivity"]["candidates"][0]["metrics"][1];
+    let pair = &metric["scenario_pairs"][0];
+    assert_eq!(metric["complete"], true);
+    assert!((pair["baseline"].as_f64().unwrap() - 1.4198100535350693).abs() < 1e-6);
+    assert!((pair["candidate"].as_f64().unwrap() - 1.3955488612615357).abs() < 1e-6);
+    assert_eq!(pair["change_class"], "below_tolerance");
+}
+
+#[tokio::test]
+async fn version_two_vascular_action_isolated_and_contract_checked() {
+    let h = Harness::new(Default::default());
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-vascular-actions.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["plan"]["cycles"] = json!(3);
+    input["manifest"]["plan"]["samples_per_cycle"] = json!(4);
+    input["manifest"]["candidates"].as_array_mut().unwrap().push(json!({
+        "id":"wrong-kind","action":{"kind":"scale_vascular_compliance","compartment_index":0,"multiplier":2.0}
+    }));
+    let parsed: hemo_research::ServiceActionSensitivityRequest =
+        serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_action_service_sensitivity(&parsed).unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", "/v1/research/circuit-action-sensitivity", input),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(response, expected);
+    assert_eq!(
+        response["comparison"]["report"]["scenarios"][0]["candidates"][2]["outcome"]["status"],
+        "failed"
+    );
+    assert!(response["sensitivity"]["candidates"][2]["metrics"][1]["candidate"].is_null());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn version_two_vascular_pressure_uses_scaled_compliance() {
+    let h = Harness::new(Default::default());
+    let mut input: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-vascular-actions.json"
+    ))
+    .unwrap();
+    input["manifest"]["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .truncate(1);
+    input["manifest"]["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    let compartment = input["manifest"]["scenarios"][0]["compartments"][1].clone();
+    let compliance = compartment["pressure_law"]["compliance_m3_per_pa"]
+        .as_f64()
+        .unwrap()
+        * 2.;
+    let reference = compartment["pressure_law"]["reference_pressure_pa"]
+        .as_f64()
+        .unwrap();
+    let unstressed = compartment["unstressed_volume_m3"].as_f64().unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", "/v1/research/circuit-action-sensitivity", input),
+        StatusCode::OK,
+    )
+    .await;
+    let run = &response["comparison"]["report"]["scenarios"][0]["candidates"][0]["outcome"];
+    assert_eq!(run["status"], "passed_numerical_checks");
+    let volumes = run["data"]["trajectory"]["volumes_m3"].as_array().unwrap();
+    let samples = &volumes[volumes.len() - 201..];
+    let peak = samples
+        .iter()
+        .map(|v| reference + (v[1].as_f64().unwrap() - unstressed) / compliance)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let observed = run["data"]["summary"]["sampled_pressure_range_pa"][1][1]
+        .as_f64()
+        .unwrap();
+    assert!((observed - peak).abs() < 1e-8);
+    assert_eq!(
+        response["sensitivity"]["candidates"][0]["metrics"][1]["complete"],
+        true
+    );
+}
+
+#[tokio::test]
 async fn directional_circuit_comparison_matches_service_and_preserves_default() {
     let h = Harness::new(Default::default());
     let mut input = synthetic_manifest();
@@ -1659,4 +1983,118 @@ async fn closed_circulation_http_outputs_and_retained_provenance() {
     assert_eq!(case["simulations"][0]["solver"], "coupled0d1d");
     assert!(case.get("compartments").is_none());
     assert!(!case.to_string().contains("maximum_elastance"));
+}
+
+#[tokio::test]
+async fn dataset_download_rejects_invalid_custom_repository_bytes_without_leaking_them() {
+    use hemo_dataset::{DeidentifiedCase, Receipt, StoreError};
+    use std::sync::Mutex;
+
+    struct UntrustedRepository {
+        bytes: Mutex<Vec<u8>>,
+    }
+    impl DatasetRepository for UntrustedRepository {
+        fn put(&self, _: &DeidentifiedCase) -> Result<Receipt, StoreError> {
+            Err(StoreError::Conflict)
+        }
+        fn get_json(&self, _: Uuid) -> Result<Vec<u8>, StoreError> {
+            Ok(self.bytes.lock().unwrap().clone())
+        }
+        fn list(&self, _: Option<Uuid>, _: usize) -> Result<Vec<Uuid>, StoreError> {
+            Ok(Vec::new())
+        }
+    }
+    let source = Harness::new(ApiOptions::default());
+    let twin = source.insert();
+    let close = decoded(
+        source.app(),
+        req(
+            "DELETE",
+            &format!("/v1/twins/{twin}"),
+            Some(TOKEN_A),
+            Body::empty(),
+        ),
+        StatusCode::OK,
+    )
+    .await;
+    let case_id = Uuid::parse_str(close["state"]["receipt"]["case_id"].as_str().unwrap()).unwrap();
+    let original = source.repository.get_json(case_id).unwrap();
+    let path_on_disk = source
+        ._directory
+        .path()
+        .join("dataset")
+        .join(format!("{case_id}.json"));
+    let mut corrupted: Value = serde_json::from_slice(&original).unwrap();
+    corrupted["patient_name"] = "PRIVATE-SENTINEL".into();
+    std::fs::write(&path_on_disk, serde_json::to_vec(&corrupted).unwrap()).unwrap();
+    let case_path = format!("/v1/dataset/cases/{case_id}");
+    let response = source
+        .app()
+        .oneshot(req("GET", &case_path, None, Body::empty()))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let body = to_bytes(response.into_body(), 20_000_000).await.unwrap();
+    assert!(!String::from_utf8_lossy(&body).contains("PRIVATE-SENTINEL"));
+    std::fs::write(&path_on_disk, &original).unwrap();
+    assert_eq!(source.repository.get_json(case_id).unwrap(), original);
+    let repository = Arc::new(UntrustedRepository {
+        bytes: Mutex::new(original.clone()),
+    });
+    let dir = tempfile::tempdir().unwrap();
+    let auth = StaticTokens::new(vec![(TOKEN_A.to_owned().into(), OwnerId::default())]).unwrap();
+    let api = Api::new(
+        repository.clone(),
+        Arc::new(FileOutbox::open(dir.path().join("outbox")).unwrap()),
+        Arc::new(hemo_dataset::FileCheckpoints::open(dir.path().join("checkpoints")).unwrap()),
+        Arc::new(auth),
+        Arc::new(common::ManualClock::default()),
+        ApiOptions::default(),
+    )
+    .unwrap();
+    let path = format!("/v1/dataset/cases/{case_id}");
+    let response = api
+        .router()
+        .oneshot(req("GET", &path, None, Body::empty()))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        to_bytes(response.into_body(), 20_000_000)
+            .await
+            .unwrap()
+            .as_ref(),
+        original
+    );
+    let valid: Value = serde_json::from_slice(&original).unwrap();
+    let mut extra = valid.clone();
+    extra["patient_name"] = "PRIVATE-SENTINEL".into();
+    let mut wrong_id = valid.clone();
+    wrong_id["case_id"] = Uuid::new_v4().to_string().into();
+    let mut unrounded = valid.clone();
+    unrounded["inputs"]["cardiac_output_l_min"] = 5.123.into();
+    let mut wrong_schema = valid.clone();
+    wrong_schema["schema_version"] = 1.into();
+    let duplicate = String::from_utf8(original).unwrap().replace(
+        "\"engine_version\":",
+        "\"engine_version\":\"9.9.9\",\"engine_version\":",
+    );
+    let mut invalid = vec![b"PRIVATE-SENTINEL".to_vec(), duplicate.into_bytes()];
+    invalid.extend(
+        [extra, wrong_id, unrounded, wrong_schema]
+            .iter()
+            .map(|v| serde_json::to_vec(v).unwrap()),
+    );
+    invalid.push(vec![b' '; 16 * 1024 * 1024 + 1]);
+    for bytes in invalid {
+        *repository.bytes.lock().unwrap() = bytes;
+        let response = api
+            .router()
+            .oneshot(req("GET", &path, None, Body::empty()))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let body = to_bytes(response.into_body(), 20_000_000).await.unwrap();
+        assert!(!String::from_utf8_lossy(&body).contains("PRIVATE-SENTINEL"));
+    }
 }

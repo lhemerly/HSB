@@ -275,6 +275,9 @@ impl CoupledState {
         volumes: [Volume; 2],
         initial_pressure_tolerance_pa: f64,
     ) -> Result<Self> {
+        if !channel.is_committed() {
+            return Err(Error::InvalidInput("pressure reservoir staged channel"));
+        }
         let ledger = CollisionSourceLedger {
             reference_channel_mass_kg: channel.interior_mass_kg()?,
             accumulated_absolute_collision_kg: 0.,
@@ -296,6 +299,9 @@ impl CoupledState {
         initial_pressure_tolerance_pa: f64,
         ledger: CollisionSourceLedger,
     ) -> Result<Self> {
+        if !channel.is_committed() {
+            return Err(Error::InvalidInput("pressure reservoir staged channel"));
+        }
         let collision_source = ledger.validate()?;
         if !initial_pressure_tolerance_pa.is_finite() || initial_pressure_tolerance_pa <= 0. {
             return Err(Error::InvalidInput("initial pressure tolerance"));
@@ -472,7 +478,7 @@ impl CoupledState {
         let p0 = self.pressures_pa()?;
         let probe_target = channel_target(&self.channel, p0)?;
         let probe = backend.trial(&self.channel, probe_target, cancelled)?;
-        let probe_diag = probe.diagnostics.clone();
+        let probe_diag = probe.diagnostics().clone();
         let probe_exchange = probe_diag.exchanges[0];
         probe.validate(limits.channel)?;
         let density = self.channel.config().density_kg_m3;
@@ -495,7 +501,7 @@ impl CoupledState {
             channel_target(&self.channel, target)?,
             cancelled,
         )?;
-        let d = trial.diagnostics.clone();
+        let d = trial.diagnostics().clone();
         let exchange = d.exchanges[0];
         let transfer_error = (exchange.inlet_outward_mass_kg
             - probe_exchange.inlet_outward_mass_kg)

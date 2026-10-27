@@ -45,6 +45,9 @@ fn schemas() -> Map<String, Value> {
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<hemo_research::Manifest>(&mut input);
+    register::<hemo_research::ServiceSensitivityRequest>(&mut input);
+    register::<hemo_research::ActionManifest>(&mut input);
+    register::<hemo_research::ServiceActionSensitivityRequest>(&mut input);
     let mut output = settings.for_serialize().into_generator();
     register::<CreatedTwin>(&mut output);
     register::<StatusInfo>(&mut output);
@@ -58,6 +61,9 @@ fn schemas() -> Map<String, Value> {
     register::<ErrorBody>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
+    register::<hemo_research::wire::ServiceSensitivityResponse>(&mut output);
+    register::<hemo_research::wire::ServiceActionResponse>(&mut output);
+    register::<hemo_research::wire::ServiceActionSensitivityResponse>(&mut output);
     let mut schemas = input.take_definitions(false);
     for (name, schema) in output.take_definitions(false) {
         if let Some(previous) = schemas.insert(name.clone(), schema.clone()) {
@@ -203,6 +209,27 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("ServiceResponse"),
         ),
+        Endpoint::ResearchSensitivity => (
+            "analyzeSyntheticCircuitSensitivity",
+            "Run a synthetic comparison with paired scenario analysis",
+            "Authenticated and bounded synthetic research input. Runs the comparison and its selected paired analysis together; no twin or retained case is created. Tolerances are caller-selected and do not establish clinical significance. Failed or undefined pairs do not yield a complete classification. Disconnect cannot preempt an admitted solve.",
+            "200",
+            reference("ServiceSensitivityResponse"),
+        ),
+        Endpoint::ResearchActionComparison => (
+            "compareSyntheticCircuitActions",
+            "Compare version-2 synthetic circuit actions",
+            "Authenticated and bounded synthetic research input. Explicit connection and chamber-elastance changes are model parameters, not clinically validated interventions. No twin or retained case is created. Disconnect cannot preempt an admitted solve.",
+            "200",
+            reference("ServiceActionResponse"),
+        ),
+        Endpoint::ResearchActionSensitivity => (
+            "analyzeSyntheticCircuitActions",
+            "Compare and analyze version-2 synthetic circuit actions",
+            "Authenticated and bounded synthetic input. The analysis reconstructs candidate chamber pressure laws for pressure-volume work; invalid or incomplete pairs do not produce an overall classification. Tolerances are caller-selected, not clinical thresholds. No twin or retained case is created.",
+            "200",
+            reference("ServiceActionSensitivityResponse"),
+        ),
         Endpoint::Policy => (
             "getDataPolicy",
             "Read the retention disclosure",
@@ -227,7 +254,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::Case => (
             "getDatasetCase",
             "Download an immutable scientific case",
-            "Exact stored JSON bytes, with independent case identity and no patient identifiers or raw spatial coordinates. License/attribution metadata and external hosting remain pending.",
+            "Exact stored JSON bytes are returned only after strict generalized-case and requested-identity validation; invalid records return 503. License/attribution metadata and external hosting remain pending.",
             "200",
             reference("DeidentifiedCase"),
         ),
@@ -271,7 +298,10 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
         Endpoint::Create => &[400, 401, 408, 413, 422, 428, 501, 503, 500],
-        Endpoint::ResearchComparison => &[400, 401, 408, 413, 415, 422, 503, 500],
+        Endpoint::ResearchComparison
+        | Endpoint::ResearchSensitivity
+        | Endpoint::ResearchActionComparison
+        | Endpoint::ResearchActionSensitivity => &[400, 401, 408, 413, 415, 422, 503, 500],
         Endpoint::Intervene | Endpoint::Simulate => {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
@@ -342,6 +372,15 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::Simulate => operation["requestBody"] = body(reference("RunInput")),
         Endpoint::ResearchComparison => {
             operation["requestBody"] = body(reference("SyntheticCircuitManifest"))
+        }
+        Endpoint::ResearchSensitivity => {
+            operation["requestBody"] = body(reference("ServiceSensitivityRequest"))
+        }
+        Endpoint::ResearchActionComparison => {
+            operation["requestBody"] = body(reference("ActionManifest"))
+        }
+        Endpoint::ResearchActionSensitivity => {
+            operation["requestBody"] = body(reference("ServiceActionSensitivityRequest"))
         }
         Endpoint::Close => {
             operation["responses"]["202"] = response(

@@ -149,7 +149,7 @@ fn run(
     if state.shifted_populations() != before {
         return Err("committed state mutated".into());
     }
-    let diag = trial.diagnostics.clone();
+    let diag = trial.diagnostics().clone();
     let state = trial.commit(ChannelAcceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_balance_residual: 1e-8,

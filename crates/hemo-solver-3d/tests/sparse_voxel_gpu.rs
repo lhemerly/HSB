@@ -92,7 +92,14 @@ fn hardware_sparse_matches_cpu_dense_and_split_preserves_state() {
                         .unwrap();
                     let (trial, timing) = gpu.trial(&state, steps, || false).unwrap();
                     assert!(timing.allocated_buffer_bytes <= 128 * 1024 * 1024);
+                    if steps == 1 {
+                        let staged = trial.state().clone();
+                        assert!(!staged.is_committed());
+                        assert!(gpu.trial(&staged, 1, || false).is_err());
+                        assert!(staged.trial_cpu(1, || false).is_err());
+                    }
                     let actual = trial.commit(acceptance()).unwrap();
+                    assert!(actual.is_committed());
                     compare(&cpu, &actual);
                     let (dense_trial, _) = dense_gpu.trial(&dense, steps, || false).unwrap();
                     let dense_actual = dense_trial.commit(acceptance()).unwrap();

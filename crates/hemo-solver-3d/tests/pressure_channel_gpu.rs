@@ -64,15 +64,17 @@ fn compact_retarget_matches_full_gpu_trial_and_checks_provenance() {
         let state = initial.clone().with_collision_mode(mode);
         let probe = gpu.trial(&state, &samples[..1], || false).unwrap().0;
         probe.validate(limits()).unwrap();
+        assert!(!probe.state().is_committed());
         let (corrected, timing) = gpu.retarget(probe, samples[1], || false).unwrap();
+        assert!(!corrected.state().is_committed());
         let full = gpu.trial(&state, &samples[1..2], || false).unwrap().0;
         assert_eq!(
             corrected.state().shifted_populations(),
             full.state().shifted_populations()
         );
         assert_eq!(
-            format!("{:?}", corrected.diagnostics),
-            format!("{:?}", full.diagnostics)
+            format!("{:?}", corrected.diagnostics()),
+            format!("{:?}", full.diagnostics())
         );
         assert!(timing.allocated_buffer_bytes < 128 * 1024 * 1024);
         assert_eq!(
@@ -188,11 +190,11 @@ fn noncubic_asymmetric_parity_split_cancellation_and_rejection() {
                 })
                 .sum::<f64>()
         };
-        assert!((total(&cpu.diagnostics) - total(&gpu_trial.diagnostics)).abs() < 1e-11);
+        assert!((total(cpu.diagnostics()) - total(gpu_trial.diagnostics())).abs() < 1e-11);
     }
     assert!(
-        gpu_trial.diagnostics.mass_balance_residual_kg.abs()
-            / gpu_trial.diagnostics.initial_interior_mass_kg
+        gpu_trial.diagnostics().mass_balance_residual_kg.abs()
+            / gpu_trial.diagnostics().initial_interior_mass_kg
             <= 1e-8
     );
     let whole = gpu_trial.commit(limits()).unwrap();
@@ -293,4 +295,26 @@ fn simultaneous_use_rejects_without_mutation() {
     assert!(matches!(concurrent,Err(f) if matches!(f.cause,Error::ResourceLimit(_))));
     assert!(finished.is_ok());
     assert_eq!(state.shifted_populations(), before);
+}
+
+#[test]
+#[ignore = "requires hardware Vulkan"]
+fn staged_gpu_channel_cannot_advance_until_accepted() {
+    let initial = state();
+    let original = initial.shifted_populations().to_vec();
+    let gpu = PressureChannelGpu::new_vulkan().unwrap();
+    let sample = schedule(1);
+    let trial = gpu.trial(&initial, &sample, || false).unwrap().0;
+    let staged = trial.state().clone();
+    assert!(!staged.is_committed());
+    assert!(
+        matches!(staged.trial_cpu(&sample, || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    assert!(
+        matches!(gpu.trial(&staged, &sample, || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)) && e.completed_steps == 0)
+    );
+    let accepted = trial.commit(limits()).unwrap();
+    assert!(accepted.is_committed());
+    assert!(gpu.trial(&accepted, &sample, || false).is_ok());
+    assert_eq!(initial.shifted_populations(), original);
 }

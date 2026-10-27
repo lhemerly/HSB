@@ -314,13 +314,24 @@ pub struct Acceptance {
 #[derive(Debug)]
 pub struct Trial {
     state: PressureState,
-    pub diagnostics: Diagnostics,
+    diagnostics: Diagnostics,
 }
 impl Trial {
+    /// Solver-produced diagnostics; editing a cloned report cannot change acceptance.
+    ///
+    /// ```compile_fail
+    /// use hemo_solver_3d::voxel::sparse::pressure::Trial;
+    /// fn alter(trial: &mut Trial) {
+    ///     trial.diagnostics().maximum_mach = 0.0;
+    /// }
+    /// ```
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.diagnostics
+    }
     pub fn state(&self) -> &PressureState {
         &self.state
     }
-    pub fn commit(self, limit: Acceptance) -> Result<PressureState> {
+    pub fn commit(mut self, limit: Acceptance) -> Result<PressureState> {
         if !limit.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&limit.maximum_mach)
             || !limit.maximum_relative_mass_balance_residual.is_finite()
@@ -335,11 +346,15 @@ impl Trial {
         {
             return Err(Error::Numerical("pressure boundary trial acceptance"));
         }
+        self.state.state.committed = true;
         Ok(self.state)
     }
 }
 impl PressureState {
     pub fn new(domain: PressureDomain, state: SparseState) -> Result<Self> {
+        if !state.is_committed() {
+            return Err(Error::InvalidInput("sparse voxel staged state"));
+        }
         if !Arc::ptr_eq(&domain.inner.base.inner, &state.domain.inner) {
             return Err(Error::InvalidInput("pressure boundary state topology"));
         }
@@ -351,6 +366,10 @@ impl PressureState {
             }
         }
         Ok(Self { domain, state })
+    }
+    /// True if the underlying compact state has been committed.
+    pub fn is_committed(&self) -> bool {
+        self.state.is_committed()
     }
     pub fn sparse(&self) -> &SparseState {
         &self.state
@@ -374,6 +393,13 @@ impl PressureState {
         schedule: &[Vec<PortPressure>],
         cancelled: impl Fn() -> bool,
     ) -> std::result::Result<Trial, Failure> {
+        if !self.is_committed() {
+            return Err(Failure::new(
+                Error::InvalidInput("pressure boundary staged state"),
+                0,
+                None,
+            ));
+        }
         let count = schedule.len();
         let domain = &self.domain.inner;
         let cfg = domain.base.config();
@@ -588,9 +614,10 @@ impl PressureState {
                 None,
             ));
         }
-        let state = SparseState::from_shifted(domain.base.clone(), old, end)
+        let mut state = SparseState::from_shifted(domain.base.clone(), old, end)
             .map_err(|e| Failure::new(e, count, None))?
             .with_collision_mode(self.state.mode);
+        state.committed = false;
         Ok(Trial {
             state: Self {
                 domain: self.domain.clone(),

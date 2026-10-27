@@ -52,10 +52,10 @@ fn stationary_uniform_equilibrium_preserves_mass_and_independence() {
         assert_eq!(initial.populations(), snapshot);
         assert_eq!(a.state().populations(), b.state().populations());
         assert!(
-            (a.diagnostics.final_mass_lattice / a.diagnostics.initial_mass_lattice - 1.).abs()
+            (a.diagnostics().final_mass_lattice / a.diagnostics().initial_mass_lattice - 1.).abs()
                 < 2e-5
         );
-        assert!(a.diagnostics.maximum_mach < 1e-6);
+        assert!(a.diagnostics().maximum_mach < 1e-6);
         assert!(
             a.state()
                 .fields()
@@ -130,7 +130,16 @@ fn cancellation_and_failed_acceptance_never_mutate_committed_state() {
     ));
     assert_eq!(initial.populations(), before);
     let trial = initial.trial_cpu(4, || false).unwrap();
-    assert!(trial.diagnostics.maximum_mach > 0.);
+    let staged = trial.state().clone();
+    assert!(!staged.is_committed());
+    assert!(matches!(
+        staged.trial_cpu(1, || false),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(trial.diagnostics().maximum_mach > 0.);
+    let mut detached = *trial.diagnostics();
+    detached.maximum_mach = 0.;
+    assert_eq!(detached.maximum_mach, 0.);
     assert!(matches!(
         trial.commit(Acceptance {
             maximum_mach: 0.,
@@ -140,6 +149,13 @@ fn cancellation_and_failed_acceptance_never_mutate_committed_state() {
     ));
     assert_eq!(initial.populations(), before);
     assert_eq!(initial.steps(), 0);
+    let accepted = initial
+        .trial_cpu(4, || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    assert!(accepted.is_committed());
+    assert!(accepted.trial_cpu(1, || false).is_ok());
 }
 
 #[test]
@@ -165,6 +181,12 @@ fn hardware_one_step_matches_cpu_and_rejects_cancelled_trial() {
     ));
     let cpu = initial.trial_cpu(1, || false).unwrap();
     let (device, timing) = gpu.trial(&initial, 1, || false).unwrap();
+    let staged = device.state().clone();
+    assert!(!staged.is_committed());
+    assert!(matches!(
+        gpu.trial(&staged, 1, || false),
+        Err(Error::InvalidInput(_))
+    ));
     assert_eq!(initial.populations(), before);
     for (&a, &b) in cpu
         .state()
@@ -176,5 +198,7 @@ fn hardware_one_step_matches_cpu_and_rejects_cancelled_trial() {
     }
     assert!(timing.allocated_buffer_bytes < 128 * 1024 * 1024);
     cpu.commit(limits()).unwrap();
-    device.commit(limits()).unwrap();
+    let accepted = device.commit(limits()).unwrap();
+    assert!(accepted.is_committed());
+    assert!(gpu.trial(&accepted, 1, || false).is_ok());
 }
