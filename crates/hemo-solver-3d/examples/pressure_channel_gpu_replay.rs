@@ -2,7 +2,8 @@
 use hemo_solver_3d::{
     Config, Q,
     pressure_channel::{
-        ChannelAcceptance, PressureChannelState, PressureSample, gpu::PressureChannelGpu,
+        ChannelAcceptance, CollisionMode, PressureChannelState, PressureSample,
+        gpu::PressureChannelGpu,
     },
 };
 use serde_json::{Value, json};
@@ -103,14 +104,20 @@ fn run(
             outlet_pa: f64::from(p[1]) * scale,
         })
         .collect();
-    let state = PressureChannelState::from_shifted(c, g.clone(), 0)?;
+    let state = PressureChannelState::from_shifted(c, g.clone(), 0)?.with_collision_mode(
+        if backend.ends_with("-corrected") {
+            CollisionMode::RestMassCorrection
+        } else {
+            CollisionMode::Legacy
+        },
+    );
     let before = state.shifted_populations().to_vec();
     let (trial, identity, timing): (
         hemo_solver_3d::pressure_channel::PressureChannelTrial,
         Value,
         Value,
     ) = match backend {
-        "cpu" => {
+        "cpu" | "cpu-corrected" => {
             let solve = Instant::now();
             let t = state
                 .trial_cpu(&samples, || false)
@@ -121,7 +128,7 @@ fn run(
                 json!({"solve_s":solve.elapsed().as_secs_f64()}),
             )
         }
-        "vulkan" => {
+        "vulkan" | "vulkan-corrected" => {
             let setup = Instant::now();
             let gpu = PressureChannelGpu::new_vulkan()?;
             let setup_s = setup.elapsed().as_secs_f64();
@@ -156,7 +163,7 @@ fn run(
     let report = json!({"schema":"pressure-channel-gpu-replay-v1","dimensions":dims,"steps":state.steps(),"time_s":state.time_s(),"spacing_m":state.config().spacing_m,
        "timestep_s":state.config().timestep_s,"density_scale_kg_m3":state.config().density_kg_m3,"initial_interior_mass_kg":diag.initial_interior_mass_kg,
        "final_interior_mass_kg":diag.final_interior_mass_kg,"mass_balance_residual_kg":diag.mass_balance_residual_kg,
-       "maximum_mach":diag.maximum_mach,"exchanges":x,"backend":identity,"timing":timing,"total_wall_s":start.elapsed().as_secs_f64(),"clinical_acceptance":false});
+       "maximum_mach":diag.maximum_mach,"exchanges":x,"backend":identity,"collision_mode":format!("{:?}",state.collision_mode()),"timing":timing,"total_wall_s":start.elapsed().as_secs_f64(),"clinical_acceptance":false});
     serde_json::to_writer_pretty(File::create(out.join("report.json"))?, &report)?;
     Ok(())
 }

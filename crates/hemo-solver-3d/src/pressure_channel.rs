@@ -23,6 +23,15 @@ pub struct PressureChannelState {
     config: Config,
     shifted: Vec<f32>,
     steps: usize,
+    collision_mode: CollisionMode,
+}
+
+/// Experimental rest-population mass correction is explicit and opt-in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CollisionMode {
+    #[default]
+    Legacy,
+    RestMassCorrection,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -206,9 +215,12 @@ impl PressureChannelState {
             config,
             shifted,
             steps,
+            collision_mode: CollisionMode::Legacy,
         })
     }
     /// Initialize a reference-grid field from density ratios and SI velocities.
+    /// Correct the represented f32 density in the rest population; rounding
+    /// still bounds the accuracy, especially for nonzero velocities.
     pub fn initialize(
         config: Config,
         relative_density: &[f64],
@@ -236,6 +248,9 @@ impl PressureChannelState {
             for q in 0..Q {
                 shifted.push(eq(q, (rho - 1.) as f32, u));
             }
+            let start = shifted.len() - Q;
+            let (represented_density, _) = physical(&shifted[start..])?;
+            shifted[start] += (rho - represented_density) as f32;
         }
         Self::from_shifted(config, shifted, 0)
     }
@@ -244,6 +259,14 @@ impl PressureChannelState {
     }
     pub fn shifted_populations(&self) -> &[f32] {
         &self.shifted
+    }
+    /// Select collision behavior for future trials without changing the fields.
+    pub fn with_collision_mode(mut self, mode: CollisionMode) -> Self {
+        self.collision_mode = mode;
+        self
+    }
+    pub fn collision_mode(&self) -> CollisionMode {
+        self.collision_mode
     }
     pub fn steps(&self) -> usize {
         self.steps
@@ -286,6 +309,15 @@ impl PressureChannelState {
             .enumerate()
             .filter(|(i, _)| i % nx > 0 && i % nx + 1 < nx)
             .try_fold(0., |sum, (_, v)| Ok(sum + physical(v)?.0))
+    }
+    /// Mass of interior nodes in kg; prescribed boundary nodes are excluded.
+    pub fn interior_mass_kg(&self) -> Result<f64> {
+        let (_, _, scale) = validate_config(&self.config)?;
+        let mass = self.interior_mass(&self.shifted)? * scale;
+        if !mass.is_finite() || mass <= 0. {
+            return Err(Error::Numerical("pressure channel interior mass"));
+        }
+        Ok(mass)
     }
     /// Schedules are sampled at the end of each step. Cancellation is a pure,
     /// thread-safe observation; failed or uncommitted trials leave `self` intact.
@@ -416,9 +448,22 @@ impl PressureChannelState {
                             }
                         }
                         let (rho, u) = moments(&g).map_err(|e| (Some(cell), e))?;
+                        let mut correction_sum = 0f32;
+                        let mut compensation = 0f32;
                         for q in 0..Q {
                             out[q] = g[q] - p.omega * (g[q] - eq(q, rho, u));
                             totals.collision += f64::from(out[q]) - f64::from(g[q]);
+                            if self.collision_mode == CollisionMode::RestMassCorrection {
+                                let y = (out[q] - g[q]) - compensation;
+                                let t = correction_sum + y;
+                                compensation = (t - correction_sum) - y;
+                                correction_sum = t;
+                            }
+                        }
+                        if self.collision_mode == CollisionMode::RestMassCorrection {
+                            let before = out[0];
+                            out[0] -= correction_sum;
+                            totals.collision += f64::from(out[0]) - f64::from(before);
                         }
                         let (_, u) = moments(out).map_err(|e| (Some(cell), e))?;
                         totals.max_u2 = totals.max_u2.max(u.iter().map(|v| v * v).sum());
@@ -511,6 +556,7 @@ impl PressureChannelState {
                 config: cfg.clone(),
                 shifted: old,
                 steps: end,
+                collision_mode: self.collision_mode,
             },
             diagnostics: ChannelDiagnostics {
                 steps: count,

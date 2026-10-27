@@ -1,0 +1,329 @@
+{
+  "schema": "pressure-reservoir-precision-diagnostic-v1",
+  "passed": true,
+  "checks": {
+    "complete": true,
+    "source_unchanged": true,
+    "resources": true
+  },
+  "issues": [],
+  "rows": [
+    {
+      "command": [
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/pressure-reservoir-f64",
+        "data/direct-flow-validation/pressure-reservoir-initialization-followup-v1/coupled-16-363/initial.f32",
+        "363",
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/coupled-16-363"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.4366241679817904,
+      "peak_rss_kib": 22132,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "coupled-16-363",
+      "passed": true,
+      "checks": {
+        "steps": true,
+        "finite_positive": true,
+        "mass": true,
+        "mach": true,
+        "phase_consistency": true
+      },
+      "metrics": {
+        "common_time_pressure_difference_max": 8.96876611496585e-08,
+        "common_time_flow_difference_max": 9.588154035421516e-07,
+        "phase_pressure_difference_max": 8.96876611496585e-08,
+        "phase_flow_difference_max": 8.686123315652668e-07,
+        "max_global_mass_relative": 7.612927233959835e-17,
+        "max_mach": 0.06156338661834336,
+        "samples": [
+          {
+            "step": 91,
+            "pressure_difference_pa": 0.3684541369081943,
+            "f32_pressure_difference_pa": 0.36845413681712125,
+            "reference_pressure_difference_pa": 0.3684251514737755,
+            "outlet_flow_m3_s": 6.237641825489061e-08,
+            "f32_outlet_flow_m3_s": 6.237642916468757e-08,
+            "reference_midpoint_flow_m3_s": 6.258925202176454e-08
+          },
+          {
+            "step": 182,
+            "pressure_difference_pa": 0.35064000231962256,
+            "f32_pressure_difference_pa": 0.3506399980684116,
+            "reference_pressure_difference_pa": 0.3505636884421549,
+            "outlet_flow_m3_s": 1.1297033576403879e-07,
+            "f32_outlet_flow_m3_s": 1.1297035807117934e-07,
+            "reference_midpoint_flow_m3_s": 1.132264651969378e-07
+          },
+          {
+            "step": 272,
+            "pressure_difference_pa": 0.3240511593807197,
+            "f32_pressure_difference_pa": 0.32405114722315415,
+            "reference_pressure_difference_pa": 0.32392298656964336,
+            "outlet_flow_m3_s": 1.5308365852751663e-07,
+            "f32_outlet_flow_m3_s": 1.5308372945117297e-07,
+            "reference_midpoint_flow_m3_s": 1.5334883710097188e-07
+          },
+          {
+            "step": 363,
+            "pressure_difference_pa": 0.29005599960120887,
+            "f32_pressure_difference_pa": 0.29005596596833594,
+            "reference_pressure_difference_pa": 0.28987487670863304,
+            "outlet_flow_m3_s": 1.8400400546613044e-07,
+            "f32_outlet_flow_m3_s": 1.8400416551921807e-07,
+            "reference_midpoint_flow_m3_s": 1.842629695813708e-07
+          }
+        ]
+      },
+      "report_sha256": "4b7d8c04ec069d3eeacb18556abc012fe1ab94028b4b77803493695f9ea839cb",
+      "final_sha256": "b4618d339927d214e936dc413b7154b57cc6a1326d5c0d772961a93cbfa280a0",
+      "initial_sha256": "b33a9cd0e40e7676c61bf663ca39a4183f84b76eb08b3354099dc2a7bf9ad1f9"
+    },
+    {
+      "command": [
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/pressure-reservoir-f64",
+        "data/direct-flow-validation/pressure-reservoir-initialization-followup-v1/coupled-16-726/initial.f32",
+        "726",
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/coupled-16-726"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.8691919250122737,
+      "peak_rss_kib": 23044,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "coupled-16-726",
+      "passed": true,
+      "checks": {
+        "steps": true,
+        "finite_positive": true,
+        "mass": true,
+        "mach": true,
+        "phase_consistency": true
+      },
+      "metrics": {
+        "common_time_pressure_difference_max": 2.1788459347860112e-07,
+        "common_time_flow_difference_max": 1.7913579216498463e-06,
+        "phase_pressure_difference_max": 2.1788459347860112e-07,
+        "phase_flow_difference_max": 1.7913579216498463e-06,
+        "max_global_mass_relative": 1.0853426104615848e-16,
+        "max_mach": 0.030753271765979986,
+        "samples": [
+          {
+            "step": 182,
+            "pressure_difference_pa": 0.36845699206755406,
+            "f32_pressure_difference_pa": 0.3684569906663041,
+            "reference_pressure_difference_pa": 0.3684251514737786,
+            "outlet_flow_m3_s": 6.251430299707035e-08,
+            "f32_outlet_flow_m3_s": 6.251432410015694e-08,
+            "reference_midpoint_flow_m3_s": 6.27431075966888e-08
+          },
+          {
+            "step": 363,
+            "pressure_difference_pa": 0.3507731646482256,
+            "f32_pressure_difference_pa": 0.3507731512964385,
+            "reference_pressure_difference_pa": 0.3506885934924284,
+            "outlet_flow_m3_s": 1.1281727857502894e-07,
+            "f32_outlet_flow_m3_s": 1.1281737220171634e-07,
+            "reference_midpoint_flow_m3_s": 1.1310150875900503e-07
+          },
+          {
+            "step": 545,
+            "pressure_difference_pa": 0.3238970439369514,
+            "f32_pressure_difference_pa": 0.3238970090823723,
+            "reference_pressure_difference_pa": 0.3237536830962926,
+            "outlet_flow_m3_s": 1.5335198547932486e-07,
+            "f32_outlet_flow_m3_s": 1.533521417346492e-07,
+            "reference_midpoint_flow_m3_s": 1.5364291427657322e-07
+          },
+          {
+            "step": 726,
+            "pressure_difference_pa": 0.29007485838615815,
+            "f32_pressure_difference_pa": 0.2900747766794356,
+            "reference_pressure_difference_pa": 0.28987487670863515,
+            "outlet_flow_m3_s": 1.8406714577547674e-07,
+            "f32_outlet_flow_m3_s": 1.8406747598506624e-07,
+            "reference_midpoint_flow_m3_s": 1.8433479178196295e-07
+          }
+        ]
+      },
+      "report_sha256": "fb6bdb212047e37a0ed971788a378c9dc5bbf2b80319940ca479ff690434f815",
+      "final_sha256": "deebf96d37d02f05857b2eb97d8182623f1fc9ad87273d81260d64bf17806c9b",
+      "initial_sha256": "a914e56ac2996989d84b0fa64e9758010839e8ff3a76e3a4b5eb48a8102a9eb5"
+    },
+    {
+      "command": [
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/pressure-reservoir-f64",
+        "data/direct-flow-validation/pressure-reservoir-initialization-followup-v1/coupled-16-1452/initial.f32",
+        "1452",
+        "data/direct-flow-validation/pressure-reservoir-precision-v1/coupled-16-1452"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.7183224000036716,
+      "peak_rss_kib": 25292,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "coupled-16-1452",
+      "passed": true,
+      "checks": {
+        "steps": true,
+        "finite_positive": true,
+        "mass": true,
+        "mach": true,
+        "phase_consistency": true
+      },
+      "metrics": {
+        "common_time_pressure_difference_max": 3.972132951446383e-07,
+        "common_time_flow_difference_max": 3.40576598265109e-06,
+        "phase_pressure_difference_max": 3.972132951446383e-07,
+        "phase_flow_difference_max": 3.0048446568562303e-06,
+        "max_global_mass_relative": 8.328215257075817e-17,
+        "max_mach": 0.015369494117049519,
+        "samples": [
+          {
+            "step": 363,
+            "pressure_difference_pa": 0.36849248779942323,
+            "f32_pressure_difference_pa": 0.36849248486256353,
+            "reference_pressure_difference_pa": 0.36845976304374084,
+            "outlet_flow_m3_s": 6.243042302207849e-08,
+            "f32_outlet_flow_m3_s": 6.243046277584653e-08,
+            "reference_midpoint_flow_m3_s": 6.266619058055491e-08
+          },
+          {
+            "step": 726,
+            "pressure_difference_pa": 0.35077750039943895,
+            "f32_pressure_difference_pa": 0.35077747897121303,
+            "reference_pressure_difference_pa": 0.3506885934924219,
+            "outlet_flow_m3_s": 1.1285952153060098e-07,
+            "f32_outlet_flow_m3_s": 1.128596525287139e-07,
+            "reference_midpoint_flow_m3_s": 1.131639964628904e-07
+          },
+          {
+            "step": 1089,
+            "pressure_difference_pa": 0.32399203592179693,
+            "f32_pressure_difference_pa": 0.3239919773509188,
+            "reference_pressure_difference_pa": 0.32383836180703107,
+            "outlet_flow_m3_s": 1.5326862981498498e-07,
+            "f32_outlet_flow_m3_s": 1.5326892673168913e-07,
+            "reference_midpoint_flow_m3_s": 1.5359394719249243e-07
+          },
+          {
+            "step": 1452,
+            "pressure_difference_pa": 0.29009412113510613,
+            "f32_pressure_difference_pa": 0.29009397218012045,
+            "reference_pressure_difference_pa": 0.2898748767086323,
+            "outlet_flow_m3_s": 1.8405607707416052e-07,
+            "f32_outlet_flow_m3_s": 1.8405663107940196e-07,
+            "reference_midpoint_flow_m3_s": 1.8437067625899331e-07
+          }
+        ]
+      },
+      "report_sha256": "ea699eececd4456b73c6648445df79b742fda1e9545957234b705fb3bf4d3c73",
+      "final_sha256": "14397c1fb1354728d06a86233c8e0fd5c6ce9a18c04b4a0eb5ad677fb73bbe7c",
+      "initial_sha256": "46a7344c4247f4b1241546d35c3ffbb6a65ce742856dfe6f708b3754538a91e9"
+    }
+  ],
+  "sensitivity": {
+    "pressure_differences": [
+      5.029009319808727e-05,
+      5.136733052794421e-05
+    ],
+    "pressure_trend": false,
+    "flow_differences": [
+      0.0003426641255687549,
+      6.007013422919303e-05
+    ],
+    "flow_trend": true
+  },
+  "reference_sha256": "a6d3e7de23dde02813c4b031d46dae2f7ff87cbae5a1ace07f96c02fbe2fdb01",
+  "prior_sha256": "ad3e71f8564c3b739d5b01e60dd96bcd1eba17abbdef8ca3fa45c7dc07ec6de6",
+  "source_sha256": {
+    "docs/pressure-reservoir-precision-diagnostic-plan.md": "a5300946d3fa370ae206813b3107a9e3b4d04324befd10d50bb5e676ba71bc38",
+    "docs/pressure-reservoir-initialization-followup-plan.md": "215d4e5338feebddfd76c436966bc339aa9b7e99e25307d9808281fa4ed0b8d1",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "d3d857d7de952ef8be14d48951cb944da74099d88118ff83bdf7c0451884157f",
+    "scripts/diagnose_pressure_reservoir_precision.py": "35a08ce3c91307d70ad5ff211c0e3d03634f33afcde574d7e4aa9cb8c3d630b8",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-3d/Cargo.toml": "ab065a9daed8a56edb67be7ad6fdb0cbf5fafa76b36ddc960e2c55dbae8ca21c",
+    "crates/hemo-solver-3d/src/lib.rs": "dd0bb47126d1ec3ca91bf0f83ba493662b1598c0bacb42c208934c4669a12f83",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/voxel.rs": "777b43cddc61839c9471e2c3123df1ef97434ee97ca059b1a34fd86c900af1aa",
+    "crates/hemo-solver-3d/src/pressure_channel.rs": "d1bda5d9b335eb1883dc80051aef2c092dcf28cf56b81b9372299ce773951932",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "3f9d44b2b7526938d141979e65cbb767058e66ddc0156482ca76b3c00d305433",
+    "crates/hemo-solver-3d/examples/taylor_seed.rs": "9af5c64770d8a9f37b46ef8898416ca48fa4f881e5937471e046e352c8b7a11a",
+    "crates/hemo-solver-3d/examples/voxel_observation_probe.rs": "269fdd7966cae4be8e5a4f51815eb30968532edf3205f08a85b9d4acccaa32ee",
+    "crates/hemo-solver-3d/examples/mixed_seed.rs": "d669ead821517aa3504b8e9f6f39dcc8e885b84407db66a15c1c6a293ba49937",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "111bd83adb24d8a960c42aec3a25a3ff9d3db34cb26815df35166e9cdab3db31",
+    "crates/hemo-solver-3d/examples/pressure_boundary_cpu.rs": "c1ce05d6607da911dc5239622a3aa6e5714293b03f390e6d0b57589ad4adeefe",
+    "crates/hemo-solver-3d/examples/pressure_boundary.wgsl": "15acbdc31156b9c51f5d235382110e89b8637b21b84e94c3df91e4e52983bf7e",
+    "crates/hemo-solver-3d/examples/pressure_boundary_vulkan.rs": "71bfbc1323027a7cba1d401342f8b3d68178f598ce53f265d4d5175693e48278",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure_cpu.rs": "65dfbcf7719c81a1fcd7e4bf2427281b2a973bc5359eeaac39bf62915365ffcd",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure_vulkan.rs": "3c190220e272d063cd7d86f1e388004dca46f00ac075d8152f19b083dbaf639d",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure.wgsl": "d69542bfe00c0dacebfdf5a40fe2607a805c092aa1d6bc2a0a2f4b3724b6ef7a",
+    "crates/hemo-solver-3d/examples/pressure_channel_replay.rs": "a88a818af15dc61ae0af86ac1f3e8bdaeb287e48f3b1db8142c97808b06ee7cc",
+    "crates/hemo-solver-3d/examples/pressure_channel_gpu_replay.rs": "2ca42dd6253cc9a640687cb84f06a8f9246ab71eae380db917d9353798b3353b",
+    "crates/hemo-solver-3d/examples/pressure_reservoir_f64.rs": "fc20c4c4854ef99230cd1dbe0653a61938d1c0ac280f586d3742d3a3dfdf2784",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-solver-3d/tests/pressure_channel.rs": "4093c413f6d2553d0bdcb626855c9d447d52d38d8cf4947f49a42c447f29753d",
+    "crates/hemo-solver-3d/tests/pressure_channel_gpu.rs": "bab9effd3d7e4ac142d400bf75242b1e009d7c41696c78a632857d377815f01a",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "754b6e84ed22e945ff7ad5ae07e3b5320e13e6452b1f2b8c1bff55509218a76d",
+    "crates/hemo-solver-3d/src/pressure_channel/step.wgsl": "5266537c0d2bdd2a1425f9c22f27145de1d98f25825731c1223d3aa68eec4fee",
+    "crates/hemo-solver-3d/src/pressure_channel/gpu.rs": "29890c4f34b627ab34b43002ad350449152f0ea993808aeb1715540aab505109"
+  },
+  "binary_sha256": "1fb270a2b62ba5292bce9dc07109201fa5d8262e8c463210da985a7968c0db30",
+  "build": {
+    "command": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--release",
+      "-p",
+      "hemo-solver-3d",
+      "--example",
+      "pressure_reservoir_f64",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "wall_s": 0.08126167597947642,
+    "peak_rss_kib": 61520,
+    "timed_out": false,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "64d0cbd4b7e4c6329fde55978dd3d261407b55f34c21add0feebf7e0575ee531",
+    "resource_passed": true
+  },
+  "wall_s": 3.1784625069994945,
+  "original_campaign_failed": true,
+  "clinical_acceptance": false
+}

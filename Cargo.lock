@@ -1879,6 +1879,7 @@ dependencies = [
  "hemo-solver-1d",
  "hemo-solver-3d",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

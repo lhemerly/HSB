@@ -3,7 +3,8 @@ use hemo_core::Error;
 use hemo_solver_3d::{
     Config,
     pressure_channel::{
-        ChannelAcceptance, PressureChannelState, PressureSample, gpu::PressureChannelGpu,
+        ChannelAcceptance, CollisionMode, PressureChannelState, PressureSample,
+        gpu::PressureChannelGpu,
     },
 };
 use std::sync::{
@@ -49,6 +50,59 @@ fn limits() -> ChannelAcceptance {
         maximum_mach: 0.15,
         maximum_relative_mass_balance_residual: 1e-8,
     }
+}
+
+#[test]
+#[ignore = "requires hardware Vulkan"]
+fn corrected_collision_parity_split_and_rollback() {
+    let state = state().with_collision_mode(CollisionMode::RestMassCorrection);
+    let before = state.shifted_populations().to_vec();
+    let samples = schedule(70);
+    let gpu = PressureChannelGpu::new_vulkan().unwrap();
+    let cpu = state.trial_cpu(&samples, || false).unwrap();
+    let (whole, _) = gpu.trial(&state, &samples, || false).unwrap();
+    for (c, g) in cpu
+        .state()
+        .fields()
+        .unwrap()
+        .iter()
+        .zip(whole.state().fields().unwrap())
+    {
+        assert!((c.pressure_pa - g.pressure_pa).abs() < 0.001);
+        for axis in 0..3 {
+            assert!((c.velocity_m_s[axis] - g.velocity_m_s[axis]).abs() < 1e-4);
+        }
+    }
+    let whole = whole.commit(limits()).unwrap();
+    let first = gpu
+        .trial(&state, &samples[..32], || false)
+        .unwrap()
+        .0
+        .commit(limits())
+        .unwrap();
+    let split = gpu
+        .trial(&first, &samples[32..], || false)
+        .unwrap()
+        .0
+        .commit(limits())
+        .unwrap();
+    assert_eq!(whole.collision_mode(), CollisionMode::RestMassCorrection);
+    assert_eq!(whole.shifted_populations(), split.shifted_populations());
+    assert!(matches!(gpu.trial(&state, &samples, || true), Err(e) if e.cause == Error::Cancelled));
+    let rejected = gpu
+        .trial(&state, &samples[..2], || false)
+        .unwrap()
+        .0
+        .commit(ChannelAcceptance {
+            maximum_mach: 0.,
+            maximum_relative_mass_balance_residual: 1e-8,
+        });
+    assert!(matches!(rejected, Err(Error::Numerical(_))));
+    assert!(
+        matches!(gpu.trial(&state, &[PressureSample { inlet_pa:f64::NAN, outlet_pa:0. }], || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+    );
+    assert_eq!(state.shifted_populations(), before);
+    assert_eq!(state.steps(), 0);
 }
 
 #[test]

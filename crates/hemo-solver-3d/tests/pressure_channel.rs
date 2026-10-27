@@ -1,7 +1,7 @@
 use hemo_core::Error;
 use hemo_solver_3d::{
     Config, MAX_STEPS, Q,
-    pressure_channel::{ChannelAcceptance, PressureChannelState, PressureSample},
+    pressure_channel::{ChannelAcceptance, CollisionMode, PressureChannelState, PressureSample},
 };
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -46,6 +46,104 @@ fn schedule() -> Vec<PressureSample> {
             outlet_pa: 0.,
         },
     ]
+}
+
+#[test]
+fn initialization_preserves_requested_density_and_velocity() {
+    let mut cfg = config();
+    cfg.timestep_s = 0.2 / 1452.;
+    let cells = cfg.cells().unwrap();
+    let ratios: Vec<_> = (0..cells)
+        .map(|i| [1., 1. - 1e-5, 1. + 1e-5][i % 3])
+        .collect();
+    let velocities: Vec<_> = (0..cells)
+        .map(|i| {
+            if i % 2 == 0 {
+                [0.; 3]
+            } else {
+                [0.03, -0.02, 0.01]
+            }
+        })
+        .collect();
+    let state = PressureChannelState::initialize(cfg.clone(), &ratios, &velocities).unwrap();
+    for ((field, rho), velocity) in state.fields().unwrap().iter().zip(&ratios).zip(&velocities) {
+        assert!((field.density_kg_m3 / cfg.density_kg_m3 - rho).abs() < 1e-9);
+        for (observed, requested) in field.velocity_m_s.iter().zip(velocity) {
+            assert!((observed - requested).abs() < 1e-7);
+        }
+        if *velocity == [0.; 3] {
+            let scale = cfg.density_kg_m3 * (cfg.spacing_m / cfg.timestep_s).powi(2) / 3.;
+            assert!((field.pressure_pa - (rho - 1.) * scale).abs() < 1e-8);
+        }
+    }
+}
+
+#[test]
+fn collision_correction_is_opt_in_and_survives_split_trials() {
+    let legacy = initial();
+    let corrected = legacy
+        .clone()
+        .with_collision_mode(CollisionMode::RestMassCorrection);
+    assert_eq!(legacy.collision_mode(), CollisionMode::Legacy);
+    assert_eq!(
+        corrected.shifted_populations(),
+        legacy.shifted_populations()
+    );
+    let samples = vec![
+        PressureSample {
+            inlet_pa: 0.03,
+            outlet_pa: -0.02
+        };
+        32
+    ];
+    let a = legacy.trial_cpu(&samples, || false).unwrap();
+    let b = corrected.trial_cpu(&samples, || false).unwrap();
+    let sum = |trial: &hemo_solver_3d::pressure_channel::PressureChannelTrial| {
+        trial
+            .diagnostics
+            .exchanges
+            .iter()
+            .map(|e| e.collision_mass_change_kg)
+            .sum::<f64>()
+            .abs()
+    };
+    assert!(sum(&b) < sum(&a) * 0.1);
+    let whole = b.commit(limits()).unwrap();
+    let split = corrected
+        .trial_cpu(&samples[..16], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap()
+        .trial_cpu(&samples[16..], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    assert_eq!(whole.collision_mode(), CollisionMode::RestMassCorrection);
+    assert_eq!(whole.shifted_populations(), split.shifted_populations());
+    let restored = PressureChannelState::from_shifted(
+        whole.config().clone(),
+        whole.shifted_populations().to_vec(),
+        whole.steps(),
+    )
+    .unwrap();
+    assert_eq!(restored.collision_mode(), CollisionMode::Legacy);
+    let restored = restored.with_collision_mode(CollisionMode::RestMassCorrection);
+    let next = whole
+        .trial_cpu(&samples[..1], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    let replay = restored
+        .trial_cpu(&samples[..1], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    assert_eq!(next.shifted_populations(), replay.shifted_populations());
+    assert_eq!(corrected.steps(), 0);
+    assert_eq!(
+        corrected.shifted_populations(),
+        legacy.shifted_populations()
+    );
 }
 
 #[test]

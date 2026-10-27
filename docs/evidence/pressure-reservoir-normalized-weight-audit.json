@@ -1,0 +1,37 @@
+{
+  "schema": "pressure-reservoir-normalized-weight-audit-v1",
+  "passed": true,
+  "checks": {
+    "source_snapshots": true,
+    "binary": true,
+    "prior": true,
+    "seed_campaign": true,
+    "reference": true,
+    "normalized_weight_sum": true,
+    "report_hashes": true,
+    "initial_population": true,
+    "first_step": true,
+    "field_mass": true,
+    "ledger": true,
+    "closed_total": true,
+    "cumulative_metrics": true,
+    "sensitivity": true,
+    "no_issues": true
+  },
+  "issues": [],
+  "metrics": {
+    "max_initial_population_difference": 0.0,
+    "max_first_step_disagreement_kg": 2.510841524731108e-20,
+    "max_final_mass_disagreement_kg": 3.530433324155924e-18,
+    "max_ledger_disagreement_kg": 0.0,
+    "max_total_mass_minus_collision_kg": 2.2854462491092056e-16,
+    "max_collision_metric_disagreement_kg": 0.0,
+    "signed_pressure_changes": [
+      4.93567593480293e-05,
+      4.948278736982559e-05
+    ]
+  },
+  "campaign_sha256": "25fffd32eaa5416ec75b4899bba4bedfff20147d43dbfcb67742da7399ba0cdf",
+  "audit_script_sha256": "f1f4873a21275a2c2a1253c52b233386f387721b4198878a7a2aba2f32f72ad1",
+  "clinical_acceptance": false
+}

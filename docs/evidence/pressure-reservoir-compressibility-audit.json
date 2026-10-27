@@ -1,0 +1,98 @@
+{
+  "schema": "pressure-reservoir-compressibility-audit-v1",
+  "passed": true,
+  "checks": {
+    "first_failure_preserved": true,
+    "first_source_snapshots": true,
+    "first_binary": true,
+    "reference_hash": true,
+    "prior_hash": true,
+    "source_snapshots": true,
+    "binary": true,
+    "coarse_reference_matrix_exponential": true,
+    "report_hashes_and_invariants": true,
+    "convergence_reproduced": true,
+    "computed_comparisons": true,
+    "campaign_verdict": true
+  },
+  "issues": [],
+  "metrics": {
+    "max_matrix_pressure_normalized": 2.7459516702939107e-13,
+    "max_matrix_flow_normalized": 4.898549924433623e-13,
+    "max_eigenvector_condition": 2359.1869568736047,
+    "independent_refinement_differences": {
+      "363": {
+        "axial": {
+          "pressure": 6.913130223829e-07,
+          "flow": 2.882983156659944e-06
+        },
+        "modal": {
+          "pressure": 6.549041205635338e-08,
+          "flow": 1.9133486590500605e-07
+        },
+        "time": {
+          "pressure": 1.7615538657385816e-14,
+          "flow": 7.182609631721958e-15
+        }
+      },
+      "726": {
+        "axial": {
+          "pressure": 1.7289027054445683e-07,
+          "flow": 7.204799265929133e-07
+        },
+        "modal": {
+          "pressure": 6.55013698095767e-08,
+          "flow": 1.9149562330754966e-07
+        },
+        "time": {
+          "pressure": 2.0724163126336254e-14,
+          "flow": 1.2780063718722998e-14
+        }
+      },
+      "1452": {
+        "axial": {
+          "pressure": 4.3226513479766027e-08,
+          "flow": 1.8001363570327773e-07
+        },
+        "modal": {
+          "pressure": 6.550424321479416e-08,
+          "flow": 1.9139191802128643e-07
+        },
+        "time": {
+          "pressure": 4.026408835973901e-14,
+          "flow": 2.6129425705102293e-14
+        }
+      }
+    },
+    "model_pressure_sensitivity": [
+      4.355180419072605e-05,
+      1.0892004240462919e-05
+    ],
+    "model_pressure_signed_changes": [
+      -4.355180419072605e-05,
+      -1.0892004240462919e-05
+    ],
+    "model_pressure_signed_changes_by_refinement": {
+      "medium": [
+        -4.355180419072605e-05,
+        -1.0892004240462919e-05
+      ],
+      "axial": [
+        -4.4070226942564496e-05,
+        -1.102166799752761e-05
+      ],
+      "modal": [
+        -4.355181514847928e-05,
+        -1.0892007113868138e-05
+      ],
+      "time": [
+        -4.3551804212042335e-05,
+        -1.0892004197238236e-05
+      ]
+    }
+  },
+  "first_sha256": "7c079ec01f934f17bf38846f5d6d69534b3f0b9a0fed0dd045cb1cea4d1f0d6e",
+  "campaign_sha256": "f5d6ec69e7ffb7d2bc80f9aeef9c24f36c7b84f52f34188ebc613595ab596f75",
+  "audit_script_sha256": "c8b72ea3238ba80e0847c7f1449937e587dc5605bcdaaf42d10c3398392a7eb3",
+  "clinical_acceptance": false
+}

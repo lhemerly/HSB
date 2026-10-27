@@ -1,7 +1,7 @@
 //! Hardware Vulkan trial execution for aligned pressure-channel states.
 use super::{
-    ChannelDiagnostics, PressureChannelState, PressureChannelTrial, PressureSample, StepExchange,
-    moments, offset, validate_config,
+    ChannelDiagnostics, CollisionMode, PressureChannelState, PressureChannelTrial, PressureSample,
+    StepExchange, moments, offset, validate_config,
 };
 pub use crate::voxel::gpu::{Identity, Timing};
 use crate::{Q, voxel::Failure};
@@ -30,85 +30,6 @@ fn push_scopes(device: &wgpu::Device) {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::Config;
-    use std::sync::atomic::AtomicUsize;
-    fn state() -> PressureChannelState {
-        let cfg = Config {
-            dimensions: [8, 6, 5],
-            spacing_m: 0.0005,
-            timestep_s: 0.2 / 91.,
-            density_kg_m3: 1060.,
-            dynamic_viscosity_pa_s: 0.004,
-            acceleration_x_m_s2: 0.,
-            wall_y: true,
-        };
-        let cells = cfg.cells().unwrap();
-        PressureChannelState::initialize(cfg, &vec![1.; cells], &vec![[0.; 3]; cells]).unwrap()
-    }
-    fn schedule(n: usize) -> Vec<PressureSample> {
-        vec![
-            PressureSample {
-                inlet_pa: 0.05,
-                outlet_pa: -0.03
-            };
-            n
-        ]
-    }
-
-    #[test]
-    #[ignore = "requires hardware Vulkan"]
-    fn device_destroyed_before_trial_preserves_state() {
-        let state = state();
-        let before = state.shifted_populations().to_vec();
-        let gpu = PressureChannelGpu::new_vulkan().unwrap();
-        gpu.device.destroy();
-        let f = gpu.trial(&state, &schedule(1), || false).unwrap_err();
-        assert_eq!(f.completed_steps, 0);
-        assert_eq!(state.shifted_populations(), before);
-        assert_eq!(state.steps(), 0);
-    }
-
-    #[test]
-    #[ignore = "requires hardware Vulkan"]
-    fn device_destroyed_before_submission_preserves_state() {
-        let state = state();
-        let before = state.shifted_populations().to_vec();
-        let gpu = PressureChannelGpu::new_vulkan().unwrap();
-        let calls = AtomicUsize::new(0);
-        let result = gpu.trial(&state, &schedule(1), || {
-            if calls.fetch_add(1, Ordering::SeqCst) == 1 {
-                gpu.device.destroy();
-            }
-            false
-        });
-        assert!(result.is_err());
-        assert_eq!(state.shifted_populations(), before);
-        assert_eq!(state.steps(), 0);
-    }
-
-    #[test]
-    #[ignore = "requires hardware Vulkan"]
-    fn device_destroyed_after_chunk_reports_completed_steps() {
-        let state = state();
-        let before = state.shifted_populations().to_vec();
-        let gpu = PressureChannelGpu::new_vulkan().unwrap();
-        let calls = AtomicUsize::new(0);
-        let result = gpu
-            .trial(&state, &schedule(65), || {
-                if calls.fetch_add(1, Ordering::SeqCst) == 2 {
-                    gpu.device.destroy();
-                }
-                false
-            })
-            .unwrap_err();
-        assert_eq!(result.completed_steps, 64);
-        assert_eq!(state.shifted_populations(), before);
-        assert_eq!(state.steps(), 0);
-    }
-}
 fn pop_scopes(device: &wgpu::Device) -> Result<()> {
     let mut failed = false;
     for _ in 0..3 {
@@ -420,7 +341,7 @@ impl PressureChannelGpu {
                 nz as u32,
                 groups as u32,
                 steps as u32,
-                0,
+                u32::from(committed.collision_mode == CollisionMode::RestMassCorrection),
                 0,
                 0,
             ] {
@@ -758,6 +679,7 @@ impl PressureChannelGpu {
                     config: cfg.clone(),
                     shifted: values,
                     steps: final_steps,
+                    collision_mode: committed.collision_mode,
                 },
                 diagnostics: ChannelDiagnostics {
                     steps,
@@ -785,5 +707,85 @@ impl PressureChannelGpu {
             scope_result?;
             Ok(v)
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Config;
+    use std::sync::atomic::AtomicUsize;
+    fn state() -> PressureChannelState {
+        let cfg = Config {
+            dimensions: [8, 6, 5],
+            spacing_m: 0.0005,
+            timestep_s: 0.2 / 91.,
+            density_kg_m3: 1060.,
+            dynamic_viscosity_pa_s: 0.004,
+            acceleration_x_m_s2: 0.,
+            wall_y: true,
+        };
+        let cells = cfg.cells().unwrap();
+        PressureChannelState::initialize(cfg, &vec![1.; cells], &vec![[0.; 3]; cells]).unwrap()
+    }
+    fn schedule(n: usize) -> Vec<PressureSample> {
+        vec![
+            PressureSample {
+                inlet_pa: 0.05,
+                outlet_pa: -0.03
+            };
+            n
+        ]
+    }
+
+    #[test]
+    #[ignore = "requires hardware Vulkan"]
+    fn device_destroyed_before_trial_preserves_state() {
+        let state = state();
+        let before = state.shifted_populations().to_vec();
+        let gpu = PressureChannelGpu::new_vulkan().unwrap();
+        gpu.device.destroy();
+        let f = gpu.trial(&state, &schedule(1), || false).unwrap_err();
+        assert_eq!(f.completed_steps, 0);
+        assert_eq!(state.shifted_populations(), before);
+        assert_eq!(state.steps(), 0);
+    }
+
+    #[test]
+    #[ignore = "requires hardware Vulkan"]
+    fn device_destroyed_before_submission_preserves_state() {
+        let state = state();
+        let before = state.shifted_populations().to_vec();
+        let gpu = PressureChannelGpu::new_vulkan().unwrap();
+        let calls = AtomicUsize::new(0);
+        let result = gpu.trial(&state, &schedule(1), || {
+            if calls.fetch_add(1, Ordering::SeqCst) == 1 {
+                gpu.device.destroy();
+            }
+            false
+        });
+        assert!(result.is_err());
+        assert_eq!(state.shifted_populations(), before);
+        assert_eq!(state.steps(), 0);
+    }
+
+    #[test]
+    #[ignore = "requires hardware Vulkan"]
+    fn device_destroyed_after_chunk_reports_completed_steps() {
+        let state = state();
+        let before = state.shifted_populations().to_vec();
+        let gpu = PressureChannelGpu::new_vulkan().unwrap();
+        let calls = AtomicUsize::new(0);
+        let result = gpu
+            .trial(&state, &schedule(65), || {
+                if calls.fetch_add(1, Ordering::SeqCst) == 2 {
+                    gpu.device.destroy();
+                }
+                false
+            })
+            .unwrap_err();
+        assert_eq!(result.completed_steps, 64);
+        assert_eq!(state.shifted_populations(), before);
+        assert_eq!(state.steps(), 0);
     }
 }

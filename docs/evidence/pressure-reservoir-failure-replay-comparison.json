@@ -1,0 +1,85 @@
+{
+  "schema": "pressure-reservoir-failure-replay-comparison-v1",
+  "passed": true,
+  "checks": {
+    "both_campaigns_passed": true,
+    "same_reference": true,
+    "all_cases": true,
+    "current_matches_campaign": true,
+    "build_checks_passed": true,
+    "current_matches_build": true,
+    "release_binary": true
+  },
+  "rows": [
+    {
+      "name": "holdout-12-123",
+      "passed": true,
+      "checks": {
+        "old_report_hash": true,
+        "new_report_hash": true,
+        "old_initial_hash": true,
+        "new_initial_hash": true,
+        "old_final_hash": true,
+        "new_final_hash": true,
+        "initial_identical": true,
+        "final_identical": true,
+        "step_histories_identical": true,
+        "fixed_inputs_identical": true
+      }
+    },
+    {
+      "name": "holdout-24-492",
+      "passed": true,
+      "checks": {
+        "old_report_hash": true,
+        "new_report_hash": true,
+        "old_initial_hash": true,
+        "new_initial_hash": true,
+        "old_final_hash": true,
+        "new_final_hash": true,
+        "initial_identical": true,
+        "final_identical": true,
+        "step_histories_identical": true,
+        "fixed_inputs_identical": true
+      }
+    },
+    {
+      "name": "holdout-24-984",
+      "passed": true,
+      "checks": {
+        "old_report_hash": true,
+        "new_report_hash": true,
+        "old_initial_hash": true,
+        "new_initial_hash": true,
+        "old_final_hash": true,
+        "new_final_hash": true,
+        "initial_identical": true,
+        "final_identical": true,
+        "step_histories_identical": true,
+        "fixed_inputs_identical": true
+      }
+    },
+    {
+      "name": "holdout-24-1968",
+      "passed": true,
+      "checks": {
+        "old_report_hash": true,
+        "new_report_hash": true,
+        "old_initial_hash": true,
+        "new_initial_hash": true,
+        "old_final_hash": true,
+        "new_final_hash": true,
+        "initial_identical": true,
+        "final_identical": true,
+        "step_histories_identical": true,
+        "fixed_inputs_identical": true
+      }
+    }
+  ],
+  "original_campaign_sha256": "e86765ea5d9a9812ebd15fac4c4eacf58923230ce819a820ccee3f09a6326b7b",
+  "replay_campaign_sha256": "5447333b577b6ee302356a5a876110424c582c9bae0a0907c2adbe4e23b19989",
+  "build_checks_sha256": "1909c7e9fdb8559a7f23ce2768dabc813c3a60094e69a12b61b7548046caad6b",
+  "script_sha256": "2a126f0675eda44de691d1d721d96a4752a2c2b60df4c5b2e67d1c8c85894c81",
+  "failure_plan_sha256": "fae92f0e0a8b5d06bd506e5811ae1b43c80b41964810da2ef59889318c2493bb",
+  "clinical_acceptance": false
+}

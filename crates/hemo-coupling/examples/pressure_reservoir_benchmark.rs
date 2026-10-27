@@ -8,7 +8,7 @@ use hemo_coupling::pressure_reservoir::{CoupledState, CouplingLimits};
 use hemo_solver_0d::circuit::{Compartment, PressureLaw};
 use hemo_solver_3d::{
     Config, Q,
-    pressure_channel::{ChannelAcceptance, PressureChannelState},
+    pressure_channel::{ChannelAcceptance, CollisionMode, PressureChannelState},
 };
 use serde_json::json;
 use std::{
@@ -34,7 +34,13 @@ fn reservoir() -> Compartment {
         },
     }
 }
-fn run(input: &Path, n: usize, steps: usize, out: &Path) -> Result<(), Box<dyn std::error::Error>> {
+fn run(
+    input: &Path,
+    n: usize,
+    steps: usize,
+    out: &Path,
+    mode: CollisionMode,
+) -> Result<(), Box<dyn std::error::Error>> {
     if ![(8, 91), (16, 363), (32, 1450), (16, 726), (16, 1452)].contains(&(n, steps)) {
         return Err("unsupported case".into());
     }
@@ -50,22 +56,50 @@ fn run(input: &Path, n: usize, steps: usize, out: &Path) -> Result<(), Box<dyn s
         acceleration_x_m_s2: 0.,
         wall_y: true,
     };
-    let len = n * n * n * Q * 4;
-    let mut bytes = Vec::new();
-    File::open(input)?
-        .take((len + 1) as u64)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() != len {
-        return Err("input size".into());
-    }
-    let values: Vec<f32> = bytes
-        .as_chunks::<4>()
-        .0
-        .iter()
-        .map(|x| f32::from_le_bytes(*x))
-        .collect();
-    let channel = PressureChannelState::from_shifted(cfg, values.clone(), 0)?;
     let pin = 50. * (n - 1) as f64 * h;
+    let scale = cfg.density_kg_m3 * (h / dt).powi(2) / 3.;
+    let (channel, values) = if input == Path::new("analytic") {
+        let densities: Vec<f64> = (0..n * n * n)
+            .map(|i| 1. + pin * (1. - 2. * (i % n) as f64 / (n - 1) as f64) / scale)
+            .collect();
+        let state = PressureChannelState::initialize(cfg, &densities, &vec![[0.; 3]; n * n * n])?;
+        let values = state.shifted_populations().to_vec();
+        (state, values)
+    } else {
+        let len = n * n * n * Q * 4;
+        let mut bytes = Vec::new();
+        File::open(input)?
+            .take((len + 1) as u64)
+            .read_to_end(&mut bytes)?;
+        if bytes.len() != len {
+            return Err("input size".into());
+        }
+        let values: Vec<f32> = bytes
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|x| f32::from_le_bytes(*x))
+            .collect();
+        (
+            PressureChannelState::from_shifted(cfg, values.clone(), 0)?,
+            values,
+        )
+    };
+    let channel = channel.with_collision_mode(mode);
+    let fields = channel.fields()?;
+    let initial_pressure_error = fields
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            let expected = pin * (1. - 2. * (i % n) as f64 / (n - 1) as f64);
+            (f.pressure_pa - expected).abs()
+        })
+        .fold(0., f64::max);
+    let initial_velocity = fields
+        .iter()
+        .flat_map(|f| f.velocity_m_s)
+        .map(f64::abs)
+        .fold(0., f64::max);
     let volumes = [
         Volume::new::<cubic_meter>(1e-4 + 5e-7 * pin),
         Volume::new::<cubic_meter>(1e-4 - 5e-7 * pin),
@@ -75,6 +109,7 @@ fn run(input: &Path, n: usize, steps: usize, out: &Path) -> Result<(), Box<dyn s
         pressure_tolerance_pa: 1e-5,
         probe_mass_tolerance_kg: 1e-13,
         global_relative_mass_tolerance: 1e-9,
+        maximum_relative_collision_source: None,
         channel: ChannelAcceptance {
             maximum_mach: 0.15,
             maximum_relative_mass_balance_residual: 1e-8,
@@ -99,7 +134,8 @@ fn run(input: &Path, n: usize, steps: usize, out: &Path) -> Result<(), Box<dyn s
     )?;
     let report = json!({"schema":"pressure-reservoir-benchmark-v1","n":n,"steps":steps,"spacing_m":h,"timestep_s":dt,"density_kg_m3":1060.,
         "compliance_m3_pa":5e-7,"unstressed_volume_m3":1e-4,"initial_volume_m3":[volumes[0].value,volumes[1].value],
-        "initial_pressure_pa":[pin,-pin],"records":rows,"wall_s":start.elapsed().as_secs_f64(),"clinical_acceptance":false});
+        "initial_pressure_pa":[pin,-pin],"collision_mode":format!("{:?}",final_state.channel().collision_mode()),"initial_max_pressure_error_pa":initial_pressure_error,
+        "initial_max_velocity_m_s":initial_velocity,"records":rows,"wall_s":start.elapsed().as_secs_f64(),"clinical_acceptance":false});
     serde_json::to_writer_pretty(
         File::options()
             .write(true)
@@ -111,13 +147,21 @@ fn run(input: &Path, n: usize, steps: usize, out: &Path) -> Result<(), Box<dyn s
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().collect();
-    if a.len() != 5 {
-        return Err("usage: pressure_reservoir_benchmark INPUT N STEPS OUTPUT".into());
+    if a.len() != 5 && a.len() != 6 {
+        return Err(
+            "usage: pressure_reservoir_benchmark INPUT N STEPS OUTPUT [legacy|corrected]".into(),
+        );
     }
+    let mode = match a.get(5).map(String::as_str).unwrap_or("legacy") {
+        "legacy" => CollisionMode::Legacy,
+        "corrected" => CollisionMode::RestMassCorrection,
+        _ => return Err("unsupported collision mode".into()),
+    };
     run(
         Path::new(&a[1]),
         a[2].parse()?,
         a[3].parse()?,
         Path::new(&a[4]),
+        mode,
     )
 }

@@ -1,4 +1,4 @@
-struct Params { nx: u32, ny: u32, nz: u32, groups: u32, steps: u32, _pad0: u32, _pad1: u32, _pad2: u32, omega: f32, offset: f32, _pad3: f32, _pad4: f32 };
+struct Params { nx: u32, ny: u32, nz: u32, groups: u32, steps: u32, collision_mode: u32, _pad1: u32, _pad2: u32, omega: f32, offset: f32, _pad3: f32, _pad4: f32 };
 struct Diag { status: atomic<u32>, max_speed: atomic<u32>, step: atomic<u32>, _pad: u32 };
 @group(0) @binding(0) var<storage, read> old: array<f32>;
 @group(0) @binding(1) var<storage, read_write> next: array<f32>;
@@ -57,10 +57,20 @@ fn interior(@builtin(global_invocation_id) gid:vec3<u32>,@builtin(local_invocati
             let u=momentum/rho;
             if !(dot(u,u)<0.25) {atomicOr(&diag.status,4u);}
             var after_delta=p.offset;var after_m=vec3<f32>(0.0);
+            var correction_sum=0.0;var compensation=0.0;
             for (var q=0u;q<19u;q++) {
                 let v=g[q]-p.omega*(g[q]-equilibrium(q,delta,u));
                 next[here+q]=v;collision+=v-g[q];after_delta+=v;after_m+=v*vec3<f32>(C[q]);
+                if p.collision_mode==1u {
+                    let y=(v-g[q])-compensation;let t=correction_sum+y;
+                    compensation=(t-correction_sum)-y;correction_sum=t;
+                }
                 if !(v+W[q]>0.0 && v+W[q]<4.0) {atomicOr(&diag.status,8u);}
+            }
+            if p.collision_mode==1u {
+                let before=next[here];let corrected=before-correction_sum;next[here]=corrected;
+                collision+=corrected-before;after_delta+=corrected-before;
+                if !(corrected+W[0]>0.0 && corrected+W[0]<4.0) {atomicOr(&diag.status,8u);}
             }
             let after_rho=1.0+after_delta;let after_u=after_m/after_rho;
             if !(after_rho>0.05 && after_rho<4.0 && dot(after_u,after_u)<0.25) {atomicOr(&diag.status,16u);}

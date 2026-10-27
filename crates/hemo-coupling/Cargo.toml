@@ -6,13 +6,15 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
-pressure-channel = ["dep:hemo-solver-3d"]
+pressure-channel = ["dep:hemo-solver-3d", "dep:sha2"]
+pressure-channel-gpu = ["pressure-channel", "hemo-solver-3d/gpu"]
 
 [dependencies]
 hemo-core.workspace = true
 hemo-solver-0d.workspace = true
 hemo-solver-1d.workspace = true
 hemo-solver-3d = { path = "../hemo-solver-3d", optional = true }
+sha2 = { version = "0.10", optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
@@ -20,6 +22,18 @@ serde_json.workspace = true
 [[example]]
 name = "pressure_reservoir_benchmark"
 required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_reservoir_holdout"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_reservoir_checkpoint_fixture"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_reservoir_gpu_fixture"
+required-features = ["pressure-channel-gpu"]
 
 [lints]
 workspace = true

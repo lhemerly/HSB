@@ -138,6 +138,71 @@ timestep-sensitivity gate remains unassessed. Two focused transaction and
 rejection tests passed. This is a synthetic staggered research experiment, not
 a validated general 3D/0D/1D coupling or a clinical result.
 
+A later [initialization follow-up](pressure-reservoir-initialization-followup.md)
+corrects the represented density in the pressure-channel initializer and lets
+all five synthetic reservoir cases run. It nevertheless **fails** its fixed
+pressure timestep-sensitivity trend; its mass ledgers and reference were
+independently audited. The original initialization failure remains recorded.
+
+A [matched f64 diagnostic](pressure-reservoir-precision-diagnostic.md)
+reproduces the non-monotonic pressure trend while remaining close to the f32
+trajectories, making per-step f32 population arithmetic an unlikely primary
+explanation in this case. Rounded inputs and the changing relaxation/discretization
+remain possible influences.
+
+A [linear compressible-channel diagnostic](pressure-reservoir-compressibility-diagnostic.md)
+failed its first axial-convergence check, then passed a separately specified
+finer follow-up. Its predicted pressure shifts oppose the observed lattice
+shifts, so that reduced model's compressibility alone does not explain the
+trend. The model omits other 3D effects, and the lattice failure remains open.
+
+A [rounded-weight diagnostic](pressure-reservoir-weight-normalization.md)
+identified a collision mass source and reduced it substantially by normalizing
+weights in a matched f64 experiment. The pressure-sensitivity trend still
+fails, and reusable CPU/Vulkan solver changes remain unvalidated.
+
+An opt-in [rest-population collision correction](pressure-channel-conservative-collision.md)
+now reduces cumulative collision mass in matched synthetic prescribed-pressure
+trials on CPU and hardware Vulkan. Its scoped tests and independent audit pass;
+it is not a live coupled validation and the prior pressure failures remain.
+
+A [live corrected-collision reservoir follow-up](pressure-reservoir-conservative-collision.md)
+passes its five fixed synthetic CPU cases, including the pressure-sensitivity
+trend, while greatly reducing net collision mass. The pressure-trend margin is
+small, the cases were already observed, and the original failure is preserved.
+General coupling, broader GPU coupling and the separate Beltrami failure remain open.
+
+A separately planned [reversed-flow, asymmetric-reservoir holdout](pressure-reservoir-holdout.md)
+passes its four synthetic CPU cases and fixed reference, mass, refinement and
+sensitivity checks. It covers one new synthetic parameter family; it does not
+resolve the general 3D, broader GPU-coupling or clinical validation gaps.
+
+The [coupling failure contract](pressure-reservoir-failure-contract.md) now
+provides progress-aware pure cancellation and the last uncommitted step
+diagnostic without exposing a committable partial state. Expanded invalid-input,
+overflow, cancellation and rollback tests pass; the frozen holdout rerun matches
+every saved step exactly.
+
+A persistent [collision-source budget](pressure-reservoir-collision-budget.md)
+can now reject excessive accumulated per-step aggregate numerical mass changes
+across split trials and explicit checkpoint restores. The budgeted synthetic
+holdout passed and reproduced its prior histories exactly. Per-cell cancellation,
+authenticated checkpoint storage and general coupling remain open.
+
+A bounded, versioned [experimental coupling checkpoint](pressure-reservoir-checkpoint.md)
+now preserves the channel, reservoirs and collision ledger together. A separate-
+process synthetic restart matches the frozen trajectory exactly, and staged
+trial states cannot be directly checkpointed. Its digest is not authentication;
+the caller owns storage and rollback protection.
+
+An opt-in [hardware Vulkan reservoir-coupling trial](pressure-reservoir-vulkan.md)
+now shares the CPU transaction, source budget and rollback rules. Two small
+synthetic cases pass CPU/GPU parity and conservation checks; Vulkan was slower
+in those measured cases because each step performs two host/device channel
+trials. General geometry, performance and clinical acceptance remain open. A predeclared
+[24³ Vulkan refinement plan](pressure-reservoir-vulkan-refinement-plan.md) has
+not yet been executed.
+
 A separate [synthetic closed-loop shunt comparison](synthetic-shunt-comparison.md)
 now exercises prescribed baseline, increased-resistance and closed-shunt
 candidates across three systemic-resistance scenarios. All nine numerical
@@ -270,3 +335,5 @@ release with `gh release download checkpoint-research-2026-10-27 --repo lhemerly
 verify `SHA256SUMS`, and extract its archive from the repository root. The Git
 commit contains the corresponding source, tests, plans and reports. Rebuildable
 `target/`, caches and local Python environments are excluded.
+
+The later [reservoir-coupling checkpoint](https://github.com/lhemerly/heart/releases/tag/reservoir-coupling-checkpoint-2026-10-27) backs up 2,550 subsequent research files (186,188,251 bytes) and their per-file manifest. The [coverage record](evidence/reservoir-checkpoint-backup-coverage.json) describes the comparison against earlier manifests and the verified archive members. Download it after the earlier releases, verify `SHA256SUMS`, and extract from the repository root. The descriptions of work as local in individual historical reports refer to their time of writing. Rebuildable environments, caches, nested Git metadata, and symlinks are excluded.

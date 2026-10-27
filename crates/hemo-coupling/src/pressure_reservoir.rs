@@ -6,8 +6,13 @@ use hemo_core::{Error, Result, Volume};
 use hemo_solver_0d::circuit::{Compartment, PressureLaw};
 use hemo_solver_3d::{
     MAX_UPDATES,
-    pressure_channel::{ChannelAcceptance, PressureChannelState, PressureSample, StepExchange},
+    pressure_channel::{
+        ChannelAcceptance, PressureChannelState, PressureChannelTrial, PressureSample, StepExchange,
+    },
+    voxel::Failure as ChannelFailure,
 };
+
+pub mod checkpoint;
 
 const MAX_COUPLED_STEPS: usize = 2048;
 
@@ -16,6 +21,9 @@ pub struct CouplingLimits {
     pub pressure_tolerance_pa: f64,
     pub probe_mass_tolerance_kg: f64,
     pub global_relative_mass_tolerance: f64,
+    /// Optional bound on the window's sum of absolute per-step aggregate
+    /// collision mass changes, divided by the window's initial channel mass.
+    pub maximum_relative_collision_source: Option<f64>,
     pub channel: ChannelAcceptance,
 }
 impl CouplingLimits {
@@ -26,6 +34,9 @@ impl CouplingLimits {
             || self.probe_mass_tolerance_kg <= 0.
             || !self.global_relative_mass_tolerance.is_finite()
             || !(0. ..=0.1).contains(&self.global_relative_mass_tolerance)
+            || self
+                .maximum_relative_collision_source
+                .is_some_and(|v| !v.is_finite() || !(0. ..=0.1).contains(&v))
             || !self.channel.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&self.channel.maximum_mach)
             || !self
@@ -45,6 +56,47 @@ pub struct CoupledState {
     channel: PressureChannelState,
     reservoirs: [Compartment; 2],
     volumes: [Volume; 2],
+    collision_source: CollisionSourceLedger,
+    committed: bool,
+}
+
+/// Caller-persisted accounting window; values must retain their provenance.
+/// The numerator sums absolute per-step aggregate sources, not per-cell sources.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CollisionSourceLedger {
+    pub reference_channel_mass_kg: f64,
+    pub accumulated_absolute_collision_kg: f64,
+}
+impl CollisionSourceLedger {
+    fn validate(self) -> Result<Self> {
+        if !self.reference_channel_mass_kg.is_finite()
+            || self.reference_channel_mass_kg <= 0.
+            || !self.accumulated_absolute_collision_kg.is_finite()
+            || self.accumulated_absolute_collision_kg < 0.
+            || !(self.accumulated_absolute_collision_kg / self.reference_channel_mass_kg)
+                .is_finite()
+        {
+            return Err(Error::InvalidInput(
+                "pressure reservoir collision source ledger",
+            ));
+        }
+        Ok(self)
+    }
+    pub fn relative_absolute_source(self) -> f64 {
+        self.accumulated_absolute_collision_kg / self.reference_channel_mass_kg
+    }
+    fn advanced(self, collision_mass_kg: f64) -> Result<Self> {
+        let accumulated = self.accumulated_absolute_collision_kg + collision_mass_kg.abs();
+        if !accumulated.is_finite() || !(accumulated / self.reference_channel_mass_kg).is_finite() {
+            return Err(Error::Numerical(
+                "pressure reservoir collision source overflow",
+            ));
+        }
+        Ok(Self {
+            accumulated_absolute_collision_kg: accumulated,
+            ..self
+        })
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -74,7 +126,8 @@ impl CoupledTrial {
         &self.state
     }
     /// Returns the jointly accepted state; the original remains unchanged.
-    pub fn commit(self) -> CoupledState {
+    pub fn commit(mut self) -> CoupledState {
+        self.state.committed = true;
         self.state
     }
 }
@@ -82,8 +135,58 @@ impl CoupledTrial {
 #[derive(Debug)]
 pub struct CouplingFailure {
     pub cause: Error,
+    /// Completed steps in the discarded trial, not committed progress.
     pub completed_steps: usize,
+    /// Last completed trial step for diagnosis only; this is not a checkpoint.
+    pub last_completed_diagnostic: Option<Box<CoupledStep>>,
+    /// Optional backend details, including GPU status where available.
+    pub channel_failure: Option<Box<ChannelFailure>>,
 }
+
+struct StepFailure {
+    cause: Error,
+    channel_failure: Option<Box<ChannelFailure>>,
+}
+impl From<Error> for StepFailure {
+    fn from(cause: Error) -> Self {
+        Self {
+            cause,
+            channel_failure: None,
+        }
+    }
+}
+impl From<ChannelFailure> for StepFailure {
+    fn from(failure: ChannelFailure) -> Self {
+        Self {
+            cause: failure.cause.clone(),
+            channel_failure: Some(Box::new(failure)),
+        }
+    }
+}
+trait ChannelBackend {
+    fn trial(
+        &mut self,
+        channel: &PressureChannelState,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure>;
+}
+struct CpuBackend;
+impl ChannelBackend for CpuBackend {
+    fn trial(
+        &mut self,
+        channel: &PressureChannelState,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+        channel.trial_cpu(&[sample], cancelled)
+    }
+}
+
+#[cfg(feature = "pressure-channel-gpu")]
+mod gpu;
+#[cfg(feature = "pressure-channel-gpu")]
+pub use gpu::CouplingGpuTiming;
 impl std::fmt::Display for CouplingFailure {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
@@ -155,14 +258,36 @@ fn channel_target(channel: &PressureChannelState, p: [f64; 2]) -> Result<Pressur
 }
 
 impl CoupledState {
-    /// Construct only if both vascular reservoirs and existing channel pressure
-    /// nodes agree under the same gauge; no state or hidden callback is modified.
+    /// Start a new collision-source accounting window. This does not restore
+    /// a previous ledger; use `restore_with_source_ledger` for checkpoints.
     pub fn new(
         channel: PressureChannelState,
         reservoirs: [Compartment; 2],
         volumes: [Volume; 2],
         initial_pressure_tolerance_pa: f64,
     ) -> Result<Self> {
+        let ledger = CollisionSourceLedger {
+            reference_channel_mass_kg: channel.interior_mass_kg()?,
+            accumulated_absolute_collision_kg: 0.,
+        };
+        Self::restore_with_source_ledger(
+            channel,
+            reservoirs,
+            volumes,
+            initial_pressure_tolerance_pa,
+            ledger,
+        )
+    }
+    /// Restore a caller-provenanced source ledger with channel and reservoirs.
+    /// The caller must preserve and authenticate the ledger with the checkpoint.
+    pub fn restore_with_source_ledger(
+        channel: PressureChannelState,
+        reservoirs: [Compartment; 2],
+        volumes: [Volume; 2],
+        initial_pressure_tolerance_pa: f64,
+        ledger: CollisionSourceLedger,
+    ) -> Result<Self> {
+        let collision_source = ledger.validate()?;
         if !initial_pressure_tolerance_pa.is_finite() || initial_pressure_tolerance_pa <= 0. {
             return Err(Error::InvalidInput("initial pressure tolerance"));
         }
@@ -180,6 +305,8 @@ impl CoupledState {
             channel,
             reservoirs,
             volumes,
+            collision_source,
+            committed: true,
         })
     }
     pub fn channel(&self) -> &PressureChannelState {
@@ -190,6 +317,9 @@ impl CoupledState {
     }
     pub fn volumes(&self) -> [Volume; 2] {
         self.volumes
+    }
+    pub fn collision_source_ledger(&self) -> CollisionSourceLedger {
+        self.collision_source
     }
     pub fn time_s(&self) -> f64 {
         self.channel.time_s()
@@ -208,9 +338,39 @@ impl CoupledState {
         limits: CouplingLimits,
         cancelled: impl Fn() -> bool + Sync,
     ) -> std::result::Result<CoupledTrial, CouplingFailure> {
+        self.trial_cpu_with_progress(steps, limits, |_| cancelled())
+    }
+    /// Trial with an observational cancellation callback receiving the number
+    /// of fully completed, still-uncommitted coupled steps. It may be polled
+    /// repeatedly from worker threads and must be pure and thread-safe.
+    pub fn trial_cpu_with_progress(
+        &self,
+        steps: usize,
+        limits: CouplingLimits,
+        cancelled: impl Fn(usize) -> bool + Sync,
+    ) -> std::result::Result<CoupledTrial, CouplingFailure> {
+        self.trial_with_backend(steps, limits, &cancelled, &mut CpuBackend)
+    }
+    fn trial_with_backend(
+        &self,
+        steps: usize,
+        limits: CouplingLimits,
+        cancelled: &(impl Fn(usize) -> bool + Sync),
+        backend: &mut impl ChannelBackend,
+    ) -> std::result::Result<CoupledTrial, CouplingFailure> {
+        if !self.committed {
+            return Err(CouplingFailure {
+                cause: Error::InvalidInput("pressure reservoir staged state"),
+                completed_steps: 0,
+                last_completed_diagnostic: None,
+                channel_failure: None,
+            });
+        }
         limits.validate().map_err(|cause| CouplingFailure {
             cause,
             completed_steps: 0,
+            last_completed_diagnostic: None,
+            channel_failure: None,
         })?;
         let cells = self
             .channel
@@ -219,6 +379,8 @@ impl CoupledState {
             .map_err(|cause| CouplingFailure {
                 cause,
                 completed_steps: 0,
+                last_completed_diagnostic: None,
+                channel_failure: None,
             })?;
         if steps == 0
             || steps > MAX_COUPLED_STEPS
@@ -230,30 +392,61 @@ impl CoupledState {
             return Err(CouplingFailure {
                 cause: Error::ResourceLimit("pressure reservoir work"),
                 completed_steps: 0,
+                last_completed_diagnostic: None,
+                channel_failure: None,
+            });
+        }
+        if limits
+            .maximum_relative_collision_source
+            .is_some_and(|limit| self.collision_source.relative_absolute_source() > limit)
+        {
+            return Err(CouplingFailure {
+                cause: Error::Numerical("pressure reservoir collision source budget"),
+                completed_steps: 0,
+                last_completed_diagnostic: None,
+                channel_failure: None,
             });
         }
         let mut working = self.clone();
-        let mut records = Vec::with_capacity(steps);
+        let mut records: Vec<CoupledStep> = Vec::with_capacity(steps);
         for k in 0..steps {
-            if cancelled() {
+            if cancelled(k) {
                 return Err(CouplingFailure {
                     cause: Error::Cancelled,
                     completed_steps: k,
+                    last_completed_diagnostic: records.last().cloned().map(Box::new),
+                    channel_failure: None,
                 });
             }
+            let during_step = || cancelled(k);
             let step = working
-                .one_cpu(limits, &cancelled)
-                .map_err(|cause| CouplingFailure {
-                    cause,
+                .one_step(limits, &during_step, backend)
+                .map_err(|failure| CouplingFailure {
+                    cause: failure.cause,
                     completed_steps: k,
+                    last_completed_diagnostic: records.last().cloned().map(Box::new),
+                    channel_failure: failure.channel_failure,
                 })?;
+            if limits
+                .maximum_relative_collision_source
+                .is_some_and(|limit| step.0.collision_source.relative_absolute_source() > limit)
+            {
+                return Err(CouplingFailure {
+                    cause: Error::Numerical("pressure reservoir collision source budget"),
+                    completed_steps: k,
+                    last_completed_diagnostic: records.last().cloned().map(Box::new),
+                    channel_failure: None,
+                });
+            }
             working = step.0;
             records.push(step.1);
         }
-        if cancelled() {
+        if cancelled(steps) {
             return Err(CouplingFailure {
                 cause: Error::Cancelled,
                 completed_steps: steps,
+                last_completed_diagnostic: records.last().cloned().map(Box::new),
+                channel_failure: None,
             });
         }
         Ok(CoupledTrial {
@@ -261,17 +454,15 @@ impl CoupledState {
             steps: records,
         })
     }
-    fn one_cpu(
+    fn one_step(
         &self,
         limits: CouplingLimits,
         cancelled: &(impl Fn() -> bool + Sync),
-    ) -> Result<(Self, CoupledStep)> {
+        backend: &mut impl ChannelBackend,
+    ) -> std::result::Result<(Self, CoupledStep), StepFailure> {
         let p0 = self.pressures_pa()?;
         let probe_target = channel_target(&self.channel, p0)?;
-        let probe = self
-            .channel
-            .trial_cpu(&[probe_target], cancelled)
-            .map_err(|f| f.cause)?;
+        let probe = backend.trial(&self.channel, probe_target, cancelled)?;
         let probe_diag = probe.diagnostics.clone();
         let probe_exchange = probe_diag.exchanges[0];
         probe.commit(limits.channel)?;
@@ -283,16 +474,17 @@ impl CoupledState {
         ];
         let next_time = (self.channel.steps() + 1) as f64 * self.channel.config().timestep_s;
         if !next_time.is_finite() || next_time <= self.time_s() {
-            return Err(Error::Numerical("pressure reservoir time cannot advance"));
+            return Err(Error::Numerical("pressure reservoir time cannot advance").into());
         }
         let target = [
             pressure(&self.reservoirs[0], next_time, predict[0])?,
             pressure(&self.reservoirs[1], next_time, predict[1])?,
         ];
-        let trial = self
-            .channel
-            .trial_cpu(&[channel_target(&self.channel, target)?], cancelled)
-            .map_err(|f| f.cause)?;
+        let trial = backend.trial(
+            &self.channel,
+            channel_target(&self.channel, target)?,
+            cancelled,
+        )?;
         let d = trial.diagnostics.clone();
         let exchange = d.exchanges[0];
         let transfer_error = (exchange.inlet_outward_mass_kg
@@ -300,9 +492,7 @@ impl CoupledState {
             .abs()
             .max((exchange.outlet_outward_mass_kg - probe_exchange.outlet_outward_mass_kg).abs());
         if !transfer_error.is_finite() || transfer_error > limits.probe_mass_tolerance_kg {
-            return Err(Error::Numerical(
-                "pressure reservoir probe transfer mismatch",
-            ));
+            return Err(Error::Numerical("pressure reservoir probe transfer mismatch").into());
         }
         let updated = [
             old[0] + exchange.inlet_outward_mass_kg / density,
@@ -317,7 +507,7 @@ impl CoupledState {
             .max((p1[1] - target[1]).abs())
             .max(boundary_residual(trial.state(), p1)?);
         if !mismatch.is_finite() || mismatch > limits.pressure_tolerance_pa {
-            return Err(Error::Numerical("pressure reservoir pressure roundtrip"));
+            return Err(Error::Numerical("pressure reservoir pressure roundtrip").into());
         }
         let global = (d.final_interior_mass_kg - d.initial_interior_mass_kg)
             + density * ((updated[0] - old[0]) + (updated[1] - old[1]))
@@ -328,15 +518,18 @@ impl CoupledState {
             || initial_total <= 0.
             || global.abs() / initial_total > limits.global_relative_mass_tolerance
         {
-            return Err(Error::Numerical("pressure reservoir closed-system mass"));
+            return Err(Error::Numerical("pressure reservoir closed-system mass").into());
         }
         let work = (p1[0] * exchange.inlet_outward_mass_kg
             + p1[1] * exchange.outlet_outward_mass_kg)
             / density;
         if !work.is_finite() {
-            return Err(Error::Numerical("pressure reservoir diagnostic work"));
+            return Err(Error::Numerical("pressure reservoir diagnostic work").into());
         }
         let channel = trial.commit(limits.channel)?;
+        let collision_source = self
+            .collision_source
+            .advanced(exchange.collision_mass_change_kg)?;
         let volumes = [
             Volume::new::<hemo_core::uom::si::volume::cubic_meter>(updated[0]),
             Volume::new::<hemo_core::uom::si::volume::cubic_meter>(updated[1]),
@@ -345,6 +538,8 @@ impl CoupledState {
             channel,
             reservoirs: self.reservoirs,
             volumes,
+            collision_source,
+            committed: false,
         };
         Ok((
             state,
@@ -363,5 +558,107 @@ impl CoupledState {
                 pressure_transfer_work_j: work,
             },
         ))
+    }
+}
+
+#[cfg(test)]
+mod collision_source_tests {
+    use super::{
+        ChannelBackend, ChannelFailure, CollisionSourceLedger, CoupledState, CouplingLimits,
+    };
+    use hemo_core::{
+        Error, Pressure, Volume,
+        boundary::Compliance,
+        uom::si::{pressure::pascal, volume::cubic_meter},
+    };
+    use hemo_solver_0d::circuit::{Compartment, PressureLaw};
+    use hemo_solver_3d::{
+        Config,
+        pressure_channel::{
+            ChannelAcceptance, PressureChannelState, PressureChannelTrial, PressureSample,
+        },
+    };
+
+    #[test]
+    fn accumulated_source_rejects_overflow() {
+        let ledger = CollisionSourceLedger {
+            reference_channel_mass_kg: 1.,
+            accumulated_absolute_collision_kg: f64::MAX,
+        };
+        assert!(matches!(
+            ledger.advanced(f64::MAX),
+            Err(Error::Numerical(_))
+        ));
+        let ledger = CollisionSourceLedger {
+            reference_channel_mass_kg: f64::MIN_POSITIVE,
+            accumulated_absolute_collision_kg: 1.,
+        };
+        assert!(matches!(ledger.advanced(10.), Err(Error::Numerical(_))));
+    }
+
+    struct BrokenBackend;
+    impl ChannelBackend for BrokenBackend {
+        fn trial(
+            &mut self,
+            _: &PressureChannelState,
+            _: PressureSample,
+            _: &(impl Fn() -> bool + Sync),
+        ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+            Err(ChannelFailure {
+                cause: Error::Numerical("simulated device failure"),
+                completed_steps: 0,
+                failing_cell: Some(7),
+                gpu_status: Some(42),
+            })
+        }
+    }
+    #[test]
+    fn backend_failure_details_survive_coupled_rollback() {
+        let cfg = Config {
+            dimensions: [8, 6, 5],
+            spacing_m: 0.0005,
+            timestep_s: 0.2 / 91.,
+            density_kg_m3: 1060.,
+            dynamic_viscosity_pa_s: 0.004,
+            acceleration_x_m_s2: 0.,
+            wall_y: true,
+        };
+        let n = cfg.cells().unwrap();
+        let channel =
+            PressureChannelState::initialize(cfg, &vec![1.; n], &vec![[0.; 3]; n]).unwrap();
+        let reservoir = Compartment {
+            unstressed_volume: Volume::new::<cubic_meter>(1e-4),
+            pressure_law: PressureLaw::Vascular {
+                compliance: Compliance::from_si(5e-7).unwrap(),
+                reference_pressure: Pressure::new::<pascal>(0.),
+            },
+        };
+        let state = CoupledState::new(
+            channel,
+            [reservoir, reservoir],
+            [Volume::new::<cubic_meter>(1e-4); 2],
+            1e-5,
+        )
+        .unwrap();
+        let before = state.to_checkpoint_bytes().unwrap();
+        let limits = CouplingLimits {
+            pressure_tolerance_pa: 1e-5,
+            probe_mass_tolerance_kg: 1e-13,
+            global_relative_mass_tolerance: 1e-9,
+            maximum_relative_collision_source: None,
+            channel: ChannelAcceptance {
+                maximum_mach: 0.15,
+                maximum_relative_mass_balance_residual: 1e-8,
+            },
+        };
+        let failure = state
+            .trial_with_backend(1, limits, &|_| false, &mut BrokenBackend)
+            .unwrap_err();
+        assert_eq!(failure.cause, Error::Numerical("simulated device failure"));
+        assert_eq!(failure.completed_steps, 0);
+        let detail = failure.channel_failure.unwrap();
+        assert_eq!(detail.failing_cell, Some(7));
+        assert_eq!(detail.gpu_status, Some(42));
+        assert_eq!(state.to_checkpoint_bytes().unwrap(), before);
     }
 }

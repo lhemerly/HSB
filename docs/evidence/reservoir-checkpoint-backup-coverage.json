@@ -1,0 +1,30 @@
+{
+  "scope": "Scanned current project data files against previously uploaded release manifests, excluding rebuildable environments, caches, nested Git metadata and symlinks. The supplement archive members were independently decompressed and matched to their manifest. Prior release archives were not redownloaded in this check.",
+  "scanned_files": 27796,
+  "scanned_bytes": 48865494593,
+  "matched_preexisting": 25246,
+  "new_files": 2550,
+  "new_uncompressed_bytes": 186188251,
+  "base_manifest_count": 40,
+  "new_archive_sha256": "b20540ab8e967e85981246fb14d1f4e6890f94cafefca4526e081949e4f01fbd",
+  "new_manifest_sha256": "58779ecfa87f2e02e5956555eaeaa309776de98d1f1aef2c1dfca43ca6ed080a",
+  "new_archive_members_verified": 2550,
+  "excluded_rebuildable_directories": [
+    "data/mcp-validation/venv",
+    "data/phase-operator-validation/checks/__pycache__",
+    "data/pulsatile-multicase-validation/checks-initial-launch/__pycache__",
+    "data/surrogate-3d-validation/environment/bootstrap",
+    "data/surrogate-3d-validation/environment/python",
+    "data/surrogate-3d-validation/environment/reference",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/nn/models/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/segnn/__pycache__",
+    "data/surrogate-3d-validation/upstream/segnn-hemodynamics/transforms/__pycache__"
+  ],
+  "additional_exclusions": [
+    ".git",
+    "__pycache__",
+    "symlinks"
+  ],
+  "skipped_file_symlinks": 0
+}
