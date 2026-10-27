@@ -1,0 +1,131 @@
+{
+  "sources": {
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-solver-3d/Cargo.toml": "84501a14c33595abb5ae1e403577b6861be31c6c0a57d1be38db49d5adf80833",
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "2a6a7110d449600b796367e967eaf249aa9b6e9a1f22d01a11efc8cb7c53e3fb",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "df4377b0d3fda819a87d388475f97f3cdad9c96b0ac1d516179bbf683e0678c6",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "af912a173dbfbb7d84779691f090ab100cc108cfa536d362b2d64994a8742722",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "1580bbaa6b336abb932a12628a4f757211c8901d81c55a6c3659b8a8d51f4bbc",
+    "crates/hemo-solver-3d/tests/voxel_barriers.rs": "73ef68cb02e7806349d67d4957ec89e0111b6e2ba3dc561375b1b87f5de491bb",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-coupling/Cargo.toml": "ace0eda9c56b2f2575bb82672e30e354f6ec4fa295954883e1c86d2a62a179a5",
+    "crates/hemo-coupling/src/voxel_barriers.rs": "2d9cc28ed6010132c2f818415ed1ff0166c98b6947bef9a3df5b20a7d7bf4c96",
+    "crates/hemo-coupling/tests/voxel_barriers.rs": "68f5a426195d7266e39744de6715aad4712059a849fa9eb2e0e6fa85bd0a5f83",
+    "crates/hemo-geom/src/voxel_links.rs": "e539aec9b950a24ae14166a7c2e0466101187050dee21dd9f11bcc7ad7e1d960",
+    "crates/hemo-geom/src/voxel_map.rs": "f1973cb43b4a413b12daf87cce044fff83ca4ff9995c062d21f4ac80207e7db0",
+    "crates/hemo-geom/src/spatial.rs": "b5d71826b4e0a155e3f796b4d815a91277f322d61a24e266125b189f5fb60bf5",
+    "docs/voxel-internal-link-barriers-plan.md": "5b9c37267b4b516383f76f30f0c6c3da0dcf1ff0fe8d66feb398d5ca6567b8e5",
+    "scripts/validate_voxel_barriers.py": "ce5b7de8475ec2a58a9623c6781431fb791411746712843a70b038026571af65"
+  },
+  "checks": {
+    "solver-cpu": {
+      "exit_code": 0,
+      "timeout": false,
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--test",
+        "voxel_barriers",
+        "--test",
+        "voxel",
+        "--locked",
+        "--offline"
+      ],
+      "wall_seconds": 0.21431622200179845,
+      "stdout_sha256": "8431a6be249c3b95a747f23192f3747d5439896ebdee454c8d09787bfb384747",
+      "stderr_sha256": "c60d5ec86c3d6cc233fd803734701f9a2956aac8a05974bb34b30e08895fd836"
+    },
+    "geometry-cpu": {
+      "exit_code": 0,
+      "timeout": false,
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "voxel-geometry",
+        "--test",
+        "voxel_barriers",
+        "--locked",
+        "--offline",
+        "--",
+        "--nocapture"
+      ],
+      "wall_seconds": 0.16410823800833896,
+      "stdout_sha256": "9c007b6c3b4bea4211d8b43ab628bf3f5a386e0bfe2880b651c3a1b33b016714",
+      "stderr_sha256": "6a4b6ef52475d67b9fd0ba724d0786c696a4b500e13af4af84e00df0465606e1"
+    },
+    "geometry-vulkan": {
+      "exit_code": 0,
+      "timeout": false,
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "voxel-geometry,pressure-channel-gpu",
+        "--test",
+        "voxel_barriers",
+        "gpu_barrier_matches_cpu_on_synthetic_two_box_case",
+        "--locked",
+        "--offline",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "wall_seconds": 2.920020312012639,
+      "stdout_sha256": "ea6d067e0fd55d0d246a1f401e9317c9855d1b18b44651f0996aba6c1e3ab3d3",
+      "stderr_sha256": "214e6dc687f78ea373ad0190935e5a3bd6bd093e3325c0dec5963fafaa150a16"
+    },
+    "mask-vulkan": {
+      "exit_code": 0,
+      "timeout": false,
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--test",
+        "voxel",
+        "gpu_parity_cancellation_and_failure_report_progress",
+        "--locked",
+        "--offline",
+        "--",
+        "--ignored",
+        "--nocapture"
+      ],
+      "wall_seconds": 0.21429207298206165,
+      "stdout_sha256": "b515f08ac01c8d9d371c608de068df52dca4a1b3997acd93ee73f41c033b840a",
+      "stderr_sha256": "5fbb23106d46380d98f3d69da890ac47bc6153e61249fbec61ed8c8bb9233cdc"
+    }
+  },
+  "observed_synthetic_results": {
+    "clear_links": 296,
+    "boundary_hit_links_blocked": 64,
+    "initial_blocked_plane_mass_kg": 0.0,
+    "initial_mask_only_plane_mass_kg": 1.3888860121369362,
+    "isolated_component_relative_mass_changes": [
+      6.619694894336156e-07,
+      6.61429060820911e-07
+    ],
+    "mask_only_component_relative_mass_changes": [
+      -0.016522885199423434,
+      0.01719850242205057
+    ],
+    "cpu_vulkan_max_population_difference": 3.7252903e-09,
+    "hardware": "AMD Radeon RX 6600 XT (RADV NAVI23), Vulkan, Mesa 26.2.3-arch3.1",
+    "steps": 20,
+    "limits": "Synthetic case only; exact reproduction evidence is in source snapshots and logs."
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "status": "failed",
+  "audit_integrity": "passed",
+  "run_sha256": "f2ef3b86cde4b3cec9f8532f0cfbfc69caa899bddf42e837d0b2d7655a9b618c",
+  "audit_script_sha256": "c0d9448250b6481143e279d0e526c66308b4ce7cc2f45a94863a66689dab4e42",
+  "results": {
+    "fractional-16-1x-cpu": {
+      "velocity_error": 0.047248503369615655,
+      "pressure_error": 0.015455308956176831,
+      "transverse_fraction": 5.896890008258255e-05,
+      "port_flow_errors": [
+        0.0002567226379951608,
+        0.00044931711399506726
+      ],
+      "port_flux_per_span_m2_s": [
+        5.0801055922456726e-05,
+        5.079126940729111e-05
+      ],
+      "ledger_residual_fraction": 2.2949993593560653e-16,
+      "maximum_mach": 0.06799882509097699,
+      "one_step_f64_max": 3.546257336395353e-09,
+      "clamped_nodes": 0,
+      "node_count": 136
+    },
+    "fractional-16-1x-vulkan": {
+      "velocity_error": 0.04724848652291283,
+      "pressure_error": 0.015453818805445363,
+      "transverse_fraction": 5.899774391992003e-05,
+      "port_flow_errors": [
+        0.0002543319485633441,
+        0.0004470140060762536
+      ],
+      "port_flux_per_span_m2_s": [
+        5.08011774031911e-05,
+        5.079138643764963e-05
+      ],
+      "ledger_residual_fraction": 3.234379440226892e-10,
+      "maximum_mach": 0.06799899201268383,
+      "one_step_f64_max": 3.546257336395353e-09,
+      "clamped_nodes": 0,
+      "node_count": 136
+    },
+    "fractional-16-2x-cpu": {
+      "velocity_error": 0.04744896953878895,
+      "pressure_error": 0.021778564337768216,
+      "transverse_fraction": 9.451001948897324e-05,
+      "port_flow_errors": [
+        0.0036649256870898783,
+        0.0037507106096372543
+      ],
+      "port_flux_per_span_m2_s": [
+        5.100033095674007e-05,
+        5.100469004046317e-05
+      ],
+      "ledger_residual_fraction": 1.6631035644514025e-16,
+      "maximum_mach": 0.033931638900860206,
+      "one_step_f64_max": 9.845512843583218e-10,
+      "clamped_nodes": 0,
+      "node_count": 136
+    },
+    "fractional-16-2x-vulkan": {
+      "velocity_error": 0.04744995613532543,
+      "pressure_error": 0.021767826024553436,
+      "transverse_fraction": 9.452133513581135e-05,
+      "port_flow_errors": [
+        0.003672338669517989,
+        0.00375806407821822
+      ],
+      "port_flux_per_span_m2_s": [
+        5.100070764077827e-05,
+        5.100506370035873e-05
+      ],
+      "ledger_residual_fraction": 6.661555903835434e-11,
+      "maximum_mach": 0.03393191680086031,
+      "one_step_f64_max": 9.259499409624075e-10,
+      "clamped_nodes": 0,
+      "node_count": 136
+    },
+    "fractional-16-4x-cpu": {
+      "velocity_error": 0.04857721774438759,
+      "pressure_error": 0.046593395098771175,
+      "transverse_fraction": 0.0003178723776110855,
+      "port_flow_errors": [
+        0.009564144240801604,
+        0.009803028730049877
+      ],
+      "port_flux_per_span_m2_s": [
+        5.130009444445931e-05,
+        5.1312233145035856e-05
+      ],
+      "ledger_residual_fraction": 3.0896280631539227e-15,
+      "maximum_mach": 0.01708806722637536,
+      "one_step_f64_max": 1.6227027057127974e-10,
+      "clamped_nodes": 0,
+      "node_count": 136
+    },
+    "fractional-16-4x-vulkan": {
+      "velocity_error": 0.04858032665442154,
+      "pressure_error": 0.04653343110290228,
+      "transverse_fraction": 0.00031790439486832736,
+      "port_flow_errors": [
+        0.00957690261924092,
+        0.00981671587535065
+      ],
+      "port_flux_per_span_m2_s": [
+        5.1300742749990595e-05,
+        5.131292864502029e-05
+      ],
+      "ledger_residual_fraction": 3.550234932367421e-11,
+      "maximum_mach": 0.017088338027766447,
+      "one_step_f64_max": 1.6227027057127974e-10,
+      "clamped_nodes": 0,
+      "node_count": 136
+    }
+  },
+  "fixed_grid_sensitivity": {
+    "cpu": {
+      "velocity_1x_2x": 0.0043198220184825714,
+      "velocity_2x_4x": 0.006077739631182265,
+      "mean_free_pressure_1x_2x": 0.004621418510905194,
+      "mean_free_pressure_2x_4x": 0.01636597517959956,
+      "checks": {
+        "velocity_1x_2x": true,
+        "velocity_2x_4x": true,
+        "velocity_difference_nonincreasing": false
+      },
+      "passed": false
+    },
+    "vulkan": {
+      "velocity_1x_2x": 0.004324429530566188,
+      "velocity_2x_4x": 0.006083356846032344,
+      "mean_free_pressure_1x_2x": 0.004625543111756695,
+      "mean_free_pressure_2x_4x": 0.016365680125614634,
+      "checks": {
+        "velocity_1x_2x": true,
+        "velocity_2x_4x": true,
+        "velocity_difference_nonincreasing": false
+      },
+      "passed": false
+    }
+  },
+  "physics_gates": {
+    "fractional-16-1x-cpu": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    },
+    "fractional-16-2x-cpu": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    },
+    "fractional-16-4x-cpu": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    },
+    "fractional-16-1x-vulkan": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    },
+    "fractional-16-2x-vulkan": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    },
+    "fractional-16-4x-vulkan": {
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "port_flow": true,
+        "transverse": true,
+        "mass_and_mach": true
+      },
+      "passed": true
+    }
+  },
+  "cpu_vulkan_gates": {
+    "fractional-16-1x": {
+      "population_max": 2.2817403078079224e-08,
+      "velocity_max_m_s": 5.629659369926765e-08,
+      "pressure_max_pa": 2.36653382876284e-06,
+      "ledger_max_kg": 7.094742613681712e-14,
+      "passed": true
+    },
+    "fractional-16-2x": {
+      "population_max": 3.4458935260772705e-08,
+      "velocity_max_m_s": 1.832133310689099e-07,
+      "pressure_max_pa": 1.0301382548732363e-05,
+      "ledger_max_kg": 1.163384695256434e-13,
+      "passed": true
+    },
+    "fractional-16-4x": {
+      "population_max": 2.9685907065868378e-08,
+      "velocity_max_m_s": 3.212281520260929e-07,
+      "pressure_max_pa": 3.436555403698094e-05,
+      "ledger_max_kg": 1.0154682968317542e-13,
+      "passed": true
+    }
+  },
+  "failed_runs": {},
+  "wall_seconds": 1.4671126079920214,
+  "peak_rss_kib": 687728,
+  "output_bytes": 18273390,
+  "scope": "Shifted aligned pressure-end control at N=16; not an anatomical or clinical validation."
+}

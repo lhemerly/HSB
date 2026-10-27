@@ -1,0 +1,280 @@
+{
+  "schema": "pressure-oblique-mode-localization-v1",
+  "mode_run_sha256": "debf7a85cebb7b272db8756c73f6d7cd93dc55d2ccf3383f8168f6fcabc557a4",
+  "mode_audit_sha256": "e2d148a660499684fc018001db95569d61109e3653a599032b0509b3a3f6290e",
+  "growth_run_sha256": "6ba5ff3bc86fb445de0b4e6b1abb0c84162f19fc106fa76732ee49ad6cdb55fb",
+  "growth_audit_sha256": "61364ae860d86f6c4fe470628ee517b5c096f05cf11a0c25142f5559a1630455",
+  "timed_run_sha256": "3dfc8c0b0df526fd1a7203dc3c471eef7ddc740800b577a296ba0cb8a1c89312",
+  "source_sha256": {
+    "docs/pressure-oblique-mode-localization-plan.md": "b86f64f1faeda1838f4ce1da1898f7c34e3f3a90270b4412e062e240af683955",
+    "scripts/analyze_pressure_oblique_mode_localization.py": "081386ddc0cea11739ccd894a2e20578d8ec6e1e05c5e730ccaaf91d03cf18c7",
+    "scripts/audit_pressure_oblique_mode_localization.py": "c642092974a4dd709d9d1bf5949cd3a08dc5694c3e37080f489909c60950b056",
+    "scripts/audit_pressure_oblique_wall_velocity_f64.py": "304b6bf22f62ee6eba0bb2ecac1c5ab8cbf232b7bf76c6dcdaf1d7c7caa04f83",
+    "scripts/run_pressure_oblique_wall_velocity_f64.py": "7adfbf41cdae3069792b81260aa3bce32c922701af8b5879f0851d5ccbc7095b",
+    "scripts/audit_pressure_corner_wall_velocity_f64.py": "38a4aef27432b5ebcfff349d367712c930cb284123940881e3ac17be2c40a638",
+    "scripts/run_pressure_corner_wall_velocity_f64.py": "f15f5b644ce0e3ba8ab0c6f7e8df8891fb03ad6322e960efd0e4f2ae56516854",
+    "scripts/audit_pressure_cap_wall_phase.py": "964fcebd34f8538329d26f63c6b1445488f25ac96bd65e38295ab889d5de339a",
+    "scripts/run_pressure_cap_wall_phase.py": "0fa376e226453017b3a192e3e404a073b3bd89514ff641adc3e43da35190288d",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "results": {
+    "2x-wall_velocity": {
+      "scaled_ghost_norm_fraction": 0.36501136676195545,
+      "other_ghost_norm_fraction": 0.30452215260444104,
+      "interior_norm_fraction": 0.33046648063363065,
+      "within_graph_hops": {
+        "0": 0.36501136676195545,
+        "1": 0.975506468391035,
+        "2": 0.9920233136585779,
+        "4": 0.9986791060867635,
+        "8": 0.9998939561686175
+      },
+      "unreachable_norm_fraction": 0.0,
+      "top_cells": [
+        {
+          "dense": 1210,
+          "xy": [
+            3,
+            17
+          ],
+          "population_norm_fraction": 0.36501136676195545,
+          "graph_distance": 0,
+          "kind": "scaled_ghost"
+        },
+        {
+          "dense": 1211,
+          "xy": [
+            4,
+            17
+          ],
+          "population_norm_fraction": 0.31514766572695324,
+          "graph_distance": 1,
+          "kind": "interior"
+        },
+        {
+          "dense": 1139,
+          "xy": [
+            3,
+            16
+          ],
+          "population_norm_fraction": 0.2889406641750019,
+          "graph_distance": 1,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1141,
+          "xy": [
+            5,
+            16
+          ],
+          "population_norm_fraction": 0.006923499168997168,
+          "graph_distance": 2,
+          "kind": "interior"
+        },
+        {
+          "dense": 1140,
+          "xy": [
+            4,
+            16
+          ],
+          "population_norm_fraction": 0.006406771727124444,
+          "graph_distance": 1,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1069,
+          "xy": [
+            4,
+            15
+          ],
+          "population_norm_fraction": 0.006170205245296389,
+          "graph_distance": 2,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1142,
+          "xy": [
+            6,
+            16
+          ],
+          "population_norm_fraction": 0.0020697999943248705,
+          "graph_distance": 3,
+          "kind": "interior"
+        },
+        {
+          "dense": 1071,
+          "xy": [
+            6,
+            15
+          ],
+          "population_norm_fraction": 0.001770899427409297,
+          "graph_distance": 3,
+          "kind": "interior"
+        },
+        {
+          "dense": 1070,
+          "xy": [
+            5,
+            15
+          ],
+          "population_norm_fraction": 0.0017435379856709729,
+          "graph_distance": 2,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1212,
+          "xy": [
+            5,
+            17
+          ],
+          "population_norm_fraction": 0.0016796028675783972,
+          "graph_distance": 2,
+          "kind": "interior"
+        }
+      ],
+      "trajectory_difference": {
+        "before-mach": {
+          "population_difference_norm": 0.07128497083448121,
+          "absolute_right_mode_cosine": 0.9900611679468058
+        },
+        "mach": {
+          "population_difference_norm": 0.071544192800939,
+          "absolute_right_mode_cosine": 0.9878985826024876
+        }
+      }
+    },
+    "4x-wall_velocity": {
+      "scaled_ghost_norm_fraction": 0.351934035925398,
+      "other_ghost_norm_fraction": 0.31350915358117465,
+      "interior_norm_fraction": 0.3345568104934529,
+      "within_graph_hops": {
+        "0": 0.351934035925398,
+        "1": 0.9733126085867608,
+        "2": 0.9907791345459656,
+        "4": 0.9978300262321737,
+        "8": 0.9996778647949874
+      },
+      "unreachable_norm_fraction": 0.0,
+      "top_cells": [
+        {
+          "dense": 1210,
+          "xy": [
+            3,
+            17
+          ],
+          "population_norm_fraction": 0.351934035925398,
+          "graph_distance": 0,
+          "kind": "scaled_ghost"
+        },
+        {
+          "dense": 1211,
+          "xy": [
+            4,
+            17
+          ],
+          "population_norm_fraction": 0.31570599745930294,
+          "graph_distance": 1,
+          "kind": "interior"
+        },
+        {
+          "dense": 1139,
+          "xy": [
+            3,
+            16
+          ],
+          "population_norm_fraction": 0.30018989915650657,
+          "graph_distance": 1,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1141,
+          "xy": [
+            5,
+            16
+          ],
+          "population_norm_fraction": 0.005801612404784387,
+          "graph_distance": 2,
+          "kind": "interior"
+        },
+        {
+          "dense": 1140,
+          "xy": [
+            4,
+            16
+          ],
+          "population_norm_fraction": 0.0054826760455533655,
+          "graph_distance": 1,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1069,
+          "xy": [
+            4,
+            15
+          ],
+          "population_norm_fraction": 0.005313247681852673,
+          "graph_distance": 2,
+          "kind": "other_ghost"
+        },
+        {
+          "dense": 1212,
+          "xy": [
+            5,
+            17
+          ],
+          "population_norm_fraction": 0.005122886461272073,
+          "graph_distance": 2,
+          "kind": "interior"
+        },
+        {
+          "dense": 1142,
+          "xy": [
+            6,
+            16
+          ],
+          "population_norm_fraction": 0.001924592578323079,
+          "graph_distance": 3,
+          "kind": "interior"
+        },
+        {
+          "dense": 1071,
+          "xy": [
+            6,
+            15
+          ],
+          "population_norm_fraction": 0.0012394175250508813,
+          "graph_distance": 3,
+          "kind": "interior"
+        },
+        {
+          "dense": 1070,
+          "xy": [
+            5,
+            15
+          ],
+          "population_norm_fraction": 0.0012287794112955212,
+          "graph_distance": 2,
+          "kind": "other_ghost"
+        }
+      ],
+      "trajectory_difference": {
+        "before-mach": {
+          "population_difference_norm": 0.08436682920671279,
+          "absolute_right_mode_cosine": 0.994215757827803
+        },
+        "mach": {
+          "population_difference_norm": 0.08739313984923573,
+          "absolute_right_mode_cosine": 0.9919516295432332
+        }
+      }
+    }
+  },
+  "mode_overlap_magnitude": 0.9865074494759247,
+  "wall_s": 0.07229042600374669,
+  "peak_rss_kib": 46168,
+  "integrity_passed": true,
+  "clinical_validation": false
+}

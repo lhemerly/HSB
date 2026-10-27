@@ -1,0 +1,1417 @@
+{
+  "source_sha256": {
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-solver-3d/Cargo.toml": "84501a14c33595abb5ae1e403577b6861be31c6c0a57d1be38db49d5adf80833",
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "8f8b66eb559a1cac921f500b9136ad7b6996d49e062c72dc5a1d3260fe4298f9",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ff64cfa8d1f946d671cfd6f5d38b13dd97ad0154dd93aa380e9a625703714a1c",
+    "crates/hemo-solver-3d/src/voxel/step_legacy.wgsl": "1580bbaa6b336abb932a12628a4f757211c8901d81c55a6c3659b8a8d51f4bbc",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "fe05a4b913738daa45829f0544ea33caa953070b44a8aef37c74cdb762d96cfd",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "111bd83adb24d8a960c42aec3a25a3ff9d3db34cb26815df35166e9cdab3db31",
+    "crates/hemo-solver-3d/examples/voxel_adaptive_abc.rs": "c70ec3a8b446a1a6b70d521b2f4f0d1fd7860681a9904c5b4f7329c1529450f4",
+    "crates/hemo-solver-3d/examples/zero_drift_abc_seed.rs": "f1955fe5159e45a803da8ffe234758636afdb9556f1935d1915f0799503fbfdf",
+    "docs/adaptive-initializer-drift-isolation-plan.md": "1a0bc6b522c7ae9a2447eede321dcb09a138c10b79da219143825ca0e0fe5a8e",
+    "scripts/run_adaptive_initializer_drift_isolation.py": "73ffa9a02c72383166bb128bb0d6a993dbfe848a97e7f34872f73eb221bb2b2e",
+    "scripts/audit_density_relaxed_init.py": "88e53d2bd47e0fee750f7bb8b89df22461a69257d508936f5b73a8477ff016f7",
+    "scripts/translated_abc_reference.py": "614e0e5b518b5584a4c5d7d555ca6a8d4f1e9388a1beacea379ef3f45587f135"
+  },
+  "binary_sha256": {
+    "generator": "0af1dacfdecdbcc59391102c7b5e0d001c20aa1aa97e89b5fe18a575bd9313fa",
+    "seed": "6f76e951af701d89c223f21e664fcd1a8b098d44e4be3067b879192162c8112d",
+    "voxel": "d6340b753c16a3691a9bdb57f877de685505ee4e06ed7a833dedbfac04de1144"
+  },
+  "previous_run_sha256": "94687ba7a2289db0bafb3c80f6ffe491b852df4b38e7caa9c80c6864c6cbc88a",
+  "previous_audit_sha256": "c9c158351c410e265be5a8ebd714220e1be0f21c6c17a66e396fa836a5db5029",
+  "original_results_sha256": "fbf6a65dbfe0eface0170a752fb8f5f9abea09e57e7191bc1f062cf56b6201de",
+  "limits": {
+    "timeout_seconds": 120,
+    "rss_kib": 2097152,
+    "gpu_buffers_bytes": 134217728,
+    "vram_headroom_bytes": 1073741824,
+    "output_bytes": 1073741824,
+    "campaign_seconds": 1800
+  },
+  "seeds": {
+    "12-41": {
+      "drifting_seed_sha256": "52bd5d0e7a8b14df623ce3a619d04b1c68d2786875304dfa2ac76433c8ee5799",
+      "jobs": {
+        "generator": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 20764,
+          "wall_seconds": 0.012410566996550187,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generator-executable",
+            "12",
+            "41",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-12-41"
+          ],
+          "output_sha256": {
+            "initial.f32": "cca0897c7e959c876fb8409b370a6040df2c9f7588ff6228f988e84725707518",
+            "report.json": "d6efaa0a536fffa227540ec027963f8d55668a1674c62a9aae79b94f45b878e7"
+          },
+          "report": {
+            "duration_s": 0.04,
+            "mean_drift_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "n": 12,
+            "schema": "zero-drift-abc-seed-v1",
+            "steps": 41,
+            "wall_seconds": 0.000374223
+          },
+          "stdout_sha256": "47572a8e7978676c0cae1c0d2d686c48186de5f0ecfc31cae02a3cadf7ff21be",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "one": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 22908,
+          "wall_seconds": 0.012799505988368765,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-12-41/initial.f32",
+            "12",
+            "41",
+            "1",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-12-41-one",
+            "0.04"
+          ],
+          "output_sha256": {
+            "final.f64": "6a3c543586b165f413b780a693c8a12f60550cab3a296ca5cc0dc6d716831c50",
+            "initial.f32": "e5d22f18790c7c1061d569ef1f93b45aacdaed91a33405c7e0feea7584d24553",
+            "report.json": "898cea00bcd2f15468c711428a37b9025804a1dae976a374f66aff2e99972a38"
+          },
+          "report": {
+            "checkpoint_ratios": [],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 1728.0000258535056,
+            "initial_mass": 1728.0000258535147,
+            "iterations": 1,
+            "iterations_completed": 1,
+            "max_velocity_error_after_round": 6.898102377500548e-09,
+            "max_velocity_error_before_round": 2.42861286636753e-17,
+            "n": 12,
+            "omega": 1.668330192565918,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 5.218048215738236e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 41,
+            "stop_reason": "fixed",
+            "wall_s": 0.00137141
+          },
+          "stdout_sha256": "c153e183d24e5a2c65dd75d22dfc1f3ba7c8108e2e179b8d3935e80ac707b63d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "adaptive": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 22928,
+          "wall_seconds": 0.05417501999181695,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-12-41/initial.f32",
+            "12",
+            "41",
+            "288",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-12-41-adaptive",
+            "0.04",
+            "adaptive"
+          ],
+          "output_sha256": {
+            "checkpoint.f64": "d8a1e9591b3097323c15dd31f5ea71b0b01c6bf37bfd70b0921bed27a3e814fb",
+            "previous-checkpoint.f64": "4373970d7406e088b63b914ffc34f753ca4c8e1caa9ae3da0c0117d629023516",
+            "final.f64": "6aee031ac0530aaabe6359651ba000fd5c2612cceadbd361772c6c9723a3441c",
+            "initial.f32": "53aedfc265670e51155d8a0b2a8a2774ad0d76e99b590a5795dcfacfba5c894e",
+            "report.json": "8f5676b2a5d6920036663ba0834e983a0120c0b8ce545befadf710fc88bada4b"
+          },
+          "report": {
+            "checkpoint_ratios": [
+              {
+                "iteration": 32,
+                "ratio": 1.0
+              },
+              {
+                "iteration": 64,
+                "ratio": 9.26545231373061e-05
+              },
+              {
+                "iteration": 96,
+                "ratio": 2.6168968645309808e-06
+              },
+              {
+                "iteration": 128,
+                "ratio": 1.0836582438061398e-07
+              }
+            ],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 1728.0000258535108,
+            "initial_mass": 1728.0000258535147,
+            "iterations": 288,
+            "iterations_completed": 128,
+            "max_velocity_error_after_round": 6.171663543934336e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 12,
+            "omega": 1.668330192565918,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 2.220446049250313e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 41,
+            "stop_reason": "converged",
+            "wall_s": 0.041415721
+          },
+          "stdout_sha256": "fede23f29a4fe01bb73fdf337952280688eefd6ae56b5d44f59d2fb972c11f3a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "initial_pair": {
+        "pressure_difference_norm": 6.660051500074784e-05,
+        "fluctuating_velocity_difference_norm": 8.276688630005534e-07,
+        "passed": true
+      },
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_before_round": true,
+        "velocity_after_round": true,
+        "mean_mass": true
+      },
+      "one_step_max_abs": 1.1102230246251565e-15,
+      "passed": true
+    },
+    "24-164": {
+      "drifting_seed_sha256": "f4f32cb1ab3130f51509e43668a2843d2244192c1699b41f05892962905b7178",
+      "jobs": {
+        "generator": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 22996,
+          "wall_seconds": 0.01411592899239622,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generator-executable",
+            "24",
+            "164",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-24-164"
+          ],
+          "output_sha256": {
+            "initial.f32": "a2d54ee63432366fec63bdde44236bc515ed86172e83f73ce64aff0a33ea1cb5",
+            "report.json": "387f3c24661f9d45fb0782e418aa9a0addc9a30591ee367fec71a379614204c9"
+          },
+          "report": {
+            "duration_s": 0.04,
+            "mean_drift_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "n": 24,
+            "schema": "zero-drift-abc-seed-v1",
+            "steps": 164,
+            "wall_seconds": 0.002806832
+          },
+          "stdout_sha256": "a6fc9b4832a862fd44e2d3c6ffeb4feee50b007f2ff18c08da7a736d79307263",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "one": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 28192,
+          "wall_seconds": 0.018414327991195023,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-24-164/initial.f32",
+            "24",
+            "164",
+            "1",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-24-164-one",
+            "0.04"
+          ],
+          "output_sha256": {
+            "final.f64": "1c633b35c2dd5c8047e1cfe42129506615f79c1e7f465192bea236f03203c242",
+            "initial.f32": "25e466d04d90f511f31166e4da615ca7eb1265436a528eabae5f7b9ba2502658",
+            "report.json": "25381c99d5aef800c799e3551b5a919af2c2eeabea90a936da31dd1647872de0"
+          },
+          "report": {
+            "checkpoint_ratios": [],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 13824.000178843617,
+            "initial_mass": 13824.000178843737,
+            "iterations": 1,
+            "iterations_completed": 1,
+            "max_velocity_error_after_round": 7.274719579335176e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 24,
+            "omega": 1.668330192565918,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 8.659739592076221e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 164,
+            "stop_reason": "fixed",
+            "wall_s": 0.007580789
+          },
+          "stdout_sha256": "e2f52663ab901905214560e86840985a2f14911a1a1215e7a66951f174fb772c",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "adaptive": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 31140,
+          "wall_seconds": 0.6771199950017035,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-24-164/initial.f32",
+            "24",
+            "164",
+            "1152",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-24-164-adaptive",
+            "0.04",
+            "adaptive"
+          ],
+          "output_sha256": {
+            "checkpoint.f64": "20c9f82b9d11657f1d4aa1618557bfe78921b2f2dfd5c0274e9ec185b9fff866",
+            "previous-checkpoint.f64": "c34da864bf22ffdd1219e363bec8e052788bce3087a82328a8584bd6fbbb718b",
+            "final.f64": "394bf690d0ff0cf081235e2fad7c086e9f8b2cab3717e507491924efe66b6d45",
+            "initial.f32": "559491ab01b00708aca8d8ec1676cd551c18db90bf6e1236eeaeb5ee4c2b11f6",
+            "report.json": "4a74d9cfcaf422136b137cf460ee9122b0504517ec94901d5b266f8b995a4055"
+          },
+          "report": {
+            "checkpoint_ratios": [
+              {
+                "iteration": 32,
+                "ratio": 1.0
+              },
+              {
+                "iteration": 64,
+                "ratio": 0.002862829130367149
+              },
+              {
+                "iteration": 96,
+                "ratio": 0.0009355546147489026
+              },
+              {
+                "iteration": 128,
+                "ratio": 0.000323247089865021
+              },
+              {
+                "iteration": 160,
+                "ratio": 0.00012201695609398075
+              },
+              {
+                "iteration": 192,
+                "ratio": 5.100852587886916e-05
+              },
+              {
+                "iteration": 224,
+                "ratio": 2.2996698817358585e-05
+              },
+              {
+                "iteration": 256,
+                "ratio": 1.0759844835554558e-05
+              },
+              {
+                "iteration": 288,
+                "ratio": 5.095816592316199e-06
+              },
+              {
+                "iteration": 320,
+                "ratio": 2.415748489998628e-06
+              }
+            ],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 13824.000178843717,
+            "initial_mass": 13824.000178843737,
+            "iterations": 1152,
+            "iterations_completed": 320,
+            "max_velocity_error_after_round": 7.947103720972251e-09,
+            "max_velocity_error_before_round": 3.122502256758253e-17,
+            "n": 24,
+            "omega": 1.668330192565918,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 1.4432899320127035e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 164,
+            "stop_reason": "converged",
+            "wall_s": 0.652394877
+          },
+          "stdout_sha256": "5b0ee02d9d17bb324b9aa33c72fe0e97aa3988da977a68ef036333e70f77626f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "initial_pair": {
+        "pressure_difference_norm": 0.00027866179435695644,
+        "fluctuating_velocity_difference_norm": 1.5954502943933286e-06,
+        "passed": true
+      },
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_before_round": true,
+        "velocity_after_round": true,
+        "mean_mass": true
+      },
+      "one_step_max_abs": 2.6645352591003757e-15,
+      "passed": true
+    },
+    "48-653": {
+      "drifting_seed_sha256": "2686299ffbffc75bf5f1636ad6284e07acb6c84b68463dc5d999a5ea4255ae0b",
+      "jobs": {
+        "generator": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 31156,
+          "wall_seconds": 0.039387488999636844,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generator-executable",
+            "48",
+            "653",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-48-653"
+          ],
+          "output_sha256": {
+            "initial.f32": "355e3e94d91557e42e1fab3ae06aceb59a20d73baf3b0003e441d3b975866485",
+            "report.json": "5dec5ed5abfd6f48bf473c66956f99d47cfcacf736a6afac012d325f0e927a0e"
+          },
+          "report": {
+            "duration_s": 0.04,
+            "mean_drift_m_s": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "n": 48,
+            "schema": "zero-drift-abc-seed-v1",
+            "steps": 653,
+            "wall_seconds": 0.019210186
+          },
+          "stdout_sha256": "45944310b813f0d638c1f39a7cac848a9e24f5e71879b664cb55f67411d60133",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "one": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 81996,
+          "wall_seconds": 0.11358435501460917,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-48-653/initial.f32",
+            "48",
+            "653",
+            "1",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-48-653-one",
+            "0.04"
+          ],
+          "output_sha256": {
+            "final.f64": "b93e1d0a4829d1e24a19b49537e23a87afae030afbfb8af18f2eeaa827381b0a",
+            "initial.f32": "ff195e9af3909fec1cf28d2ea16ddf1892f065a9f15cc9e8aa2d8cb35d8ee9ce",
+            "report.json": "78e4749cfe39771ee7976ece0631cafe64a660d39b4d616f81f249c724d984e5"
+          },
+          "report": {
+            "checkpoint_ratios": [],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 110592.00162900331,
+            "initial_mass": 110592.00162899494,
+            "iterations": 1,
+            "iterations_completed": 1,
+            "max_velocity_error_after_round": 7.737624690279388e-09,
+            "max_velocity_error_before_round": 2.168404344971009e-17,
+            "n": 48,
+            "omega": 1.6670600175857544,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 7.571721027943568e-14,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 653,
+            "stop_reason": "fixed",
+            "wall_s": 0.052838579
+          },
+          "stdout_sha256": "42f2e55c06afb500ffec20aa78b5bca34f01c88a9e6cac762cf976097fb89854",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "adaptive": {
+          "status": "completed",
+          "exit_code": 0,
+          "timed_out": false,
+          "rss_exceeded": false,
+          "peak_rss_kib": 128368,
+          "wall_seconds": 13.033666639006697,
+          "gpu_resource_passed": true,
+          "initial_vram_bytes": null,
+          "peak_sampled_vram_bytes": null,
+          "total_vram_bytes": null,
+          "vram_samples": 0,
+          "command": [
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-executable",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-48-653/initial.f32",
+            "48",
+            "653",
+            "4608",
+            "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-48-653-adaptive",
+            "0.04",
+            "adaptive"
+          ],
+          "output_sha256": {
+            "checkpoint.f64": "d9867c0c6957f3e60594b553f56e1464153da4856c8c217c9a84d203956545fe",
+            "previous-checkpoint.f64": "ef92bf4345747a8fd9ea2c02d6c0bace1bb5e9888167a6876281ebf4ddc2e390",
+            "final.f64": "9c3c3dcbd4863366df3d0bcc5abff9a4a73aee49ed44ddc5d66d6553850e7144",
+            "initial.f32": "ccaf6175118ddd912fcac75980f54bf2b0e38c2bceb795aeb64dd6d2715fa5ac",
+            "report.json": "6b0cb3bc14d0d992b439fff7371cf9be36cacf40a452e7550d45216554f22e89"
+          },
+          "report": {
+            "checkpoint_ratios": [
+              {
+                "iteration": 32,
+                "ratio": 1.0
+              },
+              {
+                "iteration": 64,
+                "ratio": 0.0025867528557538292
+              },
+              {
+                "iteration": 96,
+                "ratio": 0.0019290327544675737
+              },
+              {
+                "iteration": 128,
+                "ratio": 0.001446164228509194
+              },
+              {
+                "iteration": 160,
+                "ratio": 0.0010886525267948396
+              },
+              {
+                "iteration": 192,
+                "ratio": 0.0008222921316248185
+              },
+              {
+                "iteration": 224,
+                "ratio": 0.0006229355747233195
+              },
+              {
+                "iteration": 256,
+                "ratio": 0.0004732308448520256
+              },
+              {
+                "iteration": 288,
+                "ratio": 0.0003605324636279734
+              },
+              {
+                "iteration": 320,
+                "ratio": 0.0002755260523462564
+              },
+              {
+                "iteration": 352,
+                "ratio": 0.00021129715476385082
+              },
+              {
+                "iteration": 384,
+                "ratio": 0.0001626845998703923
+              },
+              {
+                "iteration": 416,
+                "ratio": 0.00012582163011495823
+              },
+              {
+                "iteration": 448,
+                "ratio": 9.780454164025482e-05
+              },
+              {
+                "iteration": 480,
+                "ratio": 7.645014360111044e-05
+              },
+              {
+                "iteration": 512,
+                "ratio": 6.011639356493976e-05
+              },
+              {
+                "iteration": 544,
+                "ratio": 4.756869770687512e-05
+              },
+              {
+                "iteration": 576,
+                "ratio": 3.787963149954261e-05
+              },
+              {
+                "iteration": 608,
+                "ratio": 3.0353345616218068e-05
+              },
+              {
+                "iteration": 640,
+                "ratio": 2.4468367523929378e-05
+              },
+              {
+                "iteration": 672,
+                "ratio": 1.9834224153132864e-05
+              },
+              {
+                "iteration": 704,
+                "ratio": 1.6158537555881153e-05
+              },
+              {
+                "iteration": 736,
+                "ratio": 1.3222119638459121e-05
+              },
+              {
+                "iteration": 768,
+                "ratio": 1.0860201819489099e-05
+              },
+              {
+                "iteration": 800,
+                "ratio": 8.948373464184968e-06
+              },
+              {
+                "iteration": 832,
+                "ratio": 7.392120325455434e-06
+              }
+            ],
+            "clinical_acceptance": false,
+            "duration_s": 0.04,
+            "final_mass": 110592.00162899433,
+            "initial_mass": 110592.00162899494,
+            "iterations": 4608,
+            "iterations_completed": 832,
+            "max_velocity_error_after_round": 8.034560596264367e-09,
+            "max_velocity_error_before_round": 2.6020852139652106e-17,
+            "n": 48,
+            "omega": 1.6670600175857544,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 5.551115123125783e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 653,
+            "stop_reason": "converged",
+            "wall_s": 12.908734067
+          },
+          "stdout_sha256": "1cb9a1bc4209dc86f3b425abe7654fe2b66a0afb0abf108cc02a98a97ff6d4b3",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "initial_pair": {
+        "pressure_difference_norm": 0.0011138183919357045,
+        "fluctuating_velocity_difference_norm": 3.2903040599191964e-06,
+        "passed": true
+      },
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_before_round": true,
+        "velocity_after_round": true,
+        "mean_mass": true
+      },
+      "one_step_max_abs": 1.3322676295501878e-13,
+      "passed": true
+    }
+  },
+  "runs": {
+    "run-12-41-equilibrium-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 22932,
+      "wall_seconds": 0.012766000989358872,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-12-41/initial.f32",
+        "12",
+        "41",
+        "41",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-12-41-equilibrium-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "e5c3c2c7ea5621c4a83e12743b0308de5b966bd9088cbf9619a0a23954df97de",
+        "final-shifted.f32": "6f20f34e49f7a6e964eea173074f3e318cb90b3b2b946b24447564c45e55698d",
+        "density.f64": "86ab4a6c175758474e61f79a65fc878b413dfa542e508f9f68db37fe7cc8b07e",
+        "velocity.f64": "561e8b1c181dabb33d3af9aec66fcc56afe15a2e78df73aa58c7c60d3e358f8e",
+        "report.json": "3d87ac992186cd22c023464bea7831e841c1807916a7d92fadcec97a17a89e64"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 1728.0017866563282,
+        "hardware": null,
+        "initial_mass_lattice": 1728.0000258535147,
+        "maximum_mach": 0.05054660606533833,
+        "mode": "legacy",
+        "n": 12,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "trial_wall_seconds": 0.005456096
+        },
+        "total_seconds": 0.006171658,
+        "total_steps": 41
+      },
+      "stdout_sha256": "3d61746fa20a3ef75c0a4c538199bd791b54ad7ea0d5b92b09619ba7efc9155a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "cca0897c7e959c876fb8409b370a6040df2c9f7588ff6228f988e84725707518"
+    },
+    "run-12-41-equilibrium-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 37500,
+      "wall_seconds": 0.04345001798355952,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 754364416,
+      "peak_sampled_vram_bytes": 764649472,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 4,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-12-41/initial.f32",
+        "12",
+        "41",
+        "41",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-12-41-equilibrium-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "e5c3c2c7ea5621c4a83e12743b0308de5b966bd9088cbf9619a0a23954df97de",
+        "final-shifted.f32": "4ca4b95f9532d3408deb5b4eb4f403e2893cef28e83b4fe6207716af4c0a5771",
+        "density.f64": "ecdfc03c9341dcdb6eb1ce3bca32bc124e89056d3435b448e7d94bc6aa1d8f42",
+        "velocity.f64": "778d33e3f319d73772c27652ab90c4a970072fc15d43d8e74ade983cd4012cfe",
+        "report.json": "5f0ace06c51f4d39e9c7dce0266fcf03da45bd4cc2420c52354474b7075093af"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 1728.0017870424103,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 1728.0000258535147,
+        "maximum_mach": 0.05054660606533833,
+        "mode": "legacy",
+        "n": 12,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "allocated_buffer_bytes": 400984,
+          "chunks": 1,
+          "device_seconds": 0.00127204,
+          "input_setup_seconds": 0.001165918,
+          "readback_seconds": 0.00070309,
+          "solve_seconds": 0.006177921,
+          "trial_wall_seconds": 0.027246775
+        },
+        "total_seconds": 0.033319513,
+        "total_steps": 41
+      },
+      "stdout_sha256": "eca8652754d1ded0d0bdd761cbd0a2b4468379758107b61f914c04d55def497a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "cca0897c7e959c876fb8409b370a6040df2c9f7588ff6228f988e84725707518"
+    },
+    "run-12-41-relaxed-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 22960,
+      "wall_seconds": 0.012508525978773832,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-12-41-adaptive/initial.f32",
+        "12",
+        "41",
+        "41",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-12-41-relaxed-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "d92f436ea3b1494faffdc0ff6f69c661c4618a557ecfdcdc1eb11f7d5a907e5c",
+        "final-shifted.f32": "0ebaf869fc7e9a082755f0b977a8de36c261338bc035222bd466ce3f6de67738",
+        "density.f64": "ae0979e2c630b46750a9a6507a6d109d342b4f1f01e49672ba5f976075f5739c",
+        "velocity.f64": "97b7e470a99d7b674871112c4f46b30959c48c2fd46b57987c127f3e49372baa",
+        "report.json": "309f237e49cc4bd9dd9fd0432c49eec0d191c4a7a2684a5909c709a3e909cf04"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 1728.001786097856,
+        "hardware": null,
+        "initial_mass_lattice": 1728.0000253990293,
+        "maximum_mach": 0.050546610671594834,
+        "mode": "legacy",
+        "n": 12,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "trial_wall_seconds": 0.005652356
+        },
+        "total_seconds": 0.006322057,
+        "total_steps": 41
+      },
+      "stdout_sha256": "4bdda2d2331ea8d0307e5a4f2fd8a235f34056b155f2c9dd92dd8b57e77fc0b9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "53aedfc265670e51155d8a0b2a8a2774ad0d76e99b590a5795dcfacfba5c894e"
+    },
+    "run-12-41-relaxed-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 37460,
+      "wall_seconds": 0.043194280995521694,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 754364416,
+      "peak_sampled_vram_bytes": 767819776,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 4,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-12-41-adaptive/initial.f32",
+        "12",
+        "41",
+        "41",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-12-41-relaxed-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "d92f436ea3b1494faffdc0ff6f69c661c4618a557ecfdcdc1eb11f7d5a907e5c",
+        "final-shifted.f32": "02013ea3ef7c6761812c2fce5fe4a03e8acbedf61400cf431bf69fa0195e57f4",
+        "density.f64": "b5c8084cacdd917b0f8f14df41bf6ffd018284365f2d248e1724d3e96443d2f3",
+        "velocity.f64": "86e0c8b8b13e2a4f7c5008095eae4373846b0e2c152abe0b97d5bba880cb2794",
+        "report.json": "0a2f580b7747fe04c73d234417e04b6bb87f0d7fe335f2b1f7ddadab4b19fab8"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 1728.001786460656,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 1728.0000253990293,
+        "maximum_mach": 0.050546610671594834,
+        "mode": "legacy",
+        "n": 12,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "allocated_buffer_bytes": 400984,
+          "chunks": 1,
+          "device_seconds": 0.00125368,
+          "input_setup_seconds": 0.000770182,
+          "readback_seconds": 0.000821809,
+          "solve_seconds": 0.006211969,
+          "trial_wall_seconds": 0.025425088
+        },
+        "total_seconds": 0.031319214,
+        "total_steps": 41
+      },
+      "stdout_sha256": "69fabf315c6a94dd780974c4a7435004c510e0a7b607d3b5e650916cb4019a5c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "53aedfc265670e51155d8a0b2a8a2774ad0d76e99b590a5795dcfacfba5c894e"
+    },
+    "run-24-164-equilibrium-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 34036,
+      "wall_seconds": 0.1392350880196318,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-24-164/initial.f32",
+        "24",
+        "164",
+        "164",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-24-164-equilibrium-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "13013a2157681022feb4d000c497204ed0d861fb358bd977f2fd399041d8360d",
+        "final-shifted.f32": "f5c96f33c3e3dbd67d18f511e3eb9dfd90da2dc9e62a6d2dcdbbd63e66df8f7f",
+        "density.f64": "f3f87b1fd2b4d786b402df78fb06a5ee6c2088e8cc438870860d3276d45066f7",
+        "velocity.f64": "83b6bf01db3a2873a07a2de46f8aa279a8345868260e48f422b0350d903eade4",
+        "report.json": "c0ef382cb25e8addf0a40a79712a86e6af25e7337235655a78d8c4b7f66e3c9b"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 13824.056539661971,
+        "hardware": null,
+        "initial_mass_lattice": 13824.000178843737,
+        "maximum_mach": 0.025344299733041767,
+        "mode": "legacy",
+        "n": 24,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "trial_wall_seconds": 0.117539039
+        },
+        "total_seconds": 0.122026589,
+        "total_steps": 164
+      },
+      "stdout_sha256": "da48bcd1a5b9db977e7a64600d3091018be2ff026a4ff73f8ecb33ee098d9748",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "a2d54ee63432366fec63bdde44236bc515ed86172e83f73ce64aff0a33ea1cb5"
+    },
+    "run-24-164-equilibrium-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 42372,
+      "wall_seconds": 0.06877518599503674,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 754364416,
+      "peak_sampled_vram_bytes": 777273344,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 6,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-24-164/initial.f32",
+        "24",
+        "164",
+        "164",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-24-164-equilibrium-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "13013a2157681022feb4d000c497204ed0d861fb358bd977f2fd399041d8360d",
+        "final-shifted.f32": "2fa15b36585a24de9ff6a0f1c0bb0be5c4f5d548df517267221e5c300c021cdc",
+        "density.f64": "f4a6f97ed9ce191ff5f32fde6b18ccb9a32095f4c82a73238ac794e3f4affa1f",
+        "velocity.f64": "5c59d362ce8ef5da8abce0e3d8080816b73a00477c7a8198c4fc4cdf28e79fac",
+        "report.json": "9bea9efac0f9955d5fbd5a7c289ac41e911868204c8af5ba99aa97b3678bc410"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 13824.05653663149,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 13824.000178843737,
+        "maximum_mach": 0.025344299733041767,
+        "mode": "legacy",
+        "n": 24,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "allocated_buffer_bytes": 3207320,
+          "chunks": 3,
+          "device_seconds": 0.00923536,
+          "input_setup_seconds": 0.001567385,
+          "readback_seconds": 0.00226531,
+          "solve_seconds": 0.018426962,
+          "trial_wall_seconds": 0.042089572
+        },
+        "total_seconds": 0.05192948,
+        "total_steps": 164
+      },
+      "stdout_sha256": "63f472bbad1dd8d604d5cf730a83b98851f8dc43e23361e28afd01167c9b4f9c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "a2d54ee63432366fec63bdde44236bc515ed86172e83f73ce64aff0a33ea1cb5"
+    },
+    "run-24-164-relaxed-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 34092,
+      "wall_seconds": 0.12877481899340637,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-24-164-adaptive/initial.f32",
+        "24",
+        "164",
+        "164",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-24-164-relaxed-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "8efc72da99f4330f414db54ff34ad5f88fa894170a3785dc843a95f0b027fdc0",
+        "final-shifted.f32": "61c1efd87d7d38fe93fc3311bfb0ca81e86f2076e7c81edbd79ec03fd6e33058",
+        "density.f64": "52ae7cb02388d6bca0b9f9da075834f9c9abf71d885e38d8d113653a4c6b38a0",
+        "velocity.f64": "bd295dab5aa42bb3dd4719f0e48323d132929cc33ba92b6c3cf75c3907f1579e",
+        "report.json": "372178eeffa2b14702248dab07b3ce3d2fa95a98cb8b6f49d3583476d506519b"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 13824.0565371215,
+        "hardware": null,
+        "initial_mass_lattice": 13824.000179946423,
+        "maximum_mach": 0.02534430432639461,
+        "mode": "legacy",
+        "n": 24,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "trial_wall_seconds": 0.116206079
+        },
+        "total_seconds": 0.120636385,
+        "total_steps": 164
+      },
+      "stdout_sha256": "d30c7f7b988fa124bfbad0e0fe8cf8da4e95afad15d4d293ebf647cff8fd78e2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "559491ab01b00708aca8d8ec1676cd551c18db90bf6e1236eeaeb5ee4c2b11f6"
+    },
+    "run-24-164-relaxed-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 42532,
+      "wall_seconds": 0.06855049898149446,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 754364416,
+      "peak_sampled_vram_bytes": 777273344,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 6,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-24-164-adaptive/initial.f32",
+        "24",
+        "164",
+        "164",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-24-164-relaxed-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "8efc72da99f4330f414db54ff34ad5f88fa894170a3785dc843a95f0b027fdc0",
+        "final-shifted.f32": "2b6c58735ef63d9f82566e6e2ffe7fb681596d215b1d00c4cfab3dbcd5103b0c",
+        "density.f64": "dbf264e6596e3e8766e787b27d711e7ddd6c6680023403dc067d3d7ff0b5c0f6",
+        "velocity.f64": "4b292ee0e2ced255407663502ce46a0a6abf313aaafe95474a2c2741e6a8d178",
+        "report.json": "c94190304e91bb17ef2467ebc8e5f32b823f68c63d47521eb503be2a3de7ce5e"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 13824.056537788227,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 13824.000179946423,
+        "maximum_mach": 0.02534430432639461,
+        "mode": "legacy",
+        "n": 24,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "allocated_buffer_bytes": 3207320,
+          "chunks": 3,
+          "device_seconds": 0.0091678,
+          "input_setup_seconds": 0.001647152,
+          "readback_seconds": 0.002387678,
+          "solve_seconds": 0.018319745,
+          "trial_wall_seconds": 0.042235512
+        },
+        "total_seconds": 0.052045189,
+        "total_steps": 164
+      },
+      "stdout_sha256": "be6e19093f63d478cbee43a4eb0e7fea8c892e92620dde4e7a8527f062bd5290",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "559491ab01b00708aca8d8ec1676cd551c18db90bf6e1236eeaeb5ee4c2b11f6"
+    },
+    "run-48-653-equilibrium-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 112260,
+      "wall_seconds": 3.630905147991143,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-48-653/initial.f32",
+        "48",
+        "653",
+        "653",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-48-653-equilibrium-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "0ba9dc4d0f59cbc54076381e000b9124f0a17ae4ebd49cfb435bbcaab3b82d1e",
+        "final-shifted.f32": "ae31ac6acbfa00200ca87640cfb6d81fcc7ed9d0f2dd8c955289167c848282cd",
+        "density.f64": "f3d512989e91628930c9ddca1ed5014e28cb6a87384e59df49a080b4a948ec36",
+        "velocity.f64": "1dcb1482947d347d4d05875ed93d62817b6a8a9ccb5ac60a84dbd1562bbff7d3",
+        "report.json": "fc61b49b846ac9ae6b8a10b75d25bef52ad8c8419dde86b22ac3859bd149b1f9"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 110593.79556592695,
+        "hardware": null,
+        "initial_mass_lattice": 110592.00162899494,
+        "maximum_mach": 0.012726777999665099,
+        "mode": "legacy",
+        "n": 48,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "trial_wall_seconds": 3.549772381
+        },
+        "total_seconds": 3.579660492,
+        "total_steps": 653
+      },
+      "stdout_sha256": "e4a06f78eb40dd7bb3b3534ac7ecd2a5a25e1e24c338701c72df2f7e28d4f297",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "355e3e94d91557e42e1fab3ae06aceb59a20d73baf3b0003e441d3b975866485"
+    },
+    "run-48-653-equilibrium-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 112284,
+      "wall_seconds": 0.3189442399889231,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 760655872,
+      "peak_sampled_vram_bytes": 817119232,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 27,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/generate-48-653/initial.f32",
+        "48",
+        "653",
+        "653",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-48-653-equilibrium-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "0ba9dc4d0f59cbc54076381e000b9124f0a17ae4ebd49cfb435bbcaab3b82d1e",
+        "final-shifted.f32": "0c392c4f1952913de62a5b2a163e6b014440049d3730122f3b29273284c96248",
+        "density.f64": "b86be7b4c7fd68a90f9e3846e8cca4ece4193106d785f9328fb00f82d46459a7",
+        "velocity.f64": "009e29b316b9c1721bcb45b491d5b3dff58d00b79b09e25fa4aea9e0d28347e8",
+        "report.json": "c5c970a286415c6a963f1bc3e867e05a6d593fad336e8c0ab515df0274ddd021"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 110593.79556187126,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 110592.00162899494,
+        "maximum_mach": 0.012726777999665099,
+        "mode": "legacy",
+        "n": 48,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "allocated_buffer_bytes": 25657752,
+          "chunks": 11,
+          "device_seconds": 0.16831800000000002,
+          "input_setup_seconds": 0.007161643,
+          "readback_seconds": 0.014026948,
+          "solve_seconds": 0.182781167,
+          "trial_wall_seconds": 0.228587932
+        },
+        "total_seconds": 0.267753631,
+        "total_steps": 653
+      },
+      "stdout_sha256": "062ee86bb30eb85760ad167f84d7e5ba46d6da5a11489d3390d1c277324401d6",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "355e3e94d91557e42e1fab3ae06aceb59a20d73baf3b0003e441d3b975866485"
+    },
+    "run-48-653-relaxed-cpu": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 112284,
+      "wall_seconds": 3.5846449489763472,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": null,
+      "peak_sampled_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-48-653-adaptive/initial.f32",
+        "48",
+        "653",
+        "653",
+        "cpu",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-48-653-relaxed-cpu"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "9e58f5caaec39168f367351c3096490c8f1f3e58939e27b59a5dfbc8f04dc241",
+        "final-shifted.f32": "2121b3895bb4c27aa6dc1a62d5314861b86c3df1b477e51134e49dac38634db5",
+        "density.f64": "a8efd2b5e2a40064ff935ebcede392a70bffc89478ba2089a2fe787f5e54f78d",
+        "velocity.f64": "7da9146bc9626599d303e402f5db78f53e92797b0ed5f50d82c28c3664b22036",
+        "report.json": "bd47a3b384d90cdf198a75a40feb844b25eb31b6d3a713ae1173ba5b54b17b2a"
+      },
+      "report": {
+        "backend": "cpu",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 110593.79556971793,
+        "hardware": null,
+        "initial_mass_lattice": 110592.0016310662,
+        "maximum_mach": 0.012726779143074261,
+        "mode": "legacy",
+        "n": 48,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "trial_wall_seconds": 3.504512121
+        },
+        "total_seconds": 3.535093415,
+        "total_steps": 653
+      },
+      "stdout_sha256": "0107a485a4d779ffee5f5a47740946e8fda05cc02a261970de4eaf2ffbd3453c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "ccaf6175118ddd912fcac75980f54bf2b0e38c2bceb795aeb64dd6d2715fa5ac"
+    },
+    "run-48-653-relaxed-vulkan": {
+      "status": "completed",
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 112288,
+      "wall_seconds": 0.3180489249934908,
+      "gpu_resource_passed": true,
+      "initial_vram_bytes": 760655872,
+      "peak_sampled_vram_bytes": 817119232,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 27,
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/voxel-executable",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/seed-48-653-adaptive/initial.f32",
+        "48",
+        "653",
+        "653",
+        "vulkan",
+        "legacy",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/adaptive-initializer-drift-isolation-v1/run-48-653-relaxed-vulkan"
+      ],
+      "output_sha256": {
+        "initial-shifted.f32": "9e58f5caaec39168f367351c3096490c8f1f3e58939e27b59a5dfbc8f04dc241",
+        "final-shifted.f32": "9014f9095e9cbbffaf3e1b15d1ce8b8e7923ea868435ec59ea565a0545caf7a9",
+        "density.f64": "d95c928992add1bea7232a8e864c477ab277fbe4554b7ca2109ff84f0be731ba",
+        "velocity.f64": "75cf361b22e538308780bf92cae0c861dd4f2b42897b364bdfc96955de8b12eb",
+        "report.json": "c35db662bbe5a32501640be5e85173acd0764a73d16744e66be1e8e213052387"
+      },
+      "report": {
+        "backend": "vulkan",
+        "commit_passed": true,
+        "density_scale_kg_m3": 1060.0,
+        "dynamic_viscosity_pa_s": 0.004,
+        "final_mass_lattice": 110593.79556114215,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "initial_mass_lattice": 110592.0016310662,
+        "maximum_mach": 0.012726779143074261,
+        "mode": "legacy",
+        "n": 48,
+        "physical_time_s": 0.04,
+        "schema": "voxel-adaptive-abc-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "allocated_buffer_bytes": 25657752,
+          "chunks": 11,
+          "device_seconds": 0.16897744,
+          "input_setup_seconds": 0.007381777,
+          "readback_seconds": 0.014038244,
+          "solve_seconds": 0.184226619,
+          "trial_wall_seconds": 0.230501357
+        },
+        "total_seconds": 0.2694313,
+        "total_steps": 653
+      },
+      "stdout_sha256": "8f12bbed8d7a636f43101e25e9833a38367d2ef547e78176417d38b68a3d5310",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seed_sha256": "ccaf6175118ddd912fcac75980f54bf2b0e38c2bceb795aeb64dd6d2715fa5ac"
+    }
+  },
+  "campaign_seconds": 22.739901585999178
+}

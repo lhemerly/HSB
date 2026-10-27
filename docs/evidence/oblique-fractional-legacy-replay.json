@@ -1,0 +1,80 @@
+{
+  "baseline_run_sha256": "7a897688e2b705ee9c1a71891c3ef286ebd2b3dc49a6502e415685bc3ba35a4d",
+  "baseline_audit_sha256": "9cb616e04cd13ded2a7073aaa67ab8093d86932ccb7c808744dfbbfb2227f18a",
+  "binary_sha256": "5bda85fad23eb07985685c511402b8cf3b2ea0b901c6a1813f1ef65dbe56ea99",
+  "source_sha256": {
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure.rs": "fa42f59bd3790a989c63f69696402407b2e438691208c535faae93fcadd548c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/gpu.rs": "96d203143c1ed76e7ebb090968b708322bf83d9ebc223e741788eb68cb1266c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/step.wgsl": "8c28de14efa7820a60ec2e822dc34d850f97c156446d69654a8c6e2c281aab07",
+    "crates/hemo-solver-3d/examples/oblique_diagonal_channel.rs": "eeb829e6ae82e6585debec091451f9dd48a39f4f462f77eaa1c174ce0b87d267",
+    "scripts/check_fractional_legacy_compat.py": "e11efab28451ee8cc173fc03a4b2952d249b98aaabee40602eeed72e1c7f2120"
+  },
+  "cases": {
+    "aligned-8-cpu": {
+      "exit_code": 0,
+      "wall_seconds": 0.06000691599911079,
+      "files_equal": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true,
+        "one.f32": true,
+        "two.f32": true,
+        "final.f32": true
+      },
+      "passed": true
+    },
+    "aligned-8-vulkan": {
+      "exit_code": 0,
+      "wall_seconds": 0.09672567699453793,
+      "files_equal": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true,
+        "one.f32": true,
+        "two.f32": true,
+        "final.f32": true
+      },
+      "passed": true
+    },
+    "oblique-8-cpu": {
+      "exit_code": 0,
+      "wall_seconds": 0.05997719301376492,
+      "files_equal": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true,
+        "one.f32": true,
+        "two.f32": true,
+        "final.f32": true
+      },
+      "passed": true
+    },
+    "oblique-8-vulkan": {
+      "exit_code": 0,
+      "wall_seconds": 0.11044410601607524,
+      "files_equal": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true,
+        "one.f32": true,
+        "two.f32": true,
+        "final.f32": true
+      },
+      "passed": true
+    }
+  },
+  "status": "passed",
+  "wall_seconds": 0.34722647099988535
+}

@@ -1,0 +1,95 @@
+{
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "docs/voxel-port-connectivity-plan.md": "0db7300d5b108b73359284008685c4505becf3022106199b250c0c24a0c3eec9",
+    "crates/hemo-geom/src/voxel_port_graph.rs": "1b857ac4ec45d0b18cf6074952b0084b28b25640a6278cd221881396931749dd",
+    "crates/hemo-geom/src/voxel_links.rs": "e539aec9b950a24ae14166a7c2e0466101187050dee21dd9f11bcc7ad7e1d960",
+    "crates/hemo-geom/src/lib.rs": "1fe04898585decc8a49ef9fc849f803c493d8a28a0cf7158acfddf0de7861e52",
+    "crates/hemo-geom/tests/voxel_port_graph.rs": "d701e05b26bbe5fad8e42f8f09b4dc271eeefdba534e2e06a8392d5deb359eba",
+    "crates/hemo-fields/examples/voxel_port_connectivity.rs": "6a321164c97fc2bb84d0c5eb0b69ee636b40d96382ab6b4222d1b4eff2db53c8",
+    "scripts/run_voxel_port_connectivity.py": "458b24314225d7c67df64e7a8cbcf6ba9cac0ad598ab5e15250daae13b7e5ef4"
+  },
+  "binary_sha256": "94197c626158df6f86880b622343fce9d636165fb1a4a60dd52939fe08de33f3",
+  "prior_run_sha256": "d9a264110ccbf600f4554eca6c49ae173fc5694c6c6c80b034b03c65c2da6d65",
+  "prior_audit_sha256": "90825f6190df6964cfcca78602f0c5f61ad779fd6419cdb3ca70507c66aef494",
+  "grids": {
+    "48": {
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 11076,
+      "wall_seconds": 0.1657073470123578,
+      "inputs": {
+        "mask.u8": "38fa5e7e4cdab2d4fc4cb772dbcb05fd14c0905d7010ab8235ffc92ac532d4b7",
+        "boundary.bin": "b5159ec114f27c5da2b7e709ac6771b772646d84e02831cba914ac6b0a34b133",
+        "fluid.bin": "1a88a3e6a6951c7876c99c04f1e9331b7217b9568491814956f0abecb33ec7a7",
+        "report.json": "e3edf9f2f302561d0e2c1ecea541c55d158abff57fbe580e460b3eb3bc0be913"
+      },
+      "outputs": {
+        "components.u32": "da36711d0ca0fe0b0213cec98ad460490ad42be1953ead1b2e8374cc52d6f798",
+        "report.json": "c6ed3188fbcca799f4a42e72348d985d92f263df0e2c87ffcd4ebe2566a87656"
+      },
+      "stdout_sha256": "cde97b0d39e0ceb824a6f151ba1e151ba1cd2189fc8d150ba5c4e0f430d45e85",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "72": {
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 17864,
+      "wall_seconds": 0.5323619970004074,
+      "inputs": {
+        "mask.u8": "47938e723a5a2c7e0a7306a50c6c20213b1c4171d467e82e8db8230235633709",
+        "boundary.bin": "17f78e1f68419f2d01c23af600b9efc53b682c1571171d6816d8134aab8c222a",
+        "fluid.bin": "8f80c8eb99c6b69a56ce3696808699dfa843e94709be79ef5b3fad1c3538cda4",
+        "report.json": "c99e176c958fd251fececc2c0c40e9d58a605d507a5edc209c37f28180083519"
+      },
+      "outputs": {
+        "components.u32": "8907cb6b17ce6d69b033ac2bea7e2df3704ddfa7fbdcafca1df7443e0b8f672e",
+        "report.json": "ab8e489d2f36ac0fe443f0bedbce4c79a023842e375bba6627cb8a857e59f679"
+      },
+      "stdout_sha256": "390b2f75eb1813bb3e1fb426b44994c9605d801314a4ddcdec4c4b4bda0950a3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "96": {
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 38968,
+      "wall_seconds": 1.1796744700113777,
+      "inputs": {
+        "mask.u8": "ce62b06f6e86a0060552714c7861ed5f1c3dbdf6c91ce546d2fdcc452d0caa83",
+        "boundary.bin": "a1260f19dcbed80be0a66a0567ed389e9f2d7f1df3db92bf3c9c241d35aa66af",
+        "fluid.bin": "bffc53f69e6d53171ef3ac1746fbd2376802fae95b0861ef4d24751e5b8a040d",
+        "report.json": "8b96464decba668710ee9a8259465199f5b8d3fcc9614159d12bac232d44c88b"
+      },
+      "outputs": {
+        "components.u32": "0aaaec9c8178a37dc6da82f6a29aadce461bb8b89849ceaf019e19a6994f019e",
+        "report.json": "a4f43d9a02b7d8e827e2ee71f1690f574fddddc3461a115c7eefbe300b69853f"
+      },
+      "stdout_sha256": "273f48bdbc0ac2bdb2f172ce44483c04b8c6c67ad8b5e8efe0660b5eaaeab356",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "144": {
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 134084,
+      "wall_seconds": 3.971401157003129,
+      "inputs": {
+        "mask.u8": "24493028f8f6bbfdac7853b2b4484cad24e2e1070303b95328828d5c2610dc4f",
+        "boundary.bin": "7b50762f6e4601559e954ffe6697a2569892d13cf9c838d800e359d1f15b6fba",
+        "fluid.bin": "442c695256df3ee561f870c11cc91a93058860c00f3e0acec6527e7329d22c5c",
+        "report.json": "b04e3f21bc9011eb978ba8786cbdcfe5c5c3faced18e176f1dfb77c73e7ae4e8"
+      },
+      "outputs": {
+        "components.u32": "fd901eb1423ebfbb74215445d856d1f2893e2f987f7a6dbb20fabba6d2be343b",
+        "report.json": "796e939d29ebcaf8a12d5d93707d75a4fb922c3954e043272bf4d1e48187bebd"
+      },
+      "stdout_sha256": "20fbe4fd3218d5ad8bdc210a93a44bd985a203b4800806a887d1047ad4da7113",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "campaign_seconds": 5.929753067990532
+}

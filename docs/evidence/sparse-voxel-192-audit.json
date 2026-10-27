@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "run_sha256": "7820738621190f395fd62be2ec9938f0c08644023de68e8a90af798ebdf579d7",
+  "audit_script_sha256": "11868a9939e173cb8d6933d1befd48f78d8821a14f417bb174746aab7719d854",
+  "fluid_cells": 197376,
+  "barrier_pairs": 59,
+  "pull_sources_checked": 3750144,
+  "fields": {
+    "legacy": {
+      "split_exact": true,
+      "maximum_field_absolute_difference_si": 0.0,
+      "relative_mass_drift": 3.725290254052993e-08,
+      "maximum_mach": 0.0,
+      "finite_populations": true
+    },
+    "corrected": {
+      "split_exact": true,
+      "maximum_field_absolute_difference_si": 0.0,
+      "relative_mass_drift": 2.220446049250313e-16,
+      "maximum_mach": 0.0,
+      "finite_populations": true
+    }
+  },
+  "wall_seconds": 0.6182100709993392,
+  "peak_rss_kib": 203956,
+  "output_bytes": 117793794,
+  "scope": "Closed stationary-mask CPU feasibility only; no port flow, clinical result or GPU execution."
+}

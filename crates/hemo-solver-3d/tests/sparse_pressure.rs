@@ -1,0 +1,428 @@
+use hemo_solver_3d::{
+    Config, Q,
+    pressure_channel::{
+        ChannelAcceptance, CollisionMode as DenseMode, PressureChannelState, PressureSample,
+    },
+    voxel::{
+        CollisionMode,
+        sparse::{
+            SparseDomain, SparseState,
+            pressure::{
+                Acceptance as SparseAcceptance, BoundaryNode, PortPressure, PressureDomain,
+                PressureState,
+            },
+        },
+    },
+};
+#[path = "../examples/support/sparse_pressure_channel.rs"]
+mod support;
+fn config() -> Config {
+    Config {
+        dimensions: [8, 6, 5],
+        spacing_m: 0.0005,
+        timestep_s: 0.2 / 91.,
+        density_kg_m3: 1060.,
+        dynamic_viscosity_pa_s: 0.004,
+        acceleration_x_m_s2: 0.,
+        wall_y: true,
+    }
+}
+fn pressure_limits() -> SparseAcceptance {
+    SparseAcceptance {
+        maximum_mach: 0.15,
+        maximum_relative_mass_balance_residual: 1e-8,
+    }
+}
+fn dense_limits() -> ChannelAcceptance {
+    ChannelAcceptance {
+        maximum_mach: 0.15,
+        maximum_relative_mass_balance_residual: 1e-8,
+    }
+}
+#[test]
+fn varying_pressure_dense_exact_and_storage_ledger_agrees() {
+    let cfg = config();
+    let count = cfg.cells().unwrap();
+    let ratios: Vec<_> = (0..count)
+        .map(|i| 1. + 0.0001 * (i as f64 * 0.17).sin())
+        .collect();
+    let vel: Vec<_> = (0..count)
+        .map(|i| [0.0002 * (i as f64 * 0.13).sin(), 0.0001, -0.00008])
+        .collect();
+    let initial = PressureChannelState::initialize(cfg.clone(), &ratios, &vel).unwrap();
+    let rows = [
+        (0.1, -0.06),
+        (-0.08, 0.04),
+        (0.03, 0.01),
+        (0., 0.),
+        (-0.1, 0.07),
+        (0.08, -0.05),
+        (0., 0.),
+    ];
+    let dense_schedule: Vec<_> = rows
+        .iter()
+        .map(|&(a, b)| PressureSample {
+            inlet_pa: a,
+            outlet_pa: b,
+        })
+        .collect();
+    let sparse_schedule: Vec<_> = rows
+        .iter()
+        .map(|&(a, b)| {
+            vec![
+                PortPressure {
+                    port_id: 2,
+                    gauge_pa: b,
+                },
+                PortPressure {
+                    port_id: 1,
+                    gauge_pa: a,
+                },
+            ]
+        })
+        .collect();
+    for (dm, sm) in [
+        (DenseMode::Legacy, CollisionMode::Legacy),
+        (
+            DenseMode::RestMassCorrection,
+            CollisionMode::RestMassCorrection,
+        ),
+    ] {
+        let dense = initial.clone().with_collision_mode(dm);
+        let sparse =
+            support::build(cfg.clone(), initial.shifted_populations().to_vec(), 0, sm).unwrap();
+        let before = sparse.sparse().shifted_populations().to_vec();
+        for steps in [1, 7] {
+            let d = dense.trial_cpu(&dense_schedule[..steps], || false).unwrap();
+            let s = sparse
+                .trial_cpu(&sparse_schedule[..steps], || false)
+                .unwrap();
+            assert_eq!(
+                s.state().sparse().shifted_populations(),
+                d.state().shifted_populations()
+            );
+            let mass = d.diagnostics.initial_interior_mass_kg;
+            assert!((s.diagnostics.initial_interior_mass_kg - mass).abs() / mass < 1e-12);
+            assert!(
+                (s.diagnostics.final_interior_mass_kg - d.diagnostics.final_interior_mass_kg).abs()
+                    / mass
+                    < 1e-12
+            );
+            for (a, b) in s.diagnostics.exchanges.iter().zip(&d.diagnostics.exchanges) {
+                assert_eq!(a.end_time_s, b.end_time_s);
+                assert!(
+                    (a.ports[0].outward_mass_kg - b.inlet_outward_mass_kg).abs() / mass < 1e-12
+                );
+                assert!(
+                    (a.ports[1].outward_mass_kg - b.outlet_outward_mass_kg).abs() / mass < 1e-12
+                );
+                assert!(
+                    (a.collision_mass_change_kg - b.collision_mass_change_kg).abs() / mass < 1e-12
+                );
+            }
+            assert!(s.diagnostics.mass_balance_residual_kg.abs() / mass < 1e-8);
+            s.commit(pressure_limits()).unwrap();
+            d.commit(dense_limits()).unwrap();
+        }
+        let full = sparse
+            .trial_cpu(&sparse_schedule, || false)
+            .unwrap()
+            .commit(pressure_limits())
+            .unwrap();
+        let part = sparse
+            .trial_cpu(&sparse_schedule[..3], || false)
+            .unwrap()
+            .commit(pressure_limits())
+            .unwrap();
+        let split = part
+            .trial_cpu(&sparse_schedule[3..], || false)
+            .unwrap()
+            .commit(pressure_limits())
+            .unwrap();
+        assert_eq!(
+            full.sparse().shifted_populations(),
+            split.sparse().shifted_populations()
+        );
+        assert_eq!(sparse.sparse().shifted_populations(), before);
+        let rejected = sparse
+            .trial_cpu(&sparse_schedule[..1], || false)
+            .unwrap()
+            .commit(SparseAcceptance {
+                maximum_mach: 0.,
+                maximum_relative_mass_balance_residual: 1e-8,
+            });
+        assert!(rejected.is_err());
+        assert_eq!(sparse.sparse().shifted_populations(), before);
+        assert!(sparse.trial_cpu(&sparse_schedule[..1], || true).is_err());
+        assert!(sparse.trial_cpu(&[], || false).is_err());
+        let invalid = [
+            vec![PortPressure {
+                port_id: 1,
+                gauge_pa: 0.,
+            }],
+            vec![
+                PortPressure {
+                    port_id: 1,
+                    gauge_pa: 0.,
+                },
+                PortPressure {
+                    port_id: 1,
+                    gauge_pa: 0.,
+                },
+            ],
+            vec![
+                PortPressure {
+                    port_id: 1,
+                    gauge_pa: f64::NAN,
+                },
+                PortPressure {
+                    port_id: 2,
+                    gauge_pa: 0.,
+                },
+            ],
+            vec![
+                PortPressure {
+                    port_id: 1,
+                    gauge_pa: 1e99,
+                },
+                PortPressure {
+                    port_id: 2,
+                    gauge_pa: 0.,
+                },
+            ],
+        ];
+        for bad in invalid {
+            assert!(sparse.trial_cpu(&[bad], || false).is_err());
+        }
+    }
+}
+#[test]
+fn topology_invalid_ports_nodes_and_blocked_neighbours_are_rejected() {
+    let mut cfg = config();
+    cfg.dimensions = [4, 4, 4];
+    cfg.wall_y = false;
+    let mask = vec![1u8; 64];
+    let base = SparseDomain::new(cfg.clone(), &mask, None, || false).unwrap();
+    let node = BoundaryNode {
+        dense_index: 0,
+        adjacent_interior_dense_index: 1,
+        port_id: 5,
+    };
+    assert!(PressureDomain::new(base.clone(), &[], &[5], || false).is_err());
+    assert!(PressureDomain::new(base.clone(), &[node], &[5, 5], || false).is_err());
+    assert!(PressureDomain::new(base.clone(), &[node, node], &[5], || false).is_err());
+    assert!(PressureDomain::new(base.clone(), &[node], &[6], || false).is_err());
+    assert!(
+        PressureDomain::new(
+            base.clone(),
+            &[BoundaryNode {
+                adjacent_interior_dense_index: 2,
+                ..node
+            }],
+            &[5],
+            || false
+        )
+        .is_err()
+    );
+    assert!(PressureDomain::new(base.clone(), &[node], &[5], || true).is_err());
+    let other = BoundaryNode {
+        dense_index: 1,
+        adjacent_interior_dense_index: 2,
+        port_id: 5,
+    };
+    assert!(PressureDomain::new(base.clone(), &[node, other], &[5], || false).is_err());
+    let mut barriers = vec![0u32; 64];
+    barriers[0] |= 1 << 1;
+    barriers[1] |= 1 << 2;
+    let blocked = SparseDomain::new(cfg.clone(), &mask, Some(&barriers), || false).unwrap();
+    assert!(PressureDomain::new(blocked, &[node], &[5], || false).is_err());
+    let domain = PressureDomain::new(base.clone(), &[node], &[5], || false).unwrap();
+    let mut excessive = vec![0.; 64 * Q];
+    excessive[1] = 0.1;
+    let high_mach = SparseState::from_shifted(base.clone(), excessive, 0).unwrap();
+    assert!(PressureState::new(domain.clone(), high_mach).is_err());
+    let other_base = SparseDomain::new(cfg.clone(), &mask, None, || false).unwrap();
+    assert!(PressureState::new(domain.clone(), SparseState::at_rest(other_base).unwrap()).is_err());
+    let mut values = vec![0.; 64 * Q];
+    values[0] = f32::NAN;
+    assert!(SparseState::from_shifted(base.clone(), values, 0).is_err());
+    let state = PressureState::new(
+        domain,
+        SparseState::from_shifted(base, vec![0.; 64 * Q], usize::MAX).unwrap(),
+    )
+    .unwrap();
+    assert!(
+        state
+            .trial_cpu(
+                &[vec![PortPressure {
+                    port_id: 5,
+                    gauge_pa: 0.
+                }]],
+                || false
+            )
+            .is_err()
+    );
+    cfg.acceleration_x_m_s2 = 0.001;
+    let forced = SparseDomain::new(cfg, &mask, None, || false).unwrap();
+    assert!(PressureDomain::new(forced, &[node], &[5], || false).is_err());
+}
+
+#[test]
+fn experimental_diagonal_is_explicit_and_retains_topology_and_trial_checks() {
+    let mut cfg = config();
+    cfg.dimensions = [5, 5, 5];
+    cfg.wall_y = false;
+    let mask = vec![1u8; 125];
+    let base = SparseDomain::new(cfg.clone(), &mask, None, || false).unwrap();
+    let node = BoundaryNode {
+        dense_index: 31,
+        adjacent_interior_dense_index: 37,
+        port_id: 5,
+    };
+    assert!(PressureDomain::new(base.clone(), &[node], &[5], || false).is_err());
+    let domain =
+        PressureDomain::new_with_experimental_diagonal(base.clone(), &[node], &[5], || false)
+            .unwrap();
+    assert!(
+        PressureDomain::new_with_experimental_diagonal(base.clone(), &[node], &[5], || true)
+            .is_err()
+    );
+    for bad in [
+        BoundaryNode {
+            adjacent_interior_dense_index: 31,
+            ..node
+        },
+        BoundaryNode {
+            adjacent_interior_dense_index: 38,
+            ..node
+        },
+        BoundaryNode {
+            adjacent_interior_dense_index: 62,
+            ..node
+        },
+        BoundaryNode {
+            dense_index: 30,
+            adjacent_interior_dense_index: 39,
+            ..node
+        },
+    ] {
+        assert!(
+            PressureDomain::new_with_experimental_diagonal(base.clone(), &[bad], &[5], || false)
+                .is_err()
+        );
+    }
+    let mut barriers = vec![0u32; 125];
+    barriers[31] |= 1 << 7;
+    barriers[37] |= 1 << 8;
+    let blocked = SparseDomain::new(cfg, &mask, Some(&barriers), || false).unwrap();
+    assert!(
+        PressureDomain::new_with_experimental_diagonal(blocked, &[node], &[5], || false).is_err()
+    );
+    let state = PressureState::new(domain, SparseState::at_rest(base).unwrap()).unwrap();
+    let original = state.sparse().shifted_populations().to_vec();
+    let schedule = vec![
+        vec![PortPressure {
+            port_id: 5,
+            gauge_pa: 0.1
+        }];
+        2
+    ];
+    let trial = state.trial_cpu(&schedule, || false).unwrap();
+    assert!(
+        trial.diagnostics.mass_balance_residual_kg.abs()
+            / trial.diagnostics.initial_interior_mass_kg
+            < 1e-8
+    );
+    trial.commit(pressure_limits()).unwrap();
+    assert_eq!(state.sparse().shifted_populations(), original);
+}
+
+#[test]
+fn experimental_fraction_is_bounded_and_imposes_midpoint_pressure() {
+    let mut cfg = config();
+    cfg.dimensions = [5, 5, 5];
+    cfg.wall_y = false;
+    let mask = vec![1u8; 125];
+    let base = SparseDomain::new(cfg.clone(), &mask, None, || false).unwrap();
+    let node = BoundaryNode {
+        dense_index: 31,
+        adjacent_interior_dense_index: 37,
+        port_id: 5,
+    };
+    for fractions in [
+        &[][..],
+        &[0.][..],
+        &[0.249][..],
+        &[1.001][..],
+        &[f64::NAN][..],
+        &[f64::INFINITY][..],
+        &[0.5, 0.5][..],
+    ] {
+        assert!(
+            PressureDomain::new_with_experimental_fractions(
+                base.clone(),
+                &[node],
+                &[5],
+                fractions,
+                || false
+            )
+            .is_err()
+        );
+    }
+    assert!(
+        PressureDomain::new_with_experimental_fractions(
+            base.clone(),
+            &[node],
+            &[5],
+            &[0.5],
+            || true
+        )
+        .is_err()
+    );
+    let a = PressureDomain::new_with_experimental_diagonal(base.clone(), &[node], &[5], || false)
+        .unwrap();
+    let b =
+        PressureDomain::new_with_experimental_fractions(base.clone(), &[node], &[5], &[1.], || {
+            false
+        })
+        .unwrap();
+    let mid = PressureDomain::new_with_experimental_fractions(
+        base.clone(),
+        &[node],
+        &[5],
+        &[0.5],
+        || false,
+    )
+    .unwrap();
+    let start = SparseState::at_rest(base).unwrap();
+    let reference = PressureState::new(a, start.clone()).unwrap();
+    let fraction_one = PressureState::new(b, start.clone()).unwrap();
+    let midpoint = PressureState::new(mid, start).unwrap();
+    let schedule = vec![
+        vec![PortPressure {
+            port_id: 5,
+            gauge_pa: 0.1
+        }];
+        2
+    ];
+    let expected = reference.trial_cpu(&schedule, || false).unwrap();
+    let same = fraction_one.trial_cpu(&schedule, || false).unwrap();
+    assert_eq!(
+        expected.state().sparse().shifted_populations(),
+        same.state().sparse().shifted_populations()
+    );
+    let original = midpoint.sparse().shifted_populations().to_vec();
+    let trial = midpoint.trial_cpu(&schedule, || false).unwrap();
+    let fields = trial.state().sparse().fields().unwrap();
+    let scale = (cfg.spacing_m / cfg.timestep_s).powi(2) / 3.;
+    let ghost = (fields[31].density_kg_m3 - cfg.density_kg_m3) * scale;
+    let interior = (fields[37].density_kg_m3 - cfg.density_kg_m3) * scale;
+    assert!(((ghost + interior) / 2. - 0.1).abs() < 1e-4);
+    assert!(
+        trial.diagnostics.mass_balance_residual_kg.abs()
+            / trial.diagnostics.initial_interior_mass_kg
+            < 1e-8
+    );
+    trial.commit(pressure_limits()).unwrap();
+    assert_eq!(midpoint.sparse().shifted_populations(), original);
+}

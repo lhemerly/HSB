@@ -9,6 +9,7 @@ use hemo_core::{
 use rayon::prelude::*;
 
 pub mod energy;
+pub mod pressure_volume;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Elastance {

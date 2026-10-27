@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "phase": "independent audit report serialization",
+  "cause": "A NumPy boolean in the already computed flow gate was not JSON serializable. The independent geometry, source hashes, reference, populations and mass-ledger checks had completed before report serialization.",
+  "handling": "A separate v2 auditor converts the flow-error scalars to standard Python floats and reruns all checks against the original unchanged 12-run data and plan. The v1 failure is retained.",
+  "evidence_limits": "Failure recorded from tool output; no standalone v1 audit log was retained."
+}

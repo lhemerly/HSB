@@ -1,0 +1,71 @@
+{
+  "schema": "pressure-oblique-ghost-failure-probe-v1",
+  "source_sha256": {
+    "docs/pressure-oblique-ghost-failure-probe-plan.md": "b3e6bde1178f8e29027dc1bb8f0c562e613d125d49240f5db87b101e20746039",
+    "scripts/pressure_oblique_ghost_failure_probe.py": "8d85e27221569d7aace60997e46388781f7df244e9d17346b2d37042288674bf",
+    "scripts/run_pressure_oblique_ghost_failure_probe.py": "0a9e27385586c26928b1c1d0712d4a2f3998d9cc23e9a89b189a0bbd2f7115be",
+    "scripts/audit_pressure_oblique_ghost_failure_probe.py": "cc3c3f95709580201a1593e1fd29422e1f152c63a8ff29476599d075653d0a17",
+    "scripts/audit_pressure_oblique_wall_velocity_f64.py": "304b6bf22f62ee6eba0bb2ecac1c5ab8cbf232b7bf76c6dcdaf1d7c7caa04f83",
+    "scripts/run_pressure_oblique_wall_velocity_f64.py": "7adfbf41cdae3069792b81260aa3bce32c922701af8b5879f0851d5ccbc7095b",
+    "scripts/audit_pressure_corner_wall_velocity_f64.py": "38a4aef27432b5ebcfff349d367712c930cb284123940881e3ac17be2c40a638",
+    "scripts/run_pressure_corner_wall_velocity_f64.py": "f15f5b644ce0e3ba8ab0c6f7e8df8891fb03ad6322e960efd0e4f2ae56516854",
+    "scripts/audit_pressure_cap_wall_phase.py": "964fcebd34f8538329d26f63c6b1445488f25ac96bd65e38295ab889d5de339a",
+    "scripts/run_pressure_cap_wall_phase.py": "0fa376e226453017b3a192e3e404a073b3bd89514ff641adc3e43da35190288d",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "prior_run_sha256": "ebc7a79f15181d9e69c87c3dbe62d57a5faa1a3eea373c5d8cda7f81e049c670",
+  "prior_audit_sha256": "2cf19892d38e4d1a8e94b34a282504a27fae82250e14a5fcfac31d21f8aa839e",
+  "timed_run_sha256": "3dfc8c0b0df526fd1a7203dc3c471eef7ddc740800b577a296ba0cb8a1c89312",
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "cases": {
+    "2x": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-ghost-failure-probe-v1/sources/scripts/pressure_oblique_ghost_failure_probe.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-2x-cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-ghost-failure-probe-v1/2x"
+      ],
+      "free_before_bytes": 42225664,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 45884,
+      "wall_s": 0.5670434319763444,
+      "outputs": {
+        "before.f64.gz": "0eea26f2b437103ecfd5cf022a91679094d4597d7b46e41f7fd7acac17edbd6d",
+        "failed.f64.gz": "085b6adc836ebbe70a5e3842595678eb12790394fed1a2d67065e2fa2e338d55",
+        "ledger.f64.gz": "d49f2954f3bf2563f9c825df1fb89dc83922137aefc1be010f5ef926a3e71dcc",
+        "report.json": "1c38cd52a67052a814d01f4b7b726e3d0f2eb03344ebdb82448874f700859355"
+      },
+      "stdout_sha256": "b24c363de120ba4f8cb090f75b009434a9da5da61834a5b72d9506e4042710dd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "4x": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-ghost-failure-probe-v1/sources/scripts/pressure_oblique_ghost_failure_probe.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-4x-cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-ghost-failure-probe-v1/4x"
+      ],
+      "free_before_bytes": 42225664,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 46444,
+      "wall_s": 0.46575700101675466,
+      "outputs": {
+        "before.f64.gz": "b4eccb410c78cbfb316d1f6ebdc28d57b9f2dad0d93c4ef1a62c274c98851d58",
+        "failed.f64.gz": "c80aeeea30e3cc5904ee760b6671d33e5185a300859dd662c912d9092af22c23",
+        "ledger.f64.gz": "de6298ae0b2f87c030e50bc6969c4414600e367387b60c9fed1f75982a8f3ad6",
+        "report.json": "de0985844c5ed1e060f8106494390b43fba319b5c90cb30daf2e3b5595a2736d"
+      },
+      "stdout_sha256": "c30b5450b4512d920a654152191a3b931a81c041dae3b46dc2796961439c98cd",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "wall_s": 1.052163311978802
+}

@@ -1,0 +1,973 @@
+{
+  "schema": "pressure-corner-intersections-v1",
+  "input_run_sha256": "c7160783002ba08a2ee9ba02f83603652c56e584c93ca75fdc49603c1a5004ca",
+  "sweep_audit_sha256": "a67ba18dc3a11e8649bb5e69b2f24e395cc1257fc858fb846f8ab35864dbe7cb",
+  "link_audit_sha256": "2a5d035c0be3eae180a7fe334a3af047575f1ab20c67acf1f8a53d74ebbe1b0b",
+  "f64_run_sha256": "75962648d87196d3cd3a20e7020f4861a92be721f28deac633c0023796f5a499",
+  "f64_audit_sha256": "c558b96ae1ab5e417a88c8e0799e8d83648edd3970615478cfc21925bd34fbb7",
+  "source_sha256": {
+    "docs/pressure-corner-intersection-plan.md": "67f6ba40e17801d78a7ae19d4417fa712937bb450385191c13e1f43fba20f57f",
+    "scripts/audit_pressure_corner_intersections.py": "8e99248f88abf1c1f84fa3427c3ed1252ebb16772f7c1c593725fd40f33ec89c",
+    "crates/hemo-solver-3d/examples/pressure_cap_wall_phase.rs": "3f08a747bc5df364d86e94460dce91b4db4461373711ef1f1ff33d84affc7d35"
+  },
+  "classification_counts": {
+    "x0_y0_tie_bounce": 8,
+    "x0_ym23_cap1_cap1": 4,
+    "x0_ym23_cap2_cap2": 4,
+    "x17_y0_cap2_cap2": 4,
+    "x17_ym23_wall_bounce": 4,
+    "x17_y0_wall_bounce": 4,
+    "x17_ym23_cap1_cap1": 4
+  },
+  "x0_counterfactual_cap_first_redirected_to_bounce": 8,
+  "rows": [
+    {
+      "cap_phase": "x0",
+      "cell": [
+        4,
+        19,
+        0
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            4,
+            19,
+            0,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            0,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        67,
+        19,
+        0
+      ],
+      "incoming_direction_index": 8,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            67,
+            19,
+            0,
+            7
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            20,
+            0,
+            8
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        4,
+        19,
+        1
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            4,
+            19,
+            1,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            1,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        67,
+        19,
+        1
+      ],
+      "incoming_direction_index": 8,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            67,
+            19,
+            1,
+            7
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            20,
+            1,
+            8
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        4,
+        19,
+        2
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            4,
+            19,
+            2,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            2,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        67,
+        19,
+        2
+      ],
+      "incoming_direction_index": 8,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            67,
+            19,
+            2,
+            7
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            20,
+            2,
+            8
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        4,
+        19,
+        3
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            4,
+            19,
+            3,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "1/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            3,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x0",
+      "cell": [
+        67,
+        19,
+        3
+      ],
+      "incoming_direction_index": 8,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "tie",
+          "saved_source": [
+            67,
+            19,
+            3,
+            7
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "127/2",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "1/2",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            20,
+            3,
+            8
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        67,
+        4,
+        0
+      ],
+      "incoming_direction_index": 10,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "1/2",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "33/100",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            3,
+            0,
+            10
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "27/100",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "27/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "27/100",
+          "first_boundary": "wall",
+          "saved_source": [
+            67,
+            4,
+            0,
+            9
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        4,
+        19,
+        0
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "wall",
+          "saved_source": [
+            4,
+            19,
+            0,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "67/100",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            0,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        67,
+        4,
+        1
+      ],
+      "incoming_direction_index": 10,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "1/2",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "33/100",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            3,
+            1,
+            10
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "27/100",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "27/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "27/100",
+          "first_boundary": "wall",
+          "saved_source": [
+            67,
+            4,
+            1,
+            9
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        4,
+        19,
+        1
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "wall",
+          "saved_source": [
+            4,
+            19,
+            1,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "67/100",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            1,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        67,
+        4,
+        2
+      ],
+      "incoming_direction_index": 10,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "1/2",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "33/100",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            3,
+            2,
+            10
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "27/100",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "27/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "27/100",
+          "first_boundary": "wall",
+          "saved_source": [
+            67,
+            4,
+            2,
+            9
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        4,
+        19,
+        2
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "wall",
+          "saved_source": [
+            4,
+            19,
+            2,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "67/100",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            2,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        67,
+        4,
+        3
+      ],
+      "incoming_direction_index": 10,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "1/2",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "33/100",
+          "first_boundary": "cap2",
+          "saved_source": [
+            68,
+            3,
+            3,
+            10
+          ],
+          "saved_behavior": "cap2",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "6367/100",
+          "physical_y_cells": "27/100",
+          "crossings": [
+            {
+              "fraction": "33/100",
+              "boundary": "cap2"
+            },
+            {
+              "fraction": "27/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "27/100",
+          "first_boundary": "wall",
+          "saved_source": [
+            67,
+            4,
+            3,
+            9
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        }
+      }
+    },
+    {
+      "cap_phase": "x17",
+      "cell": [
+        4,
+        19,
+        3
+      ],
+      "incoming_direction_index": 9,
+      "observations": {
+        "y0": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "31/2",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "1/2",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "1/2",
+          "first_boundary": "wall",
+          "saved_source": [
+            4,
+            19,
+            3,
+            10
+          ],
+          "saved_behavior": "bounce",
+          "matches_fixture_convention": true
+        },
+        "ym23": {
+          "physical_x_cells": "67/100",
+          "physical_y_cells": "1527/100",
+          "crossings": [
+            {
+              "fraction": "67/100",
+              "boundary": "cap1"
+            },
+            {
+              "fraction": "73/100",
+              "boundary": "wall"
+            }
+          ],
+          "first_fraction": "67/100",
+          "first_boundary": "cap1",
+          "saved_source": [
+            3,
+            20,
+            3,
+            9
+          ],
+          "saved_behavior": "cap1",
+          "matches_fixture_convention": true
+        }
+      }
+    }
+  ],
+  "integrity_passed": true,
+  "wall_s": 0.13141967900446616,
+  "peak_rss_kib": 28044,
+  "clinical_validation": false
+}

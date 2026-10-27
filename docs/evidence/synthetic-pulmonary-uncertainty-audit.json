@@ -1,0 +1,1989 @@
+{
+  "schema": "synthetic-pulmonary-uncertainty-audit-v1",
+  "run_sha256": "874607b931fb9cc6231d7b2c39e4058754dd0c1d63c8c216485d9306a3033296",
+  "audit_script_sha256": "d97d4b952a6f02e68938af82cf45a979a0ef1eb71e113a76f1dd0e5625943cbe",
+  "source_ok": true,
+  "binary_ok": true,
+  "bundle_hashes_and_resources_ok": true,
+  "runs": [
+    {
+      "scenario": "p05_r05",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.001190268768893877,
+        "flow_refinement_fraction": 0.0038502516408573423,
+        "pressure_refinement_fraction": 9.847713032838376e-06,
+        "reference_refinement_fraction": 0.029782504951755374,
+        "reference_agreement_fraction": 0.0037124190807666818,
+        "reference_sha256": "b6614d1470cc34bb286c19f1cf8760be2a251e24369e45ef2c4d81a87cecfcb8",
+        "reference_wall_s": 0.23279654499492608,
+        "standard_raw_checks": {
+          "cycle_difference": 2.5376856210468037e-08,
+          "volume_drift": 1.1057821325266559e-13,
+          "node_balance_fraction": 0.00031365340639314505,
+          "direction_fraction": 0.0,
+          "summary_fraction": 9.914885314070928e-08,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 9.072334337177263e-09,
+          "volume_drift": 5.073719222536965e-13,
+          "node_balance_fraction": 0.0004291518362885783,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.9829770410783442e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 93.83467267890875,
+        "pulmonary_ml_s": 142.15917612870615,
+        "shunt_net_ml_s": 48.32450245928333,
+        "shunt_forward_ml_s": 48.32450245928333,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.5149962382791933,
+        "lv_pressure_range_mmhg": [
+          3.497092968176631,
+          123.79780222931569
+        ],
+        "rv_pressure_range_mmhg": [
+          2.282325216144309,
+          26.90104435287882
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r05",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0017254864432305155,
+        "flow_refinement_fraction": 0.010979497669118436,
+        "pressure_refinement_fraction": 1.524894584093396e-05,
+        "reference_refinement_fraction": 0.010629820936621842,
+        "reference_agreement_fraction": 0.005863450491184032,
+        "reference_sha256": "94528742b61a9e1ed6c3b208ba27600a16068dcf3021731299f09b0078e5df3d",
+        "reference_wall_s": 0.23395513999275863,
+        "standard_raw_checks": {
+          "cycle_difference": 5.670009797128592e-08,
+          "volume_drift": 1.305622276959184e-13,
+          "node_balance_fraction": 0.0005111251832123349,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.0911768424861806e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.7978972336095125e-09,
+          "volume_drift": 3.9968028886505635e-13,
+          "node_balance_fraction": 0.00048134912508073223,
+          "direction_fraction": 0.0,
+          "summary_fraction": 2.18235362640045e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 103.33545155520797,
+        "pulmonary_ml_s": 117.75272189110821,
+        "shunt_net_ml_s": 14.417271853095894,
+        "shunt_forward_ml_s": 14.417271853095894,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.1395191110012972,
+        "lv_pressure_range_mmhg": [
+          4.11591430318915,
+          135.19036914584137
+        ],
+        "rv_pressure_range_mmhg": [
+          1.9285545630793308,
+          23.758159294026154
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r05",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0010816259199998863,
+        "flow_refinement_fraction": 0.010431920284914522,
+        "pressure_refinement_fraction": 4.9934775297584255e-06,
+        "reference_refinement_fraction": 0.04111617857507942,
+        "reference_agreement_fraction": 0.007495136310402475,
+        "reference_sha256": "f2d14cb7aaf7fbb892cffccf7e8df8586bfb46942ace4808ca1c633bc870183c",
+        "reference_wall_s": 0.22554596400004812,
+        "standard_raw_checks": {
+          "cycle_difference": 3.6918243024719996e-08,
+          "volume_drift": 1.3600232051658168e-13,
+          "node_balance_fraction": 0.0004946741784523662,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.1368548827486007e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 8.449513097226711e-09,
+          "volume_drift": 2.1960211427085596e-13,
+          "node_balance_fraction": 0.0005213273038746569,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.1368548728140802e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 107.57626014198787,
+        "pulmonary_ml_s": 107.57625892685743,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999887044742,
+        "lv_pressure_range_mmhg": [
+          4.430752583657097,
+          140.2993138942515
+        ],
+        "rv_pressure_range_mmhg": [
+          1.7577689548623496,
+          22.502203404608576
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0014388371434746025,
+        "flow_refinement_fraction": 0.009082705032894909,
+        "pressure_refinement_fraction": 6.848903163664826e-06,
+        "reference_refinement_fraction": 0.028962869347522277,
+        "reference_agreement_fraction": 0.006868955408885588,
+        "reference_sha256": "f4954dd5eca8358d4edefa57b9880cc6c9782ed21845ada3cee0a5becd6cd863",
+        "reference_wall_s": 0.23561723198508844,
+        "standard_raw_checks": {
+          "cycle_difference": 2.0615825464762675e-08,
+          "volume_drift": 3.3872904481313526e-13,
+          "node_balance_fraction": 0.00047672609444992506,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.225595389872663e-09,
+          "volume_drift": 6.856737400084967e-13,
+          "node_balance_fraction": 0.0005663654006154598,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.9324769468738493e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 101.83857451969939,
+        "pulmonary_ml_s": 154.7715758779314,
+        "shunt_net_ml_s": 52.93300176763543,
+        "shunt_forward_ml_s": 52.93300176763543,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.519773588818182,
+        "lv_pressure_range_mmhg": [
+          3.783890538557908,
+          133.70200804200329
+        ],
+        "rv_pressure_range_mmhg": [
+          1.4626362641250936,
+          28.70785509473495
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0011303274023321402,
+        "flow_refinement_fraction": 0.013628054264365313,
+        "pressure_refinement_fraction": 4.028177614861277e-06,
+        "reference_refinement_fraction": 0.034633810471242754,
+        "reference_agreement_fraction": 0.011219891080470628,
+        "reference_sha256": "15ee56fad9c855d3db1db7da18441bb5e0294a1e2553c16a40d391d18c23d2a7",
+        "reference_wall_s": 0.23458866999135353,
+        "standard_raw_checks": {
+          "cycle_difference": 1.983388168747433e-08,
+          "volume_drift": 4.100053629940703e-13,
+          "node_balance_fraction": 0.0004886404319305897,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.7960380656899034e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.831062101122704e-09,
+          "volume_drift": 4.340972026284362e-13,
+          "node_balance_fraction": 0.00041921655766814146,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.0299426668457477e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 110.83155355685898,
+        "pulmonary_ml_s": 126.40765027159892,
+        "shunt_net_ml_s": 15.576098474028191,
+        "shunt_forward_ml_s": 15.576098474028191,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.1405384677455512,
+        "lv_pressure_range_mmhg": [
+          4.4043297551845955,
+          144.4286873597457
+        ],
+        "rv_pressure_range_mmhg": [
+          1.2277008752371197,
+          25.616617284751754
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r1",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0006193778845337096,
+        "flow_refinement_fraction": 0.005888764203487649,
+        "pressure_refinement_fraction": 6.96719054503812e-06,
+        "reference_refinement_fraction": 0.02579519570717886,
+        "reference_agreement_fraction": 0.0032095072093674677,
+        "reference_sha256": "55244d952969c82f04fcb7e8aa70e2d9567000953d0c9a4b84ddafbc7848e7fe",
+        "reference_wall_s": 0.2259386950172484,
+        "standard_raw_checks": {
+          "cycle_difference": 3.067801333069387e-08,
+          "volume_drift": 8.026912468039882e-14,
+          "node_balance_fraction": 0.0005237368498855067,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.7403921313714985e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.758335926313457e-09,
+          "volume_drift": 2.795541576006144e-13,
+          "node_balance_fraction": 0.0005390642049644505,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.7403921288022736e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 114.87854514108744,
+        "pulmonary_ml_s": 114.8785449962467,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999987391838,
+        "lv_pressure_range_mmhg": [
+          4.722318948029865,
+          149.28635585293424
+        ],
+        "rv_pressure_range_mmhg": [
+          1.104975366250381,
+          24.425248263109857
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r15",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0007506744099014526,
+        "flow_refinement_fraction": 0.012863511137785201,
+        "pressure_refinement_fraction": 2.061195185077429e-06,
+        "reference_refinement_fraction": 0.03925570573149327,
+        "reference_agreement_fraction": 0.004145760325667773,
+        "reference_sha256": "76ce772410d14aca4ad0669f5c90de817ac9cc0cc65c0795cffc93fb0ff11af0",
+        "reference_wall_s": 0.2350054060225375,
+        "standard_raw_checks": {
+          "cycle_difference": 2.017758581870964e-08,
+          "volume_drift": 9.2148511043888e-13,
+          "node_balance_fraction": 0.000671231105307733,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.881820545693439e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 3.293173650600315e-09,
+          "volume_drift": 6.896705428971472e-13,
+          "node_balance_fraction": 0.0007234228936188302,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.8818205483956807e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 104.90557393791715,
+        "pulmonary_ml_s": 159.4454442679199,
+        "shunt_net_ml_s": 54.53987252357794,
+        "shunt_forward_ml_s": 54.53987252357794,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.5198948757697022,
+        "lv_pressure_range_mmhg": [
+          3.8957309091327965,
+          137.50301507047556
+        ],
+        "rv_pressure_range_mmhg": [
+          1.1488187832553967,
+          29.285999672490394
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r15",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.001030071586217393,
+        "flow_refinement_fraction": 0.010053745406882355,
+        "pressure_refinement_fraction": 4.737536861760476e-06,
+        "reference_refinement_fraction": 0.015376994781006277,
+        "reference_agreement_fraction": 0.004816397653756037,
+        "reference_sha256": "53117ba98ae642eecc7b10746260b6b266b5e0fd8a8be01ee966401d691fbf9a",
+        "reference_wall_s": 0.2335902529885061,
+        "standard_raw_checks": {
+          "cycle_difference": 3.698472909073841e-08,
+          "volume_drift": 3.566036355096003e-13,
+          "node_balance_fraction": 0.0004996745166621693,
+          "direction_fraction": 0.0,
+          "summary_fraction": 9.994910314985337e-08,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.17914270867587e-09,
+          "volume_drift": 5.537792446830281e-13,
+          "node_balance_fraction": 0.0006228883344644244,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 113.54448916890357,
+        "pulmonary_ml_s": 129.50167273590048,
+        "shunt_net_ml_s": 15.957184978661756,
+        "shunt_forward_ml_s": 15.957184978661756,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.1405368387651094,
+        "lv_pressure_range_mmhg": [
+          4.51035871155571,
+          147.77447847545236
+        ],
+        "rv_pressure_range_mmhg": [
+          0.9716096019379967,
+          26.62560487467368
+        ]
+      }
+    },
+    {
+      "scenario": "p05_r15",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.001022609300151222,
+        "flow_refinement_fraction": 0.018096775293022203,
+        "pressure_refinement_fraction": 4.201649344607741e-06,
+        "reference_refinement_fraction": 0.019827637551394342,
+        "reference_agreement_fraction": 0.0074935541720781325,
+        "reference_sha256": "13476a9397e8929227f7d7e9e0a0863602a560654eb1aa64bd51a9d857d017a7",
+        "reference_wall_s": 0.22461727701011114,
+        "standard_raw_checks": {
+          "cycle_difference": 1.868287924766603e-08,
+          "volume_drift": 1.156852391659413e-13,
+          "node_balance_fraction": 0.0004394324797109095,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.0314918282696728e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.062888219806616e-09,
+          "volume_drift": 5.020428517354958e-13,
+          "node_balance_fraction": 0.0007287765486429357,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.031491835954544e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 117.47473293946722,
+        "pulmonary_ml_s": 117.47473509074118,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0000000183126525,
+        "lv_pressure_range_mmhg": [
+          4.82754064806484,
+          152.48267494246923
+        ],
+        "rv_pressure_range_mmhg": [
+          0.8770422327569398,
+          25.566879811500083
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r05",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0013416534315903717,
+        "flow_refinement_fraction": 0.008680366868275726,
+        "pressure_refinement_fraction": 5.285379843436352e-06,
+        "reference_refinement_fraction": 0.01166807129317827,
+        "reference_agreement_fraction": 0.0007636390658226873,
+        "reference_sha256": "e509857cfded9459348f69365c3cc68d9dc835b2273a5fb01d75611fcda3607a",
+        "reference_wall_s": 0.2354620830155909,
+        "standard_raw_checks": {
+          "cycle_difference": 3.911360141095229e-08,
+          "volume_drift": 9.836575998178887e-14,
+          "node_balance_fraction": 0.0006267968835648865,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.2157843535965768e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.042993593550101e-09,
+          "volume_drift": 1.177724584522366e-12,
+          "node_balance_fraction": 0.0018661323584185942,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.3862058347139242e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 68.1207780405534,
+        "pulmonary_ml_s": 88.66241790320014,
+        "shunt_net_ml_s": 20.541639373790822,
+        "shunt_forward_ml_s": 20.661324892805883,
+        "shunt_reverse_ml_s": 0.11968551901389428,
+        "pulmonary_systemic_ratio": 1.3015473465440743,
+        "lv_pressure_range_mmhg": [
+          2.686244338351993,
+          90.92301211672392
+        ],
+        "rv_pressure_range_mmhg": [
+          3.714300827973487,
+          48.609419480690676
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r05",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0003862957216265216,
+        "flow_refinement_fraction": 0.010155582094525719,
+        "pressure_refinement_fraction": 3.2068726027585727e-06,
+        "reference_refinement_fraction": 0.03380446570335343,
+        "reference_agreement_fraction": 0.012495953741004958,
+        "reference_sha256": "f05f1a31f71fdba067aa90399238df0f68a069eb730155604488a61d73686a43",
+        "reference_wall_s": 0.23375486698932946,
+        "standard_raw_checks": {
+          "cycle_difference": 2.8996986892068945e-08,
+          "volume_drift": 1.2656542480726785e-13,
+          "node_balance_fraction": 0.0008255538938312024,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.293791820409908e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 2.488449928255825e-09,
+          "volume_drift": 4.627409566637652e-13,
+          "node_balance_fraction": 0.0013706024063056808,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.293791828117744e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 74.78479142540641,
+        "pulmonary_ml_s": 81.56698657908802,
+        "shunt_net_ml_s": 6.782196124228514,
+        "shunt_forward_ml_s": 6.785931993250961,
+        "shunt_reverse_ml_s": 0.003735869022516097,
+        "pulmonary_systemic_ratio": 1.090689497482205,
+        "lv_pressure_range_mmhg": [
+          3.0441669607285666,
+          99.10451002090696
+        ],
+        "rv_pressure_range_mmhg": [
+          3.380225402605413,
+          45.22633910967251
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r05",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0011547407018221286,
+        "flow_refinement_fraction": 0.002443724296751775,
+        "pressure_refinement_fraction": 7.167417185611813e-06,
+        "reference_refinement_fraction": 0.012571840399215922,
+        "reference_agreement_fraction": 0.0034044399718831777,
+        "reference_sha256": "7d0b70687b11b82da8911cea02f495814d74851470d31fd0671819edc4ea77a6",
+        "reference_wall_s": 0.22629424498882145,
+        "standard_raw_checks": {
+          "cycle_difference": 1.7722466426034696e-07,
+          "volume_drift": 3.674838211509268e-14,
+          "node_balance_fraction": 0.0006425985261707603,
+          "direction_fraction": 0.0,
+          "summary_fraction": 2.6699510571291764e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 1.3156582614218978e-08,
+          "volume_drift": 4.4431125445498765e-13,
+          "node_balance_fraction": 0.0014689732467177677,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.3349755289944897e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 78.11149924763394,
+        "pulmonary_ml_s": 78.1115014103484,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0000000276875296,
+        "lv_pressure_range_mmhg": [
+          3.2449210417097647,
+          103.1960010272456
+        ],
+        "rv_pressure_range_mmhg": [
+          3.2107736542838357,
+          43.599723883617465
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r1",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.00084556716339895,
+        "flow_refinement_fraction": 0.011650826937038537,
+        "pressure_refinement_fraction": 3.0521172849701775e-06,
+        "reference_refinement_fraction": 0.03409095674013857,
+        "reference_agreement_fraction": 0.004528996221570455,
+        "reference_sha256": "4d690c388337bc3fb3378e2d8185508160969e48fc8a43083c83a765bb5a0737",
+        "reference_wall_s": 0.2364420469966717,
+        "standard_raw_checks": {
+          "cycle_difference": 3.4190880945580625e-08,
+          "volume_drift": 1.5831780331154732e-13,
+          "node_balance_fraction": 0.0006123035411284993,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.2199461319470728e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 2.196997396323029e-09,
+          "volume_drift": 1.4135359549527493e-12,
+          "node_balance_fraction": 0.0004437167956592964,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.219946124749955e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 79.1168043971508,
+        "pulmonary_ml_s": 103.83089584214991,
+        "shunt_net_ml_s": 24.714090226609585,
+        "shunt_forward_ml_s": 24.714090226609585,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.3123747430563455,
+        "lv_pressure_range_mmhg": [
+          3.08662858124131,
+          104.33662219340306
+        ],
+        "rv_pressure_range_mmhg": [
+          2.286155912802894,
+          56.206261004124975
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r1",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0006037262369545623,
+        "flow_refinement_fraction": 0.009188365029812509,
+        "pressure_refinement_fraction": 4.8034561829537e-06,
+        "reference_refinement_fraction": 0.018112690581352037,
+        "reference_agreement_fraction": 0.0077284551174793,
+        "reference_sha256": "dd45d94ec7d7ee25674614e0adcbc725a68749b75bf9193c250d34502f945b1e",
+        "reference_wall_s": 0.23660256000584923,
+        "standard_raw_checks": {
+          "cycle_difference": 5.575001822880238e-08,
+          "volume_drift": 9.9253938401489e-14,
+          "node_balance_fraction": 0.0006784915728290711,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.1328107648296088e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 2.1601501864839344e-09,
+          "volume_drift": 9.339196083146817e-13,
+          "node_balance_fraction": 0.0007263443252325715,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.1530832704751164e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 86.12435104322097,
+        "pulmonary_ml_s": 94.18852572138374,
+        "shunt_net_ml_s": 8.064171838828651,
+        "shunt_forward_ml_s": 8.064171838828651,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.093634083513916,
+        "lv_pressure_range_mmhg": [
+          3.473028577794387,
+          112.93909940221056
+        ],
+        "rv_pressure_range_mmhg": [
+          2.042696034506665,
+          51.660509273924276
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r1",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.000634795515551497,
+        "flow_refinement_fraction": 0.012092831446805896,
+        "pressure_refinement_fraction": 3.6036771188677977e-06,
+        "reference_refinement_fraction": 0.053243635414605923,
+        "reference_agreement_fraction": 0.00395227762391366,
+        "reference_sha256": "006d1d2c60ded20f4f92ea1813de09669db652ece64e682e6f691f97d83eef4a",
+        "reference_wall_s": 0.22627609898336232,
+        "standard_raw_checks": {
+          "cycle_difference": 2.4834690148352084e-08,
+          "volume_drift": 8.659739592076221e-15,
+          "node_balance_fraction": 0.0006638496754666821,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 1.997757077820372e-09,
+          "volume_drift": 7.991385331251877e-13,
+          "node_balance_fraction": 0.0008078458983032282,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.196389383662973e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 89.57873361364413,
+        "pulmonary_ml_s": 89.57873246162295,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999871395683,
+        "lv_pressure_range_mmhg": [
+          3.6903268541546463,
+          117.19170358295965
+        ],
+        "rv_pressure_range_mmhg": [
+          1.912584369016186,
+          49.51903308445731
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r15",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.00034113839513740364,
+        "flow_refinement_fraction": 0.01714250062377887,
+        "pressure_refinement_fraction": 5.084023072101528e-06,
+        "reference_refinement_fraction": 0.04991924178766541,
+        "reference_agreement_fraction": 0.003839478016310471,
+        "reference_sha256": "4e1b41a39ee082c61c0f2368637d2ffddec796ced65e61e6619025f6cb535709",
+        "reference_wall_s": 0.23410802500438876,
+        "standard_raw_checks": {
+          "cycle_difference": 6.396618417125678e-08,
+          "volume_drift": 2.1682655670929307e-13,
+          "node_balance_fraction": 0.0004960321556883583,
+          "direction_fraction": 0.0,
+          "summary_fraction": 2.0492484283927357e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.398581722220832e-09,
+          "volume_drift": 1.155520124029863e-12,
+          "node_balance_fraction": 0.0010929217077972923,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.073872642297185e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 83.829019321993,
+        "pulmonary_ml_s": 109.91879031534164,
+        "shunt_net_ml_s": 26.089772905536485,
+        "shunt_forward_ml_s": 26.089772905536485,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.3112260074656967,
+        "lv_pressure_range_mmhg": [
+          3.2580885937562982,
+          110.0976810819098
+        ],
+        "rv_pressure_range_mmhg": [
+          1.7091526749968482,
+          59.077649695685764
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r15",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0012753629454974975,
+        "flow_refinement_fraction": 0.011236586364263603,
+        "pressure_refinement_fraction": 5.489960670003838e-06,
+        "reference_refinement_fraction": 0.017927513563677555,
+        "reference_agreement_fraction": 0.005227321430600328,
+        "reference_sha256": "fdbc279648fdcf1239eafeef03b388c9fbaa013b2f24a88cab781fc04affada9",
+        "reference_wall_s": 0.23405798498424701,
+        "standard_raw_checks": {
+          "cycle_difference": 5.080493835576417e-08,
+          "volume_drift": 1.0813572259849025e-13,
+          "node_balance_fraction": 0.0006714502696450718,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.107109126813855e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.327982951889084e-09,
+          "volume_drift": 9.01057006785777e-13,
+          "node_balance_fraction": 0.0010998246311589872,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.3213274146898964e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 90.76209945855065,
+        "pulmonary_ml_s": 99.25326029078632,
+        "shunt_net_ml_s": 8.491157627573644,
+        "shunt_forward_ml_s": 8.491157627573644,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0935540372345993,
+        "lv_pressure_range_mmhg": [
+          3.6484607279883257,
+          118.60122242593167
+        ],
+        "rv_pressure_range_mmhg": [
+          1.5127130775262185,
+          54.11725123522565
+        ]
+      }
+    },
+    {
+      "scenario": "p4_r15",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0004817810846983651,
+        "flow_refinement_fraction": 0.005662496039800129,
+        "pressure_refinement_fraction": 7.72524738927727e-06,
+        "reference_refinement_fraction": 0.03545787030815601,
+        "reference_agreement_fraction": 0.01671428713851089,
+        "reference_sha256": "68a6b07625d53dde905d9b233931ab7fc9753943b6bcac08110b722dae1ae063",
+        "reference_wall_s": 0.22649458202067763,
+        "standard_raw_checks": {
+          "cycle_difference": 1.1559842729298226e-08,
+          "volume_drift": 8.104628079763643e-14,
+          "node_balance_fraction": 0.000580988779986212,
+          "direction_fraction": 0.0,
+          "summary_fraction": 2.3002964441679768e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 1.2308832351760786e-08,
+          "volume_drift": 8.260059303211165e-13,
+          "node_balance_fraction": 0.0009813742884125028,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.4504446538579e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 94.18666699057559,
+        "pulmonary_ml_s": 94.18666525684958,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999815926599,
+        "lv_pressure_range_mmhg": [
+          3.8695710396331404,
+          122.8171119157556
+        ],
+        "rv_pressure_range_mmhg": [
+          1.4035178820629663,
+          51.81148125100718
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r05",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0008602497721815707,
+        "flow_refinement_fraction": 0.01584611946486184,
+        "pressure_refinement_fraction": 4.344360424661229e-06,
+        "reference_refinement_fraction": 0.0479204062303343,
+        "reference_agreement_fraction": 0.004490302740979625,
+        "reference_sha256": "2f2efd527d7c170c70e6dcfea508c07f9e6a4afa65ce74fc244af84419f94648",
+        "reference_wall_s": 0.23561115001211874,
+        "standard_raw_checks": {
+          "cycle_difference": 3.7685308476219726e-08,
+          "volume_drift": 2.298161660974074e-14,
+          "node_balance_fraction": 0.00029845005401208286,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 3.3115491497396324e-09,
+          "volume_drift": 1.9346746427117978e-12,
+          "node_balance_fraction": 0.0013119532410680874,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 53.206834027601516,
+        "pulmonary_ml_s": 55.91463303622486,
+        "shunt_net_ml_s": 2.7077984446360115,
+        "shunt_forward_ml_s": 4.898623257640123,
+        "shunt_reverse_ml_s": 2.190824813004382,
+        "pulmonary_systemic_ratio": 1.050891940069553,
+        "lv_pressure_range_mmhg": [
+          2.247909366398145,
+          71.62332225826147
+        ],
+        "rv_pressure_range_mmhg": [
+          4.814673754998761,
+          65.46537108249896
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r05",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0006495080077007214,
+        "flow_refinement_fraction": 0.0044555453820079565,
+        "pressure_refinement_fraction": 6.774373667910574e-06,
+        "reference_refinement_fraction": 0.00511695527391615,
+        "reference_agreement_fraction": 0.0020273130265874672,
+        "reference_sha256": "a25ca516cf8e88c5aab3dbc77632587499bdc50332d875da83411b2014ecca9f",
+        "reference_wall_s": 0.23530367002240382,
+        "standard_raw_checks": {
+          "cycle_difference": 7.801263895938231e-08,
+          "volume_drift": 6.150635556423367e-14,
+          "node_balance_fraction": 0.0003123085125909578,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.8917612287836434e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 6.372969470985769e-09,
+          "volume_drift": 2.0865531524805192e-12,
+          "node_balance_fraction": 0.0010565813697014615,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.8917612324547718e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 54.23883289412949,
+        "pulmonary_ml_s": 55.168019832012384,
+        "shunt_net_ml_s": 0.9291871527090926,
+        "shunt_forward_ml_s": 1.4555326664925505,
+        "shunt_reverse_ml_s": 0.526345513783458,
+        "pulmonary_systemic_ratio": 1.0171313962396022,
+        "lv_pressure_range_mmhg": [
+          2.2846209281470027,
+          72.94373267229732
+        ],
+        "rv_pressure_range_mmhg": [
+          4.768586664555294,
+          64.62022262807712
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r05",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0008498333091998788,
+        "flow_refinement_fraction": 0.007764082171576845,
+        "pressure_refinement_fraction": 4.847157856164972e-06,
+        "reference_refinement_fraction": 0.031932146639347896,
+        "reference_agreement_fraction": 0.005138606504246714,
+        "reference_sha256": "4a0f6613ede6cf132e96582becbbb613714c711925e10440bf9cb9762ce0341b",
+        "reference_wall_s": 0.2263363389938604,
+        "standard_raw_checks": {
+          "cycle_difference": 6.863225101725247e-08,
+          "volume_drift": 2.2315482794965646e-14,
+          "node_balance_fraction": 0.0003729002234824559,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.9033152205424145e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 1.415519617253015e-08,
+          "volume_drift": 1.9666490658210023e-12,
+          "node_balance_fraction": 0.0011740757911815924,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 54.771630545895434,
+        "pulmonary_ml_s": 54.77163454281541,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0000000729742742,
+        "lv_pressure_range_mmhg": [
+          2.3108346932973736,
+          73.61665855174756
+        ],
+        "rv_pressure_range_mmhg": [
+          4.7299436845072815,
+          64.1824162346011
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0010735982319937756,
+        "flow_refinement_fraction": 0.011309311806964269,
+        "pressure_refinement_fraction": 8.189894460347854e-06,
+        "reference_refinement_fraction": 0.023819407094383932,
+        "reference_agreement_fraction": 0.01103666491071569,
+        "reference_sha256": "592a737ad3cafc89c74ac6db93031486a8e385dda254b1663052f7c7d0f1fa3a",
+        "reference_wall_s": 0.23918503598542884,
+        "standard_raw_checks": {
+          "cycle_difference": 4.7895521750566466e-08,
+          "volume_drift": 1.0913492332065289e-13,
+          "node_balance_fraction": 0.0008923977458378398,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.095666869839494e-09,
+          "volume_drift": 1.404210081545898e-12,
+          "node_balance_fraction": 0.001176419797028535,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 62.72828949986997,
+        "pulmonary_ml_s": 67.43829491962461,
+        "shunt_net_ml_s": 4.710006469157175,
+        "shunt_forward_ml_s": 4.7452230754902045,
+        "shunt_reverse_ml_s": 0.035216606333119335,
+        "pulmonary_systemic_ratio": 1.0750858258260716,
+        "lv_pressure_range_mmhg": [
+          2.6110033267664376,
+          83.1366097907662
+        ],
+        "rv_pressure_range_mmhg": [
+          2.9071749720592828,
+          78.2266645317766
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0011171166642892903,
+        "flow_refinement_fraction": 0.007031097483132822,
+        "pressure_refinement_fraction": 2.356530393590289e-06,
+        "reference_refinement_fraction": 0.026731654067117736,
+        "reference_agreement_fraction": 0.004344757851910346,
+        "reference_sha256": "030191ebba1b55ab37e3f927cbb1f845bc66b8a804d757f9a7c651d2b115fed6",
+        "reference_wall_s": 0.24353969699586742,
+        "standard_raw_checks": {
+          "cycle_difference": 1.3179884554018372e-08,
+          "volume_drift": 3.5083047578154947e-14,
+          "node_balance_fraction": 0.001037548650000845,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.235712649596262e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.1143574155048515e-09,
+          "volume_drift": 8.331113576787175e-13,
+          "node_balance_fraction": 0.0010847615468480916,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.61785633208409e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 64.51253471931919,
+        "pulmonary_ml_s": 66.14385554526419,
+        "shunt_net_ml_s": 1.6313207328995651,
+        "shunt_forward_ml_s": 1.6343909147330742,
+        "shunt_reverse_ml_s": 0.0030701818334754618,
+        "pulmonary_systemic_ratio": 1.025286881581115,
+        "lv_pressure_range_mmhg": [
+          2.6781272137865257,
+          85.3880415999516
+        ],
+        "rv_pressure_range_mmhg": [
+          2.8509227968573296,
+          76.83036206433579
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r1",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0006302890442287295,
+        "flow_refinement_fraction": 0.007965311010399613,
+        "pressure_refinement_fraction": 5.117154116935307e-06,
+        "reference_refinement_fraction": 0.06916021393458219,
+        "reference_agreement_fraction": 0.006303821278573362,
+        "reference_sha256": "65b0fdc314b1b58b5d08d633760f2c7cd395ced62eeb5a6078f649b0a85f15e6",
+        "reference_wall_s": 0.23019060801016167,
+        "standard_raw_checks": {
+          "cycle_difference": 4.5136541565765815e-08,
+          "volume_drift": 5.5289106626332796e-14,
+          "node_balance_fraction": 0.000938347471595355,
+          "direction_fraction": 0.0,
+          "summary_fraction": 0.0,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 4.0628529168754275e-09,
+          "volume_drift": 1.0023093466315913e-12,
+          "node_balance_fraction": 0.0009213817405940615,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.4503088483220923e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 65.45991778294108,
+        "pulmonary_ml_s": 65.45991704451266,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999887193807,
+        "lv_pressure_range_mmhg": [
+          2.7233084429874794,
+          86.57273099490459
+        ],
+        "rv_pressure_range_mmhg": [
+          2.8164261909190795,
+          76.10239033699754
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r15",
+      "candidate": "baseline",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0006454333903713988,
+        "flow_refinement_fraction": 0.010137306918343579,
+        "pressure_refinement_fraction": 3.503528900636978e-06,
+        "reference_refinement_fraction": 0.0335114955924648,
+        "reference_agreement_fraction": 0.01319922858052516,
+        "reference_sha256": "0c944903f247d2d78e4699cf439aa1c6055652ed7aba7883bee2fa7044d614d5",
+        "reference_wall_s": 0.2407769349811133,
+        "standard_raw_checks": {
+          "cycle_difference": 4.830641006158617e-08,
+          "volume_drift": 8.393286066166183e-14,
+          "node_balance_fraction": 0.0004969887888449589,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.486197958870061e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 5.1136527579033655e-09,
+          "volume_drift": 1.4561685190983553e-12,
+          "node_balance_fraction": 0.0014304969363729836,
+          "direction_fraction": 0.0,
+          "summary_fraction": 2.9723959343131493e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 67.90203981339977,
+        "pulmonary_ml_s": 73.03886367166795,
+        "shunt_net_ml_s": 5.1368240248818795,
+        "shunt_forward_ml_s": 5.1368240248818795,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0756505087679926,
+        "lv_pressure_range_mmhg": [
+          2.8018609062454565,
+          89.35932226588076
+        ],
+        "rv_pressure_range_mmhg": [
+          2.1280502972054998,
+          84.30102145462762
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r15",
+      "candidate": "partial",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0019231745843353374,
+        "flow_refinement_fraction": 0.004320656526490507,
+        "pressure_refinement_fraction": 7.086509065245041e-06,
+        "reference_refinement_fraction": 0.04901693755600781,
+        "reference_agreement_fraction": 0.011889047442900131,
+        "reference_sha256": "85a7600713deb5b8b0629e43ba7eb2f66e88245d91e486487b617061ab9fb6fb",
+        "reference_wall_s": 0.24144882400287315,
+        "standard_raw_checks": {
+          "cycle_difference": 6.079601944930869e-08,
+          "volume_drift": 1.4988010832439613e-13,
+          "node_balance_fraction": 0.000372020005150344,
+          "direction_fraction": 0.0,
+          "summary_fraction": 1.512646177243928e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 3.951833426030254e-09,
+          "volume_drift": 1.4670487047396819e-12,
+          "node_balance_fraction": 0.0015394522232751436,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.025292395582562e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 69.73701156123475,
+        "pulmonary_ml_s": 71.52911030759697,
+        "shunt_net_ml_s": 1.7920970732719748,
+        "shunt_forward_ml_s": 1.7920970732719748,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 1.0256979573147984,
+        "lv_pressure_range_mmhg": [
+          2.876147215934556,
+          91.6698787852503
+        ],
+        "rv_pressure_range_mmhg": [
+          2.082761652631666,
+          82.69589410586849
+        ]
+      }
+    },
+    {
+      "scenario": "p10_r15",
+      "candidate": "closed",
+      "passed": true,
+      "gates": {
+        "standard_positive": true,
+        "standard_volume_conservation": true,
+        "standard_cycle_convergence": true,
+        "standard_node_balance": true,
+        "standard_directional_nonnegative": true,
+        "standard_net_equals_directional": true,
+        "standard_summary_reconstructed": true,
+        "refined_positive": true,
+        "refined_volume_conservation": true,
+        "refined_cycle_convergence": true,
+        "refined_node_balance": true,
+        "refined_directional_nonnegative": true,
+        "refined_net_equals_directional": true,
+        "refined_summary_reconstructed": true,
+        "volume_refinement": true,
+        "flow_refinement": true,
+        "pressure_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true
+      },
+      "metrics": {
+        "volume_refinement_fraction": 0.0003549251713445763,
+        "flow_refinement_fraction": 0.010635928276048695,
+        "pressure_refinement_fraction": 4.209369492632675e-06,
+        "reference_refinement_fraction": 0.011000978180061668,
+        "reference_agreement_fraction": 0.005897760429564101,
+        "reference_sha256": "aaf38cc49d2631862d73af63d3a7c8346f07fa59f4ff7c4a08f90bf6c9e7b467",
+        "reference_wall_s": 0.22906831101863645,
+        "standard_raw_checks": {
+          "cycle_difference": 2.1328634949915708e-08,
+          "volume_drift": 3.241851231905457e-14,
+          "node_balance_fraction": 0.00041880822521155834,
+          "direction_fraction": 0.0,
+          "summary_fraction": 3.0540931165608686e-07,
+          "directional_relation_max_m3": 0.0
+        },
+        "refined_raw_checks": {
+          "cycle_difference": 7.196883403879296e-09,
+          "volume_drift": 1.4903633882568101e-12,
+          "node_balance_fraction": 0.0013927269056687812,
+          "direction_fraction": 0.0,
+          "summary_fraction": 4.5811396966753567e-07,
+          "directional_relation_max_m3": 0.0
+        }
+      },
+      "observables": {
+        "systemic_ml_s": 70.72334624103827,
+        "pulmonary_ml_s": 70.7233453387739,
+        "shunt_net_ml_s": 0.0,
+        "shunt_forward_ml_s": 0.0,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": 0.9999999872423404,
+        "lv_pressure_range_mmhg": [
+          2.9251369234092213,
+          92.90281225446708
+        ],
+        "rv_pressure_range_mmhg": [
+          2.053789985659894,
+          81.84532140841787
+        ]
+      }
+    }
+  ],
+  "comparisons": {
+    "p05_r05": {
+      "partial": {
+        "systemic_ml_s": 9.500778876299222,
+        "pulmonary_ml_s": -24.40645423759794,
+        "shunt_net_ml_s": -33.90723060618744,
+        "shunt_forward_ml_s": -33.90723060618744,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.37547712727789606
+      },
+      "closed": {
+        "systemic_ml_s": 13.741587463079128,
+        "pulmonary_ml_s": -34.582917201848716,
+        "shunt_net_ml_s": -48.32450245928333,
+        "shunt_forward_ml_s": -48.32450245928333,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.5149962495747191
+      }
+    },
+    "p05_r1": {
+      "partial": {
+        "systemic_ml_s": 8.992979037159586,
+        "pulmonary_ml_s": -28.363925606332486,
+        "shunt_net_ml_s": -37.35690329360724,
+        "shunt_forward_ml_s": -37.35690329360724,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.3792351210726308
+      },
+      "closed": {
+        "systemic_ml_s": 13.03997062138805,
+        "pulmonary_ml_s": -39.89303088168471,
+        "shunt_net_ml_s": -52.93300176763543,
+        "shunt_forward_ml_s": -52.93300176763543,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.5197735900789983
+      }
+    },
+    "p05_r15": {
+      "partial": {
+        "systemic_ml_s": 8.638915230986413,
+        "pulmonary_ml_s": -29.94377153201941,
+        "shunt_net_ml_s": -38.58268754491618,
+        "shunt_forward_ml_s": -38.58268754491618,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.3793580370045928
+      },
+      "closed": {
+        "systemic_ml_s": 12.569159001550062,
+        "pulmonary_ml_s": -41.97070917717872,
+        "shunt_net_ml_s": -54.53987252357794,
+        "shunt_forward_ml_s": -54.53987252357794,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.5198948574570497
+      }
+    },
+    "p4_r05": {
+      "partial": {
+        "systemic_ml_s": 6.664013384853007,
+        "pulmonary_ml_s": -7.095431324112113,
+        "shunt_net_ml_s": -13.75944324956231,
+        "shunt_forward_ml_s": -13.875392899554921,
+        "shunt_reverse_ml_s": -0.11594964999137818,
+        "pulmonary_systemic_ratio": -0.21085784906186933
+      },
+      "closed": {
+        "systemic_ml_s": 9.99072120708054,
+        "pulmonary_ml_s": -10.55091649285174,
+        "shunt_net_ml_s": -20.541639373790822,
+        "shunt_forward_ml_s": -20.661324892805883,
+        "shunt_reverse_ml_s": -0.11968551901389428,
+        "pulmonary_systemic_ratio": -0.30154731885654473
+      }
+    },
+    "p4_r1": {
+      "partial": {
+        "systemic_ml_s": 7.007546646070168,
+        "pulmonary_ml_s": -9.642370120766174,
+        "shunt_net_ml_s": -16.649918387780936,
+        "shunt_forward_ml_s": -16.649918387780936,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.2187406595424295
+      },
+      "closed": {
+        "systemic_ml_s": 10.461929216493331,
+        "pulmonary_ml_s": -14.252163380526966,
+        "shunt_net_ml_s": -24.714090226609585,
+        "shunt_forward_ml_s": -24.714090226609585,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.3123747559167772
+      }
+    },
+    "p4_r15": {
+      "partial": {
+        "systemic_ml_s": 6.933080136557649,
+        "pulmonary_ml_s": -10.665530024555324,
+        "shunt_net_ml_s": -17.598615277962843,
+        "shunt_forward_ml_s": -17.598615277962843,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.2176719702310974
+      },
+      "closed": {
+        "systemic_ml_s": 10.357647668582587,
+        "pulmonary_ml_s": -15.732125058492059,
+        "shunt_net_ml_s": -26.089772905536485,
+        "shunt_forward_ml_s": -26.089772905536485,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.3112260258730368
+      }
+    },
+    "p10_r05": {
+      "partial": {
+        "systemic_ml_s": 1.031998866527971,
+        "pulmonary_ml_s": -0.7466132042124798,
+        "shunt_net_ml_s": -1.7786112919269188,
+        "shunt_forward_ml_s": -3.4430905911475724,
+        "shunt_reverse_ml_s": -1.664479299220924,
+        "pulmonary_systemic_ratio": -0.03376054382995086
+      },
+      "closed": {
+        "systemic_ml_s": 1.5647965182939174,
+        "pulmonary_ml_s": -1.1429984934094506,
+        "shunt_net_ml_s": -2.7077984446360115,
+        "shunt_forward_ml_s": -4.898623257640123,
+        "shunt_reverse_ml_s": -2.190824813004382,
+        "pulmonary_systemic_ratio": -0.05089186709527893
+      }
+    },
+    "p10_r1": {
+      "partial": {
+        "systemic_ml_s": 1.7842452194492182,
+        "pulmonary_ml_s": -1.2944393743604223,
+        "shunt_net_ml_s": -3.07868573625761,
+        "shunt_forward_ml_s": -3.1108321607571305,
+        "shunt_reverse_ml_s": -0.032146424499643875,
+        "pulmonary_systemic_ratio": -0.04979894424495668
+      },
+      "closed": {
+        "systemic_ml_s": 2.731628283071103,
+        "pulmonary_ml_s": -1.9783778751119456,
+        "shunt_net_ml_s": -4.710006469157175,
+        "shunt_forward_ml_s": -4.7452230754902045,
+        "shunt_reverse_ml_s": -0.035216606333119335,
+        "pulmonary_systemic_ratio": -0.07508583710669092
+      }
+    },
+    "p10_r15": {
+      "partial": {
+        "systemic_ml_s": 1.8349717478349845,
+        "pulmonary_ml_s": -1.5097533640709884,
+        "shunt_net_ml_s": -3.3447269516099047,
+        "shunt_forward_ml_s": -3.3447269516099047,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.049952551453194216
+      },
+      "closed": {
+        "systemic_ml_s": 2.821306427638504,
+        "pulmonary_ml_s": -2.315518332894058,
+        "shunt_net_ml_s": -5.1368240248818795,
+        "shunt_forward_ml_s": -5.1368240248818795,
+        "shunt_reverse_ml_s": 0.0,
+        "pulmonary_systemic_ratio": -0.07565052152565221
+      }
+    }
+  },
+  "wall_s": 6.646410443994682,
+  "peak_rss_kib": 90220,
+  "output_bytes": 20498094,
+  "clinical_acceptance": false,
+  "patient_data": false,
+  "passed": true
+}

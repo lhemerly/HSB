@@ -1,0 +1,207 @@
+{
+  "schema": "pressure-periodic-plug-v1",
+  "binary_sha256": "92cb18566e0f5dc3f68240387215232f76f0f69c7bf11991773e789554d2589a",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-solver-3d/Cargo.toml": "1fc9b6e387adafd0d7cacb3af0e9e2dfc67466d8b326108e1cfef5b984925504",
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "cc45a43e783c1b7217cc1781feaab8856d47820973d7c99247f980293e391113",
+    "crates/hemo-solver-3d/src/voxel/sparse.rs": "9bcd8ccf13a91db2823bdc03a83c53f75ef2eb34b3b0de2ac73c65e5bd22f447",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure.rs": "fa42f59bd3790a989c63f69696402407b2e438691208c535faae93fcadd548c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/gpu.rs": "96d203143c1ed76e7ebb090968b708322bf83d9ebc223e741788eb68cb1266c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/step.wgsl": "8c28de14efa7820a60ec2e822dc34d850f97c156446d69654a8c6e2c281aab07",
+    "crates/hemo-solver-3d/examples/pressure_periodic_plug.rs": "21d7edfec9907324650614f538a957a45fe5826b2e19e6c6ad48810078896db2",
+    "docs/pressure-periodic-plug-control-plan.md": "6de576ae56e59447c2af75fe47347b2d464b6736e3dcbe467f465eb0fa0b5037",
+    "scripts/run_pressure_periodic_plug.py": "f7eed6aa1a1a8e5d9d9e2fe63a8babbc98410615fa31266f3260026a1669a4c0",
+    "scripts/audit_pressure_periodic_plug.py": "930b5eecdcb492ee856a5430b36f1d34f17e55e9511f3aed4489055daed2e06d",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "prior_run_sha256": "9f47109201037780b5c184f81393c0092c81505debde1be1713cc67175734ea8",
+  "prior_audit_sha256": "27180f99086116b43cd11f4548bd273c4e87a48fb6ee5feeebfddc12f8e470ad",
+  "vram_total_bytes": 8573157376,
+  "runs": {
+    "1x-cpu": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "1",
+        "cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/1x-cpu"
+      ],
+      "backend": "cpu",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 10988,
+      "wall_s": 0.22322790799080394,
+      "minimum_headroom_bytes": null,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "23831c771c8d2ab926294793717067fe05758bc07e27c781d02a39f1cc5707a6",
+        "one.f32": "d7503bb788098f42837bc36fca48cb31e0772b398bc43860d7ea86c650627f17",
+        "two.f32": "55b8d1422a31012b6b89a616097a0d55ec90d63d31c5aee0b4efc71bd77c550a",
+        "final.f32": "1e9920a42e75c8572cbc013fdd2fa61e34e7814f91df063442f2882c15a6b573",
+        "fields.f64": "be9e2aafaed516479e5acd6713315b5c9ec679d4636e0797a57a5d369d079792",
+        "report.json": "4acf579eed4bf6d75281a19b594ccc04161b943d4ee6b775115522fbcb21f9ef"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "1x-vulkan": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "1",
+        "vulkan",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/1x-vulkan"
+      ],
+      "backend": "vulkan",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 51212,
+      "wall_s": 0.18365887901745737,
+      "minimum_headroom_bytes": 7766216704,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "23831c771c8d2ab926294793717067fe05758bc07e27c781d02a39f1cc5707a6",
+        "one.f32": "f9c5aca377805170bf712834bb29c0410b0faabc2fbb685bb561360dc7491fc5",
+        "two.f32": "b1c2481c95b3e5509ee2eecb33fd3d63f26d55e2ec8f5f9d92a26cd63e8fb612",
+        "final.f32": "59b517218e837b62c7e9377c9c0b53b191dfbce298a9fce26700f56b674274c7",
+        "fields.f64": "b4f128c706277c5b56fc723e5eb2bf37551a2fe66a37a3f22d383384de97241c",
+        "report.json": "84c6318ea434f17d43d74e9d78c82384ee0fd834097754cfee8da84b82a80993"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "2x-cpu": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "2",
+        "cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/2x-cpu"
+      ],
+      "backend": "cpu",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 11180,
+      "wall_s": 0.4049968360050116,
+      "minimum_headroom_bytes": null,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "efc16bec400d392968315dd847e95ae21aa24df2a941c56da2be31e725d79a9e",
+        "one.f32": "642399ed4d6eb514fc2c4e5c0b0669c9e9fbd426346600142751a096c1c54685",
+        "two.f32": "0639cf30945cc93c5615e64c474634a83e2afac02e912d41b786bda4aeade036",
+        "final.f32": "dfe8d652929328e3928f8e9b28b1117e389a01f12092dbaf9661734e4cbea4b5",
+        "fields.f64": "f08d0f8417e12681f8c6ee841332676dee9bc756bc9a7f5b3435c68bdbf79927",
+        "report.json": "e4e2dd014cf8afb6e18c9beb9d449ec61fc908221002232ced6f66fd1bdfcf2c"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "2x-vulkan": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "2",
+        "vulkan",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/2x-vulkan"
+      ],
+      "backend": "vulkan",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 53116,
+      "wall_s": 0.18375589899369515,
+      "minimum_headroom_bytes": 7766216704,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "efc16bec400d392968315dd847e95ae21aa24df2a941c56da2be31e725d79a9e",
+        "one.f32": "c910eeaab46dacee3e5ec5d9a514eec68d0fc11e88257a8a62245242aa607303",
+        "two.f32": "5f517271374fe65587597d98baed6b90c4aa201a8d627f6c9ebd6f1492955566",
+        "final.f32": "b62695c239cb3bb35108d87a30e0deeb4c92d7e2ce963bf6f1b630b0c5d9753b",
+        "fields.f64": "2964a9fb1d34929d99cba8a1a4f5aa3b18ae6f54c7cbba64ece7b775895f5782",
+        "report.json": "5b8138ee69acc38d308c88060b876906beaefb1051af86a02e5fb1b191d84695"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "4x-cpu": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "4",
+        "cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/4x-cpu"
+      ],
+      "backend": "cpu",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 11336,
+      "wall_s": 0.8084128109912854,
+      "minimum_headroom_bytes": null,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "a5b7fb734829deaa0d3050e45a2a41ef4420505ab93e5c5aa8e4dc19307694d9",
+        "one.f32": "838f35c9caadc52decc8509475d9cc5d63f194310a1a2bc69afc8fe326506979",
+        "two.f32": "ab253ed0b2e59fe66cb93ec9a9d13c7c291a0ed69b5c77a9306d4a0f2e4be538",
+        "final.f32": "748097c83f2d76fd23467dfae303fcfc2f286de4125193c93964359d1d20ae73",
+        "fields.f64": "5b5482e886476fc8878d348e0d750c44e12155f5613a06dbcf42497e3a2d7afe",
+        "report.json": "fa0d9725dc75eef8be4e974fd2f7de3d0e1b97a2d0fc73356afaa4950214e4f1"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "4x-vulkan": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/pressure_periodic_plug",
+        "4",
+        "vulkan",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-periodic-plug-v1/4x-vulkan"
+      ],
+      "backend": "vulkan",
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "vram_headroom_exceeded": false,
+      "peak_rss_kib": 56104,
+      "wall_s": 0.2647352780040819,
+      "minimum_headroom_bytes": 7766216704,
+      "outputs": {
+        "mask.u8": "a153e90b612b0ebbd8c628656a7670100558843e62d7eee1338200eef9d1f025",
+        "nodes.u32": "b34d863e86a17ab7c3ca0a23c5c95dadcdabdbe94d474734d906838d749673e7",
+        "indices.u32": "d7080c28ac5c87929f4d8ac554a04071f7dd4da54e2d0de85852000f31eca1a7",
+        "sources.u32": "7530d513ecfe8fbcb5a8d57a5b0efea3db23740be4e2a07b50db566268d89717",
+        "initial.f32": "a5b7fb734829deaa0d3050e45a2a41ef4420505ab93e5c5aa8e4dc19307694d9",
+        "one.f32": "53b181832cde33653bf3f432cbdd3a33b7d74973389ae2ab98b84a0bba9024ee",
+        "two.f32": "24d241841bf4417e259f32697b1acadaaff193f0c49bf765b1ba5d7b5b44b6b8",
+        "final.f32": "e63a4c43e98b400be56be255077fca4609fefd09602a7baf40ec599941fa4bcd",
+        "fields.f64": "804bf0c4b668e7c7fd7165f21e3a360aecf458605396c981c9e7930b152b85ba",
+        "report.json": "211eeb7324676ebc92429bd891378e9083b111d37330727619e466ab0fb4cbbf"
+      },
+      "stdout_sha256": "da8f39e0358a7b15c6af63cc31d70cce64127ddebea62534f88b362410493482",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "wall_s": 2.1060349670005962
+}

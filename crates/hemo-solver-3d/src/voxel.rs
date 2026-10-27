@@ -11,6 +11,7 @@ use std::sync::Arc;
 #[cfg(feature = "gpu")]
 pub mod gpu;
 pub mod observe;
+pub mod sparse;
 
 /// A trial failure describes progress within this trial, not committed state.
 #[derive(Debug, Clone, PartialEq)]
@@ -59,6 +60,7 @@ impl std::error::Error for Failure {
 pub struct Domain {
     config: Config,
     mask: Arc<[u8]>,
+    blocked_links: Option<Arc<[u32]>>,
     fluid_cells: usize,
 }
 impl Domain {
@@ -77,8 +79,54 @@ impl Domain {
         Ok(Self {
             config,
             mask: mask.into(),
+            blocked_links: None,
             fluid_cells,
         })
+    }
+    /// Bit `q` blocks the outgoing link in `DIRECTIONS[q]`. Every blocked
+    /// fluid-to-fluid link must be present at both ends with opposite bits.
+    /// Solid neighbors already bounce back and must not be listed here.
+    pub fn new_with_blocked_links(config: Config, mask: Vec<u8>, links: Vec<u32>) -> Result<Self> {
+        let mut domain = Self::new(config, mask)?;
+        if links.len() != domain.mask.len() {
+            return Err(Error::InvalidInput("voxel blocked-link shape"));
+        }
+        let [nx, ny, nz] = domain.config.dimensions;
+        for (i, &bits) in links.iter().enumerate() {
+            if bits & !((1u32 << Q) - 2) != 0 || (domain.mask[i] == 0 && bits != 0) {
+                return Err(Error::InvalidInput("voxel blocked-link bits"));
+            }
+            if bits == 0 {
+                continue;
+            }
+            let pos = [i % nx, (i / nx) % ny, i / (nx * ny)];
+            for q in 1..Q {
+                if bits & (1u32 << q) == 0 {
+                    continue;
+                }
+                let c = DIRECTIONS[q];
+                let x = upstream(pos[0], -c[0], nx);
+                let y = upstream(pos[1], -c[1], ny);
+                let z = upstream(pos[2], -c[2], nz);
+                let j = (z * ny + y) * nx + x;
+                if domain.mask[j] == 0 || links[j] & (1u32 << OPPOSITE[q]) == 0 {
+                    return Err(Error::InvalidInput("voxel blocked-link reciprocity"));
+                }
+            }
+        }
+        if links.iter().any(|&bits| bits != 0) {
+            domain.blocked_links = Some(links.into());
+        }
+        Ok(domain)
+    }
+    /// Outgoing barrier bits, or `None` for the original mask-only domain.
+    pub fn blocked_links(&self) -> Option<&[u32]> {
+        self.blocked_links.as_deref()
+    }
+    fn blocked_outgoing(&self, cell: usize, q: usize) -> bool {
+        self.blocked_links
+            .as_ref()
+            .is_some_and(|v| v[cell] & (1u32 << q) != 0)
     }
     pub fn config(&self) -> &Config {
         &self.config
@@ -96,6 +144,14 @@ pub struct VoxelState {
     pub(crate) domain: Domain,
     pub(crate) shifted: Vec<f32>,
     pub(crate) steps: usize,
+    pub(crate) collision_mode: CollisionMode,
+}
+
+/// Opt-in correction of collision mass using the rest population.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CollisionMode {
+    Legacy,
+    RestMassCorrection,
 }
 
 /// A cell's physical values in SI; solids are represented by `None`.
@@ -254,7 +310,17 @@ impl VoxelState {
             domain,
             shifted,
             steps,
+            collision_mode: CollisionMode::Legacy,
         })
+    }
+    /// Changing mode does not alter the stored populations. Restoring from
+    /// raw populations defaults to legacy and requires explicit reselection.
+    pub fn with_collision_mode(mut self, mode: CollisionMode) -> Self {
+        self.collision_mode = mode;
+        self
+    }
+    pub fn collision_mode(&self) -> CollisionMode {
+        self.collision_mode
     }
     pub fn domain(&self) -> &Domain {
         &self.domain
@@ -361,7 +427,9 @@ impl VoxelState {
                                 let sy = upstream(y, c[1], ny);
                                 let sz = upstream(z, c[2], nz);
                                 let source = (sz * ny + sy) * nx + sx;
-                                g[q] = if self.domain.mask[source] == 0 {
+                                g[q] = if self.domain.mask[source] == 0
+                                    || self.domain.blocked_outgoing(idx, OPPOSITE[q])
+                                {
                                     old[idx * Q + OPPOSITE[q]]
                                 } else {
                                     old[source * Q + q]
@@ -369,6 +437,8 @@ impl VoxelState {
                             }
                             let (rho, delta, u, speed) =
                                 moments(&g, p.acceleration).map_err(|e| (Some(idx), e))?;
+                            let mut correction_sum = 0f32;
+                            let mut compensation = 0f32;
                             for q in 0..Q {
                                 let c = DIRECTIONS[q];
                                 let cu =
@@ -386,6 +456,15 @@ impl VoxelState {
                                 } else {
                                     unforced
                                 };
+                                if self.collision_mode == CollisionMode::RestMassCorrection {
+                                    let y = (out[q] - g[q]) - compensation;
+                                    let t = correction_sum + y;
+                                    compensation = (t - correction_sum) - y;
+                                    correction_sum = t;
+                                }
+                            }
+                            if self.collision_mode == CollisionMode::RestMassCorrection {
+                                out[0] -= correction_sum;
                             }
                             let (_, _, _, speed) =
                                 moments(out, p.acceleration).map_err(|e| (Some(idx), e))?;
@@ -402,7 +481,8 @@ impl VoxelState {
             return Err(Failure::new(Error::Cancelled, steps, None));
         }
         let state = Self::from_shifted(self.domain.clone(), old, final_steps)
-            .map_err(|e| Failure::new(e, steps, None))?;
+            .map_err(|e| Failure::new(e, steps, None))?
+            .with_collision_mode(self.collision_mode);
         let (final_mass, departure, final_peak) = state
             .summarize()
             .map_err(|e| Failure::new(e, steps, None))?;

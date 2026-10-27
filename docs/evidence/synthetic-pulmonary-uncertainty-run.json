@@ -1,0 +1,127 @@
+{
+  "schema": "synthetic-pulmonary-uncertainty-run-v1",
+  "binary_sha256": "521daa54090f183b69c1548aeb2941c24ada2768f34172f278200f3344e6d5d6",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "docs/synthetic-shunt-pulmonary-uncertainty-plan.md": "5fcd3e1c73671313ce32166c2aad83e7b518a6188e5d690681dded1d6739c468",
+    "scripts/make_synthetic_pulmonary_uncertainty.py": "631163cd62319ff2cb29168b7d31dce04a98957510334832248bd32e1932877a",
+    "scripts/run_synthetic_pulmonary_uncertainty.py": "0f1b07a6c38d0500b646f6661d1ad9cd19add32f294e2ed04504c437eace52bf",
+    "examples/synthetic-circuit-http-manifest.json": "d47cc376bdb671990f1f2fb318d0c9ce2b87f8311b45b67b59bc4e54ef01aeb4",
+    "examples/synthetic-circuit-pulmonary-uncertainty.json": "f432d121dfe9ec25230e793a4cb1824c2c55c0dfd2282fcae20cc34aaf833744",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/src/lib.rs": "9dd0456de39782c337e160649e45c3c6f26d635c0f8d6c7eab7cafcab1fbd98f",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/src/circuit.rs": "f35eecc32f4d0358a1609984af4a425b75626c1dbf5391e616097796539169c7",
+    "crates/hemo-solver-0d/src/comparison.rs": "294a6f9146c5231ba7d802c042193b246ae6c2313d330fdeacc43f53e63f062b",
+    "crates/hemo-solver-0d/tests/numerics.rs": "0d60ecbd78aa99ed94dd974910c3589f9fefcb7bc3b1f22d705c7bf96c7ec52f",
+    "crates/hemo-solver-0d/tests/comparison.rs": "c7eaaa7986db200e15689501b3b6e0def5cc1255175286c3836c81eb44eda1eb",
+    "crates/hemo-solver-0d/tests/directional_transfers.rs": "508eccbc782825773318a644ea05ec33747197e10bd6dd4fe9d5fd288bfb700a",
+    "crates/hemo-solver-0d/examples/synthetic_shunt.rs": "9480567b01011985dfdca6110a8c8f92b42b6ef9138fd49d463503e3a1580633",
+    "crates/hemo-solver-0d/examples/synthetic_comparison.rs": "74e31ae8a51793bea54a4c4504ff3a749a8233a735cc8d33a8ece2f4741e3b79",
+    "crates/hemo-solver-0d/examples/directional_transfer_fixture.rs": "e96a3aeb805d5979650a2567c49f5d13ffa9bb75f762abd5f59d7ec5d0a7163f",
+    "crates/hemo-solver-0d/src/circuit/energy.rs": "156ee60bbf9231e45e80fe93d848917deea6877130245fd1193e4905597e2db5",
+    "crates/hemo-research/Cargo.toml": "f701081076fafbc31df2802f87ebb0489f6117d16d639f7164d44ff2b6e81b2c",
+    "crates/hemo-research/src/lib.rs": "005928ed8f0fc018cc38319cca17626ef39277b80c3b8b312ca045145b046187",
+    "crates/hemo-research/src/main.rs": "6d1dc1c5e4be656af8af4d2c1df655e2b84d1a812895b465e088aa5e2cd65316",
+    "crates/hemo-research/src/wire.rs": "c022f6111d47a9a20d995f8c6bd09106dc3a859abe937ae5a1b422e5c429ffe3",
+    "crates/hemo-research/src/sensitivity.rs": "5667f0a4d3d37b40adbec7764b34bece0f15e93c8a32feb46a60858a5c79ff9d",
+    "crates/hemo-research/tests/bundle.rs": "975d1fea56b732f1b81c124c3d4ea5d62c2f72453de3bbc64e219009a7b69395",
+    "crates/hemo-research/tests/sensitivity.rs": "e1ebb2d8c8929f07008820d76a6b99ac31c80af8df508529343396ba1a595443"
+  },
+  "manifest_sha256": {
+    "standard": "f432d121dfe9ec25230e793a4cb1824c2c55c0dfd2282fcae20cc34aaf833744",
+    "refined": "eede905326e8184e3653ed95cca6a0b769b5713c8dc58835988e6b505613f68f"
+  },
+  "limits": {
+    "seconds_per_process": 120,
+    "rss_kib": 2097152,
+    "output_bytes": 1073741824,
+    "campaign_seconds": 1800
+  },
+  "runs": {
+    "standard": {
+      "command": [
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/hemo-research",
+        "run",
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/standard.json",
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/standard-bundle"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 45348,
+      "wall_seconds": 10.785728322982322,
+      "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verify": {
+        "command": [
+          "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/hemo-research",
+          "verify",
+          "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/standard-bundle"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "rss_exceeded": false,
+        "peak_rss_kib": 30016,
+        "wall_seconds": 0.08234066900331527,
+        "stdout_sha256": "c2b088771650b4bcfccc2c7c648afab161b28e4f1a04499af3ac5e07d87cbd12",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "files": {
+        "manifest.json": "f432d121dfe9ec25230e793a4cb1824c2c55c0dfd2282fcae20cc34aaf833744",
+        "report.json": "04624088f0be3315c1a5d47f0a9ef5ca8b70bbb464a84b9a2e876238c242088e",
+        "run.json": "088eb3eb1f4b6cb1bc7a5d041c78e6f31db348d75aa868784196111d714b190b",
+        "checksums.json": "0a98a3d480da05848408a19688d7b1fc664d737e13b6349dca74c7cfd50da043"
+      }
+    },
+    "refined": {
+      "command": [
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/hemo-research",
+        "run",
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/refined.json",
+        "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/refined-bundle"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 45420,
+      "wall_seconds": 17.500036273995647,
+      "stdout_sha256": "0c95f75d1386350dac1690a58333fdd229fbf18af87db44d2e6ee99e4f4cd702",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verify": {
+        "command": [
+          "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/hemo-research",
+          "verify",
+          "/home/luizh/Projects/heart/data/synthetic-pulmonary-uncertainty-v1/refined-bundle"
+        ],
+        "exit_code": 0,
+        "timed_out": false,
+        "rss_exceeded": false,
+        "peak_rss_kib": 30028,
+        "wall_seconds": 0.0821171329880599,
+        "stdout_sha256": "c2b088771650b4bcfccc2c7c648afab161b28e4f1a04499af3ac5e07d87cbd12",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "files": {
+        "manifest.json": "eede905326e8184e3653ed95cca6a0b769b5713c8dc58835988e6b505613f68f",
+        "report.json": "8d3c0b1c375566be8f9c3bfebfb3de2de1a7d9dc5636b6b362cf8e9d540d7dc4",
+        "run.json": "107863677a28369dc91e8c54e5f5c3c7a54aac59171428d42d9183ca8fba5d21",
+        "checksums.json": "3f8c24a4efd1df23efa5c8fea18709337341452f2cfa1cd8c6ae28afbce41fe8"
+      }
+    }
+  },
+  "campaign_seconds": 28.483078282006318
+}

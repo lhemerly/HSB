@@ -7,6 +7,68 @@ repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
+A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
+substantial accumulated collision and port contributions in the failed N=16
+pressure-end controls. A [matched opt-in correction experiment](pressure-ledger-rest-correction.md)
+reduced net collision drift but failed its pressure-improvement and timestep
+sensitivity gates. A separate [wall-free pressure-ended control](pressure-periodic-plug-control.md)
+passed its declared velocity, pressure, flow and timestep checks on CPU and
+Vulkan, but differs in geometry and reference. The 3D pressure-channel failures
+remain unresolved.
+
+A [matched straight-channel comparison](pressure-matched-walls.md) now passes
+the fixed pressure, flow and timestep checks both with and without no-slip
+walls. The earlier shifted geometry used different cap and wall phases, so
+the passing result does not resolve its failure or establish general boundary
+accuracy.
+
+An [aligned cap/wall phase sweep](pressure-cap-wall-phase.md) reproduced the
+shifted failure and found that both shifted-wall phase cases failed the
+sensitivity gate, while both unshifted-wall phase cases passed. The wall shift
+also changes pressure-node topology, so the contribution of end-corner handling
+remains unresolved.
+
+A [common-cell field comparison](pressure-wall-phase-field-comparison.md)
+separates the shifted analytic reference from changes in the simulated fields.
+It locates eight changed streamed links at two wall/end corners per cap phase;
+causation and a generally accurate boundary remain unproven.
+
+An [eight-link f64 counterfactual](pressure-corner-link-f64.md) shows that
+redirecting those links in one shifted aligned case is sufficient to make its
+timestep-sensitivity gate pass. The physical wall-position error, other cap
+phases, oblique ports, GPU behavior and anatomical validity remain open.
+
+A [corner admission and archived-topology audit](pressure-corner-admission-audit.md)
+shows why a reciprocal barrier cannot simply block the selected links while
+retaining their pressure nodes. Saved unshifted CPU/Vulkan topologies match
+the f64 lead for x phase 0 and pass post-hoc shifted-reference checks for both
+cap phases; the correct shifted-wall geometry rule is still unresolved.
+
+An [exact corner-intersection check](pressure-corner-intersections.md) found
+that the eight f64 counterfactual links reach the cap before the wall in the
+shifted geometry. Redirecting them to bounceback conflicts with the fixture's
+geometric convention and is not a justified boundary fix.
+
+An [experimental wall-aware pressure-ghost velocity](pressure-corner-wall-velocity-f64.md)
+preserves those cap-first links and passes fixed numerical gates in three
+aligned CPU f64 phase settings. Its subsequent [oblique challenge](pressure-oblique-wall-velocity-f64.md)
+failed accuracy checks, developed invalid sampled populations at smaller
+timesteps and would select no nodes in the saved N=32 geometry. Shifted-wall velocity
+error remains near its 5% limit, and no GPU, anatomical or clinical
+validation follows.
+
+An [every-step instability chronology](pressure-oblique-failure-chronology.md)
+located earlier Mach-limit crossings and the first nonpositive populations in
+those two oblique replays. The involved pressure ghosts share an interior
+cell, but the instability's cause remains unproven.
+
+A [paired local growth diagnostic](pressure-oblique-local-growth.md) shows
+rapidly increasing candidate–baseline velocity differences around that
+shared cell before failure. Its fitted multipliers are descriptive and do not
+establish a free-mode eigenvalue or a validated boundary correction.
+
+A [local Jacobian mode analysis](pressure-oblique-linearized-mode.md) verifies amplifying modes for the experimental wall-aware update at both tested oblique timesteps. The modes concentrate near a pressure ghost and its neighboring interior cell. This is a local linearization at a nonstationary base state, not proof of nonlinear causation; the unchanged searches do not establish stability.
+
 The user's decisions are recorded: retain **individual de-identified scientific
 cases**, disclose retention through the API, continue with **public model/CFD
 assets**, and accept **approximately 85 ms for ordinary geometric bypass for now**.
@@ -25,6 +87,13 @@ The timing decision does not relax stent or complete-pipeline targets.
 | Native geometry descriptors | Bounded tetrahedral-edge graph distances, deterministic multi-source ownership, mesh-Voronoi coarsening and local distance gradients. The reusable interface accepts admitted geometry only. See [native geodesics](native-geodesic.md). |
 | Services and retention | Authenticated REST, six native MCP tools, generated contracts, bounded uploads, live pressure/flow streams, cancellation, expiry, durable individual-case checkpoints, crash recovery and immutable case list/download APIs. |
 | Public CFD preparation | Four admitted coronary development volumes and a healthy 701,795-vertex / 3,831,813-tetrahedron volume with complete wall/26-port partition and 201 pressure/velocity snapshots. Exact boundary identity and native field/port witnesses are preserved. Source physical units and timestamps remain unverified. |
+
+A [sampled pressure-volume diagnostic](synthetic-pressure-volume.md) is now
+available in the 0D solver and paired scenario tool. Its predeclared synthetic
+audit passed all 54 chamber/state/scenario combinations against the specified
+sampling and saved-reference checks. It reports endpoint mismatch and depends
+on the selected pressure datum; it does not establish patient-specific or
+clinically validated pumping work.
 
 An opt-in [synthetic elastic cavity connected to a closed 0D/1D circulation](elastic-cavity-circulation.md) now stages and commits the wall and network together. Its prescribed synthetic volume and pressure checks pass, with prior cavity histories replayed bit for bit. This remains quasi-static and lacks 3D momentum and a complete network energy ledger.
 A separate [exchange-step refinement](elastic-cavity-exchange-refinement.md)
@@ -46,6 +115,100 @@ storage, viscous loss and all segment-end work, with a signed unresolved
 residual and no general energy-stability claim.
 A [discrete residual decomposition](vessel-energy-residual-decomposition.md)
 now exposes the cancelling update terms without classifying them as losses.
+
+An exploratory [voxel pressure-port mapping](voxel-pressure-port-mapping.md)
+now connects classified source links to compact pressure nodes. Its scaled
+synthetic CPU/Vulkan software checks pass, while an earlier 1 m transfer gate
+remains failed. For the public 192³ geometry, 21 of 26 ports fall below the
+illustrative four-node minimum, so no anatomical pressure domain or flow run
+was produced. These newer findings are local work beyond the earlier private
+repository checkpoint.
+
+A [surface-projection diagnostic](voxel-port-projection.md) independently
+checks the 192³ source faces and mapped node orientations. The 24 smaller source
+ports span roughly 1.67–5.65 grid squares in surface area, while the two larger
+ports have uneven axis sampling under the current admission rule. This is a
+resolution diagnostic, not physical boundary validation. The initial audit's
+face-winding error and its corrected rerun are retained.
+
+A fixed [oblique pressure-channel challenge](oblique-pressure-channel.md)
+passed its aligned control but **failed** velocity, pressure, port-flow and
+refinement gates on the rotated channel on both CPU and Vulkan. The backends'
+software parity and mass ledgers passed; the cause of the physical failure has
+not been isolated. The anatomical pressure domain remains unavailable.
+
+A separately fixed [periodic oblique-wall control](oblique-wall-isolation.md)
+passes its velocity and flow gates when pressure ends are removed. This supports
+investigating pressure-end treatment, but differing wall phase, forcing and
+topology prevent a definitive cause attribution. Its oblique hydrostatic
+pressure discrepancy remains unexplained, and the original oblique pressure
+benchmark remains failed.
+
+An experimental [multiple-axis pressure-node follow-up](oblique-multiple-axis-followup.md)
+admits more same-port candidates on the frozen oblique channel. It improves
+but still fails the fixed velocity, pressure, flow and refinement gates, and
+fails the predeclared improvement comparison. The production mapper and
+anatomical eligibility are unchanged.
+
+An [experimental diagonal-neighbor pressure path](oblique-diagonal-node.md)
+improves the frozen synthetic oblique case: fine-grid pressure and port flow
+pass their gates, but velocity error and its refinement trend still fail. The
+existing pressure constructor and source mapper stay axis-only; the anatomical
+pressure domain remains unavailable.
+
+A manufactured [cap-location diagnostic](oblique-cap-location-oracle.md)
+uses the known analytical pressure gradient at ghost centers. It reduces the
+finest oblique velocity error only from 6.67% to 6.18%; the velocity and
+refinement gates remain failed. The oracle is not a general pressure boundary.
+
+An [experimental bounded fractional pressure path](oblique-fractional-pressure.md)
+passes the fixed synthetic oblique-channel gates on the observed grids; 120 of
+352 fine-grid nodes use a clipped intersection fraction. The original failed
+benchmarks remain unchanged, and independent geometry, clamping sensitivity and
+anatomical port validation remain open.
+
+A new [fractional-pressure angle and phase holdout](fractional-pressure-angle-holdout.md)
+passes its fine-grid accuracy checks but **fails** the predeclared velocity
+refinement gate on both backends. The coarse uniform control is rejected for
+exceeding its Mach limit. The earlier observed-grid pass remains scoped to its
+original geometry; anatomical pressure simulation remains unavailable.
+
+A [fixed-grid timestep/relaxation follow-up](fractional-angle-timestep.md)
+fails its N=16 velocity-sensitivity gates; at N=32, velocity sensitivity passes
+but pressure accuracy fails at both smaller steps. The previously rejected
+coarse uniform control completes with smaller steps, without changing its
+original rejection. The cause of the pressure sensitivity remains unresolved.
+
+An independent [N=16 f64 replay](fractional-angle-f64-diagnostic.md) closely
+matches the saved f32 trajectories while reproducing their timestep/relaxation
+sensitivity. This rules out f32 evolution alone as a sufficient explanation
+for that case, but the remaining cause and N=32 behavior remain unresolved.
+
+A [fraction-bound sensitivity comparison](fractional-bound-sensitivity.md)
+finds the N=16 time-step/relaxation failure under floors 0.25 and 0.5 and under
+uniform ghost pressure. Thus low-fraction amplification is not necessary to
+observe this effect; its remaining cause is unresolved.
+
+A post-hoc [pressure-error decomposition](fractional-pressure-error-decomposition.md)
+finds that a growing uniform offset explains much, but not all, of the N=16
+pressure error as the step shrinks. Effective-fraction cap interpolation meets
+its numerical check, while the true-crossing link proxy can differ materially;
+these observations do not establish the cause or validate anatomical ports.
+
+A [pressure-sign reversal diagnostic](fractional-pressure-reversal.md) finds
+the N=16 mean pressure offset changes sign but is not fully odd: pressure
+symmetry fails at all three time steps while velocity symmetry passes. The
+underlying mechanism and anatomical pressure validation remain unresolved.
+
+A [periodic wall control at the holdout angle](angle-wall-timestep-control.md)
+passes the N=16 velocity-sensitivity gates without pressure ends, while its
+hydrostatic pressure remains discrepant. Forcing and topology differ, so this
+supports further pressure-end investigation without proving a root cause.
+
+A [shifted aligned pressure-end control](aligned-pressure-timestep-control.md)
+shows much smaller N=16 timestep changes than the oblique case, but still fails
+the fixed nonincreasing-difference gate. Individual aligned accuracy checks pass;
+the orientation-dependent mechanism remains unresolved.
 
 ## Direct numerical flow research
 
@@ -521,9 +684,9 @@ and acceptance of approximately 85 ms for ordinary geometric bypass for now.
 These decisions do not establish permission to publish any particular source
 asset or waive dataset licensing, de-identification review or hosting work.
 
-The [boundary-link proposal](tetra-voxel-boundary-links-plan.md) is a plan only:
-no mapping from voxel links to labeled anatomical ports or associated pressure
-boundary conditions has been implemented. The fine public coronary voxel mask
+The [boundary-link study](tetra-voxel-boundary-links.md) maps voxel links to
+labeled source faces, preserving unresolved crossings. No associated pressure
+boundary conditions have been implemented. The fine public coronary voxel mask
 has 72 D3Q19-connected components, and its openings are currently closed.
 The measured source period also fails the frozen velocity and pressure closure
 gates, while its physical units and timestamps remain unverified.
@@ -544,3 +707,107 @@ The [coverage record](evidence/working-checkpoint-backup-coverage.json) reports
 4,004 new or changed files, with each archive member independently checked against
 its path, size and SHA-256. Reconciliation used local copies of earlier release
 manifests; earlier archives were not redownloaded for this checkpoint.
+
+A later [voxel boundary-link study](tetra-voxel-boundary-links.md) maps the
+48³ public development mask to source face labels. Seventeen of 26 port labels
+have no resolved links at this resolution; seven links have multiple crossings.
+This is geometric provenance, not an anatomical flow boundary or validation.
+The work after the private checkpoint remains local.
+
+A later [voxel connectivity and resolution study](tetra-voxel-connectivity-refinement.md)
+shows that some D3Q19 fluid-to-fluid links touch or cross the original source
+boundary, and that 144³ represents 25 of 26 port labels while retaining six
+clear-link components. This diagnostic does not alter solver streaming or
+supply physical boundary conditions. Its data and code remain local.
+
+An opt-in [stationary fluid-link barrier](voxel-internal-link-barriers.md)
+now prevents the identified cross-boundary streaming on a synthetic two-box
+case, with CPU/Vulkan parity and bounded mass drift. It is a midpoint-wall
+approximation, not an anatomical inlet/outlet or validated flow solution. This
+work and its raw validation artifacts remain local.
+
+A [planar internal-barrier channel benchmark](voxel-barrier-channel.md) has a
+failed overall result: both CPU and Vulkan half-time-step trials exceed the
+fixed mass-drift/commit gate, despite passing spatial velocity refinement and
+backend parity. The cause remains unverified and the study is local.
+
+A [matched collision-mass diagnostic and opt-in correction](voxel-barrier-rest-correction.md)
+attributes the observed CPU channel drift to collision for that case. The
+corrected synthetic channel and a reverse-force holdout pass their fixed checks
+on CPU/Vulkan; the original legacy failure remains. The correction is not a
+general or clinical acceptance. This work remains local.
+
+A [matched Beltrami follow-up](voxel-correction-beltrami.md) finds that the
+opt-in collision correction reduces net mass drift but does not fix the
+previously observed three-dimensional pressure-refinement failure. This is a
+failed scientific gate on reused synthetic cases, with local evidence.
+
+An [adaptive-initializer translating-flow comparison](adaptive-initializer-translating-abc.md)
+finds a new failure of the periodic candidate's lattice-pressure refinement and
+fine-accuracy gates, while the equilibrium control passes. Velocity improves,
+but pressure worsens on the fine grid. The result remains local and synthetic.
+
+A [zero-drift matched control](adaptive-initializer-drift-isolation.md) leaves
+81.7% of the drifting seed's initial pressure-error norm and does not meet the
+predeclared drift-effect criterion. Its relaxed flow still fails pressure
+refinement and the fine-control comparison. This is local synthetic evidence,
+not a general explanation or clinical validation.
+
+A [pressure-reanchored relaxed seed](pressure-reanchored-relaxed-initializer.md)
+reduces the observed adaptive initializer's ABC pressure error while preserving
+velocity benefit, but fails the fixed fine-grid comparison against equilibrium
+on both CPU and Vulkan. It remains local, exploratory and unadopted.
+
+A [pulmonary-load and RV-elastance sensitivity grid](synthetic-shunt-pulmonary-uncertainty.md)
+now has 27 synthetic 0D cases passing fixed solver-refinement and independent
+terminal-cycle checks. The modeled shunt response varies with the selected
+parameters, and some cases have reverse flow. The work and its raw data remain
+local; it is not patient-specific or clinical validation.
+
+A [clear-link port-connectivity diagnostic](voxel-port-connectivity.md) now
+associates classified source-port links with sampled fluid components. At 144³,
+20 of 25 resolved labels touch the largest component, five touch separate
+small components, and one of 26 labels is absent. These are geometric
+observations, not physical port or anatomical validation. This work remains
+local.
+
+A [source tetrahedral port-connectivity comparison](tetrahedral-port-connectivity.md)
+confirms that all 26 source labels belong to one face-connected tetrahedral
+component. At 144³ the conservative voxel graph retains 190 of the 325
+source-connected port pairs; 25 pairs include an absent label and 110 have
+both labels on separate sampled components. This is a local topological
+comparison, not anatomical or flow validation.
+
+A [192³ voxel follow-up](tetra-voxel-192.md) recovers all 26 source labels in
+one conservative clear-link component, retaining all 325 source-connected
+port pairs. It still has nine unresolved boundary links, 59 fluid links with
+source-boundary hits and ports with very few adjacent centers; the solver does
+not yet have anatomical open-port conditions. The result is local, previously
+observed development geometry and not flow or clinical validation.
+
+An experimental [compact-fluid CPU voxel adapter](sparse-voxel-cpu.md) now
+matches dense synthetic CPU runs bit for bit and completes a two-step static
+192³ closed-mask feasibility case within the fixed checks. It does not yet have
+a GPU backend or anatomical open ports, and the source case remains unvalidated.
+This work and its raw evidence remain local.
+
+A [compact-fluid Vulkan backend](sparse-voxel-vulkan.md) now matches the CPU
+and dense synthetic paths within fixed bounds and completes eight forced,
+closed-mask steps on the 192³ development geometry on an RX 6600 XT. The test
+has no anatomical open ports and does not validate a cardiac-cycle or clinical
+simulation; the new work and raw evidence remain local.
+
+An experimental [compact CPU pressure-node boundary](sparse-pressure-boundary.md)
+now supports named ports and a storage-aware transfer ledger. It exactly replays
+four previously verified aligned-channel cases and passes a synthetic three-port
+ledger check. Anatomical port mapping and a GPU pressure-node backend remain
+unverified; this work and its raw evidence remain local.
+
+An experimental [compact pressure-node Vulkan backend](sparse-pressure-vulkan.md)
+now passes fixed synthetic multiport and archived aligned-channel CPU/GPU
+checks with storage-aware port ledgers. Anatomical source-face mapping, moving
+walls and independent physiological validation remain open; this work and its
+raw evidence remain local.
+
+
+The [boundary research supplement](https://github.com/lhemerly/heart/releases/tag/boundary-research-checkpoint-2026-10-27) backs up the later data described above. The [coverage record](evidence/boundary-research-backup-coverage.json) records 5,726 new or changed files and independent verification of each archive member. Earlier release archives were not redownloaded for this reconciliation. Restore prior releases first, then download this supplement with `gh release download boundary-research-checkpoint-2026-10-27 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the archive from the repository root. Historical statements above that describe work as local refer to when those studies were performed. Rebuildable environments, caches, nested Git metadata and symlinks remain excluded.

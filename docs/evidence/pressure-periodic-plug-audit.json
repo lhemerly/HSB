@@ -1,0 +1,174 @@
+{
+  "status": "passed",
+  "audit_integrity": "passed",
+  "run_sha256": "f628156f8c1bcf8422f7aab15fafc394981f7e17a2430eeb30a9767be381efbe",
+  "audit_script_sha256": "930b5eecdcb492ee856a5430b36f1d34f17e55e9511f3aed4489055daed2e06d",
+  "linear_reference_velocity_m_s": 0.018867924528301886,
+  "linear_reference_flux_m3_s": 1.8867924528301887e-08,
+  "results": {
+    "1x-cpu": {
+      "velocity_error": 0.003607912723160752,
+      "pressure_error": 0.00719386260582252,
+      "transverse_fraction": 8.623007313878993e-09,
+      "port_flow_errors": [
+        0.003072603655746183,
+        0.0031573992420451946
+      ],
+      "relative_mass_residual": 5.054623376660287e-16,
+      "maximum_mach": 0.07267895620618453,
+      "one_step_f64_error": 1.4004121902909394e-09,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    },
+    "1x-vulkan": {
+      "velocity_error": 0.0036069150264362152,
+      "pressure_error": 0.007191120049672631,
+      "transverse_fraction": 8.257782499686353e-09,
+      "port_flow_errors": [
+        0.0030714614014139482,
+        0.003153636521892437
+      ],
+      "relative_mass_residual": 8.239963575936683e-11,
+      "maximum_mach": 0.07267923491446841,
+      "one_step_f64_error": 1.6481340055739258e-09,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    },
+    "2x-cpu": {
+      "velocity_error": 0.0009241331917817278,
+      "pressure_error": 0.004592683377623015,
+      "transverse_fraction": 2.2542118763503945e-07,
+      "port_flow_errors": [
+        0.0011767302302177172,
+        0.0010982842341761972
+      ],
+      "relative_mass_residual": 3.4722663026548146e-16,
+      "maximum_mach": 0.03609403296420103,
+      "one_step_f64_error": 6.322548916706805e-10,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    },
+    "2x-vulkan": {
+      "velocity_error": 0.0009200368384441885,
+      "pressure_error": 0.004593269075642955,
+      "transverse_fraction": 1.3715446695508265e-07,
+      "port_flow_errors": [
+        0.0011673682241233885,
+        0.0010911283467428916
+      ],
+      "relative_mass_residual": 9.410216022469261e-10,
+      "maximum_mach": 0.03609428816787373,
+      "one_step_f64_error": 6.322548916706805e-10,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    },
+    "4x-cpu": {
+      "velocity_error": 0.00028498225249493813,
+      "pressure_error": 0.0004946254855977681,
+      "transverse_fraction": 4.011685356369416e-07,
+      "port_flow_errors": [
+        0.0006392099783987699,
+        0.00032861758721978995
+      ],
+      "relative_mass_residual": 3.160771867790435e-16,
+      "maximum_mach": 0.01801804686339779,
+      "one_step_f64_error": 1.1978978082366996e-10,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    },
+    "4x-vulkan": {
+      "velocity_error": 0.0002761722368572679,
+      "pressure_error": 0.00036375832530519033,
+      "transverse_fraction": 2.7236859186286867e-07,
+      "port_flow_errors": [
+        0.0006221097591330577,
+        0.0003126932180021018
+      ],
+      "relative_mass_residual": 5.059705935452775e-11,
+      "maximum_mach": 0.018018345482116564,
+      "one_step_f64_error": 1.1978978082366996e-10,
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "port_flow": true,
+        "mass": true,
+        "mach": true
+      },
+      "passed": true
+    }
+  },
+  "parity": {
+    "1": {
+      "population_max": 4.44706529378891e-08,
+      "velocity_max_m_s": 7.892768343759071e-08,
+      "pressure_max_pa": 9.399971877655843e-06,
+      "ledger_max_kg": 4.590488970257117e-14,
+      "passed": true
+    },
+    "2": {
+      "population_max": 4.0745362639427185e-08,
+      "velocity_max_m_s": 1.99437072568448e-07,
+      "pressure_max_pa": 2.4250752381703933e-05,
+      "ledger_max_kg": 5.664071068217211e-14,
+      "passed": true
+    },
+    "4": {
+      "population_max": 3.7602148950099945e-08,
+      "velocity_max_m_s": 4.050484891104933e-07,
+      "pressure_max_pa": 6.242864368141454e-05,
+      "ledger_max_kg": 5.176640115681313e-14,
+      "passed": true
+    }
+  },
+  "sensitivity": {
+    "cpu": {
+      "velocity_1x_2x": 0.0026837918960367535,
+      "velocity_2x_4x": 0.0006391573178363886,
+      "passed": true
+    },
+    "vulkan": {
+      "velocity_1x_2x": 0.0026868895613918137,
+      "velocity_2x_4x": 0.0006442780210357464,
+      "passed": true
+    }
+  },
+  "wall_s": 0.06530903797829524,
+  "peak_rss_kib": 44232,
+  "clinical_validation": false
+}

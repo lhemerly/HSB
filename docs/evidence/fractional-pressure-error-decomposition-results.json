@@ -1,0 +1,743 @@
+{
+  "schema": "fractional-pressure-error-decomposition-v1",
+  "cases": {
+    "floor25-1x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.014582204646700172,
+      "axial_profile_slope": 0.9540624840689356,
+      "raw_relative_error": 0.11326327492989045,
+      "mean_free_relative_error": 0.09395256989378507,
+      "squared_error_shares": {
+        "constant": 0.3119197408928472,
+        "axial": 0.16449639234222677,
+        "residual": 0.523583866764925
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -3.772379461948291e-10,
+            "rms_error_pa": 9.854227173794095e-08,
+            "max_abs_error_pa": 1.8982073879403316e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.010688320962233329,
+            "rms_error_pa": 0.03552351625740264,
+            "max_abs_error_pa": 0.13944800740213026
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.969077065519763e-08,
+            "rms_error_pa": 8.97486153355882e-08,
+            "max_abs_error_pa": 1.9224134850670538e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.006879356402692696,
+            "rms_error_pa": 0.02040301793140388,
+            "max_abs_error_pa": 0.05561231689704871
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor25-1x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.014581783770529443,
+      "axial_profile_slope": 0.9540608522449743,
+      "raw_relative_error": 0.11326292359242585,
+      "mean_free_relative_error": 0.0939533755825327,
+      "squared_error_shares": {
+        "constant": 0.311903670720272,
+        "axial": 0.16450909985496356,
+        "residual": 0.5235872294247687
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -2.045765070872633e-08,
+            "rms_error_pa": 8.243514943499235e-08,
+            "max_abs_error_pa": 1.641457889611786e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.01068831630622422,
+            "rms_error_pa": 0.03552361786896135,
+            "max_abs_error_pa": 0.1394484442240309
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": -5.837359277767588e-09,
+            "rms_error_pa": 5.7193454619486354e-08,
+            "max_abs_error_pa": 1.3390099418142398e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.0068793634395684896,
+            "rms_error_pa": 0.020403045511710995,
+            "max_abs_error_pa": 0.05561237085905224
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor25-2x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.03586090758995344,
+      "axial_profile_slope": 0.9030212678115558,
+      "raw_relative_error": 0.21164001188929754,
+      "mean_free_relative_error": 0.14349699895810356,
+      "squared_error_shares": {
+        "constant": 0.54028350965006,
+        "axial": 0.2099699008436515,
+        "residual": 0.24974658950629008
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": 6.115041513734253e-08,
+            "rms_error_pa": 1.4907138494469687e-07,
+            "max_abs_error_pa": 3.228025703405635e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.025304041268247247,
+            "rms_error_pa": 0.08567842677120972,
+            "max_abs_error_pa": 0.33934285095564043
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.2564899903144597e-08,
+            "rms_error_pa": 8.062614784024448e-08,
+            "max_abs_error_pa": 1.9719750765645472e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.014470242523636056,
+            "rms_error_pa": 0.03661237873872841,
+            "max_abs_error_pa": 0.09120762944289074
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor25-2x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.0358574511578248,
+      "axial_profile_slope": 0.9030212973990556,
+      "raw_relative_error": 0.2116292774856953,
+      "mean_free_relative_error": 0.14349742146550454,
+      "squared_error_shares": {
+        "constant": 0.5402341649406863,
+        "axial": 0.2099910737214802,
+        "residual": 0.24977476133783305
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -2.7041873807831036e-08,
+            "rms_error_pa": 9.530911037951165e-08,
+            "max_abs_error_pa": 2.2070879623914408e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.025304229124798877,
+            "rms_error_pa": 0.08567902596122388,
+            "max_abs_error_pa": 0.3393452605094751
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.4690381577647195e-08,
+            "rms_error_pa": 6.086369990417236e-08,
+            "max_abs_error_pa": 1.301989732693798e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.014470423822411926,
+            "rms_error_pa": 0.03661273320992795,
+            "max_abs_error_pa": 0.09120798491895632
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor25-4x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.09624895709713853,
+      "axial_profile_slope": 0.8304158774938992,
+      "raw_relative_error": 0.4696548578467827,
+      "mean_free_relative_error": 0.2150530953427995,
+      "squared_error_shares": {
+        "constant": 0.7903312248044129,
+        "axial": 0.13038040707246992,
+        "residual": 0.07928836812311851
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": 6.61747785023143e-08,
+            "rms_error_pa": 1.676155983339906e-07,
+            "max_abs_error_pa": 4.883453120774206e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.05771289356439678,
+            "rms_error_pa": 0.18393198304538308,
+            "max_abs_error_pa": 0.7297561601477334
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.6465806995440936e-08,
+            "rms_error_pa": 1.4230869853406462e-07,
+            "max_abs_error_pa": 3.600510176671179e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.030673342908748916,
+            "rms_error_pa": 0.06993813608076858,
+            "max_abs_error_pa": 0.1843441101765495
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor25-4x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.0962372320368283,
+      "axial_profile_slope": 0.8304267131431775,
+      "raw_relative_error": 0.4696056908032105,
+      "mean_free_relative_error": 0.2150444694654885,
+      "squared_error_shares": {
+        "constant": 0.7903041414692189,
+        "axial": 0.13039104540641772,
+        "residual": 0.07930481312436627
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 76,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -3.934860653734394e-08,
+            "rms_error_pa": 1.1985866429189943e-07,
+            "max_abs_error_pa": 2.513149377492141e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.05771354376756022,
+            "rms_error_pa": 0.1839340873613703,
+            "max_abs_error_pa": 0.7297647686344046
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 1.1033879365740518e-08,
+            "rms_error_pa": 1.064327612608629e-07,
+            "max_abs_error_pa": 2.4976372969831573e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.030673781858303203,
+            "rms_error_pa": 0.0699383738360542,
+            "max_abs_error_pa": 0.1843466303525506
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-1x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.024238409495492073,
+      "axial_profile_slope": 0.9482384605015851,
+      "raw_relative_error": 0.14280823347751867,
+      "mean_free_relative_error": 0.09663630496560285,
+      "squared_error_shares": {
+        "constant": 0.5420963162485879,
+        "axial": 0.1313734086958719,
+        "residual": 0.32653027505553994
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -2.1310315367412368e-08,
+            "rms_error_pa": 8.464351807571548e-08,
+            "max_abs_error_pa": 1.7417357600635341e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.020068050788315726,
+            "rms_error_pa": 0.06459171403204766,
+            "max_abs_error_pa": 0.22966684476625576
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": -1.4068700669091848e-08,
+            "rms_error_pa": 6.347937084959162e-08,
+            "max_abs_error_pa": 9.246507670646054e-08
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.02109687066528768,
+            "rms_error_pa": 0.0402837439809231,
+            "max_abs_error_pa": 0.08762669585608496
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-1x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.02423827149654476,
+      "axial_profile_slope": 0.9482362006953889,
+      "raw_relative_error": 0.14280870183365307,
+      "mean_free_relative_error": 0.09663764843769675,
+      "squared_error_shares": {
+        "constant": 0.5420865878471476,
+        "axial": 0.1313840181718101,
+        "residual": 0.3265293939810455
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -1.4559624945289699e-08,
+            "rms_error_pa": 7.072480258211033e-08,
+            "max_abs_error_pa": 1.3343789928565997e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.020068030518029918,
+            "rms_error_pa": 0.06459179027367615,
+            "max_abs_error_pa": 0.22966712439640613
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.606485861993009e-08,
+            "rms_error_pa": 7.0893248166439e-08,
+            "max_abs_error_pa": 1.3209362981214667e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.021097034213901952,
+            "rms_error_pa": 0.040283885001199865,
+            "max_abs_error_pa": 0.0876270503080544
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-2x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.057139866520544855,
+      "axial_profile_slope": 0.8928757157902346,
+      "raw_relative_error": 0.2897319710590295,
+      "mean_free_relative_error": 0.1500144635406209,
+      "squared_error_shares": {
+        "constant": 0.7319144383833207,
+        "axial": 0.13670443911188937,
+        "residual": 0.1313811225047881
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -2.4772053833342574e-08,
+            "rms_error_pa": 8.337134267792205e-08,
+            "max_abs_error_pa": 2.7803788482660963e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.04718593605045737,
+            "rms_error_pa": 0.14997236044928,
+            "max_abs_error_pa": 0.5374726171406985
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 1.3485772902428876e-08,
+            "rms_error_pa": 8.343378511705212e-08,
+            "max_abs_error_pa": 2.3980770591514045e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.04607145966333563,
+            "rms_error_pa": 0.07012016061266833,
+            "max_abs_error_pa": 0.1410365656740079
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-2x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.05713569486709444,
+      "axial_profile_slope": 0.8928774983075615,
+      "raw_relative_error": 0.289716122193947,
+      "mean_free_relative_error": 0.1500137546447229,
+      "squared_error_shares": {
+        "constant": 0.7318876403992337,
+        "axial": 0.13671484639627968,
+        "residual": 0.13139751320448767
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -8.155061220519021e-09,
+            "rms_error_pa": 1.2610505195943197e-07,
+            "max_abs_error_pa": 3.229428564566206e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.047186263416391025,
+            "rms_error_pa": 0.14997351367452075,
+            "max_abs_error_pa": 0.5374767445019033
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 8.433242170248111e-09,
+            "rms_error_pa": 7.075258075649743e-08,
+            "max_abs_error_pa": 1.6538794478382357e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.04607184994012827,
+            "rms_error_pa": 0.07012056293311393,
+            "max_abs_error_pa": 0.1410374853036045
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-4x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.14616958838781896,
+      "axial_profile_slope": 0.816969216936623,
+      "raw_relative_error": 0.6728336405435119,
+      "mean_free_relative_error": 0.22504901340415656,
+      "squared_error_shares": {
+        "constant": 0.888123510081318,
+        "axial": 0.07400012852935324,
+        "residual": 0.03787636138932826
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -5.632206117914383e-08,
+            "rms_error_pa": 1.51318833906927e-07,
+            "max_abs_error_pa": 2.9722502137286e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.11284736261867172,
+            "rms_error_pa": 0.31712781910918836,
+            "max_abs_error_pa": 1.1347862150176589
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": -1.267940092818488e-08,
+            "rms_error_pa": 1.3353773952572894e-07,
+            "max_abs_error_pa": 3.10517127011245e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.09712682058654637,
+            "rms_error_pa": 0.13503936992451088,
+            "max_abs_error_pa": 0.2796215458063064
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "floor50-4x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.14616166001709308,
+      "axial_profile_slope": 0.8169821850430175,
+      "raw_relative_error": 0.6727980319206999,
+      "mean_free_relative_error": 0.22503945686341656,
+      "squared_error_shares": {
+        "constant": 0.8881211696894037,
+        "axial": 0.07399747496309658,
+        "residual": 0.0378813553475
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 148,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -7.008811538391212e-08,
+            "rms_error_pa": 1.755250124011546e-07,
+            "max_abs_error_pa": 2.937970708938309e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.11284883091660333,
+            "rms_error_pa": 0.31713146622930416,
+            "max_abs_error_pa": 1.1347991480579445
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.966387277733321e-08,
+            "rms_error_pa": 1.0093268877230903e-07,
+            "max_abs_error_pa": 1.784080359001905e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.09712782756630048,
+            "rms_error_pa": 0.13504068116810575,
+            "max_abs_error_pa": 0.27962449139057766
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-1x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.05443183152989437,
+      "axial_profile_slope": 0.9214191089441756,
+      "raw_relative_error": 0.26130865225993877,
+      "mean_free_relative_error": 0.11192686902302443,
+      "squared_error_shares": {
+        "constant": 0.8165316604576949,
+        "axial": 0.09043278617804855,
+        "residual": 0.09303555336425595
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": 3.920638626796625e-08,
+            "rms_error_pa": 1.3014005909509107e-07,
+            "max_abs_error_pa": 2.3233458334992463e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.02917995952040089,
+            "rms_error_pa": 0.08846831560147285,
+            "max_abs_error_pa": 0.3013803670814281
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.647272430559995e-08,
+            "rms_error_pa": 9.389333778521283e-08,
+            "max_abs_error_pa": 1.5723573609793817e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.07070279652810153,
+            "rms_error_pa": 0.08918934970342472,
+            "max_abs_error_pa": 0.15753030019671377
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-1x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.054431106524640664,
+      "axial_profile_slope": 0.9214186043868632,
+      "raw_relative_error": 0.26130598022702334,
+      "mean_free_relative_error": 0.11192726568329463,
+      "squared_error_shares": {
+        "constant": 0.8165266078347839,
+        "axial": 0.0904357970030105,
+        "residual": 0.09303759516220496
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -2.2607524268095695e-08,
+            "rms_error_pa": 1.1378465419149117e-07,
+            "max_abs_error_pa": 2.5039385598280006e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.02918004556827036,
+            "rms_error_pa": 0.08846847742601435,
+            "max_abs_error_pa": 0.30138099681675423
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.289989869447789e-08,
+            "rms_error_pa": 8.035432456675749e-08,
+            "max_abs_error_pa": 1.4453235608336001e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.07070301984800577,
+            "rms_error_pa": 0.0891895671201872,
+            "max_abs_error_pa": 0.15753059307871842
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-2x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.11962239725540304,
+      "axial_profile_slope": 0.8451555066800669,
+      "raw_relative_error": 0.5508370616642981,
+      "mean_free_relative_error": 0.1847814538048747,
+      "squared_error_shares": {
+        "constant": 0.8874694469092581,
+        "axial": 0.0790214178611655,
+        "residual": 0.033509135229577006
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": 6.650024253002337e-08,
+            "rms_error_pa": 1.8762159775683758e-07,
+            "max_abs_error_pa": 3.5089946315292053e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.07121082549455206,
+            "rms_error_pa": 0.1901655733182275,
+            "max_abs_error_pa": 0.6534195237658142
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": -4.6788245449730877e-08,
+            "rms_error_pa": 1.493257521667685e-07,
+            "max_abs_error_pa": 4.228852830134855e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.14881057610407458,
+            "rms_error_pa": 0.1648598417846781,
+            "max_abs_error_pa": 0.258961405713807
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-2x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.11961951932319939,
+      "axial_profile_slope": 0.8451573361143401,
+      "raw_relative_error": 0.5508248219841142,
+      "mean_free_relative_error": 0.1847800268581083,
+      "squared_error_shares": {
+        "constant": 0.8874661839226339,
+        "axial": 0.07902306241963511,
+        "residual": 0.033510753657729694
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -6.865727670448878e-08,
+            "rms_error_pa": 1.446099448836132e-07,
+            "max_abs_error_pa": 2.67331695780193e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.07121094154383893,
+            "rms_error_pa": 0.190166798683418,
+            "max_abs_error_pa": 0.6534241956119724
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 5.4261368014946694e-08,
+            "rms_error_pa": 1.1433273547596089e-07,
+            "max_abs_error_pa": 2.2498709584262144e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.14881153716771758,
+            "rms_error_pa": 0.16486093866837231,
+            "max_abs_error_pa": 0.25896285016375065
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-4x-cpu": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.27820494148021857,
+      "axial_profile_slope": 0.742697254677871,
+      "raw_relative_error": 1.2400980030250206,
+      "mean_free_relative_error": 0.28524288269071996,
+      "squared_error_shares": {
+        "constant": 0.9470924541033505,
+        "axial": 0.04305032325986839,
+        "residual": 0.009857222636780603
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": -1.4296744692458055e-07,
+            "rms_error_pa": 3.5564532500685855e-07,
+            "max_abs_error_pa": 8.178114950796456e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.1863681019223452,
+            "rms_error_pa": 0.39906102043216324,
+            "max_abs_error_pa": 1.3502719029837749
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 2.173843154777573e-07,
+            "rms_error_pa": 4.340399865021203e-07,
+            "max_abs_error_pa": 9.363763747716192e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.2961648098191713,
+            "rms_error_pa": 0.31835073116620316,
+            "max_abs_error_pa": 0.47995632336585464
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    },
+    "uniform-4x-vulkan": {
+      "region_cells": 2020,
+      "mean_pressure_error_pa": 0.2781970849945909,
+      "axial_profile_slope": 0.7427079996491386,
+      "raw_relative_error": 1.240062785380098,
+      "mean_free_relative_error": 0.28523396936188616,
+      "squared_error_shares": {
+        "constant": 0.9470927555919739,
+        "axial": 0.04304917284832307,
+        "residual": 0.009858071559703481
+      },
+      "cap_nodes": 180,
+      "clamped_nodes": 0,
+      "caps": {
+        "1": {
+          "effective": {
+            "mean_error_pa": 7.200043786785269e-08,
+            "rms_error_pa": 1.7713914305250228e-07,
+            "max_abs_error_pa": 3.043204033215119e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.18636989679584037,
+            "rms_error_pa": 0.39906512826385154,
+            "max_abs_error_pa": 1.3502862249942782
+          }
+        },
+        "2": {
+          "effective": {
+            "mean_error_pa": 3.082748148167366e-08,
+            "rms_error_pa": 1.6096471147138543e-07,
+            "max_abs_error_pa": 3.3931751586280257e-07
+          },
+          "true_linear_proxy": {
+            "mean_error_pa": 0.2961647881337049,
+            "rms_error_pa": 0.3183508785699052,
+            "max_abs_error_pa": 0.4799557809934043
+          }
+        }
+      },
+      "effective_cap_check_passed": true
+    }
+  }
+}

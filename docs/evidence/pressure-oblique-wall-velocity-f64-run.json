@@ -1,0 +1,137 @@
+{
+  "schema": "pressure-oblique-wall-velocity-f64-v1",
+  "source_sha256": {
+    "docs/pressure-oblique-wall-velocity-plan.md": "4d70292e96ad1efda9e0438cb44734d6f3524c77348d6e08ca22326a9710fb5f",
+    "scripts/pressure_oblique_wall_velocity_f64.py": "a2956432c07af0a7c891f5a0a7e049c7be65edafad5a1dae5294882f2b7753c1",
+    "scripts/run_pressure_oblique_wall_velocity_f64.py": "7adfbf41cdae3069792b81260aa3bce32c922701af8b5879f0851d5ccbc7095b",
+    "scripts/audit_pressure_oblique_wall_velocity_f64.py": "66ac4c83d21b73c2b58e44c81cbd1f8955db25453b0c6359e48dc2ee6c014e26",
+    "scripts/audit_pressure_corner_wall_velocity_f64.py": "38a4aef27432b5ebcfff349d367712c930cb284123940881e3ac17be2c40a638",
+    "scripts/run_pressure_corner_wall_velocity_f64.py": "f15f5b644ce0e3ba8ab0c6f7e8df8891fb03ad6322e960efd0e4f2ae56516854",
+    "scripts/audit_pressure_cap_wall_phase.py": "964fcebd34f8538329d26f63c6b1445488f25ac96bd65e38295ab889d5de339a",
+    "scripts/run_pressure_cap_wall_phase.py": "0fa376e226453017b3a192e3e404a073b3bd89514ff641adc3e43da35190288d",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "holdout_run_sha256": "488fb743b3f4d03a7c9fa330e33b88878f2d41f90ec406239104ec7252752eba",
+  "holdout_audit_sha256": "6c3172947dd678b15a7522f62884e2caa09a6890d5329360efdc82148cfa66eb",
+  "timestep_run_sha256": "3dfc8c0b0df526fd1a7203dc3c471eef7ddc740800b577a296ba0cb8a1c89312",
+  "timestep_audit_sha256": "44bf02a3616ec10474640b43e03c1f98467fb6f1a1c6655d56fcbccb360490c8",
+  "baseline_run_sha256": "274f417c06a3af6b1b31d592f34e6a4021e2f8967a48f5395bd985a714b8bac7",
+  "baseline_audit_sha256": "207997df5909e15b28ed5d1699f630db0da2f4dfe31719f39b3a83a58f156620",
+  "aligned_audit_sha256": "0798b2f6ce22719d2ec34774b1264397272d5a0cccca4294daec96d890c163fd",
+  "cases": {
+    "8-1x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-holdout-v1/fractional-8-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/8-1x-unchanged"
+      ],
+      "free_before_bytes": 44298240,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 37332,
+      "wall_s": 0.1630271129834,
+      "outputs": {
+        "one.f64.gz": "070cf1ab7537f0ff83d3c36eb131c1ada93b179bea9a967eeece459fdeaf373d",
+        "before-final.f64.gz": "06b6dd8b0192505320a1e3866d43e509148b509a76bff384a43b3f01321fef32",
+        "final.f64.gz": "05749bc292ac2a3e7cdeb0f5ad165d54c1b12fa17c9e054ac808c43d9e26d3f4",
+        "ledger.f64.gz": "83ce85f582a4c2490f58305ea19fe13dd8f0bc81a68454238a6d91589dcb531d",
+        "report.json": "e0708887a4ff3232da85d544ef6d9fea226ff62044bdf655090f48d832d5abbe"
+      },
+      "stdout_sha256": "2d50d52244572eb5f60bc5a623c06cdea16c68eed07c90f0d4ddb9098e597f19",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "8-1x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-holdout-v1/fractional-8-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/8-1x-wall_velocity"
+      ],
+      "free_before_bytes": 44298240,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 37172,
+      "wall_s": 0.14255750601296313,
+      "outputs": {
+        "one.f64.gz": "fb44eaa14a3c0c406db234e3d47d89cd4f6f63e013df01143d0dbe84b76fe998",
+        "before-final.f64.gz": "7630f0e6fd1617766d390fb8ffc6a371b231d47733d87587ae717d4a736ed4ee",
+        "final.f64.gz": "0b352138eaf275a82135471a1b38fe39de99571ca88d4bf21a0ecad6700a7892",
+        "ledger.f64.gz": "8f374c89c01b2da772713876a10fb0c46025d4e4e515238b250456c42eee4492",
+        "report.json": "bd2f3db92e7046a76aade995ed36983a1ec3e9a4cd85630f1065d3809fc4be64"
+      },
+      "stdout_sha256": "e9ee0357a02f1611ecb23c2992e6cd5063e57fb6eca4631645fbb78a873bd3e9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "16-1x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-holdout-v1/fractional-16-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/16-1x-wall_velocity"
+      ],
+      "free_before_bytes": 44298240,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44260,
+      "wall_s": 0.849771667009918,
+      "outputs": {
+        "one.f64.gz": "d397bd10664817bb1b5a5623e12598db42274cca9c4646d89f26e5fb9fc67f09",
+        "before-final.f64.gz": "876ba128e3cb2192617976df58054da59eefc28dad18335999c7a9c068176bcc",
+        "final.f64.gz": "ba135f5940f7d0a34162fdb2a8e702354c64f1ce1f9a93248d1cdc97e8026751",
+        "ledger.f64.gz": "7c45b611a5ebc669be61b37b4f136a215b12367e76f26241f4b078216f634d85",
+        "report.json": "d82fbb3878cad9ef88bc3236fdf913290dc6ebf8c41ee93c79c1cfc0328754de"
+      },
+      "stdout_sha256": "f8927f4781128789bd58b1128e409dc3d8658fc061f3bc1ad13e301ef4b56bd5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "16-2x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-2x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/16-2x-wall_velocity"
+      ],
+      "free_before_bytes": 44298240,
+      "exit_code": 1,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 43920,
+      "wall_s": 0.6278567690169439,
+      "outputs": {},
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "7e23b56712849a7d304385b133962326e956fc0c972b1208895a5f2f7bb0fba5"
+    },
+    "16-4x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-4x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/16-4x-wall_velocity"
+      ],
+      "free_before_bytes": 44298240,
+      "exit_code": 1,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44184,
+      "wall_s": 0.48600451499805786,
+      "outputs": {},
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "7e23b56712849a7d304385b133962326e956fc0c972b1208895a5f2f7bb0fba5"
+    }
+  },
+  "wall_s": 2.397170179989189
+}

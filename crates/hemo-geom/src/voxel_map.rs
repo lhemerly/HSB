@@ -249,6 +249,9 @@ impl<'a> VoxelMap<'a> {
     pub fn grid(&self) -> Grid {
         self.grid
     }
+    pub fn mesh(&self) -> &'a TetrahedralMesh {
+        self.mesh
+    }
     pub fn mask(&self) -> &[u8] {
         &self.mask
     }

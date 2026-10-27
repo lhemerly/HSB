@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "audit_integrity": "passed",
+  "run_sha256": "274f417c06a3af6b1b31d592f34e6a4021e2f8967a48f5395bd985a714b8bac7",
+  "audit_script_sha256": "3e3e4933db8b4dcd7915b5a4b2c8e3f3cce3a77a15bc11518d7e6678f89e27a3",
+  "cases": {
+    "1x": {
+      "velocity_f64_vs_f32": 6.305384112370022e-07,
+      "pressure_f64_vs_f32": 2.161950953010293e-06,
+      "mean_free_pressure_f64_vs_f32": 2.0866093630630165e-06,
+      "f64_velocity_error": 0.07360422852986853,
+      "f32_velocity_error": 0.07360382770867831,
+      "f64_pressure_error": 0.11326273601138638,
+      "f32_pressure_error": 0.11326327492989047,
+      "first_step_max_difference": 4.7704895589362195e-18,
+      "ledger_residual_fraction": 1.8549954407568673e-18,
+      "maximum_sampled_mach": 0.06804113876012913,
+      "agreement_passed": true
+    },
+    "2x": {
+      "velocity_f64_vs_f32": 1.2038828977015152e-06,
+      "pressure_f64_vs_f32": 5.795421485481978e-06,
+      "mean_free_pressure_f64_vs_f32": 5.775379775311438e-06,
+      "f64_velocity_error": 0.10321557067778171,
+      "f32_velocity_error": 0.10321464684818295,
+      "f64_pressure_error": 0.2116398826813029,
+      "f32_pressure_error": 0.21164001188929754,
+      "first_step_max_difference": 1.734723475976807e-18,
+      "ledger_residual_fraction": 9.116881005398453e-17,
+      "maximum_sampled_mach": 0.03296802532958722,
+      "agreement_passed": true
+    },
+    "4x": {
+      "velocity_f64_vs_f32": 2.2672804924042412e-06,
+      "pressure_f64_vs_f32": 1.3878242964421802e-05,
+      "mean_free_pressure_f64_vs_f32": 1.3864133612122886e-05,
+      "f64_velocity_error": 0.1443242231265381,
+      "f32_velocity_error": 0.14432229159071727,
+      "f64_pressure_error": 0.46965571399632067,
+      "f32_pressure_error": 0.4696548578467827,
+      "first_step_max_difference": 2.981555974335137e-19,
+      "ledger_residual_fraction": 1.4634700951843056e-16,
+      "maximum_sampled_mach": 0.015850431617298544,
+      "agreement_passed": true
+    }
+  },
+  "f64_timestep_comparisons": {
+    "1x-2x": {
+      "f64_velocity_difference": 0.032487709170189234,
+      "f64_pressure_difference": 0.10940789700054218,
+      "f64_mean_free_pressure_difference": 0.05873307104841694
+    },
+    "2x-4x": {
+      "f64_velocity_difference": 0.04467936377605402,
+      "f64_pressure_difference": 0.2807842176133099,
+      "f64_mean_free_pressure_difference": 0.10106971778623641
+    }
+  },
+  "failed_runs": {},
+  "wall_seconds": 0.32821189798414707,
+  "peak_rss_kib": 687728,
+  "output_bytes": 5932879,
+  "scope": "N=16 f64 replay of f32 initial states and rounded parameters; not independent continuum or anatomical validation."
+}

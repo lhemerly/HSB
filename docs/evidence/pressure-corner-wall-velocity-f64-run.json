@@ -1,0 +1,385 @@
+{
+  "schema": "pressure-corner-wall-velocity-f64-v1",
+  "source_sha256": {
+    "docs/pressure-corner-wall-velocity-plan.md": "6e7a5a1aa6352ca90dc60c542cd8572643ad621f6c7958a841aceb6559418c83",
+    "scripts/pressure_corner_wall_velocity_f64.py": "3e643c75252723d833f02d2af29070a49c36d92f5cb817180cfce06b9bf19c91",
+    "scripts/run_pressure_corner_wall_velocity_f64.py": "f15f5b644ce0e3ba8ab0c6f7e8df8891fb03ad6322e960efd0e4f2ae56516854",
+    "scripts/audit_pressure_corner_wall_velocity_f64.py": "38a4aef27432b5ebcfff349d367712c930cb284123940881e3ac17be2c40a638",
+    "scripts/audit_pressure_cap_wall_phase.py": "964fcebd34f8538329d26f63c6b1445488f25ac96bd65e38295ab889d5de339a",
+    "scripts/run_pressure_cap_wall_phase.py": "0fa376e226453017b3a192e3e404a073b3bd89514ff641adc3e43da35190288d",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "prior_run_sha256": "c7160783002ba08a2ee9ba02f83603652c56e584c93ca75fdc49603c1a5004ca",
+  "prior_audit_sha256": "a67ba18dc3a11e8649bb5e69b2f24e395cc1257fc858fb846f8ab35864dbe7cb",
+  "intersection_sha256": "78ccbda769dff3bce43a69f6c4c44dcb0a2562b79b23ef43a3b3d69ddfc6e2a2",
+  "baseline_run_sha256": "75962648d87196d3cd3a20e7020f4861a92be721f28deac633c0023796f5a499",
+  "baseline_audit_sha256": "c558b96ae1ab5e417a88c8e0799e8d83648edd3970615478cfc21925bd34fbb7",
+  "cases": {
+    "x0_ym23-1x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x0_ym23-1x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x0_ym23-1x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44224,
+      "wall_s": 0.8705468510161154,
+      "outputs": {
+        "one.f64.gz": "69322c59135cac3682f17fd0b7d44aa151549d4b4ad7c4361e771b63a8a6dc5f",
+        "before-final.f64.gz": "beb75926adc6b9897d44e13743d261ba081710ad4622f06b5eb157fe1e25f3ac",
+        "final.f64.gz": "36973fd6786a0242c62bfc60870692157d44d7e26274978c18b16711a74606a8",
+        "ledger.f64.gz": "a6b9eeab54b0a59d9ce601be4eba2b4572852d2b52f26b00a508fa4ec3f7c9bf",
+        "report.json": "17379f226e37e748d1cb30cf8e130e1dd6fc54012837cb8965d491c98d18d745"
+      },
+      "stdout_sha256": "a0c914b3311d74c7184920ba9a821efa9f3ceba2b2d1276ba7085a43c53aec46",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x0_ym23-2x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x0_ym23-2x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x0_ym23-2x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44692,
+      "wall_s": 1.6372986109927297,
+      "outputs": {
+        "one.f64.gz": "595eaf81f0d89354fe6f27348cb02923866bc29659df8fff765306b11ee2419a",
+        "before-final.f64.gz": "94159a0ec70b10c1d7f743620e4599192507e2806ce67d8e76f2f21dc7c1c5c3",
+        "final.f64.gz": "2376f1abc9b8df7bcfd4a8d362c2dbb0404e7429c92bb59dc1feb515f3451ea0",
+        "ledger.f64.gz": "dd15dad58c255839c43a13d848480e5b12cd7a21e77c5d91a10c051c527da199",
+        "report.json": "b335956328b65f7491e0db66945bf53f0ff445d1dffcf51091ce4c6dcfa0a016"
+      },
+      "stdout_sha256": "dd9d95a58985dc719a38546d806e4915b07ddb33fb8e31c722ca65b8a466a092",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x0_ym23-4x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x0_ym23-4x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x0_ym23-4x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44960,
+      "wall_s": 3.1509146190073807,
+      "outputs": {
+        "one.f64.gz": "4ff6ce49a77eec763982a6ed9cd6cde4e57823728d70c87f7938e03ddade8d76",
+        "before-final.f64.gz": "922ff803ccf1f792402d8a9a80569c4ffe7cb35baabd6ea82f9795c6650f571a",
+        "final.f64.gz": "1124e96603e467d9da9e949f999a12ea0c2ca06cd3c44d5b1251054616a8db1c",
+        "ledger.f64.gz": "9d9c4c5e87688ace28a8c97ea69434e888d8cb5b574648ed5a66754be3d789df",
+        "report.json": "3cbae9e0a5abcf44a9cd08ec40680d4c9bc7a28a64e2b52c8e096c3409ffee55"
+      },
+      "stdout_sha256": "0755537de5db4e89b941651e3dbddbaebe39b41cf766dff59bba4ec6efb68d05",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-1x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-1x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-1x-unchanged"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44124,
+      "wall_s": 0.8695557700120844,
+      "outputs": {
+        "one.f64.gz": "fc3d69eb9753fac70c4d8a9c3c1a8916eed65ba41d11791edd8be6a950b69581",
+        "before-final.f64.gz": "f26d04ec853e35142f0cc6672e66a93cc54a3eca10c528548e3087057d8c9c42",
+        "final.f64.gz": "a3539ed26558c96358537fb1e72c7f9849f4fabd46fe064e48648c0f7622b97d",
+        "ledger.f64.gz": "9af0f2b2e9a289279fd7c32345f42a33a1908de44d36201431df446cbcd68245",
+        "report.json": "3e3d0b21254b7d5ec211b56674e275246a19f7991c878cf0dbd97a1baa74f8d7"
+      },
+      "stdout_sha256": "75fca00fa3f200f207aba76254f7249540977e16a250c11ce91303a4bc603199",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-1x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-1x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-1x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44684,
+      "wall_s": 0.869646732986439,
+      "outputs": {
+        "one.f64.gz": "fc76774426d869dfacb693b4b90098c5829477b1b1aaf324feb1847d7a9d9881",
+        "before-final.f64.gz": "bc3ae6a64e50f2ab648fe582f8d82e2ed9120de7e3cda94153f4b38c1c6b6a69",
+        "final.f64.gz": "3a5a6101a2a708b5c49c9fa21d782de0b6056066c0e0d1b4fa0d966f57a8c8fd",
+        "ledger.f64.gz": "875cec7cda0fbce03a457944f055b13d42e2f98b9fa9876692b5020a4cb53ad0",
+        "report.json": "ca2580266834aedb4f4369746d53db84c5764fa8a71d8716ab35948ec275eeed"
+      },
+      "stdout_sha256": "902b27b87dca17aef900a9e7bdc953b512e2a1cb8871a09c5f842730e30a6b3f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-2x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-2x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-2x-unchanged"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44928,
+      "wall_s": 1.616457944008289,
+      "outputs": {
+        "one.f64.gz": "d4ea51ec78f8bdd045ca9f698f8276cdf92c27ea7089e288a9b6391d0557f6ab",
+        "before-final.f64.gz": "07663f8bcf40d3875547212f2c88fd328947ec5e6cdd8737523d0229a994bd3d",
+        "final.f64.gz": "69c00894d8b633475dc26f9b5f6b8e6c1b5a319949b0f6f33b1464e6371a22f6",
+        "ledger.f64.gz": "7a684a08da022a9c5af9ca2b275ba7823dadf1a2e8e514efc49f7d3f6751b570",
+        "report.json": "038bf3d0a2dd231358a37a7a2b7895d67e2d093a33ae123d3f1aa7a266695e4b"
+      },
+      "stdout_sha256": "dea94004573d5c3a8b484ee36a3dc863e64f6bdb1eebc8baa10ca68aef0afb11",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-2x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-2x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-2x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44744,
+      "wall_s": 1.616540248011006,
+      "outputs": {
+        "one.f64.gz": "9c6f2de7d25c86adb4ee260f935ef5fa6fc7a91bda041693893be19830318895",
+        "before-final.f64.gz": "9493eb8ce2aa4eb638f0791ebd37c1a0142790a9ba433bf8ed1c203d3d89bf68",
+        "final.f64.gz": "24e48fe3dfaebfeaf813ee417c72f45cb7afe81051e87ed1e08b2406aedfec8c",
+        "ledger.f64.gz": "45e1de6250e28337c80cf167f6a6e2d64df58674634fb040569b513421aba858",
+        "report.json": "d867d13925ee9af86c5ec737098ff772179f7b2520ece17205f4596dd5307a8d"
+      },
+      "stdout_sha256": "2e4a64f86119d019aac0541892787fdfe93d0f5db547af5656662c50123446bc",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-4x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-4x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-4x-unchanged"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 45812,
+      "wall_s": 3.152107027010061,
+      "outputs": {
+        "one.f64.gz": "a2d1590e34aac099bfd9a699d9d1df9fdb1a09b10df6295bcb1ed0e74d3fb532",
+        "before-final.f64.gz": "2598d8908896d3522c680353e23d600153a45af4035d912a11f16b1f2c9607a2",
+        "final.f64.gz": "2185047f1d5a5e31c5d1640aaf7d1eb6d422692ac8703bbc5bcdcdd3dabc1b71",
+        "ledger.f64.gz": "22d8abc773a6e0101acd798b03608d1976c75813fd8c901c393925269d4a46c2",
+        "report.json": "f362cbbf96c62e7d7e7cface0eac0a44af165b6f22db267b3e054c69cbe54e77"
+      },
+      "stdout_sha256": "75e54088170692e5f6aeebefe2340de96e723e3d6587b4aacfa6aef25e4209ed",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_ym23-4x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_ym23-4x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_ym23-4x-wall_velocity"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44968,
+      "wall_s": 3.1508693209907506,
+      "outputs": {
+        "one.f64.gz": "21df330bbbb14bcddf4c5cd8f7c2c471fbd525747a8cb15f3c9d643e454c82f4",
+        "before-final.f64.gz": "0ad947a4224366038c0de5ec42e0996aa78264ab016dd4a5e7557bc89c9bf18f",
+        "final.f64.gz": "a2fa780ef74e92fbf9dab2e08f69038ce1f6d87063404737592832d4825830b8",
+        "ledger.f64.gz": "e1d75e2ef9eb1c8fb3a40421651a9b505f0163769952ed38d0f9024ab6049dd8",
+        "report.json": "5e235125fbac38253e0772a77e2704a5d9ecc2f8b0e1e23c24f32ba188ac1732"
+      },
+      "stdout_sha256": "805dc74d45ce65bb45544ebd836c686754ba189a74bf37d4953596970dd6c0d4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-1x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-1x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-1x-unchanged"
+      ],
+      "free_before_bytes": 58744832,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 43824,
+      "wall_s": 0.8697601489839144,
+      "outputs": {
+        "one.f64.gz": "f1119c45131109bbde7dae028d2d3d7453136148f5327b349a180e33ac4c694a",
+        "before-final.f64.gz": "0969888e5e5434fb26633bca9bdd409ba87e09d958422909e9832226f20e0908",
+        "final.f64.gz": "2a54637bec3ac635a655105f5feabcbe9a920e2a094d8d35a3b505b551c120c9",
+        "ledger.f64.gz": "15285edd2facd1c2d40435a6ca7af5f4286a4ba79ced17945d3189dab458ed52",
+        "report.json": "78d3909b1eb40caacb05c69785e3075ad3c38c211ff5de7811b17bfe49a7d547"
+      },
+      "stdout_sha256": "4bae8cc2cb08fc32ae07dcd24410b75a2464e1e2e007fa34600bc0f0b546671b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-1x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-1x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-1x-wall_velocity"
+      ],
+      "free_before_bytes": 51884032,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44316,
+      "wall_s": 0.869512745004613,
+      "outputs": {
+        "one.f64.gz": "91fd9d30aadbb743d2173ce911d70f1fe344708968ce82ae810a75aaeafc9827",
+        "before-final.f64.gz": "b7f39336a0cb79269f73909284cece95fb9f83a11ea23af522844ad91876072c",
+        "final.f64.gz": "92829c1a87603cc9de51a755943bec811283600769f4921309e479ae1207f806",
+        "ledger.f64.gz": "c8b85e6faad9ad744b860dfb7558923b6f9d0a62e57a6a3835284f39512aafe2",
+        "report.json": "fe28e9d518f05833e47482d93b88c5a9f3e148e419c848ec979fa868fb8bb65c"
+      },
+      "stdout_sha256": "eb444c20439bbc089281a9fd2b3706307ec0e6e10570478094b177633de91098",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-2x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-2x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-2x-unchanged"
+      ],
+      "free_before_bytes": 51884032,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44608,
+      "wall_s": 1.6170233199954964,
+      "outputs": {
+        "one.f64.gz": "d163c921d77a56818c0100034288618a6aabe319628257e7522729d27b039904",
+        "before-final.f64.gz": "e746f8773b37462c400de17b1572296fa2d51a6c46ef3ff3ff266c5c64490556",
+        "final.f64.gz": "da0a4baa35450a7997b9ebc103bcf3c80cb5846d829affa16c310082f5717fc9",
+        "ledger.f64.gz": "0b183aac5d24f12756140334b0642bd9fec5ac192731fc79512f1f44e6334a79",
+        "report.json": "b33b530596dc1b88c09c8449aa37e3982404d0cc69309ab4950e098c066c2b49"
+      },
+      "stdout_sha256": "af4f38406d247cfd2e68b4d53b7ad47df43603dbba61159ed4fde4ba7c523649",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-2x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-2x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-2x-wall_velocity"
+      ],
+      "free_before_bytes": 51884032,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44232,
+      "wall_s": 1.636236624995945,
+      "outputs": {
+        "one.f64.gz": "a75cdd229a2acca65673de36bad1b54488e416822341369b745ad4b6386e4356",
+        "before-final.f64.gz": "704491b23ee901fb386cac3958004ad58f4f1eee2aabb050faec57fadad178b2",
+        "final.f64.gz": "09f21b54d7987fe036e7547d695ee6e7f6b054556b23ddb99c4aaf5b08979fb1",
+        "ledger.f64.gz": "16825bd5169c1cea83498234dfe370a1f6fed57a30cd8393f2866a647c7d1147",
+        "report.json": "5f8a72074ed152adddc575200a3e40c73081fe58079c4f8d36524653d0903d02"
+      },
+      "stdout_sha256": "2951998ee53b850978880a26e649c351ece35e1d499a34bfc01d5659452df726",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-4x-unchanged": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-4x-cpu",
+        "unchanged",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-4x-unchanged"
+      ],
+      "free_before_bytes": 51884032,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 45676,
+      "wall_s": 3.1933686780103017,
+      "outputs": {
+        "one.f64.gz": "6b6d620f616ec9154951500773f3421856cf23441cf8f54386ce4fdc19d6b7f3",
+        "before-final.f64.gz": "5c3f47360f7b18f6ca3e70640bf9f7122c0a29764ed7d3f1903597983345aa4a",
+        "final.f64.gz": "221dba8ba503a4a20502bbc790241d44cb547b793049daf5607b70cdd7d0be1a",
+        "ledger.f64.gz": "a383a6f57aee91d5b0d528d85361e63fd9d7e5d5d6478cce15c378d3b3369541",
+        "report.json": "bfda2922c0af1482decedaa99b3afe7263dec21f440b55072e25bdb8aab65a0c"
+      },
+      "stdout_sha256": "205386aa87b703af2dab7a3064a1f2010eab9128a8bb1591576cd909cffcc0a1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "x17_y0-4x-wall_velocity": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/sources/scripts/pressure_corner_wall_velocity_f64.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-cap-wall-phase-v1/x17_y0-4x-cpu",
+        "wall_velocity",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-corner-wall-velocity-f64-v1/x17_y0-4x-wall_velocity"
+      ],
+      "free_before_bytes": 51884032,
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44852,
+      "wall_s": 3.1723510840092786,
+      "outputs": {
+        "one.f64.gz": "12af6078ed594b8d49145a369c8ddc3a51452bb4575ba49290cb41daa4ac5571",
+        "before-final.f64.gz": "427ec6e441aea4b894be1144cddbb17b3abd8e4b31fd0679a4cc5a240a244acc",
+        "final.f64.gz": "511e715d597197616ae2380863d416f3d9fa96767ae04520c80d8cdf0670b029",
+        "ledger.f64.gz": "e0dddb4fa3306486d1627fd2bae537c6a128ec846c7214fae2359ffefcd4a8c1",
+        "report.json": "c7f69dff7f47b5f88372dc4c69a0afdaf4fcbf5991469cb373bf26afa36259a9"
+      },
+      "stdout_sha256": "dbe75dacc937c514c662c3537d6f81774263bcf2413d7c53fd0976031f861bea",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "wall_s": 28.381454262009356
+}

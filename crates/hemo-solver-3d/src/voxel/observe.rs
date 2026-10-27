@@ -167,7 +167,7 @@ impl VoxelState {
                             };
                         }
                         let j = (dest[2] * dims[1] + dest[1]) * dims[0] + dest[0];
-                        if self.domain.mask[j] == 0 {
+                        if self.domain.mask[j] == 0 || self.domain.blocked_outgoing(i, q) {
                             if forward_link {
                                 fb += 1;
                             } else {

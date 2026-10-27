@@ -1,0 +1,67 @@
+{
+  "schema": "pressure-oblique-linearized-mode-audit-v1",
+  "status": "passed",
+  "audit_integrity": "passed",
+  "run_sha256": "debf7a85cebb7b272db8756c73f6d7cd93dc55d2ccf3383f8168f6fcabc557a4",
+  "audit_script_sha256": "cda3a06e2f64736566ebddd4c0bad2a492c042857b3edadb84aff10e1fc45d82",
+  "results": {
+    "2x-unchanged": {
+      "finite_difference_relative_errors": {
+        "1e-05": 2.705165776061881e-13,
+        "5e-06": 2.8689050504881434e-13
+      },
+      "selected_mode": null,
+      "verified_mode_found": false,
+      "arnoldi_cycles": 3,
+      "verified_amplifying_mode": false
+    },
+    "2x-wall_velocity": {
+      "finite_difference_relative_errors": {
+        "1e-05": 2.669957307319106e-13,
+        "5e-06": 2.818918300038612e-13
+      },
+      "selected_mode": {
+        "eigenvalue_real": -1.0535211693329722,
+        "eigenvalue_imag": 0.0,
+        "magnitude": 1.0535211693329722,
+        "analytic_residual": 2.7609131186642228e-14,
+        "independent_fd_residual": 5.812577512850054e-11,
+        "amplifying": true
+      },
+      "verified_mode_found": true,
+      "arnoldi_cycles": 2,
+      "verified_amplifying_mode": true
+    },
+    "4x-unchanged": {
+      "finite_difference_relative_errors": {
+        "1e-05": 2.040811773744088e-13,
+        "5e-06": 9.303767913246522e-14
+      },
+      "selected_mode": null,
+      "verified_mode_found": false,
+      "arnoldi_cycles": 3,
+      "verified_amplifying_mode": false
+    },
+    "4x-wall_velocity": {
+      "finite_difference_relative_errors": {
+        "1e-05": 2.0414996326128023e-13,
+        "5e-06": 9.21868984583925e-14
+      },
+      "selected_mode": {
+        "eigenvalue_real": -1.077557132700903,
+        "eigenvalue_imag": 0.0,
+        "magnitude": 1.077557132700903,
+        "analytic_residual": 8.141175453147396e-14,
+        "independent_fd_residual": 2.579344248949329e-11,
+        "amplifying": true
+      },
+      "verified_mode_found": true,
+      "arnoldi_cycles": 2,
+      "verified_amplifying_mode": true
+    }
+  },
+  "failed_runs": {},
+  "wall_s": 0.23339702398516238,
+  "peak_rss_kib": 51964,
+  "clinical_validation": false
+}

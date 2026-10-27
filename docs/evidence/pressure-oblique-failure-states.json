@@ -1,0 +1,401 @@
+{
+  "schema": "pressure-oblique-failure-states-v1",
+  "input_probe_run_sha256": "91103eddc144f48d1d81156054983d7be12aa7f6929ad3bbc58235ddf8ad282e",
+  "input_probe_audit_sha256": "131212544a1f70fac78c337001934f6267c261df70e6d4174e665d01986cbdbc",
+  "source_sha256": {
+    "docs/pressure-oblique-failure-state-plan.md": "ca2f58757e6e5ef78919fda80214dae40a5f0ebb6290a3624baa96693b88c342",
+    "scripts/analyze_pressure_oblique_failure_states.py": "4178c696f007b37897dd774e832e9755e9316eb05f53b9bb3616a881b5d6efdc",
+    "scripts/audit_pressure_oblique_wall_velocity_f64.py": "304b6bf22f62ee6eba0bb2ecac1c5ab8cbf232b7bf76c6dcdaf1d7c7caa04f83",
+    "scripts/run_pressure_oblique_wall_velocity_f64.py": "7adfbf41cdae3069792b81260aa3bce32c922701af8b5879f0851d5ccbc7095b",
+    "scripts/audit_pressure_corner_wall_velocity_f64.py": "38a4aef27432b5ebcfff349d367712c930cb284123940881e3ac17be2c40a638",
+    "scripts/run_pressure_corner_wall_velocity_f64.py": "f15f5b644ce0e3ba8ab0c6f7e8df8891fb03ad6322e960efd0e4f2ae56516854",
+    "scripts/audit_pressure_cap_wall_phase.py": "964fcebd34f8538329d26f63c6b1445488f25ac96bd65e38295ab889d5de339a",
+    "scripts/run_pressure_cap_wall_phase.py": "0fa376e226453017b3a192e3e404a073b3bd89514ff641adc3e43da35190288d",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "results": {
+    "2x": {
+      "sampled_step": 257,
+      "before": {
+        "groups": {
+          "interior": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 56,
+            "affected_dense_cells": [
+              1072,
+              1141,
+              1142,
+              1211,
+              1213,
+              1284,
+              5119,
+              5188,
+              5189,
+              5258,
+              5260,
+              5331,
+              9166,
+              9235,
+              9236,
+              9305,
+              9307,
+              9378,
+              13213,
+              13282,
+              13283,
+              13352,
+              13354,
+              13425
+            ],
+            "affected_directions": [
+              3,
+              7,
+              8,
+              9,
+              10,
+              15,
+              17
+            ]
+          },
+          "other_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 60,
+            "affected_dense_cells": [
+              1069,
+              1139,
+              1140,
+              5116,
+              5186,
+              5187,
+              9163,
+              9233,
+              9234,
+              13210,
+              13280,
+              13281
+            ],
+            "affected_directions": [
+              3,
+              7,
+              8,
+              9,
+              10,
+              15,
+              17
+            ]
+          },
+          "scaled_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 8,
+            "affected_dense_cells": [
+              1210,
+              5257,
+              9304,
+              13351
+            ],
+            "affected_directions": [
+              7,
+              8
+            ]
+          }
+        },
+        "positive_finite_density_cells": 4232,
+        "cells_over_mach_0_15": 92,
+        "maximum_mach_on_positive_finite_density": 0.7388905578575758,
+        "maximum_mach_dense_cell": 1212
+      },
+      "sampled_invalid": {
+        "groups": {
+          "interior": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 16,
+            "affected_dense_cells": [
+              1211,
+              1212,
+              5258,
+              5259,
+              9305,
+              9306,
+              13352,
+              13353
+            ],
+            "affected_directions": [
+              0,
+              5,
+              6,
+              10
+            ]
+          },
+          "other_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 12,
+            "affected_dense_cells": [
+              1139,
+              5186,
+              9233,
+              13280
+            ],
+            "affected_directions": [
+              0,
+              5,
+              6
+            ]
+          },
+          "scaled_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 36,
+            "affected_dense_cells": [
+              1210,
+              5257,
+              9304,
+              13351
+            ],
+            "affected_directions": [
+              0,
+              1,
+              4,
+              5,
+              6,
+              11,
+              13,
+              16,
+              18
+            ]
+          }
+        },
+        "positive_finite_density_cells": 4232,
+        "cells_over_mach_0_15": 96,
+        "maximum_mach_on_positive_finite_density": 1.358258448015431,
+        "maximum_mach_dense_cell": 1210
+      },
+      "first_reported_decomposition": {
+        "ghost_dense": 1139,
+        "adjacent_interior_dense": 1211,
+        "port_id": 1,
+        "direction": 0,
+        "ghost_velocity_multiplier": 1.0,
+        "ghost_density_delta": 0.08639286726944437,
+        "interior_density_delta": -0.025131973711923723,
+        "target_density_delta": 0.0027492365334182978,
+        "cap_fraction": 0.25,
+        "physical_population": -0.10421605828024905,
+        "equilibrium_population_component": 0.16054020552774648,
+        "copied_nonequilibrium_component": -0.26475626380799544,
+        "reconstructed_population": -0.10421605828024896,
+        "tolerance_fraction": 7.913880087115695e-07
+      }
+    },
+    "4x": {
+      "sampled_step": 193,
+      "before": {
+        "groups": {
+          "interior": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 84,
+            "affected_dense_cells": [
+              930,
+              1003,
+              1071,
+              1072,
+              1141,
+              1142,
+              1211,
+              1212,
+              1213,
+              1284,
+              4977,
+              5050,
+              5118,
+              5119,
+              5188,
+              5189,
+              5258,
+              5259,
+              5260,
+              5331,
+              9024,
+              9097,
+              9165,
+              9166,
+              9235,
+              9236,
+              9305,
+              9306,
+              9307,
+              9378,
+              13071,
+              13144,
+              13212,
+              13213,
+              13282,
+              13283,
+              13352,
+              13353,
+              13354,
+              13425
+            ],
+            "affected_directions": [
+              3,
+              4,
+              7,
+              8,
+              9,
+              10,
+              15,
+              16,
+              17,
+              18
+            ]
+          },
+          "other_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 72,
+            "affected_dense_cells": [
+              858,
+              929,
+              1069,
+              1070,
+              1139,
+              1140,
+              4905,
+              4976,
+              5116,
+              5117,
+              5186,
+              5187,
+              8952,
+              9023,
+              9163,
+              9164,
+              9233,
+              9234,
+              12999,
+              13070,
+              13210,
+              13211,
+              13280,
+              13281
+            ],
+            "affected_directions": [
+              3,
+              7,
+              8,
+              9,
+              10,
+              15,
+              17
+            ]
+          },
+          "scaled_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 20,
+            "affected_dense_cells": [
+              1210,
+              5257,
+              9304,
+              13351
+            ],
+            "affected_directions": [
+              3,
+              7,
+              8,
+              15,
+              17
+            ]
+          }
+        },
+        "positive_finite_density_cells": 4232,
+        "cells_over_mach_0_15": 88,
+        "maximum_mach_on_positive_finite_density": 0.704249301865872,
+        "maximum_mach_dense_cell": 1212
+      },
+      "sampled_invalid": {
+        "groups": {
+          "interior": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 28,
+            "affected_dense_cells": [
+              1211,
+              1212,
+              5258,
+              5259,
+              9305,
+              9306,
+              13352,
+              13353
+            ],
+            "affected_directions": [
+              0,
+              1,
+              5,
+              6,
+              10,
+              11,
+              13
+            ]
+          },
+          "other_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 12,
+            "affected_dense_cells": [
+              1139,
+              5186,
+              9233,
+              13280
+            ],
+            "affected_directions": [
+              0,
+              5,
+              6
+            ]
+          },
+          "scaled_ghost": {
+            "nonfinite_populations": 0,
+            "nonpositive_populations": 24,
+            "affected_dense_cells": [
+              1210,
+              5257,
+              9304,
+              13351
+            ],
+            "affected_directions": [
+              0,
+              1,
+              5,
+              6,
+              11,
+              13
+            ]
+          }
+        },
+        "positive_finite_density_cells": 4232,
+        "cells_over_mach_0_15": 96,
+        "maximum_mach_on_positive_finite_density": 1.3756823292653664,
+        "maximum_mach_dense_cell": 1210
+      },
+      "first_reported_decomposition": {
+        "ghost_dense": 1139,
+        "adjacent_interior_dense": 1211,
+        "port_id": 1,
+        "direction": 0,
+        "ghost_velocity_multiplier": 1.0,
+        "ghost_density_delta": 0.16624836744016586,
+        "interior_density_delta": -0.054499710302249184,
+        "target_density_delta": 0.0006873091333545744,
+        "cap_fraction": 0.25,
+        "physical_population": -0.24212255711588515,
+        "equilibrium_population_component": 0.166752901427774,
+        "copied_nonequilibrium_component": -0.40887545854365914,
+        "reconstructed_population": -0.24212255711588515,
+        "tolerance_fraction": 0.0
+      }
+    }
+  },
+  "integrity_passed": true,
+  "wall_s": 0.04671437799697742,
+  "peak_rss_kib": 42928,
+  "clinical_validation": false
+}

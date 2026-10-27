@@ -7,6 +7,26 @@ struct Bounds {
     max: Point3<f64>,
 }
 impl Bounds {
+    fn segment_intersects(&self, start: Point3<f64>, d: Vector3<f64>, eps: f64) -> bool {
+        // Barycentric tolerance permits both triangle coordinates to be
+        // slightly negative, so one triangle-scale epsilon is insufficient.
+        let padding = 3.0 * eps * (d.norm() + (self.max - self.min).norm());
+        let mut near: f64 = 0.0;
+        let mut far: f64 = 1.0;
+        for i in 0..3 {
+            if d[i] == 0.0 {
+                if start[i] < self.min[i] - padding || start[i] > self.max[i] + padding {
+                    return false;
+                }
+            } else {
+                let a = (self.min[i] - padding - start[i]) / d[i];
+                let b = (self.max[i] + padding - start[i]) / d[i];
+                near = near.max(a.min(b));
+                far = far.min(a.max(b));
+            }
+        }
+        near <= far
+    }
     fn distance_squared(&self, p: Point3<f64>) -> f64 {
         (0..3)
             .map(|i| {
@@ -48,6 +68,33 @@ pub struct ClosestPoint {
     pub point: Point3<f64>,
     pub face: usize,
     pub distance_m: f64,
+}
+
+/// Bounded finite-segment query. Tolerance is dimensionless relative to segment
+/// and triangle scale; this is not an exact-predicate intersection test.
+#[derive(Debug, Clone, Copy)]
+pub struct SegmentOptions {
+    pub relative_tolerance: f64,
+    pub maximum_work: usize,
+    pub maximum_hits: usize,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct SegmentHit {
+    pub face: usize,
+    /// Position is `start + fraction * (end - start)`; may lie just outside
+    /// [0, 1] within the declared numerical tolerance.
+    pub fraction: f64,
+}
+
+#[derive(Debug)]
+pub struct SegmentHits {
+    /// Coincident intersections on different triangles are retained.
+    pub hits: Vec<SegmentHit>,
+    /// A near-parallel triangle may intersect the segment; do not classify it
+    /// from the other hits alone. This is deliberately conservative.
+    pub uncertain_parallel: bool,
+    pub work: usize,
 }
 
 /// Median-split triangle BVH. Borrows an immutable mesh so it cannot become stale.
@@ -225,6 +272,122 @@ impl<'a> SurfaceIndex<'a> {
         hits.sort_by(f64::total_cmp);
         hits.dedup_by(|a, b| (*a - *b).abs() < 1e-10 * a.abs().max(b.abs()).max(1e-3));
         Ok(hits)
+    }
+    pub fn segment_hits(
+        &self,
+        start: Point3<f64>,
+        end: Point3<f64>,
+        options: SegmentOptions,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<SegmentHits> {
+        validate_point(start)?;
+        validate_point(end)?;
+        let d = end - start;
+        let length = d.norm();
+        let eps = options.relative_tolerance;
+        if !length.is_finite()
+            || length <= 0.0
+            || !eps.is_finite()
+            || !(1e-14..=1e-6).contains(&eps)
+            || options.maximum_work == 0
+            || options.maximum_hits == 0
+        {
+            return Err(Error::InvalidInput("segment query or limits"));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let mut output = SegmentHits {
+            hits: Vec::new(),
+            uncertain_parallel: false,
+            work: 0,
+        };
+        let mut stack = vec![0];
+        while let Some(index) = stack.pop() {
+            output.work = output
+                .work
+                .checked_add(1)
+                .ok_or(Error::ResourceLimit("segment work"))?;
+            if output.work > options.maximum_work {
+                return Err(Error::ResourceLimit("segment work"));
+            }
+            if output.work & 4095 == 0 && cancelled() {
+                return Err(Error::Cancelled);
+            }
+            let node = &self.nodes[index];
+            if !node.bounds.segment_intersects(start, d, eps) {
+                continue;
+            }
+            if let Some((a, b)) = node.children {
+                stack.extend([a, b]);
+                continue;
+            }
+            for &face in &self.faces[node.start..node.end] {
+                output.work = output
+                    .work
+                    .checked_add(1)
+                    .ok_or(Error::ResourceLimit("segment work"))?;
+                if output.work > options.maximum_work {
+                    return Err(Error::ResourceLimit("segment work"));
+                }
+                if output.work & 4095 == 0 && cancelled() {
+                    return Err(Error::Cancelled);
+                }
+                let [a, b, c] = self.mesh.triangle_points(face).expect("valid face");
+                let e1 = b - a;
+                let e2 = c - a;
+                let p = d.cross(&e2);
+                let det = e1.dot(&p);
+                if det.abs() <= 1e-12 * length * e1.norm() * e2.norm() {
+                    let bounds = Bounds {
+                        min: Point3::from(std::array::from_fn::<_, 3, _>(|i| {
+                            a[i].min(b[i]).min(c[i])
+                        })),
+                        max: Point3::from(std::array::from_fn::<_, 3, _>(|i| {
+                            a[i].max(b[i]).max(c[i])
+                        })),
+                    };
+                    if bounds.segment_intersects(start, d, eps) {
+                        let n = e1.cross(&e2);
+                        let s0 = n.dot(&(start - a));
+                        let s1 = n.dot(&(end - a));
+                        let plane_eps = n.norm()
+                            * (eps * (length + e1.norm() + e2.norm())
+                                + 32.0 * f64::EPSILON * ((start - a).norm() + length));
+                        if s0.min(s1) <= plane_eps && s0.max(s1) >= -plane_eps {
+                            output.uncertain_parallel = true;
+                        }
+                    }
+                    continue;
+                }
+                let tvec = start - a;
+                let u = tvec.dot(&p) / det;
+                let q = tvec.cross(&e1);
+                let v = d.dot(&q) / det;
+                let fraction = e2.dot(&q) / det;
+                if !u.is_finite() || !v.is_finite() || !fraction.is_finite() {
+                    return Err(Error::Numerical("segment intersection overflow"));
+                }
+                if u >= -eps
+                    && v >= -eps
+                    && u + v <= 1.0 + eps
+                    && fraction >= -eps
+                    && fraction <= 1.0 + eps
+                {
+                    if output.hits.len() >= options.maximum_hits {
+                        return Err(Error::ResourceLimit("segment hits"));
+                    }
+                    output.hits.push(SegmentHit { face, fraction });
+                }
+            }
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        output
+            .hits
+            .sort_by(|a, b| a.fraction.total_cmp(&b.fraction).then(a.face.cmp(&b.face)));
+        Ok(output)
     }
     /// Parity classification, with boundary points considered inside. Requires
     /// that the exact indexed mesh has been validated as a closed manifold.

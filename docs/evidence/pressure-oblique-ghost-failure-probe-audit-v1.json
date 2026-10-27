@@ -1,0 +1,41 @@
+{
+  "schema": "pressure-oblique-ghost-failure-probe-audit-v1",
+  "status": "passed",
+  "audit_integrity": "passed",
+  "run_sha256": "91103eddc144f48d1d81156054983d7be12aa7f6929ad3bbc58235ddf8ad282e",
+  "audit_script_sha256": "cc3c3f95709580201a1593e1fd29422e1f152c63a8ff29476599d075653d0a17",
+  "results": {
+    "2x": {
+      "sampled_step": 257,
+      "first_reported_dense_cell": 1139,
+      "first_reported_direction": 0,
+      "first_reported_is_pressure_ghost": true,
+      "first_reported_population": -0.10421605828024905,
+      "nonfinite_count": 0,
+      "nonpositive_count": 64,
+      "minimum_finite_population": -0.23666684369646318,
+      "sampled_mach": 1.358258448015431,
+      "independent_step_tolerance_fraction": 6.384572670703587e-06,
+      "ledger_error_kg": 6.617444900424222e-24,
+      "reproduced": true
+    },
+    "4x": {
+      "sampled_step": 193,
+      "first_reported_dense_cell": 1139,
+      "first_reported_direction": 0,
+      "first_reported_is_pressure_ghost": true,
+      "first_reported_population": -0.24212255711588515,
+      "nonfinite_count": 0,
+      "nonpositive_count": 64,
+      "minimum_finite_population": -0.3879805288486282,
+      "sampled_mach": 1.3756823292653664,
+      "independent_step_tolerance_fraction": 1.1518171204485095e-05,
+      "ledger_error_kg": 2.3161057151484775e-23,
+      "reproduced": true
+    }
+  },
+  "missing_or_other_failures": {},
+  "wall_s": 0.04675846197642386,
+  "peak_rss_kib": 47164,
+  "clinical_validation": false
+}

@@ -1,0 +1,100 @@
+{
+  "status": "passed",
+  "run_sha256": "417909c216b733c805f09002e97015981df765c6c07c824bab76b8793a9e092a",
+  "script_sha256": "879a8b67417030dd6780103562c302f0baf4339acbdb2f126ecb6cfcde12d81f",
+  "grids": {
+    "48": {
+      "components": 76,
+      "largest_component": 2678,
+      "absent_ports": [
+        5,
+        6,
+        9,
+        11,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27
+      ],
+      "split_ports": [],
+      "component_mappings_checked": 2803,
+      "boundary_records_checked": 9198,
+      "unresolved_links": 7,
+      "report_sha256": "c6ed3188fbcca799f4a42e72348d985d92f263df0e2c87ffcd4ebe2566a87656",
+      "component_map_sha256": "da36711d0ca0fe0b0213cec98ad460490ad42be1953ead1b2e8374cc52d6f798"
+    },
+    "72": {
+      "components": 107,
+      "largest_component": 9641,
+      "absent_ports": [
+        4,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        15,
+        16,
+        17,
+        18,
+        20,
+        22,
+        23,
+        24
+      ],
+      "split_ports": [],
+      "component_mappings_checked": 9890,
+      "boundary_records_checked": 23082,
+      "unresolved_links": 7,
+      "report_sha256": "ab8e489d2f36ac0fe443f0bedbce4c79a023842e375bba6627cb8a857e59f679",
+      "component_map_sha256": "8907cb6b17ce6d69b033ac2bea7e2df3704ddfa7fbdcafca1df7443e0b8f672e"
+    },
+    "96": {
+      "components": 69,
+      "largest_component": 23575,
+      "absent_ports": [
+        4,
+        10,
+        13,
+        14,
+        16,
+        19,
+        21,
+        23
+      ],
+      "split_ports": [],
+      "component_mappings_checked": 23892,
+      "boundary_records_checked": 43630,
+      "unresolved_links": 5,
+      "report_sha256": "a4f43d9a02b7d8e827e2ee71f1690f574fddddc3461a115c7eefbe300b69853f",
+      "component_map_sha256": "0aaaec9c8178a37dc6da82f6a29aadce461bb8b89849ceaf019e19a6994f019e"
+    },
+    "144": {
+      "components": 6,
+      "largest_component": 82306,
+      "absent_ports": [
+        19
+      ],
+      "split_ports": [],
+      "component_mappings_checked": 82356,
+      "boundary_records_checked": 104416,
+      "unresolved_links": 2,
+      "report_sha256": "796e939d29ebcaf8a12d5d93707d75a4fb922c3954e043272bf4d1e48187bebd",
+      "component_map_sha256": "fd901eb1423ebfbb74215445d856d1f2893e2f987f7a6dbb20fabba6d2be343b"
+    }
+  },
+  "wall_seconds": 0.7550621590053197,
+  "peak_rss_kib": 199608,
+  "output_bytes": 18209449,
+  "scope": "Recorded link classifications are accepted as inputs; geometry and physical boundary accuracy are not certified."
+}

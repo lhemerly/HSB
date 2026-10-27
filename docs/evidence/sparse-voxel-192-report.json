@@ -1,0 +1,45 @@
+{
+  "bounding_cells": 7077888,
+  "construction_seconds": 0.060763091,
+  "density_kg_m3": 1060.0,
+  "dynamic_viscosity_pa_s": 0.004,
+  "fluid_cells": 197376,
+  "population_count": 3750144,
+  "runs": [
+    {
+      "final_mass_lattice": 197376.0102939606,
+      "initial_mass_lattice": 197376.0029411316,
+      "maximum_density_departure": 5.215407750114309e-8,
+      "maximum_mach": 0.0,
+      "mode": "legacy",
+      "relative_mass_drift": 3.725290254052993e-8,
+      "split_equal": true,
+      "steps": 2,
+      "time_s": 0.025178199219310995,
+      "trial_seconds": 0.048694383
+    },
+    {
+      "final_mass_lattice": 197376.00294113162,
+      "initial_mass_lattice": 197376.0029411316,
+      "maximum_density_departure": 1.490116274815989e-8,
+      "maximum_mach": 0.0,
+      "mode": "corrected",
+      "relative_mass_drift": 2.220446049250313e-16,
+      "split_equal": true,
+      "steps": 2,
+      "time_s": 0.025178199219310995,
+      "trial_seconds": 0.050621091
+    }
+  ],
+  "schema": "sparse-voxel-192-v1",
+  "source_link_counts": [
+    1681347,
+    59,
+    0,
+    0,
+    0
+  ],
+  "spacing_m": 0.000689246227866725,
+  "timestep_s": 0.012589099609655497,
+  "total_seconds": 0.455564318
+}

@@ -1,0 +1,23 @@
+{
+  "status": "failed",
+  "description": "Exploratory mapped 1 m cube CPU/Vulkan pressure transfer comparison, second step, port 2. This failure predates the separately planned scaled follow-up.",
+  "configuration": {
+    "cube_side_m": 1.0,
+    "spacing_m": 0.25,
+    "timestep_s": 0.02,
+    "density_kg_m3": 1000.0,
+    "viscosity_pa_s": 1.0,
+    "pressures_pa": [
+      -100.0,
+      100.0
+    ],
+    "steps": 8
+  },
+  "observed": {
+    "cpu_port_2_transfer_kg": -0.0666651152665676,
+    "vulkan_port_2_transfer_kg": -0.06666511580988299,
+    "absolute_difference_kg": 5.43315392675936e-10,
+    "predeclared_absolute_gate_kg": 1e-11
+  },
+  "limitations": "This records the values observed in the test tool output; standalone original logs and an exact original source snapshot were not retained. The ignored test remains available but may be modified during subsequent work. The failure cannot establish anatomical validity or identify the cause."
+}

@@ -1,0 +1,9 @@
+{
+  "status": "failed_before_result_serialization",
+  "exit_code": 1,
+  "reason": "Python json encoder rejected a NumPy boolean in integrity_passed",
+  "history_sha256": "5ae903b2d5b5c35ae9bb80c7735bf32c47ed2a46b58f5dc97f0c8423370e1c9e",
+  "source_sha256": "8d69d86e1fcf3cc2f82f69576c3a691fdfc6d86f6f84b6ea7318bda8eec9e2a2",
+  "archive": "data/direct-flow-validation/pressure-ledger-transient-v1",
+  "resolution": "Cast the independently reconstructed numerical error and pass flag to Python scalar types, then run separately as pressure-ledger-transient-v2."
+}

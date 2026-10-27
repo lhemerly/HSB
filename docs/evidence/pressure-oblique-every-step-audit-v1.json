@@ -1,0 +1,65 @@
+{
+  "schema": "pressure-oblique-every-step-audit-v1",
+  "status": "passed",
+  "audit_integrity": "passed",
+  "run_sha256": "971a0bd4d7901fe96f185cdbdf009b57f81fcfe83fc9e01c55272f8a769bc35b",
+  "audit_script_sha256": "7a81f8820f4a10280641f303fe1d1f4ac0ca4400ec0109268618a411b4e46eb6",
+  "results": {
+    "2x": {
+      "first_invalid": {
+        "step": 200,
+        "dense_cell": 1211,
+        "direction": 7,
+        "is_pressure_ghost": false,
+        "is_scaled_ghost": false,
+        "population": -0.0005909638839034018,
+        "nonfinite": 0,
+        "nonpositive": 4
+      },
+      "first_invalid_time_s": 0.05509641873278238,
+      "first_mach_over_0_15": {
+        "step": 195,
+        "maximum_mach": 0.1644105011612016,
+        "dense_cell": 1210,
+        "is_pressure_ghost": true,
+        "is_scaled_ghost": true
+      },
+      "first_mach_time_s": 0.05371900826446282,
+      "original_sample_step": 257,
+      "independent_step_tolerance_fraction": 2.1197043433856342e-05,
+      "original_sample_replay_tolerance_fraction": 0.0,
+      "trace_steps": 257,
+      "verified": true
+    },
+    "4x": {
+      "first_invalid": {
+        "step": 144,
+        "dense_cell": 1139,
+        "direction": 7,
+        "is_pressure_ghost": true,
+        "is_scaled_ghost": false,
+        "population": -0.0020579091445407233,
+        "nonfinite": 0,
+        "nonpositive": 8
+      },
+      "first_invalid_time_s": 0.019834710743801654,
+      "first_mach_over_0_15": {
+        "step": 143,
+        "maximum_mach": 0.16690178857445603,
+        "dense_cell": 1210,
+        "is_pressure_ghost": true,
+        "is_scaled_ghost": true
+      },
+      "first_mach_time_s": 0.0196969696969697,
+      "original_sample_step": 193,
+      "independent_step_tolerance_fraction": 2.872433495424904e-05,
+      "original_sample_replay_tolerance_fraction": 0.0,
+      "trace_steps": 193,
+      "verified": true
+    }
+  },
+  "failed_runs": {},
+  "wall_s": 0.06175574799999595,
+  "peak_rss_kib": 48504,
+  "clinical_validation": false
+}

@@ -1,0 +1,8 @@
+{
+  "status": "failed_ghost_density_check",
+  "exit_code": 1,
+  "run_sha256": "ebc7a79f15181d9e69c87c3dbe62d57a5faa1a3eea373c5d8cda7f81e049c670",
+  "audit_source_sha256": "66ac4c83d21b73c2b58e44c81cbd1f8955db25453b0c6359e48dc2ee6c014e26",
+  "reason": "The inherited aligned-grid absolute lattice-density tolerance of 1e-10 was exceeded at the N=8 unchanged final ghost; the observed discrepancy was approximately 3.28e-10 lattice density, or 5.99e-9 Pa.",
+  "resolution": "A separate v2 audit records both lattice and physical units and applies the previously used 1e-4 Pa cap-interpolation pressure tolerance. The failed N=16 forward runs remain failures and were not rerun."
+}

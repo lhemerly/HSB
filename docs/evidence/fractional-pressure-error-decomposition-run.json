@@ -1,0 +1,70 @@
+{
+  "schema": "fractional-pressure-decomposition-run-v1",
+  "archives": {
+    "fractional-angle-holdout": {
+      "run_sha256": "488fb743b3f4d03a7c9fa330e33b88878f2d41f90ec406239104ec7252752eba",
+      "audit_sha256": "6c3172947dd678b15a7522f62884e2caa09a6890d5329360efdc82148cfa66eb"
+    },
+    "fractional-angle-timestep": {
+      "run_sha256": "3dfc8c0b0df526fd1a7203dc3c471eef7ddc740800b577a296ba0cb8a1c89312",
+      "audit_sha256": "44bf02a3616ec10474640b43e03c1f98467fb6f1a1c6655d56fcbccb360490c8"
+    },
+    "fractional-bound-sensitivity": {
+      "run_sha256": "bceb3f613f20a705a9797fbedf3e49cfd7e8a8119cec54e604efba2709803399",
+      "audit_sha256": "d52e0861508d38cb0c69904e619b165eafb079f87a6f18e4e9f73d6bc38636de"
+    }
+  },
+  "source_sha256": {
+    "docs/fractional-pressure-error-decomposition-plan.md": "5abc9c286dea9e765c5d2e853566b77e2ce64ffc234d7202257bf495fe71500a",
+    "scripts/run_fractional_pressure_error_decomposition.py": "5a644c5bcc2b70132a56ed7d3c8da7d7476a0ae5791b85c61b54b1bad9cb626d",
+    "scripts/fractional_pressure_error_decomposition.py": "4318016b1efaf8df3f34ad8dc80c87ba4b459c5bfc2da77f84d7701b1ec330b1",
+    "scripts/audit_fractional_pressure_error_decomposition.py": "9c8454092de0454ad5aee83e13d1cfdc03ded7ba36936032f6bc71072eb212cc",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "jobs": {
+    "analysis": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-pressure-decomposition-v1/sources/scripts/fractional_pressure_error_decomposition.py",
+        "/home/luizh/Projects/heart",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-pressure-decomposition-v1/analysis"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 33684,
+      "cpu_user_seconds": 0.12058899999999999,
+      "cpu_system_seconds": 0.009970999999999999,
+      "wall_seconds": 0.1427039600093849,
+      "outputs": {
+        "results.json": "d1467c9dcf061076117e79d65f60677c1d700fab2791b2e948df199614d7fc96"
+      },
+      "stdout_sha256": "b651df02c65acb30af19db677217909713f9355139ba87ca2500bfa8c3914545",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "audit": {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-pressure-decomposition-v1/sources/scripts/audit_fractional_pressure_error_decomposition.py",
+        "/home/luizh/Projects/heart",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-pressure-decomposition-v1/analysis/results.json",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-pressure-decomposition-v1/audit"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 39900,
+      "cpu_user_seconds": 0.135318,
+      "cpu_system_seconds": 0.013923,
+      "wall_seconds": 0.1630430679942947,
+      "outputs": {
+        "audit.json": "b0fb0b195bce11992141f9d908b8348a78b2258964e1b34b32293bf8fedd1528"
+      },
+      "stdout_sha256": "02f07523a792f238f83d502494ca2bafa88fda979db795ea3c6ec1b3c33a4720",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "campaign_seconds": 0.5249125169939362
+}

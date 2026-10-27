@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {"id": "lv_pressure_volume_work", "kind": "sampled_pressure_volume_work", "index": 0, "pressure_reference_pa": 0.0},
+    {"id": "rv_pressure_volume_work", "kind": "sampled_pressure_volume_work", "index": 4, "pressure_reference_pa": 0.0}
+  ]
+}

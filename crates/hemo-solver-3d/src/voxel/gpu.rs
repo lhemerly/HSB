@@ -1,5 +1,5 @@
 //! Direct WGPU execution of the same D3Q19 update; no learned model or fallback.
-use super::{Failure, VoxelState, VoxelTrial, weight_offset};
+use super::{CollisionMode, Failure, VoxelState, VoxelTrial, weight_offset};
 use crate::{Diagnostics, Q};
 use hemo_core::{Error, Result};
 use std::cell::Cell;
@@ -12,7 +12,8 @@ use std::{
     time::{Duration, Instant},
 };
 
-const SHADER: &str = include_str!("step.wgsl");
+const LEGACY_SHADER: &str = include_str!("step_legacy.wgsl");
+const CORRECTED_SHADER: &str = include_str!("step.wgsl");
 const CHUNK: usize = 64;
 const MAX_BUFFER_BYTES: u64 = 128 * 1024 * 1024;
 
@@ -43,6 +44,8 @@ pub struct VoxelGpu {
     queue: wgpu::Queue,
     pipeline: wgpu::ComputePipeline,
     layout: wgpu::BindGroupLayout,
+    corrected_pipeline: wgpu::ComputePipeline,
+    corrected_layout: wgpu::BindGroupLayout,
     identity: Identity,
     operation: Mutex<()>,
     lost: Arc<AtomicBool>,
@@ -133,7 +136,7 @@ impl VoxelGpu {
         push_scopes(&device);
         let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
             label: Some("D3Q19 stream/collide"),
-            source: wgpu::ShaderSource::Wgsl(SHADER.into()),
+            source: wgpu::ShaderSource::Wgsl(LEGACY_SHADER.into()),
         });
         let pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
             label: Some("D3Q19"),
@@ -144,12 +147,27 @@ impl VoxelGpu {
             cache: None,
         });
         let layout = pipeline.get_bind_group_layout(0);
+        let corrected_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("D3Q19 corrected stream/collide"),
+            source: wgpu::ShaderSource::Wgsl(CORRECTED_SHADER.into()),
+        });
+        let corrected_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("D3Q19 corrected"),
+            layout: None,
+            module: &corrected_shader,
+            entry_point: Some("main"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
+        let corrected_layout = corrected_pipeline.get_bind_group_layout(0);
         pop_scopes(&device)?;
         Ok(Self {
             device,
             queue,
             pipeline,
             layout,
+            corrected_pipeline,
+            corrected_layout,
             operation: Mutex::new(()),
             lost,
             identity: Identity {
@@ -217,6 +235,11 @@ impl VoxelGpu {
             return Err(Error::Numerical("voxel GPU device lost"));
         }
         let (initial_mass, _, initial_speed2) = committed.summarize()?;
+        let (pipeline, layout) = if committed.collision_mode == CollisionMode::RestMassCorrection {
+            (&self.corrected_pipeline, &self.corrected_layout)
+        } else {
+            (&self.pipeline, &self.layout)
+        };
         let bytes = (p.cells * Q * 4) as u64;
         let chunks = steps.div_ceil(CHUNK);
         let timestamp_bytes = if self.identity.timestamp_queries {
@@ -260,7 +283,12 @@ impl VoxelGpu {
             ] {
                 uniform.extend_from_slice(&v.to_le_bytes());
             }
-            for v in [p.omega, p.acceleration, weight_offset(), 0.] {
+            let correction = if committed.collision_mode == CollisionMode::RestMassCorrection {
+                1.0
+            } else {
+                0.0
+            };
+            for v in [p.omega, p.acceleration, weight_offset(), correction] {
                 uniform.extend_from_slice(&v.to_le_bytes());
             }
             let params = upload(
@@ -278,8 +306,9 @@ impl VoxelGpu {
                 wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
             );
             let mut mask_bytes = Vec::with_capacity(p.cells * 4);
-            for &value in committed.domain.mask.iter() {
-                mask_bytes.extend_from_slice(&u32::from(value).to_le_bytes());
+            for (i, &value) in committed.domain.mask.iter().enumerate() {
+                let links = committed.domain.blocked_links.as_ref().map_or(0, |v| v[i]);
+                mask_bytes.extend_from_slice(&(u32::from(value) | (links << 1)).to_le_bytes());
             }
             let mask = upload(
                 &self.device,
@@ -297,7 +326,7 @@ impl VoxelGpu {
             let bind = |old: &wgpu::Buffer, new: &wgpu::Buffer| {
                 self.device.create_bind_group(&wgpu::BindGroupDescriptor {
                     label: Some("D3Q19 ping pong"),
-                    layout: &self.layout,
+                    layout,
                     entries: &[
                         wgpu::BindGroupEntry {
                             binding: 0,
@@ -380,7 +409,7 @@ impl VoxelGpu {
                         label: Some("D3Q19 step"),
                         timestamp_writes: timestamps,
                     });
-                    pass.set_pipeline(&self.pipeline);
+                    pass.set_pipeline(pipeline);
                     pass.set_bind_group(
                         0,
                         if (offset + local) % 2 == 0 {
@@ -503,7 +532,8 @@ impl VoxelGpu {
             drop(mapped);
             readback.unmap();
             let state =
-                VoxelState::from_shifted(committed.domain.clone(), populations, final_steps)?;
+                VoxelState::from_shifted(committed.domain.clone(), populations, final_steps)?
+                    .with_collision_mode(committed.collision_mode);
             let (final_mass, maximum_density_departure, final_speed2) = state.summarize()?;
             let maximum_mach =
                 f64::from(initial_speed2.max(final_speed2).max(gpu_speed2) * 3.).sqrt();

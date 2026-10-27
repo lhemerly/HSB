@@ -1,0 +1,319 @@
+{
+  "schema": "pressure-wall-phase-fields-v1",
+  "input_run_sha256": "c7160783002ba08a2ee9ba02f83603652c56e584c93ca75fdc49603c1a5004ca",
+  "input_audit_sha256": "a67ba18dc3a11e8649bb5e69b2f24e395cc1257fc858fb846f8ab35864dbe7cb",
+  "source_sha256": {
+    "docs/pressure-wall-phase-field-comparison-plan.md": "ce894b5d7024dc5292b0f8c613aedbc4b7b5b50bb3f354839f596559eccaf7e4",
+    "scripts/analyze_pressure_wall_phase_fields.py": "eff5945b54de1a4a3dde4252fcfae926c91438c8ae8d5e595dee07fc916e6d4a",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "rows": [
+    {
+      "cap_phase": "x0",
+      "factor": 1,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.004080641942842398,
+      "pressure_difference_common_reference_norm": 0.007519654047444176,
+      "port_flow_difference_reference_norm": [
+        0.004028356912906189,
+        0.004217125220283266
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.007406917752530808,
+        "unshifted_field_shifted_reference": 0.04729867527136493,
+        "shifted_field_unshifted_reference": 0.006197170727755427,
+        "shifted_field_shifted_reference": 0.047228580418013505
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x0",
+      "factor": 2,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.0069245793706723645,
+      "pressure_difference_common_reference_norm": 0.010986139574286707,
+      "port_flow_difference_reference_norm": [
+        0.006981137803523391,
+        0.007015455657834945
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.006546773457623573,
+        "unshifted_field_shifted_reference": 0.047184415357274544,
+        "shifted_field_unshifted_reference": 0.00684331179498191,
+        "shifted_field_shifted_reference": 0.04742724895910631
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x0",
+      "factor": 4,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.012725431791989674,
+      "pressure_difference_common_reference_norm": 0.024591473422459237,
+      "port_flow_difference_reference_norm": [
+        0.012525574757983516,
+        0.012532857277742214
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.0064776094492765635,
+        "unshifted_field_shifted_reference": 0.04717768600044531,
+        "shifted_field_unshifted_reference": 0.011676498031092008,
+        "shifted_field_shifted_reference": 0.04855598511562762
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x0",
+      "factor": 1,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.004080621488358719,
+      "pressure_difference_common_reference_norm": 0.007518368249487455,
+      "port_flow_difference_reference_norm": [
+        0.0040284376074455315,
+        0.004216377139021103
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.007405895820096079,
+        "unshifted_field_shifted_reference": 0.047298526646430236,
+        "shifted_field_unshifted_reference": 0.00619747707298753,
+        "shifted_field_shifted_reference": 0.04722870125755419
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x0",
+      "factor": 2,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.006924496920017107,
+      "pressure_difference_common_reference_norm": 0.010987063739241486,
+      "port_flow_difference_reference_norm": [
+        0.006980695153042442,
+        0.007015495810190344
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.0065433546591451,
+        "unshifted_field_shifted_reference": 0.04718415249895747,
+        "shifted_field_unshifted_reference": 0.006847935899961543,
+        "shifted_field_shifted_reference": 0.047428054471171384
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x0",
+      "factor": 4,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.012724410753531522,
+      "pressure_difference_common_reference_norm": 0.024595908341458774,
+      "port_flow_difference_reference_norm": [
+        0.012525275304575804,
+        0.012530512653067764
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.00647155330206803,
+        "unshifted_field_shifted_reference": 0.04717718848780997,
+        "shifted_field_unshifted_reference": 0.011688302933600457,
+        "shifted_field_shifted_reference": 0.0485590802577768
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 1,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.0018653517945214177,
+      "pressure_difference_common_reference_norm": 0.02181915942799289,
+      "port_flow_difference_reference_norm": [
+        0.002173414121698026,
+        0.0016989023243609025
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.006431080970356726,
+        "unshifted_field_shifted_reference": 0.04721355480974898,
+        "shifted_field_unshifted_reference": 0.006173111625690022,
+        "shifted_field_shifted_reference": 0.04724850336961543
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 2,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.0038678304049056074,
+      "pressure_difference_common_reference_norm": 0.03243304268189598,
+      "port_flow_difference_reference_norm": [
+        0.003937921399021468,
+        0.003931669651298837
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.005731615212296577,
+        "unshifted_field_shifted_reference": 0.047152761151104665,
+        "shifted_field_unshifted_reference": 0.006868648945802847,
+        "shifted_field_shifted_reference": 0.047448969538788764
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 4,
+      "backend": "cpu",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.007936212018093462,
+      "pressure_difference_common_reference_norm": 0.06384381171590589,
+      "port_flow_difference_reference_norm": [
+        0.007953935880703939,
+        0.007885778621830057
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.006666367495569275,
+        "unshifted_field_shifted_reference": 0.0473053998638709,
+        "shifted_field_unshifted_reference": 0.011708752581766409,
+        "shifted_field_shifted_reference": 0.04857721774438743
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 1,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.0018653220742567789,
+      "pressure_difference_common_reference_norm": 0.021816545311413454,
+      "port_flow_difference_reference_norm": [
+        0.002173860475551413,
+        0.001699203629454899
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.006430761464710102,
+        "unshifted_field_shifted_reference": 0.047213511595138265,
+        "shifted_field_unshifted_reference": 0.006173369044562484,
+        "shifted_field_shifted_reference": 0.047248486522912594
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 2,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.003868924878076951,
+      "pressure_difference_common_reference_norm": 0.03244120317512997,
+      "port_flow_difference_reference_norm": [
+        0.003939195554105066,
+        0.003932942701867671
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.0057320238250114005,
+        "unshifted_field_shifted_reference": 0.0471529162353755,
+        "shifted_field_unshifted_reference": 0.006873319677195217,
+        "shifted_field_shifted_reference": 0.047449956135325246
+      },
+      "field_reconstruction_max": 0.0
+    },
+    {
+      "cap_phase": "x17",
+      "factor": 4,
+      "backend": "vulkan",
+      "central_cells": 2048,
+      "velocity_difference_common_reference_norm": 0.007935065644015318,
+      "pressure_difference_common_reference_norm": 0.06382591107794476,
+      "port_flow_difference_reference_norm": [
+        0.007952563553761106,
+        0.007884520124865901
+      ],
+      "reference_profile_difference_common_norm": 0.04694920577928953,
+      "reference_norm_ratio_shifted_to_unshifted": 0.9999811004577234,
+      "velocity_errors": {
+        "unshifted_field_unshifted_reference": 0.0066714414356051095,
+        "unshifted_field_shifted_reference": 0.04730649299947409,
+        "shifted_field_unshifted_reference": 0.011720311689719444,
+        "shifted_field_shifted_reference": 0.04858032665442129
+      },
+      "field_reconstruction_max": 0.0
+    }
+  ],
+  "topology": {
+    "x0": {
+      "changed_link_count": 8,
+      "affected_cell_count": 8,
+      "affected_cells_by_distance_from_end": {
+        "0": 8
+      },
+      "nodes_only_unshifted": 0,
+      "nodes_only_shifted": 8,
+      "nodes_shared": 128
+    },
+    "x17": {
+      "changed_link_count": 8,
+      "affected_cell_count": 8,
+      "affected_cells_by_distance_from_end": {
+        "0": 8
+      },
+      "nodes_only_unshifted": 4,
+      "nodes_only_shifted": 4,
+      "nodes_shared": 132
+    }
+  },
+  "sensitivity_common_normalization": {
+    "x0-cpu": {
+      "unshifted_1x_2x_common_norm": 0.0025381201496351854,
+      "unshifted_2x_4x_common_norm": 0.0006006887572692871,
+      "shifted_1x_2x_common_norm": 0.004453869639136203,
+      "shifted_2x_4x_common_norm": 0.006075847699845085
+    },
+    "x0-vulkan": {
+      "unshifted_1x_2x_common_norm": 0.002540145695129698,
+      "unshifted_2x_4x_common_norm": 0.0006028579257690036,
+      "shifted_1x_2x_common_norm": 0.004458350440193856,
+      "shifted_2x_4x_common_norm": 0.006081814672935351
+    },
+    "x17-cpu": {
+      "unshifted_1x_2x_common_norm": 0.002926054072418007,
+      "unshifted_2x_4x_common_norm": 0.002202524809313968,
+      "shifted_1x_2x_common_norm": 0.004319740375823705,
+      "shifted_2x_4x_common_norm": 0.006077624764685159
+    },
+    "x17-vulkan": {
+      "unshifted_1x_2x_common_norm": 0.0029284719623060484,
+      "unshifted_2x_4x_common_norm": 0.002209830554107371,
+      "shifted_1x_2x_common_norm": 0.004324347800827452,
+      "shifted_2x_4x_common_norm": 0.006083241873372449
+    }
+  },
+  "wall_s": 0.4273935819801409,
+  "peak_rss_kib": 131592,
+  "clinical_validation": false,
+  "integrity_passed": true
+}

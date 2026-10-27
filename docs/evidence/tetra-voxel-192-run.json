@@ -1,0 +1,151 @@
+{
+  "schema": "tetra-voxel-192-run-v1",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "docs/tetra-voxel-192-plan.md": "0c7922e49f0d2763b5181e2447ba0d44c578c846671a576bb11e060588ed0c36",
+    "crates/hemo-geom/src/spatial.rs": "b5d71826b4e0a155e3f796b4d815a91277f322d61a24e266125b189f5fb60bf5",
+    "crates/hemo-geom/src/voxel_links.rs": "e539aec9b950a24ae14166a7c2e0466101187050dee21dd9f11bcc7ad7e1d960",
+    "crates/hemo-geom/src/voxel_map.rs": "f1973cb43b4a413b12daf87cce044fff83ca4ff9995c062d21f4ac80207e7db0",
+    "crates/hemo-geom/src/voxel_port_graph.rs": "1b857ac4ec45d0b18cf6074952b0084b28b25640a6278cd221881396931749dd",
+    "crates/hemo-fields/examples/tetra_voxel_192.rs": "1e5ecfa6fa81304361612760c3706bd7dde136d237ccb93fad188e0bdef691ee",
+    "crates/hemo-fields/examples/voxel_port_192.rs": "396badf67989da20cec2ef1fec8b682017d411465bb11370b826a9513ac055df",
+    "scripts/run_tetra_voxel_192.py": "98af5abb2a92a45addcaed9f43f4d096c712f01d6bcc4ba64ab6adb504041b7f"
+  },
+  "binary_sha256": {
+    "tetra_voxel_192": "774a0846837ed415d7ea503cfbde3e4dbe64175a09e432b4f5d64764be12b2e1",
+    "voxel_port_192": "d00c1e7d255c2957671c854e7014daabce340f24643f58823539fb7fec634a6b"
+  },
+  "inputs": {
+    "data/coronary-healthy-validation/prepared-v5/mesh.npz": "85703398c7e639cb95fefb8bae67cb1963a8d186d9c41510972ce72d0955db60",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d",
+    "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+    "data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32": "395f6fdc1403c0510a582f1a5b38a39b16571671cbb444cd98beee27c3a4537c",
+    "data/coronary-healthy-validation/tetra-voxel-connectivity-v2/tetra_voxel_connectivity": "c4f808a74cfd1e469b4e616f31ee9399f4b97982bd927053aea8981edc73d802"
+  },
+  "prior_run_sha256": "d9a264110ccbf600f4554eca6c49ae173fc5694c6c6c80b034b03c65c2da6d65",
+  "voxel_run_sha256": "417909c216b733c805f09002e97015981df765c6c07c824bab76b8793a9e092a",
+  "voxel_audit_sha256": "e830be26d048ac56182f876e0d8c872e954e6a07036464f3dcc8ceb76ef40b57",
+  "source_audit_sha256": "606066151224f6cfe0c109d085b058668536b9c2dfe661cde12919e851acca43",
+  "grids": {
+    "192": {
+      "exit_code": 0,
+      "timeout": false,
+      "report": {
+        "boundary_counts": {
+          "1": 167318,
+          "10": 15,
+          "11": 8,
+          "12": 4,
+          "13": 14,
+          "14": 12,
+          "15": 9,
+          "16": 7,
+          "17": 13,
+          "18": 14,
+          "19": 7,
+          "2": 11756,
+          "20": 9,
+          "21": 8,
+          "22": 5,
+          "23": 9,
+          "24": 7,
+          "25": 24,
+          "26": 20,
+          "27": 13,
+          "3": 10578,
+          "32": 9,
+          "4": 14,
+          "5": 15,
+          "6": 16,
+          "7": 19,
+          "8": 22,
+          "9": 11
+        },
+        "boundary_faces": 221382,
+        "boundary_work": 12592579,
+        "candidate_tests": 1868482,
+        "fluid_centers": 197376,
+        "fluid_counts": [
+          1681347,
+          59,
+          0,
+          0,
+          0
+        ],
+        "fluid_work": 46452390,
+        "grid": 192,
+        "metres_per_source_unit_assumed": 0.01,
+        "origin_m": [
+          -0.10003590302718314,
+          0.14623260779129832,
+          -0.22923315720809134
+        ],
+        "outer_face_fluid_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_units_verified": false,
+        "sampled_volume_m3": 6.462752692095708e-05,
+        "schema": "tetra-voxel-connectivity-v1",
+        "source_volume_m3": 6.460549635508638e-05,
+        "spacing_m": 0.000689246227866725,
+        "wall_seconds": 5.213533111
+      },
+      "output_sha256": {
+        "mask.u8": "2549f41cf6e43e6d5f8a223c0355d9b747e40c6b832a3f805c577ad2ebea917e",
+        "boundary.bin": "03fc60dd147a10ed0971667e6a42298fba156a4038510abcc03492ffeb86eae2",
+        "fluid.bin": "f93ff849f1000c917fecc929430a9876467932713c658b8d16eef77d0e1813d2",
+        "report.json": "d15e624071fee168bbde68961cf624a5670e7e1d7c245214754e7f981d59a50c"
+      }
+    }
+  },
+  "runs": {
+    "trace": {
+      "command": [
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/tetra_voxel_192",
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/prepared-v5/native-source.vtu",
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32",
+        "192",
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/grid-192"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 946316,
+      "wall_seconds": 5.272551964997547,
+      "stdout_sha256": "8ada4713f032ef8c2d9ae282ed0ef1b1f2269ff2d41aea97778143a814f58780",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "mask.u8": "2549f41cf6e43e6d5f8a223c0355d9b747e40c6b832a3f805c577ad2ebea917e",
+        "boundary.bin": "03fc60dd147a10ed0971667e6a42298fba156a4038510abcc03492ffeb86eae2",
+        "fluid.bin": "f93ff849f1000c917fecc929430a9876467932713c658b8d16eef77d0e1813d2",
+        "report.json": "d15e624071fee168bbde68961cf624a5670e7e1d7c245214754e7f981d59a50c"
+      }
+    },
+    "graph": {
+      "command": [
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/voxel_port_192",
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/grid-192",
+        "192",
+        "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/graph-192"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 321048,
+      "wall_seconds": 9.406546721991617,
+      "stdout_sha256": "197e8dc7cbb6ca139b9aa9a506e281201d1e0ba412b6dea73a2ec26fc4dd45fb",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "components.u32": "f0224ccb39128fb0289a5ab1d7ef75cc03b9235fba4a28eaf043c3b042596b25",
+        "report.json": "d96d7ca231d3e1bdc90fdb8e089e68b75cbb8c2d0972035bdebb5fb58e7a1c43"
+      }
+    }
+  },
+  "campaign_seconds": 15.171498750976752
+}

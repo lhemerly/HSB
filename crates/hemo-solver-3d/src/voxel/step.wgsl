@@ -35,7 +35,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
         let x = index%p.nx;
         let y = (index/p.nx)%p.ny;
         let z = index/(p.nx*p.ny);
-        if mask[index]==0u {
+        if (mask[index]&1u)==0u {
             for (var q=0u; q<19u; q++) { next[index*19u+q]=old[index*19u+q]; }
         } else {
         var g: array<f32,19>;
@@ -44,7 +44,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
         for (var q=0u; q<19u; q++) {
             let c = C[q];
             let sx=upstream(x,c.x,p.nx); let sy=upstream(y,c.y,p.ny); let sz=upstream(z,c.z,p.nz);
-            let blocked=mask[(sz*p.ny+sy)*p.nx+sx]==0u;
+            let blocked=(mask[(sz*p.ny+sy)*p.nx+sx]&1u)==0u || (mask[index] & (1u << (O[q]+1u)))!=0u;
             var source=index*19u+O[q];
             if !blocked { source=((sz*p.ny+sy)*p.nx+sx)*19u+q; }
             g[q]=old[source];
@@ -62,6 +62,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
             if !(speed2 < 0.25) { atomicOr(&diag.status,2u); }
             var after_delta=p._pad0;
             var after_momentum=vec3<f32>(0.0);
+            var correction_sum=0.0; var compensation=0.0;
             for (var q=0u; q<19u; q++) {
                 let c=vec3<f32>(C[q]);
                 let cu=dot(c,u);
@@ -72,8 +73,16 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>, @builtin(local_invocation
                     value+=force;
                 }
                 next[index*19u+q]=value;
+                if p._pad1 != 0.0 {
+                    let y=(value-g[q])-compensation; let t=correction_sum+y;
+                    compensation=(t-correction_sum)-y; correction_sum=t;
+                }
                 after_delta+=value;
                 after_momentum+=value*c;
+            }
+            if p._pad1 != 0.0 {
+                let before=next[index*19u]; let corrected=before-correction_sum;
+                next[index*19u]=corrected; after_delta+=corrected-before;
             }
             let after_rho=1.0+after_delta;
             if !(after_rho > 0.05 && after_rho < 4.0) { atomicOr(&diag.status,4u); }

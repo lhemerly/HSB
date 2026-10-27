@@ -1,15 +1,21 @@
 //! Coupling components for circulation and explicitly mapped interfaces.
 //! No patient calibration, API, persistence, or neural-model defaults.
-pub mod multiport;
 #[cfg(feature = "elastic-cavity")]
 pub mod elastic_cavity;
-pub mod surface_transfer;
-#[cfg(feature = "surface-traction")]
-pub mod surface_traction;
-#[cfg(feature = "surface-traction")]
-pub mod surface_overlap;
+pub mod multiport;
 #[cfg(feature = "pressure-channel")]
 pub mod pressure_reservoir;
+#[cfg(feature = "surface-traction")]
+pub mod surface_overlap;
+#[cfg(feature = "surface-traction")]
+pub mod surface_traction;
+pub mod surface_transfer;
+#[cfg(feature = "voxel-geometry")]
+pub mod voxel_barriers;
+#[cfg(feature = "voxel-geometry")]
+pub mod voxel_port_projection;
+#[cfg(feature = "voxel-geometry")]
+pub mod voxel_pressure_map;
 use hemo_core::uom::si::{pressure::pascal, time::second, volume::cubic_meter};
 use hemo_core::{
     Error, Pressure, Result, Time, Volume, VolumeRate,

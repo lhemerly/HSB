@@ -17,8 +17,11 @@ pub mod segmentation;
 pub mod spatial;
 pub mod spline;
 pub mod surface_ops;
+pub mod tetra_port_graph;
 pub mod volume;
+pub mod voxel_links;
 pub mod voxel_map;
+pub mod voxel_port_graph;
 
 pub use kdtree::PointIndex;
 pub use mesh::{HalfEdge, HalfEdgeMesh, TriangleMesh};

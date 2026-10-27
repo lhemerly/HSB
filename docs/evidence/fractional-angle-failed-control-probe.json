@@ -1,0 +1,89 @@
+{
+  "baseline_run_sha256": "488fb743b3f4d03a7c9fa330e33b88878f2d41f90ec406239104ec7252752eba",
+  "baseline_audit_sha256": "6c3172947dd678b15a7522f62884e2caa09a6890d5329360efdc82148cfa66eb",
+  "binary_sha256": "79523a67c41876753121875bce011fd5cdafc658f35b82a40ba3e41890dbfe2c",
+  "source_sha256": {
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "cc45a43e783c1b7217cc1781feaab8856d47820973d7c99247f980293e391113",
+    "crates/hemo-solver-3d/src/voxel/sparse.rs": "9bcd8ccf13a91db2823bdc03a83c53f75ef2eb34b3b0de2ac73c65e5bd22f447",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure.rs": "fa42f59bd3790a989c63f69696402407b2e438691208c535faae93fcadd548c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/gpu.rs": "96d203143c1ed76e7ebb090968b708322bf83d9ebc223e741788eb68cb1266c9",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure/step.wgsl": "8c28de14efa7820a60ec2e822dc34d850f97c156446d69654a8c6e2c281aab07",
+    "crates/hemo-solver-3d/examples/fractional_angle_holdout.rs": "5f72a36a1dfe9dc30fe8849bc202b5933c21e148a72cacb00054d6f8c82740db",
+    "crates/hemo-solver-3d/examples/fractional_angle_holdout_probe.rs": "0c59f9697ae0b58283bc85f93194f3e9eb7ff670de45907546c9c9727ba330f1",
+    "docs/fractional-angle-failed-control-probe-plan.md": "610785f420b569387ef8ef15815dd63c52b738c284615a7c399cf384505b8a4a",
+    "scripts/run_fractional_angle_failed_control_probe.py": "14d69c1e05ac8140d72b9f928c788201dc673472dd8cdc16032e577059ecf253"
+  },
+  "cases": {
+    "uniform-8-cpu": {
+      "exit_code": 1,
+      "wall_seconds": 0.0603116910206154,
+      "inputs_identical": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "fractions.f64": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true
+      },
+      "trial_diagnostics": [
+        {
+          "initial_interior_mass_kg": 0.00013672758307719051,
+          "mass_balance_residual_kg": -1.0774027478503185e-21,
+          "maximum_mach": 0.0016505974280368648,
+          "steps": 1
+        },
+        {
+          "initial_interior_mass_kg": 0.00013672745255768193,
+          "mass_balance_residual_kg": -1.9771374398819037e-20,
+          "maximum_mach": 0.0033409691704097215,
+          "steps": 1
+        },
+        {
+          "initial_interior_mass_kg": 0.00013672758307719051,
+          "mass_balance_residual_kg": 2.9116757561866574e-22,
+          "maximum_mach": 0.15608167820723073,
+          "steps": 91
+        }
+      ],
+      "stderr_sha256": "fbfbd4f1c7b2897ed5d2ba2c17ccffbaff456de7912eed283fb99fc342609ce9"
+    },
+    "uniform-8-vulkan": {
+      "exit_code": 1,
+      "wall_seconds": 0.09090372599894181,
+      "inputs_identical": {
+        "original.u8": true,
+        "mask.u8": true,
+        "nodes.u32": true,
+        "fractions.f64": true,
+        "indices.u32": true,
+        "sources.u32": true,
+        "initial.f32": true
+      },
+      "trial_diagnostics": [
+        {
+          "initial_interior_mass_kg": 0.00013672758307719051,
+          "mass_balance_residual_kg": -1.4183368367126824e-15,
+          "maximum_mach": 0.0016505967048368662,
+          "steps": 1
+        },
+        {
+          "initial_interior_mass_kg": 0.00013672745255617036,
+          "mass_balance_residual_kg": -1.8635898668854415e-15,
+          "maximum_mach": 0.0033409666183011415,
+          "steps": 1
+        },
+        {
+          "initial_interior_mass_kg": 0.00013672758307719051,
+          "mass_balance_residual_kg": 3.6627594833002414e-14,
+          "maximum_mach": 0.15608168715756904,
+          "steps": 91
+        }
+      ],
+      "stderr_sha256": "917434bea01c192e590298d661200ace8e1b8fb9cea2e3eff6a46fe65f02406b"
+    }
+  },
+  "status": "diagnostics_recorded",
+  "wall_seconds": 0.17129056199337356
+}

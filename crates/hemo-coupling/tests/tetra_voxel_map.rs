@@ -72,3 +72,20 @@ fn mapped_cube_enters_real_voxel_cpu_trial_as_closed_static_mask() {
         assert!((field.density_kg_m3 - 1000.).abs() < 0.01);
     }
 }
+
+#[test]
+fn geometric_link_offsets_are_opposite_solver_pull_directions() {
+    use hemo_geom::voxel_links::{NEIGHBORS, UNDIRECTED_NEIGHBORS};
+    use hemo_solver_3d::DIRECTIONS;
+    let mut geometric: Vec<_> = NEIGHBORS.iter().map(|d| d.map(i32::from)).collect();
+    let mut pulls: Vec<_> = DIRECTIONS.iter().skip(1).map(|d| d.map(|v| -v)).collect();
+    geometric.sort_unstable();
+    pulls.sort_unstable();
+    assert_eq!(geometric, pulls);
+    let mut paired: Vec<_> = UNDIRECTED_NEIGHBORS
+        .iter()
+        .flat_map(|d| [d.map(i32::from), d.map(|v| -i32::from(v))])
+        .collect();
+    paired.sort_unstable();
+    assert_eq!(paired, pulls);
+}

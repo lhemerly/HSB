@@ -1,0 +1,8 @@
+{
+  "status": "failed_during_prior_result_comparison",
+  "exit_code": 1,
+  "run_sha256": "91103eddc144f48d1d81156054983d7be12aa7f6929ad3bbc58235ddf8ad282e",
+  "audit_source_sha256": "985c13d260123e476250b62f2434af361ad22c63e483cbeff7e51c55a6843ac9",
+  "reason": "A local variable containing the earlier audit result was overwritten by a case-name string before comparison.",
+  "resolution": "A separate v3 audit uses a distinct variable name, rechecks the saved probe outputs and reproduces the earlier v1 numeric results. The probe runs were not changed."
+}

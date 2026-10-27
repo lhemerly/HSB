@@ -1,0 +1,304 @@
+{
+  "boundary_faces": 221382,
+  "cells": 3831813,
+  "components": [
+    {
+      "cells": 3831813,
+      "first_cell": 0,
+      "ports": [
+        {
+          "faces": 2646,
+          "port_id": 2
+        },
+        {
+          "faces": 5580,
+          "port_id": 3
+        },
+        {
+          "faces": 264,
+          "port_id": 4
+        },
+        {
+          "faces": 370,
+          "port_id": 5
+        },
+        {
+          "faces": 366,
+          "port_id": 6
+        },
+        {
+          "faces": 309,
+          "port_id": 7
+        },
+        {
+          "faces": 280,
+          "port_id": 8
+        },
+        {
+          "faces": 206,
+          "port_id": 9
+        },
+        {
+          "faces": 308,
+          "port_id": 10
+        },
+        {
+          "faces": 216,
+          "port_id": 11
+        },
+        {
+          "faces": 256,
+          "port_id": 12
+        },
+        {
+          "faces": 238,
+          "port_id": 13
+        },
+        {
+          "faces": 274,
+          "port_id": 14
+        },
+        {
+          "faces": 278,
+          "port_id": 15
+        },
+        {
+          "faces": 202,
+          "port_id": 16
+        },
+        {
+          "faces": 236,
+          "port_id": 17
+        },
+        {
+          "faces": 218,
+          "port_id": 18
+        },
+        {
+          "faces": 196,
+          "port_id": 19
+        },
+        {
+          "faces": 292,
+          "port_id": 20
+        },
+        {
+          "faces": 280,
+          "port_id": 21
+        },
+        {
+          "faces": 174,
+          "port_id": 22
+        },
+        {
+          "faces": 298,
+          "port_id": 23
+        },
+        {
+          "faces": 246,
+          "port_id": 24
+        },
+        {
+          "faces": 378,
+          "port_id": 25
+        },
+        {
+          "faces": 339,
+          "port_id": 26
+        },
+        {
+          "faces": 334,
+          "port_id": 27
+        }
+      ]
+    }
+  ],
+  "metres_per_source_unit_assumed": 0.01,
+  "physical_units_verified": false,
+  "ports": [
+    {
+      "components": [
+        0
+      ],
+      "faces": 2646,
+      "port_id": 2
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 5580,
+      "port_id": 3
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 264,
+      "port_id": 4
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 370,
+      "port_id": 5
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 366,
+      "port_id": 6
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 309,
+      "port_id": 7
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 280,
+      "port_id": 8
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 206,
+      "port_id": 9
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 308,
+      "port_id": 10
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 216,
+      "port_id": 11
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 256,
+      "port_id": 12
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 238,
+      "port_id": 13
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 274,
+      "port_id": 14
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 278,
+      "port_id": 15
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 202,
+      "port_id": 16
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 236,
+      "port_id": 17
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 218,
+      "port_id": 18
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 196,
+      "port_id": 19
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 292,
+      "port_id": 20
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 280,
+      "port_id": 21
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 174,
+      "port_id": 22
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 298,
+      "port_id": 23
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 246,
+      "port_id": 24
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 378,
+      "port_id": 25
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 339,
+      "port_id": 26
+    },
+    {
+      "components": [
+        0
+      ],
+      "faces": 334,
+      "port_id": 27
+    }
+  ],
+  "schema": "tetra-port-connectivity-v1",
+  "witness_edges": 3831812
+}

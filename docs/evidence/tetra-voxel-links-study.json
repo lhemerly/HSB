@@ -1,0 +1,94 @@
+{
+  "absent_port_labels": [
+    5,
+    6,
+    9,
+    11,
+    12,
+    13,
+    15,
+    16,
+    18,
+    19,
+    20,
+    21,
+    22,
+    24,
+    25,
+    26,
+    27
+  ],
+  "boundary_conditions_implemented": false,
+  "boundary_faces": 221382,
+  "case": "0066_H_CORO_H",
+  "clinical_validation": false,
+  "counts": {
+    "multiple_crossings": 7,
+    "port_10": 1,
+    "port_14": 1,
+    "port_17": 1,
+    "port_2": 669,
+    "port_23": 1,
+    "port_3": 601,
+    "port_4": 2,
+    "port_7": 2,
+    "port_8": 4,
+    "wall": 7909
+  },
+  "fluid_centers": 2803,
+  "grid": 48,
+  "links": 9198,
+  "metres_per_source_unit_assumed": 0.01,
+  "nodes": 701795,
+  "origin_m": [
+    -0.10219354339267897,
+    0.1440749674258025,
+    -0.23139079757358716
+  ],
+  "outer_face_fluid_counts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "schema": "tetra-voxel-links-v1",
+  "source_units_verified": false,
+  "spacing_m": 0.00284688659336256,
+  "tetrahedra": 3831813,
+  "traversal_work": 680025,
+  "wall_seconds": 3.459357903,
+  "run": {
+    "exit_code": 0,
+    "timeout": false,
+    "wall_seconds": 3.5248627940018196,
+    "peak_rss_kib": 800440,
+    "limits": {
+      "address_space_bytes": 6442450944,
+      "file_bytes": 104857600,
+      "timeout_seconds": 180
+    },
+    "inputs": {
+      "data/coronary-healthy-validation/prepared-v5/mesh.npz": "85703398c7e639cb95fefb8bae67cb1963a8d186d9c41510972ce72d0955db60",
+      "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d",
+      "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+      "data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32": "395f6fdc1403c0510a582f1a5b38a39b16571671cbb444cd98beee27c3a4537c",
+      "data/coronary-healthy-validation/tetra-voxel-links-v3/tetra_voxel_link_reference": "38d351bc5bb2f0b6be17c12fd25c146cf0d91a9f21680941cf2dc3b8fee3c940"
+    },
+    "outputs": {
+      "mask.u8": "38fa5e7e4cdab2d4fc4cb772dbcb05fd14c0905d7010ab8235ffc92ac532d4b7",
+      "links.jsonl": "22b480521716bc5ee88f5781b1fe5018ae3d1b9ef4fbdf6a50aed75b78f90626",
+      "report.json": "9dca36997d4f47e5e87f2942b2a883657df479a43d887514eb708565932e829b"
+    },
+    "mask_matches_previous": true
+  },
+  "source_sha256": {
+    "crates/hemo-geom/src/spatial.rs": "b5d71826b4e0a155e3f796b4d815a91277f322d61a24e266125b189f5fb60bf5",
+    "crates/hemo-geom/src/voxel_links.rs": "d225bbe5ae40b40a7291f96bfb81d71b26f55dc2cddf282a9c0ed9090b24e60c",
+    "crates/hemo-geom/src/voxel_map.rs": "f1973cb43b4a413b12daf87cce044fff83ca4ff9995c062d21f4ac80207e7db0",
+    "crates/hemo-fields/examples/tetra_voxel_link_reference.rs": "6a858ade34ac290f6f9d61407303933294109a064f866ddda3cbe03a76c6de30",
+    "scripts/run_tetra_voxel_links.py": "1dcb57b6df7001645229e59df8c41dac914b0a7d21ff09cb7cb1088c42c09367"
+  },
+  "prior_trace_mask_and_links_identical": true
+}

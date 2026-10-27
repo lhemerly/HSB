@@ -1,0 +1,690 @@
+{
+  "dimensions": [
+    192,
+    192,
+    192
+  ],
+  "face_count": 221382,
+  "interpretation": "Descriptive grid-area proxy; not quadrature, solver admission, accuracy or clinical validation.",
+  "mapped_node_count": 1694,
+  "ports": [
+    {
+      "node_area_proxy_m2": [
+        0.00037292238466337985,
+        0.0,
+        2.375301813142547e-6
+      ],
+      "node_axis_counts": [
+        785,
+        0,
+        5
+      ],
+      "port_id": 2,
+      "projected_area_m2": [
+        0.000841642831826448,
+        0.000014357246532813398,
+        0.00047215324022624764
+      ],
+      "proxy_to_projection": [
+        0.4430886482501152,
+        0.0,
+        0.005030785793197868
+      ],
+      "source_area_in_grid_squares": 2031.6179613262257,
+      "source_area_m2": 0.0009651411654302297,
+      "source_face_count": 2646
+    },
+    {
+      "node_area_proxy_m2": [
+        4.275543263656584e-6,
+        0.0,
+        0.0004004758856958334
+      ],
+      "node_axis_counts": [
+        9,
+        0,
+        843
+      ],
+      "port_id": 3,
+      "projected_area_m2": [
+        0.00037670301289781285,
+        0.00007461384934412876,
+        0.0007735020458923634
+      ],
+      "proxy_to_projection": [
+        0.011349904612566502,
+        0.0,
+        0.5177437963125461
+      ],
+      "source_area_in_grid_squares": 1817.8411500854425,
+      "source_area_m2": 0.0008635842759606168,
+      "source_face_count": 5580
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        0.0,
+        9.501207252570187e-7
+      ],
+      "node_axis_counts": [
+        0,
+        0,
+        2
+      ],
+      "port_id": 4,
+      "projected_area_m2": [
+        1.3248433333501445e-7,
+        6.192980828018387e-7,
+        1.0423045235711496e-6
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.0,
+        0.9115577106023772
+      ],
+      "source_area_in_grid_squares": 2.56730170792774,
+      "source_area_m2": 1.2196232803449437e-6,
+      "source_face_count": 264
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        4.7506036262850936e-7,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        1,
+        1
+      ],
+      "port_id": 5,
+      "projected_area_m2": [
+        3.746996460904441e-7,
+        1.6067238603909584e-6,
+        9.623974236092182e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.2956701984328002,
+        0.49362181462094995
+      ],
+      "source_area_in_grid_squares": 4.02058040651762,
+      "source_area_m2": 1.9100183858973404e-6,
+      "source_face_count": 370
+    },
+    {
+      "node_area_proxy_m2": [
+        9.501207252570187e-7,
+        0.0,
+        9.501207252570187e-7
+      ],
+      "node_axis_counts": [
+        2,
+        0,
+        2
+      ],
+      "port_id": 6,
+      "projected_area_m2": [
+        1.277855248918062e-6,
+        1.114719448196351e-8,
+        1.490648486878856e-6
+      ],
+      "proxy_to_projection": [
+        0.7435276617296597,
+        0.0,
+        0.637387508604659
+      ],
+      "source_area_in_grid_squares": 4.133019054097849,
+      "source_area_m2": 1.963433530590263e-6,
+      "source_face_count": 366
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        9.501207252570187e-7,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        2,
+        1
+      ],
+      "port_id": 7,
+      "projected_area_m2": [
+        1.013354376118509e-6,
+        9.27550433061697e-7,
+        1.1535743759850446e-6
+      ],
+      "proxy_to_projection": [
+        0.0,
+        1.0243332237157399,
+        0.41181598041552564
+      ],
+      "source_area_in_grid_squares": 3.776089257644086,
+      "source_area_m2": 1.793870332054018e-6,
+      "source_face_count": 309
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        4.7506036262850936e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        1,
+        0
+      ],
+      "port_id": 8,
+      "projected_area_m2": [
+        9.322324976892556e-7,
+        1.030713640921026e-6,
+        4.425353411988891e-7
+      ],
+      "proxy_to_projection": [
+        0.5095942952064549,
+        0.46090431305828505,
+        0.0
+      ],
+      "source_area_in_grid_squares": 3.070167441686752,
+      "source_area_m2": 1.4585148581779515e-6,
+      "source_face_count": 280
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        4.7506036262850936e-7,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        1,
+        1
+      ],
+      "port_id": 9,
+      "projected_area_m2": [
+        9.22154473300883e-8,
+        6.843801624199822e-7,
+        6.5682474732967e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.6941468919097337,
+        0.7232680628430549
+      ],
+      "source_area_in_grid_squares": 2.0061598764539785,
+      "source_area_m2": 9.530470383989925e-7,
+      "source_face_count": 206
+    },
+    {
+      "node_area_proxy_m2": [
+        9.501207252570187e-7,
+        0.0,
+        9.501207252570187e-7
+      ],
+      "node_axis_counts": [
+        2,
+        0,
+        2
+      ],
+      "port_id": 10,
+      "projected_area_m2": [
+        1.0097527985635623e-6,
+        4.818345508283537e-7,
+        1.3512528235878548e-6
+      ],
+      "proxy_to_projection": [
+        0.9409438890475234,
+        0.0,
+        0.7031406030547653
+      ],
+      "source_area_in_grid_squares": 3.692842463820245,
+      "source_area_m2": 1.7543230799924035e-6,
+      "source_face_count": 308
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        0.0,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        0,
+        1
+      ],
+      "port_id": 11,
+      "projected_area_m2": [
+        9.001167986752935e-7,
+        2.572333639591296e-7,
+        8.069054925726894e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.0,
+        0.5887434984657933
+      ],
+      "source_area_in_grid_squares": 2.6015870635691645,
+      "source_area_m2": 1.2359108938288062e-6,
+      "source_face_count": 216
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        0.0,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        0,
+        0
+      ],
+      "port_id": 12,
+      "projected_area_m2": [
+        7.959957370076148e-7,
+        5.923624277329533e-7,
+        4.133579626341097e-7
+      ],
+      "proxy_to_projection": [
+        0.5968126970307691,
+        0.0,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.2626179854947543,
+      "source_area_m2": 1.0748801206789252e-6,
+      "source_face_count": 256
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        9.501207252570187e-7,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        2,
+        1
+      ],
+      "port_id": 13,
+      "projected_area_m2": [
+        2.5266595603171127e-7,
+        9.68358666068523e-7,
+        5.075880241747688e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.9811661304322817,
+        0.9359172005700044
+      ],
+      "source_area_in_grid_squares": 2.3621054882032233,
+      "source_area_m2": 1.1221426897926155e-6,
+      "source_face_count": 238
+    },
+    {
+      "node_area_proxy_m2": [
+        9.501207252570187e-7,
+        4.7506036262850936e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        2,
+        1,
+        0
+      ],
+      "port_id": 14,
+      "projected_area_m2": [
+        1.0491748113054247e-6,
+        8.548466634692896e-7,
+        6.501698562715163e-8
+      ],
+      "proxy_to_projection": [
+        0.9055885778222611,
+        0.5557258195294762,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.852061582508162,
+      "source_area_m2": 1.3549014096251678e-6,
+      "source_face_count": 274
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        0.0,
+        9.501207252570187e-7
+      ],
+      "node_axis_counts": [
+        0,
+        0,
+        2
+      ],
+      "port_id": 15,
+      "projected_area_m2": [
+        3.888031162205154e-7,
+        4.759248929076406e-7,
+        1.2473878475248034e-6
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.0,
+        0.7616882969818465
+      ],
+      "source_area_in_grid_squares": 2.927116499244274,
+      "source_area_m2": 1.3905570255868777e-6,
+      "source_face_count": 278
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        4.7506036262850936e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        0,
+        1,
+        0
+      ],
+      "port_id": 16,
+      "projected_area_m2": [
+        9.380455570862952e-7,
+        8.485076767101414e-7,
+        1.197320503706615e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.559877506907689,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.6744469118274785,
+      "source_area_m2": 1.2705237197634589e-6,
+      "source_face_count": 202
+    },
+    {
+      "node_area_proxy_m2": [
+        9.501207252570187e-7,
+        9.501207252570187e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        2,
+        2,
+        0
+      ],
+      "port_id": 17,
+      "projected_area_m2": [
+        8.56410741107537e-7,
+        8.07229655401895e-7,
+        1.3802655407744292e-7
+      ],
+      "proxy_to_projection": [
+        1.109421775850561,
+        1.1770141482029457,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.4943180808823286,
+      "source_area_m2": 1.1849516520148066e-6,
+      "source_face_count": 236
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        9.501207252570187e-7,
+        4.7506036262850936e-7
+      ],
+      "node_axis_counts": [
+        0,
+        2,
+        1
+      ],
+      "port_id": 18,
+      "projected_area_m2": [
+        1.7192968425661477e-7,
+        1.0890486448261042e-6,
+        3.1950108664204223e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.872431851204159,
+        1.4868818369959107
+      ],
+      "source_area_in_grid_squares": 2.4163183934627037,
+      "source_area_m2": 1.1478970922243291e-6,
+      "source_face_count": 218
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        4.7506036262850936e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        0,
+        1,
+        0
+      ],
+      "port_id": 19,
+      "projected_area_m2": [
+        1.374830346321625e-7,
+        6.285291466156201e-7,
+        5.360236311844404e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.7558286917743128,
+        0.0
+      ],
+      "source_area_in_grid_squares": 1.7627649120370519,
+      "source_area_m2": 8.374197383411343e-7,
+      "source_face_count": 196
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        1.4251810878855283e-6,
+        0.0
+      ],
+      "node_axis_counts": [
+        0,
+        3,
+        0
+      ],
+      "port_id": 20,
+      "projected_area_m2": [
+        1.253095157153423e-7,
+        1.4464599150869566e-6,
+        2.2445270938079034e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.9852890308404093,
+        0.0
+      ],
+      "source_area_in_grid_squares": 3.0925014262989716,
+      "source_area_m2": 1.469124849006772e-6,
+      "source_face_count": 292
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        0.0,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        0,
+        0
+      ],
+      "port_id": 21,
+      "projected_area_m2": [
+        4.893562914730888e-7,
+        7.822563003046012e-7,
+        6.729650081581392e-7
+      ],
+      "proxy_to_projection": [
+        0.9707862571838097,
+        0.0,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.4040086455073637,
+      "source_area_m2": 1.1420492188967998e-6,
+      "source_face_count": 280
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        0.0,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        0,
+        0
+      ],
+      "port_id": 22,
+      "projected_area_m2": [
+        7.837557462153169e-7,
+        6.18104710255803e-8,
+        1.2049944504894934e-7
+      ],
+      "proxy_to_projection": [
+        0.6061331797853239,
+        0.0,
+        0.0
+      ],
+      "source_area_in_grid_squares": 1.6742507739771126,
+      "source_area_m2": 7.953701798166296e-7,
+      "source_face_count": 174
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        4.7506036262850936e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        0,
+        1,
+        0
+      ],
+      "port_id": 23,
+      "projected_area_m2": [
+        7.808695897438181e-7,
+        8.693485834555777e-7,
+        6.732547327942517e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        0.5464555549629928,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.8388551055879447,
+      "source_area_m2": 1.3486275359104043e-6,
+      "source_face_count": 298
+    },
+    {
+      "node_area_proxy_m2": [
+        0.0,
+        9.501207252570187e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        0,
+        2,
+        0
+      ],
+      "port_id": 24,
+      "projected_area_m2": [
+        6.223773498277224e-7,
+        8.403837344985744e-7,
+        2.445479645984944e-7
+      ],
+      "proxy_to_projection": [
+        0.0,
+        1.1305796224434548,
+        0.0
+      ],
+      "source_area_in_grid_squares": 2.2606929208751136,
+      "source_area_m2": 1.0739655987826355e-6,
+      "source_face_count": 246
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        0.0,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        0,
+        0
+      ],
+      "port_id": 25,
+      "projected_area_m2": [
+        1.8555171996922602e-6,
+        1.4000860801587586e-6,
+        1.3423790512874247e-6
+      ],
+      "proxy_to_projection": [
+        0.2560258469753332,
+        0.0,
+        0.0
+      ],
+      "source_area_in_grid_squares": 5.650322286802453,
+      "source_area_m2": 2.6842441545363217e-6,
+      "source_face_count": 378
+    },
+    {
+      "node_area_proxy_m2": [
+        9.501207252570187e-7,
+        0.0,
+        0.0
+      ],
+      "node_axis_counts": [
+        2,
+        0,
+        0
+      ],
+      "port_id": 26,
+      "projected_area_m2": [
+        1.8954549343106928e-6,
+        4.923874638137707e-7,
+        3.809805909241962e-7
+      ],
+      "proxy_to_projection": [
+        0.5012626299145132,
+        0.0,
+        0.0
+      ],
+      "source_area_in_grid_squares": 4.1996330676161095,
+      "source_area_m2": 1.9950792080083883e-6,
+      "source_face_count": 339
+    },
+    {
+      "node_area_proxy_m2": [
+        4.7506036262850936e-7,
+        9.501207252570187e-7,
+        0.0
+      ],
+      "node_axis_counts": [
+        1,
+        2,
+        0
+      ],
+      "port_id": 27,
+      "projected_area_m2": [
+        9.266718869184839e-7,
+        1.0769246325708066e-6,
+        7.15369394583837e-7
+      ],
+      "proxy_to_projection": [
+        0.5126521796277378,
+        0.8822536847252859,
+        0.0
+      ],
+      "source_area_in_grid_squares": 3.3483599270831483,
+      "source_area_m2": 1.5906730811708897e-6,
+      "source_face_count": 334
+    }
+  ],
+  "schema": "voxel-port-projection-v1",
+  "spacing_m": 0.000689246227866725
+}

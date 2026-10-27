@@ -1,0 +1,9 @@
+{
+  "status": "failed_during_report_construction",
+  "exit_code": 1,
+  "reason": "The audit passed a string path to a SHA-256 helper requiring pathlib.Path, after completing its numerical checks.",
+  "run_sha256": "9f47109201037780b5c184f81393c0092c81505debde1be1713cc67175734ea8",
+  "audit_source_sha256": "8d5c0da30e2f4a5e05a0b621d5c8134577dc00e8dd7ef788f31c810790e818fb",
+  "archive": "data/direct-flow-validation/pressure-rest-correction-replay-audit-v1",
+  "resolution": "Correct the path type and separately rerun as audit v2; audit v3 adds post-hoc port and collision contributions and verifies the v2 numerical values."
+}

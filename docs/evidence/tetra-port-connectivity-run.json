@@ -1,0 +1,45 @@
+{
+  "schema": "tetra-port-connectivity-run-v1",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "docs/tetrahedral-port-connectivity-plan.md": "5e72cb9258f53b2bed9ec4185522f42ab096244fb59025e5172bf006e0f8a09f",
+    "crates/hemo-geom/src/tetra_port_graph.rs": "a37673f59decff3338764e166ea159be8bc93a3d951dad1f20d11d90675e8f26",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/src/lib.rs": "4ed1edac3c84e4e4a50f35bb8a9eeb2aa2cf02cc323e5296b40a680f87d1caaa",
+    "crates/hemo-geom/tests/tetra_port_graph.rs": "4b5dc431c2cb8b51177b2f8acba7c99696ed877446c472e9a392f84371f1b470",
+    "crates/hemo-fields/examples/tetra_port_connectivity.rs": "b94db573293e3cd64d41f723fdca3fd76139f731cf1126756c046b48966083e3",
+    "scripts/run_tetra_port_connectivity.py": "e82cb2062a3512f45b647269ac2e2889bbb923af8dd6519eaaf0f6fcc036fc7c"
+  },
+  "binary_sha256": "910eb5f7860caf04da0078b01aa3aff3f7f3e13a881178d36f2d6a9022a4926f",
+  "prior_run_sha256": "d9a264110ccbf600f4554eca6c49ae173fc5694c6c6c80b034b03c65c2da6d65",
+  "inputs": {
+    "data/coronary-healthy-validation/prepared-v5/mesh.npz": "85703398c7e639cb95fefb8bae67cb1963a8d186d9c41510972ce72d0955db60",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d",
+    "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+    "data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32": "395f6fdc1403c0510a582f1a5b38a39b16571671cbb444cd98beee27c3a4537c",
+    "data/coronary-healthy-validation/tetra-voxel-connectivity-v2/tetra_voxel_connectivity": "c4f808a74cfd1e469b4e616f31ee9399f4b97982bd927053aea8981edc73d802"
+  },
+  "command": [
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-port-connectivity-v1/tetra-port-connectivity",
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/prepared-v5/native-source.vtu",
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32",
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-port-connectivity-v1/result"
+  ],
+  "exit_code": 0,
+  "timeout": false,
+  "rss_exceeded": false,
+  "peak_rss_kib": 853988,
+  "wall_seconds": 4.368575903004967,
+  "campaign_seconds": 4.728356637002435,
+  "outputs": {
+    "boundary-owner.u32": "340aa766facd4e8baed729f7dce6217dd2708f6d672dd7697f405cef0efce89d",
+    "cells.u32": "4837e2babfcbb798944c6e094c1866de33a955426d010c3e3b32e1b5bbf63b0f",
+    "components.u32": "69f25bc84d5f4587b59ffb31959503b4ce2598038678da53475dc3e308bf93d5",
+    "witnesses.u32": "56b542733b2eba7871e7545c4074e21750d586ef6a17215861b48bdaec783bc8",
+    "report.json": "b84bfcf00bda03476740b90437eaf57b44d1d631b7308d42c718b4e1782171be"
+  },
+  "stdout_sha256": "99d37e938daa95b25410b530a8a7a2a5345ab198b0c74b6fdb4d013257408db6",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "resource_passed": true
+}

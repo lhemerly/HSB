@@ -21,6 +21,54 @@ fn summary(x: f64) -> Value {
     json!({"status":"passed_numerical_checks","data":{"checks":{"passed":true},
        "summary":{"cycle_start_s":399.2,"cycle_end_s":400.,"mean_connection_flow_m3_s":vec![x;9],"sampled_pressure_range_pa":vec![[x,x+1.];8],"final_volume_m3":vec![0.0001+x*0.000001;8]}}})
 }
+
+#[test]
+fn pressure_volume_metric_uses_final_cycle_and_exposes_open_path() {
+    let m = manifest();
+    let mut input = report(&m);
+    let samples = m.plan.samples_per_cycle;
+    let start = (m.plan.cycles - 2) as f64 * m.plan.period_s;
+    let mut times = vec![0.];
+    times.extend((0..=2 * samples).map(|i| start + i as f64 * m.plan.period_s / samples as f64));
+    for scenario in input["scenarios"].as_array_mut().unwrap() {
+        let volumes: Vec<_> = (0..times.len())
+            .map(|i| {
+                let mut row = vec![0.0001; 8];
+                row[0] += i as f64 * 1e-9;
+                row
+            })
+            .collect();
+        let trajectory = json!({"times_seconds":times,"volumes_m3":volumes});
+        scenario["baseline"]["data"]["trajectory"] = trajectory.clone();
+        for candidate in scenario["candidates"].as_array_mut().unwrap() {
+            candidate["outcome"]["data"]["trajectory"] = trajectory.clone();
+        }
+    }
+    let s: Selection = serde_json::from_value(json!({"schema_version":1,"metrics":[
+        {"id":"lv","kind":"sampled_pressure_volume_work","index":0,"pressure_reference_pa":0.}
+    ]}))
+    .unwrap();
+    let out = analyze(&m, &input, &s).unwrap();
+    let pair = &out["candidates"][0]["metrics"][0]["scenario_pairs"][0];
+    assert_eq!(out["candidates"][0]["metrics"][0]["unit"], "J");
+    assert_eq!(pair["sample_count"], samples + 1);
+    let dv = pair["baseline_volume_change_m3"].as_f64().unwrap();
+    assert!((dv - samples as f64 * 1e-9).abs() < 1e-16);
+    let mut shifted = s.clone();
+    shifted.metrics[0].pressure_reference_pa = Some(1000.);
+    let changed = analyze(&m, &input, &shifted).unwrap();
+    let b0 = pair["baseline"].as_f64().unwrap();
+    let b1 = changed["candidates"][0]["metrics"][0]["scenario_pairs"][0]["baseline"]
+        .as_f64()
+        .unwrap();
+    assert!((b1 - b0 - 1000. * dv).abs() < 1e-12);
+    let mut missing_reference = s.clone();
+    missing_reference.metrics[0].pressure_reference_pa = None;
+    assert!(analyze(&m, &input, &missing_reference).is_err());
+    input["scenarios"][0]["baseline"]["data"]["trajectory"]["times_seconds"][samples + 1] =
+        json!(0.);
+    assert!(analyze(&m, &input, &s).is_err());
+}
 fn report(m: &Manifest) -> Value {
     let scenarios:Vec<_>=m.scenarios.iter().enumerate().map(|(i,s)| {
         let candidates:Vec<_>=m.candidates.iter().enumerate().map(|(j,c)|

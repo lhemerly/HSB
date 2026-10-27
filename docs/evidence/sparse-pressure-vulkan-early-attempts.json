@@ -1,0 +1,8 @@
+{
+  "scope": "Development preflights before the preserved campaign; neither reached a simulation dispatch.",
+  "attempts": [
+    {"result": "shader parse failure", "detail": "WGSL rejected the identifier meta as reserved."},
+    {"result": "shader parse failure", "detail": "WGSL rejected the identifier target as reserved."}
+  ],
+  "preservation_limit": "The original failed shader files and standalone logs were not saved; the errors were observed in the development session. The renamed shader passed before the recorded campaign."
+}

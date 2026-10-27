@@ -8,6 +8,7 @@ license.workspace = true
 [features]
 pressure-channel = ["dep:hemo-solver-3d", "dep:sha2"]
 pressure-channel-gpu = ["pressure-channel", "hemo-solver-3d/gpu"]
+voxel-geometry = ["pressure-channel", "dep:hemo-geom"]
 surface-traction = ["dep:hemo-fields", "dep:hemo-geom"]
 elastic-cavity = ["surface-traction", "dep:hemo-mechanics"]
 
@@ -132,3 +133,15 @@ required-features = ["elastic-cavity"]
 [[example]]
 name = "vessel_energy_decomposition_fixture"
 required-features = ["elastic-cavity"]
+
+[[example]]
+name = "voxel_pressure_source"
+required-features = ["voxel-geometry"]
+
+[[example]]
+name = "voxel_pressure_synthetic"
+required-features = ["voxel-geometry", "pressure-channel-gpu"]
+
+[[example]]
+name = "voxel_port_projection"
+required-features = ["voxel-geometry"]

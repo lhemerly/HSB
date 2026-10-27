@@ -1,0 +1,155 @@
+{
+  "schema": "sparse-pressure-replay-run-v1",
+  "prior_results_sha256": "656c6f85f4e2d1775de5074209c78153a95bf9bc38e9698bd87af87fdbe626ed",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "docs/sparse-pressure-boundary-plan.md": "d28aa64b7948c35d985a0c649ee513dbbd73f0adaef311f74e1cd119cecf7ed8",
+    "crates/hemo-solver-3d/Cargo.toml": "84501a14c33595abb5ae1e403577b6861be31c6c0a57d1be38db49d5adf80833",
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "cc45a43e783c1b7217cc1781feaab8856d47820973d7c99247f980293e391113",
+    "crates/hemo-solver-3d/src/voxel/sparse.rs": "9bcd8ccf13a91db2823bdc03a83c53f75ef2eb34b3b0de2ac73c65e5bd22f447",
+    "crates/hemo-solver-3d/src/voxel/sparse/pressure.rs": "1d7a04c34594a37a625bef10d2b1c6c8345c283a4be4aa8e0c45f19d1e79c69e",
+    "crates/hemo-solver-3d/examples/support/sparse_pressure_channel.rs": "0cdde2a571dddf9e67c05749bf44ab45f5a679010c3c374e6e4a71403941dfb4",
+    "crates/hemo-solver-3d/examples/sparse_pressure_replay.rs": "4fd0d7b8ee98c0e5501afdafd2c7cb6fef3a0f8456c537344d99661e8ec47fc9",
+    "crates/hemo-solver-3d/tests/sparse_pressure.rs": "632a5e3e281f960df262f717100421411c4b0b474082a4712d4598665bca657a",
+    "crates/hemo-solver-3d/tests/sparse_pressure_multiport.rs": "92d581734a871ecdb9a68e89b294ec5e819cdf9b75bf17ef4f93d5a13ad58199",
+    "scripts/run_sparse_pressure_replay.py": "1f4be95790fff7106c122361e689c62b1ca98d6b78b95c60812efa957840ccf7"
+  },
+  "binary_sha256": "53858b3b8c585891562a34c1393d031962e9b438f90b3e41311481631110ec52",
+  "runs": {
+    "steady-channel-8-91": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/sparse-pressure-replay",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-channel-adapter-v2/steady-channel-8-91",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/steady-channel-8-91"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 13252,
+      "cpu_user_seconds": 0.018886999999999998,
+      "cpu_system_seconds": 0.001045,
+      "wall_seconds": 0.021669160982128233,
+      "inputs": {
+        "initial.f32": "a1865208d030b8bf5604be1db93314ed61b9708a3f6b966b68206d9acacc4524",
+        "pressure_schedule.f32": "218b205cbbf36e66f6071bf844cb9711e08b0c3cfdf3fec799d2abd2a4117205",
+        "report.json": "0e67d392bcac0e15fbd02ed6b0660b79ac985d78648a015985fcc35b5d70ea40",
+        "final.f32": "6f9673ae3716b80614e90c01610cf1f71dc276ad682e69503f4e7f8698cd5369"
+      },
+      "outputs": {
+        "step-0-before.f32": "a1865208d030b8bf5604be1db93314ed61b9708a3f6b966b68206d9acacc4524",
+        "step-0-after.f32": "b33f7b03b1cd817638baebb5f4b12324a76ed68f5830a2b3e16bc47488596248",
+        "step-45-before.f32": "27c9a0454ebb98241dc978f62f89f2f0770d11067aaeb83d7e0807b48863bc13",
+        "step-45-after.f32": "7030d6c5a731fe912aff77886fa382f6f159eda5d5d41785e1e283ff1dc9b324",
+        "step-90-before.f32": "65a40c0b776af59541dafb7a331e884a9aa9929cda6a64d385d4b7ee3ab5c9c3",
+        "step-90-after.f32": "6f9673ae3716b80614e90c01610cf1f71dc276ad682e69503f4e7f8698cd5369",
+        "final.f32": "6f9673ae3716b80614e90c01610cf1f71dc276ad682e69503f4e7f8698cd5369",
+        "report.json": "28ece0a06976a2bc9557000b4924998c6c80430e005e46d45530b5df89fcf253"
+      },
+      "stdout_sha256": "3e335b09325d9d195f7254e8856089747497437444514353a1aed72c9f51a5ca",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "final_exact": true
+    },
+    "steady-channel-16-363": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/sparse-pressure-replay",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-channel-adapter-v2/steady-channel-16-363",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/steady-channel-16-363"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 13272,
+      "cpu_user_seconds": 0.59264,
+      "cpu_system_seconds": 0.010994,
+      "wall_seconds": 0.6070331790251657,
+      "inputs": {
+        "initial.f32": "20bf34d9ba5bce11e918192f7096263a9eb7843809a232af17d0ecf568fea359",
+        "pressure_schedule.f32": "0cf695744e12fa5646ead141ec69adbaa3e43b5a1a683e60e8883fc98abb17e3",
+        "report.json": "c19c8c3844a9e21c55cf6cee559d6c4ba021649bcc175b15a3a89217a0215c93",
+        "final.f32": "d1be7af7fedce3ef3c0ebcf371bdd4538b5e2ff1d3814e0c74c97b5b0b686432"
+      },
+      "outputs": {
+        "step-0-before.f32": "20bf34d9ba5bce11e918192f7096263a9eb7843809a232af17d0ecf568fea359",
+        "step-0-after.f32": "ab0bb38927c85f8f163134de98584fc5cd2ce3df3da9ca1c63e49d1be270e3a8",
+        "step-181-before.f32": "f4dd07b28d8269b6a39d335293768cb33b5129ddea9ef96cfa2f2ba77f2af2da",
+        "step-181-after.f32": "41b94f0ca57ba8bca73f42b61c4ac622eacd66f09a81c093b7d13c32d861845a",
+        "step-362-before.f32": "77d4ddccb635599e5234c72d49aa7b4c73f881e0826c8074778ec9a965714840",
+        "step-362-after.f32": "d1be7af7fedce3ef3c0ebcf371bdd4538b5e2ff1d3814e0c74c97b5b0b686432",
+        "final.f32": "d1be7af7fedce3ef3c0ebcf371bdd4538b5e2ff1d3814e0c74c97b5b0b686432",
+        "report.json": "8ba162d3d892fb1c573460ec5e45ad4c68db300cab55f12f6734db52593f5830"
+      },
+      "stdout_sha256": "a74bd676dd9f7decee54e097c2afd886b1e4a827a44c051d7aa9541129fff6de",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "final_exact": true
+    },
+    "steady-channel-32-1450": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/sparse-pressure-replay",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-channel-adapter-v2/steady-channel-32-1450",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/steady-channel-32-1450"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 19324,
+      "cpu_user_seconds": 19.52831,
+      "cpu_system_seconds": 0.286417,
+      "wall_seconds": 20.23201819899259,
+      "inputs": {
+        "initial.f32": "44d81ace84125d9ebf0aac30882f10e645f28bf61745fb32ab25ec4f1326dbb4",
+        "pressure_schedule.f32": "0ead8d2209ab346b2f727b610d1062d6a77a34b0a2b6201ec51c833ceca64476",
+        "report.json": "494ffa7cdc5947148fd3c640f012c8896c6807c0fc3b5643179f76d1d652d27e",
+        "final.f32": "73393ff2e382e0ecd5e42caf646e2a794e9c8ee69bb446784b3e34ded3438a4e"
+      },
+      "outputs": {
+        "step-0-before.f32": "44d81ace84125d9ebf0aac30882f10e645f28bf61745fb32ab25ec4f1326dbb4",
+        "step-0-after.f32": "db1adb6de40c12a9f6f1d0de6507e13f1e7af66667acd845ea41e845753dd77f",
+        "step-725-before.f32": "f4d3674ddbaf885d6b93688911fdabeddc6e859040bca3bb5cd91da92f899fd2",
+        "step-725-after.f32": "1c8eba0a9300dd9dcaaf9abf702f600a892838f2ade3c0492caebbb97365dd03",
+        "step-1449-before.f32": "eb699202c73a25193642c37e0f128402f8cdfdf0e3dfce352acede981799d9b8",
+        "step-1449-after.f32": "73393ff2e382e0ecd5e42caf646e2a794e9c8ee69bb446784b3e34ded3438a4e",
+        "final.f32": "73393ff2e382e0ecd5e42caf646e2a794e9c8ee69bb446784b3e34ded3438a4e",
+        "report.json": "d3925b975bde75f3dd32f6da9d41af5a433e4d8db3ac2a537f55dace20d66104"
+      },
+      "stdout_sha256": "43a73d6a7845a42f8ec2f0c8d9c5881defcba47c7e7ae3ae3ca2692217f04541",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "final_exact": true
+    },
+    "pulse-cpu-16-363-182": {
+      "command": [
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/sparse-pressure-replay",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/pressure-channel-adapter-v2/pulse-cpu-16-363-182",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/sparse-pressure-replay-v4/pulse-cpu-16-363-182"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 13456,
+      "cpu_user_seconds": 0.29628899999999997,
+      "cpu_system_seconds": 0.007968,
+      "wall_seconds": 0.32444466301240027,
+      "inputs": {
+        "initial.f32": "20bf34d9ba5bce11e918192f7096263a9eb7843809a232af17d0ecf568fea359",
+        "pressure_schedule.f32": "d88ba612130f1bc8ec1a5c9c15bc8bd42e9c6e977679ce513f31b57dc9fdfd20",
+        "report.json": "0d46043fc64c880af02633d07d59b61c2bff61821130cf184783fd5011645eab",
+        "final.f32": "ea35e87921e408d3ffc75c582ce80fd49fda07ceef7e17583a919ebce64f550c"
+      },
+      "outputs": {
+        "step-0-before.f32": "20bf34d9ba5bce11e918192f7096263a9eb7843809a232af17d0ecf568fea359",
+        "step-0-after.f32": "ca195947442f9d2ba2b2c9f7b589b8526f6733783abc0f55848046212359d8ac",
+        "step-91-before.f32": "520b585f193d6499faf4107789581ec6a9b60e3e3919ed99f78e62ef4f1c8bd8",
+        "step-91-after.f32": "35832d700e668fd5f8e98704870a2dc218e4ad43f0e456fbc38520cac6adc188",
+        "step-181-before.f32": "c285f6a4bb5daaf769d9afeee0d544362014364227f258dcad3debb5d8cf47ca",
+        "step-181-after.f32": "ea35e87921e408d3ffc75c582ce80fd49fda07ceef7e17583a919ebce64f550c",
+        "final.f32": "ea35e87921e408d3ffc75c582ce80fd49fda07ceef7e17583a919ebce64f550c",
+        "report.json": "45bc60599e2ca70cee53ee40f12b0646be4b01f94630a3ed1acbe94bee549d33"
+      },
+      "stdout_sha256": "a5cd8343282287e0e1941f73c89d26d27c0225d236e3b64fbaa2207c265e1344",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "final_exact": true
+    }
+  },
+  "campaign_seconds": 21.27426921200822
+}

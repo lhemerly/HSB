@@ -1,0 +1,606 @@
+{
+  "small-legacy-cpu": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "cpu",
+    "case": "small",
+    "construction_s": 2.8259e-05,
+    "density_kg_m3": 1000.0,
+    "dimensions": [
+      5,
+      4,
+      3
+    ],
+    "dynamic_viscosity_pa_s": 1.0,
+    "fluid_cells": 58,
+    "full": {
+      "final_mass": 57.999921910196846,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 2.2493022910907712e-07,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 8,
+      "wall_s": 0.000264376
+    },
+    "identity": null,
+    "mode": "legacy",
+    "one": {
+      "final_mass": 57.9999104948878,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 2.811424670845497e-08,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 1,
+      "wall_s": 0.000167955
+    },
+    "part": {
+      "final_mass": 57.99991375677365,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 8.435374621029723e-08,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 3,
+      "wall_s": 0.000145222
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.01,
+    "split": {
+      "final_mass": 57.999921910196846,
+      "gpu": null,
+      "initial_mass": 57.99991375677365,
+      "mass_drift": 1.4057647090837122e-07,
+      "maximum_mach": 0.0004809175489744807,
+      "steps": 5,
+      "wall_s": 0.000145485
+    },
+    "split_equal": true,
+    "timestep_s": 0.001,
+    "total_s": 0.000979462
+  },
+  "small-legacy-vulkan": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "vulkan",
+    "case": "small",
+    "construction_s": 2.3468e-05,
+    "density_kg_m3": 1000.0,
+    "dimensions": [
+      5,
+      4,
+      3
+    ],
+    "dynamic_viscosity_pa_s": 1.0,
+    "fluid_cells": 58,
+    "full": {
+      "final_mass": 57.9999219095915,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 0.00012592000000000001,
+        "readback_s": 0.000146663,
+        "setup_s": 0.000733606,
+        "solve_s": 0.001205561
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 2.2491979212446722e-07,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 8,
+      "wall_s": 0.002127052
+    },
+    "identity": {
+      "backend": "Vulkan",
+      "device": 29695,
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+      "timestamp_queries": true,
+      "vendor": 4098
+    },
+    "mode": "legacy",
+    "one": {
+      "final_mass": 57.99991049477243,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 1.2800000000000001e-05,
+        "readback_s": 0.000258575,
+        "setup_s": 0.00072452,
+        "solve_s": 0.000269116
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 2.8112257410839447e-08,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 1,
+      "wall_s": 0.001360713
+    },
+    "part": {
+      "final_mass": 57.99991375608121,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 4.6800000000000006e-05,
+        "readback_s": 8.2161e-05,
+        "setup_s": 0.000394501,
+        "solve_s": 0.000291031
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": 8.434180753802423e-08,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 3,
+      "wall_s": 0.000823593
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.01,
+    "split": {
+      "final_mass": 57.9999219095915,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 7.952000000000001e-05,
+        "readback_s": 0.000114638,
+        "setup_s": 0.000590454,
+        "solve_s": 0.000242891
+      },
+      "initial_mass": 57.99991375608121,
+      "mass_drift": 1.4057797259603433e-07,
+      "maximum_mach": 0.00048091760807340053,
+      "steps": 5,
+      "wall_s": 0.000994904
+    },
+    "split_equal": true,
+    "timestep_s": 0.001,
+    "total_s": 0.073789031
+  },
+  "small-corrected-cpu": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "cpu",
+    "case": "small",
+    "construction_s": 2.8401e-05,
+    "density_kg_m3": 1000.0,
+    "dimensions": [
+      5,
+      4,
+      3
+    ],
+    "dynamic_viscosity_pa_s": 1.0,
+    "fluid_cells": 58,
+    "full": {
+      "final_mass": 57.99990886415071,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -1.9542145679452005e-12,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 8,
+      "wall_s": 0.000339542
+    },
+    "identity": null,
+    "mode": "corrected",
+    "one": {
+      "final_mass": 57.99990886421837,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -7.877032359715486e-13,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 1,
+      "wall_s": 0.000244616
+    },
+    "part": {
+      "final_mass": 57.99990886420778,
+      "gpu": null,
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -9.702239012199243e-13,
+      "maximum_mach": 0.0004877809316590075,
+      "steps": 3,
+      "wall_s": 0.0001289
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.01,
+    "split": {
+      "final_mass": 57.99990886415071,
+      "gpu": null,
+      "initial_mass": 57.99990886420778,
+      "mass_drift": -9.839906667252762e-13,
+      "maximum_mach": 0.00048091756374921135,
+      "steps": 5,
+      "wall_s": 0.000107146
+    },
+    "split_equal": true,
+    "timestep_s": 0.001,
+    "total_s": 0.001094272
+  },
+  "small-corrected-vulkan": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "vulkan",
+    "case": "small",
+    "construction_s": 2.3154e-05,
+    "density_kg_m3": 1000.0,
+    "dimensions": [
+      5,
+      4,
+      3
+    ],
+    "dynamic_viscosity_pa_s": 1.0,
+    "fluid_cells": 58,
+    "full": {
+      "final_mass": 57.999908863811214,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 0.00013148,
+        "readback_s": 0.000125729,
+        "setup_s": 0.000717174,
+        "solve_s": 0.00121293
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -7.807643420676413e-12,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 8,
+      "wall_s": 0.002101023
+    },
+    "identity": {
+      "backend": "Vulkan",
+      "device": 29695,
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+      "timestamp_queries": true,
+      "vendor": 4098
+    },
+    "mode": "corrected",
+    "one": {
+      "final_mass": 57.99990886417576,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 1.3160000000000001e-05,
+        "readback_s": 0.00031443,
+        "setup_s": 0.000890935,
+        "solve_s": 0.000306374
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -1.5224488336684772e-12,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 1,
+      "wall_s": 0.001592628
+    },
+    "part": {
+      "final_mass": 57.99990886391609,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 4.6800000000000006e-05,
+        "readback_s": 8.6986e-05,
+        "setup_s": 0.000390703,
+        "solve_s": 0.000281466
+      },
+      "initial_mass": 57.99990886426406,
+      "mass_drift": -5.999423180469421e-12,
+      "maximum_mach": 0.00048778096079268895,
+      "steps": 3,
+      "wall_s": 0.000797447
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.01,
+    "split": {
+      "final_mass": 57.999908863811214,
+      "gpu": {
+        "allocated_buffer_bytes": 17720,
+        "chunks": 1,
+        "device_s": 7.708e-05,
+        "readback_s": 0.000131679,
+        "setup_s": 0.000341582,
+        "solve_s": 0.000262627
+      },
+      "initial_mass": 57.99990886391609,
+      "mass_drift": -1.8082202402069925e-12,
+      "maximum_mach": 0.00048091763762285776,
+      "steps": 5,
+      "wall_s": 0.000774858
+    },
+    "split_equal": true,
+    "timestep_s": 0.001,
+    "total_s": 0.023127787
+  },
+  "large-legacy-cpu": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "cpu",
+    "case": "large",
+    "construction_s": 0.063784104,
+    "density_kg_m3": 1060.0,
+    "dimensions": [
+      192,
+      192,
+      192
+    ],
+    "dynamic_viscosity_pa_s": 0.004,
+    "fluid_cells": 197376,
+    "full": {
+      "final_mass": 197376.03235018262,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.490001346748926e-07,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 8,
+      "wall_s": 0.095418641
+    },
+    "identity": null,
+    "mode": "legacy",
+    "one": {
+      "final_mass": 197376.00661799358,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.8628718567725855e-08,
+      "maximum_mach": 0.0005974022227929212,
+      "steps": 1,
+      "wall_s": 0.037765578
+    },
+    "part": {
+      "final_mass": 197376.0139659578,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 5.58569737130199e-08,
+      "maximum_mach": 0.0014044075088675673,
+      "steps": 3,
+      "wall_s": 0.053707281
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.000689246227866725,
+    "split": {
+      "final_mass": 197376.03235018262,
+      "gpu": null,
+      "initial_mass": 197376.0139659578,
+      "mass_drift": 9.314315585484678e-08,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 5,
+      "wall_s": 0.069244833
+    },
+    "split_equal": true,
+    "timestep_s": 0.012589099609655497,
+    "total_s": 0.427748855
+  },
+  "large-legacy-vulkan": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "vulkan",
+    "case": "large",
+    "construction_s": 0.064630202,
+    "density_kg_m3": 1060.0,
+    "dimensions": [
+      192,
+      192,
+      192
+    ],
+    "dynamic_viscosity_pa_s": 0.004,
+    "fluid_cells": 197376,
+    "full": {
+      "final_mass": 197376.0323541385,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.00889084,
+        "readback_s": 0.022845082,
+        "setup_s": 0.014675386,
+        "solve_s": 0.009998397
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.4902017708706694e-07,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 8,
+      "wall_s": 0.056631302
+    },
+    "identity": {
+      "backend": "Vulkan",
+      "device": 29695,
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+      "timestamp_queries": true,
+      "vendor": 4098
+    },
+    "mode": "legacy",
+    "one": {
+      "final_mass": 197376.00662147393,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.0009100000000000001,
+        "readback_s": 0.02410733,
+        "setup_s": 0.019417764,
+        "solve_s": 0.001278844
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.864635157389216e-08,
+      "maximum_mach": 0.0005974022227929212,
+      "steps": 1,
+      "wall_s": 0.054408409
+    },
+    "part": {
+      "final_mass": 197376.01397107277,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.0031886,
+        "readback_s": 0.02369486,
+        "setup_s": 0.014318429,
+        "solve_s": 0.003605838
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 5.58828885388607e-08,
+      "maximum_mach": 0.001404407346967487,
+      "steps": 3,
+      "wall_s": 0.050997526
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.000689246227866725,
+    "split": {
+      "final_mass": 197376.0323541385,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.00546412,
+        "readback_s": 0.023717822,
+        "setup_s": 0.014019378,
+        "solve_s": 0.005774371
+      },
+      "initial_mass": 197376.01397107277,
+      "mass_drift": 9.313728321913572e-08,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 5,
+      "wall_s": 0.053040191
+    },
+    "split_equal": true,
+    "timestep_s": 0.012589099609655497,
+    "total_s": 0.405458053
+  },
+  "large-corrected-cpu": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "cpu",
+    "case": "large",
+    "construction_s": 0.062750314,
+    "density_kg_m3": 1060.0,
+    "dimensions": [
+      192,
+      192,
+      192
+    ],
+    "dynamic_viscosity_pa_s": 0.004,
+    "fluid_cells": 197376,
+    "full": {
+      "final_mass": 197376.00294102798,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": -5.24913446042774e-13,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 8,
+      "wall_s": 0.108282203
+    },
+    "identity": null,
+    "mode": "corrected",
+    "one": {
+      "final_mass": 197376.00294113148,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": -5.551115123125783e-16,
+      "maximum_mach": 0.0005974022227929212,
+      "steps": 1,
+      "wall_s": 0.039929919
+    },
+    "part": {
+      "final_mass": 197376.0029411701,
+      "gpu": null,
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.9517720772910252e-13,
+      "maximum_mach": 0.0014044075088675673,
+      "steps": 3,
+      "wall_s": 0.062945434
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.000689246227866725,
+    "split": {
+      "final_mass": 197376.00294102798,
+      "gpu": null,
+      "initial_mass": 197376.0029411701,
+      "mass_drift": -7.19979631469414e-13,
+      "maximum_mach": 0.003516930554619921,
+      "steps": 5,
+      "wall_s": 0.077392793
+    },
+    "split_equal": true,
+    "timestep_s": 0.012589099609655497,
+    "total_s": 0.459557196
+  },
+  "large-corrected-vulkan": {
+    "acceleration_x_m_s2": 0.001,
+    "backend": "vulkan",
+    "case": "large",
+    "construction_s": 0.0629369,
+    "density_kg_m3": 1060.0,
+    "dimensions": [
+      192,
+      192,
+      192
+    ],
+    "dynamic_viscosity_pa_s": 0.004,
+    "fluid_cells": 197376,
+    "full": {
+      "final_mass": 197376.00294115234,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.01311748,
+        "readback_s": 0.023823878,
+        "setup_s": 0.015105675,
+        "solve_s": 0.014724425
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 1.0502709812953981e-13,
+      "maximum_mach": 0.003516930296015231,
+      "steps": 8,
+      "wall_s": 0.063041184
+    },
+    "identity": {
+      "backend": "Vulkan",
+      "device": 29695,
+      "device_type": "DiscreteGpu",
+      "driver": "radv",
+      "driver_info": "Mesa 26.2.3-arch3.1",
+      "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+      "timestamp_queries": true,
+      "vendor": 4098
+    },
+    "mode": "corrected",
+    "one": {
+      "final_mass": 197376.00294113148,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.00104972,
+        "readback_s": 0.024552649,
+        "setup_s": 0.01902578,
+        "solve_s": 0.001334013
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": -5.551115123125783e-16,
+      "maximum_mach": 0.0005974022227929212,
+      "steps": 1,
+      "wall_s": 0.054226464
+    },
+    "part": {
+      "final_mass": 197376.00294119018,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.00448156,
+        "readback_s": 0.023783708,
+        "setup_s": 0.013409608,
+        "solve_s": 0.004998488
+      },
+      "initial_mass": 197376.0029411316,
+      "mass_drift": 2.9687363678476686e-13,
+      "maximum_mach": 0.0014044075088675673,
+      "steps": 3,
+      "wall_s": 0.051411985
+    },
+    "schema": "sparse-voxel-vulkan-v1",
+    "spacing_m": 0.000689246227866725,
+    "split": {
+      "final_mass": 197376.00294115234,
+      "gpu": {
+        "allocated_buffer_bytes": 60002392,
+        "chunks": 1,
+        "device_s": 0.007847040000000001,
+        "readback_s": 0.023428412,
+        "setup_s": 0.013643939,
+        "solve_s": 0.008154779
+      },
+      "initial_mass": 197376.00294119018,
+      "mass_drift": -1.9173551635276453e-13,
+      "maximum_mach": 0.003516930296015231,
+      "steps": 5,
+      "wall_s": 0.054741774
+    },
+    "split_equal": true,
+    "timestep_s": 0.012589099609655497,
+    "total_s": 0.477504926
+  }
+}

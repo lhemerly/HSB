@@ -1,0 +1,103 @@
+{
+  "status": "passed",
+  "run_sha256": "cc0924de7bc29f947ae7f643a15a7997c45b5418f142b2f957abe861824817cf",
+  "script_sha256": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a",
+  "cases": {
+    "steady-channel-8-91": {
+      "final_exact": true,
+      "steps_checked": 91,
+      "selected_independent_steps": [
+        {
+          "step": 0,
+          "max_normalized_difference": 0.0,
+          "boundary_pressure_error_pa": 3.406257989557737e-08
+        },
+        {
+          "step": 45,
+          "max_normalized_difference": 3.214980245661859e-22,
+          "boundary_pressure_error_pa": 3.9917085831175925e-08
+        },
+        {
+          "step": 90,
+          "max_normalized_difference": 2.024246821342652e-22,
+          "boundary_pressure_error_pa": 1.0378442311109737e-07
+        }
+      ],
+      "maximum_archive_exchange_difference_over_initial_mass": 0.0,
+      "maximum_relative_step_residual": 1.096754134725864e-16
+    },
+    "steady-channel-16-363": {
+      "final_exact": true,
+      "steps_checked": 363,
+      "selected_independent_steps": [
+        {
+          "step": 0,
+          "max_normalized_difference": 7.990876742102836e-16,
+          "boundary_pressure_error_pa": 3.387567995560836e-08
+        },
+        {
+          "step": 181,
+          "max_normalized_difference": 2.8538845541531086e-15,
+          "boundary_pressure_error_pa": 1.355027197669223e-07
+        },
+        {
+          "step": 362,
+          "max_normalized_difference": 1.4840199663905267e-15,
+          "boundary_pressure_error_pa": 2.0113684967570933e-07
+        }
+      ],
+      "maximum_archive_exchange_difference_over_initial_mass": 0.0,
+      "maximum_relative_step_residual": 4.343414940912169e-15
+    },
+    "steady-channel-32-1450": {
+      "final_exact": true,
+      "steps_checked": 1450,
+      "selected_independent_steps": [
+        {
+          "step": 0,
+          "max_normalized_difference": 6.414010398043762e-14,
+          "boundary_pressure_error_pa": 3.483812349713844e-08
+        },
+        {
+          "step": 725,
+          "max_normalized_difference": 6.243538360886453e-14,
+          "boundary_pressure_error_pa": 2.2116929915272365e-07
+        },
+        {
+          "step": 1449,
+          "max_normalized_difference": 1.129377246167174e-14,
+          "boundary_pressure_error_pa": 4.716342930921602e-07
+        }
+      ],
+      "maximum_archive_exchange_difference_over_initial_mass": 0.0,
+      "maximum_relative_step_residual": 1.2805794115795368e-13
+    },
+    "pulse-cpu-16-363-182": {
+      "final_exact": true,
+      "steps_checked": 182,
+      "selected_independent_steps": [
+        {
+          "step": 0,
+          "max_normalized_difference": 7.990876742102836e-16,
+          "boundary_pressure_error_pa": 5.293074992196445e-08
+        },
+        {
+          "step": 91,
+          "max_normalized_difference": 3.652972224961296e-15,
+          "boundary_pressure_error_pa": 3.6257563687525085e-08
+        },
+        {
+          "step": 181,
+          "max_normalized_difference": 1.5981753416163763e-15,
+          "boundary_pressure_error_pa": 3.62575636736473e-08
+        }
+      ],
+      "maximum_archive_exchange_difference_over_initial_mass": 0.0,
+      "maximum_relative_step_residual": 1.186499226913574e-14
+    }
+  },
+  "wall_seconds": 0.22102188700227998,
+  "peak_rss_kib": 65024,
+  "output_bytes": 23828836,
+  "scope": "Replay of already observed aligned channel fields; sampled independent transfer and storage checks, no anatomical boundary validation."
+}

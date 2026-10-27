@@ -1,0 +1,97 @@
+{
+  "schema": "fractional-angle-f64-run-v1",
+  "source_sha256": {
+    "docs/fractional-angle-f64-diagnostic-plan.md": "b7e5f019d443660e36e1563aa102722526d18b905969c2b299e959ca68fbc73b",
+    "scripts/fractional_angle_f64_solver.py": "84f310ac33a695e1310ba80beda0c37d8989ef44c344dd14ea9d44528d6eabe7",
+    "scripts/run_fractional_angle_f64_diagnostic.py": "e0343717bbbc48972ff5a4668d2bc10a2c0441a14064942869bcdc158d566b59",
+    "scripts/audit_fractional_angle_f64_diagnostic.py": "3e3e4933db8b4dcd7915b5a4b2c8e3f3cce3a77a15bc11518d7e6678f89e27a3",
+    "scripts/audit_fractional_angle_holdout.py": "340ddfa3d37b123cdf3f85fdd3f5e4393fe8e42e78d2a1664fb685793859efec",
+    "scripts/run_fractional_angle_holdout.py": "d3af5104c424476efd1b0c9f5243e2ace3493ba5b6c081dfc7e2969d5835930b",
+    "scripts/audit_sparse_pressure_vulkan.py": "15babdf25ad2f3f9d21882eee671d527a98ad3041596d2e5fbe5086b74b3ebb6",
+    "scripts/audit_sparse_pressure_replay.py": "4c8314ff7c0b8af3e4a62cc3a1208cbb4c642dbfc85be0e4018048931e81487a"
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "holdout_run_sha256": "488fb743b3f4d03a7c9fa330e33b88878f2d41f90ec406239104ec7252752eba",
+  "holdout_audit_sha256": "6c3172947dd678b15a7522f62884e2caa09a6890d5329360efdc82148cfa66eb",
+  "timestep_run_sha256": "3dfc8c0b0df526fd1a7203dc3c471eef7ddc740800b577a296ba0cb8a1c89312",
+  "timestep_audit_sha256": "44bf02a3616ec10474640b43e03c1f98467fb6f1a1c6655d56fcbccb360490c8",
+  "cases": {
+    "1x": {
+      "input_case": "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-holdout-v1/fractional-16-cpu",
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/sources/scripts/fractional_angle_f64_solver.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-holdout-v1/fractional-16-cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/1x"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 43228,
+      "cpu_user_seconds": 0.616736,
+      "cpu_system_seconds": 0.20987899999999998,
+      "wall_seconds": 0.8499859730072785,
+      "outputs": {
+        "one.f64": "8de051767f7047afda1fd7dea478fba26ba99fef69fc9ccb25c18e849b791106",
+        "before-final.f64": "5a423d7e4285e8bc39c653d5714ce628f9c031c47913d009db6172b71f7f4296",
+        "final.f64": "a272efafff63309859c2cf4c784faa1611dac862708c90cb50ec016c4b4c6964",
+        "ledger.f64": "d4ac271794bcd991583696c92c796d629fc8b6ed9da43d9cd56a416c623e68ef",
+        "report.json": "21ebd05ba6f5b5a7714182056651adbaf222f9ce5573aabc66ef973d0fefd036"
+      },
+      "stdout_sha256": "8dce6d377385754044137a51c44271419df74215c2172b468b523db487028464",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "2x": {
+      "input_case": "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-2x-cpu",
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/sources/scripts/fractional_angle_f64_solver.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-2x-cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/2x"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 43188,
+      "cpu_user_seconds": 1.138263,
+      "cpu_system_seconds": 0.416863,
+      "wall_seconds": 1.576664508000249,
+      "outputs": {
+        "one.f64": "55c45d9a2fba4c745fe804758583acc98db01152bf4f1d67cc390e8243bf322d",
+        "before-final.f64": "ccd6c86ed1585c0ccf5a859fa4b3987f73222b7d16c0e5ccf9f5f28da01d39fc",
+        "final.f64": "1aae670fb2ec782bf2e2703254b1ff2dacb2e54cf926bc17f619fab9167d2f24",
+        "ledger.f64": "2cce50ae9d4d070bab43aae02e79a9d7bfb32552f0103c77029c0d322a970382",
+        "report.json": "7eb29ed46efc0123a43aef8834a7de981125be62e85800b375ab61e75c23e76d"
+      },
+      "stdout_sha256": "e10d3f89ba76ce4d3f3624bf2f3bfafacc00f96bc6f96cf61f98f461f1038009",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "4x": {
+      "input_case": "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-4x-cpu",
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/sources/scripts/fractional_angle_f64_solver.py",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-timestep-v1/fractional-16-4x-cpu",
+        "/home/luizh/Projects/heart/data/direct-flow-validation/fractional-angle-f64-v1/4x"
+      ],
+      "exit_code": 0,
+      "timeout": false,
+      "rss_exceeded": false,
+      "peak_rss_kib": 44056,
+      "cpu_user_seconds": 2.262804,
+      "cpu_system_seconds": 0.768054,
+      "wall_seconds": 3.0709197529940866,
+      "outputs": {
+        "one.f64": "1286e902325c90f84dbfc2737abc3174bc5726bd6a279c6abb51f0bbfd45c147",
+        "before-final.f64": "5283b0fe9d44b3b4e5524a2ec2179025244907d099b71658d73e6c30e25f9d15",
+        "final.f64": "f7b99cf6ec072e99d93bf4fbd43667daa6de175da0cf6452c6ab1f79ec9473dd",
+        "ledger.f64": "5df61d733f39b31425391ea0aceadd4ee60f7520518e538026dbe64e8b75b784",
+        "report.json": "54aeb387b1e185ef3edaa00296ea3867038e828e56aba63ff740155536aadc35"
+      },
+      "stdout_sha256": "1eb217d14dd627c90495069d9606ed3c567e2a36014be9d28c209682fce443c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "campaign_seconds": 5.527961257001152
+}

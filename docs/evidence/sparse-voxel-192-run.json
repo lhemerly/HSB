@@ -1,0 +1,52 @@
+{
+  "schema": "sparse-voxel-192-run-v1",
+  "source_sha256": {
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "docs/sparse-voxel-cpu-plan.md": "afa0de95569e1fda2cfdde2949c4de120a2445d4c982157f433c9653fbd474cb",
+    "crates/hemo-solver-3d/Cargo.toml": "84501a14c33595abb5ae1e403577b6861be31c6c0a57d1be38db49d5adf80833",
+    "crates/hemo-solver-3d/src/lib.rs": "383ebf313ba7a18ccafdb0efae9a14d3ba13d9fd831fd04e176414f4612d9957",
+    "crates/hemo-solver-3d/src/voxel.rs": "cc45a43e783c1b7217cc1781feaab8856d47820973d7c99247f980293e391113",
+    "crates/hemo-solver-3d/src/voxel/sparse.rs": "3a32737396b0185e126c3223c2422b72e4eda8e63e367c502d945b0fb162565d",
+    "crates/hemo-solver-3d/tests/sparse_voxel.rs": "6e8fa722f801bb0181972469eb0b217c7ed1d9d2f9f8a92d9975129db0b23f05",
+    "crates/hemo-solver-3d/examples/sparse_voxel_192.rs": "18f3443a5aa369f0ffd4efdb02f443baab3ee0824c77ebc5d3cce5ec556a5472",
+    "scripts/run_sparse_voxel_192.py": "a82b70af2f3f9c535ac2c5288c5a29f8d30920e7e2f844e686f24f0be6648f25"
+  },
+  "binary_sha256": "b88083f93969d80d586e25a20237e84675d93e04e9c3c972e19dcca9c229d49d",
+  "prior_run_sha256": "5b4da525093eabead4bc2877fe362ca15d626294030fa36519a33b6822914718",
+  "prior_audit_sha256": "5b0631995fa8b78084593abefdf0a7bb26b54e78c78e9f98e63fa0080f347027",
+  "inputs": {
+    "mask.u8": "2549f41cf6e43e6d5f8a223c0355d9b747e40c6b832a3f805c577ad2ebea917e",
+    "boundary.bin": "03fc60dd147a10ed0971667e6a42298fba156a4038510abcc03492ffeb86eae2",
+    "fluid.bin": "f93ff849f1000c917fecc929430a9876467932713c658b8d16eef77d0e1813d2",
+    "report.json": "d15e624071fee168bbde68961cf624a5670e7e1d7c245214754e7f981d59a50c"
+  },
+  "command": [
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/sparse-voxel-192-v3/sparse_voxel_192",
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/tetra-voxel-192-v1/grid-192",
+    "/home/luizh/Projects/heart/data/coronary-healthy-validation/sparse-voxel-192-v3/result"
+  ],
+  "exit_code": 0,
+  "timeout": false,
+  "rss_exceeded": false,
+  "peak_rss_kib": 143776,
+  "cpu_user_seconds": 0.573263,
+  "cpu_system_seconds": 0.058892999999999994,
+  "wall_seconds": 0.46915488300146535,
+  "campaign_seconds": 0.5212224569986574,
+  "outputs": {
+    "barriers.u32": "767906c4edcab596367e19cfb4a8d11113654a459d7ae3413b7bc750b4a80007",
+    "indices.u32": "2c09617b8fda2538437f4fdaa097246fc236c7f6ac3036f527d8780e9df2c6ff",
+    "sources.u32": "36ff77fcb013ce2105502d559072e73047dd6559862971ed12bf851b0830abbd",
+    "legacy-full.f32": "1b266b13e5a338f1980861fd58f8fcac9f9a51d470d66a2e790c47ecdab2884a",
+    "legacy-split.f32": "1b266b13e5a338f1980861fd58f8fcac9f9a51d470d66a2e790c47ecdab2884a",
+    "legacy-fields.f64": "950e5826b5dd36043d584d03f5a6c374e73ebd45048222db9bf7459953f18a06",
+    "corrected-full.f32": "c8722372c5cceb8edbea171881d36aca18f89371690611d448323f5287a6831e",
+    "corrected-split.f32": "c8722372c5cceb8edbea171881d36aca18f89371690611d448323f5287a6831e",
+    "corrected-fields.f64": "ee0b1e095be0ae16285e8ca9ff5a00b32f3f7ab3f858b7909bcf11ba875d02c5",
+    "report.json": "2b5d98aa9a40574ae0c6b401eb20632eea4148a803ca6f0cdf44c47220acc583"
+  },
+  "stdout_sha256": "0ac1b436411d422dfecca984b153170fc6c641de2e6f284e30bd963a66404d0c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "resource_passed": true
+}

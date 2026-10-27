@@ -1,0 +1,8 @@
+{
+  "status": "failed_first_step_check",
+  "exit_code": 1,
+  "run_sha256": "75962648d87196d3cd3a20e7020f4861a92be721f28deac633c0023796f5a499",
+  "audit_source_sha256": "e36de72b15082200496ddca3f8689032008e4f75ae54637c0c4cb3636e7fdd44",
+  "reason": "The first audit passed an interpolated f64 ghost target through a helper that casts its pressure target to f32, so its first-step result exceeded the predeclared 1e-12 population tolerance.",
+  "resolution": "A separate v2 audit uses the existing component-wise f64 fractional-boundary reconstruction without the extra target rounding. The simulations and saved outputs were not changed."
+}

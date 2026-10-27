@@ -1,0 +1,296 @@
+{
+  "inputs": {
+    "data/coronary-healthy-validation/prepared-v5/mesh.npz": "85703398c7e639cb95fefb8bae67cb1963a8d186d9c41510972ce72d0955db60",
+    "data/coronary-healthy-validation/prepared-v5/native-source.vtu": "21d2c1f2a736b2780a54b3b920b54f9f50bf5998958c4bfa357b7ec9b95e3b8d",
+    "data/coronary-healthy-validation/prepared-v5/preparation.json": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+    "data/coronary-healthy-validation/tetra-voxel-links-v3/face-labels.u32": "395f6fdc1403c0510a582f1a5b38a39b16571671cbb444cd98beee27c3a4537c",
+    "data/coronary-healthy-validation/tetra-voxel-connectivity-v2/tetra_voxel_connectivity": "c4f808a74cfd1e469b4e616f31ee9399f4b97982bd927053aea8981edc73d802"
+  },
+  "source_sha256": {
+    "crates/hemo-geom/src/spatial.rs": "b5d71826b4e0a155e3f796b4d815a91277f322d61a24e266125b189f5fb60bf5",
+    "crates/hemo-geom/src/voxel_links.rs": "e539aec9b950a24ae14166a7c2e0466101187050dee21dd9f11bcc7ad7e1d960",
+    "crates/hemo-geom/src/voxel_map.rs": "f1973cb43b4a413b12daf87cce044fff83ca4ff9995c062d21f4ac80207e7db0",
+    "crates/hemo-fields/examples/tetra_voxel_connectivity.rs": "b5faa300b8d38ab7731fc9469da65715625e8881fc0e4f5170dc498209a4d657",
+    "scripts/run_tetra_voxel_connectivity.py": "041646353f6ce4bb7023a475f020e3d273c305435d5faf77b14afd7e3037f4e3",
+    "docs/tetra-voxel-connectivity-refinement-plan.md": "d649b9f04b687ff8c9d13643311b02c73135cdbaf20150126fe34206e4953387"
+  },
+  "limits": {
+    "seconds": 180,
+    "address_space_bytes": 6442450944,
+    "file_bytes": 104857600,
+    "candidate_tests": 50000000,
+    "trace_work_each": 150000000,
+    "links_each": 2000000
+  },
+  "grids": {
+    "48": {
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_kib": 800444,
+      "wall_seconds": 3.805400829005521,
+      "output_sha256": {
+        "mask.u8": "38fa5e7e4cdab2d4fc4cb772dbcb05fd14c0905d7010ab8235ffc92ac532d4b7",
+        "boundary.bin": "b5159ec114f27c5da2b7e709ac6771b772646d84e02831cba914ac6b0a34b133",
+        "fluid.bin": "1a88a3e6a6951c7876c99c04f1e9331b7217b9568491814956f0abecb33ec7a7",
+        "report.json": "e3edf9f2f302561d0e2c1ecea541c55d158abff57fbe580e460b3eb3bc0be913"
+      },
+      "report": {
+        "boundary_counts": {
+          "1": 7909,
+          "10": 1,
+          "14": 1,
+          "17": 1,
+          "2": 669,
+          "23": 1,
+          "3": 601,
+          "32": 7,
+          "4": 2,
+          "7": 2,
+          "8": 4
+        },
+        "boundary_faces": 221382,
+        "boundary_work": 680025,
+        "candidate_tests": 26837,
+        "fluid_centers": 2803,
+        "fluid_counts": [
+          20618,
+          10,
+          0,
+          0,
+          0
+        ],
+        "fluid_work": 611371,
+        "grid": 48,
+        "metres_per_source_unit_assumed": 0.01,
+        "origin_m": [
+          -0.10219354339267897,
+          0.1440749674258025,
+          -0.23139079757358716
+        ],
+        "outer_face_fluid_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_units_verified": false,
+        "sampled_volume_m3": 6.46745773773896e-05,
+        "schema": "tetra-voxel-connectivity-v1",
+        "source_volume_m3": 6.460549635508638e-05,
+        "spacing_m": 0.00284688659336256,
+        "wall_seconds": 3.702819618
+      },
+      "previous_mask_identical": true,
+      "previous_boundary_counts_identical": true
+    },
+    "72": {
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_kib": 800468,
+      "wall_seconds": 3.9058961979753803,
+      "output_sha256": {
+        "mask.u8": "47938e723a5a2c7e0a7306a50c6c20213b1c4171d467e82e8db8230235633709",
+        "boundary.bin": "17f78e1f68419f2d01c23af600b9efc53b682c1571171d6816d8134aab8c222a",
+        "fluid.bin": "8f80c8eb99c6b69a56ce3696808699dfa843e94709be79ef5b3fad1c3538cda4",
+        "report.json": "c99e176c958fd251fececc2c0c40e9d58a605d507a5edc209c37f28180083519"
+      },
+      "report": {
+        "boundary_counts": {
+          "1": 20055,
+          "13": 1,
+          "14": 1,
+          "19": 1,
+          "2": 1576,
+          "21": 5,
+          "25": 9,
+          "26": 4,
+          "27": 3,
+          "3": 1418,
+          "32": 7,
+          "5": 1,
+          "6": 1
+        },
+        "boundary_faces": 221382,
+        "boundary_work": 1678153,
+        "candidate_tests": 93415,
+        "fluid_centers": 9890,
+        "fluid_counts": [
+          77443,
+          26,
+          0,
+          0,
+          0
+        ],
+        "fluid_work": 2210531,
+        "grid": 72,
+        "metres_per_source_unit_assumed": 0.01,
+        "origin_m": [
+          -0.10121746798924038,
+          0.14505104282924108,
+          -0.23041472217014858
+        ],
+        "outer_face_fluid_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_units_verified": false,
+        "sampled_volume_m3": 6.475691759148031e-05,
+        "schema": "tetra-voxel-connectivity-v1",
+        "source_volume_m3": 6.460549635508638e-05,
+        "spacing_m": 0.0018708111899239678,
+        "wall_seconds": 3.782792279
+      }
+    },
+    "96": {
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_kib": 800528,
+      "wall_seconds": 4.306727943010628,
+      "output_sha256": {
+        "mask.u8": "ce62b06f6e86a0060552714c7861ed5f1c3dbdf6c91ce546d2fdcc452d0caa83",
+        "boundary.bin": "a1260f19dcbed80be0a66a0567ed389e9f2d7f1df3db92bf3c9c241d35aa66af",
+        "fluid.bin": "bffc53f69e6d53171ef3ac1746fbd2376802fae95b0861ef4d24751e5b8a040d",
+        "report.json": "8b96464decba668710ee9a8259465199f5b8d3fcc9614159d12bac232d44c88b"
+      },
+      "report": {
+        "boundary_counts": {
+          "1": 38207,
+          "11": 1,
+          "12": 1,
+          "15": 1,
+          "17": 1,
+          "18": 2,
+          "2": 2840,
+          "20": 3,
+          "22": 1,
+          "24": 2,
+          "25": 3,
+          "26": 3,
+          "27": 1,
+          "3": 2550,
+          "32": 5,
+          "5": 2,
+          "6": 1,
+          "7": 3,
+          "8": 1,
+          "9": 2
+        },
+        "boundary_faces": 221382,
+        "boundary_work": 3101402,
+        "candidate_tests": 225829,
+        "fluid_centers": 23892,
+        "fluid_counts": [
+          193185,
+          28,
+          0,
+          0,
+          0
+        ],
+        "fluid_work": 5489166,
+        "grid": 96,
+        "metres_per_source_unit_assumed": 0.01,
+        "origin_m": [
+          -0.10073981406840872,
+          0.14552869675007274,
+          -0.22993706824931692
+        ],
+        "outer_face_fluid_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_units_verified": false,
+        "sampled_volume_m3": 6.46030380833222e-05,
+        "schema": "tetra-voxel-connectivity-v1",
+        "source_volume_m3": 6.460549635508638e-05,
+        "spacing_m": 0.0013931572690923165,
+        "wall_seconds": 4.196448118
+      }
+    },
+    "144": {
+      "exit_code": 0,
+      "timeout": false,
+      "peak_rss_kib": 800444,
+      "wall_seconds": 4.506279841996729,
+      "output_sha256": {
+        "mask.u8": "24493028f8f6bbfdac7853b2b4484cad24e2e1070303b95328828d5c2610dc4f",
+        "boundary.bin": "7b50762f6e4601559e954ffe6697a2569892d13cf9c838d800e359d1f15b6fba",
+        "fluid.bin": "442c695256df3ee561f870c11cc91a93058860c00f3e0acec6527e7329d22c5c",
+        "report.json": "b04e3f21bc9011eb978ba8786cbdcfe5c5c3faced18e176f1dfb77c73e7ae4e8"
+      },
+      "report": {
+        "boundary_counts": {
+          "1": 91817,
+          "10": 4,
+          "11": 3,
+          "12": 12,
+          "13": 6,
+          "14": 4,
+          "15": 4,
+          "16": 7,
+          "17": 3,
+          "18": 4,
+          "2": 6542,
+          "20": 12,
+          "21": 6,
+          "22": 3,
+          "23": 8,
+          "24": 6,
+          "25": 18,
+          "26": 7,
+          "27": 8,
+          "3": 5904,
+          "32": 2,
+          "4": 9,
+          "5": 6,
+          "6": 9,
+          "7": 7,
+          "8": 4,
+          "9": 1
+        },
+        "boundary_faces": 221382,
+        "boundary_work": 7167300,
+        "candidate_tests": 779267,
+        "fluid_centers": 82356,
+        "fluid_counts": [
+          688964,
+          32,
+          0,
+          0,
+          0
+        ],
+        "fluid_work": 19098918,
+        "grid": 144,
+        "metres_per_source_unit_assumed": 0.01,
+        "origin_m": [
+          -0.10026888766758879,
+          0.14599962315089268,
+          -0.22946614184849698
+        ],
+        "outer_face_fluid_counts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "physical_units_verified": false,
+        "sampled_volume_m3": 6.459727657944722e-05,
+        "schema": "tetra-voxel-connectivity-v1",
+        "source_volume_m3": 6.460549635508638e-05,
+        "spacing_m": 0.0009222308682723785,
+        "wall_seconds": 4.407918674
+      }
+    }
+  }
+}

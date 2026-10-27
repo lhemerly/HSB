@@ -49,3 +49,71 @@ required-features = ["spectral-pressure"]
 [[example]]
 name = "translated_abc_pressure"
 required-features = ["gpu", "spectral-pressure"]
+
+[[example]]
+name = "oblique_pressure_channel"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_rest_correction_replay"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_periodic_plug"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_matched_walls"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_cap_wall_phase"
+required-features = ["gpu"]
+
+[[example]]
+name = "oblique_wall_isolation"
+required-features = ["gpu"]
+
+[[example]]
+name = "oblique_multi_axis_channel"
+required-features = ["gpu"]
+
+[[example]]
+name = "oblique_diagonal_channel"
+required-features = ["gpu"]
+
+[[example]]
+name = "oblique_cap_oracle_channel"
+required-features = ["gpu"]
+
+[[example]]
+name = "oblique_fractional_channel"
+required-features = ["gpu"]
+
+[[example]]
+name = "fractional_angle_holdout"
+required-features = ["gpu"]
+
+[[example]]
+name = "fractional_angle_holdout_probe"
+required-features = ["gpu"]
+
+[[example]]
+name = "fractional_angle_timestep"
+required-features = ["gpu"]
+
+[[example]]
+name = "fractional_bound_sensitivity"
+required-features = ["gpu"]
+
+[[example]]
+name = "fractional_pressure_reversal"
+required-features = ["gpu"]
+
+[[example]]
+name = "angle_wall_timestep_control"
+required-features = ["gpu"]
+
+[[example]]
+name = "aligned_pressure_timestep_control"
+required-features = ["gpu"]

@@ -1,0 +1,1701 @@
+{
+  "schema": "voxel-barrier-rest-correction-audit-v2",
+  "overall_passed": true,
+  "gates": {
+    "p-n4-d1-legacy_cpu_vulkan_parity": true,
+    "p-n4-d1-corrected_cpu_vulkan_parity": true,
+    "p-n8-d1-legacy_cpu_vulkan_parity": true,
+    "p-n8-d1-corrected_cpu_vulkan_parity": true,
+    "p-n16-d1-legacy_cpu_vulkan_parity": true,
+    "p-n16-d1-corrected_cpu_vulkan_parity": true,
+    "p-n16-d2-legacy_cpu_vulkan_parity": true,
+    "p-n16-d2-corrected_cpu_vulkan_parity": true,
+    "m-n8-d1-legacy_cpu_vulkan_parity": true,
+    "m-n8-d1-corrected_cpu_vulkan_parity": true,
+    "cpu_fine_profile": true,
+    "cpu_fine_flow": true,
+    "cpu_profile_refines": true,
+    "cpu_mass_and_commit": true,
+    "cpu_transverse": true,
+    "cpu_symmetry": true,
+    "cpu_time_sensitivity": true,
+    "cpu_mass_reduction_10x": true,
+    "cpu_legacy_reverse_holdout": true,
+    "cpu_corrected_reverse_holdout": true,
+    "vulkan_fine_profile": true,
+    "vulkan_fine_flow": true,
+    "vulkan_profile_refines": true,
+    "vulkan_mass_and_commit": true,
+    "vulkan_transverse": true,
+    "vulkan_symmetry": true,
+    "vulkan_time_sensitivity": true,
+    "vulkan_mass_reduction_10x": true,
+    "vulkan_legacy_reverse_holdout": true,
+    "vulkan_corrected_reverse_holdout": true,
+    "all_zero_transfers": true,
+    "legacy_bitwise_replay": true
+  },
+  "cases": {
+    "p-n4-d1-legacy-cpu": {
+      "n": 4,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.0239231536066617,
+      "flow_relative_error": 0.057501283916366885,
+      "mass_drift": 3.5763148735767913e-06,
+      "max_transverse_m_s": 1.534766780416026e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 2.267275644986732e-09,
+      "initial_relative_density_error": 2.60770320892334e-08,
+      "profile_reference_norm": 0.0073153850614219714,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0005687470284428208,
+        0.0011937426966325568,
+        0.0011937425220161916,
+        0.0005687470721046993
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 128.0004611061761,
+          "initial_mass_lattice": 128.0000033378601,
+          "maximum_mach": 0.0005169056656428604
+        },
+        "dimensions": [
+          4,
+          8,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 4,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.25,
+        "steps": 192,
+        "timestep_s": 0.0625,
+        "timing": {
+          "trial_wall_seconds": 0.003755197
+        },
+        "total_seconds": 0.003947155,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n4-d1-legacy-vulkan": {
+      "n": 4,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.02392317319998432,
+      "flow_relative_error": 0.05750130541579557,
+      "mass_drift": 3.5766371579981637e-06,
+      "max_transverse_m_s": 8.569114521270692e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 2.267275644986732e-09,
+      "initial_relative_density_error": 2.60770320892334e-08,
+      "profile_reference_norm": 0.0073153850614219714,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0005687470246337656,
+        0.0011937426671599983,
+        0.0011937426744315768,
+        0.0005687470246351824
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 128.00046114742804,
+          "initial_mass_lattice": 128.0000033378601,
+          "maximum_mach": 0.0005169057756115
+        },
+        "dimensions": [
+          4,
+          8,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 4,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.25,
+        "steps": 192,
+        "timestep_s": 0.0625,
+        "timing": {
+          "allocated_buffer_bytes": 29848,
+          "chunks": 3,
+          "device_seconds": 0.0038033200000000002,
+          "input_setup_seconds": 0.000917519,
+          "readback_seconds": 0.000441502,
+          "solve_seconds": 0.012703069,
+          "trial_wall_seconds": 0.033573652
+        },
+        "total_seconds": 0.040110772,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n4-d1-corrected-cpu": {
+      "n": 4,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.023923667184810676,
+      "flow_relative_error": 0.057501847467714695,
+      "mass_drift": 1.128119819782114e-11,
+      "max_transverse_m_s": 1.5338618863885233e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 2.267275644986732e-09,
+      "initial_relative_density_error": 2.60770320892334e-08,
+      "profile_reference_norm": 0.0073153850614219714,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0005687472554199757,
+        0.0011937432743039018,
+        0.0011937434052687952,
+        0.0005687472626947875
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 128.00000333641623,
+          "initial_mass_lattice": 128.0000033378601,
+          "maximum_mach": 0.0005169060230408533
+        },
+        "dimensions": [
+          4,
+          8,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 4,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.25,
+        "steps": 192,
+        "timestep_s": 0.0625,
+        "timing": {
+          "trial_wall_seconds": 0.006816162
+        },
+        "total_seconds": 0.006994482,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n4-d1-corrected-vulkan": {
+      "n": 4,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.023923709921175332,
+      "flow_relative_error": 0.05750189436235109,
+      "mass_drift": 2.422217981745689e-11,
+      "max_transverse_m_s": 2.4589218907341232e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 2.267275644986732e-09,
+      "initial_relative_density_error": 2.60770320892334e-08,
+      "profile_reference_norm": 0.0073153850614219714,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0005687472663133006,
+        0.0011937434052366291,
+        0.0011937433979484697,
+        0.0005687472845034081
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 128.00000334096055,
+          "initial_mass_lattice": 128.0000033378601,
+          "maximum_mach": 0.0005169060505329963
+        },
+        "dimensions": [
+          4,
+          8,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 4,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.25,
+        "steps": 192,
+        "timestep_s": 0.0625,
+        "timing": {
+          "allocated_buffer_bytes": 29848,
+          "chunks": 3,
+          "device_seconds": 0.004182040000000001,
+          "input_setup_seconds": 0.000897301,
+          "readback_seconds": 0.000461496,
+          "solve_seconds": 0.015705018,
+          "trial_wall_seconds": 0.045015272
+        },
+        "total_seconds": 0.068934794,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n8-d1-legacy-cpu": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.00599027513400144,
+      "flow_relative_error": 0.014375227501734367,
+      "mass_drift": 1.4304978265045065e-05,
+      "max_transverse_m_s": 9.140290864990151e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00029843581811893604,
+        0.0007671825431301506,
+        0.00107967989114759,
+        0.0012359284578217636,
+        0.001235928443268207,
+        0.0010796800075629205,
+        0.0007671826486501184,
+        0.0002984358217635285
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.0036658891877,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.0002675863946708259
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "trial_wall_seconds": 0.12680872
+        },
+        "total_seconds": 0.127737694,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n8-d1-legacy-vulkan": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.005990138926577378,
+      "flow_relative_error": 0.014375078277423459,
+      "mass_drift": 1.4304817536725523e-05,
+      "max_transverse_m_s": 1.2891902789280873e-10,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.000298435584435578,
+        0.0007671822122241979,
+        0.0010796799276941039,
+        0.0012359284361936139,
+        0.0012359284361795472,
+        0.001079680014995998,
+        0.0007671823868258389,
+        0.0002984356380926429
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.00366584804124,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.000267586381393941
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "allocated_buffer_bytes": 59832,
+          "chunks": 12,
+          "device_seconds": 0.01379872,
+          "input_setup_seconds": 0.00243738,
+          "readback_seconds": 0.000450047,
+          "solve_seconds": 0.036206483,
+          "trial_wall_seconds": 0.083651665
+        },
+        "total_seconds": 0.098742538,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n8-d1-corrected-cpu": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.005991395669650442,
+      "flow_relative_error": 0.01437645507964569,
+      "mass_drift": 4.766853578530572e-12,
+      "max_transverse_m_s": 1.7561951631089704e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0002984359891701223,
+        0.0007671833396343197,
+        0.001079681370747991,
+        0.001235930237179606,
+        0.001235930288109683,
+        0.0010796812907153126,
+        0.0007671833432724489,
+        0.0002984359564285242
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.00000381347735,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.0002675867797002019
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "trial_wall_seconds": 0.024406
+        },
+        "total_seconds": 0.02468049,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n8-d1-corrected-vulkan": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.0059909351472787805,
+      "flow_relative_error": 0.014375950573300766,
+      "mass_drift": 1.0835776720341528e-13,
+      "max_transverse_m_s": 1.4993284168374808e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0002984358982202347,
+        0.0007671829612784374,
+        0.001079680599505982,
+        0.0012359296114229064,
+        0.0012359295896007488,
+        0.0010796808105061314,
+        0.000767183077694125,
+        0.0002984359036776259
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.0000038147249,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.0002675866203777687
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "allocated_buffer_bytes": 59832,
+          "chunks": 12,
+          "device_seconds": 0.01271712,
+          "input_setup_seconds": 0.000728754,
+          "readback_seconds": 0.000435802,
+          "solve_seconds": 0.027762674,
+          "trial_wall_seconds": 0.048057457
+        },
+        "total_seconds": 0.056868045,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d1-legacy-cpu": {
+      "n": 16,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.001489093238274881,
+      "flow_relative_error": 0.0035843518822797904,
+      "mass_drift": 5.7221679870878006e-05,
+      "max_transverse_m_s": 5.49303359620912e-10,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 1.64985776152093e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00015273229280583366,
+        0.00042616573281617715,
+        0.0006605367485263223,
+        0.0008558455177602959,
+        0.0010120924610989132,
+        0.0011292782170171244,
+        0.0012074012976285016,
+        0.0012464628342943142,
+        0.0012464630671131884,
+        0.001207401261270392,
+        0.0011292780860676353,
+        0.0010120925556826711,
+        0.0008558453467592572,
+        0.0006605365120617256,
+        0.00042616568187509154,
+        0.0001527323273575581
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0293051299241,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 0.00013493359462642818
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 3072,
+        "timestep_s": 0.00390625,
+        "timing": {
+          "trial_wall_seconds": 0.169581294
+        },
+        "total_seconds": 0.16994987,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d1-legacy-vulkan": {
+      "n": 16,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.001488016090152152,
+      "flow_relative_error": 0.003583169838952127,
+      "mass_drift": 5.7221637545623594e-05,
+      "max_transverse_m_s": 1.673374473099527e-10,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 1.64985776152093e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00015273213183190524,
+        0.0004261652830930621,
+        0.0006605357172430655,
+        0.0008558441972687904,
+        0.0010120909296443452,
+        0.0011292764709547767,
+        0.0012073996679716826,
+        0.001246460950004978,
+        0.0012464610809644363,
+        0.001207400031753264,
+        0.001129276878383161,
+        0.0010120917481436474,
+        0.0008558448993560882,
+        0.0006605363793194098,
+        0.000426165564580837,
+        0.00015273224915544903
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0293051082549,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 0.0001349333839914733
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 3072,
+        "timestep_s": 0.00390625,
+        "timing": {
+          "allocated_buffer_bytes": 120376,
+          "chunks": 48,
+          "device_seconds": 0.04228768,
+          "input_setup_seconds": 0.000700001,
+          "readback_seconds": 0.00053381,
+          "solve_seconds": 0.079920921,
+          "trial_wall_seconds": 0.106193697
+        },
+        "total_seconds": 0.112154005,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d1-corrected-cpu": {
+      "n": 16,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.001478409074546945,
+      "flow_relative_error": 0.003572625080276559,
+      "mass_drift": 1.8829382497642655e-13,
+      "max_transverse_m_s": 1.2276623978699863e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 1.64985776152093e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00015273063971062468,
+        0.00042616072169000016,
+        0.000660528404257859,
+        0.0008558342285727929,
+        0.0010120789986103624,
+        0.001129263147303294,
+        0.0012073865655111025,
+        0.0012464486274921234,
+        0.0012464496097462888,
+        0.001207388755579992,
+        0.0011292659849310887,
+        0.0010120812687120305,
+        0.0008558356182812784,
+        0.0006605291645937759,
+        0.0004261610709356834,
+        0.00015273077795382653
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000076294914,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 0.00013493213333965671
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 3072,
+        "timestep_s": 0.00390625,
+        "timing": {
+          "trial_wall_seconds": 0.140534414
+        },
+        "total_seconds": 0.14089727,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d1-corrected-vulkan": {
+      "n": 16,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.00148027597713507,
+      "flow_relative_error": 0.003574676436705948,
+      "mass_drift": 6.981082378842984e-13,
+      "max_transverse_m_s": 7.345901555255956e-12,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 1.64985776152093e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00015273089800727714,
+        0.0004261614893035073,
+        0.0006605298885566419,
+        0.0008558367969783774,
+        0.0010120825492730347,
+        0.0011292671054228068,
+        0.0012073900143111118,
+        0.0012464516906786523,
+        0.0012464516906806745,
+        0.0012073900143138333,
+        0.0011292671054263749,
+        0.0010120825419998893,
+        0.0008558369061226038,
+        0.0006605298812796329,
+        0.00042616146383648993,
+        0.00015273089891659793
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000076297536,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 0.00013493235055896195
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 3072,
+        "timestep_s": 0.00390625,
+        "timing": {
+          "allocated_buffer_bytes": 120376,
+          "chunks": 48,
+          "device_seconds": 0.04014128,
+          "input_setup_seconds": 0.000854515,
+          "readback_seconds": 0.000597825,
+          "solve_seconds": 0.07430963,
+          "trial_wall_seconds": 0.095069024
+        },
+        "total_seconds": 0.101047889,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d2-legacy-cpu": {
+      "n": 16,
+      "divisor": 2,
+      "backend": "cpu",
+      "profile_relative_l2": 0.0025392458606064675,
+      "flow_relative_error": 0.0008284492035888213,
+      "mass_drift": 0.0001408658025148224,
+      "max_transverse_m_s": 4.095787118991304e-09,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 4.5394890690886335e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00014902620841644775,
+        0.0004224691990158275,
+        0.0006568493146498597,
+        0.0008521675957716085,
+        0.0010084228273287412,
+        0.0011256144784316826,
+        0.001203742310770625,
+        0.0012428066878379526,
+        0.001242806655088192,
+        0.0012037421707119691,
+        0.001125613881926574,
+        0.0010084220235896466,
+        0.0008521666428515976,
+        0.0006568486454461105,
+        0.00042246849335032447,
+        0.00014902587376301315
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "legacy",
+        "commit_passed": false,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0721309213568,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 6.726893833289635e-05
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 2,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 6144,
+        "timestep_s": 0.001953125,
+        "timing": {
+          "trial_wall_seconds": 0.23334279
+        },
+        "total_seconds": 0.233730073,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d2-legacy-vulkan": {
+      "n": 16,
+      "divisor": 2,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.0025522720991558445,
+      "flow_relative_error": 0.0008427508760540103,
+      "mass_drift": 0.00014086491665632472,
+      "max_transverse_m_s": 1.6823281922166949e-09,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 4.5394890690886335e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.0001490241424548379,
+        0.00042246326300572244,
+        0.0006568404689465868,
+        0.0008521557020757389,
+        0.0010084081039193839,
+        0.0011255978817527824,
+        0.0012037239553955126,
+        0.0012427871267248034,
+        0.0012427871740238645,
+        0.0012037238734931158,
+        0.0011255978544795187,
+        0.0010084078745905506,
+        0.0008521557383863511,
+        0.0006568410509483617,
+        0.0004224638959243902,
+        0.0001490242152127141
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "legacy",
+        "commit_passed": false,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0721304677973,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 6.726786884933267e-05
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 2,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 6144,
+        "timestep_s": 0.001953125,
+        "timing": {
+          "allocated_buffer_bytes": 121912,
+          "chunks": 96,
+          "device_seconds": 0.07731316,
+          "input_setup_seconds": 0.000677683,
+          "readback_seconds": 0.000589698,
+          "solve_seconds": 0.143146753,
+          "trial_wall_seconds": 0.163648339
+        },
+        "total_seconds": 0.178163558,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d2-corrected-cpu": {
+      "n": 16,
+      "divisor": 2,
+      "backend": "cpu",
+      "profile_relative_l2": 0.002580757840901143,
+      "flow_relative_error": 0.0008739654034586319,
+      "mass_drift": 9.592326932761353e-14,
+      "max_transverse_m_s": 1.2853717898377185e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 4.5394890690886335e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00014901981644425494,
+        0.00042245029268999664,
+        0.0006568193704244401,
+        0.0008521279814229772,
+        0.0010083764258241726,
+        0.0011255633830404281,
+        0.0012036883073664533,
+        0.0012427506676713884,
+        0.0012427498454880624,
+        0.0012036868885554517,
+        0.001125562429890578,
+        0.0010083758291947794,
+        0.0008521272902071752,
+        0.0006568184209126969,
+        0.00042244959237913585,
+        0.0001490195890705801
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "cpu",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000076293456,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 6.726585196831897e-05
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 2,
+        "force_sign": 1,
+        "hardware": null,
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 6144,
+        "timestep_s": 0.001953125,
+        "timing": {
+          "trial_wall_seconds": 0.26274416
+        },
+        "total_seconds": 0.263100091,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "p-n16-d2-corrected-vulkan": {
+      "n": 16,
+      "divisor": 2,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.0025585644755928673,
+      "flow_relative_error": 0.0008496501415041768,
+      "mass_drift": 3.7836400679225335e-13,
+      "max_transverse_m_s": 1.251283502592919e-10,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 4.5394890690886335e-07,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.014605927580817328,
+      "mean_reference_m_s": 0.0008333274325071751,
+      "profile_m_s": [
+        0.00014902295147250705,
+        0.00042245963865754214,
+        0.0006568344935018156,
+        0.0008521482886203803,
+        0.001008400763903454,
+        0.0011255901294579913,
+        0.0012037159414542628,
+        0.0012427792403532638,
+        0.0012427799533969365,
+        0.0012037172292975623,
+        0.0011255911335427667,
+        0.0010084016879499155,
+        0.0008521495619123133,
+        0.0006568358104490769,
+        0.0004224603698909467,
+        0.00014902313791888242
+      ],
+      "report": {
+        "acceleration_m_s2": 0.001,
+        "backend": "vulkan",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0000076295886,
+          "initial_mass_lattice": 512.0000076293945,
+          "maximum_mach": 6.726744303169959e-05
+        },
+        "dimensions": [
+          4,
+          32,
+          4
+        ],
+        "divisor": 2,
+        "force_sign": 1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 16,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.0625,
+        "steps": 6144,
+        "timestep_s": 0.001953125,
+        "timing": {
+          "allocated_buffer_bytes": 121912,
+          "chunks": 96,
+          "device_seconds": 0.07763712,
+          "input_setup_seconds": 0.000749273,
+          "readback_seconds": 0.000561409,
+          "solve_seconds": 0.139098707,
+          "trial_wall_seconds": 0.159924448
+        },
+        "total_seconds": 0.165996124,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "m-n8-d1-legacy-cpu": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.005990721540555884,
+      "flow_relative_error": 0.01437571656205705,
+      "mass_drift": 1.4304857202773746e-05,
+      "max_transverse_m_s": 1.3642225173254006e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": -0.0008333274325071751,
+      "profile_m_s": [
+        -0.00029843589455497843,
+        -0.0007671828852033457,
+        -0.0010796804442396372,
+        -0.0012359289890976352,
+        -0.0012359293165033953,
+        -0.0010796805824850866,
+        -0.0007671829324961124,
+        -0.00029843584726208807
+      ],
+      "report": {
+        "acceleration_m_s2": -0.001,
+        "backend": "cpu",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.00366585819575,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.00026758652743963884
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": -1,
+        "hardware": null,
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "trial_wall_seconds": 0.018568557
+        },
+        "total_seconds": 0.018820101,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "m-n8-d1-legacy-vulkan": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.0059905288407305175,
+      "flow_relative_error": 0.014375505451337922,
+      "mass_drift": 1.4304783061191984e-05,
+      "max_transverse_m_s": 4.0017193844395265e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": -0.0008333274325071751,
+      "profile_m_s": [
+        -0.0002984358354625074,
+        -0.0007671826742629476,
+        -0.001079680233307152,
+        -0.0012359289237020416,
+        -0.0012359289237016576,
+        -0.0010796803715534546,
+        -0.0007671826706247188,
+        -0.0002984358518329711
+      ],
+      "report": {
+        "acceleration_m_s2": -0.001,
+        "backend": "vulkan",
+        "collision_mode": "legacy",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.0036658392155,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.000267586447778359
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": -1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "allocated_buffer_bytes": 59832,
+          "chunks": 12,
+          "device_seconds": 0.012375800000000001,
+          "input_setup_seconds": 0.000670575,
+          "readback_seconds": 0.000457814,
+          "solve_seconds": 0.026589701,
+          "trial_wall_seconds": 0.045183729
+        },
+        "total_seconds": 0.060236767,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "m-n8-d1-corrected-cpu": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "cpu",
+      "profile_relative_l2": 0.005991589940901297,
+      "flow_relative_error": 0.01437666790115788,
+      "mass_drift": 3.2254199311410048e-12,
+      "max_transverse_m_s": 1.2481127056907552e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 0.0,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": -0.0008333274325071751,
+      "profile_m_s": [
+        -0.00029843608011953553,
+        -0.0007671835251709842,
+        -0.0010796815308213043,
+        -0.0012359306082476145,
+        -0.001235930600971608,
+        -0.0010796815526487207,
+        -0.0007671833396326619,
+        -0.0002984359964456128
+      ],
+      "report": {
+        "acceleration_m_s2": -0.001,
+        "backend": "cpu",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.0000038138715,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.00026758685936138294
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": -1,
+        "hardware": null,
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "trial_wall_seconds": 0.019495972
+        },
+        "total_seconds": 0.019764036,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "m-n8-d1-corrected-vulkan": {
+      "n": 8,
+      "divisor": 1,
+      "backend": "vulkan",
+      "profile_relative_l2": 0.0059902953221504344,
+      "flow_relative_error": 0.014375249618821195,
+      "mass_drift": 1.2216894162975223e-12,
+      "max_transverse_m_s": 1.5027978637333193e-11,
+      "layer_symmetry_m_s": 0.0,
+      "maximum_field_reconstruction_error": 2.220446049250313e-16,
+      "initial_velocity_error_m_s": 5.531262203817447e-08,
+      "initial_relative_density_error": 1.4901161193847656e-08,
+      "profile_reference_norm": 0.010328984578676216,
+      "mean_reference_m_s": -0.0008333274325071751,
+      "profile_m_s": [
+        -0.00029843576543443805,
+        -0.0007671825138083105,
+        -0.0010796801120117818,
+        -0.001235928498201126,
+        -0.0012359284981996851,
+        -0.0010796801120103972,
+        -0.0007671825138091948,
+        -0.00029843576543448337
+      ],
+      "report": {
+        "acceleration_m_s2": -0.001,
+        "backend": "vulkan",
+        "collision_mode": "corrected",
+        "commit_passed": true,
+        "density_kg_m3": 1.0,
+        "diagnostics": {
+          "final_mass_lattice": 256.0000038150105,
+          "initial_mass_lattice": 256.00000381469727,
+          "maximum_mach": 0.0002675863415632823
+        },
+        "dimensions": [
+          4,
+          16,
+          4
+        ],
+        "divisor": 1,
+        "force_sign": -1,
+        "hardware": {
+          "backend": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "n": 8,
+        "physical_time_s": 12.0,
+        "schema": "voxel-barrier-channel-v1",
+        "spacing_m": 0.125,
+        "steps": 768,
+        "timestep_s": 0.015625,
+        "timing": {
+          "allocated_buffer_bytes": 59832,
+          "chunks": 12,
+          "device_seconds": 0.012409400000000001,
+          "input_setup_seconds": 0.000813723,
+          "readback_seconds": 0.000464926,
+          "solve_seconds": 0.026590437,
+          "trial_wall_seconds": 0.047087091
+        },
+        "total_seconds": 0.05481383,
+        "transfers_kg": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "viscosity_pa_s": 0.1,
+        "wall_link_counts": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "parity": {
+    "p-n4-d1-legacy": {
+      "profile_relative_to_reference": 8.878768021788826e-08,
+      "max_population_difference": 1.1004885891452432e-10
+    },
+    "p-n4-d1-corrected": {
+      "profile_relative_to_reference": 7.293332130355834e-08,
+      "max_population_difference": 2.5162982808524248e-11
+    },
+    "p-n8-d1-legacy": {
+      "profile_relative_to_reference": 2.0059252669526198e-07,
+      "max_population_difference": 6.093614501878619e-11
+    },
+    "p-n8-d1-corrected": {
+      "profile_relative_to_reference": 5.379483780777433e-07,
+      "max_population_difference": 1.943334382303874e-11
+    },
+    "p-n16-d1-legacy": {
+      "profile_relative_to_reference": 1.2973230295660796e-06,
+      "max_population_difference": 2.3646862246096134e-11
+    },
+    "p-n16-d1-corrected": {
+      "profile_relative_to_reference": 2.293574129808352e-06,
+      "max_population_difference": 4.092726157978177e-11
+    },
+    "p-n16-d2-legacy": {
+      "profile_relative_to_reference": 1.4601823652775444e-05,
+      "max_population_difference": 3.5652192309498787e-10
+    },
+    "p-n16-d2-corrected": {
+      "profile_relative_to_reference": 2.4299417587147135e-05,
+      "max_population_difference": 1.5779733075760305e-10
+    },
+    "m-n8-d1-legacy": {
+      "profile_relative_to_reference": 2.3368799658019272e-07,
+      "max_population_difference": 2.7284841053187847e-11
+    },
+    "m-n8-d1-corrected": {
+      "profile_relative_to_reference": 1.490806040275086e-06,
+      "max_population_difference": 4.547473508864641e-11
+    }
+  },
+  "correction": {
+    "p-n4-d1-cpu": {
+      "legacy_mass_drift": 3.5763148735767913e-06,
+      "corrected_mass_drift": 1.128119819782114e-11,
+      "profile_change_relative_to_reference": 5.994012972372809e-07
+    },
+    "p-n4-d1-vulkan": {
+      "legacy_mass_drift": 3.5766371579981637e-06,
+      "corrected_mass_drift": 2.422217981745689e-11,
+      "profile_change_relative_to_reference": 5.975257977342262e-07
+    },
+    "p-n8-d1-cpu": {
+      "legacy_mass_drift": 1.4304978265045065e-05,
+      "corrected_mass_drift": 4.766853578530572e-12,
+      "profile_change_relative_to_reference": 1.3172277145775986e-06
+    },
+    "p-n8-d1-vulkan": {
+      "legacy_mass_drift": 1.4304817536725523e-05,
+      "corrected_mass_drift": 1.0835776720341528e-13,
+      "profile_change_relative_to_reference": 8.662066081035353e-07
+    },
+    "p-n16-d1-cpu": {
+      "legacy_mass_drift": 5.7221679870878006e-05,
+      "corrected_mass_drift": 1.8829382497642655e-13,
+      "profile_change_relative_to_reference": 1.1733727372431664e-05
+    },
+    "p-n16-d1-vulkan": {
+      "legacy_mass_drift": 5.7221637545623594e-05,
+      "corrected_mass_drift": 6.981082378842984e-13,
+      "profile_change_relative_to_reference": 8.374389164887612e-06
+    },
+    "p-n16-d2-cpu": {
+      "legacy_mass_drift": 0.0001408658025148224,
+      "corrected_mass_drift": 9.592326932761353e-14,
+      "profile_change_relative_to_reference": 4.5502470828689905e-05
+    },
+    "p-n16-d2-vulkan": {
+      "legacy_mass_drift": 0.00014086491665632472,
+      "corrected_mass_drift": 3.7836400679225335e-13,
+      "profile_change_relative_to_reference": 6.733566998123591e-06
+    },
+    "m-n8-d1-cpu": {
+      "legacy_mass_drift": 1.4304857202773746e-05,
+      "corrected_mass_drift": 3.2254199311410048e-12,
+      "profile_change_relative_to_reference": 1.0264495673176079e-06
+    },
+    "m-n8-d1-vulkan": {
+      "legacy_mass_drift": 1.4304783061191984e-05,
+      "corrected_mass_drift": 1.2216894162975223e-12,
+      "profile_change_relative_to_reference": 2.7571250338531825e-07
+    }
+  },
+  "timestep_profile_differences": {
+    "cpu": 0.004059139885886766,
+    "vulkan": 0.00403883585926014
+  },
+  "audit_script_sha256": "16b9d2f668f9cf9d065b4cba1ef43cd78e5ddc6e281aed92f0f7ad25817995dd",
+  "reconstruction_sha256": "4352ae6984cf9c9d0b1f59c79233f869943e348b4448fc134a2e599cf5a1b2a9",
+  "run_sha256": "4931878f17ea18dd7b661bb96d15cb75fe5f32b86a68a801aac442fca1ff5bdd",
+  "wall_seconds": 0.03546600599656813,
+  "scope": "Observed positive-force cases plus one reverse-force synthetic holdout; no general flow, anatomical or clinical validation."
+}

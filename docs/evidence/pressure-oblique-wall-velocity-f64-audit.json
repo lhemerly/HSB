@@ -1,0 +1,366 @@
+{
+  "status": "failed",
+  "candidate_local_status": "failed",
+  "audit_integrity": "passed",
+  "run_sha256": "ebc7a79f15181d9e69c87c3dbe62d57a5faa1a3eea373c5d8cda7f81e049c670",
+  "audit_script_sha256": "304b6bf22f62ee6eba0bb2ecac1c5ab8cbf232b7bf76c6dcdaf1d7c7caa04f83",
+  "results": {
+    "8-1x-unchanged": {
+      "velocity_error": 0.0739693447604733,
+      "pressure_error": 0.13943479345417614,
+      "transverse_fraction": 0.024708291024204413,
+      "port_flow_errors": [
+        0.06829948452122626,
+        0.06063399184729889
+      ],
+      "port_flow_per_span_m2_s": [
+        4.734352414422924e-05,
+        4.773303926357958e-05
+      ],
+      "first_step_f64_error": 1.734723475976807e-17,
+      "ghost_first": {
+        "density_lattice_max_error": 5.599135044498382e-11,
+        "ghost_velocity_lattice_max_error": 2.138263524575912e-14,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 1.0239254904520953e-09,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 3.278122009953144e-10,
+        "ghost_velocity_lattice_max_error": 1.3141029930885395e-11,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 5.994770013809856e-09,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.211385930622548,
+        -1.211385930622548,
+        -1.211385930622548,
+        -1.211385930622548
+      ],
+      "relative_mass_residual": 1.8103403349790475e-16,
+      "sampled_mach": 0.14816991757561648,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": false,
+        "port_flow": true,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    },
+    "8-1x-wall_velocity": {
+      "velocity_error": 0.0746382097739709,
+      "pressure_error": 0.1430768539101691,
+      "transverse_fraction": 0.024679922716636136,
+      "port_flow_errors": [
+        0.06933369321892076,
+        0.06175762669132292
+      ],
+      "port_flow_per_span_m2_s": [
+        4.729097175895519e-05,
+        4.7675942769069206e-05
+      ],
+      "first_step_f64_error": 1.734723475976807e-17,
+      "ghost_first": {
+        "density_lattice_max_error": 5.599135044498382e-11,
+        "ghost_velocity_lattice_max_error": 8.382231757655956e-12,
+        "wall_zero_velocity_lattice_max_error": 3.790487997264169e-12,
+        "passed": true,
+        "density_pressure_error_pa": 1.0239254904520953e-09,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 3.2551468465147337e-10,
+        "ghost_velocity_lattice_max_error": 4.88123638731075e-11,
+        "wall_zero_velocity_lattice_max_error": 2.2073200255448566e-11,
+        "passed": true,
+        "density_pressure_error_pa": 5.952754853780797e-09,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.211385930622548,
+        -1.211385930622548,
+        -1.211385930622548,
+        -1.211385930622548
+      ],
+      "relative_mass_residual": 9.73540972320743e-17,
+      "sampled_mach": 0.14840390980684173,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": false,
+        "port_flow": true,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    },
+    "16-1x-unchanged": {
+      "velocity_error": 0.07360422852986853,
+      "pressure_error": 0.11326273601138638,
+      "transverse_fraction": 0.008912035911606117,
+      "port_flow_errors": [
+        0.07500321445579762,
+        0.07603471502668857
+      ],
+      "port_flow_per_span_m2_s": [
+        4.700288013390508e-05,
+        4.695046535966009e-05
+      ],
+      "first_step_f64_error": 4.7704895589362195e-18,
+      "ghost_first": {
+        "density_lattice_max_error": 7.2521242483469806e-12,
+        "ghost_velocity_lattice_max_error": 3.4600957082159267e-16,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 5.275736821277391e-10,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 1.7366532994653183e-10,
+        "ghost_velocity_lattice_max_error": 8.175092547357821e-13,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 1.2633713163243763e-08,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298
+      ],
+      "relative_mass_residual": 1.8549954407568673e-18,
+      "sampled_mach": 0.06804113876012913,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    },
+    "16-1x-wall_velocity": {
+      "velocity_error": 0.07456405537738947,
+      "pressure_error": 0.10973758625871881,
+      "transverse_fraction": 0.008898329059644747,
+      "port_flow_errors": [
+        0.07633715646058206,
+        0.07720188036865838
+      ],
+      "port_flow_per_span_m2_s": [
+        4.6935097070075756e-05,
+        4.689115690202823e-05
+      ],
+      "first_step_f64_error": 4.7704895589362195e-18,
+      "ghost_first": {
+        "density_lattice_max_error": 7.2521242483469806e-12,
+        "ghost_velocity_lattice_max_error": 1.33876312542313e-12,
+        "wall_zero_velocity_lattice_max_error": 5.853140576926076e-13,
+        "passed": true,
+        "density_pressure_error_pa": 5.275736821277391e-10,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 8.541954296670262e-11,
+        "ghost_velocity_lattice_max_error": 5.2053707698396234e-11,
+        "wall_zero_velocity_lattice_max_error": 2.275814627895889e-11,
+        "passed": true,
+        "density_pressure_error_pa": 6.214055532609481e-09,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298
+      ],
+      "relative_mass_residual": 9.591743867089662e-17,
+      "sampled_mach": 0.06796000238845887,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": true,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    },
+    "16-2x-unchanged": {
+      "velocity_error": 0.10321557067778171,
+      "pressure_error": 0.2116398826813029,
+      "transverse_fraction": 0.009301691079380704,
+      "port_flow_errors": [
+        0.10852425088164701,
+        0.10793368143527933
+      ],
+      "port_flow_per_span_m2_s": [
+        4.529953880157656e-05,
+        4.532954805710282e-05
+      ],
+      "first_step_f64_error": 1.734723475976807e-18,
+      "ghost_first": {
+        "density_lattice_max_error": 1.814829102969595e-12,
+        "ghost_velocity_lattice_max_error": 2.1297796425762128e-17,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 5.280968938194846e-10,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 1.0565427395817228e-10,
+        "ghost_velocity_lattice_max_error": 1.8893220321558601e-13,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 3.0744323972304304e-08,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298
+      ],
+      "relative_mass_residual": 9.116881005398453e-17,
+      "sampled_mach": 0.03296802532958722,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": false,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    },
+    "16-4x-unchanged": {
+      "velocity_error": 0.1443242231265381,
+      "pressure_error": 0.46965571399632067,
+      "transverse_fraction": 0.009127523316736701,
+      "port_flow_errors": [
+        0.15268596027230824,
+        0.1526009726068956
+      ],
+      "port_flow_per_span_m2_s": [
+        4.30555012379472e-05,
+        4.3059819809765696e-05
+      ],
+      "first_step_f64_error": 2.981555974335137e-19,
+      "ghost_first": {
+        "density_lattice_max_error": 4.555473836695412e-13,
+        "ghost_velocity_lattice_max_error": 1.3383120566617945e-18,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 5.302387049223073e-10,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "ghost_final": {
+        "density_lattice_max_error": 5.680238224226031e-11,
+        "ghost_velocity_lattice_max_error": 5.44286837822483e-14,
+        "wall_zero_velocity_lattice_max_error": 0.0,
+        "passed": true,
+        "density_pressure_error_pa": 6.611567243351019e-08,
+        "density_pressure_tolerance_pa": 0.0001
+      },
+      "wall_ratios": [
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298,
+        -1.287256017267298
+      ],
+      "relative_mass_residual": 1.4634700951843056e-16,
+      "sampled_mach": 0.015850431617298544,
+      "checks": {
+        "velocity": false,
+        "pressure": false,
+        "transverse": true,
+        "port_flow": false,
+        "positive_samples": true,
+        "mass": true,
+        "sampled_mach": true
+      },
+      "passed": false
+    }
+  },
+  "baseline_agreement": {
+    "8-1": {
+      "velocity_difference": 2.7240183108520283e-07,
+      "mean_free_pressure_difference": 1.2279542768937386e-06,
+      "passed": true
+    },
+    "16-1": {
+      "velocity_difference": 6.305384112370022e-07,
+      "mean_free_pressure_difference": 2.086610340405807e-06,
+      "passed": true
+    },
+    "16-2": {
+      "velocity_difference": 1.2038828977015152e-06,
+      "mean_free_pressure_difference": 5.775382480430924e-06,
+      "passed": true
+    },
+    "16-4": {
+      "velocity_difference": 2.2672804924042412e-06,
+      "mean_free_pressure_difference": 1.3864140105912188e-05,
+      "passed": true
+    }
+  },
+  "sensitivity": {
+    "unchanged": {
+      "velocity_1x_2x": 0.032487709170189234,
+      "velocity_2x_4x": 0.04467936377605402,
+      "passed": false
+    },
+    "wall_velocity": {
+      "passed": false,
+      "missing": true
+    }
+  },
+  "n32_noop": {
+    "1": {
+      "affected_nodes": 0,
+      "candidate_not_executed": true,
+      "saved_pressure_error": 0.07218267476925991,
+      "saved_velocity_error": 0.02726905729845609,
+      "pressure_within_10_percent": true
+    },
+    "2": {
+      "affected_nodes": 0,
+      "candidate_not_executed": true,
+      "saved_pressure_error": 0.12686829288348675,
+      "saved_velocity_error": 0.04251021757246049,
+      "pressure_within_10_percent": false
+    },
+    "4": {
+      "affected_nodes": 0,
+      "candidate_not_executed": true,
+      "saved_pressure_error": 0.21322629332776719,
+      "saved_velocity_error": 0.04765265004895374,
+      "pressure_within_10_percent": false
+    }
+  },
+  "failed_runs": {
+    "16-2x-wall_velocity": {
+      "exit_code": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py\", line 38, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py\", line 29, in main\n    if not np.isfinite(next_state).all() or np.any(next_state+W<=0):raise RuntimeError('invalid f64 populations')\n                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: invalid f64 populations\n"
+    },
+    "16-4x-wall_velocity": {
+      "exit_code": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py\", line 38, in <module>\n    if __name__=='__main__':main()\n                            ~~~~^^\n  File \"/home/luizh/Projects/heart/data/direct-flow-validation/pressure-oblique-wall-velocity-f64-v1/sources/scripts/pressure_oblique_wall_velocity_f64.py\", line 29, in main\n    if not np.isfinite(next_state).all() or np.any(next_state+W<=0):raise RuntimeError('invalid f64 populations')\n                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: invalid f64 populations\n"
+    }
+  },
+  "wall_s": 0.5064730209996924,
+  "peak_rss_kib": 111132,
+  "clinical_validation": false
+}
