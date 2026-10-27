@@ -1,0 +1,69 @@
+{
+  "schema": "mixed-pressure-precision-audit-v1",
+  "passed": true,
+  "issues": [],
+  "results_sha256": "b78802a65b2c90f799e2622f0e70dcad1e8a56489494bd62f4165c07344b60cc",
+  "audit_script_sha256": "2c1959626f7071699ead39772509dcebc5f13f749fdc49d1844e76d629fe9ce2",
+  "cases": [
+    {
+      "case": "equilibrium-164",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.168404344971009e-18,
+      "pressure_reconstruction_relative": 3.118974789922524e-11
+    },
+    {
+      "case": "equilibrium-328",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.6020852139652106e-18,
+      "pressure_reconstruction_relative": 2.140392042906894e-10
+    },
+    {
+      "case": "equilibrium-656",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.168404344971009e-18,
+      "pressure_reconstruction_relative": 5.030726292535043e-10
+    },
+    {
+      "case": "corrected-164",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.168404344971009e-18,
+      "pressure_reconstruction_relative": 3.098774417603248e-11
+    },
+    {
+      "case": "corrected-328",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.168404344971009e-18,
+      "pressure_reconstruction_relative": 1.2430784744128505e-10
+    },
+    {
+      "case": "corrected-656",
+      "one_step_max": 0.0,
+      "density_max": 6.821210263296962e-13,
+      "velocity_max": 2.168404344971009e-18,
+      "pressure_reconstruction_relative": 5.038623549423967e-10
+    }
+  ],
+  "trends": {
+    "equilibrium": {
+      "pressure_differences": [
+        0.023429148297435004,
+        0.015603726305035329
+      ],
+      "increase": false
+    },
+    "corrected": {
+      "pressure_differences": [
+        0.010990412154761854,
+        0.014148974748572156
+      ],
+      "increase": true
+    }
+  },
+  "original_beltrami_failed": true,
+  "corrected_gate_still_failed": true
+}

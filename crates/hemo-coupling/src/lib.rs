@@ -1,6 +1,8 @@
 //! Closed 0D chamber/vascular circuits coupled bidirectionally to 1D arteries.
 //! No geometry, patient calibration, API, persistence, or neural-model defaults.
 pub mod multiport;
+#[cfg(feature = "pressure-channel")]
+pub mod pressure_reservoir;
 use hemo_core::uom::si::{pressure::pascal, time::second, volume::cubic_meter};
 use hemo_core::{
     Error, Pressure, Result, Time, Volume, VolumeRate,

@@ -1,0 +1,19 @@
+{
+  "zeros": [
+    2.404825557695773,
+    5.5200781102863115,
+    8.653727912911013,
+    11.791534439014281,
+    14.930917708487787
+  ],
+  "max_abs_j0_at_roots": 2.7625031887660177e-16,
+  "fifth_mode_max_m_s": 0.0,
+  "boundary_speed_m_s": 1.0771229350684272e-19,
+  "max_dimensionless_pde_residual": 2.2967353103253707e-07,
+  "flow_integral_relative_error": 8.171739663752972e-09,
+  "reference_flow_m3_s": 7.281130771822989e-09,
+  "libc": [
+    "glibc",
+    "2.44"
+  ]
+}

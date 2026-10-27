@@ -34,6 +34,7 @@ endpoints! {
     Geometry => (GET, "/v1/twins/{id}/geometry", true),
     Stream => (GET, "/v1/twins/{id}/stream", true),
     Ticket => (POST, "/v1/twins/{id}/stream-ticket", true),
+    ResearchComparison => (POST, "/v1/research/circuit-comparisons", true),
     Policy => (GET, "/v1/data-policy", false),
     DatasetSchema => (GET, "/v1/dataset/schema", false),
     Cases => (GET, "/v1/dataset/cases", false),

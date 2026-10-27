@@ -44,6 +44,7 @@ fn schemas() -> Map<String, Value> {
     register::<CreateOptions>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
+    register::<hemo_research::Manifest>(&mut input);
     let mut output = settings.for_serialize().into_generator();
     register::<CreatedTwin>(&mut output);
     register::<StatusInfo>(&mut output);
@@ -56,6 +57,7 @@ fn schemas() -> Map<String, Value> {
     register::<StreamTicket>(&mut output);
     register::<ErrorBody>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
+    register::<hemo_research::wire::ServiceResponse>(&mut output);
     let mut schemas = input.take_definitions(false);
     for (name, schema) in output.take_definitions(false) {
         if let Some(previous) = schemas.insert(name.clone(), schema.clone()) {
@@ -103,6 +105,11 @@ pub fn document(options: ApiOptions) -> Value {
         "x-hemo-limits":{
             "upload_bytes":options.upload_bytes,"json_bytes":options.json_bytes,"signal_bytes":options.signal_bytes,
             "export_bytes":options.export_bytes,"upload_timeout_seconds":options.upload_timeout.as_secs_f64(),
+            "synthetic_comparison_max_runs":hemo_research::SERVICE_MAX_RUNS,
+            "synthetic_comparison_max_attempts":hemo_research::SERVICE_MAX_ATTEMPTS,
+            "synthetic_comparison_max_attempt_graph_product":hemo_research::SERVICE_MAX_ATTEMPT_GRAPH_PRODUCT,
+            "synthetic_comparison_max_trace_scalars":hemo_research::SERVICE_MAX_TRACE_SCALARS,
+            "synthetic_comparison_max_response_bytes":options.export_bytes.min(hemo_research::SERVICE_MAX_RESPONSE_BYTES),
             "idle_ttl_seconds":options.sessions.idle_ttl.as_secs_f64(),
             "stream_connections":options.stream.maximum_connections,"stream_buffered_frames":options.stream.buffered_frames,
             "stream_frames_per_packet":options.stream.frames_per_packet,"stream_send_timeout_seconds":options.stream.send_timeout.as_secs_f64()
@@ -189,6 +196,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("StreamTicket"),
         ),
+        Endpoint::ResearchComparison => (
+            "compareSyntheticCircuits",
+            "Run a stateless synthetic 0D circuit comparison",
+            "Authenticated, bounded synthetic research input; synthetic is a caller declaration, not a de-identification test. No twin or scientific case is created. Results include each numerical outcome and trace, and do not establish clinical validity. The normalized manifest hash binds compact typed JSON, not the original request bytes. Disconnect does not interrupt an admitted CPU solve; the worker retains its capacity permit until completion. This endpoint does not provide durable manifests, 3D flow, clinical predictions or anatomical repair validation.",
+            "200",
+            reference("ServiceResponse"),
+        ),
         Endpoint::Policy => (
             "getDataPolicy",
             "Read the retention disclosure",
@@ -257,6 +271,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
         Endpoint::Create => &[400, 401, 408, 413, 422, 428, 501, 503, 500],
+        Endpoint::ResearchComparison => &[400, 401, 408, 413, 415, 422, 503, 500],
         Endpoint::Intervene | Endpoint::Simulate => {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
@@ -281,7 +296,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                 408 => "Upload deadline exceeded.",
                 409 => "Run conflict, cancellation or stale result.",
                 410 => "Session expired or closed.",
-                413 => "Encoded request exceeds configured byte limit.",
+                413 => "Request or response exceeds the configured byte limit.",
                 415 => "application/json required.",
                 422 => "Invalid model input, numerical failure or work budget exceeded.",
                 428 => "Current retention policy acknowledgment required.",
@@ -325,6 +340,9 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         }
         Endpoint::Intervene => operation["requestBody"] = body(reference("InterventionBatch")),
         Endpoint::Simulate => operation["requestBody"] = body(reference("RunInput")),
+        Endpoint::ResearchComparison => {
+            operation["requestBody"] = body(reference("SyntheticCircuitManifest"))
+        }
         Endpoint::Close => {
             operation["responses"]["202"] = response(
                 "Scientific finalization pending; inspect status/retry close. The case is not yet verified as published.",

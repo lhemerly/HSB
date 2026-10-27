@@ -1,0 +1,67 @@
+{
+  "schema": "hemo-beltrami-initialization-summary-v1",
+  "complete": true,
+  "source_summary_sha256": "f599bf514a475a484da3c07898926663f3835a7b00a323ec57156024b501e9e3",
+  "contract_sha256": "7a9f05dbc5c29a95b2bef7db5f9952628128dd6c5acd3eda03d61f6373545bcd",
+  "summaries": {
+    "control": {
+      "pressure_relative_l2": [
+        0.03985661906057704,
+        0.048968332105799796,
+        0.013013309320673669
+      ],
+      "velocity_relative_l2": [
+        0.07380896104810285,
+        0.018180638254103806,
+        0.004522888413360795
+      ],
+      "pressure_monotone": false,
+      "velocity_monotone_and_ratio": true
+    },
+    "stress": {
+      "pressure_relative_l2": [
+        0.04202251906769901,
+        0.009480013308948244,
+        0.017182398087990998
+      ],
+      "velocity_relative_l2": [
+        0.025555519570959757,
+        0.0059171786547615466,
+        0.001437747457569193
+      ],
+      "pressure_monotone": false,
+      "velocity_monotone_and_ratio": true
+    },
+    "continuity": {
+      "pressure_relative_l2": [
+        0.08007771895743689,
+        0.03185252432976161,
+        0.009331833759790041
+      ],
+      "velocity_relative_l2": [
+        0.07382113496505095,
+        0.018177910084450234,
+        0.004523910808839924
+      ],
+      "pressure_monotone": true,
+      "velocity_monotone_and_ratio": true
+    },
+    "combined": {
+      "pressure_relative_l2": [
+        0.006622344713637043,
+        0.01655306149389653,
+        0.007772740241226057
+      ],
+      "velocity_relative_l2": [
+        0.025567089092179297,
+        0.0059102304499886885,
+        0.0014375230492003972
+      ],
+      "pressure_monotone": false,
+      "velocity_monotone_and_ratio": true
+    }
+  },
+  "original_benchmark_passed": false,
+  "independent_acceptance": false,
+  "local_detail_path": "data/direct-flow-validation/initialization-experiment-v2/summary.json"
+}

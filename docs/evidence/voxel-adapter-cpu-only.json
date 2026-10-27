@@ -1,0 +1,52 @@
+{
+  "schema": "hemo-voxel-cpu-only-check-v1",
+  "passed": true,
+  "build_checks_sha256": "c428a3ff34804b3aaf118fae5e6a3e87f9683e54b30db95b5cd8f78fa8f0182a",
+  "binary_sha256": "551ab2fa21f6ade80100036ab325d3a3d4fab28aafa8f159ed04ed40b4277d3f",
+  "script_sha256": "7ed3f78fa9d97f2ccb1937e83d67b88ab2a85116b086a6b438b735197892b4d7",
+  "cargo_tree_sha256": "ac83f339667bae9b744f45a7e177035c2e09acc67b212e7ee158651f6a576b5c",
+  "no_gpu_or_burn_dependencies": true,
+  "gpu_request_explicitly_rejected": true,
+  "cpu_output_bitwise_equal": true,
+  "runs": [
+    {
+      "mode": "cpu",
+      "command": [
+        "data/direct-flow-validation/voxel-cpu-only-v1/voxel_benchmark",
+        "irregular",
+        "data/direct-flow-validation/campaign-v2/nonuniform-8-1-cpu/initial.f32",
+        "8",
+        "91",
+        "cpu",
+        "data/direct-flow-validation/voxel-cpu-only-v1/cpu"
+      ],
+      "exit_code": 0,
+      "bitwise_equal": {
+        "shifted.f32": true,
+        "trial.f64": true,
+        "density.f64": true,
+        "velocity.f64": true,
+        "mask.u8": true
+      },
+      "stdout_sha256": "4364b2fb5aaf30a09c41360dc57a5b79c2bee9d6bed76f15426ea57160b3633d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "mode": "vulkan",
+      "command": [
+        "data/direct-flow-validation/voxel-cpu-only-v1/voxel_benchmark",
+        "irregular",
+        "data/direct-flow-validation/campaign-v2/nonuniform-8-1-cpu/initial.f32",
+        "8",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/voxel-cpu-only-v1/vulkan"
+      ],
+      "exit_code": 1,
+      "bitwise_equal": {},
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3f522ac84b9a2b13d4dfffdec003c54abdf910ae38b98636169fe2ab5e448a9f"
+    }
+  ],
+  "clinical_acceptance": false
+}

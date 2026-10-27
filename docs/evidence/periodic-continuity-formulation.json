@@ -1,0 +1,191 @@
+{
+  "schema": "periodic-continuity-formulation-v1",
+  "plan_sha256": "fde60aa6988ba955cd0b24773ff09a717ac02138b3de8c942c9d576b9e193c91",
+  "script_sha256": "e72913bb082ade4fe02f99172e7877bbb85dd83e7869e965abb519fd81855518",
+  "cases": [
+    {
+      "field": "beltrami",
+      "n": 16,
+      "steps": 91,
+      "dt_s": 0.0005494505494505495,
+      "metrics": {
+        "initial_divergence_normalized": 0.0,
+        "pressure_poisson_relative_residual": 5.145641777590458e-15,
+        "pressure_derivative_poisson_relative_residual": 6.160671664956929e-15,
+        "mean_source_relative_to_rms": 3.186848073168523e-18,
+        "continuity_relative_residual": 9.82382808321206e-13,
+        "maximum_correction_fraction": 0.0009365949515484775,
+        "minimum_relative_density": 0.9994703756431872,
+        "finite_difference_pt_relative_error": 7.967330760159723e-13,
+        "analytic_p_relative_error": 5.751740198076169e-16,
+        "analytic_pt_relative_error": 2.432971897822695e-15
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true,
+        "analytic_pressure": true,
+        "analytic_pressure_derivative": true
+      },
+      "passed": true
+    },
+    {
+      "field": "taylor_green",
+      "n": 16,
+      "steps": 91,
+      "dt_s": 0.0005494505494505495,
+      "metrics": {
+        "initial_divergence_normalized": 1.0897220035976953e-15,
+        "pressure_poisson_relative_residual": 1.7937302701192328e-15,
+        "pressure_derivative_poisson_relative_residual": 1.6989239419965457e-15,
+        "mean_source_relative_to_rms": 2.4161065838330364e-15,
+        "continuity_relative_residual": 1.2908510039762754e-12,
+        "maximum_correction_fraction": 0.0002909385432507696,
+        "minimum_relative_density": 0.999832650730737,
+        "finite_difference_pt_relative_error": 4.1846526715668513e-13,
+        "analytic_p_relative_error": 5.37932986457512e-16,
+        "analytic_pt_relative_error": 2.11455787661877e-15
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true,
+        "analytic_pressure": true,
+        "analytic_pressure_derivative": true
+      },
+      "passed": true
+    },
+    {
+      "field": "mixed",
+      "n": 16,
+      "steps": 91,
+      "dt_s": 0.0005494505494505495,
+      "metrics": {
+        "initial_divergence_normalized": 0.0,
+        "pressure_poisson_relative_residual": 2.667851848502992e-15,
+        "pressure_derivative_poisson_relative_residual": 2.6547984973219256e-15,
+        "mean_source_relative_to_rms": 4.247765384140569e-18,
+        "continuity_relative_residual": 2.1919591677821583e-12,
+        "maximum_correction_fraction": 0.00021794030035104223,
+        "minimum_relative_density": 0.9999175957257704,
+        "finite_difference_pt_relative_error": 4.1135594833955024e-13
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true
+      },
+      "passed": true
+    },
+    {
+      "field": "beltrami",
+      "n": 32,
+      "steps": 363,
+      "dt_s": 0.00013774104683195594,
+      "metrics": {
+        "initial_divergence_normalized": 0.0,
+        "pressure_poisson_relative_residual": 2.201378599755824e-14,
+        "pressure_derivative_poisson_relative_residual": 2.8039744126313088e-14,
+        "mean_source_relative_to_rms": 1.3582979877128673e-18,
+        "continuity_relative_residual": 8.968985560422589e-12,
+        "maximum_correction_fraction": 0.0002358383493324775,
+        "minimum_relative_density": 0.9998642722363954,
+        "finite_difference_pt_relative_error": 5.741273505755506e-13,
+        "analytic_p_relative_error": 4.677252297310661e-16,
+        "analytic_pt_relative_error": 4.134536422964819e-15
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true,
+        "analytic_pressure": true,
+        "analytic_pressure_derivative": true
+      },
+      "passed": true
+    },
+    {
+      "field": "taylor_green",
+      "n": 32,
+      "steps": 363,
+      "dt_s": 0.00013774104683195594,
+      "metrics": {
+        "initial_divergence_normalized": 1.5409993189410395e-15,
+        "pressure_poisson_relative_residual": 6.888854314834689e-15,
+        "pressure_derivative_poisson_relative_residual": 8.045947611099612e-15,
+        "mean_source_relative_to_rms": 1.20616722025963e-14,
+        "continuity_relative_residual": 1.162370435105882e-11,
+        "maximum_correction_fraction": 7.636237630627683e-05,
+        "minimum_relative_density": 0.9999553406971107,
+        "finite_difference_pt_relative_error": 2.7246603822799374e-13,
+        "analytic_p_relative_error": 4.4294467929242746e-16,
+        "analytic_pt_relative_error": 2.7017256619202056e-15
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true,
+        "analytic_pressure": true,
+        "analytic_pressure_derivative": true
+      },
+      "passed": true
+    },
+    {
+      "field": "mixed",
+      "n": 32,
+      "steps": 363,
+      "dt_s": 0.00013774104683195594,
+      "metrics": {
+        "initial_divergence_normalized": 0.0,
+        "pressure_poisson_relative_residual": 9.895637161292093e-15,
+        "pressure_derivative_poisson_relative_residual": 1.3068551547016579e-14,
+        "mean_source_relative_to_rms": 2.232595029638568e-18,
+        "continuity_relative_residual": 2.0965292958945834e-11,
+        "maximum_correction_fraction": 5.7618307403626964e-05,
+        "minimum_relative_density": 0.9999785109347124,
+        "finite_difference_pt_relative_error": 4.126129891393617e-13
+      },
+      "checks": {
+        "finite_positive_density": true,
+        "divergence": true,
+        "pressure_poisson": true,
+        "pressure_derivative_poisson": true,
+        "compatibility": true,
+        "continuity": true,
+        "correction_size": true,
+        "finite_difference_pressure_derivative": true
+      },
+      "passed": true
+    }
+  ],
+  "elapsed_s": 0.2837420790165197,
+  "peak_rss_kib": 57460,
+  "passed": true,
+  "original_beltrami_benchmark_passed": false,
+  "solver_acceptance": false,
+  "clinical_acceptance": false
+}

@@ -1840,6 +1840,7 @@ dependencies = [
  "hemo-intervene",
  "hemo-io",
  "hemo-lifecycle",
+ "hemo-research",
  "hemo-service",
  "hemo-solver-1d",
  "hemo-twin-state",
@@ -1876,6 +1877,7 @@ dependencies = [
  "hemo-core",
  "hemo-solver-0d",
  "hemo-solver-1d",
+ "hemo-solver-3d",
  "serde_json",
 ]
 
@@ -1988,6 +1990,7 @@ dependencies = [
  "hemo-intervene",
  "hemo-io",
  "hemo-lifecycle",
+ "hemo-research",
  "hemo-service",
  "hemo-solver-1d",
  "hemo-twin-state",
@@ -2000,6 +2003,28 @@ dependencies = [
  "tokio",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "hemo-mechanics"
+version = "0.1.0"
+dependencies = [
+ "hemo-core",
+ "hemo-geom",
+ "serde_json",
+]
+
+[[package]]
+name = "hemo-research"
+version = "0.1.0"
+dependencies = [
+ "hemo-core",
+ "hemo-solver-0d",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
 ]
 
 [[package]]

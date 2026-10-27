@@ -59,6 +59,30 @@ pub struct ToolError {
     pub message: &'static str,
 }
 pub type Result<T> = std::result::Result<T, ToolError>;
+/// Applied after the generic transport has parsed the JSON-RPC frame.
+pub const SYNTHETIC_MAX_INPUT_BYTES: usize = 1_000_000;
+
+struct CountJson {
+    used: usize,
+    limit: usize,
+}
+impl std::io::Write for CountJson {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        if bytes.len() > self.limit.saturating_sub(self.used) {
+            return Err(std::io::Error::other("JSON size limit"));
+        }
+        self.used += bytes.len();
+        Ok(bytes.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+fn bounded_json(value: &Value, limit: usize, message: &'static str) -> Result<()> {
+    let mut counter = CountJson { used: 0, limit };
+    serde_json::to_writer(&mut counter, value)
+        .map_err(|_| ToolError::from(Error::ResourceLimit(message)))
+}
 impl ToolError {
     pub fn invalid() -> Self {
         Self {
@@ -269,6 +293,7 @@ impl Service {
             "run_simulation" => self.run(parse(arguments)?, cancel).map(|v| json!(v)),
             "query_clinical_metrics" => self.metrics(parse(arguments)?).map(|v| json!(v)),
             "export_visualization_payload" => self.export(parse(arguments)?).map(|v| json!(v)),
+            "compare_synthetic_circuits" => self.compare_synthetic(arguments, cancel),
             "destroy_twin" => {
                 let input: Destroy = parse(arguments)?;
                 let status =
@@ -281,6 +306,25 @@ impl Service {
                 message: "unknown tool",
             }),
         }
+    }
+    fn compare_synthetic(&self, arguments: Value, cancel: &Cancellation) -> Result<Value> {
+        bounded_json(
+            &arguments,
+            self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+            "synthetic comparison input bytes",
+        )?;
+        let manifest: hemo_research::Manifest =
+            serde_json::from_value(arguments).map_err(|_| ToolError::invalid())?;
+        let data = hemo_research::execute_service(&manifest)?;
+        cancel.check()?;
+        bounded_json(
+            &data,
+            self.options
+                .export_bytes
+                .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES),
+            "synthetic comparison output bytes",
+        )?;
+        Ok(data)
     }
     fn create(&self, mut input: Create, cancel: &Cancellation) -> Result<CreatedTwin> {
         let encoded = Zeroizing::new(std::mem::take(&mut input.mesh_base64));

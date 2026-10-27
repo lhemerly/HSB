@@ -1,0 +1,240 @@
+{
+  "schema": "circuit-energy-window-audit-v1",
+  "passed": true,
+  "issues": [],
+  "first_results_sha256": "e77764f727a5c10c8a7f6e1ad399b72736081759c44a7c8143c5dfa52ddedc21",
+  "second_results_sha256": "4e095cfe6db51fff25265b0c7521e4c280642839b5a59a7470d3f879b011a120",
+  "script_sha256": "6f1fa184b40dfaf1cbe3aacce08c49541c83e11241e26e22a1f2620b54631688",
+  "first_runs": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "balance_residual_j": 1.297774474551261e-06,
+      "balance_tolerance_fraction": 0.701663054261039,
+      "reference_tolerance_fractions": {
+        "standard": 0.01053347901555562,
+        "refined": 0.010519414564566178
+      }
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "balance_residual_j": 4.82695782011433e-07,
+      "balance_tolerance_fraction": 0.27287874915735955,
+      "reference_tolerance_fractions": {
+        "standard": 0.020869327408344445,
+        "refined": 0.020881773147409202
+      }
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "balance_residual_j": 5.243591658654623e-07,
+      "balance_tolerance_fraction": 0.303282292576635,
+      "reference_tolerance_fractions": {
+        "standard": 0.007212677983097885,
+        "refined": 0.007243084112703079
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "balance_residual_j": 5.59062300453661e-07,
+      "balance_tolerance_fraction": 0.28179598390238925,
+      "reference_tolerance_fractions": {
+        "standard": 0.0072576241741005255,
+        "refined": 0.007280168465514297
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "balance_residual_j": 3.1049228255142225e-07,
+      "balance_tolerance_fraction": 0.16498350547693252,
+      "reference_tolerance_fractions": {
+        "standard": 0.008029221569128888,
+        "refined": 0.008027302873575474
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "balance_residual_j": 1.5907585293462034e-07,
+      "balance_tolerance_fraction": 0.08695481188538712,
+      "reference_tolerance_fractions": {
+        "standard": 0.00935907430380969,
+        "refined": 0.009369537413291199
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "balance_residual_j": 5.214233169681393e-07,
+      "balance_tolerance_fraction": 0.24869304916926782,
+      "reference_tolerance_fractions": {
+        "standard": 0.011958482315296877,
+        "refined": 0.011956108529484002
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "balance_residual_j": 4.9241407396038994e-08,
+      "balance_tolerance_fraction": 0.024967291059637582,
+      "reference_tolerance_fractions": {
+        "standard": 0.01016221575747691,
+        "refined": 0.01021291076211614
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "balance_residual_j": 6.795183935537352e-07,
+      "balance_tolerance_fraction": 0.3565544989425079,
+      "reference_tolerance_fractions": {
+        "standard": 0.005195201821501066,
+        "refined": 0.005212189821120604
+      }
+    }
+  ],
+  "second_runs": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "balance_residual_j": 1.199392499984242e-06,
+      "balance_tolerance_fraction": 0.6484712236128056,
+      "reference_tolerance_fractions": {
+        "standard": 0.010534735409563838,
+        "refined": 0.010511895976675156
+      }
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "balance_residual_j": 3.6331277897261316e-07,
+      "balance_tolerance_fraction": 0.20538886024356445,
+      "reference_tolerance_fractions": {
+        "standard": 0.020870107147504813,
+        "refined": 0.0208614796269693
+      }
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "balance_residual_j": 1.0612159258016618e-06,
+      "balance_tolerance_fraction": 0.6137930271255889,
+      "reference_tolerance_fractions": {
+        "standard": 0.007212650294567535,
+        "refined": 0.007232801856807909
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "balance_residual_j": 4.869967824561172e-07,
+      "balance_tolerance_fraction": 0.24547127732783872,
+      "reference_tolerance_fractions": {
+        "standard": 0.007264779638866015,
+        "refined": 0.007284244163960029
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "balance_residual_j": 4.653811629395932e-07,
+      "balance_tolerance_fraction": 0.24728542271961662,
+      "reference_tolerance_fractions": {
+        "standard": 0.00802953272881373,
+        "refined": 0.008054913627226254
+      }
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "balance_residual_j": 1.9362903458386427e-07,
+      "balance_tolerance_fraction": 0.10584243914781703,
+      "reference_tolerance_fractions": {
+        "standard": 0.009359267064462076,
+        "refined": 0.009365198396564947
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "balance_residual_j": 4.253304268786451e-07,
+      "balance_tolerance_fraction": 0.2028615084496389,
+      "reference_tolerance_fractions": {
+        "standard": 0.011957419796095077,
+        "refined": 0.011972267570446005
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "balance_residual_j": 9.25302856558119e-08,
+      "balance_tolerance_fraction": 0.04691642042660215,
+      "reference_tolerance_fractions": {
+        "standard": 0.010162122294990769,
+        "refined": 0.010167625274452044
+      }
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "balance_residual_j": 1.1561978681129403e-06,
+      "balance_tolerance_fraction": 0.6066760748350685,
+      "reference_tolerance_fractions": {
+        "standard": 0.0051950966974118485,
+        "refined": 0.0052046183994312965
+      }
+    }
+  ],
+  "window_sensitivity": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "tolerance_fraction": 8.582072003319319e-05
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "tolerance_fraction": 6.934483923525374e-05
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "tolerance_fraction": 3.3597165715261165e-05
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "tolerance_fraction": 2.4849389511861562e-05
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "tolerance_fraction": 0.00010616828378817981
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "tolerance_fraction": 9.374804617216927e-06
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "tolerance_fraction": 5.394877409402266e-05
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "tolerance_fraction": 0.00018201478087140734
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "tolerance_fraction": 2.7208819779194317e-05
+    }
+  ],
+  "max_window_sensitivity_tolerance_fraction": 0.00018201478087140734
+}

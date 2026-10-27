@@ -1,0 +1,702 @@
+{
+  "schema": "circuit-energy-window-refinement-v1",
+  "passed": true,
+  "energy_pressure_scale_pa": 13332.238741500001,
+  "window_seconds": 0.05,
+  "failed_original_sha256": "f71a415e68e3a1de38129115cbe53ef0aa9169fdd1e39b91f77baac41a1464c8",
+  "failed_window_sha256": "a5620b65b8861a6e4dd76e51353e0fdca81cf31da41e351ed80e2d0d66de5eb3",
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/examples/synthetic_shunt.rs": "9480567b01011985dfdca6110a8c8f92b42b6ef9138fd49d463503e3a1580633",
+    "crates/hemo-solver-0d/src/circuit/energy.rs": "156ee60bbf9231e45e80fe93d848917deea6877130245fd1193e4905597e2db5",
+    "crates/hemo-solver-0d/src/circuit.rs": "2dbbcbb6ab91d7d5552e603d44019641da6d28ef421f374564aa942d60141b3f",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "0d60ecbd78aa99ed94dd974910c3589f9fefcb7bc3b1f22d705c7bf96c7ec52f",
+    "docs/circuit-energy-plan.md": "47a0eff901e3c9cc8bd9d6f3fc98cebf10cea9aee176ff63d68285ea951b9898",
+    "docs/circuit-energy-window-plan.md": "e524d033580c4f2843255bad2d509d4b9c9182446766be76369ad19575f44862",
+    "docs/circuit-energy-window-refinement-plan.md": "4b620a97bb9241ba066af5a4c39ce15c90185ec848441f836d098df3590f6104",
+    "scripts/validate_circuit_energy.py": "a8574f8f88fc53b8a997a59518f76bedd5d63b6276c465a5afa600ac8b447bbd",
+    "scripts/validate_circuit_transfers.py": "bc03785f7417bda258ada9cd73e5ace9958d51f87347df3d009a0003b9ec295f",
+    "scripts/validate_circuit_window_energy.py": "41608182eecb9b3ac89d8305a4482b8f6e35c4f218dfa5c0281aa0f1686040d6",
+    "scripts/validate_circuit_window_refinement.py": "b4dd613f0c64fc5cf7bda19d9886262b70fe5d2dffdd2017e3286bed732669bc",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263"
+  },
+  "source_unchanged": true,
+  "prior_results_sha256": "aa9e478282287bc9844d17fe8abb300431816f6a6c56f7dd55c1f49c83d2adba",
+  "prior_audit_sha256": "3f7f810f2afa54f0a7bbe852461c3c7da10e0828b39c883234fb4d44e5a9fa82",
+  "build_command": [
+    "cargo",
+    "+1.99.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "-p",
+    "hemo-solver-0d",
+    "--example",
+    "synthetic_shunt"
+  ],
+  "binary_sha256": "fef5413fb0c7a6b10e2af11d84bac88fd28bebfce23b65be545b4ccf8e102db1",
+  "build_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "build_stderr_sha256": "4fad3a9d4a79acdb92925c2ffa88ccd4baac564b4ae95683a45b60226187baa2",
+  "runs": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "standard",
+            "data/circuit-energy-window-005-v1/low-baseline-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.0627872489858419,
+          "peak_rss_kib": 22548,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "bca93660e6f182029d4b60c6cc43d837026f9e6b84cfb057dfb6b43e7455475f",
+          "resource_passed": true,
+          "trajectory_sha256": "e58cd5f0b972a16ab214b8297f66ac55b2c8cf74a563405418ed5e15e2042d4b",
+          "diagnostics": "accepted_steps=245757 rejected_steps=55228 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "refined",
+            "data/circuit-energy-window-005-v1/low-baseline-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5542514999979176,
+          "peak_rss_kib": 24468,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "355a61cbe9f0bbc28ef8bb87861065c7326a780933233ebc6fc3cdde96c49466",
+          "resource_passed": true,
+          "trajectory_sha256": "98e2579a4b25048bd4fa2f9a96f382b1fc89fdeb40b2d78790a1d74ad7cac650",
+          "diagnostics": "accepted_steps=385990 rejected_steps=60497 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 1.2977743608644232e-06,
+        "max_energy_balance_tolerance_fraction": 0.7016629927943857,
+        "independent_storage_error_j": 1.1102230246251565e-15,
+        "relative_total_volume_drift": 1.780797731498751e-13,
+        "archive_volume_tolerance_fraction": 0.00045435751855752045,
+        "reference_refinement_tolerance_fraction": 0.02528671332406071,
+        "standard_reference_tolerance_fraction": 0.01053347901555562,
+        "refined_reference_tolerance_fraction": 0.010519414564566178,
+        "reference_sha256": "e18b40cbd9aa8ebc54cae7bf33bd76e0de318884da928b8471c724de1985a517",
+        "cycle_activation_j": 1.8569673851361586,
+        "cycle_dissipation_j": 1.8569673830269267,
+        "cycle_storage_change_j": 1.994321041642877e-09
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "standard",
+            "data/circuit-energy-window-005-v1/low-partial-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.0302499709941912,
+          "peak_rss_kib": 26752,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "e6928b41c0fce3173b11c8c370395ee65bc4c5df4305f0002ec993804b9c2398",
+          "resource_passed": true,
+          "trajectory_sha256": "175c2973be8de261b3518747ee3ea9fe55d7db0563c877feafdbe66e0e3d9974",
+          "diagnostics": "accepted_steps=244779 rejected_steps=49068 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "refined",
+            "data/circuit-energy-window-005-v1/low-partial-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5033931669895537,
+          "peak_rss_kib": 28672,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "fd685d527411241e176fdd0f7c7301cf4f72bbf3389c172c743fb00dbceb8f30",
+          "resource_passed": true,
+          "trajectory_sha256": "e56016b8857f8cf5519472afd8942612c7aa7ac421c6faf2b72fce062524323e",
+          "diagnostics": "accepted_steps=380277 rejected_steps=52718 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 4.826956683245953e-07,
+        "max_energy_balance_tolerance_fraction": 0.272878684887641,
+        "independent_storage_error_j": 1.1102230246251565e-15,
+        "relative_total_volume_drift": 1.1479706074624119e-13,
+        "archive_volume_tolerance_fraction": 0.0007831378701415213,
+        "reference_refinement_tolerance_fraction": 0.04462403861900781,
+        "standard_reference_tolerance_fraction": 0.020869327408344445,
+        "refined_reference_tolerance_fraction": 0.020881773147409202,
+        "reference_sha256": "97aaff75aed4dc4577fa71157bb15b064ec4afe734796de0315199f8c6963690",
+        "cycle_activation_j": 1.7755131983125239,
+        "cycle_dissipation_j": 1.775513196445445,
+        "cycle_storage_change_j": 1.7584997902275745e-09
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "standard",
+            "data/circuit-energy-window-005-v1/low-closed-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.9888208109769039,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "6a003c51d34f176e9feb9e3b45ae223663e26300f374b3ef43969c10029957b6",
+          "resource_passed": true,
+          "trajectory_sha256": "0d74c73d4ca871730044da297e130b59e1a2c9b299d94f4af2b8f5f78c8a6caa",
+          "diagnostics": "accepted_steps=240234 rejected_steps=51284 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "refined",
+            "data/circuit-energy-window-005-v1/low-closed-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5125855199876241,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "a1918d0ca171279ae27a004b70db8983bc06e2ea3bc2b70b86e3037102f64e9d",
+          "resource_passed": true,
+          "trajectory_sha256": "0ba418cf82a94c76b3831af0516488de0e0d68a96d33152cbd0aa13c1c3409dd",
+          "diagnostics": "accepted_steps=382087 rejected_steps=63844 links=8"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 5.243592795523e-07,
+        "max_energy_balance_tolerance_fraction": 0.3032823583315737,
+        "independent_storage_error_j": 1.1102230246251565e-15,
+        "relative_total_volume_drift": 1.5221157667610896e-13,
+        "archive_volume_tolerance_fraction": 0.0006124415740613025,
+        "reference_refinement_tolerance_fraction": 0.029191590750882436,
+        "standard_reference_tolerance_fraction": 0.007212677983097885,
+        "refined_reference_tolerance_fraction": 0.007243084112703079,
+        "reference_sha256": "b4eb0172533c3ce791bdf0fe1fae8fb46e618e3c63a094756fc3a30dc373b2c1",
+        "cycle_activation_j": 1.7352331054210026,
+        "cycle_dissipation_j": 1.7352331060294546,
+        "cycle_storage_change_j": -7.219511655165434e-10
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "standard",
+            "data/circuit-energy-window-005-v1/nominal-baseline-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.0290571670047939,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "5c515d5f4f1e1cfdc5ca2ba63deb921cdae5246b849121b27c7cb9d14eb2db83",
+          "resource_passed": true,
+          "trajectory_sha256": "df24e0e30aa74340ca980f2604baf49161f0887af5def1b3badcaeaa9963ea1b",
+          "diagnostics": "accepted_steps=242731 rejected_steps=50135 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "refined",
+            "data/circuit-energy-window-005-v1/nominal-baseline-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5736519570054952,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "12ddff535234130eeae2f945df29699cef73a2290d0e38e1d47867d151f1a193",
+          "resource_passed": true,
+          "trajectory_sha256": "15d4fa14e0df64a795c07c0478b4a507cf5bd4948be86b5c5b603d5fcea3c93d",
+          "diagnostics": "accepted_steps=388075 rejected_steps=64055 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 5.590624141404987e-07,
+        "max_energy_balance_tolerance_fraction": 0.2817960412063682,
+        "independent_storage_error_j": 1.3322676295501878e-15,
+        "relative_total_volume_drift": 6.80566714095221e-13,
+        "archive_volume_tolerance_fraction": 0.0002436129101780131,
+        "reference_refinement_tolerance_fraction": 0.02773007079436831,
+        "standard_reference_tolerance_fraction": 0.0072576241741005255,
+        "refined_reference_tolerance_fraction": 0.007280168465514297,
+        "reference_sha256": "4d28769b294b965e320203732da994b198022ea0362961387efcd7cb5d3ef230",
+        "cycle_activation_j": 1.9930123008467717,
+        "cycle_dissipation_j": 1.9930123000096955,
+        "cycle_storage_change_j": 7.262426215959294e-10
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "standard",
+            "data/circuit-energy-window-005-v1/nominal-partial-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.1313590009813197,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "fe056a91621b5138f0d40f65c7147890c13bbf5bff7166ba19548d7bb7278479",
+          "resource_passed": true,
+          "trajectory_sha256": "49876c23818b1fa4eee79c0f3d173818e87a2065057eb40f9762ea354c8e1184",
+          "diagnostics": "accepted_steps=253003 rejected_steps=68640 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "refined",
+            "data/circuit-energy-window-005-v1/nominal-partial-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5437160349974874,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "2c15cde71c9e90d30b0404d7cb1f3a720d2c71041e9ca17f9dc7f8f256b79dd9",
+          "resource_passed": true,
+          "trajectory_sha256": "1a28594465312beadc9d55ee07bf8c247169404d2d1c333bec3c8fc34417dbb4",
+          "diagnostics": "accepted_steps=386401 rejected_steps=58650 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 3.1049228255142225e-07,
+        "max_energy_balance_tolerance_fraction": 0.16498350547693252,
+        "independent_storage_error_j": 1.3322676295501878e-15,
+        "relative_total_volume_drift": 4.836131495267182e-13,
+        "archive_volume_tolerance_fraction": 0.0005323417661059517,
+        "reference_refinement_tolerance_fraction": 0.017038995743868496,
+        "standard_reference_tolerance_fraction": 0.008029221569128888,
+        "refined_reference_tolerance_fraction": 0.008027302873575474,
+        "reference_sha256": "56de004dca1067387527c997fce923ba9bd979ada640f17d60284372bf3300a3",
+        "cycle_activation_j": 1.8900135252097243,
+        "cycle_dissipation_j": 1.8900135202235333,
+        "cycle_storage_change_j": 4.872114489629098e-09
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "standard",
+            "data/circuit-energy-window-005-v1/nominal-closed-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.9709970200201496,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "075b367c064eb7560d98105ac313cc8d78e490a361060bc2fbef93117a61b495",
+          "resource_passed": true,
+          "trajectory_sha256": "86b3d71c2fbaa63ee2587c1c834af677f709cd60c50e11d3536b7ef3d0395c3c",
+          "diagnostics": "accepted_steps=241446 rejected_steps=43085 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "refined",
+            "data/circuit-energy-window-005-v1/nominal-closed-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.5087577700032853,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "4364c308d9bf70020eae5a349e790aec5a66f4529718a2776b9ad2104f077403",
+          "resource_passed": true,
+          "trajectory_sha256": "ea4d4f3bd5066362a10b25dbbba4628bc6c1fcdf9e9a3c29ac251183fa45d1c4",
+          "diagnostics": "accepted_steps=383009 rejected_steps=61991 links=8"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 1.5907585293462034e-07,
+        "max_energy_balance_tolerance_fraction": 0.08695481188538712,
+        "independent_storage_error_j": 1.5543122344752192e-15,
+        "relative_total_volume_drift": 3.1241675912951905e-13,
+        "archive_volume_tolerance_fraction": 0.0003949710706373059,
+        "reference_refinement_tolerance_fraction": 0.08656162626441159,
+        "standard_reference_tolerance_fraction": 0.00935907430380969,
+        "refined_reference_tolerance_fraction": 0.009369537413291199,
+        "reference_sha256": "721c4f772418eddbbea7c02ce870e2291cd9ada0868786afb97613851c8eeff2",
+        "cycle_activation_j": 1.8369337370245375,
+        "cycle_dissipation_j": 1.836933739091819,
+        "cycle_storage_change_j": -2.187653169727355e-09
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "standard",
+            "data/circuit-energy-window-005-v1/high-baseline-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.0905611409980338,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "f0c9368251c6f89fec86bcb474e9f42bba8a7bbe816e41f8dc2e15c2c162549c",
+          "resource_passed": true,
+          "trajectory_sha256": "d25bf597f3931ef0a52a9ccb89d7bb612ddc567765db5810fedf8011bc8ad869",
+          "diagnostics": "accepted_steps=248474 rejected_steps=62062 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "refined",
+            "data/circuit-energy-window-005-v1/high-baseline-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.6397969280078541,
+          "peak_rss_kib": 30208,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "9d0a0049fe45c7f7efe624857964a908531d6c4efa2a5e2f899d788e7f520c95",
+          "resource_passed": true,
+          "trajectory_sha256": "204fdf3d9eeefc52b1d7b001017d1adaafcdf3a1742866babff0139ff5458afb",
+          "diagnostics": "accepted_steps=388570 rejected_steps=60124 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 5.214233169681393e-07,
+        "max_energy_balance_tolerance_fraction": 0.24869304916926782,
+        "independent_storage_error_j": 1.5543122344752192e-15,
+        "relative_total_volume_drift": 4.374278717023117e-13,
+        "archive_volume_tolerance_fraction": 0.00039399875723836593,
+        "reference_refinement_tolerance_fraction": 0.028926203293849928,
+        "standard_reference_tolerance_fraction": 0.011958482315296877,
+        "refined_reference_tolerance_fraction": 0.011956108529484002,
+        "reference_sha256": "662e2eb6c288999feeaff399ef361426689aa1126b1fc6f191daa6eee7e3a246",
+        "cycle_activation_j": 2.1070549385542563,
+        "cycle_dissipation_j": 2.107054935730048,
+        "cycle_storage_change_j": 2.7008335568012853e-09
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "standard",
+            "data/circuit-energy-window-005-v1/high-partial-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.1031678910076153,
+          "peak_rss_kib": 30212,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "387202bcff7a36d41c17eb70d8a81feddab6679ff0f2c7861b40c3ed366a62c6",
+          "resource_passed": true,
+          "trajectory_sha256": "0379c29b22aed208648ef9b01208eebd72a068685c6191bcfe4dcb45d11cd2cb",
+          "diagnostics": "accepted_steps=250943 rejected_steps=60712 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "refined",
+            "data/circuit-energy-window-005-v1/high-partial-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.575402368005598,
+          "peak_rss_kib": 30212,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "b7ee2c9ba055bc8ced44f239d1d1f00c03b773c92a13d11a3fe7b333aba62762",
+          "resource_passed": true,
+          "trajectory_sha256": "90aaeb0bec0fc699812898bbe3c0a2e7051f40d677aed9d64c41c36e863837d0",
+          "diagnostics": "accepted_steps=388036 rejected_steps=62185 links=9"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 4.924163476971444e-08,
+        "max_energy_balance_tolerance_fraction": 0.02496740634685284,
+        "independent_storage_error_j": 1.7763568394002505e-15,
+        "relative_total_volume_drift": 5.586642259913788e-13,
+        "archive_volume_tolerance_fraction": 0.00026333293227208783,
+        "reference_refinement_tolerance_fraction": 0.03442847794761323,
+        "standard_reference_tolerance_fraction": 0.01016221575747691,
+        "refined_reference_tolerance_fraction": 0.01021291076211614,
+        "reference_sha256": "bbf5253eacdde8e021eff4ad061a1b68f87998b440f39aef924b51a7ffce4c40",
+        "cycle_activation_j": 1.9811601064196793,
+        "cycle_dissipation_j": 1.981160117727768,
+        "cycle_storage_change_j": -1.1426059209895811e-08
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "standard",
+            "data/circuit-energy-window-005-v1/high-closed-standard.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.0395148340030573,
+          "peak_rss_kib": 30224,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "f46b78b3c82bebf08c804bded6a93178e06bf9fe69de4d1875e2df9ba8604aa9",
+          "resource_passed": true,
+          "trajectory_sha256": "9e4c441e243cfb1f5a13b80bada27905a10b5bb1df67ba2edad2e02aeb4cd913",
+          "diagnostics": "accepted_steps=244963 rejected_steps=57398 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-energy-window-005-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "refined",
+            "data/circuit-energy-window-005-v1/high-closed-refined.csv",
+            "window-0.05"
+          ],
+          "exit_code": 0,
+          "wall_s": 1.4748056739917956,
+          "peak_rss_kib": 30224,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "91a4f88b9709e489b3117ce75020bac555661e401c4ae149170d31e3625053d3",
+          "resource_passed": true,
+          "trajectory_sha256": "5702c0de08e5f87da8f910fa8b36a64aefda90e33142a27f6f13ec56ac47c043",
+          "diagnostics": "accepted_steps=380024 rejected_steps=57992 links=8"
+        }
+      },
+      "gates": {
+        "shape_finite_positive": true,
+        "total_volume": true,
+        "energy_balance": true,
+        "nonnegative_dissipation_increment": true,
+        "archived_volume": true,
+        "reference_refinement": true,
+        "standard_reference": true,
+        "refined_reference": true,
+        "independent_storage": true,
+        "resources": true
+      },
+      "metrics": {
+        "max_energy_balance_residual_j": 6.795183935537352e-07,
+        "max_energy_balance_tolerance_fraction": 0.3565544989425079,
+        "independent_storage_error_j": 1.7763568394002505e-15,
+        "relative_total_volume_drift": 8.517631044924201e-13,
+        "archive_volume_tolerance_fraction": 0.0003694430722925875,
+        "reference_refinement_tolerance_fraction": 0.04217783182882047,
+        "standard_reference_tolerance_fraction": 0.005195201821501066,
+        "refined_reference_tolerance_fraction": 0.005212189821120604,
+        "reference_sha256": "ff9a28bd7ced9941674cee9c1e52260c83b38c6cce751e1b48cc33a80730f3f1",
+        "cycle_activation_j": 1.914025406751307,
+        "cycle_dissipation_j": 1.9140254083476975,
+        "cycle_storage_change_j": -1.7149650588521581e-09
+      },
+      "passed": true
+    }
+  ],
+  "wall_s": 31.709557766997023,
+  "output_bytes": 10660782,
+  "audit_peak_rss_kib": 687728,
+  "clinical_acceptance": false
+}

@@ -5,13 +5,14 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 6] = [
+pub const NAMES: [&str; 7] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
     "query_clinical_metrics",
     "export_visualization_payload",
     "destroy_twin",
+    "compare_synthetic_circuits",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -42,6 +43,10 @@ pub fn tools() -> Vec<Value> {
         (input::<inputs::Metrics>(), output::<MetricsData>()),
         (input::<inputs::Export>(), output::<ExportData>()),
         (input::<inputs::Destroy>(), output::<SessionInfo>()),
+        (
+            input::<hemo_research::Manifest>(),
+            output::<hemo_research::wire::ServiceResponse>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -50,12 +55,13 @@ pub fn tools() -> Vec<Value> {
         "Query a committed run with provenance. pressure_drop is the trapezoidal time mean of inlet minus outlet pressure across each selected whole branch. Use branch:<numeric ID>, or omit targets for all branches. Anatomical label mapping, hyperemic FFR and 3D shear metrics are unavailable and never approximated by this tool. Optional run_id prevents querying a replaced run.",
         "Return the actual current surface as base64 glTF/GLB/VTP, gzip by default, with bytes/hash/media type and revision provenance. Scalar-field requests are unavailable; omit include_fields for geometry. Output is bounded and transient, not included in the public case dataset.",
         "Close the twin, cancel work and finalize one retained individual scientific case. A published state includes a verified receipt; closing means publication is pending and the same operation may be retried. This does not delete the scientific case or public copies. Complete memory erasure is not guaranteed.",
+        "Run a stateless, bounded synthetic 0D circuit comparison from the version-1 manifest. Returns the normalized manifest hash, numerical outcome for each run, summaries and traces; no twin, checkpoint or retained case is created. Synthetic is a declaration, not a de-identification or consent test; do not submit patient data. An accepted tool response does not mean all runs passed or establish clinical validity. Cancellation can discard the response but cannot preempt an already running bounded solve. The complete MCP response limit includes the duplicated structured and text forms.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4),"destructiveHint":matches!(i,1|5),"idempotentHint":matches!(i,3..=5),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6),"destructiveHint":matches!(i,1|5),"idempotentHint":matches!(i,3..=6),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {

@@ -147,7 +147,7 @@ fn protocol_lifecycle_notifications_identity_and_schemas() {
         Action::None
     ));
     let tools = reply(p.accept(request(4, "tools/list", json!({}))));
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 6);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 7);
     for tool in tools["result"]["tools"].as_array().unwrap() {
         assert_eq!(tool["inputSchema"]["type"], "object");
         for schema in ["inputSchema", "outputSchema"] {
@@ -521,6 +521,290 @@ fn start(
         },
         task,
     )
+}
+
+fn synthetic_circuit_small() -> Value {
+    let mut value: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-http-manifest.json"
+    ))
+    .unwrap();
+    value["scenarios"].as_array_mut().unwrap().truncate(1);
+    value["candidates"].as_array_mut().unwrap().truncate(1);
+    value["plan"]["cycles"] = json!(3);
+    value["plan"]["samples_per_cycle"] = json!(4);
+    value
+}
+
+#[test]
+fn directional_circuit_tool_matches_service_and_schema() {
+    let h = Harness::new();
+    let mut args = synthetic_circuit_small();
+    args["include_directional_transfers"] = json!(true);
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "compare_synthetic_circuits")
+        .unwrap();
+    assert!(jsonschema::is_valid(&tool["inputSchema"], &args));
+    let manifest: hemo_research::Manifest = serde_json::from_value(args.clone()).unwrap();
+    let expected = hemo_research::execute_service(&manifest).unwrap();
+    let response = h.call("compare_synthetic_circuits", args);
+    assert_eq!(response["isError"], false);
+    assert_eq!(response["structuredContent"]["data"], expected);
+    assert!(jsonschema::is_valid(
+        &tool["outputSchema"],
+        &response["structuredContent"]
+    ));
+    assert!(expected["report"]["scenarios"][0]["baseline"]["data"]["trajectory"]["directional"]["cumulative_reverse_m3"].is_array());
+    let mut full: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-http-manifest.json"
+    ))
+    .unwrap();
+    full["include_directional_transfers"] = json!(true);
+    assert!(
+        h.service
+            .execute("compare_synthetic_circuits", full, &Cancellation::default())
+            .is_err()
+    );
+}
+
+#[test]
+fn synthetic_circuit_tool_checks_schema_limits_and_failure_isolation() {
+    let h = Harness::new();
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "compare_synthetic_circuits")
+        .unwrap();
+    assert_eq!(tool["annotations"]["readOnlyHint"], true);
+    assert_eq!(tool["annotations"]["idempotentHint"], true);
+    let mut args = synthetic_circuit_small();
+    args["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"invalid","connection_index":999,"restriction":{"kind":"closed"}}));
+    let result = h.call("compare_synthetic_circuits", args.clone());
+    assert_eq!(result["isError"], false);
+    assert_eq!(
+        result["structuredContent"]["data"]["report"]["clinical_validation"],
+        false
+    );
+    assert_eq!(
+        result["structuredContent"]["data"]["report"]["scenarios"][0]["candidates"][1]["outcome"]["status"],
+        "failed"
+    );
+    assert!(result["structuredContent"]["data"]["report"]["scenarios"][0]["candidates"][1]["difference"].is_null());
+    let mut unknown = args.clone();
+    unknown["patient_name"] = json!("SECRET-SENTINEL");
+    assert!(!jsonschema::is_valid(&tool["inputSchema"], &unknown));
+    let response = catalog::tool_result(h.service.execute(
+        "compare_synthetic_circuits",
+        unknown,
+        &Cancellation::default(),
+    ));
+    assert_eq!(response["isError"], true);
+    assert!(!response.to_string().contains("SECRET-SENTINEL"));
+    let mut patient = args.clone();
+    patient["case_kind"] = json!("patient");
+    assert!(
+        h.service
+            .execute(
+                "compare_synthetic_circuits",
+                patient,
+                &Cancellation::default()
+            )
+            .is_err()
+    );
+    let mut version = args.clone();
+    version["schema_version"] = json!(2);
+    assert!(
+        h.service
+            .execute(
+                "compare_synthetic_circuits",
+                version,
+                &Cancellation::default()
+            )
+            .is_err()
+    );
+    let mut huge = args.clone();
+    huge["source_description"] = json!("x".repeat(1_000_001));
+    assert_eq!(
+        h.service
+            .execute("compare_synthetic_circuits", huge, &Cancellation::default())
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    let mut budget = args.clone();
+    budget["plan"]["integrator"]["maximum_attempts"] = json!(2_400_001);
+    assert_eq!(
+        h.service
+            .execute(
+                "compare_synthetic_circuits",
+                budget,
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    let mut rejected = args.clone();
+    rejected["plan"]["limits"]["maximum_periodic_volume_difference"] = json!(0.);
+    let data = h
+        .service
+        .execute(
+            "compare_synthetic_circuits",
+            rejected,
+            &Cancellation::default(),
+        )
+        .unwrap();
+    assert_eq!(
+        data["report"]["scenarios"][0]["baseline"]["status"],
+        "rejected_numerically"
+    );
+    assert!(data["report"]["scenarios"][0]["candidates"][0]["difference"].is_null());
+    let cancelled = Cancellation::default();
+    cancelled.cancel();
+    assert_eq!(
+        h.service
+            .execute("compare_synthetic_circuits", args.clone(), &cancelled)
+            .unwrap_err()
+            .code,
+        "cancelled"
+    );
+    let small = Service::new(
+        h.service.registry.clone(),
+        h.service.owner,
+        h.clock.clone(),
+        ServiceOptions {
+            export_bytes: 64,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        small
+            .execute("compare_synthetic_circuits", args, &Cancellation::default())
+            .unwrap_err()
+            .code,
+        "model_limit"
+    );
+    assert!(h.repository.list(None, 10).unwrap().is_empty());
+    assert!(h.service.registry.close_all().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn directional_circuit_stdio_matches_service_and_response_limit() {
+    let h = Harness::new();
+    let mut input = synthetic_circuit_small();
+    input["include_directional_transfers"] = json!(true);
+    let manifest: hemo_research::Manifest = serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_service(&manifest).unwrap();
+    let (mut c, task) = start(&h, Default::default(), 1_000_000);
+    c.initialize().await;
+    c.send(request(
+        2,
+        "tools/call",
+        json!({"name":"compare_synthetic_circuits","arguments":input.clone()}),
+    ))
+    .await;
+    let response = c.recv().await;
+    assert_eq!(response["result"]["structuredContent"]["data"], expected);
+    c.writer.shutdown().await.unwrap();
+    task.await.unwrap().unwrap();
+    let (mut c, task) = start(
+        &h,
+        stdio::Options {
+            maximum_response_bytes: 4096,
+            ..Default::default()
+        },
+        1_000_000,
+    );
+    c.initialize().await;
+    c.send(request(
+        2,
+        "tools/call",
+        json!({"name":"compare_synthetic_circuits","arguments":input}),
+    ))
+    .await;
+    assert_eq!(c.recv().await["error"]["code"], -32603);
+    c.writer.shutdown().await.unwrap();
+    task.await.unwrap().unwrap();
+    assert!(h.repository.list(None, 10).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn synthetic_circuit_stdio_schema_and_response_limit_are_enforced() {
+    let h = Harness::new();
+    let (mut c, task) = start(&h, Default::default(), 1_000_000);
+    c.initialize().await;
+    c.send(request(
+        2,
+        "tools/call",
+        json!({"name":"compare_synthetic_circuits","arguments":synthetic_circuit_small()}),
+    ))
+    .await;
+    let result = c.recv().await;
+    assert_eq!(result["id"], 2);
+    assert_eq!(result["result"]["isError"], false);
+    let structured = &result["result"]["structuredContent"];
+    assert_eq!(structured["policy"]["version"], POLICY_VERSION);
+    assert_eq!(
+        serde_json::from_str::<Value>(result["result"]["content"][0]["text"].as_str().unwrap())
+            .unwrap(),
+        *structured
+    );
+    let tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "compare_synthetic_circuits")
+        .unwrap();
+    assert!(jsonschema::is_valid(&tool["outputSchema"], structured));
+    c.writer.shutdown().await.unwrap();
+    task.await.unwrap().unwrap();
+    let options = stdio::Options {
+        maximum_response_bytes: 4096,
+        ..Default::default()
+    };
+    let (mut c, task) = start(&h, options, 1_000_000);
+    c.initialize().await;
+    c.send(request(
+        2,
+        "tools/call",
+        json!({"name":"compare_synthetic_circuits","arguments":synthetic_circuit_small()}),
+    ))
+    .await;
+    let result = c.recv().await;
+    assert_eq!(result["id"], 2);
+    assert_eq!(result["error"]["code"], -32603);
+    c.writer.shutdown().await.unwrap();
+    task.await.unwrap().unwrap();
+    assert!(h.repository.list(None, 10).unwrap().is_empty());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn synthetic_circuit_cancellation_suppresses_response_and_ping_stays_responsive() {
+    let h = Harness::new();
+    let (mut c, task) = start(&h, Default::default(), 1_000_000);
+    c.initialize().await;
+    let mut input = synthetic_circuit_small();
+    input["plan"]["cycles"] = json!(500);
+    input["plan"]["samples_per_cycle"] = json!(200);
+    c.send(request(
+        2,
+        "tools/call",
+        json!({"name":"compare_synthetic_circuits","arguments":input}),
+    ))
+    .await;
+    c.send(json!({"jsonrpc":"2.0","method":"notifications/cancelled","params":{"requestId":2}}))
+        .await;
+    c.send(request(3, "ping", json!({}))).await;
+    assert_eq!(c.recv().await["id"], 3);
+    c.writer.shutdown().await.unwrap();
+    tokio::time::timeout(Duration::from_secs(60), task)
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert!(h.repository.list(None, 10).unwrap().is_empty());
+    assert!(h.service.registry.close_all().unwrap().is_empty());
 }
 #[tokio::test]
 async fn stdio_recovers_parse_errors_and_processes_fragmented_frames() {

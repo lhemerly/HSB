@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {"id":"shunt_mean_flow", "kind":"mean_connection_flow", "index":8},
+    {"id":"lv_sampled_peak_pressure", "kind":"sampled_pressure_maximum", "index":0},
+    {"id":"rv_sampled_peak_pressure", "kind":"sampled_pressure_maximum", "index":4},
+    {"id":"lv_final_volume", "kind":"final_volume", "index":0}
+  ]
+}

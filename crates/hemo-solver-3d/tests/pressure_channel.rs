@@ -1,0 +1,222 @@
+use hemo_core::Error;
+use hemo_solver_3d::{
+    Config, MAX_STEPS, Q,
+    pressure_channel::{ChannelAcceptance, PressureChannelState, PressureSample},
+};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+fn config() -> Config {
+    Config {
+        dimensions: [8, 6, 5],
+        spacing_m: 0.0005,
+        timestep_s: 0.2 / 91.,
+        density_kg_m3: 1060.,
+        dynamic_viscosity_pa_s: 0.004,
+        acceleration_x_m_s2: 0.,
+        wall_y: true,
+    }
+}
+fn initial() -> PressureChannelState {
+    let c = config();
+    let cells = c.cells().unwrap();
+    PressureChannelState::initialize(c, &vec![1.; cells], &vec![[0.; 3]; cells]).unwrap()
+}
+fn limits() -> ChannelAcceptance {
+    ChannelAcceptance {
+        maximum_mach: 0.15,
+        maximum_relative_mass_balance_residual: 1e-8,
+    }
+}
+fn schedule() -> Vec<PressureSample> {
+    vec![
+        PressureSample {
+            inlet_pa: 0.1,
+            outlet_pa: -0.06,
+        },
+        PressureSample {
+            inlet_pa: -0.08,
+            outlet_pa: 0.04,
+        },
+        PressureSample {
+            inlet_pa: 0.03,
+            outlet_pa: 0.01,
+        },
+        PressureSample {
+            inlet_pa: 0.,
+            outlet_pa: 0.,
+        },
+    ]
+}
+
+#[test]
+fn unequal_pressures_restore_time_and_transactional_split_match() {
+    let state = initial();
+    let before = state.shifted_populations().to_vec();
+    let seq = schedule();
+    let whole = state.trial_cpu(&seq, || false).unwrap();
+    assert_eq!(state.shifted_populations(), before);
+    assert_eq!(state.steps(), 0);
+    assert_eq!(whole.diagnostics.exchanges.len(), 4);
+    assert!(
+        whole.diagnostics.mass_balance_residual_kg.abs()
+            / whole.diagnostics.initial_interior_mass_kg
+            < 1e-8
+    );
+    assert_eq!(
+        whole.diagnostics.exchanges[0].end_time_s,
+        config().timestep_s
+    );
+    let full = whole.commit(limits()).unwrap();
+    assert_eq!(full.steps(), 4);
+    assert_eq!(full.time_s(), 4. * config().timestep_s);
+    let first = state
+        .trial_cpu(&seq[..2], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    let split = first
+        .trial_cpu(&seq[2..], || false)
+        .unwrap()
+        .commit(limits())
+        .unwrap();
+    assert_eq!(full.shifted_populations(), split.shifted_populations());
+    let restored = PressureChannelState::from_shifted(
+        config(),
+        full.shifted_populations().to_vec(),
+        full.steps(),
+    )
+    .unwrap();
+    assert_eq!(restored.shifted_populations(), full.shifted_populations());
+    assert_eq!(restored.time_s(), full.time_s());
+    assert_eq!(state.shifted_populations(), before);
+    let trial = state.trial_cpu(&seq[..1], || false).unwrap();
+    let fields = trial.state().fields().unwrap();
+    let [nx, ny, nz] = config().dimensions;
+    for z in 0..nz {
+        for y in 0..ny {
+            assert!((fields[(z * ny + y) * nx].pressure_pa - 0.1).abs() < 1e-5);
+            assert!((fields[(z * ny + y) * nx + nx - 1].pressure_pa + 0.06).abs() < 1e-5);
+        }
+    }
+}
+
+#[test]
+fn mass_ledger_uses_outward_signs_and_density_storage() {
+    let state = initial();
+    let trial = state
+        .trial_cpu(
+            &[PressureSample {
+                inlet_pa: 0.1,
+                outlet_pa: -0.1,
+            }; 12],
+            || false,
+        )
+        .unwrap();
+    let cfg = config();
+    let cells = trial.state().fields().unwrap();
+    let [nx, _, _] = cfg.dimensions;
+    let final_mass = cells
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| i % nx > 0 && i % nx + 1 < nx)
+        .map(|(_, c)| c.density_kg_m3 * cfg.spacing_m.powi(3))
+        .sum::<f64>();
+    assert!((final_mass - trial.diagnostics.final_interior_mass_kg).abs() < 1e-14);
+    let exchange = &trial.diagnostics.exchanges;
+    let balance = final_mass - trial.diagnostics.initial_interior_mass_kg
+        + exchange
+            .iter()
+            .map(|x| {
+                x.inlet_outward_mass_kg + x.outlet_outward_mass_kg - x.collision_mass_change_kg
+            })
+            .sum::<f64>();
+    assert!(balance.abs() < 1e-14);
+    let last = exchange.last().unwrap();
+    assert!(last.inlet_outward_mass_kg < 0. && last.outlet_outward_mass_kg > 0.);
+    assert!(
+        (last.inlet_outward_nominal_m3_s
+            - last.inlet_outward_mass_kg / cfg.density_kg_m3 / cfg.timestep_s)
+            .abs()
+            < 1e-20
+    );
+    assert!(trial.commit(limits()).is_ok());
+}
+
+#[test]
+fn failures_and_cancellation_do_not_change_committed_state() {
+    let state = initial();
+    let before = state.shifted_populations().to_vec();
+    assert!(
+        matches!(state.trial_cpu(&[],||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+    assert!(
+        matches!(state.trial_cpu(&[PressureSample{inlet_pa:f64::NAN,outlet_pa:0.}],||false),Err(f) if matches!(f.cause,Error::InvalidInput(_)))
+    );
+    assert!(
+        matches!(state.trial_cpu(&[PressureSample{inlet_pa:1e9,outlet_pa:0.}],||false),Err(f) if matches!(f.cause,Error::InvalidInput(_)))
+    );
+    assert!(
+        matches!(state.trial_cpu(&vec![PressureSample{inlet_pa:0.,outlet_pa:0.};MAX_STEPS+1],||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+    let counter = AtomicUsize::new(0);
+    let cancelled = || counter.fetch_add(1, Ordering::Relaxed) > 1;
+    assert!(
+        matches!(state.trial_cpu(&schedule(),cancelled),Err(f) if f.cause==Error::Cancelled && f.completed_steps<4)
+    );
+    let rejected = state
+        .trial_cpu(&schedule()[..2], || false)
+        .unwrap()
+        .commit(ChannelAcceptance {
+            maximum_mach: 0.,
+            maximum_relative_mass_balance_residual: 1e-8,
+        });
+    assert!(matches!(rejected, Err(Error::Numerical(_))));
+    assert_eq!(state.shifted_populations(), before);
+    assert_eq!(state.steps(), 0);
+}
+
+#[test]
+fn rejects_invalid_shapes_geometry_time_and_population() {
+    let c = config();
+    let cells = c.cells().unwrap();
+    assert!(PressureChannelState::initialize(c.clone(), &[1.], &[[0.; 3]]).is_err());
+    let mut wrong = c.clone();
+    wrong.wall_y = false;
+    assert!(
+        PressureChannelState::initialize(wrong, &vec![1.; cells], &vec![[0.; 3]; cells]).is_err()
+    );
+    let mut wrong = c.clone();
+    wrong.acceleration_x_m_s2 = 1.;
+    assert!(
+        PressureChannelState::initialize(wrong, &vec![1.; cells], &vec![[0.; 3]; cells]).is_err()
+    );
+    let mut wrong = c.clone();
+    wrong.dimensions[0] = 3;
+    let nc = wrong.cells().unwrap();
+    assert!(PressureChannelState::initialize(wrong, &vec![1.; nc], &vec![[0.; 3]; nc]).is_err());
+    let state = initial();
+    let mut invalid = state.shifted_populations().to_vec();
+    invalid[0] = f32::NAN;
+    assert!(PressureChannelState::from_shifted(c.clone(), invalid, 0).is_err());
+    let mut negative = state.shifted_populations().to_vec();
+    negative[1] = -1.;
+    assert!(PressureChannelState::from_shifted(c.clone(), negative, 0).is_err());
+    assert!(PressureChannelState::from_shifted(c.clone(), vec![0.; cells * Q - 1], 0).is_err());
+    if let Ok(high_step) = usize::try_from(1u64 << 53) {
+        let frozen_time = PressureChannelState::from_shifted(
+            c.clone(),
+            state.shifted_populations().to_vec(),
+            high_step,
+        )
+        .unwrap();
+        assert!(
+            matches!(frozen_time.trial_cpu(&schedule()[..1],||false),Err(f) if matches!(f.cause,Error::Numerical(_)))
+        );
+    }
+    let max =
+        PressureChannelState::from_shifted(c, state.shifted_populations().to_vec(), usize::MAX)
+            .unwrap();
+    assert!(
+        matches!(max.trial_cpu(&schedule()[..1],||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+}

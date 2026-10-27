@@ -1,6 +1,6 @@
 # REST adapter and local server
 
-`hemo-api` connects the existing IO, intervention, twin, lifecycle and dataset interfaces. Those modules have no HTTP dependency. The server exposes the CPU 1D wave/RCR and explicitly configured closed 0D/1D solvers; live WebSocket streaming is implemented, and a generated OpenAPI 3.1 contract is served at `/v1/openapi.json`. The separate [MCP adapter](mcp.md) shares scientific types and construction through `hemo-service`. Trained 3D inference remains pending. Geometry export contains the actual surface with no fabricated pressure or shear fields. These are research components without established clinical predictive accuracy.
+`hemo-api` connects the existing IO, intervention, twin, lifecycle and dataset interfaces. Those modules have no HTTP dependency. The server exposes the CPU 1D wave/RCR and explicitly configured closed 0D/1D solvers, plus a separate stateless synthetic 0D comparison route; live WebSocket streaming is implemented, and a generated OpenAPI 3.1 contract is served at `/v1/openapi.json`. The separate [MCP adapter](mcp.md) shares scientific types and construction through `hemo-service`. Trained 3D inference remains pending. Geometry export contains the actual surface with no fabricated pressure or shear fields. These are research components without established clinical predictive accuracy.
 
 ## Start locally
 
@@ -11,6 +11,14 @@ The library accepts an `Authenticator`, repository, publication outbox, checkpoi
 Startup holds an exclusive checkpoint-store lease and recovers de-identified checkpoints/final outbox records before listening; any unresolved recovery error fails startup. A one-second reaper repairs pending checkpoints and finalizes idle sessions. SIGINT/SIGTERM stops admission, drains admitted workers and closes sessions. If finalization fails, the process retains memory and retries before exiting. Forced termination recovers only the last durable scientific snapshot; raw sessions and later interrupted work are not resumed. See [checkpoints](checkpoints.md) and [lifecycle](lifecycle.md) for ownership, retry and cleanup limits.
 
 See the [OpenAPI contract](openapi.md) for generation, schema checks and host-specific limits.
+
+## Synthetic comparison
+
+`POST /v1/research/circuit-comparisons` accepts a Bearer-authenticated synthetic
+circuit manifest and returns per-run numerical statuses, summaries and traces.
+It does not create a twin or retained case. See the [comparison route](circuit-http.md)
+for its example manifest, work limits, failure semantics and validation evidence.
+The synthetic label is a declaration, not a patient-data or consent check.
 
 ## Retention and creation
 

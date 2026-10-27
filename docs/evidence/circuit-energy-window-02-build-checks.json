@@ -1,0 +1,144 @@
+{
+  "passed": true,
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/examples/synthetic_shunt.rs": "750bff3b162849033eb6b258d9055658baeac2c94309e0335b366a8eef44cf5b",
+    "crates/hemo-solver-0d/src/circuit/energy.rs": "156ee60bbf9231e45e80fe93d848917deea6877130245fd1193e4905597e2db5",
+    "crates/hemo-solver-0d/src/circuit.rs": "2dbbcbb6ab91d7d5552e603d44019641da6d28ef421f374564aa942d60141b3f",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "0d60ecbd78aa99ed94dd974910c3589f9fefcb7bc3b1f22d705c7bf96c7ec52f",
+    "scripts/validate_synthetic_shunt_build.py": "398f11204bd739dd65676302c7f33eaf01a303b1b298e91d304bb46392f646e6"
+  },
+  "commands": [
+    {
+      "name": "fmt-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.8038397569907829,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-0d",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "wall_s": 1.4102949209918734,
+      "stdout_sha256": "be4768e9e8e0626c6cc9b316ce67bf3a964812bcc41a0130b18475fbc49ba2f6",
+      "stderr_sha256": "7ee5de9ad9ed7a775aa86ee3f6fece082833b19a79fad2f7e903941a222c5cb4"
+    },
+    {
+      "name": "clippy-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-solver-0d",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.5084555450011976,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "2a57bf00d61eb56b03748abe9b30fd2f78c676fe3dba018ff74c6d41c1463715"
+    },
+    {
+      "name": "fmt-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.767327698005829,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "test-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "-p",
+        "hemo-solver-0d",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.16566495798178948,
+      "stdout_sha256": "748a130f0e60d15773f7dc28485ea2bdf6ab4c978353b3c7102c8489be13b83e",
+      "stderr_sha256": "0adc76960f7ac2525a2f24bc978610112f6e7870d9a35675ba010aded15c7513"
+    },
+    {
+      "name": "clippy-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "-p",
+        "hemo-solver-0d",
+        "--all-targets",
+        "--offline",
+        "--locked",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.1105288480175659,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc"
+    },
+    {
+      "name": "workspace-check",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "check",
+        "--workspace",
+        "--offline",
+        "--locked"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.9447560780099593,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "f91ac4dda5cd244ac30207e1b7abe45d54f1b8df81cfe1aa4e6c2363f7d0ac3a"
+    }
+  ]
+}

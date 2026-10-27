@@ -3,10 +3,12 @@
 use crate::{IntegratorOptions, OdeSystem, Trajectory, solve};
 use hemo_core::{
     Error, Pressure, Result, Time, Volume,
-    boundary::{Compliance, Resistance},
+    boundary::{Compliance, FlowRestriction, Resistance},
     error::positive,
 };
 use rayon::prelude::*;
+
+pub mod energy;
 
 #[derive(Debug, Clone, Copy)]
 pub struct Elastance {
@@ -106,6 +108,92 @@ pub struct ClosedLoop {
     connections: Vec<Connection>,
 }
 
+/// Samples of a circuit together with net cumulative edge transfers.
+///
+/// Transfers are in m³, indexed by `ClosedLoop::connections()`, positive from
+/// `from` to `to`, and zero at the first requested time. They are net values;
+/// they do not distinguish forward from reverse flow or measure pressure work.
+#[derive(Debug, Clone)]
+pub struct TransferTrajectory {
+    pub times_seconds: Vec<f64>,
+    pub volumes_m3: Vec<Vec<f64>>,
+    pub cumulative_transfer_m3: Vec<Vec<f64>>,
+    pub accepted_steps: usize,
+    pub rejected_steps: usize,
+}
+
+/// Samples of volume and directional cumulative transfers in m³.
+///
+/// Entries follow `ClosedLoop::connections()` and begin at zero at the first
+/// requested time. Forward follows `from` to `to`; reverse is the magnitude
+/// flowing in the opposite direction. Net transfer is forward minus reverse.
+/// Numerical integrators can introduce small nonmonotone roundoff; values are
+/// reported without clamping. These transfers do not measure pressure work.
+#[derive(Debug, Clone)]
+pub struct DirectionalTransferTrajectory {
+    pub times_seconds: Vec<f64>,
+    pub volumes_m3: Vec<Vec<f64>>,
+    pub cumulative_forward_m3: Vec<Vec<f64>>,
+    pub cumulative_reverse_m3: Vec<Vec<f64>>,
+    pub accepted_steps: usize,
+    pub rejected_steps: usize,
+}
+
+struct IntegratedTransfers<'a>(&'a ClosedLoop);
+
+struct IntegratedDirectionalTransfers<'a>(&'a ClosedLoop);
+
+impl OdeSystem for IntegratedDirectionalTransfers<'_> {
+    fn dimension(&self) -> usize {
+        self.0.compartments.len() + 2 * self.0.connections.len()
+    }
+
+    fn rhs(&self, t: f64, state: &[f64], derivative: &mut [f64]) -> Result<()> {
+        let n = self.0.compartments.len();
+        let m = self.0.connections.len();
+        if state.len() != self.dimension() || derivative.len() != self.dimension() {
+            return Err(Error::InvalidInput("directional transfer dimension"));
+        }
+        let pressures = self.0.pressures_pa(t, &state[..n])?;
+        derivative.fill(0.0);
+        for (index, link) in self.0.connections.iter().enumerate() {
+            let flow = link.flow_m3_s(pressures[link.from], pressures[link.to]);
+            if !flow.is_finite() {
+                return Err(Error::Numerical("circuit connection flow overflow"));
+            }
+            derivative[link.from] -= flow;
+            derivative[link.to] += flow;
+            derivative[n + index] = flow.max(0.0);
+            derivative[n + m + index] = (-flow).max(0.0);
+        }
+        Ok(())
+    }
+}
+
+impl OdeSystem for IntegratedTransfers<'_> {
+    fn dimension(&self) -> usize {
+        self.0.compartments.len() + self.0.connections.len()
+    }
+    fn rhs(&self, t: f64, state: &[f64], derivative: &mut [f64]) -> Result<()> {
+        let n = self.0.compartments.len();
+        if state.len() != self.dimension() || derivative.len() != self.dimension() {
+            return Err(Error::InvalidInput("integrated transfer dimension"));
+        }
+        let pressures = self.0.pressures_pa(t, &state[..n])?;
+        derivative.fill(0.0);
+        for (index, link) in self.0.connections.iter().enumerate() {
+            let flow = link.flow_m3_s(pressures[link.from], pressures[link.to]);
+            if !flow.is_finite() {
+                return Err(Error::Numerical("circuit connection flow overflow"));
+            }
+            derivative[link.from] -= flow;
+            derivative[link.to] += flow;
+            derivative[n + index] = flow;
+        }
+        Ok(())
+    }
+}
+
 impl ClosedLoop {
     pub fn new(compartments: Vec<Compartment>, connections: Vec<Connection>) -> Result<Self> {
         if !(2..=128).contains(&compartments.len())
@@ -169,6 +257,34 @@ impl ClosedLoop {
         &self.connections
     }
 
+    /// Create an independent candidate with one specified connection changed.
+    /// Closing a bridge that disconnects the circulation is rejected. This is
+    /// a hydraulic graph transformation, not a geometric or clinical repair.
+    pub fn with_restricted_connection(
+        &self,
+        index: usize,
+        restriction: FlowRestriction,
+    ) -> Result<Self> {
+        restriction.validate()?;
+        if index >= self.connections.len() {
+            return Err(Error::InvalidInput("circuit connection index"));
+        }
+        let mut links = self.connections.clone();
+        match restriction {
+            FlowRestriction::Closed => {
+                links.remove(index);
+            }
+            FlowRestriction::ResistanceMultiplier(multiplier) => {
+                let link = &mut links[index];
+                link.forward_resistance =
+                    Resistance::from_si(link.forward_resistance.si() * multiplier)?;
+                link.reverse_resistance =
+                    Resistance::from_si(link.reverse_resistance.si() * multiplier)?;
+            }
+        }
+        Self::new(self.compartments.clone(), links)
+    }
+
     pub fn pressures_pa(&self, time_seconds: f64, volumes_m3: &[f64]) -> Result<Vec<f64>> {
         if volumes_m3.len() != self.dimension()
             || !time_seconds.is_finite()
@@ -203,6 +319,95 @@ impl ClosedLoop {
             return Err(Error::Numerical("nonpositive compartment volume"));
         }
         Ok(result)
+    }
+
+    /// Integrate node volumes and net edge transfer on the same adaptive stages.
+    /// The tolerances apply in m³ to both quantities. Only sampled compartment
+    /// positivity is checked, as in `simulate`; this is not a continuous-time
+    /// positivity guarantee. A failure returns no partial accepted trajectory.
+    pub fn simulate_with_transfers(
+        &self,
+        initial_volumes: &[Volume],
+        times_seconds: &[f64],
+        options: IntegratorOptions,
+    ) -> Result<TransferTrajectory> {
+        if initial_volumes.len() != self.compartments.len() {
+            return Err(Error::InvalidInput("initial circuit volume dimension"));
+        }
+        for volume in initial_volumes {
+            positive(volume.value, "initial compartment volume must be positive")?;
+        }
+        let n = self.compartments.len();
+        let mut initial: Vec<_> = initial_volumes.iter().map(|v| v.value).collect();
+        initial.resize(n + self.connections.len(), 0.0);
+        let trajectory = solve(&IntegratedTransfers(self), &initial, times_seconds, options)?;
+        let mut volumes_m3 = Vec::with_capacity(trajectory.states.len());
+        let mut cumulative_transfer_m3 = Vec::with_capacity(trajectory.states.len());
+        for mut state in trajectory.states {
+            let transfers = state.split_off(n);
+            if state.iter().any(|v| *v <= 0.0) {
+                return Err(Error::Numerical("nonpositive compartment volume"));
+            }
+            volumes_m3.push(state);
+            cumulative_transfer_m3.push(transfers);
+        }
+        Ok(TransferTrajectory {
+            times_seconds: trajectory.times_seconds,
+            volumes_m3,
+            cumulative_transfer_m3,
+            accepted_steps: trajectory.accepted_steps,
+            rejected_steps: trajectory.rejected_steps,
+        })
+    }
+
+    /// Integrate volumes and gross directional edge transfers at the same ODE
+    /// stages. Tolerances apply in m³ to all three kinds of state. Positivity
+    /// is checked at output times only; a failure returns no partial trajectory.
+    /// Long cumulative sums and differences of nearby totals need their own
+    /// precision assessment. This is not a pressure-work or valve model.
+    pub fn simulate_with_directional_transfers(
+        &self,
+        initial_volumes: &[Volume],
+        times_seconds: &[f64],
+        options: IntegratorOptions,
+    ) -> Result<DirectionalTransferTrajectory> {
+        if initial_volumes.len() != self.compartments.len() {
+            return Err(Error::InvalidInput("initial circuit volume dimension"));
+        }
+        for volume in initial_volumes {
+            positive(volume.value, "initial compartment volume must be positive")?;
+        }
+        let n = self.compartments.len();
+        let m = self.connections.len();
+        let mut initial: Vec<_> = initial_volumes.iter().map(|v| v.value).collect();
+        initial.resize(n + 2 * m, 0.0);
+        let trajectory = solve(
+            &IntegratedDirectionalTransfers(self),
+            &initial,
+            times_seconds,
+            options,
+        )?;
+        let mut volumes_m3 = Vec::with_capacity(trajectory.states.len());
+        let mut cumulative_forward_m3 = Vec::with_capacity(trajectory.states.len());
+        let mut cumulative_reverse_m3 = Vec::with_capacity(trajectory.states.len());
+        for mut state in trajectory.states {
+            let reverse = state.split_off(n + m);
+            let forward = state.split_off(n);
+            if state.iter().any(|v| *v <= 0.0) {
+                return Err(Error::Numerical("nonpositive compartment volume"));
+            }
+            volumes_m3.push(state);
+            cumulative_forward_m3.push(forward);
+            cumulative_reverse_m3.push(reverse);
+        }
+        Ok(DirectionalTransferTrajectory {
+            times_seconds: trajectory.times_seconds,
+            volumes_m3,
+            cumulative_forward_m3,
+            cumulative_reverse_m3,
+            accepted_steps: trajectory.accepted_steps,
+            rejected_steps: trajectory.rejected_steps,
+        })
     }
 }
 

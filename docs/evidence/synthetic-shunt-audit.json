@@ -1,0 +1,74 @@
+{
+  "schema": "synthetic-shunt-archive-audit-v1",
+  "passed": true,
+  "issues": [],
+  "results_sha256": "9cb2b8ffa135a1ad295112b9c5d39787d84721fce4dd190ec6d9b9174bbf0cee",
+  "audit_script_sha256": "f42386929a29a24912f2869d4aca3a50e8a92be0c4cc83d4aaad8d4e551a1273",
+  "flow_balance_note": "Trapezoidal sampling residuals are reported, not retrospectively gated.",
+  "balances": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "max_node_balance_residual_ml": 0.12515423860689298,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 8.583866394928918e-05,
+      "observable_reconstruction_max_error_ml_s": 2.1316282072803006e-12
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "max_node_balance_residual_ml": 0.12420321290538446,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": -5.478209104126108e-05,
+      "observable_reconstruction_max_error_ml_s": 1.8474111129762605e-12
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "max_node_balance_residual_ml": 0.19157452089324,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": -0.00022134808065743528,
+      "observable_reconstruction_max_error_ml_s": 1.7479351299698465e-12
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "max_node_balance_residual_ml": 0.10362348413611994,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 6.337658521715639e-05,
+      "observable_reconstruction_max_error_ml_s": 2.1316282072803006e-12
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "max_node_balance_residual_ml": 0.1463430829140282,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 5.249476249247209e-06,
+      "observable_reconstruction_max_error_ml_s": 1.8189894035458565e-12
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "max_node_balance_residual_ml": 0.1435472564858593,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 3.817826454621809e-05,
+      "observable_reconstruction_max_error_ml_s": 1.6484591469634324e-12
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "max_node_balance_residual_ml": 0.08654538685597746,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": -8.781830312898364e-05,
+      "observable_reconstruction_max_error_ml_s": 2.0747847884194925e-12
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "max_node_balance_residual_ml": 0.1884751286103773,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 0.00015957511478603692,
+      "observable_reconstruction_max_error_ml_s": 1.7479351299698465e-12
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "max_node_balance_residual_ml": 0.2542871996929004,
+      "pulmonary_minus_systemic_minus_shunt_ml_s": 0.00019313344607496674,
+      "observable_reconstruction_max_error_ml_s": 1.5774048733874224e-12
+    }
+  ],
+  "max_node_balance_residual_ml": 0.2542871996929004
+}

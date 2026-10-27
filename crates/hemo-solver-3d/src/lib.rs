@@ -5,6 +5,9 @@
 use hemo_core::{Error, Result};
 use rayon::prelude::*;
 
+pub mod pressure_channel;
+pub mod voxel;
+
 #[cfg(feature = "gpu")]
 pub mod gpu;
 

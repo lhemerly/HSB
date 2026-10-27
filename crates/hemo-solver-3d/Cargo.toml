@@ -21,5 +21,21 @@ serde_json.workspace = true
 [[example]]
 name = "direct_flow_benchmark"
 
+[[example]]
+name = "shifted_vulkan"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_boundary_vulkan"
+required-features = ["gpu"]
+
+[[example]]
+name = "pulsatile_pressure_vulkan"
+required-features = ["gpu"]
+
+[[example]]
+name = "pressure_channel_gpu_replay"
+required-features = ["gpu"]
+
 [lints]
 workspace = true

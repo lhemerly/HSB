@@ -1,0 +1,771 @@
+{
+  "schema": "synthetic-shunt-comparison-v1",
+  "passed": true,
+  "plan_sha256": "f87c4185cb1443024b56ae3dfaa76e25994e90eed1d9035e45dfb74c01e7b240",
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/examples/synthetic_shunt.rs": "928303ade3abed24b2ecc1b4935af830e1ee33d10762861dcad7465df5748038",
+    "crates/hemo-solver-0d/src/circuit.rs": "faad218c735c7fd60f4779eb4f8775d8a981ebe7ebde84101648f3e57916042e",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "f14c31c149fd0a34c841305b85c8a0a78f3a00bb28173a4de12949414f114513",
+    "docs/synthetic-shunt-comparison-plan.md": "f87c4185cb1443024b56ae3dfaa76e25994e90eed1d9035e45dfb74c01e7b240",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263"
+  },
+  "source_unchanged": true,
+  "build_command": [
+    "cargo",
+    "+1.99.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "-p",
+    "hemo-solver-0d",
+    "--example",
+    "synthetic_shunt"
+  ],
+  "build_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "build_stderr_sha256": "6b56153511df678a8507183800cf7ee9adebdf84c00fd1a7eaf3b1739fadb78f",
+  "binary_sha256": "ad87fe1b04b41c78483927cd1058fff9fc1f363c9d8a91604d206907f99f6605",
+  "runs": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/low-baseline-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.29322668100940064,
+          "peak_rss_kib": 21984,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "0e70b52996542201b1f3800de42847f231a16585542ede228d47743e501a2b0a",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=162037 rejected_steps=35707 links=9",
+          "trajectory_sha256": "616125ecac709d900defdcf859ccfb22dc2282716e1580b3f42442e4371bbf22"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/low-baseline-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.47468673798721284,
+          "peak_rss_kib": 22368,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "9272c915f6adb557b5644d532918b86f3525d2bb25b5ae30db13f46874556c88",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=278741 rejected_steps=40348 links=9",
+          "trajectory_sha256": "3495aed3c3643e4e281ca626cbb229577a2e2b3e1b8abaa8f2cb06bc406c6ab8"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 5.3176308255371233e-08,
+        "max_relative_volume_drift": 3.5083047578154947e-14,
+        "solver_refinement_tolerance_fraction": 0.00044898073980657416,
+        "reference_refinement_tolerance_fraction": 0.032422117084926545,
+        "reference_agreement_tolerance_fraction": 0.003476919950918384,
+        "reference_wall_s": 0.16098322099423967,
+        "reference_sha256": "2c10e2a14e3b0d166df3ca877a55476c25fee0a3d005e0389874b705fc952238",
+        "observables": {
+          "systemic_mean_ml_s": 103.85396696808525,
+          "pulmonary_mean_ml_s": 145.3895239762793,
+          "shunt_net_mean_ml_s": 41.53547116952936,
+          "pulmonary_systemic_ratio": 1.3999419398293962,
+          "lv_pressure_range_mmhg": [
+            3.4162349524292845,
+            115.49127574478358
+          ],
+          "rv_pressure_range_mmhg": [
+            1.639454118262474,
+            33.897863293005635
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/low-partial-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.30782362999161705,
+          "peak_rss_kib": 23776,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "6318a80cf886a031099e71618358869a78218cf354dabc43d55d9399c9bd2805",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=160627 rejected_steps=37348 links=9",
+          "trajectory_sha256": "74386b8e9d05019b7f43906f6d775ccd74c6c0cb68062de637a2ca0c6b29fc4a"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/low-partial-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.4880802170082461,
+          "peak_rss_kib": 23776,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "c91762d556d67af3122e3d8457ee9454a4e5b914375102b065863fde59a4203f",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=276683 rejected_steps=40774 links=9",
+          "trajectory_sha256": "b8a34dace8ba1f8fc02a6f47e7d4c607563ec46dbe4ed697ec56474788f973c4"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 1.8398195963017658e-08,
+        "max_relative_volume_drift": 1.539879335155092e-13,
+        "solver_refinement_tolerance_fraction": 0.0007769252152894407,
+        "reference_refinement_tolerance_fraction": 0.02405938289638389,
+        "reference_agreement_tolerance_fraction": 0.00814186943338897,
+        "reference_wall_s": 0.15744358699885197,
+        "reference_sha256": "506897e143e7f0b8e9315cf5c401f68d8e337694162df93e62476f2a039571d6",
+        "observables": {
+          "systemic_mean_ml_s": 112.43797267109791,
+          "pulmonary_mean_ml_s": 124.80242847087584,
+          "shunt_net_mean_ml_s": 12.364510581868803,
+          "pulmonary_systemic_ratio": 1.1099669044722664,
+          "lv_pressure_range_mmhg": [
+            3.8897391775368657,
+            124.01483416946263
+          ],
+          "rv_pressure_range_mmhg": [
+            1.4102214008839613,
+            30.48008807543772
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/low-closed-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.29333936402690597,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "f29cbf1d7848fc5c537617ad20968ca75d53482e86d4c903030dd57a56e791ee",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=159359 rejected_steps=36389 links=8",
+          "trajectory_sha256": "45e7c07bca7f92d2fa2e76a9365155304b38a961d3da39bc0f0357c1464ae526"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/low-closed-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.4548017699853517,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "8e9125a8d2117fadbaf729ddc61a036adef58b42b7961d37d63dc4d3f6d0554e",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=275925 rejected_steps=41444 links=8",
+          "trajectory_sha256": "b15cf15e1f7334ae1714c15800b84963edc0a0aeb73cc910e808ee26b9b67541"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 6.838766664676826e-08,
+        "max_relative_volume_drift": 1.5509815654013437e-13,
+        "solver_refinement_tolerance_fraction": 0.0006539617101621988,
+        "reference_refinement_tolerance_fraction": 0.015938482078369093,
+        "reference_agreement_tolerance_fraction": 0.003690228131546675,
+        "reference_wall_s": 0.15129351697396487,
+        "reference_sha256": "905ce278be15adf2ecffa8b54ffd6abe79138ce4cea32063e44305c779385371",
+        "observables": {
+          "systemic_mean_ml_s": 116.2827028686731,
+          "pulmonary_mean_ml_s": 116.28248152059231,
+          "shunt_net_mean_ml_s": 0.0,
+          "pulmonary_systemic_ratio": 0.9999980964659806,
+          "lv_pressure_range_mmhg": [
+            4.131626872175753,
+            127.85700620684007
+          ],
+          "rv_pressure_range_mmhg": [
+            1.2969709818969946,
+            29.141463270266726
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/nominal-baseline-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.30301400399184786,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "aa91e61b06850fbd9f4d5c3f27f923f207a78a38191539796d241e18cdd4253f",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=163039 rejected_steps=37399 links=9",
+          "trajectory_sha256": "bcec30773d2008064aeda5a080979ce5b1f0f777ed1a1399ed1cec41b0a73f09"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/nominal-baseline-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.4649736470018979,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "c825e5149d4168f5e716dddea2d4f6d8e6513f5088105e96190313cb3930bbb5",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=277748 rejected_steps=39383 links=9",
+          "trajectory_sha256": "afcb50ecc7e19390399de08cc5a6925ee684ff1809d07aba029eb045dab5213f"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 1.8943472440343873e-08,
+        "max_relative_volume_drift": 5.81756864903582e-14,
+        "solver_refinement_tolerance_fraction": 0.00014616109381889993,
+        "reference_refinement_tolerance_fraction": 0.07798131368754456,
+        "reference_agreement_tolerance_fraction": 0.005856569905402227,
+        "reference_wall_s": 0.15286327002104372,
+        "reference_sha256": "46c4322af7312824a2d4fe4d3a74c9d6ce341847f702f7cf77f9caf5ba2c0722",
+        "observables": {
+          "systemic_mean_ml_s": 97.03256102029091,
+          "pulmonary_mean_ml_s": 144.0223709562666,
+          "shunt_net_mean_ml_s": 46.98974655938963,
+          "pulmonary_systemic_ratio": 1.4842684707265372,
+          "lv_pressure_range_mmhg": [
+            3.6209854418920813,
+            127.49752176919965
+          ],
+          "rv_pressure_range_mmhg": [
+            1.6448798536952496,
+            33.67985661821828
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/nominal-partial-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.29291364300297573,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "244ad83f8efa6f36649803ad157d048786775979344a5e6cf075497aa5b6b35f",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=160086 rejected_steps=36258 links=9",
+          "trajectory_sha256": "74bb0f0de7913a14f36aedda98d77d199a684ff21cb16335e23ffba97aacc7b6"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/nominal-partial-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.45469200299703516,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "eda59b13d76716deda94c71685d105eddcf22bd86347c604c67ca0f543863c31",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=275401 rejected_steps=39683 links=9",
+          "trajectory_sha256": "93d10ce53c7bc780a26745be5952daa67d046b70e8389b03629257964b200ddc"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 1.6051407075621235e-08,
+        "max_relative_volume_drift": 2.2803980925800715e-13,
+        "solver_refinement_tolerance_fraction": 0.0004451783821541281,
+        "reference_refinement_tolerance_fraction": 0.021920164076443302,
+        "reference_agreement_tolerance_fraction": 0.0035315913084300998,
+        "reference_wall_s": 0.15290913998614997,
+        "reference_sha256": "ff68e90dbb2f0aec685a4b66ecf45b0678a937a88c863727244173c77d1bf148",
+        "observables": {
+          "systemic_mean_ml_s": 106.1185861410958,
+          "pulmonary_mean_ml_s": 120.25857899673032,
+          "shunt_net_mean_ml_s": 14.139987606158115,
+          "pulmonary_systemic_ratio": 1.133247090541085,
+          "lv_pressure_range_mmhg": [
+            4.2124429943462705,
+            138.43273228268072
+          ],
+          "rv_pressure_range_mmhg": [
+            1.379061725897987,
+            29.69719748256694
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/nominal-closed-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.2827912619977724,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "becc653adef8d338155aa57d196f31890b0f808f295c17ae1a6aad7702c5f515",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=158577 rejected_steps=35612 links=8",
+          "trajectory_sha256": "8d832c1f1377744984c9a3e23b79a4e2f3643d5bd3d49c80c4ad768e015dbe23"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/nominal-closed-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.4542924829875119,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "7d1c3ebf6358f8c3ac3e60af1db376275d2db965c9a62f7668cf8872dda49987",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=274333 rejected_steps=40438 links=8",
+          "trajectory_sha256": "d41601b62a699cc4247e07f7a6b55e29569637327327b223f7845a94d49bd4d2"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 3.533829335216692e-08,
+        "max_relative_volume_drift": 6.772360450213455e-14,
+        "solver_refinement_tolerance_fraction": 0.0003281983180654351,
+        "reference_refinement_tolerance_fraction": 0.03900348141221529,
+        "reference_agreement_tolerance_fraction": 0.013675800623278856,
+        "reference_wall_s": 0.151712924009189,
+        "reference_sha256": "6e0db8e0fad6f50e196600355cf1c3c50901fe7b62363ca9ae84d893d56e7ac1",
+        "observables": {
+          "systemic_mean_ml_s": 110.27205808957267,
+          "pulmonary_mean_ml_s": 110.2720962678371,
+          "shunt_net_mean_ml_s": 0.0,
+          "pulmonary_systemic_ratio": 1.0000003462188436,
+          "lv_pressure_range_mmhg": [
+            4.521810549034514,
+            143.4520494203504
+          ],
+          "rv_pressure_range_mmhg": [
+            1.245351945947727,
+            28.127163313544415
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/high-baseline-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3031167039880529,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "13c08e20e515917fafb955a84a7ca043aaaba26722edd9bb35df7f869b89cc54",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=161904 rejected_steps=34970 links=9",
+          "trajectory_sha256": "3708930769b843020d121f3643ff5c55247dd8e931db6b68ab59a94790369875"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/high-baseline-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.46423829000559635,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "7620470a7c203bcf8c6deb1e0cdb6577cbca67f8d184ef466fe94cd58dc247bc",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=277887 rejected_steps=39710 links=9",
+          "trajectory_sha256": "97ef349a3364376ab03313539f03df44ad6bb4aea502683ef3861fd81c842de3"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 5.0434917643642474e-08,
+        "max_relative_volume_drift": 1.5165646516379638e-13,
+        "solver_refinement_tolerance_fraction": 0.000217084134301123,
+        "reference_refinement_tolerance_fraction": 0.0658133584087413,
+        "reference_agreement_tolerance_fraction": 0.011944071467539768,
+        "reference_wall_s": 0.15338494599564,
+        "reference_sha256": "1f3ee220dd0c5bf1f467695bcbb51b17d586e13be8b27174a1fd07285a94da93",
+        "observables": {
+          "systemic_mean_ml_s": 91.08277060967069,
+          "pulmonary_mean_ml_s": 142.8158942829615,
+          "shunt_net_mean_ml_s": 51.73321149159297,
+          "pulmonary_systemic_ratio": 1.5679792492807423,
+          "lv_pressure_range_mmhg": [
+            3.798398429076164,
+            138.1348946637008
+          ],
+          "rv_pressure_range_mmhg": [
+            1.6500555855216408,
+            33.501432340234885
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/high-partial-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.30362781399162486,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "70b7a06b0a8dbb3343e2c059fa26ae538f89d385e57dbea073d2d67f0cd114cc",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=160778 rejected_steps=37746 links=9",
+          "trajectory_sha256": "7a105b55da03195b199f63e7a6000d70b35be736601e8abbd5dfd1c9f33c6e8e"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/high-partial-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.4751095680112485,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "06eced6dbd25c8535474281ce320f36f2f4b43e8c33207e81108ed4275615d10",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=276898 rejected_steps=41903 links=9",
+          "trajectory_sha256": "46a6220b3f026370bb46aab1e484a495244775dad279e91582e3af205bf313e7"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 3.314791034662022e-08,
+        "max_relative_volume_drift": 8.626432901337466e-14,
+        "solver_refinement_tolerance_fraction": 0.0002792773386980251,
+        "reference_refinement_tolerance_fraction": 0.03372286578581033,
+        "reference_agreement_tolerance_fraction": 0.007442808315947289,
+        "reference_wall_s": 0.15550196598633192,
+        "reference_sha256": "c2308a5c54aa06db74882e26c493f6f6b9ba4caab46c6babdf14f868110e2a40",
+        "observables": {
+          "systemic_mean_ml_s": 100.49092581847329,
+          "pulmonary_mean_ml_s": 116.20016068461408,
+          "shunt_net_mean_ml_s": 15.709075291025815,
+          "pulmonary_systemic_ratio": 1.156324909320847,
+          "lv_pressure_range_mmhg": [
+            4.509139708139285,
+            151.38061020986981
+          ],
+          "rv_pressure_range_mmhg": [
+            1.3514145188723146,
+            29.001880690652893
+          ]
+        }
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "standard",
+            "data/synthetic-shunt-comparison-v1/high-closed-standard.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.28327427798649296,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "3344fcf0129d86fa51e7517d7aff24369c9960978aefca878855f28650fb3723",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=157785 rejected_steps=35107 links=8",
+          "trajectory_sha256": "f21e3772660e5f92015e9f5d4e094eb48b524327cccf04bb6c954f7bb94ef058"
+        },
+        "refined": {
+          "command": [
+            "data/synthetic-shunt-comparison-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "refined",
+            "data/synthetic-shunt-comparison-v1/high-closed-refined.csv"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.455014552018838,
+          "peak_rss_kib": 24032,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "0db61bf704ed01273a98ef3f751e6a02d55d49c74eabf40ca4ad3d61b88074e5",
+          "resource_passed": true,
+          "diagnostics": "accepted_steps=274172 rejected_steps=41133 links=8",
+          "trajectory_sha256": "ba38294c82af4abffa86c92129be271fe556a492c6cebe82be40e1c188f16109"
+        }
+      },
+      "gates": {
+        "positive_finite": true,
+        "volume_conservation": true,
+        "cycle_converged": true,
+        "solver_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "cycle_max_relative_difference": 4.7041448637295593e-08,
+        "max_relative_volume_drift": 5.928590951498336e-14,
+        "solver_refinement_tolerance_fraction": 0.00032329798562830326,
+        "reference_refinement_tolerance_fraction": 0.06072427391829445,
+        "reference_agreement_tolerance_fraction": 0.009096824795048681,
+        "reference_wall_s": 0.15074847399955615,
+        "reference_sha256": "4390a8b644358ac91598acccd9e5fd604834de1d02fda164efc98977a24ae4c5",
+        "observables": {
+          "systemic_mean_ml_s": 104.86562163035964,
+          "pulmonary_mean_ml_s": 104.86581476380559,
+          "shunt_net_mean_ml_s": 0.0,
+          "pulmonary_systemic_ratio": 1.0000018417231782,
+          "lv_pressure_range_mmhg": [
+            4.884057384198642,
+            157.57859212549204
+          ],
+          "rv_pressure_range_mmhg": [
+            1.1988791713211053,
+            27.21681832087999
+          ]
+        }
+      },
+      "passed": true
+    }
+  ],
+  "within_scenario_differences": {
+    "low": {
+      "partial": {
+        "systemic_mean_ml_s": 8.584005703012664,
+        "pulmonary_mean_ml_s": -20.587095505403454,
+        "shunt_net_mean_ml_s": -29.170960587660556,
+        "pulmonary_systemic_ratio": -0.28997503535712976
+      },
+      "closed": {
+        "systemic_mean_ml_s": 12.428735900587853,
+        "pulmonary_mean_ml_s": -29.10704245568698,
+        "shunt_net_mean_ml_s": -41.53547116952936,
+        "pulmonary_systemic_ratio": -0.3999438433634156
+      }
+    },
+    "nominal": {
+      "partial": {
+        "systemic_mean_ml_s": 9.08602512080489,
+        "pulmonary_mean_ml_s": -23.763791959536277,
+        "shunt_net_mean_ml_s": -32.849758953231515,
+        "pulmonary_systemic_ratio": -0.35102138018545226
+      },
+      "closed": {
+        "systemic_mean_ml_s": 13.239497069281754,
+        "pulmonary_mean_ml_s": -33.7502746884295,
+        "shunt_net_mean_ml_s": -46.98974655938963,
+        "pulmonary_systemic_ratio": -0.48426812450769363
+      }
+    },
+    "high": {
+      "partial": {
+        "systemic_mean_ml_s": 9.408155208802597,
+        "pulmonary_mean_ml_s": -26.61573359834742,
+        "shunt_net_mean_ml_s": -36.024136200567156,
+        "pulmonary_systemic_ratio": -0.4116543399598953
+      },
+      "closed": {
+        "systemic_mean_ml_s": 13.782851020688952,
+        "pulmonary_mean_ml_s": -37.950079519155906,
+        "shunt_net_mean_ml_s": -51.73321149159297,
+        "pulmonary_systemic_ratio": -0.5679774075575641
+      }
+    }
+  },
+  "output_bytes": 3317469,
+  "wall_s": 10.764022529998329,
+  "audit_process_peak_rss_kib": 687728,
+  "clinical_acceptance": false,
+  "patient_data": false
+}

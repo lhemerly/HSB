@@ -1,0 +1,79 @@
+{
+  "schema": "hemo-centered-vulkan-independent-audit-v1",
+  "passed": true,
+  "script_sha256": "ce3fe00e037ee52dfa0a05a47392c0d2325c6c4da227045e6ec5180e0db5aeeb",
+  "results_sha256": "498db6d062647bf4ba3dc16f8033109895abdd79c9bd000d7aa0fecee0af0d8d",
+  "runs": 45,
+  "case_gates": {
+    "original-beltrami-8-23": true,
+    "original-beltrami-16-91": true,
+    "original-beltrami-32-363": true,
+    "original-beltrami-16-182": true,
+    "original-beltrami-16-364": true,
+    "holdout-holdout-control-12-41": true,
+    "holdout-holdout-control-24-164": true,
+    "holdout-holdout-control-48-653": true,
+    "holdout-holdout-control-24-328": true,
+    "holdout-holdout-control-24-656": true,
+    "holdout-holdout-continuity-12-41": true,
+    "holdout-holdout-continuity-24-164": true,
+    "holdout-holdout-continuity-48-653": true,
+    "holdout-holdout-continuity-24-328": true,
+    "holdout-holdout-continuity-24-656": true
+  },
+  "output_files_verified": 210,
+  "max_reconstruction_discrepancy": {
+    "density_kg_m3": 6.821210263296962e-13,
+    "velocity_m_s": 6.938893903907228e-18,
+    "metric": 0.0
+  },
+  "one_step_independent_f64_max_abs": 0.0,
+  "device": {
+    "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+    "vendor": 4098,
+    "device": 29695,
+    "driver_info": "Mesa 26.2.3-arch3.1"
+  },
+  "fixed_grid_pressure_differences": {
+    "original-beltrami-f64": [
+      0.04505551665450208,
+      0.02426626467902822
+    ],
+    "original-beltrami-cpu": [
+      0.04503309046910779,
+      0.024250882254588848
+    ],
+    "original-beltrami-vulkan": [
+      0.045069958541032684,
+      0.024269834819124987
+    ],
+    "holdout-holdout-control-f64": [
+      0.02260397660896396,
+      0.006872428289941332
+    ],
+    "holdout-holdout-control-cpu": [
+      0.022608842743581225,
+      0.006855805161348159
+    ],
+    "holdout-holdout-control-vulkan": [
+      0.022609124223570375,
+      0.006866823264307587
+    ],
+    "holdout-holdout-continuity-f64": [
+      0.01006412424770039,
+      0.006195043011030389
+    ],
+    "holdout-holdout-continuity-cpu": [
+      0.010071282402928665,
+      0.006164575781752482
+    ],
+    "holdout-holdout-continuity-vulkan": [
+      0.010059302430936399,
+      0.006206980374948358
+    ]
+  },
+  "original_pressure_nonmonotone_all_backends": true,
+  "original_frozen_benchmark_failed": true,
+  "general_3d_acceptance": false,
+  "clinical_acceptance": false
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "mixed-discrete-acoustic-diagnostic-v1",
+  "completed": true,
+  "preflight_passed": true,
+  "all_case_agreement": true,
+  "all_change_agreement": true,
+  "observed_trend_increases": true,
+  "predicted_trend_increases": true,
+  "threshold": 0.3,
+  "wavevector_extent": 5,
+  "wavevector_count": 1330,
+  "cases": [
+    {
+      "steps": 164,
+      "omega": 1.668330192565918,
+      "observed_rms_pa": 1.7029265915092662e-05,
+      "outside_selected_energy_fraction": 1.662742166175235e-10,
+      "selected_modes_cover_95_percent": true,
+      "prediction_relative_error": 0.023299578888443615,
+      "diagnostic_agreement": true,
+      "one_step_max_error": 6.668943302797987e-24,
+      "model_imaginary_max_pa": 1.3161935174741643e-20,
+      "finite": true,
+      "observed_sha256": "c686829f342fa01533e63da152eae3b8a0462ef3e7b70e0bb528fab56f3a28e8",
+      "predicted_sha256": "a0678a654c50f1dda588992c91adcb4f0291f649c0949fa628b1b2e3adc36f50"
+    },
+    {
+      "steps": 328,
+      "omega": 1.8191711902618408,
+      "observed_rms_pa": 4.815254677215225e-06,
+      "outside_selected_energy_fraction": 4.139133369385206e-09,
+      "selected_modes_cover_95_percent": true,
+      "prediction_relative_error": 0.037812049305847806,
+      "diagnostic_agreement": true,
+      "one_step_max_error": 1.7052765185096254e-24,
+      "model_imaginary_max_pa": 3.839683863387502e-21,
+      "finite": true,
+      "observed_sha256": "d074ebddfa4a26a898dc083ec4a7d8f89d9a38f900b654e79dbf99b47cc49d34",
+      "predicted_sha256": "296e73f1e045799330d4041e91565f2a32cc915cf7e9e38f956fd01cee219667"
+    },
+    {
+      "steps": 656,
+      "omega": 1.9053046703338623,
+      "observed_rms_pa": 1.9383611259790428e-07,
+      "outside_selected_energy_fraction": 9.372061826606881e-08,
+      "selected_modes_cover_95_percent": true,
+      "prediction_relative_error": 0.010011314539199618,
+      "diagnostic_agreement": true,
+      "one_step_max_error": 1.0217870203128263e-26,
+      "model_imaginary_max_pa": 1.3180486102064987e-22,
+      "finite": true,
+      "observed_sha256": "7a7484ad5cb19d3bf5a7af4b19889b41e18b15478cd170e8aad66bd65f17f2ac",
+      "predicted_sha256": "54909c2595e4dddaa460bcc067036d481c3147532fe3b51571dc733bdb411a15"
+    }
+  ],
+  "changes": [
+    {
+      "steps": [
+        164,
+        328
+      ],
+      "actual_relative_to_reference": 0.010990412154761854,
+      "predicted_relative_to_reference": 0.010894466924628586,
+      "prediction_relative_error": 0.06110761592209371,
+      "diagnostic_agreement": true
+    },
+    {
+      "steps": [
+        328,
+        656
+      ],
+      "actual_relative_to_reference": 0.014148974748572156,
+      "predicted_relative_to_reference": 0.014113585245105888,
+      "prediction_relative_error": 0.015764288128146293,
+      "diagnostic_agreement": true
+    }
+  ],
+  "source_sha256": {
+    "docs/mixed-discrete-acoustic-plan.md": "37da7634380da53e983250f1b31b1c91b8fb1d4c89474206edcd211769e236be",
+    "scripts/diagnose_mixed_discrete_acoustics.py": "1344d32e1ee881ca1191b2fa211b915b9ce2c649660af74431209cde0e62d41e",
+    "scripts/diagnose_beltrami_discrete_acoustics.py": "618370dec581badf9e65862c0e652ade66fafd8862c0d9c8929581c127f4088f",
+    "scripts/audit_mixed_flow_reference.py": "1f1a3409c47be5a5aaee4eceb329d5c708031b0e8f1d380b53d0772c8f9c9cbd",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f"
+  },
+  "archive_results_sha256": "b78802a65b2c90f799e2622f0e70dcad1e8a56489494bd62f4165c07344b60cc",
+  "archive_audit_sha256": "6802b5ae3f47b3a409a02c456ecff9667a6d113899e8d2152738afec7adc02a9",
+  "previous_results_sha256": "45f936cc4d4083770c653ad4f20acd23a0681976d02e15ffa978d9d9f8f698c9",
+  "previous_audit_sha256": "c70087c0ca5c158493bd8eb854a45426ef624eff0b017f59d4ba7214ea1781d5",
+  "reference_audit_sha256": "387484c9155ccbd6274d965ae1fb0132c77a0800e1bca83ed432635a5f7d7aad",
+  "archive_seed_sha256": {
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-164/equilibrium.f32": "e08b77d18f5073eb333c03faa56ebf8a741e6e16de5f5ede343ae9202ddba8b1",
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-164/corrected.f32": "df38fb8b50974850a5e0367704ba91dc67cb7a8d496b39fd7b9d8b6b6a5ea25e",
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-328/equilibrium.f32": "e709c2af93f2ab2214ac740a93eeb8f85c4c769e6a18afc3e1925dba2f12f90a",
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-328/corrected.f32": "d42e7510aae49f5e909dce10b48894fcef0fa6f7140716e24d60eab2131c553a",
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-656/equilibrium.f32": "f89599fdbf8dc9388980f901be31e3da7f48be8fbfdcb926c2321815ea854fda",
+    "data/direct-flow-validation/mixed-lattice-v2/seed-24-656/corrected.f32": "730d320bbaff95fc9da73b058d34129d79d3ccd8325febf3d0467a54a9f92d96"
+  },
+  "file_sha256": {
+    "data/direct-flow-validation/mixed-pressure-precision-v1/equilibrium-164-full/density.f64": "ef6caee2799ff5881a37678f6fe18c7ef902c35920c470edf60d71e537f26cb0",
+    "data/direct-flow-validation/mixed-pressure-precision-v1/corrected-164-full/density.f64": "3567c9a8736988a21ad65b1d99754c0f9de67313fbef8d82710a99ee0aea8705",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/observed-164.f64": "c686829f342fa01533e63da152eae3b8a0462ef3e7b70e0bb528fab56f3a28e8",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/predicted-164.f64": "a0678a654c50f1dda588992c91adcb4f0291f649c0949fa628b1b2e3adc36f50",
+    "data/direct-flow-validation/mixed-pressure-precision-v1/equilibrium-328-full/density.f64": "535b31962a01916ecb258c9329763a7bb13b85b16b49bec63ea2b56674e0db98",
+    "data/direct-flow-validation/mixed-pressure-precision-v1/corrected-328-full/density.f64": "2f21eaaeda56a9990cc85f0e178798d5e3a52cc63cba609cbb3ba4d2b7cda007",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/observed-328.f64": "d074ebddfa4a26a898dc083ec4a7d8f89d9a38f900b654e79dbf99b47cc49d34",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/predicted-328.f64": "296e73f1e045799330d4041e91565f2a32cc915cf7e9e38f956fd01cee219667",
+    "data/direct-flow-validation/mixed-pressure-precision-v1/equilibrium-656-full/density.f64": "06d3fff6691205d4162a2aba0c8123e58c9dfa0cce768c11659a6f3299796162",
+    "data/direct-flow-validation/mixed-pressure-precision-v1/corrected-656-full/density.f64": "6600432bb176f406fff7839b736a5451acb764506403dbb5f03a43c4abbc4600",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/observed-656.f64": "7a7484ad5cb19d3bf5a7af4b19889b41e18b15478cd170e8aad66bd65f17f2ac",
+    "data/direct-flow-validation/mixed-discrete-acoustic-v1/predicted-656.f64": "54909c2595e4dddaa460bcc067036d481c3147532fe3b51571dc733bdb411a15"
+  },
+  "elapsed_s": 0.4739392419869546,
+  "peak_rss_kib": 85004,
+  "output_bytes_before_report": 713958,
+  "resource_passed": true,
+  "corrected_gate_still_failed": true,
+  "original_beltrami_failed": true,
+  "causation_proven": false,
+  "clinical_acceptance": false
+}

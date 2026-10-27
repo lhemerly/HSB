@@ -1,0 +1,205 @@
+{
+  "schema": "circuit-energy-failed-campaign-audit-v1",
+  "passed": true,
+  "audit_script_sha256": "6f1fa184b40dfaf1cbe3aacce08c49541c83e11241e26e22a1f2620b54631688",
+  "campaigns": [
+    {
+      "directory": "data/circuit-energy-v1",
+      "campaign_passed": false,
+      "audit_consistent": true,
+      "issues": [],
+      "results_sha256": "f71a415e68e3a1de38129115cbe53ef0aa9169fdd1e39b91f77baac41a1464c8",
+      "runs": [
+        {
+          "scenario": "low",
+          "candidate": "baseline",
+          "balance_residual_j": 0.0018882539786773123,
+          "balance_tolerance_fraction": 1020.9144278927615,
+          "reference_tolerance_fractions": {
+            "standard": 0.010778357748252386,
+            "refined": 0.010231274589222975
+          }
+        },
+        {
+          "scenario": "low",
+          "candidate": "partial",
+          "balance_residual_j": 0.0018815930752680288,
+          "balance_tolerance_fraction": 1063.7056210395979,
+          "reference_tolerance_fractions": {
+            "standard": 0.024885728931182165,
+            "refined": 0.02071355097410992
+          }
+        },
+        {
+          "scenario": "low",
+          "candidate": "closed",
+          "balance_residual_j": 0.0016670826685185602,
+          "balance_tolerance_fraction": 964.2172680210118,
+          "reference_tolerance_fractions": {
+            "standard": 0.0035662239591103487,
+            "refined": 0.007212357662696383
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "baseline",
+          "balance_residual_j": 0.0026598486217608297,
+          "balance_tolerance_fraction": 1340.6978962964301,
+          "reference_tolerance_fractions": {
+            "standard": 0.00796617449343698,
+            "refined": 0.007132978084434576
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "partial",
+          "balance_residual_j": 0.0008885077613740577,
+          "balance_tolerance_fraction": 472.1181911708712,
+          "reference_tolerance_fractions": {
+            "standard": 0.004193129122241089,
+            "refined": 0.007037362118218567
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "closed",
+          "balance_residual_j": 0.002113059235284709,
+          "balance_tolerance_fraction": 1155.0493147274917,
+          "reference_tolerance_fractions": {
+            "standard": 0.007843788966856322,
+            "refined": 0.009664103764270755
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "baseline",
+          "balance_residual_j": 0.002047687270305687,
+          "balance_tolerance_fraction": 976.6442614941033,
+          "reference_tolerance_fractions": {
+            "standard": 0.0117805442707759,
+            "refined": 0.011672856816167042
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "partial",
+          "balance_residual_j": 0.001606383015996471,
+          "balance_tolerance_fraction": 814.4974197163139,
+          "reference_tolerance_fractions": {
+            "standard": 0.011090652573867335,
+            "refined": 0.010280968836554414
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "closed",
+          "balance_residual_j": 0.002181926817911517,
+          "balance_tolerance_fraction": 1144.8916368853538,
+          "reference_tolerance_fractions": {
+            "standard": 0.005685002095491286,
+            "refined": 0.0049879501762006345
+          }
+        }
+      ]
+    },
+    {
+      "directory": "data/circuit-energy-windowed-v1",
+      "campaign_passed": false,
+      "audit_consistent": true,
+      "issues": [],
+      "results_sha256": "a5620b65b8861a6e4dd76e51353e0fdca81cf31da41e351ed80e2d0d66de5eb3",
+      "runs": [
+        {
+          "scenario": "low",
+          "candidate": "baseline",
+          "balance_residual_j": 3.188246296303987e-06,
+          "balance_tolerance_fraction": 1.7237776353217875,
+          "reference_tolerance_fractions": {
+            "standard": 0.010533064166751122,
+            "refined": 0.01060545408953993
+          }
+        },
+        {
+          "scenario": "low",
+          "candidate": "partial",
+          "balance_residual_j": 6.670448556178599e-06,
+          "balance_tolerance_fraction": 3.7709541620785987,
+          "reference_tolerance_fractions": {
+            "standard": 0.02086905644217155,
+            "refined": 0.020847458991942312
+          }
+        },
+        {
+          "scenario": "low",
+          "candidate": "closed",
+          "balance_residual_j": 3.1552190193906426e-06,
+          "balance_tolerance_fraction": 1.8249362101282471,
+          "reference_tolerance_fractions": {
+            "standard": 0.007212979727257508,
+            "refined": 0.007396529879218394
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "baseline",
+          "balance_residual_j": 6.637359888372885e-06,
+          "balance_tolerance_fraction": 3.3455687170446735,
+          "reference_tolerance_fractions": {
+            "standard": 0.007258044053050449,
+            "refined": 0.007536015232244014
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "partial",
+          "balance_residual_j": 6.129962912382325e-06,
+          "balance_tolerance_fraction": 3.257223490638545,
+          "reference_tolerance_fractions": {
+            "standard": 0.008028855334627926,
+            "refined": 0.008274133123759053
+          }
+        },
+        {
+          "scenario": "nominal",
+          "candidate": "closed",
+          "balance_residual_j": 6.996689307925408e-07,
+          "balance_tolerance_fraction": 0.3824564057852432,
+          "reference_tolerance_fractions": {
+            "standard": 0.009361567698842579,
+            "refined": 0.00958067854060366
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "baseline",
+          "balance_residual_j": 7.430939831465366e-06,
+          "balance_tolerance_fraction": 3.54418953369985,
+          "reference_tolerance_fractions": {
+            "standard": 0.011960549635410057,
+            "refined": 0.011883986654016129
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "partial",
+          "balance_residual_j": 2.330843813069805e-06,
+          "balance_tolerance_fraction": 1.1818275840511725,
+          "reference_tolerance_fractions": {
+            "standard": 0.010162545398439369,
+            "refined": 0.010350796329649324
+          }
+        },
+        {
+          "scenario": "high",
+          "candidate": "closed",
+          "balance_residual_j": 8.420501217187848e-06,
+          "balance_tolerance_fraction": 4.418375656826558,
+          "reference_tolerance_fractions": {
+            "standard": 0.00519475725884725,
+            "refined": 0.005895335874795456
+          }
+        }
+      ]
+    }
+  ]
+}

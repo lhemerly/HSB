@@ -62,7 +62,7 @@ fn generated_contract_validates_against_pinned_openapi_and_json_schema_standards
             assert!(ids.insert(operation["operationId"].as_str().unwrap()));
         }
     }
-    assert_eq!(ids.len(), 16);
+    assert_eq!(ids.len(), 17);
     assert_eq!(doc["x-hemo-data-policy"], json!(policy::current_policy()));
     assert_eq!(
         doc["paths"]["/v1/twins"]["post"]["parameters"][0]["schema"]["const"],
@@ -72,7 +72,7 @@ fn generated_contract_validates_against_pinned_openapi_and_json_schema_standards
     for (path, item) in doc["paths"].as_object().unwrap() {
         for (method, operation) in item.as_object().unwrap() {
             let security = &operation["security"];
-            if path.starts_with("/v1/twins") {
+            if path.starts_with("/v1/twins") || path.starts_with("/v1/research/") {
                 assert_ne!(*security, json!([]));
                 assert_eq!(
                     security.as_array().unwrap().len(),

@@ -1,0 +1,31 @@
+{
+  "schema": "beltrami-discrete-acoustics-audit-v1",
+  "passed": true,
+  "issues": [],
+  "results_sha256": "b8b4722270e92ad3ffbc606b79d73aec37d9881bb560cf8546c6f958006fdddb",
+  "audit_script_sha256": "9a03a34a5354ffcb2a9c265711c67fee5c5fad4b1553cf80505857d8f7b89d38",
+  "cases": [
+    {
+      "n": 8,
+      "relative_error": 0.017720081274993398,
+      "max_observed_mode_error_pa": 2.71111117316065e-19,
+      "max_predicted_mode_error_pa": 3.2679829047193116e-19
+    },
+    {
+      "n": 16,
+      "relative_error": 0.019800991969363094,
+      "max_observed_mode_error_pa": 5.966106178234691e-19,
+      "max_predicted_mode_error_pa": 4.881235498787907e-19
+    },
+    {
+      "n": 32,
+      "relative_error": 0.05281242843030032,
+      "max_observed_mode_error_pa": 2.4405724891356755e-19,
+      "max_predicted_mode_error_pa": 1.2062138250709893e-18
+    }
+  ],
+  "elapsed_s": 0.26777305401628837,
+  "peak_rss_kib": 57092,
+  "original_benchmark_still_failed": true,
+  "independent_acceptance": false
+}

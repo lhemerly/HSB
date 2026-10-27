@@ -1,0 +1,819 @@
+{
+  "schema": "hemo-pressure-roundoff-diagnostic-v1",
+  "completed": true,
+  "contract_sha256": "640e0a297d81c4d139006a355cbc97b905a7fed025d6796ac76374e992485b69",
+  "run_count": 30,
+  "math_fsum_samples": 90,
+  "rows": [
+    {
+      "campaign": "original",
+      "name": "beltrami-8-23-cpu",
+      "n": 8,
+      "steps": 23,
+      "case": "beltrami",
+      "backend": "cpu",
+      "initial_sha256": "bd442b96f0bd58cec9d5aa6dd0e6ff7581f90e9082828b93132b17737de16595",
+      "trial_sha256": "1c8041d235d7423c04eb04c22ab16dbeba25b68fa87c2777637d3ecaa90d8176",
+      "reported_density_sha256": "50556fa5ea9d09bfbf305c1d8eaba01baa1fe11f49a252dd7c74e8157ae30dd1",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.03985661906057704,
+          "projection": 0.9662300183973526,
+          "orthogonal_relative_l2": 0.02116928023096413
+        },
+        "f64": {
+          "pressure_relative_l2": 0.03984339399419448,
+          "projection": 0.9662282697535398,
+          "orthogonal_relative_l2": 0.021141577073084145
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0001576553202815657,
+      "maximum_density_discrepancy_kg_m3": 0.0003001093864440918
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-8-23-vulkan",
+      "n": 8,
+      "steps": 23,
+      "case": "beltrami",
+      "backend": "vulkan",
+      "initial_sha256": "bd442b96f0bd58cec9d5aa6dd0e6ff7581f90e9082828b93132b17737de16595",
+      "trial_sha256": "a2b8667f88979c94af9453fdc900a7cbf4b72424d9170c1cca98deafa294deb9",
+      "reported_density_sha256": "1b0f4b18106bf618d3ae8157c1bfaffdd85114f6e19f0ab166ab3d417c68fa35",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.03986019367628707,
+          "projection": 0.9662218441111752,
+          "orthogonal_relative_l2": 0.02116296823845072
+        },
+        "f64": {
+          "pressure_relative_l2": 0.03984383191386509,
+          "projection": 0.9662289124514185,
+          "orthogonal_relative_l2": 0.021143428940611168
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.00015903452134913957,
+      "maximum_density_discrepancy_kg_m3": 0.00026457011699676514
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-91-cpu",
+      "n": 16,
+      "steps": 91,
+      "case": "beltrami",
+      "backend": "cpu",
+      "initial_sha256": "8cef0d52c1863d21fc62aa0ba022c7d7fe6f7b7ab82e391875f6141fe9c0b3aa",
+      "trial_sha256": "442ee6e5da6040d0dd9078c6805993dbb315baf6e72b65d5d67be799f8fe8bf8",
+      "reported_density_sha256": "7fd679d91803f183da6c7baed386b697e0ba59beb22fb5089b23aaa52f0de4c3",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.048968332105799796,
+          "projection": 0.9517888100505879,
+          "orthogonal_relative_l2": 0.008577803500106663
+        },
+        "f64": {
+          "pressure_relative_l2": 0.048904864853279405,
+          "projection": 0.9518463727067207,
+          "orthogonal_relative_l2": 0.008538968603883196
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0005882395472182261,
+      "maximum_density_discrepancy_kg_m3": 0.0002744421362876892
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-91-vulkan",
+      "n": 16,
+      "steps": 91,
+      "case": "beltrami",
+      "backend": "vulkan",
+      "initial_sha256": "8cef0d52c1863d21fc62aa0ba022c7d7fe6f7b7ab82e391875f6141fe9c0b3aa",
+      "trial_sha256": "c488b3f46eafb8028ad4e66d903468412a987aeb7dec0231c245d35b6ab2870f",
+      "reported_density_sha256": "7e8bcd9cd816f0f6795b9cc644815654090fb8c6df1be6e72ff8e234983f646b",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.04927161045306769,
+          "projection": 0.9515004608192428,
+          "orthogonal_relative_l2": 0.008688284979998864
+        },
+        "f64": {
+          "pressure_relative_l2": 0.04922741298197915,
+          "projection": 0.9515396064190964,
+          "orthogonal_relative_l2": 0.008656121699854719
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0005991782690119621,
+      "maximum_density_discrepancy_kg_m3": 0.00025074928998947144
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-32-363-cpu",
+      "n": 32,
+      "steps": 363,
+      "case": "beltrami",
+      "backend": "cpu",
+      "initial_sha256": "de03d66d87d34381fa90d02da2669f774215f83ddf2f5d15b0277e1647fa67e2",
+      "trial_sha256": "b41188581fca0fca9f447975de4abfbafa77da03b2d527f259515f590325c7f5",
+      "reported_density_sha256": "b32e0983999ccb6e6ff924d22930914c0d18769a2ec240efea99d5c9a0cdd34e",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.013013309320673669,
+          "projection": 1.0100015447458053,
+          "orthogonal_relative_l2": 0.008325582392430567
+        },
+        "f64": {
+          "pressure_relative_l2": 0.012785680500677885,
+          "projection": 1.0100038220165528,
+          "orthogonal_relative_l2": 0.007962234041186938
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0023367455258582748,
+      "maximum_density_discrepancy_kg_m3": 0.00029616057872772217
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-32-363-vulkan",
+      "n": 32,
+      "steps": 363,
+      "case": "beltrami",
+      "backend": "vulkan",
+      "initial_sha256": "de03d66d87d34381fa90d02da2669f774215f83ddf2f5d15b0277e1647fa67e2",
+      "trial_sha256": "e76c709705f0ab600c2f76266508fe343ebcc07d2b1950fb5c453708238fa029",
+      "reported_density_sha256": "84d47266798269119305689683f6dfd4c4eff37f2b37cc4e7a9a9a4c808611b2",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.01280906524974183,
+          "projection": 1.0099865025197619,
+          "orthogonal_relative_l2": 0.00802134153338274
+        },
+        "f64": {
+          "pressure_relative_l2": 0.012660537357568223,
+          "projection": 1.0100541842730408,
+          "orthogonal_relative_l2": 0.007694321593626978
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.002334414595917397,
+      "maximum_density_discrepancy_kg_m3": 0.00034749507904052734
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-182-cpu",
+      "n": 16,
+      "steps": 182,
+      "case": "beltrami",
+      "backend": "cpu",
+      "initial_sha256": "5fa8dfb98424aaa92f6609eb047354b6898d0b348a06a76bb5d494f344c1583c",
+      "trial_sha256": "2e9e8c13b5d3ab5407a71a7616e747d8351f5c872bf4bb3ffb1f7dcda5864255",
+      "reported_density_sha256": "b80a67e551feab379fffc4c141e7380f4cf1b923e8c33ec3ed4b98687b5573e9",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.011064880294269129,
+          "projection": 0.9933046193113564,
+          "orthogonal_relative_l2": 0.008809282227327115
+        },
+        "f64": {
+          "pressure_relative_l2": 0.010790866544262765,
+          "projection": 0.9933065340675534,
+          "orthogonal_relative_l2": 0.008464060171532907
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.002374580013050843,
+      "maximum_density_discrepancy_kg_m3": 0.0002744421362876892
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-182-vulkan",
+      "n": 16,
+      "steps": 182,
+      "case": "beltrami",
+      "backend": "vulkan",
+      "initial_sha256": "5fa8dfb98424aaa92f6609eb047354b6898d0b348a06a76bb5d494f344c1583c",
+      "trial_sha256": "6e5be49d4e24d1d8b1fd5204f0d225683d54b92fc564d83d51995bb32c6eef90",
+      "reported_density_sha256": "986e33fe3d9b67d5b8d6634a1b2f8ad8ab3f078d290137d0c48ad01433365e09",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.010883799637223175,
+          "projection": 0.9941497786209397,
+          "orthogonal_relative_l2": 0.009177799537974677
+        },
+        "f64": {
+          "pressure_relative_l2": 0.010567348715748607,
+          "projection": 0.9941919339255995,
+          "orthogonal_relative_l2": 0.008828093075840647
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0023425280009742224,
+      "maximum_density_discrepancy_kg_m3": 0.00031985342502593994
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-364-cpu",
+      "n": 16,
+      "steps": 364,
+      "case": "beltrami",
+      "backend": "cpu",
+      "initial_sha256": "0b860b5a79310f1439034c460207500b3a7141c8d8c5b69085fd472f86e120aa",
+      "trial_sha256": "17f7d26bf56966b33251ce1fbd880baaf0e0d9736f25a93a444527af1be13b21",
+      "reported_density_sha256": "1cb9c19543f06f2f49edfefccfb765b38bb1e85e336ad038d63865a9b1aefdb9",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.04910258707398337,
+          "projection": 0.9741824305769496,
+          "orthogonal_relative_l2": 0.04176741752184994
+        },
+        "f64": {
+          "pressure_relative_l2": 0.04777337817700378,
+          "projection": 0.9742406515497705,
+          "orthogonal_relative_l2": 0.04023371260352135
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.009692057715712738,
+      "maximum_density_discrepancy_kg_m3": 0.00029616057872772217
+    },
+    {
+      "campaign": "original",
+      "name": "beltrami-16-364-vulkan",
+      "n": 16,
+      "steps": 364,
+      "case": "beltrami",
+      "backend": "vulkan",
+      "initial_sha256": "0b860b5a79310f1439034c460207500b3a7141c8d8c5b69085fd472f86e120aa",
+      "trial_sha256": "c258e59c57e47d73208362e0a1caca024d5fce7f31c52fcb20b8528b44f737d9",
+      "reported_density_sha256": "4e53f898b815a07beba7872570458a5a9e72d8fe085a2397f05464b70d5d5203",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.04608506777910009,
+          "projection": 0.9743056828629284,
+          "orthogonal_relative_l2": 0.03825748997339486
+        },
+        "f64": {
+          "pressure_relative_l2": 0.04482823134504057,
+          "projection": 0.9743469692032097,
+          "orthogonal_relative_l2": 0.03676264865952514
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.009808562708875453,
+      "maximum_density_discrepancy_kg_m3": 0.0002724677324295044
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-12-41-cpu",
+      "n": 12,
+      "steps": 41,
+      "case": "holdout-control",
+      "backend": "cpu",
+      "initial_sha256": "139d6e9bebed03e4da1fb41fbd629a09bf16e35372500197a3e1f192adf3bce3",
+      "trial_sha256": "1f26ac9e0eb441ec75d88d9f3c2b3b87e75ed9569cc2b011a77d1d4e88667400",
+      "reported_density_sha256": "f21e8d3834f78fc2d0f64a404cfcdaa04108a4e5b8826aa267d7006a723f09d6",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.07898723985887705,
+          "projection": 0.9230310329498603,
+          "orthogonal_relative_l2": 0.01774153803247865
+        },
+        "f64": {
+          "pressure_relative_l2": 0.07896529231396776,
+          "projection": 0.9230510301603306,
+          "orthogonal_relative_l2": 0.017730578976563223
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.00018833205599951653,
+      "maximum_density_discrepancy_kg_m3": 0.00025469809770584106
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-12-41-vulkan",
+      "n": 12,
+      "steps": 41,
+      "case": "holdout-control",
+      "backend": "vulkan",
+      "initial_sha256": "139d6e9bebed03e4da1fb41fbd629a09bf16e35372500197a3e1f192adf3bce3",
+      "trial_sha256": "7c5e1ab21875b93bae8db3ed43a31220911ab24c6435c1dd86376fbe458e4f5b",
+      "reported_density_sha256": "8898ad8b9b903aa6b00749fa183da5d8edc8d622051cfa2933911462641bc9d7",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.0789763334246221,
+          "projection": 0.9230328834130834,
+          "orthogonal_relative_l2": 0.017700966230487346
+        },
+        "f64": {
+          "pressure_relative_l2": 0.07895395566138108,
+          "projection": 0.9230543106766819,
+          "orthogonal_relative_l2": 0.01769429312345616
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0001936190650221732,
+      "maximum_density_discrepancy_kg_m3": 0.00028036534786224365
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-164-cpu",
+      "n": 24,
+      "steps": 164,
+      "case": "holdout-control",
+      "backend": "cpu",
+      "initial_sha256": "de167400454360be17a776505087ad32656cbc879399867df5f551cbe9c2efec",
+      "trial_sha256": "d9079562c5fc1defc11e80876df72b49dee8ce82a2ca84e41e50326fa405ca61",
+      "reported_density_sha256": "933de44e658400058a1d5aac76abbb4f752019892461d94f1d7bfdb71499f311",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.022666276719876095,
+          "projection": 0.9804992596833156,
+          "orthogonal_relative_l2": 0.011553407611793574
+        },
+        "f64": {
+          "pressure_relative_l2": 0.0226537416797083,
+          "projection": 0.9805048548204097,
+          "orthogonal_relative_l2": 0.011538254916521749
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0007509384859141179,
+      "maximum_density_discrepancy_kg_m3": 0.00029616057872772217
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-164-vulkan",
+      "n": 24,
+      "steps": 164,
+      "case": "holdout-control",
+      "backend": "vulkan",
+      "initial_sha256": "de167400454360be17a776505087ad32656cbc879399867df5f551cbe9c2efec",
+      "trial_sha256": "e741545a051fedaa6cc691c5cba42ac23c7051eb93fac8957533660be637d087",
+      "reported_density_sha256": "5204aa2a2ea0aec0ddaedf7a865effd3cba626af90d8392d22585702c6acd224",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.022749149462215124,
+          "projection": 0.9803789448126912,
+          "orthogonal_relative_l2": 0.011512514694517044
+        },
+        "f64": {
+          "pressure_relative_l2": 0.02273667361827714,
+          "projection": 0.9803854394445006,
+          "orthogonal_relative_l2": 0.011498927838699158
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0007678055747294225,
+      "maximum_density_discrepancy_kg_m3": 0.00029616057872772217
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-48-653-cpu",
+      "n": 48,
+      "steps": 653,
+      "case": "holdout-control",
+      "backend": "cpu",
+      "initial_sha256": "956c9a9294e7a3f897409d5f5ee95b0f906346f10ff6e4419c798fd9e2818863",
+      "trial_sha256": "c9b785711794e6252ed2dc6121ead51c00360aa55b11a8c35c26c78c31357acd",
+      "reported_density_sha256": "0cdc0ee5e88310fd5596d9da8aa772dcb3e4806fc96538e24d85f760595efcc8",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.008823559477683353,
+          "projection": 1.0037527704525988,
+          "orthogonal_relative_l2": 0.007985732013209615
+        },
+        "f64": {
+          "pressure_relative_l2": 0.008278704671926046,
+          "projection": 1.00376855640421,
+          "orthogonal_relative_l2": 0.007371223349864273
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0030751972325075397,
+      "maximum_density_discrepancy_kg_m3": 0.00033762305974960327
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-48-653-vulkan",
+      "n": 48,
+      "steps": 653,
+      "case": "holdout-control",
+      "backend": "vulkan",
+      "initial_sha256": "956c9a9294e7a3f897409d5f5ee95b0f906346f10ff6e4419c798fd9e2818863",
+      "trial_sha256": "b2257437beadd362df455a761778af7fc04ef6e50d0eb3ee737721c7a81a0517",
+      "reported_density_sha256": "5a55035a1c37fb6d2898dc37692d2cf1650f0ec9a851c32667705680c237de4a",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.008550880574996568,
+          "projection": 1.0029883567684474,
+          "orthogonal_relative_l2": 0.008011696601383974
+        },
+        "f64": {
+          "pressure_relative_l2": 0.007988113039177892,
+          "projection": 1.002976216027617,
+          "orthogonal_relative_l2": 0.007412967562584178
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.003062147591310955,
+      "maximum_density_discrepancy_kg_m3": 0.0003534182906150818
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-328-cpu",
+      "n": 24,
+      "steps": 328,
+      "case": "holdout-control",
+      "backend": "cpu",
+      "initial_sha256": "5a30d0e32bd6ca7680d42d93f3a9b3432d0ab5c4efe1ec7b7b8a124df54bd453",
+      "trial_sha256": "c4a1c69593647f9327099838db20fb1d4b0b6d748d5609c6d5097648e6b6b221",
+      "reported_density_sha256": "2c9ee6c7e33d38479016179203b4b4c4c041afe6894c81fe1dba8fc8af83c5d4",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.00999194262874932,
+          "projection": 1.001457285410348,
+          "orthogonal_relative_l2": 0.009885101756127059
+        },
+        "f64": {
+          "pressure_relative_l2": 0.009459784059259476,
+          "projection": 1.0014604064902954,
+          "orthogonal_relative_l2": 0.00934637509042201
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.003094845590902166,
+      "maximum_density_discrepancy_kg_m3": 0.00033564865589141846
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-328-vulkan",
+      "n": 24,
+      "steps": 328,
+      "case": "holdout-control",
+      "backend": "vulkan",
+      "initial_sha256": "5a30d0e32bd6ca7680d42d93f3a9b3432d0ab5c4efe1ec7b7b8a124df54bd453",
+      "trial_sha256": "a4e7649f65dd8679377520a7a76183a85640425978cbb35b0051d65640db2841",
+      "reported_density_sha256": "86f2682ce2b8c35f9a6d2cbc60363ffc5c576c2a4cc9f26e6b32ff2c09824d9d",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.010195016839898232,
+          "projection": 1.0011130152987096,
+          "orthogonal_relative_l2": 0.010134079401237311
+        },
+        "f64": {
+          "pressure_relative_l2": 0.009732289706315744,
+          "projection": 1.0011287385441456,
+          "orthogonal_relative_l2": 0.009666613275939633
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.003116244490282293,
+      "maximum_density_discrepancy_kg_m3": 0.0003020837903022766
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-656-cpu",
+      "n": 24,
+      "steps": 656,
+      "case": "holdout-control",
+      "backend": "cpu",
+      "initial_sha256": "0df229d7e8716dfca07578fde422ec01fab25760c4e845f45126a0e1ada5bda8",
+      "trial_sha256": "8d06a73094d778bea7076a992af500ecd133b2e8b4119595a5242a96f14a839f",
+      "reported_density_sha256": "12b185d67216ffb4ec7fe09d88bb533d2f3ee51a707e68d717cd6f6365a14439",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.05593941510691611,
+          "projection": 0.9945329950432898,
+          "orthogonal_relative_l2": 0.05567162669895002
+        },
+        "f64": {
+          "pressure_relative_l2": 0.05431340281708356,
+          "projection": 0.9945039431160416,
+          "orthogonal_relative_l2": 0.05403461005965827
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.012866416131282865,
+      "maximum_density_discrepancy_kg_m3": 0.0003257766366004944
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-control-24-656-vulkan",
+      "n": 24,
+      "steps": 656,
+      "case": "holdout-control",
+      "backend": "vulkan",
+      "initial_sha256": "0df229d7e8716dfca07578fde422ec01fab25760c4e845f45126a0e1ada5bda8",
+      "trial_sha256": "093002a4e85625984b75a7091eaa81f1ea666af2eb376bc85e420783442f9323",
+      "reported_density_sha256": "85d26c85e459a06bf940494bb10d55367325805370806170b67b44f72a3422f0",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.053200479330888666,
+          "projection": 0.9923726067459315,
+          "orthogonal_relative_l2": 0.05265086773439348
+        },
+        "f64": {
+          "pressure_relative_l2": 0.05176412706492993,
+          "projection": 0.9921477420917206,
+          "orthogonal_relative_l2": 0.05116509451311879
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.012732834051198322,
+      "maximum_density_discrepancy_kg_m3": 0.0003001093864440918
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-12-41-cpu",
+      "n": 12,
+      "steps": 41,
+      "case": "holdout-continuity",
+      "backend": "cpu",
+      "initial_sha256": "e78ba06bca72b1f293d07cbdfb165f6caec9c6b195452ecfed6743de99383fc1",
+      "trial_sha256": "44ab41e3199c926344f8fa3d8876ed509376d8351799ebad321c2e6f46dd9062",
+      "reported_density_sha256": "c6c6a91d01cb70ca39a001762609936f62663c1d6bf1857e128c1d62b02a44d2",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.04319884074678683,
+          "projection": 0.960045990181773,
+          "orthogonal_relative_l2": 0.016426105482160967
+        },
+        "f64": {
+          "pressure_relative_l2": 0.04321082484955981,
+          "projection": 0.9600372567206322,
+          "orthogonal_relative_l2": 0.016436378365284016
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.00018755672754912036,
+      "maximum_density_discrepancy_kg_m3": 0.000298134982585907
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-12-41-vulkan",
+      "n": 12,
+      "steps": 41,
+      "case": "holdout-continuity",
+      "backend": "vulkan",
+      "initial_sha256": "e78ba06bca72b1f293d07cbdfb165f6caec9c6b195452ecfed6743de99383fc1",
+      "trial_sha256": "c79145b5551a7821d6bd0b3f09974e031ffe6d9f979c3c00d1d09e796577f30a",
+      "reported_density_sha256": "883c53d5437a9d56fa1c331d81539e225edb182065dc1ceb541c885ecb403445",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.04317857632300268,
+          "projection": 0.9600438644054223,
+          "orthogonal_relative_l2": 0.01636754965255752
+        },
+        "f64": {
+          "pressure_relative_l2": 0.043197228502794255,
+          "projection": 0.9600296253620706,
+          "orthogonal_relative_l2": 0.0163819932128643
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.00019446826848216914,
+      "maximum_density_discrepancy_kg_m3": 0.00026654452085494995
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-164-cpu",
+      "n": 24,
+      "steps": 164,
+      "case": "holdout-continuity",
+      "backend": "cpu",
+      "initial_sha256": "04bd94e1e9052a43d0534e3f18bb044d3a21db741cd17b58c50165b4acd2930e",
+      "trial_sha256": "2d034feee9b4ba52a0a6d8f3fa557599ad6afa7b1a393a1552b9a69fa22ae5b3",
+      "reported_density_sha256": "44fb1e347c1b33ff086188efb7399d2ff1287fd164f446a91cf7addc02d89073",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.016608916052506525,
+          "projection": 0.9871820019880773,
+          "orthogonal_relative_l2": 0.010561960964053964
+        },
+        "f64": {
+          "pressure_relative_l2": 0.01657477193748897,
+          "projection": 0.9871924515642727,
+          "orthogonal_relative_l2": 0.010520920484774142
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0007688005479206969,
+      "maximum_density_discrepancy_kg_m3": 0.0003159046173095703
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-164-vulkan",
+      "n": 24,
+      "steps": 164,
+      "case": "holdout-continuity",
+      "backend": "vulkan",
+      "initial_sha256": "04bd94e1e9052a43d0534e3f18bb044d3a21db741cd17b58c50165b4acd2930e",
+      "trial_sha256": "01f23a7b9b39138c36ec8341058b8276b654e5acae9d43e513f1356fcd7d979b",
+      "reported_density_sha256": "105535cabf6ce9d0b65bfa6773f201b082c7ab5fda30ae36de89cfda7eb604e1",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.01658210694453789,
+          "projection": 0.987085075869493,
+          "orthogonal_relative_l2": 0.010400529093470008
+        },
+        "f64": {
+          "pressure_relative_l2": 0.016548605502751782,
+          "projection": 0.9870926280859696,
+          "orthogonal_relative_l2": 0.010356451822850913
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0007721320000757235,
+      "maximum_density_discrepancy_kg_m3": 0.0003435462713241577
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-48-653-cpu",
+      "n": 48,
+      "steps": 653,
+      "case": "holdout-continuity",
+      "backend": "cpu",
+      "initial_sha256": "8c6388045298c459c557581f6e694cf99c5fc2db9c19c5587d6a3a5c2e9e4aba",
+      "trial_sha256": "95e25179bddd75342b6fa1aff343049de6966a8f9c80de1d303265dc737c4047",
+      "reported_density_sha256": "c6595f398821fdc4aba68121aefacaf7c60a08bc63888f1d6438a6e3ec6805fd",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.008427802703134982,
+          "projection": 0.9982046941660122,
+          "orthogonal_relative_l2": 0.008234363081944356
+        },
+        "f64": {
+          "pressure_relative_l2": 0.007848689922155986,
+          "projection": 0.9981858049260001,
+          "orthogonal_relative_l2": 0.007636139713720628
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.003062579582179351,
+      "maximum_density_discrepancy_kg_m3": 0.00032182782888412476
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-48-653-vulkan",
+      "n": 48,
+      "steps": 653,
+      "case": "holdout-continuity",
+      "backend": "vulkan",
+      "initial_sha256": "8c6388045298c459c557581f6e694cf99c5fc2db9c19c5587d6a3a5c2e9e4aba",
+      "trial_sha256": "8cc5baf90eefb9b4bba1cd52e52725a83b0e6ba480b684bb5a234e25a5917194",
+      "reported_density_sha256": "7e1c40d27f92f1b0e0b6542ec191c76d75a3ab86eff9e60281dd90804a99ee45",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.008654132392165656,
+          "projection": 0.9978516311007087,
+          "orthogonal_relative_l2": 0.008383228407569327
+        },
+        "f64": {
+          "pressure_relative_l2": 0.00809384227091219,
+          "projection": 0.9978495018915361,
+          "orthogonal_relative_l2": 0.007802925130464877
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.003064449207775209,
+      "maximum_density_discrepancy_kg_m3": 0.0003415718674659729
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-328-cpu",
+      "n": 24,
+      "steps": 328,
+      "case": "holdout-continuity",
+      "backend": "cpu",
+      "initial_sha256": "b3bf8d0fd24668d546ba23c20fa2fdb2d82551a783faa84d674033dbd8e77ede",
+      "trial_sha256": "3c58f06c8b30946f286a0c225bec532c241598f2b18d938d9dc929aaa6af8bc3",
+      "reported_density_sha256": "d8c94464458a88759f30ede2d7bf8a9970592735d62407117cbb0ed7c8f21da3",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.01190203846126584,
+          "projection": 0.993626793714494,
+          "orthogonal_relative_l2": 0.010051903360853473
+        },
+        "f64": {
+          "pressure_relative_l2": 0.011430509127441242,
+          "projection": 0.9936551712090685,
+          "orthogonal_relative_l2": 0.009507874974276938
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0030772277449941502,
+      "maximum_density_discrepancy_kg_m3": 0.00029616057872772217
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-328-vulkan",
+      "n": 24,
+      "steps": 328,
+      "case": "holdout-continuity",
+      "backend": "vulkan",
+      "initial_sha256": "b3bf8d0fd24668d546ba23c20fa2fdb2d82551a783faa84d674033dbd8e77ede",
+      "trial_sha256": "318936156e28e8300be3816f94a2c4073742eedd2993d4d07d8157ac2b100971",
+      "reported_density_sha256": "68fc79cb579bb265e34b8118d264cd58c0711ac391a93cfa07ccdf120255262c",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.011472354404991112,
+          "projection": 0.9952144317898761,
+          "orthogonal_relative_l2": 0.010426564750684455
+        },
+        "f64": {
+          "pressure_relative_l2": 0.011006053124525125,
+          "projection": 0.9952368706471428,
+          "orthogonal_relative_l2": 0.009921985897389728
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.0031128322611319744,
+      "maximum_density_discrepancy_kg_m3": 0.00030800700187683105
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-656-cpu",
+      "n": 24,
+      "steps": 656,
+      "case": "holdout-continuity",
+      "backend": "cpu",
+      "initial_sha256": "093d8555d65c9b7544f8c330806211c9d583a82f29ad02929fd1fc1972cd2355",
+      "trial_sha256": "6a913e603f4791d69d1323e5973ccd00da09962484378752003c7f55b57944bf",
+      "reported_density_sha256": "8ef7f182425a0b8f1fc92b177c00bb3d2d345286dafb28aff2951fda1d29444d",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.057182930531784075,
+          "projection": 0.9897644445509445,
+          "orthogonal_relative_l2": 0.056259407647545626
+        },
+        "f64": {
+          "pressure_relative_l2": 0.055831207999593055,
+          "projection": 0.9895407361718986,
+          "orthogonal_relative_l2": 0.05484275327578391
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.012694606364891756,
+      "maximum_density_discrepancy_kg_m3": 0.0003020837903022766
+    },
+    {
+      "campaign": "holdout",
+      "name": "holdout-continuity-24-656-vulkan",
+      "n": 24,
+      "steps": 656,
+      "case": "holdout-continuity",
+      "backend": "vulkan",
+      "initial_sha256": "093d8555d65c9b7544f8c330806211c9d583a82f29ad02929fd1fc1972cd2355",
+      "trial_sha256": "2d19465f4f99718ea8f3089975f37cc3e5ba09f230ded7b4d6c232804214be40",
+      "reported_density_sha256": "b9b499c52f10580b11a82a81ef6687d5738d4bb1905362d8f564f1d163220886",
+      "metrics": {
+        "f32": {
+          "pressure_relative_l2": 0.054535633708711895,
+          "projection": 0.988111498533265,
+          "orthogonal_relative_l2": 0.05322404416132307
+        },
+        "f64": {
+          "pressure_relative_l2": 0.05300593387242994,
+          "projection": 0.9880235400414481,
+          "orthogonal_relative_l2": 0.05163519567649847
+        }
+      },
+      "f32_vs_f64_pressure_relative_to_reference": 0.01273553322534144,
+      "maximum_density_discrepancy_kg_m3": 0.00032182782888412476
+    }
+  ],
+  "comparisons": {
+    "original_beltrami_cpu_f32_time": [
+      0.044236266988840936,
+      0.04613641703385495
+    ],
+    "original_beltrami_vulkan_f32_time": [
+      0.04552145627254526,
+      0.043908212021739904
+    ],
+    "original_beltrami_f32_cpu_gpu_4x": 0.054355422045729476,
+    "original_beltrami_cpu_f64_time": [
+      0.04410568987198452,
+      0.044653786574738855
+    ],
+    "original_beltrami_vulkan_f64_time": [
+      0.04544855124429647,
+      0.04254746270466367
+    ],
+    "original_beltrami_f64_cpu_gpu_4x": 0.052135878484125917,
+    "holdout_holdout-control_cpu_f32_time": [
+      0.025142117451978366,
+      0.05678905170672327
+    ],
+    "holdout_holdout-control_vulkan_f32_time": [
+      0.025194493846693526,
+      0.05438779667201888
+    ],
+    "holdout_holdout-control_f32_cpu_gpu_4x": 0.07574376534653088,
+    "holdout_holdout-control_cpu_f64_time": [
+      0.02496745565796734,
+      0.05508810440394312
+    ],
+    "holdout_holdout-control_vulkan_f64_time": [
+      0.02503678927177734,
+      0.05292009700812164
+    ],
+    "holdout_holdout-control_f64_cpu_gpu_4x": 0.07328540862034685,
+    "holdout_holdout-continuity_cpu_f32_time": [
+      0.014352618434597493,
+      0.057371007327246704
+    ],
+    "holdout_holdout-continuity_vulkan_f32_time": [
+      0.014875929692603913,
+      0.05475763873028045
+    ],
+    "holdout_holdout-continuity_f32_cpu_gpu_4x": 0.07580136176887045,
+    "holdout_holdout-continuity_cpu_f64_time": [
+      0.013986629315841288,
+      0.05588241031309871
+    ],
+    "holdout_holdout-continuity_vulkan_f64_time": [
+      0.014576807707415661,
+      0.053156537547484485
+    ],
+    "holdout_holdout-continuity_f64_cpu_gpu_4x": 0.0736678035486837
+  },
+  "elapsed_s": 0.60009841498686,
+  "original_benchmark_passed": false,
+  "clinical_acceptance": false,
+  "general_3d_acceptance": false
+}

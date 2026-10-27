@@ -1,0 +1,122 @@
+{
+  "schema": "density-relaxed-holdout-reference-v1",
+  "passed": true,
+  "issues": [],
+  "runs": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/scripts/holdout_flow_reference.py",
+        "--worker",
+        "48",
+        "40",
+        "data/direct-flow-validation/density-holdout-reference-v1/ref-48-40"
+      ],
+      "exit_code": 0,
+      "wall_s": 5.4723689740058035,
+      "peak_rss_kib": 114288,
+      "timed_out": false,
+      "stdout_sha256": "f098d170020e12000048989130b4384198c088ba955b5467136cf6d432626ec7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "report": {
+        "n": 48,
+        "steps": 40,
+        "initial_divergence": 0.0,
+        "final_divergence": 3.697409361295681e-18,
+        "finite": true,
+        "mean_pressure_pa": -8.313471519347763e-22,
+        "output_sha256": {
+          "velocity.f64": "d4f951621b797075bb7cf80af51c28fc30f0e1c6ee42e021796333fe665cc6bd",
+          "pressure.f64": "ca3f1dae7c2610efe4531369bbf6f005af87ad6f7747cb764d16d825709e8b2e"
+        },
+        "wall_s": 5.368392577016493
+      }
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/scripts/holdout_flow_reference.py",
+        "--worker",
+        "48",
+        "80",
+        "data/direct-flow-validation/density-holdout-reference-v1/ref-48-80"
+      ],
+      "exit_code": 0,
+      "wall_s": 10.5932378009893,
+      "peak_rss_kib": 114288,
+      "timed_out": false,
+      "stdout_sha256": "6368c19ad9df8fb397c8dd196277007b41ecaef2dbe4b2978fad3f86e5e3c85d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "report": {
+        "n": 48,
+        "steps": 80,
+        "initial_divergence": 0.0,
+        "final_divergence": 3.785505019979273e-18,
+        "finite": true,
+        "mean_pressure_pa": -9.411477191714448e-23,
+        "output_sha256": {
+          "velocity.f64": "42d15c7ce590e61fa9f210c62de6b35cb23d57f5f29fec676fbed1c40b9fe560",
+          "pressure.f64": "3a27aa9969bc989ba23fb2f775e65e2b05905754db01b99d973a6d682588ca5a"
+        },
+        "wall_s": 10.492322006000904
+      }
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/scripts/holdout_flow_reference.py",
+        "--worker",
+        "72",
+        "40",
+        "data/direct-flow-validation/density-holdout-reference-v1/ref-72-40"
+      ],
+      "exit_code": 0,
+      "wall_s": 19.357626043987693,
+      "peak_rss_kib": 297052,
+      "timed_out": false,
+      "stdout_sha256": "c16f3abfd4f08a7661becc4dae21e3835ffdb7aa5afd5df55e10fcefa01db566",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "report": {
+        "n": 72,
+        "steps": 40,
+        "initial_divergence": 0.0,
+        "final_divergence": 4.157100467730583e-18,
+        "finite": true,
+        "mean_pressure_pa": -8.923474670662589e-22,
+        "output_sha256": {
+          "velocity.f64": "153b010a17f2ae50dee057c14776823238039ebf16c1c1adc90c3fd52d3cc5fa",
+          "pressure.f64": "8901b91c3e5dabdbac06c3568facfbd84e5acd8eb607e4550e75567ff0395816"
+        },
+        "wall_s": 19.26097496197326
+      }
+    }
+  ],
+  "differences": {
+    "velocity": {
+      "40_to_80": 7.834633443138593e-12,
+      "48_to_72_at_40": 4.3541357122213325e-16,
+      "passed": true
+    },
+    "pressure": {
+      "40_to_80": 3.0279466389524274e-11,
+      "48_to_72_at_40": 1.7941921526499412e-15,
+      "passed": true
+    }
+  },
+  "source_sha256": {
+    "docs/density-relaxed-holdout-plan.md": "b7ea7baa565a6fde26f034a13cab683528ea119151acdfe18d436b7fbc071806",
+    "scripts/holdout_flow_reference.py": "9faded809355c6c7a6d996f043052051e7774a7c8f573f34544e8296b2d2eb0b",
+    "scripts/mixed_flow_spectral_reference.py": "fc1c0cbf455579e48f92653997eaaa6f93859ac61e1b41537b7927c4421f88c5",
+    "scripts/audit_mixed_flow_reference.py": "1f1a3409c47be5a5aaee4eceb329d5c708031b0e8f1d380b53d0772c8f9c9cbd",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f"
+  },
+  "previous_spectral_audit_sha256": "387484c9155ccbd6274d965ae1fb0132c77a0800e1bca83ed432635a5f7d7aad",
+  "wall_s": 35.52781533100642,
+  "original_beltrami_failed": true,
+  "clinical_acceptance": false
+}

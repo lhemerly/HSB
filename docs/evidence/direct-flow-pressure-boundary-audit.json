@@ -1,0 +1,142 @@
+{
+  "schema": "pressure-boundary-independent-audit-v1",
+  "passed": true,
+  "issues": [],
+  "preflight": {
+    "checks": {
+      "population": true,
+      "left": true,
+      "right": true,
+      "collision": true
+    },
+    "max_population_error": 1.0172027664623329e-09,
+    "left_error": 0.0,
+    "right_error": 0.0,
+    "collision_error": 0.0
+  },
+  "runs": [
+    {
+      "name": "channel-8-91",
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true,
+        "positive": true,
+        "initial": true,
+        "boundary": true,
+        "balance": true,
+        "mass": true,
+        "outward_signs": true,
+        "resource": true
+      },
+      "velocity_l2": 0.02739921065767898,
+      "pressure_l2": 0.09892352621393748,
+      "inlet_m3_s": 1.995259510620963e-07,
+      "outlet_m3_s": 1.994384874252137e-07,
+      "mass_balance_relative": 0.0,
+      "boundary_density_error": 5.675246939063072e-09,
+      "seed_density_error": 1.5366822481155396e-08
+    },
+    {
+      "name": "channel-16-363",
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true,
+        "positive": true,
+        "initial": true,
+        "boundary": true,
+        "balance": true,
+        "mass": true,
+        "outward_signs": true,
+        "resource": true
+      },
+      "velocity_l2": 0.0068795678953424725,
+      "pressure_l2": 0.021563717570467378,
+      "inlet_m3_s": 2.0231433112960076e-07,
+      "outlet_m3_s": 2.0231050782094825e-07,
+      "mass_balance_relative": -1.268826294995837e-16,
+      "boundary_density_error": 2.764863893389702e-09,
+      "seed_density_error": 1.5005934983318425e-08
+    },
+    {
+      "name": "channel-32-1450",
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true,
+        "positive": true,
+        "initial": true,
+        "boundary": true,
+        "balance": true,
+        "mass": true,
+        "outward_signs": true,
+        "resource": true
+      },
+      "velocity_l2": 0.0017352216043110783,
+      "pressure_l2": 0.005282508729199744,
+      "inlet_m3_s": 2.0301215955078078e-07,
+      "outlet_m3_s": 2.030225682251512e-07,
+      "mass_balance_relative": -1.7319478925926618e-15,
+      "boundary_density_error": 1.6252670320682228e-09,
+      "seed_density_error": 1.4940122773253114e-08
+    },
+    {
+      "name": "channel-16-726",
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true,
+        "positive": true,
+        "initial": true,
+        "boundary": true,
+        "balance": true,
+        "mass": true,
+        "outward_signs": true,
+        "resource": true
+      },
+      "velocity_l2": 0.0065150107960397245,
+      "pressure_l2": 0.010929114090057911,
+      "inlet_m3_s": 2.025765754826716e-07,
+      "outlet_m3_s": 2.0258127972803777e-07,
+      "mass_balance_relative": -4.7580986061064185e-17,
+      "boundary_density_error": 1.5752448234707117e-09,
+      "seed_density_error": 1.492735464121535e-08
+    },
+    {
+      "name": "channel-16-1452",
+      "checks": {
+        "velocity": true,
+        "pressure": true,
+        "transverse": true,
+        "flow": true,
+        "positive": true,
+        "initial": true,
+        "boundary": true,
+        "balance": true,
+        "mass": true,
+        "outward_signs": true,
+        "resource": true
+      },
+      "velocity_l2": 0.006476080338797343,
+      "pressure_l2": 0.006353156342612395,
+      "inlet_m3_s": 2.0266345693504264e-07,
+      "outlet_m3_s": 2.0267490231130067e-07,
+      "mass_balance_relative": -4.7580986060744265e-17,
+      "boundary_density_error": 8.731149137020111e-10,
+      "seed_density_error": 1.490770955568958e-08
+    }
+  ],
+  "time_differences": [
+    0.0014069713318599607,
+    0.00033562493843786753
+  ],
+  "results_sha256": "e447cdc8dd1949123b4113b4d692154b4e4f2850d421517619f26e1b6fa3550d",
+  "binary_sha256": "03814978c00cf8422ffc35dd000edd872529aae6b382aa16f1539fa687b0a687",
+  "script_sha256": "1b3fa907e71de89d976cc06901910b5e20e0d663bccc19cbf81a8dedcf8bcbd4",
+  "clinical_acceptance": false
+}

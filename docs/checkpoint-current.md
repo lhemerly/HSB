@@ -2,8 +2,8 @@
 
 The cardiovascular digital twin is substantially implemented but incomplete. No
 clinical, production or full-system acceptance is claimed. The source and research
-artifacts are backed up in the private [lhemerly/heart](https://github.com/lhemerly/heart)
-repository. The [specification tracker](implementation-status.md) retains the
+artifacts through the earlier checkpoint are backed up in the private [lhemerly/heart](https://github.com/lhemerly/heart)
+repository, including this checkpoint. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
@@ -16,7 +16,7 @@ The timing decision does not relax stent or complete-pipeline targets.
 
 | Area | Current capability |
 | --- | --- |
-| Architecture | Sixteen isolated Rust crates, typed physical interfaces, pinned dependencies and Rust 1.88 compatibility. Numerical modules are separate from transport and storage. |
+| Architecture | Eighteen isolated Rust crates, typed physical interfaces, pinned dependencies and Rust 1.88 compatibility. Numerical modules are separate from transport and storage. |
 | Inputs and geometry | Bounded clinical, supported DICOM and surface/volume-mesh ingestion; seeded segmentation, surface extraction, spatial queries, centerlines, clipping/capping and visualization exports. General anatomical labeling and robust automatic volume generation remain incomplete. |
 | Interventions | Immutable stent, angioplasty, occlusion, bypass and resection revisions with rollback, geometry/material/boundary correspondence and stale-worker rejection. Composed workflows are exposed through REST and MCP. |
 | Circulation | Native 0D chambers/valves/circuits, 1D arterial networks/junctions/RCR outlets and conservative closed 0D/1D coupling in twin sessions and both adapters. |
@@ -29,6 +29,147 @@ The timing decision does not relax stent or complete-pipeline targets.
 ## Direct numerical flow research
 
 An isolated D3Q19 lattice-Boltzmann research module now provides CPU and optional hardware Vulkan execution with explicit trial/commit state and cancellation. Fixed synthetic channel and three-dimensional shear benchmarks pass their declared gates on both backends. A separate nonlinear three-component Beltrami case **fails its pressure-refinement gate** on both backends: the middle grid is less accurate than the coarse grid. An independent audit reproduces the failure; a post-hoc pressure trace is suggestive of an acoustic transient but does not establish its cause. This is not acceptance of general 3D flow, clinical accuracy, or 3D/0D/1D coupling. See [direct-flow results](direct-flow-benchmark.md).
+
+An initialization investigation subsequently compared four candidate starts and
+tested a continuity correction on new grid sizes with CPU and Vulkan. Both the
+candidate and its uncorrected control passed that new test; pressure remained
+time/relaxation sensitive. The correction is experimental and the original
+pressure-refinement failure remains unresolved. The results and their limitations are preserved in this private checkpoint.
+
+An independently audited [discrete acoustic diagnostic](beltrami-discrete-acoustics.md)
+predicts the pressure difference caused by the archived initialization change
+within 1.77%, 1.98% and 5.28% across the three original grids. This explains
+that measured difference only; it does not resolve the original failure.
+
+A [periodic continuity initializer experiment](periodic-continuity-initializer.md)
+derives the correction from incompressible pressure evolution and passes its
+declared synthetic formulation checks. On already-observed Taylor–Green grids,
+it improves the finest pressure error and worsens the middle-grid error, with
+results similar to the previous specialized correction. It is not adopted as a
+general initializer and does not resolve the original Beltrami failure.
+
+An independent-reference [mixed-flow test](mixed-flow-benchmark.md) found a
+failure of the corrected initializer's pressure time-sensitivity trend on both
+CPU and Vulkan; the uncorrected control passed the same fixed checks. The
+candidate remains unadopted and the earlier Beltrami failure remains unresolved.
+
+An [f64 follow-up](mixed-pressure-precision.md) shows the corrected mixed-flow
+pressure sensitivity trend persists in f64 and the f64 and centered CPU fields
+are close. The remaining cause is unresolved; the earlier failures remain.
+
+A [discrete acoustic follow-up](mixed-discrete-acoustics.md) predicts the
+archived initialization-induced pressure differences and their contribution to
+that trend. It does not establish the cause of the full control error or pass
+either failed gate.
+
+A [constrained-population experiment](constrained-lattice-initializer.md)
+preserves the original seed moments and improves velocity on the observed
+Beltrami grids, but fails pressure refinement on CPU, Vulkan and f64. It remains
+an exploratory candidate and does not change the frozen failed benchmark.
+
+A [density-relaxed initialization prototype](density-relaxed-initializer.md)
+passes the observed-grid exploratory checks and a separately planned mixed-flow
+holdout, where it improves fine-grid velocity and pressure versus a passing
+control. Its 48³ CPU initialization took 66.76 s, and the original frozen
+Beltrami failure is unchanged. The prototype is not adopted or validated for
+general boundaries, anatomy or coupling.
+
+An [adaptive stopping prototype](adaptive-lattice-initializer.md) matched the
+fixed initializer on the observed periodic cases and reduced a matched 48³ CPU
+initialization from 65.34 s to 4.19 s. It remains experimental, and the original
+failed Beltrami gate and general 3D validation gaps remain.
+
+An independent [static passive elasticity component](passive-elasticity.md)
+passes synthetic analytical tension and shear checks and both supported Rust
+toolchains. It uses fixed reference geometry and does not implement moving-wall
+flow, tissue calibration or fluid–structure interaction.
+Its [non-affine refinement follow-up](passive-elasticity-refinement.md) failed
+the original coarse displacement-order gate and passed a separately planned
+finer interval; the original failure remains recorded.
+
+Further local checks show that f64 evolution substantially reduces pressure
+time-step sensitivity in the tested periodic cases. A centered-population f32
+research prototype matches that f64 reference and has CPU/Vulkan parity on 15
+saved periodic cases, including additional grids. With altered continuity-based
+initial states it also meets the stated refinement and sensitivity checks on the
+original grids; those cases were already observed. It retains rounded-weight
+mass drift, lacks independent-case and general-boundary validation, and does not
+change the production solver or resolve the original frozen acceptance failure.
+The research implementation now also passes a fixed synthetic forced-channel
+benchmark with stationary walls on CPU and Vulkan, checked against a separate
+f64 reference; this is not validation of anatomical pressure boundaries or FSI.
+It also passes a fixed synthetic voxelized circular-tube benchmark on CPU and
+Vulkan, with 3.77% fine-grid velocity error and 3.61% flow error. That verifies
+one idealized curved wall and does not validate general patient geometry.
+A [reusable voxel-flow adapter](voxel-flow-adapter.md) now exposes explicit
+fluid/solid masks, CPU/Vulkan trials, commit and cancellation, with the frozen
+tube replay and a nonuniform three-dimensional mask check. It is not yet coupled
+to circulation and does not provide anatomical boundary or clinical acceptance.
+An additional Taylor–Green analytical pressure/velocity test passes on CPU and
+Vulkan, while showing a 22.12% coarse-grid pressure error; the separate original
+Beltrami pressure-refinement failure is unchanged.
+Read-only relative pressure gauges and periodic lattice-link transfer
+observations have also been added locally. Independent checks on three saved
+synthetic states passed on CPU and hardware Vulkan, including solid obstacles,
+periodic wrap and slab mass bookkeeping with collision changes reported. These
+measurements do not constitute anatomical ports or 3D/circulation coupling.
+
+An isolated [aligned pressure-plane channel experiment](direct-flow-pressure-boundary.md)
+passes its synthetic CPU refinement and storage-aware mass checks. It is not
+yet a reusable inlet/outlet adapter or evidence of coupling. Its later
+[hardware Vulkan parity test](direct-flow-pressure-boundary-vulkan.md) passed on
+the same cases; the original 3D pressure-refinement failure remains unresolved.
+A separate [pulsatile pressure test](direct-flow-pulsatile-pressure.md) passed its
+fixed CPU/Vulkan fine-grid and flow-reversal checks on the same aligned channel;
+its coarse-grid error remains substantial.
+A [reusable CPU pressure-channel component](pressure-channel-adapter.md) now
+replays the archived steady and pulsatile states exactly and exposes explicit
+trial/commit and storage-aware exchanges. A [Vulkan backend](pressure-channel-vulkan-adapter.md)
+now supports the same rectangular contract and hardware failure checks. It does not establish a general coupled 3D/circulation solver.
+
+An opt-in [pressure-channel/two-reservoir coupling experiment](pressure-reservoir-coupling-plan.md)
+now exchanges mass transactionally on the CPU against a frozen independent
+incompressible reference. The 8³, 16³ and 32³ grid cases passed their local
+step checks and their errors decreased with joint refinement; the 16³ 2x case
+also passed those checks. The 16³ 4x case was rejected before stepping because
+its initial channel and reservoir pressures did not match the fixed tolerance.
+The overall campaign is therefore **incomplete and failed**, and its planned
+timestep-sensitivity gate remains unassessed. Two focused transaction and
+rejection tests passed. This is a synthetic staggered research experiment, not
+a validated general 3D/0D/1D coupling or a clinical result.
+
+A separate [synthetic closed-loop shunt comparison](synthetic-shunt-comparison.md)
+now exercises prescribed baseline, increased-resistance and closed-shunt
+candidates across three systemic-resistance scenarios. All nine numerical
+cases passed their fixed convergence, conservation and terminal-cycle reference
+checks. This is an idealized 0D circuit comparison, not a validated septal
+repair or a patient result. Its valve-flow sampling sensitivity is documented.
+The 0D solver also now exposes independently checked
+[integrated connection transfers](circuit-integrated-transfers.md), reducing
+the sampled valve-flow balance discrepancy without asserting a clinical or 3D
+coupling result.
+
+Local circuit bundles now support [paired scenario sensitivity](circuit-sensitivity.md)
+for selected flows, sampled pressures and final volumes. Incomplete numerical
+comparisons do not produce scenario envelopes; the results cover only the
+supplied scenarios and do not rank or clinically validate interventions.
+The 0D solver also provides independently checked [directional transfers](circuit-directional-transfers.md),
+which preserve separate forward and reverse connection volumes. An opt-in
+[comparison mode](circuit-directional-comparison.md) exposes them locally and
+through the bounded HTTP and MCP research interfaces.
+The local 0D [energy account](circuit-energy.md) adds idealized storage,
+activation and resistive dissipation. Its original unwindowed and 0.2 s-window
+long-run checks failed; subsequent 0.05 s and 0.025 s window studies passed their
+fixed synthetic gates. These are not 3D, FSI or clinical energy validation.
+The solver now also has a [reusable prescribed-candidate comparison](circuit-comparison.md)
+with matched scenario inputs, numerical gate outcomes, isolated failures and
+retained traces. The nine-case synthetic replay passed. A separate
+[local synthetic manifest and replay path](circuit-manifest.md) now records
+inputs, outcomes and checksums. A bounded [synthetic HTTP route](circuit-http.md)
+now exposes stateless comparisons, as does the [local MCP tool](circuit-mcp.md);
+independent physiological validation remains to be built. The 200,000-attempt nominal baseline failed its
+work budget; a separately specified 250,000-attempt retry passed the synthetic
+checks without changing numerical tolerances.
 
 ## Latest evidence and model status
 
@@ -119,3 +260,13 @@ size/digest verification are separate checks.
 
 
 The new [direct-flow private release](https://github.com/lhemerly/heart/releases/tag/direct-flow-checkpoint-2026-10-26) preserves the complete synthetic direct-flow validation directory, including failures, source snapshots and exact executables. The earlier 38-release coverage record is historical and does not include these new files. Rebuildable `target/`, environments and caches are not backed up. Restore the new files with `gh release download direct-flow-checkpoint-2026-10-26 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the `.tar.zst` archive from the repository root.
+
+
+The [October 27 research checkpoint](https://github.com/lhemerly/heart/releases/tag/checkpoint-research-2026-10-27)
+adds new validation files since those earlier releases. Its manifest identifies
+files by path and SHA-256, and its `SHA256SUMS` covers the archive and manifest.
+For restoration, download earlier release assets as required, then download this
+release with `gh release download checkpoint-research-2026-10-27 --repo lhemerly/heart`,
+verify `SHA256SUMS`, and extract its archive from the repository root. The Git
+commit contains the corresponding source, tests, plans and reports. Rebuildable
+`target/`, caches and local Python environments are excluded.

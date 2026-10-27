@@ -1,0 +1,190 @@
+#![cfg(feature = "gpu")]
+use hemo_core::Error;
+use hemo_solver_3d::{
+    Config,
+    pressure_channel::{
+        ChannelAcceptance, PressureChannelState, PressureSample, gpu::PressureChannelGpu,
+    },
+};
+use std::sync::{
+    Arc, Barrier,
+    atomic::{AtomicUsize, Ordering},
+};
+
+fn state() -> PressureChannelState {
+    let c = Config {
+        dimensions: [8, 6, 5],
+        spacing_m: 0.0005,
+        timestep_s: 0.2 / 91.,
+        density_kg_m3: 1060.,
+        dynamic_viscosity_pa_s: 0.004,
+        acceleration_x_m_s2: 0.,
+        wall_y: true,
+    };
+    let n = c.cells().unwrap();
+    let rho: Vec<_> = (0..n)
+        .map(|i| 1. + 0.0002 * (i as f64 * 0.13).sin())
+        .collect();
+    let velocity: Vec<_> = (0..n)
+        .map(|i| {
+            [
+                0.0002 * (i as f64 * 0.2).sin(),
+                0.0001 * (i as f64 * 0.11).cos(),
+                0.00008 * (i as f64 * 0.07).sin(),
+            ]
+        })
+        .collect();
+    PressureChannelState::initialize(c, &rho, &velocity).unwrap()
+}
+fn schedule(n: usize) -> Vec<PressureSample> {
+    (0..n)
+        .map(|i| PressureSample {
+            inlet_pa: 0.04 * (i as f64 * 0.09).sin(),
+            outlet_pa: -0.025 * (i as f64 * 0.07).cos(),
+        })
+        .collect()
+}
+fn limits() -> ChannelAcceptance {
+    ChannelAcceptance {
+        maximum_mach: 0.15,
+        maximum_relative_mass_balance_residual: 1e-8,
+    }
+}
+
+#[test]
+#[ignore = "requires hardware Vulkan"]
+fn noncubic_asymmetric_parity_split_cancellation_and_rejection() {
+    let gpu = PressureChannelGpu::new_vulkan().unwrap();
+    assert_eq!(gpu.identity().backend, "Vulkan");
+    let state = state();
+    let before = state.shifted_populations().to_vec();
+    let schedule = schedule(70);
+    let cpu = state.trial_cpu(&schedule, || false).unwrap();
+    let (gpu_trial, timing) = gpu.trial(&state, &schedule, || false).unwrap();
+    assert!(timing.allocated_buffer_bytes < 128 * 1024 * 1024);
+    assert_eq!(timing.chunks, 2);
+    let cf = cpu.state().fields().unwrap();
+    let gf = gpu_trial.state().fields().unwrap();
+    for (a, b) in cf.iter().zip(&gf) {
+        assert!((a.pressure_pa - b.pressure_pa).abs() < 0.001);
+        for axis in 0..3 {
+            assert!((a.velocity_m_s[axis] - b.velocity_m_s[axis]).abs() < 1e-4);
+        }
+    }
+    for selector in 0..3 {
+        let total = |data: &hemo_solver_3d::pressure_channel::ChannelDiagnostics| {
+            data.exchanges
+                .iter()
+                .map(|x| match selector {
+                    0 => x.inlet_outward_mass_kg,
+                    1 => x.outlet_outward_mass_kg,
+                    _ => x.collision_mass_change_kg,
+                })
+                .sum::<f64>()
+        };
+        assert!((total(&cpu.diagnostics) - total(&gpu_trial.diagnostics)).abs() < 1e-11);
+    }
+    assert!(
+        gpu_trial.diagnostics.mass_balance_residual_kg.abs()
+            / gpu_trial.diagnostics.initial_interior_mass_kg
+            <= 1e-8
+    );
+    let whole = gpu_trial.commit(limits()).unwrap();
+    let (first, _) = gpu.trial(&state, &schedule[..32], || false).unwrap();
+    let first = first.commit(limits()).unwrap();
+    let (second, _) = gpu.trial(&first, &schedule[32..], || false).unwrap();
+    let split = second.commit(limits()).unwrap();
+    assert_eq!(whole.shifted_populations(), split.shifted_populations());
+    let calls = AtomicUsize::new(0);
+    let failure = gpu
+        .trial(&state, &schedule, || {
+            calls.fetch_add(1, Ordering::SeqCst) >= 2
+        })
+        .unwrap_err();
+    assert_eq!(failure.cause, Error::Cancelled);
+    assert_eq!(failure.completed_steps, 64);
+    let (trial, _) = gpu.trial(&state, &schedule[..2], || false).unwrap();
+    assert!(matches!(
+        trial.commit(ChannelAcceptance {
+            maximum_mach: 0.,
+            maximum_relative_mass_balance_residual: 1e-8
+        }),
+        Err(Error::Numerical(_))
+    ));
+    assert!(
+        matches!(gpu.trial(&state,&[PressureSample{inlet_pa:f64::NAN,outlet_pa:0.}],||false),Err(f) if matches!(f.cause,Error::InvalidInput(_)))
+    );
+    assert!(
+        matches!(gpu.trial(&state,&[],||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+    let too_many = vec![
+        PressureSample {
+            inlet_pa: 0.,
+            outlet_pa: 0.
+        };
+        hemo_solver_3d::MAX_STEPS + 1
+    ];
+    assert!(
+        matches!(gpu.trial(&state,&too_many,||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+    if let Ok(high_step) = usize::try_from(1u64 << 53) {
+        let frozen =
+            PressureChannelState::from_shifted(state.config().clone(), before.clone(), high_step)
+                .unwrap();
+        assert!(
+            matches!(gpu.trial(&frozen,&schedule[..1],||false),Err(f) if matches!(f.cause,Error::Numerical(_)))
+        );
+    }
+    let mut big_config = state.config().clone();
+    big_config.dimensions = [50, 50, 50];
+    let cells = big_config.cells().unwrap();
+    let large =
+        PressureChannelState::initialize(big_config, &vec![1.; cells], &vec![[0.; 3]; cells])
+            .unwrap();
+    let too_much = vec![
+        PressureSample {
+            inlet_pa: 0.,
+            outlet_pa: 0.
+        };
+        4000
+    ];
+    assert!(
+        matches!(gpu.trial(&large,&too_much,||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
+    );
+    assert_eq!(state.shifted_populations(), before);
+    assert_eq!(state.steps(), 0);
+}
+
+#[test]
+#[ignore = "requires hardware Vulkan"]
+fn simultaneous_use_rejects_without_mutation() {
+    let gpu = Arc::new(PressureChannelGpu::new_vulkan().unwrap());
+    let state = Arc::new(state());
+    let before = state.shifted_populations().to_vec();
+    let reached = Arc::new(Barrier::new(2));
+    let release = Arc::new(Barrier::new(2));
+    let calls = Arc::new(AtomicUsize::new(0));
+    let worker = {
+        let gpu = Arc::clone(&gpu);
+        let state = Arc::clone(&state);
+        let reached = Arc::clone(&reached);
+        let release = Arc::clone(&release);
+        let calls = Arc::clone(&calls);
+        std::thread::spawn(move || {
+            gpu.trial(&state, &schedule(2), || {
+                if calls.fetch_add(1, Ordering::SeqCst) == 1 {
+                    reached.wait();
+                    release.wait();
+                }
+                false
+            })
+        })
+    };
+    reached.wait();
+    let concurrent = gpu.trial(&state, &schedule(1), || false);
+    release.wait();
+    let finished = worker.join().unwrap();
+    assert!(matches!(concurrent,Err(f) if matches!(f.cause,Error::ResourceLimit(_))));
+    assert!(finished.is_ok());
+    assert_eq!(state.shifted_populations(), before);
+}

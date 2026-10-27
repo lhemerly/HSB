@@ -71,6 +71,287 @@ fn closed_circuit_conserves_volume_and_equilibrates() {
 }
 
 #[test]
+fn hydraulic_interventions_are_independent_and_keep_the_rest_of_the_graph() {
+    let c = Compartment {
+        unstressed_volume: Volume::new::<cubic_meter>(1e-4),
+        pressure_law: PressureLaw::Vascular {
+            compliance: Compliance::from_si(1e-8).unwrap(),
+            reference_pressure: Pressure::new::<pascal>(0.),
+        },
+    };
+    let edge = |from, to, r| Connection {
+        from,
+        to,
+        forward_resistance: Resistance::from_si(r).unwrap(),
+        reverse_resistance: Resistance::from_si(r * 2.).unwrap(),
+    };
+    let original = ClosedLoop::new(
+        vec![c; 3],
+        vec![edge(0, 1, 1e8), edge(1, 2, 2e8), edge(0, 2, 3e8)],
+    )
+    .unwrap();
+    let partial = original
+        .with_restricted_connection(2, FlowRestriction::ResistanceMultiplier(4.))
+        .unwrap();
+    let closed = original
+        .with_restricted_connection(2, FlowRestriction::Closed)
+        .unwrap();
+    assert_eq!(original.connections().len(), 3);
+    assert_eq!(original.connections()[2].forward_resistance.si(), 3e8);
+    assert_eq!(partial.connections()[2].forward_resistance.si(), 12e8);
+    assert_eq!(partial.connections()[2].reverse_resistance.si(), 24e8);
+    assert_eq!(partial.connections()[0].forward_resistance.si(), 1e8);
+    assert_eq!(closed.connections().len(), 2);
+    assert!(
+        closed
+            .with_restricted_connection(0, FlowRestriction::Closed)
+            .is_err()
+    );
+    assert!(
+        original
+            .with_restricted_connection(3, FlowRestriction::Closed)
+            .is_err()
+    );
+    assert!(
+        original
+            .with_restricted_connection(2, FlowRestriction::ResistanceMultiplier(0.5))
+            .is_err()
+    );
+    assert!(
+        original
+            .with_restricted_connection(2, FlowRestriction::ResistanceMultiplier(f64::INFINITY))
+            .is_err()
+    );
+    assert!(
+        original
+            .with_restricted_connection(2, FlowRestriction::ResistanceMultiplier(f64::MAX))
+            .is_err()
+    );
+}
+
+#[test]
+fn integrated_transfers_match_analytical_equilibration_and_reverse_flow() {
+    let c = Compartment {
+        unstressed_volume: Volume::new::<cubic_meter>(1e-4),
+        pressure_law: PressureLaw::Vascular {
+            compliance: Compliance::from_si(1e-8).unwrap(),
+            reference_pressure: Pressure::new::<pascal>(0.),
+        },
+    };
+    // Two parallel links split the same total flow in a 2:1 ratio.
+    let edge = |r| Connection {
+        from: 0,
+        to: 1,
+        forward_resistance: Resistance::from_si(r).unwrap(),
+        reverse_resistance: Resistance::from_si(r).unwrap(),
+    };
+    let model = ClosedLoop::new(vec![c; 2], vec![edge(1.5e8), edge(3e8)]).unwrap();
+    let times = [5., 5.25, 6., 7.];
+    let options = IntegratorOptions {
+        absolute_tolerance: 1e-15,
+        relative_tolerance: 1e-10,
+        ..Default::default()
+    };
+    for (a, b, sign) in [(3e-4, 1e-4, 1.), (1e-4, 3e-4, -1.)] {
+        let initial = [Volume::new::<cubic_meter>(a), Volume::new::<cubic_meter>(b)];
+        let result = model
+            .simulate_with_transfers(&initial, &times, options)
+            .unwrap();
+        assert_eq!(result.times_seconds, times);
+        assert_eq!(result.cumulative_transfer_m3[0], vec![0., 0.]);
+        for (i, &t) in times.iter().enumerate() {
+            let expected = sign * 1e-4 * (1. - (-2. * (t - 5.)).exp());
+            let flow = &result.cumulative_transfer_m3[i];
+            assert!((flow[0] + flow[1] - expected).abs() < 1e-13);
+            assert!((flow[0] - 2. * flow[1]).abs() < 1e-13);
+            assert!((result.volumes_m3[i][0] - a + flow[0] + flow[1]).abs() < 1e-16);
+            assert!((result.volumes_m3[i][1] - b - flow[0] - flow[1]).abs() < 1e-16);
+        }
+        assert_eq!(initial[0].value, a);
+    }
+    let initial = [
+        Volume::new::<cubic_meter>(3e-4),
+        Volume::new::<cubic_meter>(1e-4),
+    ];
+    assert!(
+        model
+            .simulate_with_transfers(&initial[..1], &times, options)
+            .is_err()
+    );
+    assert!(
+        model
+            .simulate_with_transfers(&initial, &[], options)
+            .is_err()
+    );
+    assert!(
+        model
+            .simulate_with_transfers(
+                &initial,
+                &times,
+                IntegratorOptions {
+                    maximum_attempts: 1,
+                    ..options
+                }
+            )
+            .is_err()
+    );
+    assert_eq!(model.connections().len(), 2);
+}
+
+#[test]
+fn passive_circuit_energy_matches_analytical_dissipation() {
+    let c = Compartment {
+        unstressed_volume: Volume::new::<cubic_meter>(1e-4),
+        pressure_law: PressureLaw::Vascular {
+            compliance: Compliance::from_si(1e-8).unwrap(),
+            reference_pressure: Pressure::new::<pascal>(200.),
+        },
+    };
+    let link = Connection {
+        from: 0,
+        to: 1,
+        forward_resistance: Resistance::from_si(1e8).unwrap(),
+        reverse_resistance: Resistance::from_si(1e8).unwrap(),
+    };
+    let model = ClosedLoop::new(vec![c; 2], vec![link]).unwrap();
+    let times = [5., 5.1, 5.5, 6.];
+    let options = IntegratorOptions {
+        absolute_tolerance: 1e-15,
+        relative_tolerance: 1e-10,
+        ..Default::default()
+    };
+    for (a, b) in [(3e-4, 1e-4), (1e-4, 3e-4)] {
+        let initial = [Volume::new::<cubic_meter>(a), Volume::new::<cubic_meter>(b)];
+        let result = model
+            .simulate_with_energy(&initial, &times, options, 1e4)
+            .unwrap();
+        let windowed = model
+            .simulate_with_windowed_energy(&initial, &times, options, 1e4, 0.2)
+            .unwrap();
+        assert_eq!(result.energy_pressure_scale_pa, 1e4);
+        assert_eq!(result.cumulative_dissipation_j[0], vec![0.]);
+        let u0 = result.stored_energy_j[0].iter().sum::<f64>();
+        for (i, t) in times.iter().enumerate() {
+            let exact = 1. - (-4. * (t - 5.)).exp();
+            let diss = result.cumulative_dissipation_j[i][0];
+            let u = result.stored_energy_j[i].iter().sum::<f64>();
+            assert!((diss - exact).abs() < 1e-8);
+            assert!((u - u0 + diss).abs() < 1e-8);
+            assert_eq!(result.cumulative_activation_j[i], vec![0., 0.]);
+            assert!((windowed.cumulative_dissipation_j[i][0] - exact).abs() < 1e-8);
+            assert!(
+                (windowed.cumulative_transfer_m3[i][0] - result.cumulative_transfer_m3[i][0]).abs()
+                    < 1e-13
+            );
+        }
+        assert!(
+            model
+                .simulate_with_energy(&initial, &times, options, 0.)
+                .is_err()
+        );
+        for bad in [0., -1., f64::NAN, f64::INFINITY] {
+            assert!(
+                model
+                    .simulate_with_windowed_energy(&initial, &times, options, 1e4, bad)
+                    .is_err()
+            );
+        }
+        assert!(
+            model
+                .simulate_with_windowed_energy(
+                    &initial,
+                    &times,
+                    IntegratorOptions {
+                        maximum_attempts: 3,
+                        ..options
+                    },
+                    1e4,
+                    0.2
+                )
+                .is_err()
+        );
+        assert!(
+            model
+                .simulate_with_energy(&initial, &times, options, f64::NAN)
+                .is_err()
+        );
+        assert!(
+            model
+                .simulate_with_energy(&initial[..1], &times, options, 1e4)
+                .is_err()
+        );
+        assert!(
+            model
+                .simulate_with_energy(
+                    &initial,
+                    &times,
+                    IntegratorOptions {
+                        maximum_attempts: 1,
+                        ..options
+                    },
+                    1e4
+                )
+                .is_err()
+        );
+    }
+    assert!(model.stored_energy_j(f64::NAN, &[1e-4, 1e-4]).is_err());
+}
+
+#[test]
+fn time_varying_chamber_energy_balances_activation_and_dissipation() {
+    let chamber = |lo, hi, phase| Compartment {
+        unstressed_volume: Volume::new::<cubic_meter>(1e-5),
+        pressure_law: PressureLaw::Chamber {
+            elastance: Elastance {
+                minimum_pa_per_m3: lo,
+                maximum_pa_per_m3: hi,
+                period: Time::new::<second>(0.8),
+                active_fraction: 0.4,
+                phase,
+            },
+        },
+    };
+    let link = Connection {
+        from: 0,
+        to: 1,
+        forward_resistance: Resistance::from_si(1e8).unwrap(),
+        reverse_resistance: Resistance::from_si(3e8).unwrap(),
+    };
+    let model = ClosedLoop::new(
+        vec![chamber(1e7, 3e8, 0.1), chamber(1e7, 1e7, 0.)],
+        vec![link],
+    )
+    .unwrap();
+    let initial = [
+        Volume::new::<cubic_meter>(1e-4),
+        Volume::new::<cubic_meter>(1.2e-4),
+    ];
+    let times: Vec<_> = (0..=400).map(|i| i as f64 * 0.004).collect();
+    let result = model
+        .simulate_with_energy(
+            &initial,
+            &times,
+            IntegratorOptions {
+                absolute_tolerance: 1e-15,
+                relative_tolerance: 1e-9,
+                ..Default::default()
+            },
+            1e4,
+        )
+        .unwrap();
+    let u0 = result.stored_energy_j[0].iter().sum::<f64>();
+    for i in 0..times.len() {
+        let u = result.stored_energy_j[i].iter().sum::<f64>();
+        let work = result.cumulative_activation_j[i].iter().sum::<f64>();
+        let diss = result.cumulative_dissipation_j[i][0];
+        assert!((u - u0 - work + diss).abs() < 1e-7);
+        if i > 0 {
+            assert!(diss + 1e-12 >= result.cumulative_dissipation_j[i - 1][0]);
+        }
+    }
+}
+
+#[test]
 fn leaky_valves_and_time_varying_elastance() {
     let valve = Connection {
         from: 0,

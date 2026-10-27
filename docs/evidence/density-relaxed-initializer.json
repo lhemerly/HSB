@@ -1,0 +1,1919 @@
+{
+  "schema": "density-relaxed-initializer-experiment-v1",
+  "completed": true,
+  "candidate_passed_exploratory_checks": true,
+  "contract_sha256": "7239ac1c5b24005f92d8002812f9082b6e1c99b0b2f01fc84f7bff8f9c6efbe4",
+  "source_sha256": {
+    "docs/density-relaxed-lattice-initializer-plan.md": "ea5ec329c79a98ab3ae49d53c4de0e4af14b6de9e84ca258ef11136a06d2aeeb",
+    "scripts/experiment_density_relaxed_init.py": "2269016b9f69897530165d2eae7ff82d5758a70cd1e6a44fe59b711d89e28b24",
+    "scripts/benchmark_voxel_adapter.py": "aca79e3452b43f2b7edac45e052b33e5f7f5033903c29536f7bcb2c70de434f0",
+    "scripts/benchmark_centered_vulkan.py": "6164c9d0c30186f6af51e30eef9a5520d044b092b27720fb0fb3556de38c1fd9",
+    "scripts/benchmark_beltrami_flow.py": "5c0a55895b0729bc511fbb66fba18d4dfa8114af3aee30aa62d2f64dbed47761",
+    "scripts/benchmark_direct_flow.py": "5ced9b17d8d9b739c07eb769c1fa3eb849da9709062a2ba19494221330d82634",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "b13235282e1c6cb2565c2856f173a1b6c8212bf3c271793fbb61e39f5aa70e6b",
+    "crates/hemo-solver-3d/Cargo.toml": "257e0aed32c9fc3d330bbf878cc354cf5e5ebd7b736dc494461b29e7cbfa8d45",
+    "crates/hemo-solver-3d/src/lib.rs": "335b46758a8f3ed32ebf59155df79e98439855ed2acf3e5274fde6356c933130",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/voxel.rs": "777b43cddc61839c9471e2c3123df1ef97434ee97ca059b1a34fd86c900af1aa",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "3f9d44b2b7526938d141979e65cbb767058e66ddc0156482ca76b3c00d305433",
+    "crates/hemo-solver-3d/examples/taylor_seed.rs": "9af5c64770d8a9f37b46ef8898416ca48fa4f881e5937471e046e352c8b7a11a",
+    "crates/hemo-solver-3d/examples/voxel_observation_probe.rs": "269fdd7966cae4be8e5a4f51815eb30968532edf3205f08a85b9d4acccaa32ee",
+    "crates/hemo-solver-3d/examples/mixed_seed.rs": "d669ead821517aa3504b8e9f6f39dcc8e885b84407db66a15c1c6a293ba49937",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "d7f8f5a3c9a69a852916c8df37fec17701370f39c5f2699bb91224bb725734c4",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "754b6e84ed22e945ff7ad5ae07e3b5320e13e6452b1f2b8c1bff55509218a76d"
+  },
+  "seeds": {
+    "8-23": {
+      "passed": true,
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_pre_round": true,
+        "velocity_post_round": true,
+        "mean_mass": true,
+        "iteration_convergence": true
+      },
+      "one_step_max_error": 3.3306690738754696e-16,
+      "initial_pressure_change_relative": 0.08372816615567825,
+      "original_sha256": "bd442b96f0bd58cec9d5aa6dd0e6ff7581f90e9082828b93132b17737de16595",
+      "candidate_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "jobs": {
+        "one": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-8-23-cpu/initial.f32",
+            "8",
+            "23",
+            "1",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-8-23-one"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.010513227985939011,
+          "peak_rss_kib": 37012,
+          "timed_out": false,
+          "stdout_sha256": "deb77fcacff4c0ca7cbb53e00a6fa9c4376f44b92cf8557d91d234729fe12665",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 512.0000092387205,
+            "initial_mass": 512.0000092387199,
+            "iterations": 1,
+            "max_velocity_error_after_round": 5.88922437552708e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 8,
+            "omega": 1.671007513999939,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 1.1102230246251565e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 23,
+            "wall_s": 0.000698851
+          },
+          "outputs": {
+            "final.f64": "dccecd3ef67c5c399d76a7d2c20b4c8a93f615a00a33e7a3839c77b1c4ccd92d",
+            "initial.f32": "665da6280e280242462299d21da144979766dba5b0edc13174a9a23be8cd6018",
+            "report.json": "e5bac0d256bbe548234d64fe09695eae7ad30dadb7ab0ada4aed702dd947202e"
+          }
+        },
+        "full": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-8-23-cpu/initial.f32",
+            "8",
+            "23",
+            "128",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-8-23-full"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.020603442972060293,
+          "peak_rss_kib": 37012,
+          "timed_out": false,
+          "stdout_sha256": "2ff31e2480ae003884e33e302dcdca3ddfebff4b4d20648070cce2490e1e9b4b",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 512.0000092387188,
+            "initial_mass": 512.0000092387199,
+            "iterations": 128,
+            "max_velocity_error_after_round": 5.130065202502143e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 8,
+            "omega": 1.671007513999939,
+            "relative_half_to_full": 4.5322310669664167e-10,
+            "relative_mean_mass_error": 2.220446049250313e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 23,
+            "wall_s": 0.01410213
+          },
+          "outputs": {
+            "halfway.f64": "89f99e24395e6b97019cfce203f93eddd006585ecb1a84d528debc6dc1ac7270",
+            "final.f64": "ca8da04237a396bc348512972aca7812e4111fa1b952a976d3e43dc4b5465930",
+            "initial.f32": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+            "report.json": "d21ef4113581464621c96abe143b5afd9215e4a7c0a6d3df038f24e5edde2b2b"
+          }
+        }
+      }
+    },
+    "16-91": {
+      "passed": true,
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_pre_round": true,
+        "velocity_post_round": true,
+        "mean_mass": true,
+        "iteration_convergence": true
+      },
+      "one_step_max_error": 2.220446049250313e-15,
+      "initial_pressure_change_relative": 0.09521880439865824,
+      "original_sha256": "8cef0d52c1863d21fc62aa0ba022c7d7fe6f7b7ab82e391875f6141fe9c0b3aa",
+      "candidate_sha256": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d",
+      "jobs": {
+        "one": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-91-cpu/initial.f32",
+            "16",
+            "91",
+            "1",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-91-one"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.01044659802573733,
+          "peak_rss_kib": 38072,
+          "timed_out": false,
+          "stdout_sha256": "52540d841532c7fa1bc494563dc9b5de8326c6832ae1b2956013d37470058af7",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000023126639,
+            "initial_mass": 4096.000023126602,
+            "iterations": 1,
+            "max_velocity_error_after_round": 6.784968751769038e-09,
+            "max_velocity_error_before_round": 3.469446951953614e-17,
+            "n": 16,
+            "omega": 1.667992353439331,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 8.881784197001252e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 91,
+            "wall_s": 0.002687948
+          },
+          "outputs": {
+            "final.f64": "3703bb82d9412286af93867d93b1d82b847116c620f226dd10947fb107eafcab",
+            "initial.f32": "ca3a429d5551baacda7bd1030585b1a5204593cb6378a35e3cb47f0d9d710418",
+            "report.json": "0b8a5178d61dd5c4315e59de6337d2e67510275a204917a146d27f432304c0ef"
+          }
+        },
+        "full": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-91-cpu/initial.f32",
+            "16",
+            "91",
+            "512",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-91-full"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.35329571398324333,
+          "peak_rss_kib": 38328,
+          "timed_out": false,
+          "stdout_sha256": "c6c19b8339353eecbefc8a3bc16f87691aa4e73563be029c7520cf86b750237a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000023126603,
+            "initial_mass": 4096.000023126602,
+            "iterations": 512,
+            "max_velocity_error_after_round": 6.774131628903279e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 16,
+            "omega": 1.667992353439331,
+            "relative_half_to_full": 5.467071082236031e-09,
+            "relative_mean_mass_error": 2.220446049250313e-16,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 91,
+            "wall_s": 0.343672167
+          },
+          "outputs": {
+            "halfway.f64": "5ece34f3cefcd56088efd976db0e57e611ea6b6a1798a576b9da42380270e531",
+            "final.f64": "aa823db639741a1813da7863b32084f14f83616bf102c63517dd0e5712a2f3b1",
+            "initial.f32": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d",
+            "report.json": "aa84a06f7a863ca79044eb6be8939b524e6fb8e516262c88d300545ca7818e88"
+          }
+        }
+      }
+    },
+    "32-363": {
+      "passed": true,
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_pre_round": true,
+        "velocity_post_round": true,
+        "mean_mass": true,
+        "iteration_convergence": true
+      },
+      "one_step_max_error": 1.6653345369377348e-16,
+      "initial_pressure_change_relative": 0.09854488442201031,
+      "original_sha256": "de03d66d87d34381fa90d02da2669f774215f83ddf2f5d15b0277e1647fa67e2",
+      "candidate_sha256": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1",
+      "jobs": {
+        "one": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-32-363-cpu/initial.f32",
+            "32",
+            "363",
+            "1",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-32-363-one"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.02052351599559188,
+          "peak_rss_kib": 45388,
+          "timed_out": false,
+          "stdout_sha256": "d9365b773635a269183018becc53fd897a8ecef2014be3dbd8df2afb507b3393",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 32768.000636935234,
+            "initial_mass": 32768.000636935234,
+            "iterations": 1,
+            "max_velocity_error_after_round": 7.386788086316109e-09,
+            "max_velocity_error_before_round": 2.688821387764051e-17,
+            "n": 32,
+            "omega": 1.6672298908233643,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 0.0,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 363,
+            "wall_s": 0.017783487
+          },
+          "outputs": {
+            "final.f64": "211ccc38fd08da4b570cb54339b101b302bd278a26accd0027d701836837e1fa",
+            "initial.f32": "a1a9b524a2398a53c9ab4f91762edaf39af8496cb4fb33d0295661accf70cbb8",
+            "report.json": "cdb46d4e3b22d9b1138fe126614631103825b5fcfe2f779616c23e0ec3942b8c"
+          }
+        },
+        "full": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-32-363-cpu/initial.f32",
+            "32",
+            "363",
+            "2048",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-32-363-full"
+          ],
+          "exit_code": 0,
+          "wall_s": 8.58337425297941,
+          "peak_rss_kib": 45388,
+          "timed_out": false,
+          "stdout_sha256": "5179dc70b463b5096a8e68335564563315ef516472f63ba5434516a35ba10d6c",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 32768.00063693518,
+            "initial_mass": 32768.000636935234,
+            "iterations": 2048,
+            "max_velocity_error_after_round": 7.240272790164093e-09,
+            "max_velocity_error_before_round": 2.7755575615628914e-17,
+            "n": 32,
+            "omega": 1.6672298908233643,
+            "relative_half_to_full": 1.0708952504311015e-08,
+            "relative_mean_mass_error": 1.5543122344752192e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 363,
+            "wall_s": 8.576992691
+          },
+          "outputs": {
+            "halfway.f64": "aa9bf73dd884388428ea5b583e4a724e6a58cb286d516b1b3a135b8c32893942",
+            "final.f64": "3ff3d6a0ada6a7cbd388c6bdda53310c341cc9e72c1439386453ce625dc9cafd",
+            "initial.f32": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1",
+            "report.json": "9afa2ca77590d60f3b4d22b874a94318834f8ffc8cc7d5bfe2ccec7e4816bad1"
+          }
+        }
+      }
+    },
+    "16-182": {
+      "passed": true,
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_pre_round": true,
+        "velocity_post_round": true,
+        "mean_mass": true,
+        "iteration_convergence": true
+      },
+      "one_step_max_error": 1.1102230246251565e-15,
+      "initial_pressure_change_relative": 0.04841003609954994,
+      "original_sha256": "5fa8dfb98424aaa92f6609eb047354b6898d0b348a06a76bb5d494f344c1583c",
+      "candidate_sha256": "a053d43695fa2ef3fa3caf0a2d58285b8cb3b42bd2d248b48dcadbbc289972fc",
+      "jobs": {
+        "one": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-182-cpu/initial.f32",
+            "16",
+            "182",
+            "1",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-182-one"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.01050301201757975,
+          "peak_rss_kib": 95596,
+          "timed_out": false,
+          "stdout_sha256": "9509c849b47dbfe8bfb5e9d391caa8caad94c337bf02b39cc6aa0e5d075a312e",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000083953165,
+            "initial_mass": 4096.000083953142,
+            "iterations": 1,
+            "max_velocity_error_after_round": 5.937817848956223e-09,
+            "max_velocity_error_before_round": 2.0816681711721685e-17,
+            "n": 16,
+            "omega": 1.8189704418182373,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 5.551115123125783e-15,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 182,
+            "wall_s": 0.002708051
+          },
+          "outputs": {
+            "final.f64": "55d692bd97088abce77f19429fa889f6f259ecce56636592ada3b3d7ee026598",
+            "initial.f32": "4f3b35e2b276020ee6f6a44bb1d0d5002b055c8e2501e3d93388498c71220dfb",
+            "report.json": "3d72e85c85beb6d820217dd471a5992a88bd62f8be2d97c9e6d5ddcaa27810b7"
+          }
+        },
+        "full": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-182-cpu/initial.f32",
+            "16",
+            "182",
+            "512",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-182-full"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3429962400114164,
+          "peak_rss_kib": 95596,
+          "timed_out": false,
+          "stdout_sha256": "3434603c710f00855a719968aa5798e566e8151380152819865722585ae67bc2",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000083953144,
+            "initial_mass": 4096.000083953142,
+            "iterations": 512,
+            "max_velocity_error_after_round": 5.901164262540198e-09,
+            "max_velocity_error_before_round": 2.42861286636753e-17,
+            "n": 16,
+            "omega": 1.8189704418182373,
+            "relative_half_to_full": 8.148092473619659e-11,
+            "relative_mean_mass_error": 4.440892098500626e-16,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 182,
+            "wall_s": 0.339707225
+          },
+          "outputs": {
+            "halfway.f64": "61d9fda16f10ab264a40daf0a6dd11a061680f5c37f53077403b5c09fef186d6",
+            "final.f64": "a94c4b2e78429a433ebb3e2a5cf2e8db910e309794c13e7d81dd847925674cf0",
+            "initial.f32": "a053d43695fa2ef3fa3caf0a2d58285b8cb3b42bd2d248b48dcadbbc289972fc",
+            "report.json": "9af2f661a58bd4bb4bd2046e199dfc04d6ce0ea469650fd5673f9cde5fc23799"
+          }
+        }
+      }
+    },
+    "16-364": {
+      "passed": true,
+      "checks": {
+        "one_step": true,
+        "positive_finite": true,
+        "velocity_pre_round": true,
+        "velocity_post_round": true,
+        "mean_mass": true,
+        "iteration_convergence": true
+      },
+      "one_step_max_error": 7.216449660063518e-16,
+      "initial_pressure_change_relative": 0.02698081837101784,
+      "original_sha256": "0b860b5a79310f1439034c460207500b3a7141c8d8c5b69085fd472f86e120aa",
+      "candidate_sha256": "d4f15d41489d98d757b550275ba23d4c7fb82157e6a64c33fafaf6e8792624b3",
+      "jobs": {
+        "one": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-364-cpu/initial.f32",
+            "16",
+            "364",
+            "1",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-364-one"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.010523218021262437,
+          "peak_rss_kib": 95596,
+          "timed_out": false,
+          "stdout_sha256": "e6c9c9461692de8050d1e8c277a65d1a1dc2763d0cebfb0dbf939353463a5c3a",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000041484831,
+            "initial_mass": 4096.000041484833,
+            "iterations": 1,
+            "max_velocity_error_after_round": 5.809810807791416e-09,
+            "max_velocity_error_before_round": 2.688821387764051e-17,
+            "n": 16,
+            "omega": 1.9051945209503174,
+            "relative_half_to_full": null,
+            "relative_mean_mass_error": 4.440892098500626e-16,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 364,
+            "wall_s": 0.002734122
+          },
+          "outputs": {
+            "final.f64": "2a9a532d5e7757c4fa1d816ae2f567432fce9f93f53cfcaa46134d35405efccd",
+            "initial.f32": "e36a666d3a8e806e82258be0687c5f6e050418c64cb92437109eab027119be7d",
+            "report.json": "2d9ec2c36f96572eb60101905f4b90e4d6dbb54825ae0563b7f529e8498939cd"
+          }
+        },
+        "full": {
+          "command": [
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-executable",
+            "data/direct-flow-validation/beltrami-v1/beltrami-16-364-cpu/initial.f32",
+            "16",
+            "364",
+            "512",
+            "data/direct-flow-validation/density-relaxed-init-v2/seed-16-364-full"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3432968209963292,
+          "peak_rss_kib": 95596,
+          "timed_out": false,
+          "stdout_sha256": "241ea50a6557bcd77489f6582a2798fb93da3a9b77c612749ea46dd9e1fd0090",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "resource_passed": true,
+          "report": {
+            "clinical_acceptance": false,
+            "final_mass": 4096.000041484784,
+            "initial_mass": 4096.000041484833,
+            "iterations": 512,
+            "max_velocity_error_after_round": 6.506303374970851e-09,
+            "max_velocity_error_before_round": 1.951563910473908e-17,
+            "n": 16,
+            "omega": 1.9051945209503174,
+            "relative_half_to_full": 4.639973611235538e-10,
+            "relative_mean_mass_error": 1.199040866595169e-14,
+            "schema": "density-relaxed-seed-v1",
+            "steps": 364,
+            "wall_s": 0.340235581
+          },
+          "outputs": {
+            "halfway.f64": "26a647301739f7093d3f9b4e557a6acf067a6eed5ca6cb654eba1c2fa79f7cdf",
+            "final.f64": "ae6bc4d5492eab529325ba62366d000118771eb5a00dad288d12bcda1ace405e",
+            "initial.f32": "d4f15d41489d98d757b550275ba23d4c7fb82157e6a64c33fafaf6e8792624b3",
+            "report.json": "468538a2892c502eedb821f147cc0d44eb7cd907c14db9ab7a9a57f056c4a9bc"
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "name": "taylor-8-23-f64",
+      "kind": "f64",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/f64-executable",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-8-23-full/initial.f32",
+        "8",
+        "23",
+        "23",
+        "0.05",
+        "rounded",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-8-23-f64"
+      ],
+      "initial_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.010919170978013426,
+      "maximum_rss_kib": 38036,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "ab9419e593efae7720e2b284530dbd84cfbf9ab55b2730b9b7899e64405a6bd1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "4a2a17323ba8d9daad25c511cc882f883acf2ba1d6bfeb5ebff8dc149797073c",
+        "report.json": "4dde46e8eaf99b5f70041170d8283854a64b454da91a1da23a0444213b22b411",
+        "trial.f64": "6fbc262fe85afb33d19e47a5b0abcd6fedf1435e643cf1dbb4a3ec334be3835e",
+        "velocity.f64": "4f94ad07f5a4c84a72a94d3cef8c5527e20b347feb7a88b81101d5b551fc9204"
+      },
+      "report": {
+        "acceleration_f32_widened": 0.0,
+        "circular_tube": false,
+        "clinical_acceptance": false,
+        "duration_s": 0.05,
+        "final_mass_lattice": 512.000304218386,
+        "initial_mass_lattice": 512.000011190772,
+        "maximum_mach": 0.0880928539424978,
+        "mode": "rounded",
+        "n": 8,
+        "omega_f32_widened": 1.671007513999939,
+        "physical_time_s": 0.05,
+        "precision": "f64",
+        "relative_mass_drift": 5.723195459772512e-07,
+        "schema": "hemo-f64-precision-reference-run-v1",
+        "setup_s": 0.000138662,
+        "solve_s": 0.001115344,
+        "spacing_m": 0.0005,
+        "steps": 23,
+        "threads": 4,
+        "timestep_s": 0.002173913043478261,
+        "total_steps": 23,
+        "wall_s": 0.001377327,
+        "wall_y": false,
+        "weights": [
+          0.3333333432674408,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835
+        ]
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-8-23-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-8-23-full/initial.f32",
+        "8",
+        "23",
+        "cpu",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-8-23-cpu"
+      ],
+      "initial_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.010939748026430607,
+      "maximum_rss_kib": 38036,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "7e57990bde8c6748a4d7eec3820160f8001de1bbfc1f061133c8e8f4fd11b3b9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "2b13a9a0edab35ae034ddf4435988b172818a52073415077a2ea9dff5e881472",
+        "mask.u8": "6caf38d537984e261527b8caef5f990fb91415a1db917198821a79ed28997973",
+        "report.json": "fe32c6f72ef4506212fbd13fb80677817fbf5bc02ff7cd74fb34cf67d6577a5b",
+        "shifted.f32": "b4b9d58879ec9161c31dc055eb4cd86d9915380eaeb8a2f0d492dedb76a1468b",
+        "trial.f64": "d171634eb0a8fb21dac76d8c474e1762504f6f6d920842b98afed23896ffcb05",
+        "velocity.f64": "c0954e50a8fb93ba73240961103b9e074ca0416c4ceb87b8441e3a383eec41e6"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0003051969561,
+          "initial_mass_lattice": 512.000011190772,
+          "maximum_density_departure": 0.0008224040138884448,
+          "maximum_mach": 0.08995196832360794,
+          "relative_mass_drift": 5.742308155642917e-07
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "fluid_cells": 512,
+        "initial_setup_s": 0.000107862,
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0005,
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.00126717,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.001553763
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-8-23-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-8-23-full/initial.f32",
+        "8",
+        "23",
+        "vulkan",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-8-23-vulkan"
+      ],
+      "initial_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.03137058799620718,
+      "maximum_rss_kib": 38036,
+      "initial_vram_bytes": 1010180096,
+      "peak_sampled_device_wide_vram_bytes": 1021370368,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 3,
+      "stdout_sha256": "dfbbf6b6a4e26bbfcc7e8a80b7fdd9c32d5a6c7fe5726b3119b3e5fa002e31e9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "3641a6e5a770d78b901133b12876e4fabbe7b3b9f0e9f4fdfc2877f3423ba564",
+        "mask.u8": "6caf38d537984e261527b8caef5f990fb91415a1db917198821a79ed28997973",
+        "report.json": "17e9d022be622f9834c7c237299771e7450c9468bbe77d3def7d649ece7ff7dc",
+        "shifted.f32": "c3d96a66f9d182e78d7c14700792f8a7b11c46f7761d042cd151c45c21707d75",
+        "trial.f64": "34a5a3e89b61865816e2007d99f1090ac71fc02a7cac0da58b0a8f783f23e0d3",
+        "velocity.f64": "93253c69a968bbb6bd2f85c54e2cd115814999d6486600dcb254cb01daa1105e"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0003042637923,
+          "initial_mass_lattice": 512.000011190772,
+          "maximum_density_departure": 0.0008224033263104502,
+          "maximum_mach": 0.08995196832360794,
+          "relative_mass_drift": 5.724082301483691e-07
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "fluid_cells": 512,
+        "initial_setup_s": 0.000102343,
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0005,
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 118872,
+          "chunks": 1,
+          "device_s": 0.00033472000000000005,
+          "input_setup_s": 0.000728027,
+          "readback_s": 0.000345421,
+          "solve_s": 0.002886795,
+          "solver_setup_s": 0.018561176
+        },
+        "total_wall_s": 0.026661655
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-91-f64",
+      "kind": "f64",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/f64-executable",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-91-full/initial.f32",
+        "16",
+        "91",
+        "91",
+        "0.05",
+        "rounded",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-91-f64"
+      ],
+      "initial_sha256": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.032569539005635306,
+      "maximum_rss_kib": 45388,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "1e5a1550bf0d738c8ddef281aa04b902ee7178c83dde0a9dfc380a851c5ce2ac",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "4fae4ee645b2be59965e2aa02d8c37f8fe1fa84177859e32e06baec02ebc38ef",
+        "report.json": "57e139ea1ff9dfeac7b6ab21e5f096b21ff299aa3387fdf622da6fa87e2d1043",
+        "trial.f64": "abb6b483c49c1bbf38d4e5a40ac482c3a92bab87d41817be7a793b2e59da53b9",
+        "velocity.f64": "70b3f4b1ce28014706eb4537daea1b8213f7071c88b616108f03621f72bec72f"
+      },
+      "report": {
+        "acceleration_f32_widened": 0.0,
+        "circular_tube": false,
+        "clinical_acceptance": false,
+        "duration_s": 0.05,
+        "final_mass_lattice": 4096.00928832142,
+        "initial_mass_lattice": 4096.000025570393,
+        "maximum_mach": 0.04610278152623002,
+        "mode": "rounded",
+        "n": 16,
+        "omega_f32_widened": 1.667992353439331,
+        "physical_time_s": 0.05,
+        "precision": "f64",
+        "relative_mass_drift": 2.2614138108778548e-06,
+        "schema": "hemo-f64-precision-reference-run-v1",
+        "setup_s": 0.000516563,
+        "solve_s": 0.022018054,
+        "spacing_m": 0.00025,
+        "steps": 91,
+        "threads": 4,
+        "timestep_s": 0.0005494505494505495,
+        "total_steps": 91,
+        "wall_s": 0.023181245,
+        "wall_y": false,
+        "weights": [
+          0.3333333432674408,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835
+        ]
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-91-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-91-full/initial.f32",
+        "16",
+        "91",
+        "cpu",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-91-cpu"
+      ],
+      "initial_sha256": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.032857521990081295,
+      "maximum_rss_kib": 45388,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "2c716452b734ba56ee3b566f7f9e157517852b62d5019054bc7147787b51d011",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "bbb6565d5a2ffda5a358bf9ce24429b5eb591895cc439c0f239cc3a5cf6c93b3",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "f64988f1b6d185eae1cc01426a2ce77f3e6b118dbed90a4608d3a8405eb2ce2a",
+        "shifted.f32": "c2422e39f0535bc3247befc2b864d62fa70918701acf79b7cc1ec7000e5dff59",
+        "trial.f64": "3f3b97b9e3113177787fb733878b221881f21572edd3254cb3c92d56ef874f49",
+        "velocity.f64": "9219699a7f976988dc7d1b77774c3cdd83e214da1fe08b04341d08a6d409be39"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.009289448828,
+          "initial_mass_lattice": 4096.000025570393,
+          "maximum_density_departure": 0.00022066267410991713,
+          "maximum_mach": 0.0463257665218772,
+          "relative_mass_drift": 2.2616890569260306e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000784201,
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.019924455,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.021677801
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-91-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-91-full/initial.f32",
+        "16",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-91-vulkan"
+      ],
+      "initial_sha256": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.05369138199603185,
+      "maximum_rss_kib": 45388,
+      "initial_vram_bytes": 1010180096,
+      "peak_sampled_device_wide_vram_bytes": 1033089024,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "stdout_sha256": "f128e2dd2f51132d8a7a7945d84f9f0ff1732c9b3c1b62d5ae97b59c3701174c",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "c543348040236698ed0d599e599c12ad24c7e060496c6a3ae9632e92388d1d5d",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "80023d9ce1e705e7276365f1059e380deb3db87d67202297e33431dbc784ce3c",
+        "shifted.f32": "3d6d14480ec7347054800203dd9823794c2d140aef507bef60cf23cf1ca5f566",
+        "trial.f64": "a77096631681d5d455c341afb5b324c3f5f725023ce19bb3f1f73caf608fbc95",
+        "velocity.f64": "c151e3802ebf9d76cb4f3928d24cefa4efaf72d2578493f6a618ab35997e8db1"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.009287517466,
+          "initial_mass_lattice": 4096.000025570393,
+          "maximum_density_departure": 0.00022066324436309515,
+          "maximum_mach": 0.0463257665218772,
+          "relative_mass_drift": 2.261217532995019e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000775041,
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 950392,
+          "chunks": 2,
+          "device_s": 0.00198728,
+          "input_setup_s": 0.001037174,
+          "readback_s": 0.000935519,
+          "solve_s": 0.010256469,
+          "solver_setup_s": 0.018099608
+        },
+        "total_wall_s": 0.039445187
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-32-363-f64",
+      "kind": "f64",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/f64-executable",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-32-363-full/initial.f32",
+        "32",
+        "363",
+        "363",
+        "0.05",
+        "rounded",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-32-363-f64"
+      ],
+      "initial_sha256": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.628100505011389,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "490b61d7ba5aeda3833c683582807cecd8489923adc67f0cac75ffa06a0c9df3",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "7859b62cd91d80caf0607983c6fdd7b39861d2893db07abc1e728d93dec9649d",
+        "report.json": "906f427065e21cb7b8855f4e7aac9d5b05f89eb3b40c25923c0a5341ad43cd4e",
+        "trial.f64": "436bf463e24c5425395ede4066c667f15b4b093eadd89bd9614fdf6436e40314",
+        "velocity.f64": "c5e6d13736fbd51bba006c60ae657f05bd4db8efc34fb3ebf03d16faf5a7f52c"
+      },
+      "report": {
+        "acceleration_f32_widened": 0.0,
+        "circular_tube": false,
+        "clinical_acceptance": false,
+        "duration_s": 0.05,
+        "final_mass_lattice": 32768.29613983335,
+        "initial_mass_lattice": 32768.0006416142,
+        "maximum_mach": 0.023310370453668666,
+        "mode": "rounded",
+        "n": 32,
+        "omega_f32_widened": 1.6672298908233643,
+        "physical_time_s": 0.05,
+        "precision": "f64",
+        "relative_mass_drift": 9.017889812223956e-06,
+        "schema": "hemo-f64-precision-reference-run-v1",
+        "setup_s": 0.002378955,
+        "solve_s": 0.607599636,
+        "spacing_m": 0.000125,
+        "steps": 363,
+        "threads": 4,
+        "timestep_s": 0.00013774104683195594,
+        "total_steps": 363,
+        "wall_s": 0.614570007,
+        "wall_y": false,
+        "weights": [
+          0.3333333432674408,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835
+        ]
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-32-363-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-32-363-full/initial.f32",
+        "32",
+        "363",
+        "cpu",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-32-363-cpu"
+      ],
+      "initial_sha256": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.5512395309924614,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "1a15bdc96d35f29a8adb82b4f97bfd9f576d54fcfecafd03b27a96b785cb6d8d",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "4f69a4dd055c10083c590a3145ebdc29f094b9d2ba090e9714593350a8ed226b",
+        "mask.u8": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0",
+        "report.json": "ca3e821eb14c50f77eeef1abae33e4460bfc74d26d5ee6a5b295e618d837e45d",
+        "shifted.f32": "9cf0fe1992a36b0b9367f297ae2730470df59b16bdfe7b1e470f6175dad831cd",
+        "trial.f64": "d4735412a1968b83b7981f47115399a3b26146cdb04e8d3bb717aec717736e82",
+        "velocity.f64": "8c05ad1663907bf9a7e84470b4b3cbb21823a7429a373bf0713136e8fb2cc893"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.296139621154,
+          "initial_mass_lattice": 32768.0006416142,
+          "maximum_density_departure": 6.352463515213458e-05,
+          "maximum_mach": 0.0233379898971054,
+          "relative_mass_drift": 9.017883336515098e-06
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "fluid_cells": 32768,
+        "initial_setup_s": 0.005727573,
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.000125,
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.510625485,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.523451089
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-32-363-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-32-363-full/initial.f32",
+        "32",
+        "363",
+        "vulkan",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-32-363-vulkan"
+      ],
+      "initial_sha256": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.0981481529888697,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": 1010180096,
+      "peak_sampled_device_wide_vram_bytes": 1041477632,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 8,
+      "stdout_sha256": "c483bbb1c44581c72f433b2b08e22deebe1aefddee2a42a639adb0295a53a597",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "af4d9d2adb4ff47809029626e9dd8bfbbbdac830aac67fe79a385d3cf1723945",
+        "mask.u8": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0",
+        "report.json": "ee0c0b14efd0240b8a7192c597fd51f48d0efda4ef9194e313cc57ffcf12cd30",
+        "shifted.f32": "199a02ba870b972b105ed98c6e939084e9ce83432ea5e7510cc71f29bdd3cb6d",
+        "trial.f64": "a38d97dc738b56666eb41c4e2e99b095f139706e24a5e3b04df8d0c0df1adc8e",
+        "velocity.f64": "9e51a705691e0bc065307ef30785eb83d05b50673809c5893efe7e921eaf6da1"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.296144371954,
+          "initial_mass_lattice": 32768.0006416142,
+          "maximum_density_departure": 6.352693389999331e-05,
+          "maximum_mach": 0.0233379898971054,
+          "relative_mass_drift": 9.01802831942966e-06
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "fluid_cells": 32768,
+        "initial_setup_s": 0.005687043,
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.000125,
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 7602424,
+          "chunks": 6,
+          "device_s": 0.0205256,
+          "input_setup_s": 0.003015689,
+          "readback_s": 0.005028849,
+          "solve_s": 0.031427623,
+          "solver_setup_s": 0.018652359
+        },
+        "total_wall_s": 0.077910595
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-182-f64",
+      "kind": "f64",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/f64-executable",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-182-full/initial.f32",
+        "16",
+        "182",
+        "182",
+        "0.05",
+        "rounded",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-182-f64"
+      ],
+      "initial_sha256": "a053d43695fa2ef3fa3caf0a2d58285b8cb3b42bd2d248b48dcadbbc289972fc",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.052469671005383134,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "0bf6507ce1c35fe235b08fed08359a6d97bdaadc249d8e6c994641f606999ef2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "1c1c9a55b582a702405e5e86d649aaf1136cce4472c1f2a514809ad1daf1e00e",
+        "report.json": "e6522324c7d232b87984ea4fcbff98f779496338a27708c5ce4d6822005c59f6",
+        "trial.f64": "b1cbf2bc558a23ee6737dfd04773dde865482e9c3429537ad4da4b40c6c3e6b1",
+        "velocity.f64": "fee0e6145377cac08120045fc904c847ab23c9ce94da8e3512df6f8544539b33"
+      },
+      "report": {
+        "acceleration_f32_widened": 0.0,
+        "circular_tube": false,
+        "clinical_acceptance": false,
+        "duration_s": 0.05,
+        "final_mass_lattice": 4096.020285239925,
+        "initial_mass_lattice": 4096.000080227852,
+        "maximum_mach": 0.02310458596364271,
+        "mode": "rounded",
+        "n": 16,
+        "omega_f32_widened": 1.8189704418182373,
+        "physical_time_s": 0.05,
+        "precision": "f64",
+        "relative_mass_drift": 4.932864179130192e-06,
+        "schema": "hemo-f64-precision-reference-run-v1",
+        "setup_s": 0.000536984,
+        "solve_s": 0.045604723,
+        "spacing_m": 0.00025,
+        "steps": 182,
+        "threads": 4,
+        "timestep_s": 0.0002747252747252747,
+        "total_steps": 182,
+        "wall_s": 0.04684252,
+        "wall_y": false,
+        "weights": [
+          0.3333333432674408,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835
+        ]
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-182-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-182-full/initial.f32",
+        "16",
+        "182",
+        "cpu",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-182-cpu"
+      ],
+      "initial_sha256": "a053d43695fa2ef3fa3caf0a2d58285b8cb3b42bd2d248b48dcadbbc289972fc",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.04294632299570367,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "33edb402ee964c5a4ab1c0617ead7bfb98aa94fcfb328478f5565c753744cd8e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "882bb46111fb49e3c54d1af93d9a7209aa2725c5774197e146955a951e35fafe",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "dcda390bd4ed2faaf58415da1d269aea5667453bb043d7b7b1748d22d6ccbd18",
+        "shifted.f32": "15e5d9af1a42066d4a18f5a81659af7d0356d00434831a1109d03a4092e70f6a",
+        "trial.f64": "0250e8716cf6eb0dc052b0b07d23009334cf9f61521372a531d507f6913d9d86",
+        "velocity.f64": "cfe804bb98e8d9bf149455a6b0f296508471b6cbd320cd33d42bf6cd4e5f06e8"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.020284466045,
+          "initial_mass_lattice": 4096.000080227852,
+          "maximum_density_departure": 5.83330199788179e-05,
+          "maximum_mach": 0.023162885773909767,
+          "relative_mass_drift": 4.932675243596307e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.0007794,
+        "relaxation_time": 0.5497615591955215,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 182,
+        "timestep_s": 0.0002747252747252747,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.036209208,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.037948644
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-182-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-182-full/initial.f32",
+        "16",
+        "182",
+        "vulkan",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-182-vulkan"
+      ],
+      "initial_sha256": "a053d43695fa2ef3fa3caf0a2d58285b8cb3b42bd2d248b48dcadbbc289972fc",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.053633676026947796,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": 1010180096,
+      "peak_sampled_device_wide_vram_bytes": 1033089024,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "stdout_sha256": "442ae7b45ce27e3809a77a3aa0567c04bb5d7cd3442a603b08c4b5ea9c54952b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "a6a3dc5ce9455a5b55eee7683559ecaaea7e3bb60f1c2b62b00f3419d7204929",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "48d200b5a1b6f44c27928af8f5cb7f3264c0f09741333da3a2f4d93e3d800a86",
+        "shifted.f32": "6d459cf8c82d9380987e8137af738e4cba2e8ca961042275f27dec0cd2731ee2",
+        "trial.f64": "c4aa8b10ab84f7e9781aaaad29aa654a3e8904d1390fa2af9f99fd9f35681159",
+        "velocity.f64": "a62e1869af4fcde2783396d8db5730b912c8087adeae3911d1181f56520ad622"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.020285636038,
+          "initial_mass_lattice": 4096.000080227852,
+          "maximum_density_departure": 5.8331751461082604e-05,
+          "maximum_mach": 0.023162885773909767,
+          "relative_mass_drift": 4.9329608864390195e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000783472,
+        "relaxation_time": 0.5497615591955215,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 182,
+        "timestep_s": 0.0002747252747252747,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 950424,
+          "chunks": 3,
+          "device_s": 0.0035134000000000003,
+          "input_setup_s": 0.000936426,
+          "readback_s": 0.00130699,
+          "solve_s": 0.012471792,
+          "solver_setup_s": 0.018347793
+        },
+        "total_wall_s": 0.041553775
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-364-f64",
+      "kind": "f64",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/f64-executable",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-364-full/initial.f32",
+        "16",
+        "364",
+        "364",
+        "0.05",
+        "rounded",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-364-f64"
+      ],
+      "initial_sha256": "d4f15d41489d98d757b550275ba23d4c7fb82157e6a64c33fafaf6e8792624b3",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.0927933510101866,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "f9003ec3a95a9cf84a6dca1ead2b96e45e1328f9526ccabd7d9161e520e3d685",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "7aeb97f45d4b3d512772e1ff142cf8d23df2e8353bde603091e8f5452921324e",
+        "report.json": "b3e8bc895ffb5977e3a3a1571027a60b895a537637591a8a99f8ac57251f0a39",
+        "trial.f64": "5e1b070d72b4b691a6bcc16debfb8d1af54826b494f9b35b384fb9b1b27e19f4",
+        "velocity.f64": "61a7dac992586ee96f954237165523ccc66fb280549bd7fe5675b3eeb68d93a5"
+      },
+      "report": {
+        "acceleration_f32_widened": 0.0,
+        "circular_tube": false,
+        "clinical_acceptance": false,
+        "duration_s": 0.05,
+        "final_mass_lattice": 4096.042370286899,
+        "initial_mass_lattice": 4096.0000432133675,
+        "maximum_mach": 0.011566561893873211,
+        "mode": "rounded",
+        "n": 16,
+        "omega_f32_widened": 1.9051945209503174,
+        "physical_time_s": 0.05,
+        "precision": "f64",
+        "relative_mass_drift": 1.0333758077463173e-05,
+        "schema": "hemo-f64-precision-reference-run-v1",
+        "setup_s": 0.000522267,
+        "solve_s": 0.087246136,
+        "spacing_m": 0.00025,
+        "steps": 364,
+        "threads": 4,
+        "timestep_s": 0.00013736263736263736,
+        "total_steps": 364,
+        "wall_s": 0.088418981,
+        "wall_y": false,
+        "weights": [
+          0.3333333432674408,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.0555555559694767,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835,
+          0.02777777798473835
+        ]
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-364-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-364-full/initial.f32",
+        "16",
+        "364",
+        "cpu",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-364-cpu"
+      ],
+      "initial_sha256": "d4f15d41489d98d757b550275ba23d4c7fb82157e6a64c33fafaf6e8792624b3",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.08313795400317758,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "c61bf101373bcafe1540a345e0c4ab5af20ad3cd7fe92e6fc9472b1f4beca01a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "4ddbe7c501ec490a81c0f12d36ea0f42f83f20f6da74adfc228874250b05e755",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "b5909a319f6f246b82f06f51a4c7ac57425be1b383dbdc2e7d6ed314a063e46f",
+        "shifted.f32": "4df4646159e898ad9bf98f0d5ff2853e525473676b953911bf9345b8eece4f01",
+        "trial.f64": "8660369bda05922ac0655eef35a39d405e65412f3ab308c4790f3b12b4c2f236",
+        "velocity.f64": "9b4af6409c0f93ffdbfc798bede4125f17a1a70678517c15b7871186755dca72"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.042370429521,
+          "initial_mass_lattice": 4096.0000432133675,
+          "maximum_density_departure": 2.359877271373989e-05,
+          "maximum_mach": 0.011581400794613644,
+          "relative_mass_drift": 1.033379289716585e-05
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000774578,
+        "relaxation_time": 0.5248807795977607,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 364,
+        "timestep_s": 0.00013736263736263736,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.068166321,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.069913832
+      },
+      "status": "completed",
+      "resource_passed": true
+    },
+    {
+      "name": "taylor-16-364-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/density-relaxed-init-v2/voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/density-relaxed-init-v2/seed-16-364-full/initial.f32",
+        "16",
+        "364",
+        "vulkan",
+        "data/direct-flow-validation/density-relaxed-init-v2/taylor-16-364-vulkan"
+      ],
+      "initial_sha256": "d4f15d41489d98d757b550275ba23d4c7fb82157e6a64c33fafaf6e8792624b3",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.05351530999178067,
+      "maximum_rss_kib": 95596,
+      "initial_vram_bytes": 1010180096,
+      "peak_sampled_device_wide_vram_bytes": 1033089024,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "stdout_sha256": "1b4b784b1c7c65b72fd59a1cd4ec64f8aa1373abf6cf54e8a0b4db93f0240484",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "3170ac234194181aca944b60dd1104911b2c249e4fa6561891b189e3f1af8f7b",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "a3722cedda23852d8c0963abfab48e7f7cda02e07fb542792ab4112ca7145c9e",
+        "shifted.f32": "6dd25faf0d00884e1f784fcb2935f402e833b5e857c53670b373eb8e8a0bef68",
+        "trial.f64": "b1f2c1064590e8a8bf982086acbe9d2d13fb8a551ce927c0985fa3abac81d80d",
+        "velocity.f64": "d3d176398521f9eb19400625f03fc9fd11e6c4e4d88ce34e0f0912e45522c466"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.042370785521,
+          "initial_mass_lattice": 4096.0000432133675,
+          "maximum_density_departure": 2.3598472694175143e-05,
+          "maximum_mach": 0.011581400794613644,
+          "relative_mass_drift": 1.0333879811197377e-05
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000776073,
+        "relaxation_time": 0.5248807795977607,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 364,
+        "timestep_s": 0.00013736263736263736,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 950520,
+          "chunks": 6,
+          "device_s": 0.00611276,
+          "input_setup_s": 0.000965047,
+          "readback_s": 0.000967519,
+          "solve_s": 0.016903631,
+          "solver_setup_s": 0.018732757
+        },
+        "total_wall_s": 0.047745058
+      },
+      "status": "completed",
+      "resource_passed": true
+    }
+  ],
+  "metrics": {
+    "8-23-f64": {
+      "velocity_error": 0.023983783180638093,
+      "pressure_error": 0.07384754595093597,
+      "divergence": 0.002302336978919267,
+      "maximum_mach": 0.0880928539424978,
+      "mass_drift": 5.723195459772512e-07,
+      "finite_positive": true
+    },
+    "8-23-cpu": {
+      "velocity_error": 0.023983720987692688,
+      "pressure_error": 0.0738461391675483,
+      "divergence": 0.002302416001557943,
+      "maximum_mach": 0.08995196832360794,
+      "mass_drift": 5.742308155642917e-07,
+      "finite_positive": true
+    },
+    "8-23-vulkan": {
+      "velocity_error": 0.023982987757616422,
+      "pressure_error": 0.07385047033503345,
+      "divergence": 0.002302310480408434,
+      "maximum_mach": 0.08995196832360794,
+      "mass_drift": 5.724082301483691e-07,
+      "finite_positive": true
+    },
+    "16-91-f64": {
+      "velocity_error": 0.005823799575822899,
+      "pressure_error": 0.05150297660053142,
+      "divergence": 0.00397877496479848,
+      "maximum_mach": 0.04610278152623002,
+      "mass_drift": 2.2614138108778548e-06,
+      "finite_positive": true
+    },
+    "16-91-cpu": {
+      "velocity_error": 0.005823497616773219,
+      "pressure_error": 0.05150332392028283,
+      "divergence": 0.0039787824685040335,
+      "maximum_mach": 0.0463257665218772,
+      "mass_drift": 2.2616890569260306e-06,
+      "finite_positive": true
+    },
+    "16-91-vulkan": {
+      "velocity_error": 0.005821042890247586,
+      "pressure_error": 0.05151271445182045,
+      "divergence": 0.003979030014720311,
+      "maximum_mach": 0.0463257665218772,
+      "mass_drift": 2.261217532995019e-06,
+      "finite_positive": true
+    },
+    "32-363-f64": {
+      "velocity_error": 0.001456578482183384,
+      "pressure_error": 0.02350184544810433,
+      "divergence": 0.002028608403818745,
+      "maximum_mach": 0.023310370453668666,
+      "mass_drift": 9.017889812223956e-06,
+      "finite_positive": true
+    },
+    "32-363-cpu": {
+      "velocity_error": 0.0014552843114141478,
+      "pressure_error": 0.02350687367891686,
+      "divergence": 0.002028738479306796,
+      "maximum_mach": 0.0233379898971054,
+      "mass_drift": 9.017883336515098e-06,
+      "finite_positive": true
+    },
+    "32-363-vulkan": {
+      "velocity_error": 0.0014454525418895017,
+      "pressure_error": 0.023540568044568964,
+      "divergence": 0.0020287393831432796,
+      "maximum_mach": 0.0233379898971054,
+      "mass_drift": 9.01802831942966e-06,
+      "finite_positive": true
+    },
+    "16-182-f64": {
+      "velocity_error": 0.005959067830573881,
+      "pressure_error": 0.018177594529100925,
+      "divergence": 0.001040617305485662,
+      "maximum_mach": 0.02310458596364271,
+      "mass_drift": 4.932864179130192e-06,
+      "finite_positive": true
+    },
+    "16-182-cpu": {
+      "velocity_error": 0.00595832948807411,
+      "pressure_error": 0.018166344736436083,
+      "divergence": 0.0010402250524830848,
+      "maximum_mach": 0.023162885773909767,
+      "mass_drift": 4.932675243596307e-06,
+      "finite_positive": true
+    },
+    "16-182-vulkan": {
+      "velocity_error": 0.005952841109450087,
+      "pressure_error": 0.01817223664569177,
+      "divergence": 0.0010409043839546908,
+      "maximum_mach": 0.023162885773909767,
+      "mass_drift": 4.9329608864390195e-06,
+      "finite_positive": true
+    },
+    "16-364-f64": {
+      "velocity_error": 0.005995141952629174,
+      "pressure_error": 0.0150845128098632,
+      "divergence": 0.00023595638905543246,
+      "maximum_mach": 0.011566561893873211,
+      "mass_drift": 1.0333758077463173e-05,
+      "finite_positive": true
+    },
+    "16-364-cpu": {
+      "velocity_error": 0.005993597890024798,
+      "pressure_error": 0.015074813771671658,
+      "divergence": 0.000235986613617307,
+      "maximum_mach": 0.011581400794613644,
+      "mass_drift": 1.033379289716585e-05,
+      "finite_positive": true
+    },
+    "16-364-vulkan": {
+      "velocity_error": 0.0059835551880789775,
+      "pressure_error": 0.015077042240294757,
+      "divergence": 0.00023598983410549751,
+      "maximum_mach": 0.011581400794613644,
+      "mass_drift": 1.0333879811197377e-05,
+      "finite_positive": true
+    }
+  },
+  "parity": {
+    "8-23": {
+      "same_input": true,
+      "velocity_relative": 7.81802399035838e-07,
+      "velocity_max_m_s": 8.09991566787932e-09,
+      "pressure_relative": 8.727306705542594e-06
+    },
+    "16-91": {
+      "same_input": true,
+      "velocity_relative": 2.5369558194075977e-06,
+      "velocity_max_m_s": 2.2280616710119994e-08,
+      "pressure_relative": 1.921178093445277e-05
+    },
+    "32-363": {
+      "same_input": true,
+      "velocity_relative": 1.0143027335254546e-05,
+      "velocity_max_m_s": 8.153880233854882e-08,
+      "pressure_relative": 4.6520403588634275e-05
+    },
+    "16-182": {
+      "same_input": true,
+      "velocity_relative": 5.591378047935549e-06,
+      "velocity_max_m_s": 4.6395729663521734e-08,
+      "pressure_relative": 4.670340961158053e-05
+    },
+    "16-364": {
+      "same_input": true,
+      "velocity_relative": 1.027830537785123e-05,
+      "velocity_max_m_s": 8.352984729332463e-08,
+      "pressure_relative": 0.00012875401701539278
+    }
+  },
+  "summaries": {
+    "f64": {
+      "velocity_errors": [
+        0.023983783180638093,
+        0.005823799575822899,
+        0.001456578482183384
+      ],
+      "pressure_errors": [
+        0.07384754595093597,
+        0.05150297660053142,
+        0.02350184544810433
+      ],
+      "velocity_time_differences": [
+        0.0004982165178378748,
+        9.136573348214123e-05
+      ],
+      "pressure_time_differences": [
+        0.06319618716967114,
+        0.023875257569113916
+      ]
+    },
+    "cpu": {
+      "velocity_errors": [
+        0.023983720987692688,
+        0.005823497616773219,
+        0.0014552843114141478
+      ],
+      "pressure_errors": [
+        0.0738461391675483,
+        0.05150332392028283,
+        0.02350687367891686
+      ],
+      "velocity_time_differences": [
+        0.0004980424132901469,
+        9.102656342110792e-05
+      ],
+      "pressure_time_differences": [
+        0.06318506468861576,
+        0.02385926475298307
+      ]
+    },
+    "vulkan": {
+      "velocity_errors": [
+        0.023982987757616422,
+        0.005821042890247586,
+        0.0014454525418895017
+      ],
+      "pressure_errors": [
+        0.07385047033503345,
+        0.05151271445182045,
+        0.023540568044568964
+      ],
+      "velocity_time_differences": [
+        0.0004971523765132985,
+        8.913342240056006e-05
+      ],
+      "pressure_time_differences": [
+        0.06318874283413604,
+        0.023859004019235797
+      ]
+    }
+  },
+  "gates": {
+    "f64": {
+      "finite_mass_mach": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true,
+      "velocity_time_sensitivity": true
+    },
+    "cpu": {
+      "finite_mass_mach": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true,
+      "velocity_time_sensitivity": true
+    },
+    "vulkan": {
+      "finite_mass_mach": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true,
+      "velocity_time_sensitivity": true
+    },
+    "parity": true,
+    "resources": true
+  },
+  "wall_s": 14.780148595018545,
+  "original_benchmark_still_failed": true,
+  "independent_acceptance": false,
+  "clinical_acceptance": false
+}

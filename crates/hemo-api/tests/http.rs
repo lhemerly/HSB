@@ -130,6 +130,306 @@ fn counted_pending(polls: Arc<AtomicUsize>) -> Body {
         std::task::Poll::<Option<Result<Bytes, std::io::Error>>>::Pending
     }))
 }
+
+fn synthetic_manifest() -> Value {
+    let mut value: Value = serde_json::from_str(include_str!(
+        "../../../examples/synthetic-circuit-manifest.json"
+    ))
+    .unwrap();
+    value["plan"]["integrator"]["maximum_attempts"] = json!(250_000);
+    value
+}
+
+#[tokio::test]
+async fn directional_circuit_comparison_matches_service_and_preserves_default() {
+    let h = Harness::new(Default::default());
+    let mut input = synthetic_manifest();
+    input["scenarios"].as_array_mut().unwrap().truncate(1);
+    input["candidates"].as_array_mut().unwrap().truncate(2);
+    input["plan"]["cycles"] = json!(3);
+    input["plan"]["samples_per_cycle"] = json!(4);
+    let old: hemo_research::Manifest = serde_json::from_value(input.clone()).unwrap();
+    let old_serialized = serde_json::to_value(&old).unwrap();
+    let mut explicit_false = input.clone();
+    explicit_false["include_directional_transfers"] = json!(false);
+    let parsed_false: hemo_research::Manifest = serde_json::from_value(explicit_false).unwrap();
+    assert_eq!(serde_json::to_value(&parsed_false).unwrap(), old_serialized);
+    input["include_directional_transfers"] = json!(true);
+    let parsed: hemo_research::Manifest = serde_json::from_value(input.clone()).unwrap();
+    let expected = hemo_research::execute_service(&parsed).unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", "/v1/research/circuit-comparisons", input),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(response, expected);
+    let data = &response["report"]["scenarios"][0]["baseline"]["data"];
+    assert!(data["trajectory"]["directional"]["cumulative_forward_m3"].is_array());
+    assert!(data["summary"]["directional"]["reverse_m3_s"].is_array());
+    assert!(data["checks"]["directional_tolerance_fraction"].is_number());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn synthetic_comparison_is_authenticated_stateless_and_contract_checked() {
+    let h = Harness::new(Default::default());
+    let path = "/v1/research/circuit-comparisons";
+    let polls = Arc::new(AtomicUsize::new(0));
+    let mut unauth = req("POST", path, None, counted_pending(polls.clone()));
+    unauth
+        .headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    decoded(h.app(), unauth, StatusCode::UNAUTHORIZED).await;
+    assert_eq!(polls.load(Ordering::SeqCst), 0);
+    let input = synthetic_manifest();
+    let parsed: hemo_research::Manifest = serde_json::from_value(input.clone()).unwrap();
+    let normalized = serde_json::to_vec(&parsed).unwrap();
+    let response = decoded(
+        h.app(),
+        json_req("POST", path, input.clone()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(response["manifest"], input);
+    assert_eq!(
+        response["normalized_manifest_sha256"],
+        hemo_research::sha256(&normalized)
+    );
+    assert_eq!(response["report"]["clinical_validation"], false);
+    for scenario in response["report"]["scenarios"].as_array().unwrap() {
+        assert_eq!(scenario["baseline"]["status"], "passed_numerical_checks");
+        let candidates = scenario["candidates"].as_array().unwrap();
+        assert_eq!(
+            candidates[0]["outcome"]["status"],
+            "passed_numerical_checks"
+        );
+        assert!(candidates[0]["difference"].is_object());
+        assert_eq!(
+            candidates[1]["outcome"]["status"],
+            "passed_numerical_checks"
+        );
+        assert_eq!(
+            candidates[1]["outcome"]["data"]["summary"]["mean_connection_flow_m3_s"][8],
+            0.
+        );
+    }
+    let mut invalid = synthetic_manifest();
+    invalid["scenarios"].as_array_mut().unwrap().truncate(1);
+    invalid["candidates"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id":"invalid","connection_index":999,"restriction":{"kind":"closed"}}));
+    let isolated = decoded(h.app(), json_req("POST", path, invalid), StatusCode::OK).await;
+    assert_eq!(
+        isolated["report"]["scenarios"][0]["candidates"][2]["outcome"]["status"],
+        "failed"
+    );
+    assert!(isolated["report"]["scenarios"][0]["candidates"][2]["difference"].is_null());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+    assert!(h.api.shutdown().await.unwrap().is_empty());
+    decoded(
+        h.app(),
+        json_req("POST", path, synthetic_manifest()),
+        StatusCode::SERVICE_UNAVAILABLE,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn synthetic_comparison_rejects_invalid_and_over_budget_inputs() {
+    let h = Harness::new(Default::default());
+    let path = "/v1/research/circuit-comparisons";
+    let mut directional_full = synthetic_manifest();
+    directional_full["include_directional_transfers"] = json!(true);
+    decoded(
+        h.app(),
+        json_req("POST", path, directional_full),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut patient = synthetic_manifest();
+    patient["case_kind"] = json!("patient");
+    decoded(
+        h.app(),
+        json_req("POST", path, patient),
+        StatusCode::BAD_REQUEST,
+    )
+    .await;
+    let mut unknown = synthetic_manifest();
+    unknown["plan"]["unexpected"] = json!(1);
+    decoded(
+        h.app(),
+        json_req("POST", path, unknown),
+        StatusCode::BAD_REQUEST,
+    )
+    .await;
+    let mut version = synthetic_manifest();
+    version["schema_version"] = json!(2);
+    decoded(
+        h.app(),
+        json_req("POST", path, version),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut attempts = synthetic_manifest();
+    attempts["plan"]["integrator"]["maximum_attempts"] = json!(300_000);
+    decoded(
+        h.app(),
+        json_req("POST", path, attempts),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut traces = synthetic_manifest();
+    traces["plan"]["samples_per_cycle"] = json!(4096);
+    traces["plan"]["integrator"]["maximum_attempts"] = json!(1);
+    decoded(
+        h.app(),
+        json_req("POST", path, traces),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut runs = synthetic_manifest();
+    runs["scenarios"].as_array_mut().unwrap().truncate(1);
+    let candidate = runs["candidates"][0].clone();
+    for _ in 0..11 {
+        runs["candidates"]
+            .as_array_mut()
+            .unwrap()
+            .push(candidate.clone());
+    }
+    runs["plan"]["integrator"]["maximum_attempts"] = json!(1);
+    decoded(
+        h.app(),
+        json_req("POST", path, runs),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut graph = synthetic_manifest();
+    graph["scenarios"].as_array_mut().unwrap().truncate(1);
+    let cell = graph["scenarios"][0]["compartments"][0].clone();
+    for _ in 0..25 {
+        graph["scenarios"][0]["compartments"]
+            .as_array_mut()
+            .unwrap()
+            .push(cell.clone());
+    }
+    graph["plan"]["integrator"]["maximum_attempts"] = json!(1);
+    decoded(
+        h.app(),
+        json_req("POST", path, graph),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut product = synthetic_manifest();
+    product["scenarios"].as_array_mut().unwrap().truncate(1);
+    product["candidates"].as_array_mut().unwrap().truncate(1);
+    let edge = product["scenarios"][0]["connections"][0].clone();
+    for _ in 0..55 {
+        product["scenarios"][0]["connections"]
+            .as_array_mut()
+            .unwrap()
+            .push(edge.clone());
+    }
+    product["plan"]["integrator"]["maximum_attempts"] = json!(600_000);
+    decoded(
+        h.app(),
+        json_req("POST", path, product),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let mut exhausted = synthetic_manifest();
+    exhausted["scenarios"].as_array_mut().unwrap().truncate(1);
+    exhausted["candidates"].as_array_mut().unwrap().truncate(1);
+    exhausted["plan"]["integrator"]["maximum_attempts"] = json!(1);
+    let result = decoded(h.app(), json_req("POST", path, exhausted), StatusCode::OK).await;
+    assert_eq!(
+        result["report"]["scenarios"][0]["baseline"]["status"],
+        "failed"
+    );
+    assert!(result["report"]["scenarios"][0]["candidates"][0]["difference"].is_null());
+    let mut rejected = synthetic_manifest();
+    rejected["scenarios"].as_array_mut().unwrap().truncate(1);
+    rejected["candidates"].as_array_mut().unwrap().truncate(1);
+    rejected["plan"]["cycles"] = json!(3);
+    rejected["plan"]["samples_per_cycle"] = json!(4);
+    rejected["plan"]["limits"]["maximum_periodic_volume_difference"] = json!(0.);
+    let result = decoded(h.app(), json_req("POST", path, rejected), StatusCode::OK).await;
+    assert_eq!(
+        result["report"]["scenarios"][0]["baseline"]["status"],
+        "rejected_numerically"
+    );
+    assert!(result["report"]["scenarios"][0]["candidates"][0]["difference"].is_null());
+    assert!(h.repository.list(None, 100).unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn synthetic_comparison_enforces_body_response_and_worker_limits() {
+    let path = "/v1/research/circuit-comparisons";
+    let h = Harness::new(ApiOptions {
+        json_bytes: 100,
+        ..Default::default()
+    });
+    decoded(
+        h.app(),
+        json_req("POST", path, synthetic_manifest()),
+        StatusCode::PAYLOAD_TOO_LARGE,
+    )
+    .await;
+    let h = Harness::new(ApiOptions {
+        upload_timeout: Duration::from_millis(10),
+        ..Default::default()
+    });
+    let polls = Arc::new(AtomicUsize::new(0));
+    let mut pending = req("POST", path, Some(TOKEN_A), counted_pending(polls.clone()));
+    pending
+        .headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    decoded(h.app(), pending, StatusCode::REQUEST_TIMEOUT).await;
+    assert!(polls.load(Ordering::SeqCst) > 0);
+    let h = Harness::new(ApiOptions {
+        export_bytes: 64,
+        ..Default::default()
+    });
+    let mut small = synthetic_manifest();
+    small["scenarios"].as_array_mut().unwrap().truncate(1);
+    small["candidates"].as_array_mut().unwrap().truncate(1);
+    small["plan"]["cycles"] = json!(3);
+    small["plan"]["samples_per_cycle"] = json!(4);
+    decoded(
+        h.app(),
+        json_req("POST", path, small),
+        StatusCode::PAYLOAD_TOO_LARGE,
+    )
+    .await;
+    let h = Harness::new(ApiOptions {
+        work_parallelism: 1,
+        request_parallelism: 2,
+        ..Default::default()
+    });
+    let polls = Arc::new(AtomicUsize::new(0));
+    let mut pending = req("POST", path, Some(TOKEN_A), counted_pending(polls.clone()));
+    pending
+        .headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    let app = h.app();
+    let task = tokio::spawn(async move { app.oneshot(pending).await });
+    tokio::time::timeout(Duration::from_secs(2), async {
+        while polls.load(Ordering::SeqCst) == 0 {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .unwrap();
+    decoded(
+        h.app(),
+        json_req("POST", path, synthetic_manifest()),
+        StatusCode::SERVICE_UNAVAILABLE,
+    )
+    .await;
+    task.abort();
+    let _ = task.await;
+}
 #[tokio::test]
 async fn credentials_and_policy_are_checked_before_polling_upload() {
     let h = Harness::new(Default::default());

@@ -1,0 +1,366 @@
+//! Scenario envelopes for explicitly selected paired numerical observables.
+//! These ranges cover only supplied scenarios and do not establish clinical benefit.
+use crate::{Manifest, file_sha256, read_bounded, sha256, verify_bundle};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{collections::HashSet, error::Error, fs::File, io::Write, path::Path};
+
+type AnyResult<T> = std::result::Result<T, Box<dyn Error>>;
+const SELECTION_LIMIT: u64 = 64 * 1024;
+const REPORT_LIMIT: u64 = 256 * 1024 * 1024;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Selection {
+    pub schema_version: u32,
+    pub metrics: Vec<Metric>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Metric {
+    pub id: String,
+    pub kind: MetricKind,
+    pub index: usize,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MetricKind {
+    MeanConnectionFlow,
+    SampledPressureMinimum,
+    SampledPressureMaximum,
+    FinalVolume,
+}
+impl MetricKind {
+    fn unit(self) -> &'static str {
+        match self {
+            Self::MeanConnectionFlow => "m3/s",
+            Self::SampledPressureMinimum | Self::SampledPressureMaximum => "Pa",
+            Self::FinalVolume => "m3",
+        }
+    }
+}
+
+fn get_array<'a>(v: &'a Value, key: &str) -> AnyResult<&'a Vec<Value>> {
+    v.get(key)
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("missing array {key}").into())
+}
+fn status(v: &Value) -> AnyResult<&str> {
+    let s = v
+        .get("status")
+        .and_then(Value::as_str)
+        .ok_or("missing run status")?;
+    match s {
+        "passed_numerical_checks"
+            if v.pointer("/data/checks/passed").and_then(Value::as_bool) == Some(true) =>
+        {
+            Ok(s)
+        }
+        "rejected_numerically"
+            if v.pointer("/data/checks/passed").and_then(Value::as_bool) == Some(false) =>
+        {
+            Ok(s)
+        }
+        "failed" if v.get("error").and_then(Value::as_str).is_some() => Ok(s),
+        _ => Err("inconsistent run status".into()),
+    }
+}
+fn summary(run: &Value, ncomp: usize, nedge: usize) -> AnyResult<Option<&Value>> {
+    if status(run)? != "passed_numerical_checks" {
+        return Ok(None);
+    }
+    let s = run
+        .pointer("/data/summary")
+        .and_then(Value::as_object)
+        .ok_or("missing summary")?;
+    let flows = s
+        .get("mean_connection_flow_m3_s")
+        .and_then(Value::as_array)
+        .ok_or("missing flows")?;
+    let volumes = s
+        .get("final_volume_m3")
+        .and_then(Value::as_array)
+        .ok_or("missing volumes")?;
+    let ranges = s
+        .get("sampled_pressure_range_pa")
+        .and_then(Value::as_array)
+        .ok_or("missing pressure ranges")?;
+    if flows.len() != nedge || volumes.len() != ncomp || ranges.len() != ncomp {
+        return Err("summary dimensions".into());
+    }
+    for value in flows.iter().chain(volumes) {
+        if !value.as_f64().is_some_and(f64::is_finite) {
+            return Err("invalid summary value".into());
+        }
+    }
+    if volumes.iter().any(|v| v.as_f64().is_none_or(|x| x <= 0.)) {
+        return Err("invalid final volume".into());
+    }
+    let start = s
+        .get("cycle_start_s")
+        .and_then(Value::as_f64)
+        .filter(|v| v.is_finite())
+        .ok_or("invalid cycle start")?;
+    let end = s
+        .get("cycle_end_s")
+        .and_then(Value::as_f64)
+        .filter(|v| v.is_finite())
+        .ok_or("invalid cycle end")?;
+    if start < 0. || end <= start {
+        return Err("invalid cycle interval".into());
+    }
+    for range in ranges {
+        let pair = range.as_array().ok_or("pressure range shape")?;
+        if pair.len() != 2 {
+            return Err("pressure range shape".into());
+        }
+        let lo = pair[0]
+            .as_f64()
+            .filter(|x| x.is_finite())
+            .ok_or("invalid pressure")?;
+        let hi = pair[1]
+            .as_f64()
+            .filter(|x| x.is_finite())
+            .ok_or("invalid pressure")?;
+        if lo > hi {
+            return Err("reversed pressure range".into());
+        }
+    }
+    Ok(Some(run.pointer("/data/summary").ok_or("missing summary")?))
+}
+fn value(summary: &Value, metric: &Metric) -> AnyResult<f64> {
+    let (key, sub) = match metric.kind {
+        MetricKind::MeanConnectionFlow => ("mean_connection_flow_m3_s", None),
+        MetricKind::SampledPressureMinimum => ("sampled_pressure_range_pa", Some(0)),
+        MetricKind::SampledPressureMaximum => ("sampled_pressure_range_pa", Some(1)),
+        MetricKind::FinalVolume => ("final_volume_m3", None),
+    };
+    let val = get_array(summary, key)?
+        .get(metric.index)
+        .ok_or("metric index")?;
+    let val = match sub {
+        Some(i) => val.get(i).ok_or("pressure metric shape")?,
+        None => val,
+    };
+    val.as_f64()
+        .filter(|x| x.is_finite())
+        .ok_or_else(|| "nonfinite metric".into())
+}
+
+fn check_interval(summary: Option<&Value>, manifest: &Manifest) -> AnyResult<()> {
+    if let Some(summary) = summary {
+        let start = summary["cycle_start_s"].as_f64().ok_or("cycle start")?;
+        let end = summary["cycle_end_s"].as_f64().ok_or("cycle end")?;
+        let expected_start = (manifest.plan.cycles - 1) as f64 * manifest.plan.period_s;
+        let expected_end = manifest.plan.cycles as f64 * manifest.plan.period_s;
+        let tolerance = 1e-10 * expected_end.max(1.);
+        if (start - expected_start).abs() > tolerance || (end - expected_end).abs() > tolerance {
+            return Err("summary cycle does not match manifest".into());
+        }
+    }
+    Ok(())
+}
+
+/// Compute finite paired scenario ranges from a verified comparison report.
+/// Results must not be interpreted as uncertainty probabilities or rankings.
+pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> AnyResult<Value> {
+    manifest.validate()?;
+    if selection.schema_version != 1 || selection.metrics.is_empty() || selection.metrics.len() > 32
+    {
+        return Err("invalid metric selection size or schema".into());
+    }
+    let first = manifest.scenarios.first().ok_or("no scenarios")?;
+    let ncomp = first.compartments.len();
+    let nedge = first.connections.len();
+    if !(3..=10_000).contains(&manifest.plan.cycles)
+        || !manifest.plan.period_s.is_finite()
+        || manifest.plan.period_s <= 0.
+        || !(manifest.plan.period_s * manifest.plan.cycles as f64).is_finite()
+        || !(2..=128).contains(&ncomp)
+        || !(1..=1024).contains(&nedge)
+        || manifest.scenarios.len() > 64
+        || manifest.candidates.is_empty()
+        || manifest.candidates.len() > 64
+        || manifest
+            .scenarios
+            .len()
+            .saturating_mul(manifest.candidates.len() + 1)
+            > 64
+    {
+        return Err("invalid manifest dimensions".into());
+    }
+    manifest.request()?;
+    let shape: Vec<_> = first.connections.iter().map(|x| (x.from, x.to)).collect();
+    let mut seen = HashSet::new();
+    for scenario in &manifest.scenarios {
+        if scenario.id.is_empty()
+            || !seen.insert(&scenario.id)
+            || scenario.compartments.len() != ncomp
+            || scenario
+                .connections
+                .iter()
+                .map(|x| (x.from, x.to))
+                .collect::<Vec<_>>()
+                != shape
+        {
+            return Err("invalid scenario identity or topology".into());
+        }
+    }
+    seen.clear();
+    if manifest
+        .candidates
+        .iter()
+        .any(|c| c.id.is_empty() || !seen.insert(&c.id))
+    {
+        return Err("invalid candidate identity".into());
+    }
+    seen.clear();
+    for metric in &selection.metrics {
+        if metric.id.trim().is_empty() || metric.id.len() > 64 || !seen.insert(&metric.id) {
+            return Err("invalid metric identity".into());
+        }
+        let limit = if metric.kind == MetricKind::MeanConnectionFlow {
+            nedge
+        } else {
+            ncomp
+        };
+        if metric.index >= limit {
+            return Err("metric index out of range".into());
+        }
+    }
+    if report.get("schema_version").and_then(Value::as_u64) != Some(1)
+        || report.get("case_id").and_then(Value::as_str) != Some(manifest.case_id.as_str())
+        || report.get("status").and_then(Value::as_str) != Some("completed")
+        || report.get("clinical_validation").and_then(Value::as_bool) != Some(false)
+    {
+        return Err("report identity".into());
+    }
+    let scenarios = get_array(report, "scenarios")?;
+    if scenarios.len() != manifest.scenarios.len() {
+        return Err("scenario count".into());
+    }
+    for (s, expected) in scenarios.iter().zip(&manifest.scenarios) {
+        if s.get("scenario_id").and_then(Value::as_str) != Some(expected.id.as_str()) {
+            return Err("scenario order or identity".into());
+        }
+        let baseline = s.get("baseline").ok_or("missing baseline")?;
+        check_interval(summary(baseline, ncomp, nedge)?, manifest)?;
+        let candidates = get_array(s, "candidates")?;
+        if candidates.len() != manifest.candidates.len() {
+            return Err("candidate count".into());
+        }
+        for (candidate, expected_candidate) in candidates.iter().zip(&manifest.candidates) {
+            if candidate.get("candidate_id").and_then(Value::as_str)
+                != Some(expected_candidate.id.as_str())
+            {
+                return Err("candidate order or identity".into());
+            }
+            let run = candidate
+                .get("outcome")
+                .ok_or("missing candidate outcome")?;
+            check_interval(summary(run, ncomp, nedge)?, manifest)?;
+            let both = status(baseline)? == "passed_numerical_checks"
+                && status(run)? == "passed_numerical_checks";
+            if candidate.get("difference").is_none_or(|x| x.is_null()) == both {
+                return Err("inconsistent candidate difference status".into());
+            }
+        }
+    }
+    let mut candidates_out = Vec::new();
+    for (ci, candidate) in manifest.candidates.iter().enumerate() {
+        let mut metrics_out = Vec::new();
+        for metric in &selection.metrics {
+            let mut pairs = Vec::new();
+            let mut extreme: Option<(f64, &str, f64, &str)> = None;
+            for (scenario, expected) in scenarios.iter().zip(&manifest.scenarios) {
+                let baseline = &scenario["baseline"];
+                let run = &scenario["candidates"][ci]["outcome"];
+                let b = summary(baseline, ncomp, nedge)?
+                    .map(|x| value(x, metric))
+                    .transpose()?;
+                let c = summary(run, ncomp, nedge)?
+                    .map(|x| value(x, metric))
+                    .transpose()?;
+                let delta = match (b, c) {
+                    (Some(b), Some(c)) => Some(c - b),
+                    _ => None,
+                };
+                if delta.is_some_and(|d| !d.is_finite()) {
+                    return Err("difference overflow".into());
+                }
+                if let Some(d) = delta {
+                    extreme = Some(match extreme {
+                        None => (d, &expected.id, d, &expected.id),
+                        Some((lo, lid, hi, hid)) => (
+                            if d < lo { d } else { lo },
+                            if d < lo { &expected.id } else { lid },
+                            if d > hi { d } else { hi },
+                            if d > hi { &expected.id } else { hid },
+                        ),
+                    });
+                }
+                pairs.push(json!({"scenario_id":expected.id,"baseline_status":status(baseline)?,"candidate_status":status(run)?,
+                    "baseline":b,"candidate":c,"difference":delta}));
+            }
+            let complete = pairs.iter().all(|p| !p["difference"].is_null());
+            let envelope = if complete {
+                extreme.map(|(min, min_id, max, max_id)| {
+                    json!({"minimum":min,"minimum_scenario_id":min_id,
+                "maximum":max,"maximum_scenario_id":max_id})
+                })
+            } else {
+                None
+            };
+            metrics_out.push(
+                json!({"metric":metric,"unit":metric.kind.unit(),"scenario_pairs":pairs,
+                "complete":complete,"paired_difference_envelope":envelope}),
+            );
+        }
+        candidates_out.push(json!({"candidate_id":candidate.id,"metrics":metrics_out}));
+    }
+    Ok(
+        json!({"schema_version":1,"case_id":manifest.case_id,"clinical_validation":false,
+       "interpretation":"paired differences across only the declared scenarios; not a confidence interval or ranking",
+       "scenario_ids":manifest.scenarios.iter().map(|s|&s.id).collect::<Vec<_>>(),"candidates":candidates_out}),
+    )
+}
+
+/// Verify and analyze an immutable bundle, writing only to a new file.
+pub fn analyze_bundle(
+    bundle: &Path,
+    selection_path: &Path,
+    output: &Path,
+    executable: &Path,
+) -> AnyResult<()> {
+    let output_parent = output
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if output_parent
+        .canonicalize()?
+        .starts_with(bundle.canonicalize()?)
+    {
+        return Err("output must be outside the source bundle".into());
+    }
+    let record = verify_bundle(bundle)?;
+    let manifest_bytes = read_bounded(&bundle.join("manifest.json"), 1024 * 1024)?;
+    let report_bytes = read_bounded(&bundle.join("report.json"), REPORT_LIMIT)?;
+    if sha256(&manifest_bytes) != record.manifest_sha256
+        || sha256(&report_bytes) != record.report_sha256
+    {
+        return Err("bundle changed after verification".into());
+    }
+    let manifest = Manifest::parse(&manifest_bytes)?;
+    let report: Value = serde_json::from_slice(&report_bytes)?;
+    let selection_bytes = read_bounded(selection_path, SELECTION_LIMIT)?;
+    let selection: Selection = serde_json::from_slice(&selection_bytes)?;
+    let mut result = analyze(&manifest, &report, &selection)?;
+    result["provenance"] = json!({"manifest_sha256":record.manifest_sha256,"report_sha256":record.report_sha256,
+      "selection_sha256":sha256(&selection_bytes),"executable_sha256":file_sha256(executable)?});
+    let data = serde_json::to_vec_pretty(&result)?;
+    let mut f = File::options().write(true).create_new(true).open(output)?;
+    f.write_all(&data)?;
+    f.write_all(b"\n")?;
+    f.flush()?;
+    Ok(())
+}

@@ -1,0 +1,321 @@
+{
+  "schema": "hemo-voxel-build-checks-v1",
+  "passed": true,
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "crates/hemo-solver-3d/Cargo.toml": "257e0aed32c9fc3d330bbf878cc354cf5e5ebd7b736dc494461b29e7cbfa8d45",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "325e458d8d1866bfc54154defa6ce6049d8771f6ec181cfdf67ee2af6375a8b6",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/lib.rs": "335b46758a8f3ed32ebf59155df79e98439855ed2acf3e5274fde6356c933130",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel.rs": "5e630ba9001a0c9650ccb4f43c4d4d56a3888fafa03c4b4cf81e42e53dc10359",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "861ae1c539fdb5932a1174397d01ba5362d425df63f87c3f1d30e2034a3dac1e",
+    "docs/voxel-flow-adapter-plan.md": "8d97267ba47cb2af17ee9daaf9e88c0198c8ac7e8b432bcd8b0dab4c233c3db8",
+    "scripts/validate_voxel_checks.py": "a74ee6f5fa485d71137e9b60e20379c801f4baf0924492407647a1b3c2cf05d9"
+  },
+  "commands": [
+    {
+      "name": "fmt-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.7552485289925244,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu-test-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.23616050501004793,
+      "stdout_sha256": "fdfa19d3a80e493bbbabd387286f699788de65ed6e9fd30da21a8d2b745ee196",
+      "stderr_sha256": "8ddc27337d56b251f4747ff9fc0e0506c6982b36f522560fef2a1635f63a3eb4"
+    },
+    {
+      "name": "gpu-test-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 3.104122205026215,
+      "stdout_sha256": "9bfd77faf1e7d85eb38d164d61633461eab6f82977cd5152e50e202f124067b4",
+      "stderr_sha256": "eeaaf7bd86cca5836d027cab1d86694717d058e58b93055a08bd0fcd3cfaf287"
+    },
+    {
+      "name": "hardware-test-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--locked",
+        "--offline",
+        "--",
+        "--ignored"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.4977140690025408,
+      "stdout_sha256": "741abecef36074912d1d1df7e45bb1f4dd674c6d9a7270fea9ca30bcdf1ebef9",
+      "stderr_sha256": "82dfffc2c1d0408d63669bc6c98b151eb3c45bc22cfb6629cb91c7b872f59b90"
+    },
+    {
+      "name": "cpu-clippy-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.11623808200238273,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc"
+    },
+    {
+      "name": "gpu-clippy-1.99.0",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.5459482759761158,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "7b8d17da923642fcc9a904f9ca42831051e4052fadbb37ce481dcd7637d4b47a"
+    },
+    {
+      "name": "fmt-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.7796262530027889,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "cpu-test-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.29355671399389394,
+      "stdout_sha256": "b80f1ecdd8c36c4e7e7fe5ad4a70eb3ef1c596e9e7f1a255ba071d3d7c6f71af",
+      "stderr_sha256": "d921867d374e06d998de97c5acbcf78854482f9ae37073c7a90ca080f7c1d5d0"
+    },
+    {
+      "name": "gpu-test-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 8.575917225010926,
+      "stdout_sha256": "c31c2f88e3097798f78eaf12ebdda91988a85091bb2e7cabff3420d0973b1e1d",
+      "stderr_sha256": "f8a63168b70dd7c775ff0611c6342d2aa14f8ab468b9a7ea9961b1287484d69c"
+    },
+    {
+      "name": "hardware-test-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--locked",
+        "--offline",
+        "--",
+        "--ignored"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.625632590992609,
+      "stdout_sha256": "7a602e13812bbac36df50b07bee048b05502607ea6cb76c4ba2ca818351d06a0",
+      "stderr_sha256": "67d692ca99ad612c18aef39dee1ac11e05a39f9bd3fa851a08a4fedd2fbb5bef"
+    },
+    {
+      "name": "cpu-clippy-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.14626635098829865,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "4cf86278c1e6d659943a46a3d7e3da429ac15be90f0f17742e24ef85228e7d3e"
+    },
+    {
+      "name": "gpu-clippy-1.88.0",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--all-targets",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.8754285740142222,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "8604575c692df1e6d2b1f8636e545b6a724c0e1459db9cd42c2007eafa276103"
+    },
+    {
+      "name": "workspace-check",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "check",
+        "--workspace",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.15964103600708768,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "fecede7c2157efe2f16c8c8b9dce94b0fb4dd384dca8207046c8bf7636eb0ffe"
+    },
+    {
+      "name": "cpu-release",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "build",
+        "--release",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--example",
+        "voxel_benchmark",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.07551450000028126,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "64d0cbd4b7e4c6329fde55978dd3d261407b55f34c21add0feebf7e0575ee531"
+    },
+    {
+      "name": "gpu-release",
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "build",
+        "--release",
+        "-p",
+        "hemo-solver-3d",
+        "--features",
+        "gpu",
+        "--example",
+        "voxel_benchmark",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 12.525248338002712,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "1ca8ec166b160b72505994da3f53c060b26cf8e4cfc63f93c2a965bc78d27f56"
+    }
+  ],
+  "binaries": {
+    "cpu-release": "551ab2fa21f6ade80100036ab325d3a3d4fab28aafa8f159ed04ed40b4277d3f",
+    "gpu-release": "41935db6acc3f89e3b851b0e76e64786c8a68c62ed133e3f763b6b6fce397e2b"
+  },
+  "wall_s": 29.33554057299625,
+  "clinical_acceptance": false
+}

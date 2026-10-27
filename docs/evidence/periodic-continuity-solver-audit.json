@@ -1,0 +1,85 @@
+{
+  "schema": "periodic-continuity-solver-audit-v1",
+  "passed": true,
+  "issues": [],
+  "results_sha256": "fe972b1ad25392edafc47357389bd71aaaa339d3fece6b9b35bb418dc6227a88",
+  "audit_script_sha256": "8d313b6f6d042bac07a1454ce0302d5074984d8f8ee80b817ab346493bb7fc10",
+  "cases": [
+    {
+      "n": 8,
+      "backend": "f64",
+      "velocity_error": 0.09967548791178352,
+      "pressure_error": 0.20958802111297012,
+      "minimum_population": 0.0272740681398137,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 8,
+      "backend": "cpu",
+      "velocity_error": 0.09967536597163328,
+      "pressure_error": 0.20960384153123085,
+      "minimum_population": 0.027274068095721304,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 8,
+      "backend": "vulkan",
+      "velocity_error": 0.09967553225661417,
+      "pressure_error": 0.20958793769964557,
+      "minimum_population": 0.027274068270344287,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 16,
+      "backend": "f64",
+      "velocity_error": 0.02507805887177382,
+      "pressure_error": 0.09212506594305168,
+      "minimum_population": 0.027498418289913517,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 16,
+      "backend": "cpu",
+      "velocity_error": 0.02507767282754723,
+      "pressure_error": 0.09212207423582282,
+      "minimum_population": 0.027498417970491573,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 16,
+      "backend": "vulkan",
+      "velocity_error": 0.025076723729863446,
+      "pressure_error": 0.09210457117571488,
+      "minimum_population": 0.027498417912283912,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 32,
+      "backend": "f64",
+      "velocity_error": 0.006285603309137562,
+      "pressure_error": 0.006319521952433426,
+      "minimum_population": 0.027634566622630988,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 32,
+      "backend": "cpu",
+      "velocity_error": 0.0062842471217350185,
+      "pressure_error": 0.006242874321609456,
+      "minimum_population": 0.027634566329652444,
+      "maximum_initial_population_difference": 0.0
+    },
+    {
+      "n": 32,
+      "backend": "vulkan",
+      "velocity_error": 0.00628215963595588,
+      "pressure_error": 0.006334079444730965,
+      "minimum_population": 0.027634566111373715,
+      "maximum_initial_population_difference": 0.0
+    }
+  ],
+  "elapsed_s": 0.14024094998603687,
+  "peak_rss_kib": 65300,
+  "independent_acceptance": false,
+  "original_beltrami_failed": true
+}

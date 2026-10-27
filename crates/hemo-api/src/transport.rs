@@ -46,6 +46,7 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Geometry => on(method, geometry),
             Endpoint::Stream => on(method, crate::stream::upgrade),
             Endpoint::Ticket => on(method, crate::stream::mint_ticket),
+            Endpoint::ResearchComparison => on(method, research_comparison),
             Endpoint::Policy => on(method, || async { Json(policy::current_policy()) }),
             Endpoint::DatasetSchema => on(method, || async { Json(hemo_dataset::json_schema()) }),
             Endpoint::Cases => on(method, list_cases),
@@ -340,6 +341,60 @@ async fn create_twin(
             Json(info),
         )
             .into_response())
+    })
+    .await
+}
+
+struct LimitedJson {
+    bytes: Vec<u8>,
+    limit: usize,
+    exceeded: bool,
+}
+impl std::io::Write for LimitedJson {
+    fn write(&mut self, chunk: &[u8]) -> std::io::Result<usize> {
+        if chunk.len() > self.limit.saturating_sub(self.bytes.len()) {
+            self.exceeded = true;
+            return Err(std::io::Error::other("comparison response limit"));
+        }
+        self.bytes.extend_from_slice(chunk);
+        Ok(chunk.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+async fn research_comparison(State(api): State<Api>, request: Request) -> Result<Response> {
+    let permit = api.permit()?;
+    let manifest: hemo_research::Manifest = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    let limit = api
+        .0
+        .options
+        .export_bytes
+        .min(hemo_research::SERVICE_MAX_RESPONSE_BYTES);
+    blocking(permit, move || {
+        let response = hemo_research::execute_service(&manifest)?;
+        let mut output = LimitedJson {
+            bytes: Vec::new(),
+            limit,
+            exceeded: false,
+        };
+        if serde_json::to_writer(&mut output, &response).is_err() {
+            if output.exceeded {
+                return Err(ApiError(
+                    StatusCode::PAYLOAD_TOO_LARGE,
+                    "result_too_large",
+                    "comparison response exceeds byte limit",
+                ));
+            }
+            return Err(ApiError::internal());
+        }
+        Ok(([(header::CONTENT_TYPE, "application/json")], output.bytes).into_response())
     })
     .await
 }

@@ -1,0 +1,239 @@
+{
+  "schema": "adaptive-lattice-build-checks-v1",
+  "passed": true,
+  "space_ok": true,
+  "checks": {
+    "test-1.88.0": {
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.27339763098279946,
+      "peak_rss_kib": 112612,
+      "timed_out": false,
+      "stdout_sha256": "083465bc1f68a7fadddae2dbc3d564e143272397e1e59b7fef6a07eb90c46c31",
+      "stderr_sha256": "d921867d374e06d998de97c5acbcf78854482f9ae37073c7a90ca080f7c1d5d0",
+      "resource_passed": true
+    },
+    "clippy-1.88.0": {
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--example",
+        "density_relaxed_seed",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.14217985499999486,
+      "peak_rss_kib": 66800,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "c92508a29848820f033cd2ea015c85dde0953c88b07cc967ce34b7c08f610549",
+      "resource_passed": true
+    },
+    "test-1.99.0": {
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "test",
+        "-p",
+        "hemo-solver-3d",
+        "--no-default-features",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.22343424599966966,
+      "peak_rss_kib": 92980,
+      "timed_out": false,
+      "stdout_sha256": "682b540e1db9c817dd127da91c3da8a4a39b217ff026bf73bd7a5547654b5d8b",
+      "stderr_sha256": "a28b39c1a48063a328a1938eca0f4f1fc40ad6a72d5b9312a811d68db7da5968",
+      "resource_passed": true
+    },
+    "clippy-1.99.0": {
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "clippy",
+        "-p",
+        "hemo-solver-3d",
+        "--example",
+        "density_relaxed_seed",
+        "--locked",
+        "--offline",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.11156140099046752,
+      "peak_rss_kib": 61152,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "59639588a6f1826f129cbcd121edc07279dab94786f5fa5bde6b3439b2e845cc",
+      "resource_passed": true
+    },
+    "format": {
+      "command": [
+        "rustfmt",
+        "+1.99.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-solver-3d/examples/density_relaxed_seed.rs"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.02067184299812652,
+      "peak_rss_kib": 39836,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true
+    },
+    "release": {
+      "command": [
+        "cargo",
+        "+1.99.0",
+        "build",
+        "--release",
+        "-p",
+        "hemo-solver-3d",
+        "--example",
+        "density_relaxed_seed",
+        "--locked",
+        "--offline"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.10150648601120338,
+      "peak_rss_kib": 61552,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "3997fc6790b8063b86c119e91f87ac7395ac6cf26135da637dcb229006bc32dc",
+      "resource_passed": true
+    }
+  },
+  "replay": {
+    "execution": {
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-build-v2/seed-executable",
+        "data/direct-flow-validation/beltrami-v1/beltrami-8-23-cpu/initial.f32",
+        "8",
+        "23",
+        "128",
+        "data/direct-flow-validation/adaptive-lattice-build-v2/replay"
+      ],
+      "exit_code": 0,
+      "wall_s": 0.020580673997756094,
+      "peak_rss_kib": 22308,
+      "timed_out": false,
+      "stdout_sha256": "c81a95f2abb01369269b9173f393b5a6bb9cae8a2b50801e4a424ee3b9ef1017",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true
+    },
+    "arrays": {
+      "initial.f32": true,
+      "final.f64": true,
+      "halfway.f64": true
+    }
+  },
+  "fallback": {
+    "jobs": {
+      "adaptive": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-build-v2/seed-executable",
+          "data/direct-flow-validation/adaptive-lattice-build-v2/tiny-seed.f32",
+          "8",
+          "23",
+          "128",
+          "data/direct-flow-validation/adaptive-lattice-build-v2/tiny-adaptive",
+          "0.05",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.020459496008697897,
+        "peak_rss_kib": 22308,
+        "timed_out": false,
+        "stdout_sha256": "60daec10c8ad5d0c7fd7a03b9bd660036e856424413dc6c2daf051507ad4798b",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true
+      },
+      "fixed": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-build-v2/seed-executable",
+          "data/direct-flow-validation/adaptive-lattice-build-v2/tiny-seed.f32",
+          "8",
+          "23",
+          "128",
+          "data/direct-flow-validation/adaptive-lattice-build-v2/tiny-fixed",
+          "0.05"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.02109737799037248,
+        "peak_rss_kib": 22308,
+        "timed_out": false,
+        "stdout_sha256": "486b4468fc0c5285c4c2843a5315f88bb033f5ebfb1e2f683b68816dd9bbd41c",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true
+      }
+    },
+    "input_sha256": "db61f893be1cca3a4bc747c8e49533bb8b42a4d2ade8b14e02678a26a98bb62c",
+    "reason": "fixed_fallback",
+    "iterations": 128,
+    "all_ratios_indeterminate": true,
+    "arrays_equal": {
+      "initial.f32": true,
+      "final.f64": true
+    }
+  },
+  "source_sha256": {
+    "docs/adaptive-lattice-initializer-plan.md": "42005125a97ba449c27c74525a26b5b00daba2c66c1d0398442a0fa854febe21",
+    "scripts/validate_adaptive_lattice_build.py": "d2b16688916e3967184fff94376f115b8d805da87a161e1b3ec9e38a9fc79673",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "b13235282e1c6cb2565c2856f173a1b6c8212bf3c271793fbb61e39f5aa70e6b",
+    "crates/hemo-solver-3d/Cargo.toml": "257e0aed32c9fc3d330bbf878cc354cf5e5ebd7b736dc494461b29e7cbfa8d45",
+    "crates/hemo-solver-3d/src/lib.rs": "335b46758a8f3ed32ebf59155df79e98439855ed2acf3e5274fde6356c933130",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/voxel.rs": "777b43cddc61839c9471e2c3123df1ef97434ee97ca059b1a34fd86c900af1aa",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "3f9d44b2b7526938d141979e65cbb767058e66ddc0156482ca76b3c00d305433",
+    "crates/hemo-solver-3d/examples/taylor_seed.rs": "9af5c64770d8a9f37b46ef8898416ca48fa4f881e5937471e046e352c8b7a11a",
+    "crates/hemo-solver-3d/examples/voxel_observation_probe.rs": "269fdd7966cae4be8e5a4f51815eb30968532edf3205f08a85b9d4acccaa32ee",
+    "crates/hemo-solver-3d/examples/mixed_seed.rs": "d669ead821517aa3504b8e9f6f39dcc8e885b84407db66a15c1c6a293ba49937",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "111bd83adb24d8a960c42aec3a25a3ff9d3db34cb26815df35166e9cdab3db31",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "754b6e84ed22e945ff7ad5ae07e3b5320e13e6452b1f2b8c1bff55509218a76d"
+  },
+  "binary_sha256": "3abc5a35430032c27b15b5a4507295e464f36f658f1bca5b835618fdcc52b15a",
+  "campaign_results_sha256": "7086800755320f32e4a03a4a930c210dc5b5bed3586ae688d36d9f2061dc1e10",
+  "campaign_audit_sha256": "d8fc609c23aef15207e0f58e86eb95a287c15defcd337d9279de5eb3e4fb926a",
+  "wall_s": 0.9466911490017083
+}

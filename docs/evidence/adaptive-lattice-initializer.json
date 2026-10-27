@@ -1,0 +1,2345 @@
+{
+  "schema": "adaptive-lattice-initializer-v1",
+  "completed": true,
+  "physics_checks_passed": true,
+  "speed_goal_met": true,
+  "speed_ratio_48": 15.609647750191025,
+  "fixed_job": {
+    "command": [
+      "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+      "data/direct-flow-validation/density-relaxed-holdout-v1/standard-48-653/equilibrium.f32",
+      "48",
+      "653",
+      "4608",
+      "data/direct-flow-validation/adaptive-lattice-init-v2/matched-fixed-48",
+      "0.04"
+    ],
+    "exit_code": 0,
+    "wall_s": 65.34164672199404,
+    "peak_rss_kib": 166320,
+    "timed_out": false,
+    "stdout_sha256": "834afd4d94481a3b868d37ad9ee8b51f23a8d837704a4e3abefd797ed3833162",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "resource_passed": true,
+    "report": {
+      "checkpoint_ratios": [],
+      "clinical_acceptance": false,
+      "duration_s": 0.04,
+      "final_mass": 110592.00159474129,
+      "initial_mass": 110592.0015947409,
+      "iterations": 4608,
+      "iterations_completed": 4608,
+      "max_velocity_error_after_round": 8.579672141142969e-09,
+      "max_velocity_error_before_round": 1.5178830414797062e-17,
+      "n": 48,
+      "omega": 1.6670600175857544,
+      "relative_half_to_full": 2.8973057411588307e-08,
+      "relative_mean_mass_error": 3.552713678800501e-15,
+      "schema": "density-relaxed-seed-v1",
+      "steps": 653,
+      "stop_reason": "fixed",
+      "wall_s": 65.335966624
+    },
+    "arrays_equal": {
+      "initial.f32": true,
+      "final.f64": true,
+      "halfway.f64": true
+    }
+  },
+  "contract_sha256": "a8970cef62c4b91f93cf7f06a2d85aafa1476529400aec1d3e6c1a6b768f453b",
+  "source_sha256": {
+    "docs/adaptive-lattice-initializer-plan.md": "42005125a97ba449c27c74525a26b5b00daba2c66c1d0398442a0fa854febe21",
+    "scripts/benchmark_adaptive_lattice_init.py": "8f0c1d250c7a4a0fd48f47892a76552afce7b7ae1637d4b617bd1e63df535e92",
+    "scripts/audit_mixed_flow_reference.py": "1f1a3409c47be5a5aaee4eceb329d5c708031b0e8f1d380b53d0772c8f9c9cbd",
+    "scripts/benchmark_beltrami_flow.py": "5c0a55895b0729bc511fbb66fba18d4dfa8114af3aee30aa62d2f64dbed47761",
+    "scripts/benchmark_voxel_adapter.py": "aca79e3452b43f2b7edac45e052b33e5f7f5033903c29536f7bcb2c70de434f0",
+    "scripts/benchmark_direct_flow.py": "5ced9b17d8d9b739c07eb769c1fa3eb849da9709062a2ba19494221330d82634",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "b13235282e1c6cb2565c2856f173a1b6c8212bf3c271793fbb61e39f5aa70e6b",
+    "crates/hemo-solver-3d/Cargo.toml": "257e0aed32c9fc3d330bbf878cc354cf5e5ebd7b736dc494461b29e7cbfa8d45",
+    "crates/hemo-solver-3d/src/lib.rs": "335b46758a8f3ed32ebf59155df79e98439855ed2acf3e5274fde6356c933130",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/voxel.rs": "777b43cddc61839c9471e2c3123df1ef97434ee97ca059b1a34fd86c900af1aa",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "3f9d44b2b7526938d141979e65cbb767058e66ddc0156482ca76b3c00d305433",
+    "crates/hemo-solver-3d/examples/taylor_seed.rs": "9af5c64770d8a9f37b46ef8898416ca48fa4f881e5937471e046e352c8b7a11a",
+    "crates/hemo-solver-3d/examples/voxel_observation_probe.rs": "269fdd7966cae4be8e5a4f51815eb30968532edf3205f08a85b9d4acccaa32ee",
+    "crates/hemo-solver-3d/examples/mixed_seed.rs": "d669ead821517aa3504b8e9f6f39dcc8e885b84407db66a15c1c6a293ba49937",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "111bd83adb24d8a960c42aec3a25a3ff9d3db34cb26815df35166e9cdab3db31",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "754b6e84ed22e945ff7ad5ae07e3b5320e13e6452b1f2b8c1bff55509218a76d"
+  },
+  "seeds": {
+    "holdout-12-41": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 4.4539136921640854e-07,
+        "previous_ratio": 5.683552559084991e-06,
+        "reason": "converged",
+        "iterations": 96,
+        "cap": 288
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/density-relaxed-holdout-v1/standard-12-41/equilibrium.f32",
+          "12",
+          "41",
+          "288",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-12-41",
+          "0.04",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.030593640985898674,
+        "peak_rss_kib": 103600,
+        "timed_out": false,
+        "stdout_sha256": "3f6c2d0ab92ddfc4f65c39d75591b61074197ca3ccf22871e8ae1c6a07a996e7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 5.683552559084991e-06
+            },
+            {
+              "iteration": 96,
+              "ratio": 4.4539136921640854e-07
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.04,
+          "final_mass": 1728.000017128884,
+          "initial_mass": 1728.0000171288848,
+          "iterations": 288,
+          "iterations_completed": 96,
+          "max_velocity_error_after_round": 7.100533853596214e-09,
+          "max_velocity_error_before_round": 2.5153490401663703e-17,
+          "n": 12,
+          "omega": 1.668330192565918,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 4.440892098500626e-16,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 41,
+          "stop_reason": "converged",
+          "wall_s": 0.026306174
+        },
+        "output_sha256": {
+          "checkpoint.f64": "62e1c771cecfc52e1e4120ff8cd0a48466099c2c8cec3447e75f419b6579aca5",
+          "previous-checkpoint.f64": "31516a290c23b71167c7db488b0417b9d9b23e9d7618e42482a9e601fc0729c6",
+          "final.f64": "e73cd132a02ef8445a3552e6e0d778043953e1dd4c43b8879a8b12af0b62a79d",
+          "initial.f32": "5f257c371fd477a72102cc1f42d3ea3a67f9e15497828f54450db378f87d881c",
+          "report.json": "a00e186fec68b60db1ca25332be47212b20ed1ad237207ce69082c55119d6b46"
+        }
+      },
+      "input_sha256": "722a00c182f3cba65537e2908517da29ee4f8ee01497c9179f9a6055faebed70",
+      "fixed_seed_sha256": "203e8c00142312256d215a1c97a996747329eafb663dc285df3225417cdca432"
+    },
+    "holdout-24-164": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 1.4454793743279395e-06,
+        "previous_ratio": 4.920267207219302e-06,
+        "reason": "converged",
+        "iterations": 160,
+        "cap": 1152
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/density-relaxed-holdout-v1/standard-24-164/equilibrium.f32",
+          "24",
+          "164",
+          "1152",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-164",
+          "0.04",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.31324148501153104,
+        "peak_rss_kib": 103728,
+        "timed_out": false,
+        "stdout_sha256": "2b1d6c2fa316b0c77d309714a055339e26185f04d319217c4b5c7d8b44bbd732",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.00017510882193937685
+            },
+            {
+              "iteration": 96,
+              "ratio": 2.5906654970795457e-05
+            },
+            {
+              "iteration": 128,
+              "ratio": 4.920267207219302e-06
+            },
+            {
+              "iteration": 160,
+              "ratio": 1.4454793743279395e-06
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.04,
+          "final_mass": 13824.000213939711,
+          "initial_mass": 13824.000213939697,
+          "iterations": 1152,
+          "iterations_completed": 160,
+          "max_velocity_error_after_round": 8.26339514739885e-09,
+          "max_velocity_error_before_round": 2.42861286636753e-17,
+          "n": 24,
+          "omega": 1.668330192565918,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 1.1102230246251565e-15,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 164,
+          "stop_reason": "converged",
+          "wall_s": 0.309768372
+        },
+        "output_sha256": {
+          "checkpoint.f64": "c10bd9528c7eccd4e3a4edd8499ae8dab7224f8f69f7e7b683e6e02987a9cbbd",
+          "previous-checkpoint.f64": "1cb2666f1a83d594417c8788ecdc545c15d49da94a47b39ccbff4ebb3ff98aad",
+          "final.f64": "a47ff99eda1b2e96ec42e5e131ea67c38a88f5ef672a8322d19fcadb71848fd9",
+          "initial.f32": "6708a68ba0a6ddb10dbb9e0d0874f12c28cb019cb2144d42880db8b9072abe36",
+          "report.json": "1ba570219255dcdfee5acd1c84ef7fca9b6eb1096e857f974a796c26aa6740a3"
+        }
+      },
+      "input_sha256": "5275434c38cde39b238eb7fcfc9dca6571ff2f77892a04d585390013e07ce85e",
+      "fixed_seed_sha256": "8ebd27ab90fd9975a5ed546bb46fdb16ef004ee0887cbfa3250c72231fe47585"
+    },
+    "holdout-48-653": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 4.47760238604162e-06,
+        "previous_ratio": 7.488376523609141e-06,
+        "reason": "converged",
+        "iterations": 288,
+        "cap": 4608
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/density-relaxed-holdout-v1/standard-48-653/equilibrium.f32",
+          "48",
+          "653",
+          "4608",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-48-653",
+          "0.04",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 4.1859782980172895,
+        "peak_rss_kib": 128436,
+        "timed_out": false,
+        "stdout_sha256": "a6721bfb0138d6bcc10dfd104bc3cb218b74889033905b49313cf8c6396a0fba",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.00029961327672160825
+            },
+            {
+              "iteration": 96,
+              "ratio": 0.0001519483274887952
+            },
+            {
+              "iteration": 128,
+              "ratio": 7.893276883296678e-05
+            },
+            {
+              "iteration": 160,
+              "ratio": 4.206178718844994e-05
+            },
+            {
+              "iteration": 192,
+              "ratio": 2.3016087753853942e-05
+            },
+            {
+              "iteration": 224,
+              "ratio": 1.294134146614597e-05
+            },
+            {
+              "iteration": 256,
+              "ratio": 7.488376523609141e-06
+            },
+            {
+              "iteration": 288,
+              "ratio": 4.47760238604162e-06
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.04,
+          "final_mass": 110592.00159473998,
+          "initial_mass": 110592.0015947409,
+          "iterations": 4608,
+          "iterations_completed": 288,
+          "max_velocity_error_after_round": 8.091102666769184e-09,
+          "max_velocity_error_before_round": 1.9949319973733282e-17,
+          "n": 48,
+          "omega": 1.6670600175857544,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 8.326672684688674e-15,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 653,
+          "stop_reason": "converged",
+          "wall_s": 4.180873671
+        },
+        "output_sha256": {
+          "checkpoint.f64": "d7034ff446a1e63a7ae2d6750cf8b5590397588007d87cfcd268be15d110fa8a",
+          "previous-checkpoint.f64": "4f50cb072253ab82c093a12a2d5466f85534009f35dbee7329ae7d90e73a9ef9",
+          "final.f64": "95c112875de43d570f5ea726ae22cd5189d24c6443fed138632dc05611871aad",
+          "initial.f32": "8cb2bd5c57cc429739144fb296f7cf317b7a0e237855cc78de48c81593cf2724",
+          "report.json": "b4f59aa8dec9bf722c384d61842fbdfdf5e4577ae82ce148565395c70f46dcc6"
+        }
+      },
+      "input_sha256": "957081e22e2313acf91eeef03d955a620afc4f2b5e3f0f74695502862ce5eebb",
+      "fixed_seed_sha256": "93d9453a270c7b5075858406b047bd2bdf9779eb0086503df5112714553573d7"
+    },
+    "holdout-24-328": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 1.8008941484580997e-06,
+        "previous_ratio": 3.35205705436584e-06,
+        "reason": "converged",
+        "iterations": 160,
+        "cap": 1152
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/density-relaxed-holdout-v1/standard-24-328/equilibrium.f32",
+          "24",
+          "328",
+          "1152",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-328",
+          "0.04",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.3238071730011143,
+        "peak_rss_kib": 166320,
+        "timed_out": false,
+        "stdout_sha256": "fb4c2f4b64adfd3008c7daba38655a3b316045e7d674c83a7046879b6d655dca",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.0012775040208805148
+            },
+            {
+              "iteration": 96,
+              "ratio": 1.3540096818497607e-05
+            },
+            {
+              "iteration": 128,
+              "ratio": 3.35205705436584e-06
+            },
+            {
+              "iteration": 160,
+              "ratio": 1.8008941484580997e-06
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.04,
+          "final_mass": 13824.000215303158,
+          "initial_mass": 13824.000215303153,
+          "iterations": 1152,
+          "iterations_completed": 160,
+          "max_velocity_error_after_round": 7.867539656650907e-09,
+          "max_velocity_error_before_round": 1.8214596497756474e-17,
+          "n": 24,
+          "omega": 1.8191711902618408,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 4.440892098500626e-16,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 328,
+          "stop_reason": "converged",
+          "wall_s": 0.314839761
+        },
+        "output_sha256": {
+          "checkpoint.f64": "c5674ed20cf5b3a8417582bde1b4f47415b8466321014e06306b9b779c425a40",
+          "previous-checkpoint.f64": "48728c287bc68b28976b3adddf1b28959e7c3f361eb4a0cabacee164d39150b4",
+          "final.f64": "9dc0c3a1ebeb07696573d30be4c550122e7c7ccc2c1c7b1cf70d65804701ee09",
+          "initial.f32": "fb4baac63f5277793d7c9b8045dc20cbf7b946847417433102e9cbd8613267ec",
+          "report.json": "63ed175ea85f4fbcf5674c638a592f9a6859b81ff5900dd5935a37cb71601c33"
+        }
+      },
+      "input_sha256": "89bb7fe1517b68b1fdf37b46e410fa820da3ba096d33aae09e5731a87048b561",
+      "fixed_seed_sha256": "782e4b0ed5095b4c3162ecc9f242d8ddc9309eafd538625bacff21e7de08cdc5"
+    },
+    "holdout-24-656": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 2.5858023908243086e-06,
+        "previous_ratio": 3.998216071425952e-06,
+        "reason": "converged",
+        "iterations": 192,
+        "cap": 1152
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/density-relaxed-holdout-v1/standard-24-656/equilibrium.f32",
+          "24",
+          "656",
+          "1152",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-656",
+          "0.04",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.38408467700355686,
+        "peak_rss_kib": 166320,
+        "timed_out": false,
+        "stdout_sha256": "e21e2ceaeb5dafeb918c3edc2f61e98ea5112d5cd1938c4f799592a380126a50",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.0304083456460389
+            },
+            {
+              "iteration": 96,
+              "ratio": 0.0010384066757478188
+            },
+            {
+              "iteration": 128,
+              "ratio": 3.65060725264319e-05
+            },
+            {
+              "iteration": 160,
+              "ratio": 3.998216071425952e-06
+            },
+            {
+              "iteration": 192,
+              "ratio": 2.5858023908243086e-06
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.04,
+          "final_mass": 13824.000206611925,
+          "initial_mass": 13824.00020661205,
+          "iterations": 1152,
+          "iterations_completed": 192,
+          "max_velocity_error_after_round": 7.577519827643535e-09,
+          "max_velocity_error_before_round": 1.9949319973733282e-17,
+          "n": 24,
+          "omega": 1.9053046703338623,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 9.103828801926284e-15,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 656,
+          "stop_reason": "converged",
+          "wall_s": 0.372901396
+        },
+        "output_sha256": {
+          "checkpoint.f64": "6012f3bcd523372484eb7bd23d0b0721ccdbc6e3656f3ee7ed4034f0093cb469",
+          "previous-checkpoint.f64": "49239faf8a05ada1b1adaa3f85a1ca23c201ccee8453115cfc3649b8b8761fe8",
+          "final.f64": "35a2513488192c8dd4bb4d23bb2108e7f393f547ef1421ab05123b9cdf6da94f",
+          "initial.f32": "2ffe4a464500ffcf154e9242993c1427407bc7c9c9b0658e00a865ffd13f4308",
+          "report.json": "c6525cc010435a2efbbb686294ced6fd140242a47a634cec210c006452b0f499"
+        }
+      },
+      "input_sha256": "6f3bef778617e8f2d3d23126bd09faaaf3283edc267c38b852a2faf5e1da4c3e",
+      "fixed_seed_sha256": "e3c985d6a90f354f7be3d2dcaf01b500b3b12302e08b69715bff1a9511b3ed68"
+    },
+    "beltrami-8-23": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 4.5309639447225395e-10,
+        "previous_ratio": 1.980641127572332e-06,
+        "reason": "converged",
+        "iterations": 96,
+        "cap": 128
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/beltrami-v1/beltrami-8-23-cpu/initial.f32",
+          "8",
+          "23",
+          "128",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-8-23",
+          "0.05",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.020603996003046632,
+        "peak_rss_kib": 166320,
+        "timed_out": false,
+        "stdout_sha256": "3751633570248f7ae2eeaeb69232014a09804f9a8d64f9f343c9752c7be4e209",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 1.980641127572332e-06
+            },
+            {
+              "iteration": 96,
+              "ratio": 4.5309639447225395e-10
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.05,
+          "final_mass": 512.0000092387196,
+          "initial_mass": 512.0000092387199,
+          "iterations": 128,
+          "iterations_completed": 96,
+          "max_velocity_error_after_round": 5.130065202502143e-09,
+          "max_velocity_error_before_round": 3.469446951953614e-17,
+          "n": 8,
+          "omega": 1.671007513999939,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 6.661338147750939e-16,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 23,
+          "stop_reason": "converged",
+          "wall_s": 0.009261427
+        },
+        "output_sha256": {
+          "checkpoint.f64": "89f99e24395e6b97019cfce203f93eddd006585ecb1a84d528debc6dc1ac7270",
+          "previous-checkpoint.f64": "81dd34f202fabf88e6b93a5ff7e0a675589dab2318d6526871dd75e4629caedb",
+          "final.f64": "b7be98d6167a18fbfdd954cdf7bae2e971163a9584f086208eff36081b0c300e",
+          "initial.f32": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+          "report.json": "774a92bac2e9aa3b7ea6fce9a8729f0027e6278dfd9a50407a437e1c433bfeeb"
+        }
+      },
+      "input_sha256": "bd442b96f0bd58cec9d5aa6dd0e6ff7581f90e9082828b93132b17737de16595",
+      "fixed_seed_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674"
+    },
+    "beltrami-16-91": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 9.242398016750921e-07,
+        "previous_ratio": 5.316903404663684e-06,
+        "reason": "converged",
+        "iterations": 192,
+        "cap": 512
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/beltrami-v1/beltrami-16-91-cpu/initial.f32",
+          "16",
+          "91",
+          "512",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-16-91",
+          "0.05",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 0.14152109299902804,
+        "peak_rss_kib": 166320,
+        "timed_out": false,
+        "stdout_sha256": "cc865f77e19ee3d0451e638c0c7d8801aa99502b0d01c63ad76bf2027b960562",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.001492789597537357
+            },
+            {
+              "iteration": 96,
+              "ratio": 0.00017488322164569217
+            },
+            {
+              "iteration": 128,
+              "ratio": 2.9912132410192058e-05
+            },
+            {
+              "iteration": 160,
+              "ratio": 5.316903404663684e-06
+            },
+            {
+              "iteration": 192,
+              "ratio": 9.242398016750921e-07
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.05,
+          "final_mass": 4096.000023126609,
+          "initial_mass": 4096.000023126602,
+          "iterations": 512,
+          "iterations_completed": 192,
+          "max_velocity_error_after_round": 6.774131628903279e-09,
+          "max_velocity_error_before_round": 3.122502256758253e-17,
+          "n": 16,
+          "omega": 1.667992353439331,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 1.7763568394002505e-15,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 91,
+          "stop_reason": "converged",
+          "wall_s": 0.135251053
+        },
+        "output_sha256": {
+          "checkpoint.f64": "22a8efa376adb3b42e5b08673fb53d3f8d137b5c47ce05da932667e86e2fc31e",
+          "previous-checkpoint.f64": "b5f539a397da59c97f1d009ab23bddfe42578847a8a4a071ccdf44d2580c156a",
+          "final.f64": "0526e753911e0f3e4121500f1ca6e46dadb55f1ba149fe42fe93d12a0a07f38d",
+          "initial.f32": "09da485cd07a0590ccda3e1887af7ef31f68ee8cd4260db48a4d918bc87c3bcc",
+          "report.json": "8b19232d53d8f4d7f8b07832d5ad5871f309392025473ea28f411ba6d60e1797"
+        }
+      },
+      "input_sha256": "8cef0d52c1863d21fc62aa0ba022c7d7fe6f7b7ab82e391875f6141fe9c0b3aa",
+      "fixed_seed_sha256": "2da5d395507ddf671f6aa5c54a5cc6ee2ef56396e33e635825eb6c3f4cab861d"
+    },
+    "beltrami-32-363": {
+      "passed": true,
+      "check": {
+        "passed": true,
+        "last_ratio": 5.506502070933206e-06,
+        "previous_ratio": 8.36292252674079e-06,
+        "reason": "converged",
+        "iterations": 512,
+        "cap": 2048
+      },
+      "job": {
+        "command": [
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-executable",
+          "data/direct-flow-validation/beltrami-v1/beltrami-32-363-cpu/initial.f32",
+          "32",
+          "363",
+          "2048",
+          "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-32-363",
+          "0.05",
+          "adaptive"
+        ],
+        "exit_code": 0,
+        "wall_s": 2.184914740995737,
+        "peak_rss_kib": 166320,
+        "timed_out": false,
+        "stdout_sha256": "c9e07b789892804d45b5f480f28387076239f11fbce042d1592f3a670e4880de",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "resource_passed": true,
+        "report": {
+          "checkpoint_ratios": [
+            {
+              "iteration": 32,
+              "ratio": 1.0
+            },
+            {
+              "iteration": 64,
+              "ratio": 0.0057227605736112075
+            },
+            {
+              "iteration": 96,
+              "ratio": 0.0030275154406699868
+            },
+            {
+              "iteration": 128,
+              "ratio": 0.0016277913573470486
+            },
+            {
+              "iteration": 160,
+              "ratio": 0.0008918466831780286
+            },
+            {
+              "iteration": 192,
+              "ratio": 0.0005010732770858302
+            },
+            {
+              "iteration": 224,
+              "ratio": 0.0002905946845804925
+            },
+            {
+              "iteration": 256,
+              "ratio": 0.0001745130970037711
+            },
+            {
+              "iteration": 288,
+              "ratio": 0.00010827251275580428
+            },
+            {
+              "iteration": 320,
+              "ratio": 6.893214833097235e-05
+            },
+            {
+              "iteration": 352,
+              "ratio": 4.466450963575921e-05
+            },
+            {
+              "iteration": 384,
+              "ratio": 2.9241914004822908e-05
+            },
+            {
+              "iteration": 416,
+              "ratio": 1.9243450867032757e-05
+            },
+            {
+              "iteration": 448,
+              "ratio": 1.2686642589032712e-05
+            },
+            {
+              "iteration": 480,
+              "ratio": 8.36292252674079e-06
+            },
+            {
+              "iteration": 512,
+              "ratio": 5.506502070933206e-06
+            }
+          ],
+          "clinical_acceptance": false,
+          "duration_s": 0.05,
+          "final_mass": 32768.00063693556,
+          "initial_mass": 32768.000636935234,
+          "iterations": 2048,
+          "iterations_completed": 512,
+          "max_velocity_error_after_round": 7.571121623303062e-09,
+          "max_velocity_error_before_round": 2.6020852139652106e-17,
+          "n": 32,
+          "omega": 1.6672298908233643,
+          "relative_half_to_full": null,
+          "relative_mean_mass_error": 9.992007221626409e-15,
+          "schema": "density-relaxed-seed-v1",
+          "steps": 363,
+          "stop_reason": "converged",
+          "wall_s": 2.18042246
+        },
+        "output_sha256": {
+          "checkpoint.f64": "8d079e4906d51a0b5a77ad66fd9a0a6482cf396170c1136ad636730a85c62b37",
+          "previous-checkpoint.f64": "ea847e298a5d1c4f3c917b61ee1c67e590633912c7715a15fb90cc12efa6f18f",
+          "final.f64": "ef72be7d26c6b5dffe6c9d3f22d9f05e60535760581cda8929bf7b9df48a0360",
+          "initial.f32": "ecd5ea05e57c142959576f9a9d60d95b9aa99ec835f8af47b1368f3bf6f68733",
+          "report.json": "e9ea2ffb192a3c62d5d2bfcfbcd7d14f00cfddc11726d7ef8742c27028d8267d"
+        }
+      },
+      "input_sha256": "de03d66d87d34381fa90d02da2669f774215f83ddf2f5d15b0277e1647fa67e2",
+      "fixed_seed_sha256": "3b90f20f0e15471ec85e1b089c4d8cc915906a7763a9a4035d2cad0d13a084c1"
+    }
+  },
+  "runs": [
+    {
+      "name": "mixed-12-41-cpu",
+      "case": "mixed",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-12-41/initial.f32",
+        "12",
+        "41",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-12-41-cpu"
+      ],
+      "initial_sha256": "5f257c371fd477a72102cc1f42d3ea3a67f9e15497828f54450db378f87d881c",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.011562757979845628,
+      "maximum_rss_kib": 103728,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "19923a06699f7943f49e9d7484383a5b4824f5bd0e61af0209116f4ad09d59b8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "9a5f1cdde0eafe09c7e20c2b0403878ed8232f35f2c23f7b5728e9569307f7cf",
+        "mask.u8": "9db7119ac1ff7c6cc624131b4ed9627ee29553a60e21f004d2a068f97463c9df",
+        "report.json": "f64e2e6b737b1610d069cab7eb4056d8b0e2c5e8d1e55e86d064970f06188ab8",
+        "shifted.f32": "b5b9b9982e7f0e1f9ca13350e3dede1744111a2c2fdd092747fdba6f08067272",
+        "trial.f64": "9143c6157abbb22fb5092bfa110352c5e4b40b131a3ccfde333eac0f814d973a",
+        "velocity.f64": "8436ba0b2a65e268a3825b922d13fc66d4eb5c70b57791a8de59edc5412e1af7"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 1728.0017787062714,
+          "initial_mass_lattice": 1728.0000173859298,
+          "maximum_density_departure": 4.1349788716615876e-05,
+          "maximum_mach": 0.036935388999530146,
+          "relative_mass_drift": 1.0192825947719086e-06
+        },
+        "dimensions": [
+          12,
+          12,
+          12
+        ],
+        "fluid_cells": 1728,
+        "initial_setup_s": 0.000343159,
+        "relaxation_time": 0.5994017487344685,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.004592302,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.005460651
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-12-41-vulkan",
+      "case": "mixed",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-12-41/initial.f32",
+        "12",
+        "41",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-12-41-vulkan"
+      ],
+      "initial_sha256": "5f257c371fd477a72102cc1f42d3ea3a67f9e15497828f54450db378f87d881c",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.042270307982107624,
+      "maximum_rss_kib": 103728,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 858710016,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 4,
+      "stdout_sha256": "cba60982dc0df33388c84194bec0b60dde3f665ad5793fa29f0ff69d0110ce48",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "3dfd18e9f9a662510efaab4d651fdc7b7d6fc5a56662cd6905c091611dd84398",
+        "mask.u8": "9db7119ac1ff7c6cc624131b4ed9627ee29553a60e21f004d2a068f97463c9df",
+        "report.json": "4cd37656678a20ee2c1f2309136b0b8c03dff94dff4584f602ef4e52bffd884d",
+        "shifted.f32": "2887dff3469f5f25cb8f4fd7b4892e57cb181ceb35ff967c7d073d2743c30462",
+        "trial.f64": "e173d2b86a835f6951e451a13baabc700f2f79745d31d38242ba81caea56923f",
+        "velocity.f64": "229b2e9a04ccf857cdd360d3ac0b4ef2f1047f04db6bcc1df703e7ec14880feb"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 1728.0017784759011,
+          "initial_mass_lattice": 1728.0000173859298,
+          "maximum_density_departure": 4.134986579629185e-05,
+          "maximum_mach": 0.036935388999530146,
+          "relative_mass_drift": 1.0191492787470224e-06
+        },
+        "dimensions": [
+          12,
+          12,
+          12
+        ],
+        "fluid_cells": 1728,
+        "initial_setup_s": 0.000340382,
+        "relaxation_time": 0.5994017487344685,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0003333333333333333,
+        "steps": 41,
+        "timestep_s": 0.000975609756097561,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 400984,
+          "chunks": 1,
+          "device_s": 0.0007058,
+          "input_setup_s": 0.001608523,
+          "readback_s": 0.000595384,
+          "solve_s": 0.005892992,
+          "solver_setup_s": 0.019948774
+        },
+        "total_wall_s": 0.036174536
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-164-cpu",
+      "case": "mixed",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-164/initial.f32",
+        "24",
+        "164",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-164-cpu"
+      ],
+      "initial_sha256": "6708a68ba0a6ddb10dbb9e0d0874f12c28cb019cb2144d42880db8b9072abe36",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.12904900897410698,
+      "maximum_rss_kib": 103728,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "18c983ed13a50c8605a0771c06c25ddb685b15a24c52cb761b10efad8bacc22a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "747d02a9332e6cb541cfc749c7dd93f7b47eeca029fca9c24d45a3354ce0ade9",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "7a9d941984f06201159795266cfb672109b7cac50116d72fbd0eff16ad5b3f15",
+        "shifted.f32": "41d21c9fa8502ae8a300e3d25e90eff266435d86bf9ce977005e9fc7b56e5338",
+        "trial.f64": "ad22ae6018690902294b1c0e623461543a62980d45bb245dbcdf384cd0e46003",
+        "velocity.f64": "0dffb2ae5f300bd7c6fb3fe9d0095c3a1d1967a0c03d2feb6251e9ef32ee2024"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.056572432484,
+          "initial_mass_lattice": 13824.000212298706,
+          "maximum_density_departure": 1.5455096672667423e-05,
+          "maximum_mach": 0.019319041593559946,
+          "relative_mass_drift": 4.076977207168042e-06
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.002516753,
+        "relaxation_time": 0.5994017487344685,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.106997519,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.112610978
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-164-vulkan",
+      "case": "mixed",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-164/initial.f32",
+        "24",
+        "164",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-164-vulkan"
+      ],
+      "initial_sha256": "6708a68ba0a6ddb10dbb9e0d0874f12c28cb019cb2144d42880db8b9072abe36",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.06831915400107391,
+      "maximum_rss_kib": 103728,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 871587840,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 6,
+      "stdout_sha256": "ba95e7221f73d969f8dcd0c31f1140a7112d5573a797b6a58693e876f282718b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "fb90de47f74b4fd4d1521afeb8ef353f2332fd3874e4377dc719ba4dcbf7baf6",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "5ad3602fb3d4d1c999991d023b7ce7334fb9e8f54d27ee027d59db7885e0c20c",
+        "shifted.f32": "58b2ee9ee869d9d3538d75cd580d33a08899bb38d4e565f669d980a4d9f5bae2",
+        "trial.f64": "ca7aa0794a5f0600dff53c6c26fcb2ad4a9f74d49db8fc45523c67f4d827fec7",
+        "velocity.f64": "6009d1f520e3d4928492eb6d521b1d8c94dfc6c2b448487df706f38c3b826364"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.056572543614,
+          "initial_mass_lattice": 13824.000212298706,
+          "maximum_density_departure": 1.5455829043276026e-05,
+          "maximum_mach": 0.019319041593559946,
+          "relative_mass_drift": 4.076985246070919e-06
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.002566098,
+        "relaxation_time": 0.5994017487344685,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 164,
+        "timestep_s": 0.00024390243902439024,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 3207320,
+          "chunks": 3,
+          "device_s": 0.007224960000000001,
+          "input_setup_s": 0.001687507,
+          "readback_s": 0.002412846,
+          "solve_s": 0.016029523,
+          "solver_setup_s": 0.018679162
+        },
+        "total_wall_s": 0.051514764
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-48-653-cpu",
+      "case": "mixed",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-48-653/initial.f32",
+        "48",
+        "653",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-48-653-cpu"
+      ],
+      "initial_sha256": "8cb2bd5c57cc429739144fb296f7cf317b7a0e237855cc78de48c81593cf2724",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 3.1595300599874463,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "d83884bd5404414d036475c55e0d42c3826727ff5b09401a7f4feebf4ef60884",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "63be580476bc000e2e7f3b608d795220d152c44901eea7e0c7876b8c39b94687",
+        "mask.u8": "3943449dc021df8ec8ea2e12f3adb9ede63e614f76a081ca151706e238a9d907",
+        "report.json": "52481a3976e6ebe700501e765cae00de3f9ce67a873ae036dce51fee382165d7",
+        "shifted.f32": "b1506bc59dea4129456aba5d5555cedc4821a97aa6bc0089b6ee2b57a46a1628",
+        "trial.f64": "785a9b9c6615bfee8a9361b89aca891756b3ae26421014ec7f6a07bacf807bd0",
+        "velocity.f64": "3a1ef1b05765d29f8483bbd0160b97a9f352ed48f84be7544d9ddd0a58100f78"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 110593.7955462362,
+          "initial_mass_lattice": 110592.0015981365,
+          "maximum_density_departure": 1.9240509573137388e-05,
+          "maximum_mach": 0.009812394295101452,
+          "relative_mass_drift": 1.622131866474419e-05
+        },
+        "dimensions": [
+          48,
+          48,
+          48
+        ],
+        "fluid_cells": 110592,
+        "initial_setup_s": 0.014599745,
+        "relaxation_time": 0.599858418330492,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 3.058174638,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 3.095306355
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-48-653-vulkan",
+      "case": "mixed",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-48-653/initial.f32",
+        "48",
+        "653",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-48-653-vulkan"
+      ],
+      "initial_sha256": "8cb2bd5c57cc429739144fb296f7cf317b7a0e237855cc78de48c81593cf2724",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.25774182900204323,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 905142272,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 20,
+      "stdout_sha256": "c3f32480f818bda02f19aebf0821c4ff285ff6378f1140b4fc96eb4939bbdda7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "ec5462904e077d24fe0df1b7b16fb0373fe9a7fec05758c4407a9f62df1d0a0f",
+        "mask.u8": "3943449dc021df8ec8ea2e12f3adb9ede63e614f76a081ca151706e238a9d907",
+        "report.json": "6c53acd5c8baac18a8bcd19bd40797c91a7f50976b47445a60ecf653fca1418e",
+        "shifted.f32": "689e5216aeddd318c8f4d9e864e5fc56931eb43b96ee677eb66067393aff2ebd",
+        "trial.f64": "407d654f3382356e7b20a24e692c6c13b4f27fa943c751374c5cbc88d818e37a",
+        "velocity.f64": "524780320847b0c9ac08463bab234b4087dc1e3e81e07b44535334663f7a63e2"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 110593.79554429425,
+          "initial_mass_lattice": 110592.0015981365,
+          "maximum_density_departure": 1.9240558231103932e-05,
+          "maximum_mach": 0.009812394295101452,
+          "relative_mass_drift": 1.6221301105234787e-05
+        },
+        "dimensions": [
+          48,
+          48,
+          48
+        ],
+        "fluid_cells": 110592,
+        "initial_setup_s": 0.014792344,
+        "relaxation_time": 0.599858418330492,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 8.333333333333333e-05,
+        "steps": 653,
+        "timestep_s": 6.125574272588055e-05,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 25657752,
+          "chunks": 11,
+          "device_s": 0.09368776000000001,
+          "input_setup_s": 0.007610891,
+          "readback_s": 0.014464433,
+          "solve_s": 0.107722028,
+          "solver_setup_s": 0.018511773
+        },
+        "total_wall_s": 0.199339769
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-328-cpu",
+      "case": "mixed",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-328/initial.f32",
+        "24",
+        "328",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-328-cpu"
+      ],
+      "initial_sha256": "fb4baac63f5277793d7c9b8045dc20cbf7b946847417433102e9cbd8613267ec",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.2194785790052265,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "cd306b3cf4ef5ce8cba5167d9f7411c34b5492f59d11f82dafba4af561c1f141",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "ccfa1b7f155730f852e0aaf1b2c50eb658cc0f01beefd914fc4609a5722e6e3b",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "828b3fede5e869bf99d77b04c3a6152fcfdd391522e3c59c630291c20c98c40a",
+        "shifted.f32": "cf88d6c053a573f55ae2e30494e57e77d8794467463c3b2cccfce9a7f6ddb87d",
+        "trial.f64": "0af68baf97c5e09d88a2659f6d35531ce6007fb3abe02ecb41ba2410fbdcfe15",
+        "velocity.f64": "3e994ddf0923df109685ea078c4b17b06100a5570ccdb5d6c9e1b7a706fc6f4e"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.123129778502,
+          "initial_mass_lattice": 13824.000216037035,
+          "maximum_density_departure": 1.1782891533584916e-05,
+          "maximum_mach": 0.009659548666697024,
+          "relative_mass_drift": 8.891329538851522e-06
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.002682595,
+        "relaxation_time": 0.5497008743672342,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 328,
+        "timestep_s": 0.00012195121951219512,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.203635641,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.209508013
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-328-vulkan",
+      "case": "mixed",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-328/initial.f32",
+        "24",
+        "328",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-328-vulkan"
+      ],
+      "initial_sha256": "fb4baac63f5277793d7c9b8045dc20cbf7b946847417433102e9cbd8613267ec",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.06881873199017718,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 871587840,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 6,
+      "stdout_sha256": "1b5d6de102ef59e6da9f9d232a9d1a3753a3d03923ae5de72ab23ef5c715bcf5",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "a75bdcb15ae6dc58276acfa58871b1c6b43bf98ed3fc95728a6cb9098f353d02",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "1020a06effa7fba68eb21c07badd803dead6863aadf4462dd7bc4e15443f1dea",
+        "shifted.f32": "3313b9b2bb27565e18127806b6e5ff9100f8e6d1d258f612dac65f41adafc2be",
+        "trial.f64": "791814404892d599f3a51be25d19982d8518834f86cd6260761aca92f367a1e0",
+        "velocity.f64": "ef6734028e209104e7e58750d42ab6cf78e1416fe109f3ea5f9128553798b4fb"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.123129719093,
+          "initial_mass_lattice": 13824.000216037035,
+          "maximum_density_departure": 1.1782922229031101e-05,
+          "maximum_mach": 0.009659548666697024,
+          "relative_mass_drift": 8.891325241400239e-06
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.002563338,
+        "relaxation_time": 0.5497008743672342,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 328,
+        "timestep_s": 0.00012195121951219512,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 3207416,
+          "chunks": 6,
+          "device_s": 0.012198720000000001,
+          "input_setup_s": 0.001619184,
+          "readback_s": 0.002257167,
+          "solve_s": 0.022619703,
+          "solver_setup_s": 0.018207566
+        },
+        "total_wall_s": 0.056771947
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-656-cpu",
+      "case": "mixed",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-656/initial.f32",
+        "24",
+        "656",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-656-cpu"
+      ],
+      "initial_sha256": "2ffe4a464500ffcf154e9242993c1427407bc7c9c9b0658e00a865ffd13f4308",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.4412380830035545,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "bd6c751c245a694760fb329fa594ee012bd9e5e46e2b97136d5b351a242049ca",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "72dbc25492240924f25bd902b6d6eae87ef10275e5cf3dbd8ae13a6c457e8437",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "4fd6973d04fc84607ab86d9b987af27b0007f09e48d5b28b5b14b4f982d835f6",
+        "shifted.f32": "09804972186854b359c06a5bbe41ec5c4c6400133c2df1f7cc7f811894f5dd44",
+        "trial.f64": "01f03c05634e5f31967b63eda02452c646b80d9411e08b06df8c6be7ceb7540c",
+        "velocity.f64": "0ecd8193591c294b39967a77cc6e6ae77c8a5614cc142d37a0a801693a96e15f"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.257678194344,
+          "initial_mass_lattice": 13824.000208824873,
+          "maximum_density_departure": 1.9352392428118037e-05,
+          "maximum_mach": 0.004829789021504515,
+          "relative_mass_drift": 1.8624809431599942e-05
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.00262206,
+        "relaxation_time": 0.5248504371836171,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 656,
+        "timestep_s": 6.097560975609756e-05,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.407822773,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.425332648
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "mixed-24-656-vulkan",
+      "case": "mixed",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout-voxel-executable",
+        "mixed",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-holdout-24-656/initial.f32",
+        "24",
+        "656",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/holdout/mixed-24-656-vulkan"
+      ],
+      "initial_sha256": "2ffe4a464500ffcf154e9242993c1427407bc7c9c9b0658e00a865ffd13f4308",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.08879387899651192,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 871587840,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 8,
+      "stdout_sha256": "0f9ae5b8895f8a37d70ab13e37e63b8a7506fbe825d99b2d23da7a0310709cd9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "692a1abddfa5fcd7296a3cec282e2161261779c934798aa4ce35b6119897364a",
+        "mask.u8": "f035d0afefefa618320cdaa025b0fdc47fef324d775b79bf67c8ed551c8528f1",
+        "report.json": "9f99a24a99adcc901e590ac32a7d131b4bfeebd9889aaef9acaa1a2fdca9363a",
+        "shifted.f32": "6f0b1b3acc85cbf9fc33152e779c1a98fdfc8ba63f532048f4665dc005477a7f",
+        "trial.f64": "9165ec715fc58d7d2e3f68fdbef96f3ec92d770b1b406be8d4448bc2bf70639d",
+        "velocity.f64": "b81af67f5ec60bb79c6185eb7fb4d0073e589e92814f87d5387f7751d0ba9e6d"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "mixed",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 13824.257678329692,
+          "initial_mass_lattice": 13824.000208824873,
+          "maximum_density_departure": 1.935259433594183e-05,
+          "maximum_mach": 0.004829789021504515,
+          "relative_mass_drift": 1.8624819222434752e-05
+        },
+        "dimensions": [
+          24,
+          24,
+          24
+        ],
+        "fluid_cells": 13824,
+        "initial_setup_s": 0.002570907,
+        "relaxation_time": 0.5248504371836171,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00016666666666666666,
+        "steps": 656,
+        "timestep_s": 6.097560975609756e-05,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 3207576,
+          "chunks": 11,
+          "device_s": 0.02031384,
+          "input_setup_s": 0.001760761,
+          "readback_s": 0.002457543,
+          "solve_s": 0.034461658,
+          "solver_setup_s": 0.019227178
+        },
+        "total_wall_s": 0.069388132
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "holdout"
+    },
+    {
+      "name": "taylor-8-23-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-8-23/initial.f32",
+        "8",
+        "23",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-8-23-cpu"
+      ],
+      "initial_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.010984110995195806,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "d4cd42ec59625138087c8915ac65d8653467d62a427379aacc118f4716c36472",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "2b13a9a0edab35ae034ddf4435988b172818a52073415077a2ea9dff5e881472",
+        "mask.u8": "6caf38d537984e261527b8caef5f990fb91415a1db917198821a79ed28997973",
+        "report.json": "460f0b3e9629032e87957600db1c2e77ee71e6d1caa033eee14b8e30bc57da45",
+        "shifted.f32": "b4b9d58879ec9161c31dc055eb4cd86d9915380eaeb8a2f0d492dedb76a1468b",
+        "trial.f64": "d171634eb0a8fb21dac76d8c474e1762504f6f6d920842b98afed23896ffcb05",
+        "velocity.f64": "c0954e50a8fb93ba73240961103b9e074ca0416c4ceb87b8441e3a383eec41e6"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0003051969561,
+          "initial_mass_lattice": 512.000011190772,
+          "maximum_density_departure": 0.0008224040138884448,
+          "maximum_mach": 0.08995196832360794,
+          "relative_mass_drift": 5.742308155642917e-07
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "fluid_cells": 512,
+        "initial_setup_s": 0.000108932,
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0005,
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.001251842,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.001566347
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    },
+    {
+      "name": "taylor-8-23-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-8-23/initial.f32",
+        "8",
+        "23",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-8-23-vulkan"
+      ],
+      "initial_sha256": "cd0c4310bf2220ae750a833adf2b69b1e8dd0d4202c99d0937af83901c0a3674",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.031480261008255184,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 862363648,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 3,
+      "stdout_sha256": "2cbc2eeaf0e2f59b50cf112553117db044f438e213aec06e2651dff4f80f3350",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "3641a6e5a770d78b901133b12876e4fabbe7b3b9f0e9f4fdfc2877f3423ba564",
+        "mask.u8": "6caf38d537984e261527b8caef5f990fb91415a1db917198821a79ed28997973",
+        "report.json": "7853dc4a5b447467d7c1a6db94a8bb4958daeb6e419e7e109f1c28870f58c0ca",
+        "shifted.f32": "c3d96a66f9d182e78d7c14700792f8a7b11c46f7761d042cd151c45c21707d75",
+        "trial.f64": "34a5a3e89b61865816e2007d99f1090ac71fc02a7cac0da58b0a8f783f23e0d3",
+        "velocity.f64": "93253c69a968bbb6bd2f85c54e2cd115814999d6486600dcb254cb01daa1105e"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 512.0003042637923,
+          "initial_mass_lattice": 512.000011190772,
+          "maximum_density_departure": 0.0008224033263104502,
+          "maximum_mach": 0.08995196832360794,
+          "relative_mass_drift": 5.724082301483691e-07
+        },
+        "dimensions": [
+          8,
+          8,
+          8
+        ],
+        "fluid_cells": 512,
+        "initial_setup_s": 9.7988e-05,
+        "relaxation_time": 0.5984413453650533,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.0005,
+        "steps": 23,
+        "timestep_s": 0.002173913043478261,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 118872,
+          "chunks": 1,
+          "device_s": 0.00033388,
+          "input_setup_s": 0.000792438,
+          "readback_s": 0.000378655,
+          "solve_s": 0.003322156,
+          "solver_setup_s": 0.016625109
+        },
+        "total_wall_s": 0.025558599
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    },
+    {
+      "name": "taylor-16-91-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-16-91/initial.f32",
+        "16",
+        "91",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-16-91-cpu"
+      ],
+      "initial_sha256": "09da485cd07a0590ccda3e1887af7ef31f68ee8cd4260db48a4d918bc87c3bcc",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.03297884200583212,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "0223735a973b2571d6d06b2c638118828b0833fc7aa351eb34b542282ed6a5d4",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "01a53e71de031de99dc0cbf4221105b36bff4f620b891d1c466017f99ef310dd",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "546681655026cf72c2e6865ac7525b0e1dbd381f3bc6dbec2e1125ccd2e7fca9",
+        "shifted.f32": "dab7b04c3f16799f05695e5e9054ffcfc5f20d3d868e9c13ddffaf3d02ed298c",
+        "trial.f64": "e49666604288184bcbf800ee7d2524a0f67667cd0e6a658a5e720221df043086",
+        "velocity.f64": "4aee96c3dfcef717bf61da07553f10dc1c4c51a204c9a614ee82effeea23b771"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.009287454631,
+          "initial_mass_lattice": 4096.000024050474,
+          "maximum_density_departure": 0.00022066129713493865,
+          "maximum_mach": 0.0463257665218772,
+          "relative_mass_drift": 2.2615732671038558e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000774618,
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.019230482,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.020974735
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    },
+    {
+      "name": "taylor-16-91-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-16-91/initial.f32",
+        "16",
+        "91",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-16-91-vulkan"
+      ],
+      "initial_sha256": "09da485cd07a0590ccda3e1887af7ef31f68ee8cd4260db48a4d918bc87c3bcc",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.053565281006740406,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 871587840,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 5,
+      "stdout_sha256": "848e78a4eae775a021dc8a256f2d97d095c776ad87dd7691732f74d59409e28b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "fd7c114ef6a24cc41bf2addc39a282ec3f1da51f66dbd7fa132852f3f1fa1f37",
+        "mask.u8": "3431383721510cf1c211de027cf958c183e16db5fabb6b230eb284c85e196aa9",
+        "report.json": "57588d8672a0596f81c3ee7a99273a1931ea88ce5db93bd4455a4abdd5f511b8",
+        "shifted.f32": "9ed822224f2fdce324f5e6a6ed5297044a9bff15380d00553d33b48754bbae17",
+        "trial.f64": "42a1dab5255ec51bba703e5da6acb5d6ea0a46417e1ea1e959223dfd913acee1",
+        "velocity.f64": "00844f37be1a545d96d4b22ec2cc31c2195fb761659a62af1c502049d0424902"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 4096.009286214189,
+          "initial_mass_lattice": 4096.000024050474,
+          "maximum_density_departure": 0.0002206635410857416,
+          "maximum_mach": 0.0463257665218772,
+          "relative_mass_drift": 2.2612704249080906e-06
+        },
+        "dimensions": [
+          16,
+          16,
+          16
+        ],
+        "fluid_cells": 4096,
+        "initial_setup_s": 0.000775918,
+        "relaxation_time": 0.5995231183910429,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.00025,
+        "steps": 91,
+        "timestep_s": 0.0005494505494505495,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 950392,
+          "chunks": 2,
+          "device_s": 0.00200268,
+          "input_setup_s": 0.001036434,
+          "readback_s": 0.001021855,
+          "solve_s": 0.010072059,
+          "solver_setup_s": 0.018908004
+        },
+        "total_wall_s": 0.040447967
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    },
+    {
+      "name": "taylor-32-363-cpu",
+      "case": "taylor",
+      "backend": "cpu",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-32-363/initial.f32",
+        "32",
+        "363",
+        "cpu",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-32-363-cpu"
+      ],
+      "initial_sha256": "ecd5ea05e57c142959576f9a9d60d95b9aa99ec835f8af47b1368f3bf6f68733",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.55167639098363,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": null,
+      "peak_sampled_device_wide_vram_bytes": null,
+      "total_vram_bytes": null,
+      "vram_samples": 0,
+      "stdout_sha256": "8220bba4ed7f7c04c60dfe8ddbf8cdda398f6025a27c7783652ef2938d7e877e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "d87ef86a289035131915ffacae539477b8bfd4357c99c4eec4b17f067e7e3e8a",
+        "mask.u8": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0",
+        "report.json": "9355900e15e274e13965967f718483baa2e641ee563c4864db32270122791dc7",
+        "shifted.f32": "488ba4152d39e55a12d087631780995aeba17149e2493bc8de3739b4ec8c53d8",
+        "trial.f64": "4b3bdcbf75745be8c47d8bf056ab451a963ed17443d54a9ec027d2a7c05e0f6a",
+        "velocity.f64": "075c0616573305db11e6362b324d4ab43ead46dfbd24982d6f11cc03256527a3"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "kind": "CPU",
+          "threads": 4
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.29613671704,
+          "initial_mass_lattice": 32768.00063893199,
+          "maximum_density_departure": 6.352465379677597e-05,
+          "maximum_mach": 0.023337983661813826,
+          "relative_mass_drift": 9.01787656526487e-06
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "fluid_cells": 32768,
+        "initial_setup_s": 0.005522107,
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.000125,
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 0,
+          "device_s": null,
+          "input_setup_s": 0.0,
+          "readback_s": 0.0,
+          "solve_s": 0.512676877,
+          "solver_setup_s": 0.0
+        },
+        "total_wall_s": 0.525374659
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    },
+    {
+      "name": "taylor-32-363-vulkan",
+      "case": "taylor",
+      "backend": "vulkan",
+      "command": [
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami-voxel-executable",
+        "taylor",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/seed-beltrami-32-363/initial.f32",
+        "32",
+        "363",
+        "vulkan",
+        "data/direct-flow-validation/adaptive-lattice-init-v2/beltrami/taylor-32-363-vulkan"
+      ],
+      "initial_sha256": "ecd5ea05e57c142959576f9a9d60d95b9aa99ec835f8af47b1368f3bf6f68733",
+      "exit_code": 0,
+      "timed_out": false,
+      "wall_s": 0.10908913202001713,
+      "maximum_rss_kib": 166320,
+      "initial_vram_bytes": 848678912,
+      "peak_sampled_device_wide_vram_bytes": 879976448,
+      "total_vram_bytes": 8573157376,
+      "vram_samples": 9,
+      "stdout_sha256": "be79f3778b22aa2d590299566998577861ceb4eaeba97ecbb82a9cffdf73c24b",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_sha256": {
+        "density.f64": "6b6e7486f0cd8205288a35fe97c2b2b02a615790bf4be6fd1f492070d6935606",
+        "mask.u8": "bfa5a24faa8ddf576edcc46f4f05e2459ee4a383b8dc14ff7dba0056b9c59ed0",
+        "report.json": "088bde5dcb50bdf83276ae39cb2de881aae319422eb1ab3afa09de181cefe468",
+        "shifted.f32": "2a26494bde151ee0e593d8422a1a5716fd860720d92ba422545ce3771df623e2",
+        "trial.f64": "ab7d44233e5def514c1a618a5be159eba245f935af4e9ce826d002dfbf2ee31f",
+        "velocity.f64": "20f8d5abfbb066195a878db79b0911f776fd1ff53366f2810ecf13f424616b53"
+      },
+      "report": {
+        "acceleration_x_m_s2": 0.0,
+        "backend": {
+          "api": "Vulkan",
+          "device": 29695,
+          "device_type": "DiscreteGpu",
+          "driver": "radv",
+          "driver_info": "Mesa 26.2.3-arch3.1",
+          "kind": "hardware GPU",
+          "name": "AMD Radeon RX 6600 XT (RADV NAVI23)",
+          "timestamp_queries": true,
+          "vendor": 4098
+        },
+        "case": "taylor",
+        "clinical_acceptance": false,
+        "density_kg_m3": 1060.0,
+        "diagnostics": {
+          "final_mass_lattice": 32768.29614245028,
+          "initial_mass_lattice": 32768.00063893199,
+          "maximum_density_departure": 6.35269830127072e-05,
+          "maximum_mach": 0.023337983661813826,
+          "relative_mass_drift": 9.018051529752213e-06
+        },
+        "dimensions": [
+          32,
+          32,
+          32
+        ],
+        "fluid_cells": 32768,
+        "initial_setup_s": 0.005689868,
+        "relaxation_time": 0.5997972867612662,
+        "schema": "hemo-voxel-adapter-benchmark-v1",
+        "spacing_m": 0.000125,
+        "steps": 363,
+        "timestep_s": 0.00013774104683195594,
+        "timing": {
+          "allocated_gpu_buffer_bytes": 7602424,
+          "chunks": 6,
+          "device_s": 0.02028324,
+          "input_setup_s": 0.003242538,
+          "readback_s": 0.00508901,
+          "solve_s": 0.031068999,
+          "solver_setup_s": 0.018911467
+        },
+        "total_wall_s": 0.079071552
+      },
+      "status": "completed",
+      "resource_passed": true,
+      "family": "beltrami"
+    }
+  ],
+  "metrics": {
+    "holdout-12-41-cpu": {
+      "velocity_error": 0.01636374394836976,
+      "pressure_error": 0.1192540446199449,
+      "velocity_vs_fixed": 2.278876560963729e-07,
+      "pressure_vs_fixed": 7.801320487939718e-05,
+      "divergence": 0.00973579274038375,
+      "maximum_mach": 0.036935388999530146,
+      "mass_drift": 1.0192825947719086e-06,
+      "finite_positive": true
+    },
+    "holdout-12-41-vulkan": {
+      "velocity_error": 0.01636333593751297,
+      "pressure_error": 0.11924641006426415,
+      "velocity_vs_fixed": 2.216658548453285e-07,
+      "pressure_vs_fixed": 6.684923721256292e-05,
+      "divergence": 0.00973573112846405,
+      "maximum_mach": 0.036935388999530146,
+      "mass_drift": 1.0191492787470224e-06,
+      "finite_positive": true
+    },
+    "holdout-24-164-cpu": {
+      "velocity_error": 0.004098300525469307,
+      "pressure_error": 0.06172436674927948,
+      "velocity_vs_fixed": 2.3888165005221586e-07,
+      "pressure_vs_fixed": 0.00019281200872459063,
+      "divergence": 0.0027590146014962245,
+      "maximum_mach": 0.019319041593559946,
+      "mass_drift": 4.076977207168042e-06,
+      "finite_positive": true
+    },
+    "holdout-24-164-vulkan": {
+      "velocity_error": 0.004097071768557114,
+      "pressure_error": 0.06172092996324268,
+      "velocity_vs_fixed": 2.3286617290912645e-07,
+      "pressure_vs_fixed": 0.00017603108459114607,
+      "divergence": 0.0027590674627149927,
+      "maximum_mach": 0.019319041593559946,
+      "mass_drift": 4.076985246070919e-06,
+      "finite_positive": true
+    },
+    "holdout-48-653-cpu": {
+      "velocity_error": 0.001027623422368588,
+      "pressure_error": 0.009504811692215443,
+      "velocity_vs_fixed": 2.669403580506606e-07,
+      "pressure_vs_fixed": 0.0005264775528686702,
+      "divergence": 0.0006819209102202633,
+      "maximum_mach": 0.009812394295101452,
+      "mass_drift": 1.622131866474419e-05,
+      "finite_positive": true
+    },
+    "holdout-48-653-vulkan": {
+      "velocity_error": 0.0010276191071511677,
+      "pressure_error": 0.009504934770446203,
+      "velocity_vs_fixed": 2.641886405250516e-07,
+      "pressure_vs_fixed": 0.000515745095032921,
+      "divergence": 0.000681953897724658,
+      "maximum_mach": 0.009812394295101452,
+      "mass_drift": 1.6221301105234787e-05,
+      "finite_positive": true
+    },
+    "holdout-24-328-cpu": {
+      "velocity_error": 0.004220557222775923,
+      "pressure_error": 0.031647120853950876,
+      "velocity_vs_fixed": 3.626930399418354e-07,
+      "pressure_vs_fixed": 0.0006405891721200575,
+      "divergence": 0.0028955786708911697,
+      "maximum_mach": 0.009659548666697024,
+      "mass_drift": 8.891329538851522e-06,
+      "finite_positive": true
+    },
+    "holdout-24-328-vulkan": {
+      "velocity_error": 0.004220131421419882,
+      "pressure_error": 0.03163751490020964,
+      "velocity_vs_fixed": 3.385653848497013e-07,
+      "pressure_vs_fixed": 0.0005435459140456846,
+      "divergence": 0.0028956103895429793,
+      "maximum_mach": 0.009659548666697024,
+      "mass_drift": 8.891325241400239e-06,
+      "finite_positive": true
+    },
+    "holdout-24-656-cpu": {
+      "velocity_error": 0.004250909257907084,
+      "pressure_error": 0.040885872785370744,
+      "velocity_vs_fixed": 5.308554206599823e-07,
+      "pressure_vs_fixed": 0.0014405001315852218,
+      "divergence": 0.002980624231526441,
+      "maximum_mach": 0.004829789021504515,
+      "mass_drift": 1.8624809431599942e-05,
+      "finite_positive": true
+    },
+    "holdout-24-656-vulkan": {
+      "velocity_error": 0.004252043932342847,
+      "pressure_error": 0.04087442228111462,
+      "velocity_vs_fixed": 4.980580042618534e-07,
+      "pressure_vs_fixed": 0.0012604821900056768,
+      "divergence": 0.0029807247537657565,
+      "maximum_mach": 0.004829789021504515,
+      "mass_drift": 1.8624819222434752e-05,
+      "finite_positive": true
+    },
+    "beltrami-8-23-cpu": {
+      "velocity_error": 0.023983720987692688,
+      "pressure_error": 0.0738461391675483,
+      "velocity_vs_fixed": 0.0,
+      "pressure_vs_fixed": 0.0,
+      "divergence": 0.002302416001557943,
+      "maximum_mach": 0.08995196832360794,
+      "mass_drift": 5.742308155642917e-07,
+      "finite_positive": true
+    },
+    "beltrami-8-23-vulkan": {
+      "velocity_error": 0.023982987757616422,
+      "pressure_error": 0.07385047033503345,
+      "velocity_vs_fixed": 0.0,
+      "pressure_vs_fixed": 0.0,
+      "divergence": 0.002302310480408434,
+      "maximum_mach": 0.08995196832360794,
+      "mass_drift": 5.724082301483691e-07,
+      "finite_positive": true
+    },
+    "beltrami-16-91-cpu": {
+      "velocity_error": 0.005823486869565574,
+      "pressure_error": 0.0515013059760487,
+      "velocity_vs_fixed": 2.3424891950480632e-07,
+      "pressure_vs_fixed": 1.412258421693455e-05,
+      "divergence": 0.0039787673386261005,
+      "maximum_mach": 0.0463257665218772,
+      "mass_drift": 2.2615732671038558e-06,
+      "finite_positive": true
+    },
+    "beltrami-16-91-vulkan": {
+      "velocity_error": 0.005821031000558618,
+      "pressure_error": 0.05151287236950721,
+      "velocity_vs_fixed": 2.2898335985885817e-07,
+      "pressure_vs_fixed": 1.2594732894866044e-05,
+      "divergence": 0.003979049486205544,
+      "maximum_mach": 0.0463257665218772,
+      "mass_drift": 2.2612704249080906e-06,
+      "finite_positive": true
+    },
+    "beltrami-32-363-cpu": {
+      "velocity_error": 0.0014552708925050972,
+      "pressure_error": 0.02351070525658359,
+      "velocity_vs_fixed": 2.744800821858908e-07,
+      "pressure_vs_fixed": 2.84875155669196e-05,
+      "divergence": 0.002028878718262437,
+      "maximum_mach": 0.023337983661813826,
+      "mass_drift": 9.01787656526487e-06,
+      "finite_positive": true
+    },
+    "beltrami-32-363-vulkan": {
+      "velocity_error": 0.0014454272424063344,
+      "pressure_error": 0.023544118263713287,
+      "velocity_vs_fixed": 2.679306744705904e-07,
+      "pressure_vs_fixed": 2.6043045931093135e-05,
+      "divergence": 0.0020288810233602675,
+      "maximum_mach": 0.023337983661813826,
+      "mass_drift": 9.018051529752213e-06,
+      "finite_positive": true
+    }
+  },
+  "parity": {
+    "holdout-12-41": {
+      "same_input": true,
+      "velocity_relative": 8.211819030129017e-07,
+      "velocity_max_m_s": 4.792854929342588e-09,
+      "pressure_relative": 8.609844738954161e-05
+    },
+    "holdout-24-164": {
+      "same_input": true,
+      "velocity_relative": 2.37463856820721e-06,
+      "velocity_max_m_s": 1.3764887263865988e-08,
+      "pressure_relative": 0.00017803389566115946
+    },
+    "holdout-48-653": {
+      "same_input": true,
+      "velocity_relative": 9.284016943987115e-07,
+      "velocity_max_m_s": 6.344610109206353e-09,
+      "pressure_relative": 0.00035799974826079654
+    },
+    "holdout-24-328": {
+      "same_input": true,
+      "velocity_relative": 1.0643400856101146e-06,
+      "velocity_max_m_s": 6.310586231090404e-09,
+      "pressure_relative": 0.0005146623900887474
+    },
+    "holdout-24-656": {
+      "same_input": true,
+      "velocity_relative": 1.9967519033399006e-06,
+      "velocity_max_m_s": 1.0711092019409507e-08,
+      "pressure_relative": 0.0014715320715391672
+    },
+    "beltrami-8-23": {
+      "same_input": true,
+      "velocity_relative": 7.81802399035838e-07,
+      "velocity_max_m_s": 8.09991566787932e-09,
+      "pressure_relative": 8.727306705542594e-06
+    },
+    "beltrami-16-91": {
+      "same_input": true,
+      "velocity_relative": 2.540197597606943e-06,
+      "velocity_max_m_s": 2.1749259209585814e-08,
+      "pressure_relative": 2.1114303254856795e-05
+    },
+    "beltrami-32-363": {
+      "same_input": true,
+      "velocity_relative": 1.0155617577132827e-05,
+      "velocity_max_m_s": 8.214139175788393e-08,
+      "pressure_relative": 4.607054448889349e-05
+    }
+  },
+  "summaries": {
+    "holdout-cpu": {
+      "velocity_errors": [
+        0.01636374394836976,
+        0.004098300525469307,
+        0.001027623422368588
+      ],
+      "pressure_errors": [
+        0.1192540446199449,
+        0.06172436674927948,
+        0.009504811692215443
+      ],
+      "velocity_time_differences": [
+        0.0001267305652768156,
+        3.2427172341752434e-05
+      ],
+      "pressure_time_differences": [
+        0.03289681619574898,
+        0.011584417966699784
+      ]
+    },
+    "holdout-vulkan": {
+      "velocity_errors": [
+        0.01636333593751297,
+        0.004097071768557114,
+        0.0010276191071511677
+      ],
+      "pressure_errors": [
+        0.11924641006426415,
+        0.06172092996324268,
+        0.009504934770446203
+      ],
+      "velocity_time_differences": [
+        0.0001275681382252022,
+        3.418703268403905e-05
+      ],
+      "pressure_time_differences": [
+        0.03293318587488722,
+        0.011620047602294934
+      ]
+    },
+    "beltrami-cpu": {
+      "velocity_errors": [
+        0.023983720987692688,
+        0.005823486869565574,
+        0.0014552708925050972
+      ],
+      "pressure_errors": [
+        0.0738461391675483,
+        0.0515013059760487,
+        0.02351070525658359
+      ]
+    },
+    "beltrami-vulkan": {
+      "velocity_errors": [
+        0.023982987757616422,
+        0.005821031000558618,
+        0.0014454272424063344
+      ],
+      "pressure_errors": [
+        0.07385047033503345,
+        0.05151287236950721,
+        0.023544118263713287
+      ]
+    }
+  },
+  "gates": {
+    "holdout-cpu": {
+      "finite_mass_mach": true,
+      "match_fixed": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true,
+      "velocity_sensitivity": true,
+      "pressure_sensitivity": true,
+      "fine_pressure_no_worse_than_control": true
+    },
+    "holdout-vulkan": {
+      "finite_mass_mach": true,
+      "match_fixed": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true,
+      "velocity_sensitivity": true,
+      "pressure_sensitivity": true,
+      "fine_pressure_no_worse_than_control": true
+    },
+    "beltrami-cpu": {
+      "finite_mass_mach": true,
+      "match_fixed": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true
+    },
+    "beltrami-vulkan": {
+      "finite_mass_mach": true,
+      "match_fixed": true,
+      "fine_accuracy": true,
+      "velocity_refinement": true,
+      "pressure_refinement": true
+    },
+    "parity": true,
+    "resources": true
+  },
+  "wall_s": 79.33199639999657,
+  "original_beltrami_still_failed": true,
+  "general_3d_acceptance": false,
+  "clinical_acceptance": false
+}

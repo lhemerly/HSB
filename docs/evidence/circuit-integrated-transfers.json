@@ -1,0 +1,860 @@
+{
+  "schema": "circuit-integrated-transfer-validation-v1",
+  "passed": true,
+  "source_sha256": {
+    "Cargo.lock": "e7271131ffb7f6a7c564daf45f01006d975321b4edef73772b230a2329234d52",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-0d/Cargo.toml": "817418e25d2ab3eaf9c03cee83c246c5d472701ef2fdcd8ba65eb4162079f3ad",
+    "crates/hemo-solver-0d/examples/synthetic_shunt.rs": "1303e935e32f58923e34fad0b1b07703abdffc2c7d75ded559c89b75da9cbb64",
+    "crates/hemo-solver-0d/src/circuit.rs": "9a6b85c4f2476d51eaf96e3f6c426a5dcb28327af56c3f83b206cc39b7e3d9fa",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "crates/hemo-solver-0d/src/lib.rs": "93073d51b794682f0543e17167f271782baa8b4c51dbee62c9a9f76339383088",
+    "crates/hemo-solver-0d/src/rcr.rs": "1b5f5007e6ab23a7625bfb5ce55d632bd8bcc62b4df34df33e116925d811dfaf",
+    "crates/hemo-solver-0d/tests/numerics.rs": "4f032cd9fc32c1a346585b6bff2fb63941008fa6a5b7e84bed09dce9200bc618",
+    "docs/circuit-integrated-transfers-plan.md": "0ddf949a02a86ed0dabbcafaabc19358efa3fb027996f1262369cf11a3ecf3d0",
+    "scripts/validate_circuit_transfers.py": "bc03785f7417bda258ada9cd73e5ace9958d51f87347df3d009a0003b9ec295f",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263"
+  },
+  "source_unchanged": true,
+  "prior_results_sha256": "9cb2b8ffa135a1ad295112b9c5d39787d84721fce4dd190ec6d9b9174bbf0cee",
+  "prior_audit_sha256": "5463614e228e8873ca826a50aa13a4fa1b256116f1773b796ae795931265549d",
+  "build_command": [
+    "cargo",
+    "+1.99.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release",
+    "-p",
+    "hemo-solver-0d",
+    "--example",
+    "synthetic_shunt"
+  ],
+  "binary_sha256": "19c10e91e38e04973b09841b61e52b6268d6333f3fdd337859c30034284c2b55",
+  "build_stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "build_stderr_sha256": "77ad7b5fe58ef9028c499eb0ca0f41af30aea7f25e1ea8602b4b84e2fc9a93a9",
+  "runs": [
+    {
+      "scenario": "low",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "standard",
+            "data/circuit-integrated-transfers-v1/low-baseline-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3494006280088797,
+          "peak_rss_kib": 22408,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "fbaf6b9e390d529b1cdb4010c6b48da75c77335f29d86356b3b11606a0d0e49e",
+          "resource_passed": true,
+          "trajectory_sha256": "603af7886698b807c5983e09735131a8c34c1423256fc4bf4b2195373dd73885",
+          "diagnostics": "accepted_steps=162000 rejected_steps=35531 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "baseline",
+            "refined",
+            "data/circuit-integrated-transfers-v1/low-baseline-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5456900169956498,
+          "peak_rss_kib": 23072,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "2975a218ef52725f8888750355b74e9a0b80c1bf21477392887c7e21400840d4",
+          "resource_passed": true,
+          "trajectory_sha256": "b65b7e6ae930c7d15a9afa90a6d04755fd5cb7d17682f4b8948d5efc64404046",
+          "diagnostics": "accepted_steps=279001 rejected_steps=40394 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0008648356389278702,
+        "max_node_balance_residual_ml": 3.586362851137892e-08,
+        "volume_drift": 8.304468224196171e-14,
+        "cycle_difference": 3.60266985589369e-08,
+        "archived_volume_tolerance_fraction": 9.84710855951719e-05,
+        "volume_refinement_tolerance_fraction": 0.00044889179384206,
+        "transfer_refinement_tolerance_fraction": 0.0003926679232672279,
+        "reference_refinement_tolerance_fraction": 0.0060360096701599876,
+        "reference_agreement_tolerance_fraction": 0.0024769574546645756,
+        "reference_wall_s": 0.42926040399470367,
+        "reference_sha256": "1a66793bf7eb0892dabb7811acd7137a91a059557caf6114b1a95a922f8067b3",
+        "cycle_edge_transfer_ml": [
+          83.0830820889167,
+          83.08308024860406,
+          83.08307823431947,
+          83.08307811095983,
+          116.31154216641683,
+          116.31154246102143,
+          116.31154408005966,
+          116.31154500126028,
+          33.228464456344646
+        ],
+        "systemic_mean_ml_s": 103.85385031075508,
+        "pulmonary_mean_ml_s": 145.38942807627677,
+        "shunt_mean_ml_s": 41.5355805704308,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -2.804909108533593e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          -0.00011665733016741342,
+          -9.590000252046593e-05,
+          0.00010940090144373471
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "standard",
+            "data/circuit-integrated-transfers-v1/low-partial-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.34405911300564185,
+          "peak_rss_kib": 25072,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "a9acd8b24737e738d1111f538946bd199d278ce8342c93acc9741b0e7275c270",
+          "resource_passed": true,
+          "trajectory_sha256": "7688983356aadea5740b9ba7aaf429c3c50db002ac4efc4b24d9e5c838b499eb",
+          "diagnostics": "accepted_steps=160756 rejected_steps=37520 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "partial",
+            "refined",
+            "data/circuit-integrated-transfers-v1/low-partial-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5565545999852475,
+          "peak_rss_kib": 25840,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "39fdb725370dc2f73c152520085bdd4798cd7161055593a439074f3b22a30b1a",
+          "resource_passed": true,
+          "trajectory_sha256": "7440db7d9126d5b3c2dba8120bde7f00f8ed1f8bb54b477aa74a6034b0f625e7",
+          "diagnostics": "accepted_steps=276824 rejected_steps=40910 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.000956372375552293,
+        "max_node_balance_residual_ml": 3.672321469139206e-08,
+        "volume_drift": 1.2811973704174306e-13,
+        "cycle_difference": 3.885030130148017e-08,
+        "archived_volume_tolerance_fraction": 0.00011479616880654217,
+        "volume_refinement_tolerance_fraction": 0.0007623884291404931,
+        "transfer_refinement_tolerance_fraction": 0.001091041771585718,
+        "reference_refinement_tolerance_fraction": 0.012679316399739958,
+        "reference_agreement_tolerance_fraction": 0.006803911011960307,
+        "reference_wall_s": 0.4306292429973837,
+        "reference_sha256": "1f1b27626c5ecc3e6bfe6f154d02660f6f77a3fafcf36ed5a20e7096f61a629c",
+        "cycle_edge_transfer_ml": [
+          89.95047723943384,
+          89.95047786012485,
+          89.95047947141926,
+          89.95047958555713,
+          99.84206189543598,
+          99.84206143053703,
+          99.84206042586152,
+          99.84205986562218,
+          9.891581787421776
+        ],
+        "systemic_mean_ml_s": 112.43809732515605,
+        "pulmonary_mean_ml_s": 124.80257678817128,
+        "shunt_mean_ml_s": 12.364477234277219,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": 2.228738010146003e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          0.00012465405814054975,
+          0.00014831729544084737,
+          -3.334759158413192e-05
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "low",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "standard",
+            "data/circuit-integrated-transfers-v1/low-closed-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3342887290054932,
+          "peak_rss_kib": 26864,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "738d5011193c2fd3c70244b876471bb8c6e57643702bad2b9ffc7dc30191b881",
+          "resource_passed": true,
+          "trajectory_sha256": "626b3a7e6982fa0327b9cdcfb1ccc933b6a2d54d42e5f613ec96cce6289c1630",
+          "diagnostics": "accepted_steps=159302 rejected_steps=36461 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "low",
+            "closed",
+            "refined",
+            "data/circuit-integrated-transfers-v1/low-closed-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5362549400015268,
+          "peak_rss_kib": 26864,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "41fd694a30ee1c97b9d281c8d65826d5ebbc3fd98d8e2107d30fec7d3f80a387",
+          "resource_passed": true,
+          "trajectory_sha256": "63daf0239b20a003adc5e11c7726932a5b3e338fe2fade01180b6940a1877c12",
+          "diagnostics": "accepted_steps=276131 rejected_steps=41903 links=8"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0010125526784132688,
+        "max_node_balance_residual_ml": 3.762898970194328e-08,
+        "volume_drift": 1.1524114995609125e-13,
+        "cycle_difference": 4.678715622309598e-08,
+        "archived_volume_tolerance_fraction": 0.00011982993075702307,
+        "volume_refinement_tolerance_fraction": 0.000640708212425861,
+        "transfer_refinement_tolerance_fraction": 0.0007110844993204679,
+        "reference_refinement_tolerance_fraction": 0.0055922248654688,
+        "reference_agreement_tolerance_fraction": 0.0010140321952109615,
+        "reference_wall_s": 0.40056358501897193,
+        "reference_sha256": "f94d2add88772f702f4c164d91d327582999cbf4dd1b55a26b089f7c13af9288",
+        "cycle_edge_transfer_ml": [
+          93.02610078979616,
+          93.02609856049608,
+          93.02609516926435,
+          93.0260949680295,
+          93.02609436918907,
+          93.02609521931461,
+          93.02609751070389,
+          93.026098797612
+        ],
+        "systemic_mean_ml_s": 116.2826232006201,
+        "pulmonary_mean_ml_s": 116.28261902414326,
+        "shunt_mean_ml_s": 0.0,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -4.17647683548239e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          -7.966805300441138e-05,
+          0.0001375035509454392,
+          0.0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "standard",
+            "data/circuit-integrated-transfers-v1/nominal-baseline-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3443718299968168,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "c1f68fcd65accdeb2e392c630a8ee74f337c1f02290adffa77d6828648739339",
+          "resource_passed": true,
+          "trajectory_sha256": "0c969f468835ae87c17f21e6711135b3412d942dd7cb17d94868ff722776e08c",
+          "diagnostics": "accepted_steps=163188 rejected_steps=37634 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "baseline",
+            "refined",
+            "data/circuit-integrated-transfers-v1/nominal-baseline-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5460333230148535,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "a03a7e1118c556a00f7eb330e3011f6952c955714f623c1ba5856053b334dfdc",
+          "resource_passed": true,
+          "trajectory_sha256": "11509719bd4ef7b67bfc3e97d86df11130c5b2829dfc61eb9a29e4eb66a3ee7c",
+          "diagnostics": "accepted_steps=277963 rejected_steps=39745 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0006570847834830027,
+        "max_node_balance_residual_ml": 2.653468555990912e-08,
+        "volume_drift": 4.4297898682543746e-14,
+        "cycle_difference": 1.4864174874766612e-08,
+        "archived_volume_tolerance_fraction": 0.00017448785828410766,
+        "volume_refinement_tolerance_fraction": 0.00024139193808762335,
+        "transfer_refinement_tolerance_fraction": 0.00031044312206671983,
+        "reference_refinement_tolerance_fraction": 0.006892707195732452,
+        "reference_agreement_tolerance_fraction": 0.0020897605133357233,
+        "reference_wall_s": 0.4229287710040808,
+        "reference_sha256": "461e770d246d9d566ee98cbf49193e67788d9f08ed5df850fc1e6b00e3399b79",
+        "cycle_edge_transfer_ml": [
+          77.62611894946565,
+          77.62611957329997,
+          77.62612101198245,
+          77.62612108917764,
+          115.21778311513603,
+          115.21778296853107,
+          115.21778212809917,
+          115.21778164892693,
+          37.59166191207378
+        ],
+        "systemic_mean_ml_s": 97.03264946662496,
+        "pulmonary_mean_ml_s": 144.02222871066382,
+        "shunt_mean_ml_s": 46.98957739009222,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": 1.8539466424272177e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          8.844633404692104e-05,
+          -0.00014224560277398268,
+          -0.00016916929740773412
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "standard",
+            "data/circuit-integrated-transfers-v1/nominal-partial-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3439068850129843,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "58e5cd6dddbef25ce4705511e86d8d8cff1e9f62bb7d1586746348c487380fdc",
+          "resource_passed": true,
+          "trajectory_sha256": "75def3875afa751d9b169ad51d5970f61407eced9b73d44786e7b88494eb2471",
+          "diagnostics": "accepted_steps=160078 rejected_steps=36067 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "partial",
+            "refined",
+            "data/circuit-integrated-transfers-v1/nominal-partial-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.525304117007181,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "f5a1906fa7c9874c31bbb5d295b5a403ab82f318e6a7074d136e4022c151b4d5",
+          "resource_passed": true,
+          "trajectory_sha256": "d17d5fab554aa3ec4acba15453c0caab610573a8bec28c1dc8c7eb18cb4ee578",
+          "diagnostics": "accepted_steps=275621 rejected_steps=40023 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0008506719668150668,
+        "max_node_balance_residual_ml": 3.125519051905279e-08,
+        "volume_drift": 2.546851618490109e-13,
+        "cycle_difference": 2.853639544782742e-08,
+        "archived_volume_tolerance_fraction": 0.0001795541792073755,
+        "volume_refinement_tolerance_fraction": 0.0005503063094233596,
+        "transfer_refinement_tolerance_fraction": 0.001214507203740113,
+        "reference_refinement_tolerance_fraction": 0.003592949455216856,
+        "reference_agreement_tolerance_fraction": 0.0008522945735597761,
+        "reference_wall_s": 0.4128849559929222,
+        "reference_sha256": "4fc26d9e69922f9af853af42c234dac4c1e3a4d9a4a750909f78788531c38636",
+        "cycle_edge_transfer_ml": [
+          84.89481085183215,
+          84.89481109904413,
+          84.89481066834699,
+          84.89481065153402,
+          96.20681929318337,
+          96.20681939458143,
+          96.20681942707627,
+          96.20681944157161,
+          11.312008585512809
+        ],
+        "systemic_mean_ml_s": 106.11851387380516,
+        "pulmonary_mean_ml_s": 120.25852424322679,
+        "shunt_mean_ml_s": 14.14001073189101,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -3.6246937895612064e-07,
+        "difference_from_4ms_trapezoid_ml_s": [
+          -7.226729064768733e-05,
+          -5.4753503533788717e-05,
+          2.3125732894868634e-05
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "nominal",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "standard",
+            "data/circuit-integrated-transfers-v1/nominal-closed-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3231955409864895,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "121a924f6c33309e918e238817f2b16df450ebbc779ae8d6199a3e511581f108",
+          "resource_passed": true,
+          "trajectory_sha256": "d67f4d7d923ecec8d2c5e3f7e83ee5ae1bc5773e68b1e27b639d1d065ff99fb2",
+          "diagnostics": "accepted_steps=158553 rejected_steps=35420 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "nominal",
+            "closed",
+            "refined",
+            "data/circuit-integrated-transfers-v1/nominal-closed-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5150117120065261,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "d1bce5ccdfd5f8574b92704d884a4d073715004f10bd49b91ad2a0cd7b70e088",
+          "resource_passed": true,
+          "trajectory_sha256": "8b3fa77793ee84c25b7b2f79d56a462e1c33a0ca1bb8a446d08cafe8606c6127",
+          "diagnostics": "accepted_steps=274396 rejected_steps=40734 links=8"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.000980468455144838,
+        "max_node_balance_residual_ml": 3.456323938166861e-08,
+        "volume_drift": 3.697042672001771e-14,
+        "cycle_difference": 3.296209209187219e-08,
+        "archived_volume_tolerance_fraction": 0.00035459089974094283,
+        "volume_refinement_tolerance_fraction": 0.000382058444543271,
+        "transfer_refinement_tolerance_fraction": 0.00036542895286562353,
+        "reference_refinement_tolerance_fraction": 0.02171266901664956,
+        "reference_agreement_tolerance_fraction": 0.0019618384546651545,
+        "reference_wall_s": 0.38910387697978877,
+        "reference_sha256": "aba1d5f131300f8a8cdc034cb193099e491512f4aae397a08d8da0f76da953f0",
+        "cycle_edge_transfer_ml": [
+          88.2177123075062,
+          88.21771233256253,
+          88.21770930490803,
+          88.21770909599181,
+          88.21770821472451,
+          88.21770857307675,
+          88.21771006408547,
+          88.21771091005459
+        ],
+        "systemic_mean_ml_s": 110.27214041570315,
+        "pulmonary_mean_ml_s": 110.27213571634593,
+        "shunt_mean_ml_s": 0.0,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -4.699357219806188e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          8.232613048164694e-05,
+          3.94485088293095e-05,
+          0.0
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "baseline",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "standard",
+            "data/circuit-integrated-transfers-v1/high-baseline-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.3336972869874444,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "c0e06326fbca6e7e4ca333a5878f726ab81e8c53d23b01bea04bdd1c0e82fba2",
+          "resource_passed": true,
+          "trajectory_sha256": "c4430b755b4d90c177fa2c97d102521dfe4966e787c43b2529e10f06067716df",
+          "diagnostics": "accepted_steps=161999 rejected_steps=35251 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "baseline",
+            "refined",
+            "data/circuit-integrated-transfers-v1/high-baseline-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5355215499876067,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "74c36f3d61b26b20d7f3ba1ecd2b928b536f53a345c326a1a38e9c24669f6f4b",
+          "resource_passed": true,
+          "trajectory_sha256": "70968e6c4e584f0e2b262c89df821d63bbdf644956af7f80943289555e0ceda4",
+          "diagnostics": "accepted_steps=277728 rejected_steps=39327 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0006193255063635645,
+        "max_node_balance_residual_ml": 2.442183344442128e-08,
+        "volume_drift": 1.3655743202889425e-13,
+        "cycle_difference": 3.8221354775207024e-08,
+        "archived_volume_tolerance_fraction": 0.00025388828584218734,
+        "volume_refinement_tolerance_fraction": 0.0003819932253179185,
+        "transfer_refinement_tolerance_fraction": 0.00035081085749402334,
+        "reference_refinement_tolerance_fraction": 0.00842630118612807,
+        "reference_agreement_tolerance_fraction": 0.0033115667768437917,
+        "reference_wall_s": 0.41544831698411144,
+        "reference_sha256": "2669c22256b84c9be7ffc94146acf624e314b921523380423229d6bb9e427058",
+        "cycle_edge_transfer_ml": [
+          72.86629490099726,
+          72.86629531850357,
+          72.86629458362613,
+          72.86629452668558,
+          114.25269272161836,
+          114.25269224252243,
+          114.25269260544046,
+          114.25269283674156,
+          41.386398479875
+        ],
+        "systemic_mean_ml_s": 91.08286914812946,
+        "pulmonary_mean_ml_s": 142.81586530315303,
+        "shunt_mean_ml_s": 51.73299809984375,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -1.94482017690234e-06,
+        "difference_from_4ms_trapezoid_ml_s": [
+          9.853845877216827e-05,
+          -2.8979808462281653e-05,
+          -0.0002133917492201931
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "partial",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "standard",
+            "data/circuit-integrated-transfers-v1/high-partial-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.34347079499275424,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "45baefeb793b4656925449499bb569661f0a6bb46caf3f596c9cdfc7ea57deee",
+          "resource_passed": true,
+          "trajectory_sha256": "d95962b0ed1cf77354952dd5fed88e2fcb1e52f32fb590b6d844acf47449196a",
+          "diagnostics": "accepted_steps=160768 rejected_steps=37708 links=9"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "partial",
+            "refined",
+            "data/circuit-integrated-transfers-v1/high-partial-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5350909359985963,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "aca4f4667554ba67c1258eba368df8ed76deed99709bbe7d4c81fed45d0e7d28",
+          "resource_passed": true,
+          "trajectory_sha256": "042880c19ad235cc28a11a154332d41596951c21cc1b8fb06fbd991d93542447",
+          "diagnostics": "accepted_steps=276795 rejected_steps=41632 links=9"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0008204242384742234,
+        "max_node_balance_residual_ml": 2.8932600315556556e-08,
+        "volume_drift": 8.659739592076221e-14,
+        "cycle_difference": 8.710104117534291e-08,
+        "archived_volume_tolerance_fraction": 0.0002563936623351661,
+        "volume_refinement_tolerance_fraction": 0.00030668332399248847,
+        "transfer_refinement_tolerance_fraction": 0.00039753364690000095,
+        "reference_refinement_tolerance_fraction": 0.008153631785428904,
+        "reference_agreement_tolerance_fraction": 0.0027883878386646506,
+        "reference_wall_s": 0.4162276420101989,
+        "reference_sha256": "292d03a15e2ad8ee3bc245143062e3eba26ec98e2064c6818a6ae4e0d7e54c02",
+        "cycle_edge_transfer_ml": [
+          80.39278400481798,
+          80.39278396661243,
+          80.39278369675884,
+          80.39278370671616,
+          92.96001277774025,
+          92.96001195847198,
+          92.96001213297129,
+          92.96001227033362,
+          12.567228757882217
+        ],
+        "systemic_mean_ml_s": 100.49097995826553,
+        "pulmonary_mean_ml_s": 116.20001494808997,
+        "shunt_mean_ml_s": 15.70903594735277,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -9.575283250740085e-07,
+        "difference_from_4ms_trapezoid_ml_s": [
+          5.4139792240448514e-05,
+          -0.0001457365241037678,
+          -3.934367304481157e-05
+        ]
+      },
+      "passed": true
+    },
+    {
+      "scenario": "high",
+      "candidate": "closed",
+      "runs": {
+        "standard": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "standard",
+            "data/circuit-integrated-transfers-v1/high-closed-standard.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.42452604600111954,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "2e13516383d380a979c057bf5f58943ef3bce2bd29b7b61e4fbf5eb4c38d349c",
+          "resource_passed": true,
+          "trajectory_sha256": "28fca6a184d29e6655fbbf239a1d63aa4809625e81f85a89bd2a9099c12b59ff",
+          "diagnostics": "accepted_steps=157834 rejected_steps=34915 links=8"
+        },
+        "refined": {
+          "command": [
+            "data/circuit-integrated-transfers-v1/synthetic-shunt",
+            "high",
+            "closed",
+            "refined",
+            "data/circuit-integrated-transfers-v1/high-closed-refined.csv",
+            "transfers"
+          ],
+          "exit_code": 0,
+          "wall_s": 0.5251939709996805,
+          "peak_rss_kib": 26916,
+          "timed_out": false,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "b47a8c51ae2de161c687973ac80dc2573a6ecfc36a41aebc698c289d36f3a990",
+          "resource_passed": true,
+          "trajectory_sha256": "4722030b3191cdecea394139225927ed09b9c36694635e02d167027768a05c51",
+          "diagnostics": "accepted_steps=274385 rejected_steps=41267 links=8"
+        }
+      },
+      "gates": {
+        "shape_and_finite_positive": true,
+        "volume_conservation": true,
+        "periodic": true,
+        "node_balance": true,
+        "archived_volume_agreement": true,
+        "volume_refinement": true,
+        "transfer_refinement": true,
+        "reference_refinement": true,
+        "reference_agreement": true,
+        "resource": true
+      },
+      "metrics": {
+        "max_node_balance_tolerance_fraction": 0.0008340497540952341,
+        "max_node_balance_residual_ml": 2.7969541349648352e-08,
+        "volume_drift": 5.3179682879545e-14,
+        "cycle_difference": 1.0938551708806712e-07,
+        "archived_volume_tolerance_fraction": 0.00022701560596139272,
+        "volume_refinement_tolerance_fraction": 0.0003779579038544517,
+        "transfer_refinement_tolerance_fraction": 0.0002874339192583835,
+        "reference_refinement_tolerance_fraction": 0.012567776713124687,
+        "reference_agreement_tolerance_fraction": 0.001429792838151144,
+        "reference_wall_s": 0.38760341101442464,
+        "reference_sha256": "02d619339768d4e315fbfc0b91d2f1440892f46681a5b0b5f6eb1b150cec8f4f",
+        "cycle_edge_transfer_ml": [
+          83.89254320648882,
+          83.89254431439426,
+          83.89254456282053,
+          83.89254659379316,
+          83.89254302150484,
+          83.89254353258906,
+          83.89254348628583,
+          83.89254343632578
+        ],
+        "systemic_mean_ml_s": 104.86568039299281,
+        "pulmonary_mean_ml_s": 104.86567941573632,
+        "shunt_mean_ml_s": 0.0,
+        "pulmonary_minus_systemic_minus_shunt_ml_s": -9.772564908416825e-07,
+        "difference_from_4ms_trapezoid_ml_s": [
+          5.876263317361463e-05,
+          -0.0001353480692642961,
+          0.0
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "wall_s": 14.435542844003066,
+  "output_bytes": 5903637,
+  "audit_peak_rss_kib": 687728,
+  "clinical_acceptance": false
+}

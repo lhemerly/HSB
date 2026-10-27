@@ -1,7 +1,7 @@
 //! Execute one bounded synthetic case; no inputs from patients or prior fits.
 #[cfg(feature = "gpu")]
 use hemo_solver_3d::gpu::GpuSolver;
-use hemo_solver_3d::{Acceptance, Config, State};
+use hemo_solver_3d::{Acceptance, Config, DIRECTIONS, Q, State, WEIGHTS};
 use serde_json::{Value, json};
 use std::{
     fs::{self, File},
@@ -41,8 +41,13 @@ fn execute(
     out: &Path,
 ) -> Result<Value, Box<dyn std::error::Error>> {
     let total = Instant::now();
-    if !matches!(case, "channel" | "shear" | "nonuniform" | "beltrami")
-        || ![8, 16, 32].contains(&n)
+    let holdout = matches!(case, "holdout-control" | "holdout-continuity");
+    if !matches!(case, "channel" | "shear" | "nonuniform" | "beltrami") && !holdout
+        || !(if holdout {
+            [12, 24, 48].contains(&n)
+        } else {
+            [8, 16, 32].contains(&n)
+        })
         || !matches!(backend, "cpu" | "vulkan")
         || steps == 0
         || (case == "nonuniform" && (n != 8 || steps != 1))
@@ -52,6 +57,7 @@ fn execute(
     let interval = match case {
         "channel" => 0.2 / (steps as f64),
         "shear" | "beltrami" => 0.05 / (steps as f64),
+        "holdout-control" | "holdout-continuity" => 0.04 / (steps as f64),
         _ => 0.2 / 91.,
     };
     let config = Config {
@@ -60,12 +66,12 @@ fn execute(
         timestep_s: interval,
         density_kg_m3: 1060.,
         dynamic_viscosity_pa_s: 0.004,
-        acceleration_x_m_s2: if matches!(case, "shear" | "beltrami") {
+        acceleration_x_m_s2: if matches!(case, "shear" | "beltrami") || holdout {
             0.
         } else {
             100. / 1060.
         },
-        wall_y: !matches!(case, "shear" | "beltrami"),
+        wall_y: !(matches!(case, "shear" | "beltrami") || holdout),
     };
     let begin = Instant::now();
     let mut density = Vec::with_capacity(n * n * n);
@@ -77,10 +83,10 @@ fn execute(
                     [x, y, z].map(|v| 2. * std::f64::consts::PI * (v as f64 + 0.5) / (n as f64));
                 let v = match case {
                     "shear" => [0.01 * angles[1].sin() * angles[2].sin(), 0., 0.],
-                    "beltrami" => [
-                        0.005 * (angles[2].sin() + angles[1].cos()),
-                        0.005 * (angles[0].sin() + angles[2].cos()),
-                        0.005 * (angles[1].sin() + angles[0].cos()),
+                    "beltrami" | "holdout-control" | "holdout-continuity" => [
+                        (if holdout { 0.006 } else { 0.005 }) * (angles[2].sin() + angles[1].cos()),
+                        (if holdout { 0.006 } else { 0.005 }) * (angles[0].sin() + angles[2].cos()),
+                        (if holdout { 0.006 } else { 0.005 }) * (angles[1].sin() + angles[0].cos()),
                     ],
                     "nonuniform" => [
                         0.001 * angles[1].sin(),
@@ -91,10 +97,11 @@ fn execute(
                 };
                 let rho = match case {
                     "nonuniform" => 1. + 0.002 * (angles[0] + 2. * angles[1] - angles[2]).sin(),
-                    "beltrami" => {
+                    "beltrami" | "holdout-control" | "holdout-continuity" => {
+                        let amplitude: f64 = if holdout { 0.006 } else { 0.005 };
                         1. - 1.5
                             * (config.timestep_s / config.spacing_m).powi(2)
-                            * (v.iter().map(|x| x * x).sum::<f64>() - 3. * 0.005f64.powi(2))
+                            * (v.iter().map(|x| x * x).sum::<f64>() - 3. * amplitude.powi(2))
                     }
                     _ => 1.,
                 };
@@ -103,7 +110,46 @@ fn execute(
             }
         }
     }
-    let initial = State::initialize(config.clone(), &density, &velocity)?;
+    let equilibrium = State::initialize(config.clone(), &density, &velocity)?;
+    let initial = if case == "holdout-continuity" {
+        let mut populations = equilibrium.populations().to_vec();
+        let wave = 2. * std::f64::consts::PI / 0.004;
+        let scale = config.timestep_s / config.spacing_m;
+        let viscosity = config.dynamic_viscosity_pa_s / config.density_kg_m3;
+        for z in 0..n {
+            for y in 0..n {
+                for x in 0..n {
+                    let index = (z * n + y) * n + x;
+                    let [ax, ay, az] =
+                        [x, y, z].map(|i| 2. * std::f64::consts::PI * (i as f64 + 0.5) / n as f64);
+                    let a = 0.006 * wave;
+                    let gradient = [
+                        [0., -a * ay.sin(), a * az.cos()],
+                        [a * ax.cos(), 0., -a * az.sin()],
+                        [-a * ax.sin(), a * ay.cos(), 0.],
+                    ];
+                    let grad_rho = std::array::from_fn::<_, 3, _>(|j| {
+                        -3. * scale.powi(2)
+                            * (0..3)
+                                .map(|i| velocity[index][i] * gradient[i][j])
+                                .sum::<f64>()
+                    });
+                    let correction = grad_rho.map(|v| -viscosity * v / density[index]);
+                    for q in 0..Q {
+                        let dot = (0..3)
+                            .map(|axis| DIRECTIONS[q][axis] as f64 * correction[axis])
+                            .sum::<f64>();
+                        let increment = 3. * f64::from(WEIGHTS[q]) * density[index] * scale * dot;
+                        populations[index * Q + q] =
+                            (f64::from(populations[index * Q + q]) + increment) as f32;
+                    }
+                }
+            }
+        }
+        State::from_populations(config.clone(), populations, 0)?
+    } else {
+        equilibrium
+    };
     let initial_setup = begin.elapsed().as_secs_f64();
     write_f32(&out.join("initial.f32"), initial.populations())?;
     let (trial, identity, timings) = if backend == "cpu" {
