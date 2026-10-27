@@ -1,0 +1,288 @@
+{
+  "schema": "hemo-beltrami-velocity-pressure-v1",
+  "formulation_checks": {
+    "analytic": true,
+    "direct_analytic": true,
+    "direct_archived_8_cpu": true,
+    "all_runs": true,
+    "poisson_residuals": true,
+    "projected_divergence": true,
+    "finite_results": true
+  },
+  "passed": true,
+  "analytic": [
+    {
+      "n": 8,
+      "velocity_error": 2.7843027474734345e-16,
+      "pressure_error": 6.652468798376857e-16,
+      "poisson_residual": 1.2744843189547934e-15,
+      "divergence_normalized": 0.0
+    },
+    {
+      "n": 16,
+      "velocity_error": 2.53654146972952e-16,
+      "pressure_error": 4.519561568025095e-16,
+      "poisson_residual": 6.11145098571019e-15,
+      "divergence_normalized": 0.0
+    },
+    {
+      "n": 32,
+      "velocity_error": 2.0633073930165096e-16,
+      "pressure_error": 4.451310216034733e-16,
+      "poisson_residual": 2.7058826560788208e-14,
+      "divergence_normalized": 0.0
+    }
+  ],
+  "direct_analytic": {
+    "velocity_error": 1.5983712892523927e-15,
+    "pressure_error": 3.0046280382653813e-15
+  },
+  "direct_archived_8_cpu": {
+    "velocity_error": 8.359543222588183e-16,
+    "pressure_error": 1.952304315830538e-15
+  },
+  "runs": [
+    {
+      "name": "beltrami-8-23-cpu",
+      "n": 8,
+      "steps": 23,
+      "backend": "CPU",
+      "velocity_error_before_projection": 0.07380896104810285,
+      "velocity_error_after_projection": 0.07380229523304868,
+      "velocity_projection_filter_change": 0.001070981598509103,
+      "eos_pressure_error": 0.03985661906057704,
+      "poisson_pressure_error": 0.14201567184916533,
+      "poisson_vs_eos_difference_over_reference": 0.11030128205713799,
+      "poisson_residual": 1.248106172928334e-15,
+      "projected_divergence_normalized": 1.2511419431803931e-18,
+      "max_imaginary": 0.0,
+      "pressure_sha256": "cbdb0cda5778193f605dbf154c01a7d545fb818c09ddec5fe09bc498411655de",
+      "velocity_sha256": "0fa0269ab9b38e0c23721837dced566139196e4507aa5a4b48851422f826281b",
+      "input_velocity_sha256": "aa1a202be648474eb523842fa7d50784d67f92e7537583353ba42e68cdf309ae",
+      "input_density_sha256": "50556fa5ea9d09bfbf305c1d8eaba01baa1fe11f49a252dd7c74e8157ae30dd1"
+    },
+    {
+      "name": "beltrami-8-23-vulkan",
+      "n": 8,
+      "steps": 23,
+      "backend": "hardware GPU",
+      "velocity_error_before_projection": 0.07380828590689893,
+      "velocity_error_after_projection": 0.07380160931516377,
+      "velocity_projection_filter_change": 0.001071841244792272,
+      "eos_pressure_error": 0.03986019367628707,
+      "poisson_pressure_error": 0.1420143713069327,
+      "poisson_vs_eos_difference_over_reference": 0.11029070371979148,
+      "poisson_residual": 1.3697588667513377e-15,
+      "projected_divergence_normalized": 1.1315798176577164e-18,
+      "max_imaginary": 0.0,
+      "pressure_sha256": "732e135db3983fe31c68e089f3de88a6c73e48a1ff398b5b728810b644f16dfb",
+      "velocity_sha256": "4d9450db31992341d3f14634bacee1acd25e5824045e4b5f5aa684679d0f3259",
+      "input_velocity_sha256": "a11d4bcdc4413272e0b1bada9e4eb7903f8456cb4675d85d1b0d02d724490f6f",
+      "input_density_sha256": "1b0f4b18106bf618d3ae8157c1bfaffdd85114f6e19f0ab166ab3d417c68fa35"
+    },
+    {
+      "name": "beltrami-16-91-cpu",
+      "n": 16,
+      "steps": 91,
+      "backend": "CPU",
+      "velocity_error_before_projection": 0.018180638254103806,
+      "velocity_error_after_projection": 0.018177881409925323,
+      "velocity_projection_filter_change": 0.000322460290323495,
+      "eos_pressure_error": 0.048968332105799796,
+      "poisson_pressure_error": 0.035980573803246374,
+      "poisson_vs_eos_difference_over_reference": 0.014944988570972411,
+      "poisson_residual": 6.849874557400629e-15,
+      "projected_divergence_normalized": 2.724444676261379e-19,
+      "max_imaginary": 4.049245275139261e-18,
+      "pressure_sha256": "b15ad8f01a7aeeeccab0a194c0dd69c3572a36c2fee83da03f6965ee2a128a27",
+      "velocity_sha256": "cebfa148ad7893f3bd80e9ba23697d2060b44654a02e04472136b19b12b28eec",
+      "input_velocity_sha256": "18b0e7b3c86017b60daf3e35b54cdebc6da642f5de281b87bb0c560831cbb062",
+      "input_density_sha256": "7fd679d91803f183da6c7baed386b697e0ba59beb22fb5089b23aaa52f0de4c3"
+    },
+    {
+      "name": "beltrami-16-91-vulkan",
+      "n": 16,
+      "steps": 91,
+      "backend": "hardware GPU",
+      "velocity_error_before_projection": 0.018178232636167753,
+      "velocity_error_after_projection": 0.018175489792891873,
+      "velocity_projection_filter_change": 0.0003216184209015439,
+      "eos_pressure_error": 0.04927161045306769,
+      "poisson_pressure_error": 0.03597571216214227,
+      "poisson_vs_eos_difference_over_reference": 0.015248855845195067,
+      "poisson_residual": 7.224222528398415e-15,
+      "projected_divergence_normalized": 3.098877388964135e-19,
+      "max_imaginary": 5.608507637965743e-18,
+      "pressure_sha256": "64e03a74d95fee440f7db37f28d9ee550503482aafdcd955a64dd11862ded213",
+      "velocity_sha256": "84417b154ebe1ea952bad7aa072cdcd9c0adbac31a410afbdd4a8a99b18f3d6e",
+      "input_velocity_sha256": "f508931b67dd8d8f35764ee09b29bfb8eb3cd86215d41d13b401518b6898c396",
+      "input_density_sha256": "7e8bcd9cd816f0f6795b9cc644815654090fb8c6df1be6e72ff8e234983f646b"
+    },
+    {
+      "name": "beltrami-32-363-cpu",
+      "n": 32,
+      "steps": 363,
+      "backend": "CPU",
+      "velocity_error_before_projection": 0.004522888413360795,
+      "velocity_error_after_projection": 0.004522483794737998,
+      "velocity_projection_filter_change": 6.077215868595469e-05,
+      "eos_pressure_error": 0.013013309320673669,
+      "poisson_pressure_error": 0.009013949227393698,
+      "poisson_vs_eos_difference_over_reference": 0.02075521139926855,
+      "poisson_residual": 2.954319605878265e-14,
+      "projected_divergence_normalized": 6.597307780699276e-20,
+      "max_imaginary": 4.9214453772417245e-18,
+      "pressure_sha256": "94f5d52970c9c1c1ce41c31f2bdabbf2116eca6754112550d1ef4cd7f1e980ab",
+      "velocity_sha256": "3958b1e70797e076fcb321824f7ef44cd06b9fc102e736a0d0c0fbc321a67a6f",
+      "input_velocity_sha256": "74b1ca18d6f37d5c241c9973bcad1b764650f9ded2ea277cf34420901cefe433",
+      "input_density_sha256": "b32e0983999ccb6e6ff924d22930914c0d18769a2ec240efea99d5c9a0cdd34e"
+    },
+    {
+      "name": "beltrami-32-363-vulkan",
+      "n": 32,
+      "steps": 363,
+      "backend": "hardware GPU",
+      "velocity_error_before_projection": 0.004520872463907803,
+      "velocity_error_after_projection": 0.004520447387846463,
+      "velocity_projection_filter_change": 6.227544749278368e-05,
+      "eos_pressure_error": 0.01280906524974183,
+      "poisson_pressure_error": 0.009008105259311837,
+      "poisson_vs_eos_difference_over_reference": 0.020617413304897952,
+      "poisson_residual": 2.9529497378575614e-14,
+      "projected_divergence_normalized": 5.81083396420915e-20,
+      "max_imaginary": 6.387843371567242e-18,
+      "pressure_sha256": "62c1ca6941a13c7181f730d292968819b95f9973484c5ad556061044c9300cbc",
+      "velocity_sha256": "b51c191dd493d471e15a3028de85cb4e036d939c182525ae960912127ada087b",
+      "input_velocity_sha256": "8789ad48aee0c9727b8c84c4bd6c0d550957b7d26beda816c6c27a1a982790aa",
+      "input_density_sha256": "84d47266798269119305689683f6dfd4c4eff37f2b37cc4e7a9a9a4c808611b2"
+    },
+    {
+      "name": "beltrami-16-182-cpu",
+      "n": 16,
+      "steps": 182,
+      "backend": "CPU",
+      "velocity_error_before_projection": 0.018751105991276863,
+      "velocity_error_after_projection": 0.018750969626198873,
+      "velocity_projection_filter_change": 7.287859394649286e-05,
+      "eos_pressure_error": 0.011064880294269129,
+      "poisson_pressure_error": 0.03713871519268823,
+      "poisson_vs_eos_difference_over_reference": 0.031692246084750325,
+      "poisson_residual": 6.5869635134047144e-15,
+      "projected_divergence_normalized": 6.989900613316503e-20,
+      "max_imaginary": 4.208442286828502e-18,
+      "pressure_sha256": "9bb4088e1696ef9611687c2bf6287abbf7e5a20f0697f9b300c1a5377874556c",
+      "velocity_sha256": "4d002d9291c237be77cb86c192512aea0f19aae7fc1d7480eb07affa488c41bb",
+      "input_velocity_sha256": "1be43c35569735dcd4f9472f29ad43ee15a8c8216aa220575c9b5615f7a45d0b",
+      "input_density_sha256": "b80a67e551feab379fffc4c141e7380f4cf1b923e8c33ec3ed4b98687b5573e9"
+    },
+    {
+      "name": "beltrami-16-182-vulkan",
+      "n": 16,
+      "steps": 182,
+      "backend": "hardware GPU",
+      "velocity_error_before_projection": 0.018745427321360766,
+      "velocity_error_after_projection": 0.01874529315725367,
+      "velocity_projection_filter_change": 7.227669793768494e-05,
+      "eos_pressure_error": 0.010883799637223175,
+      "poisson_pressure_error": 0.03712729290302649,
+      "poisson_vs_eos_difference_over_reference": 0.03259568169685132,
+      "poisson_residual": 6.689371828059278e-15,
+      "projected_divergence_normalized": 6.511955290035544e-20,
+      "max_imaginary": 6.4733667344044065e-18,
+      "pressure_sha256": "a0eca6409d7b14e49357a723704c8ca7c4c263f100ef4c5c14979c72480b5f17",
+      "velocity_sha256": "816f85782945832fe211f83701600385cdb026038e6fb0fce25870f8fec332d2",
+      "input_velocity_sha256": "70a698205fb46b56677bee6b380f0fdc2194b463257cbe4bbcc7540711a20828",
+      "input_density_sha256": "986e33fe3d9b67d5b8d6634a1b2f8ad8ab3f078d290137d0c48ad01433365e09"
+    },
+    {
+      "name": "beltrami-16-364-cpu",
+      "n": 16,
+      "steps": 364,
+      "backend": "CPU",
+      "velocity_error_before_projection": 0.01886986617081527,
+      "velocity_error_after_projection": 0.018869785403273,
+      "velocity_projection_filter_change": 5.627178885368613e-05,
+      "eos_pressure_error": 0.04910258707398337,
+      "poisson_pressure_error": 0.03737806050769553,
+      "poisson_vs_eos_difference_over_reference": 0.043337507631828295,
+      "poisson_residual": 6.8841536086051675e-15,
+      "projected_divergence_normalized": 9.070768361863948e-20,
+      "max_imaginary": 4.092142525772156e-18,
+      "pressure_sha256": "f47761f43092d2382e8ef29a6d9c0c303fef04390f54966bf098c984dc1d8145",
+      "velocity_sha256": "7dd718eba1e80eb745122117b256dc948f16e1e071199b0e4446d86f3ffe5fe6",
+      "input_velocity_sha256": "3a9f91eb5478c5c97cf609a0b08d66f76b99b987e7346d16c6313f52a7d8d79f",
+      "input_density_sha256": "1cb9c19543f06f2f49edfefccfb765b38bb1e85e336ad038d63865a9b1aefdb9"
+    },
+    {
+      "name": "beltrami-16-364-vulkan",
+      "n": 16,
+      "steps": 364,
+      "backend": "hardware GPU",
+      "velocity_error_before_projection": 0.0188573311677665,
+      "velocity_error_after_projection": 0.01885725378049653,
+      "velocity_projection_filter_change": 5.5062664991743246e-05,
+      "eos_pressure_error": 0.04608506777910009,
+      "poisson_pressure_error": 0.03735346717864755,
+      "poisson_vs_eos_difference_over_reference": 0.0399936781011696,
+      "poisson_residual": 6.75847421752963e-15,
+      "projected_divergence_normalized": 8.981375402798156e-20,
+      "max_imaginary": 4.251394828647556e-18,
+      "pressure_sha256": "6291337f0c94021871ca9d679d6e07f05b502c848e92aba7c4b3d34f570235e3",
+      "velocity_sha256": "25ba524e14ec2c805a80bc2f7991acf25176597cadb366d5138e9cd3b97e8f69",
+      "input_velocity_sha256": "5a180d6559fe46acdcb04061c20bc256b4716f41ee91d65550485dda17a06ef8",
+      "input_density_sha256": "4e53f898b815a07beba7872570458a5a9e72d8fe085a2397f05464b70d5d5203"
+    }
+  ],
+  "comparisons": {
+    "8-cpu-vulkan": {
+      "eos": 0.0004264684994589468,
+      "pressure": 1.5366443706296801e-06
+    },
+    "16-cpu-vulkan": {
+      "eos": 0.0016988188011099305,
+      "pressure": 5.049309826413096e-06
+    },
+    "32-cpu-vulkan": {
+      "eos": 0.007610175442264583,
+      "pressure": 1.1660546694277215e-05
+    },
+    "cpu-time_sensitivity": {
+      "eos": [
+        0.044236266988840936,
+        0.04613641703385495
+      ],
+      "pressure": [
+        0.0011610665077790526,
+        0.0002402066562411442
+      ]
+    },
+    "vulkan-time_sensitivity": {
+      "eos": [
+        0.04552145627254526,
+        0.043908212021739904
+      ],
+      "pressure": [
+        0.00115452963262043,
+        0.0002270139266481249
+      ]
+    }
+  },
+  "source_sha256": {
+    "scripts/periodic_velocity_pressure.py": "d41143fdc7784201c28a1b0a8e4bd0b115256f20a2fd4ed589dbfd3a0b854228",
+    "scripts/direct_periodic_velocity_pressure.py": "2c7551bc398330ace2d2fc5a37369fdbc9031f8fd5943ebafe8bfcb8f354b327",
+    "scripts/diagnose_beltrami_velocity_pressure.py": "e20188552d1cd5d3e5fa304bea4428cdcc291550460504f6dcf9693d17e15637",
+    "scripts/audit_beltrami_flow.py": "5d259caf4ef549bc5a87f42130f155456cfebade1fae1985b1860ab80a4cb0ee",
+    "scripts/audit_direct_flow_benchmark.py": "4def4a187362b54d6ccaeb04ab6995ecebc7cfca44a680896bfd16d71cc4ea1b",
+    "docs/beltrami-velocity-pressure-diagnostic-plan.md": "8206b6947cbab7c54c07f226e5be9069383dc0e450ce623aa0611db2aabfaed6"
+  },
+  "frozen_benchmark_sha256": "e2987b5d12fdfffd7f5a66b3e90225c0b2e461005b1a8d0634e4a24021f0541e",
+  "frozen_audit_sha256": "848c6e642827cdf582a052983dcbae363a5017c739608e540bf8f4bfa30080bd",
+  "wall_s": 0.20069263500045054,
+  "max_rss_kib": 60840,
+  "python": "3.14.7 (main, Aug 14 2026, 06:38:32) [GCC 16.2.1 20260810]",
+  "numpy": "2.5.3",
+  "platform": "Linux-7.2.6-1-cachyos-x86_64-with-glibc2.44",
+  "scope": "post-processing of observed synthetic periodic fields; not a solver correction or pressure-boundary solution",
+  "original_benchmark_still_failed": true,
+  "clinical_acceptance": false
+}

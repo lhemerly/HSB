@@ -9,7 +9,10 @@ use hemo_solver_3d::pressure_channel::gpu::PressureChannelGpu;
 /// if the device does not support timestamps. Wall time also includes host work.
 #[derive(Clone, Debug, Default)]
 pub struct CouplingGpuTiming {
+    /// Complete streaming/collision/boundary trials.
     pub channel_trials: usize,
+    /// Compact boundary-only operations after accepted probes.
+    pub boundary_retargets: usize,
     pub input_setup_seconds: f64,
     pub solve_seconds: f64,
     pub readback_seconds: f64,
@@ -33,16 +36,8 @@ impl<'a> VulkanBackend<'a> {
     pub(super) fn into_timing(self) -> CouplingGpuTiming {
         self.timing
     }
-}
-impl ChannelBackend for VulkanBackend<'_> {
-    fn trial(
-        &mut self,
-        channel: &PressureChannelState,
-        sample: PressureSample,
-        cancelled: &(impl Fn() -> bool + Sync),
-    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
-        let (trial, timing) = self.gpu.trial(channel, &[sample], cancelled)?;
-        self.timing.channel_trials += 1;
+
+    fn record(&mut self, timing: hemo_solver_3d::pressure_channel::gpu::Timing) {
         self.timing.input_setup_seconds += timing.input_setup_seconds;
         self.timing.solve_seconds += timing.solve_seconds;
         self.timing.readback_seconds += timing.readback_seconds;
@@ -54,6 +49,31 @@ impl ChannelBackend for VulkanBackend<'_> {
             (Some(a), Some(b)) => Some(a + b),
             _ => None,
         };
+    }
+}
+impl ChannelBackend for VulkanBackend<'_> {
+    fn trial(
+        &mut self,
+        channel: &PressureChannelState,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+        let (trial, timing) = self.gpu.trial(channel, &[sample], cancelled)?;
+        self.timing.channel_trials += 1;
+        self.record(timing);
+        Ok(trial)
+    }
+
+    fn correct(
+        &mut self,
+        _channel: &PressureChannelState,
+        probe: PressureChannelTrial,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+        let (trial, timing) = self.gpu.retarget(probe, sample, cancelled)?;
+        self.timing.boundary_retargets += 1;
+        self.record(timing);
         Ok(trial)
     }
 }

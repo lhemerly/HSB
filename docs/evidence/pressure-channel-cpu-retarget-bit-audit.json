@@ -1,0 +1,97 @@
+{
+  "schema": "pressure-channel-cpu-retarget-bit-audit-v1",
+  "passed": true,
+  "cases": {
+    "coarse-old-1": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "coarse-new-1": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "coarse-new-2": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "coarse-old-2": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "coarse-old-3": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "coarse-new-3": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "fine-old-1": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    },
+    "fine-new-1": {
+      "passed": true,
+      "checks": {
+        "numeric_bits": true,
+        "report_hash": true,
+        "prior_report_hash": true,
+        "initial_field": true,
+        "final_field": true
+      },
+      "first_differences": []
+    }
+  },
+  "campaign_sha256": "35e051d79d81b5c1a2dcfba3262c06c30dd26bb10e37d939fe8532a53a2bf8c8",
+  "prior_campaign_sha256": "dfe70fa2367892f467a69e3e275ff52bfc311d189cdb4a7bdf7a75ddd267f8ab",
+  "audit_sha256": "57b014159b04b8057491d8595b17e9ceda5a5b2037d0e1a7da471c108af43a90"
+}

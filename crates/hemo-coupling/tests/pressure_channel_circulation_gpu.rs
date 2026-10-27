@@ -19,7 +19,8 @@ fn gpu_joint_transaction_restart_limits_and_rollback() {
     let (trial, timing) = state
         .trial_vulkan(&gpu, 4, fixture::limits(), fixture::budget(), |_| false)
         .unwrap();
-    assert_eq!(timing.channel_trials, 8);
+    assert_eq!(timing.channel_trials, 4);
+    assert_eq!(timing.boundary_retargets, 4);
     for (a, b) in cpu.steps.iter().zip(&trial.steps) {
         for i in 0..2 {
             assert!(

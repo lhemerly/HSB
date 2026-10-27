@@ -1,0 +1,830 @@
+{
+  "schema": "pressure-channel-circulation-spatial-audit-v1",
+  "passed": true,
+  "scientific_passed": true,
+  "checks": {
+    "source": true,
+    "binary": true,
+    "prior": true,
+    "reference": true,
+    "build": true,
+    "row_count": true,
+    "earlier_failure": true,
+    "beltrami_failure": true,
+    "no_issues": true,
+    "ledgers": true,
+    "pressure": true,
+    "ports": true,
+    "fields": true,
+    "initial": true,
+    "budget": true
+  },
+  "issues": [],
+  "peak": {
+    "channel_ledger_kg": 6.691356757926971e-21,
+    "global_ledger_kg": 0.0,
+    "network_ledger_m3": 0.0,
+    "circuit_ledger_m3": 2.67741820671164e-20,
+    "pressure_pa": 0.0,
+    "port_resistance_pa": 9.92011638223378e-07,
+    "field_mass_kg": 1.3017202333404088e-17,
+    "vessel_volume_m3": 7.940933880509066e-23,
+    "source_relative": 3.704464705236907e-10,
+    "initial_pressure_error_pa": 7.75963415744485e-09,
+    "initial_speed_m_s": 0.0
+  },
+  "computed": {
+    "coarse": {
+      "checks": {
+        "cpu_steps": true,
+        "cpu_source": true,
+        "cpu_trace": true,
+        "cpu_reference": true,
+        "cpu_prior": true,
+        "vulkan_steps": true,
+        "vulkan_source": true,
+        "vulkan_trace": true,
+        "vulkan_reference": true,
+        "vulkan_prior": true,
+        "geometry": true,
+        "initial": true,
+        "positive_final": true,
+        "same_substeps": true,
+        "parity": true,
+        "hardware": true,
+        "gpu_trials": true
+      },
+      "parity": {
+        "p": 1.2498101254174434e-07,
+        "q": 3.7100569168667005e-06,
+        "v": 1.621738713980789e-08,
+        "final_pressure": 5.4123754143083505e-06,
+        "final_velocity_l2": 2.9072998532558415e-06,
+        "final_area": 7.89106246287017e-10,
+        "final_vessel_flow": 1.6200409059211892e-08
+      },
+      "source": {
+        "cpu": {
+          "absolute_kg": 1.6831549525022634e-14,
+          "net_kg": -7.648692201200902e-16,
+          "relative": 3.704464705236907e-10
+        },
+        "vulkan": {
+          "absolute_kg": 9.440800032933793e-15,
+          "net_kg": -2.452675483510802e-16,
+          "relative": 2.077830710666886e-10
+        }
+      },
+      "reference": {
+        "cpu": {
+          "pressure_error": 5.5035120411480216e-05,
+          "channel_flow_error": 0.0008116186346326313,
+          "vessel_flow_error": 0.0007444326586547408,
+          "samples": [
+            {
+              "step": 123,
+              "pressure_pa": [
+                0.06928435470533499,
+                0.5364594421209048
+              ],
+              "pressure_difference_pa": -0.4671750874155698,
+              "channel_flow_m3_s": [
+                -4.317989137065305e-08,
+                -4.3233487892750955e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                7.442532552527957e-09,
+                -7.705070049048838e-09
+              ],
+              "reference": {
+                "step": 123,
+                "time_s": 0.03,
+                "midpoint_s": 0.029878048780487804,
+                "pressure_pa": [
+                  0.06929241011770984,
+                  0.5364596248441056
+                ],
+                "pressure_difference_pa": -0.4671672147263958,
+                "channel_flow_m3_s": -4.326105323411631e-08,
+                "vessel_outward_flow_m3_s": [
+                  7.471822315310187e-09,
+                  -7.673704000286082e-09
+                ],
+                "vessel_excess_volume_m3": 2.937851884713395e-12
+              }
+            },
+            {
+              "step": 246,
+              "pressure_pa": [
+                0.08352961538242573,
+                0.5298014382132825
+              ],
+              "pressure_difference_pa": -0.44627182283085676,
+              "channel_flow_m3_s": [
+                -7.907879943415754e-08,
+                -7.911735722399024e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.8791981608973e-08,
+                -1.922543689364121e-08
+              ],
+              "reference": {
+                "step": 246,
+                "time_s": 0.06,
+                "midpoint_s": 0.0598780487804878,
+                "pressure_pa": [
+                  0.08354093495849502,
+                  0.529798856173244
+                ],
+                "pressure_difference_pa": -0.44625792121474894,
+                "channel_flow_m3_s": -7.915392382908366e-08,
+                "vessel_outward_flow_m3_s": [
+                  1.8865140715810764e-08,
+                  -1.917106985512268e-08
+                ],
+                "vessel_excess_volume_m3": 1.1530661403846597e-11
+              }
+            },
+            {
+              "step": 369,
+              "pressure_pa": [
+                0.10056997577760084,
+                0.5218320039149816
+              ],
+              "pressure_difference_pa": -0.4212620281373808,
+              "channel_flow_m3_s": [
+                -1.092339729986881e-07,
+                -1.0929212843324054e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.5889277074938417e-08,
+                -1.6170626147776213e-08
+              ],
+              "reference": {
+                "step": 369,
+                "time_s": 0.09,
+                "midpoint_s": 0.0898780487804878,
+                "pressure_pa": [
+                  0.10059167637221328,
+                  0.5218309014768923
+                ],
+                "pressure_difference_pa": -0.4212392251046789,
+                "channel_flow_m3_s": -1.0931158052625161e-07,
+                "vessel_outward_flow_m3_s": [
+                  1.586251145977768e-08,
+                  -1.609618288191074e-08
+                ],
+                "vessel_excess_volume_m3": 1.973718924627025e-11
+              }
+            },
+            {
+              "step": 492,
+              "pressure_pa": [
+                0.1200224206869896,
+                0.5127437357775744
+              ],
+              "pressure_difference_pa": -0.3927213150905848,
+              "channel_flow_m3_s": [
+                -1.3428513347177646e-07,
+                -1.343401312839909e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                2.1903679726530092e-08,
+                -2.2311587912457447e-08
+              ],
+              "reference": {
+                "step": 492,
+                "time_s": 0.12,
+                "midpoint_s": 0.1198780487804878,
+                "pressure_pa": [
+                  0.1200465305344407,
+                  0.5127412636618667
+                ],
+                "pressure_difference_pa": -0.39269473312742603,
+                "channel_flow_m3_s": -1.3435350075166162e-07,
+                "vessel_outward_flow_m3_s": [
+                  2.193639164615481e-08,
+                  -2.225363047112778e-08
+                ],
+                "vessel_excess_volume_m3": 2.7766593125509325e-11
+              }
+            }
+          ]
+        },
+        "vulkan": {
+          "pressure_error": 5.491013939893847e-05,
+          "channel_flow_error": 0.0008113842491168597,
+          "vessel_flow_error": 0.0007444286455339014,
+          "samples": [
+            {
+              "step": 123,
+              "pressure_pa": [
+                0.06928435550400477,
+                0.5364594417575164
+              ],
+              "pressure_difference_pa": -0.46717508625351156,
+              "channel_flow_m3_s": [
+                -4.317991480920463e-08,
+                -4.3233514533564436e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                7.4425325238977234e-09,
+                -7.705070035522346e-09
+              ],
+              "reference": {
+                "step": 123,
+                "time_s": 0.03,
+                "midpoint_s": 0.029878048780487804,
+                "pressure_pa": [
+                  0.06929241011770984,
+                  0.5364596248441056
+                ],
+                "pressure_difference_pa": -0.4671672147263958,
+                "channel_flow_m3_s": -4.326105323411631e-08,
+                "vessel_outward_flow_m3_s": [
+                  7.471822315310187e-09,
+                  -7.673704000286082e-09
+                ],
+                "vessel_excess_volume_m3": 2.937851884713395e-12
+              }
+            },
+            {
+              "step": 246,
+              "pressure_pa": [
+                0.08352962140404588,
+                0.5298014354493078
+              ],
+              "pressure_difference_pa": -0.44627181404526195,
+              "channel_flow_m3_s": [
+                -7.907889759577809e-08,
+                -7.911745520196855e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.8791981400194994e-08,
+                -1.9225436790710502e-08
+              ],
+              "reference": {
+                "step": 246,
+                "time_s": 0.06,
+                "midpoint_s": 0.0598780487804878,
+                "pressure_pa": [
+                  0.08354093495849502,
+                  0.529798856173244
+                ],
+                "pressure_difference_pa": -0.44625792121474894,
+                "channel_flow_m3_s": -7.915392382908366e-08,
+                "vessel_outward_flow_m3_s": [
+                  1.8865140715810764e-08,
+                  -1.917106985512268e-08
+                ],
+                "vessel_excess_volume_m3": 1.1530661403846597e-11
+              }
+            },
+            {
+              "step": 369,
+              "pressure_pa": [
+                0.10056999319546363,
+                0.5218319955207631
+              ],
+              "pressure_difference_pa": -0.4212620023252995,
+              "channel_flow_m3_s": [
+                -1.0923411835636941e-07,
+                -1.0929229127559808e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.5889276441014278e-08,
+                -1.617062574646413e-08
+              ],
+              "reference": {
+                "step": 369,
+                "time_s": 0.09,
+                "midpoint_s": 0.0898780487804878,
+                "pressure_pa": [
+                  0.10059167637221328,
+                  0.5218309014768923
+                ],
+                "pressure_difference_pa": -0.4212392251046789,
+                "channel_flow_m3_s": -1.0931158052625161e-07,
+                "vessel_outward_flow_m3_s": [
+                  1.586251145977768e-08,
+                  -1.609618288191074e-08
+                ],
+                "vessel_excess_volume_m3": 1.973718924627025e-11
+              }
+            },
+            {
+              "step": 492,
+              "pressure_pa": [
+                0.12002246189615892,
+                0.5127437166209147
+              ],
+              "pressure_difference_pa": -0.3927212547247557,
+              "channel_flow_m3_s": [
+                -1.3428550147153435e-07,
+                -1.3434050228968259e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                2.1903678104791378e-08,
+                -2.2311586713343016e-08
+              ],
+              "reference": {
+                "step": 492,
+                "time_s": 0.12,
+                "midpoint_s": 0.1198780487804878,
+                "pressure_pa": [
+                  0.1200465305344407,
+                  0.5127412636618667
+                ],
+                "pressure_difference_pa": -0.39269473312742603,
+                "channel_flow_m3_s": -1.3435350075166162e-07,
+                "vessel_outward_flow_m3_s": [
+                  2.193639164615481e-08,
+                  -2.225363047112778e-08
+                ],
+                "vessel_excess_volume_m3": 2.7766593125509325e-11
+              }
+            }
+          ]
+        }
+      },
+      "trace": {
+        "cpu": {
+          "count": 7872,
+          "retries": 0,
+          "sum_s": 0.11999999999999988
+        },
+        "vulkan": {
+          "count": 7872,
+          "retries": 0,
+          "sum_s": 0.11999999999999988
+        }
+      }
+    },
+    "fine": {
+      "checks": {
+        "cpu_steps": true,
+        "cpu_source": true,
+        "cpu_trace": true,
+        "cpu_reference": true,
+        "vulkan_steps": true,
+        "vulkan_source": true,
+        "vulkan_trace": true,
+        "vulkan_reference": true,
+        "geometry": true,
+        "initial": true,
+        "positive_final": true,
+        "same_substeps": true,
+        "parity": true,
+        "hardware": true,
+        "gpu_trials": true
+      },
+      "parity": {
+        "p": 1.0233739172392885e-07,
+        "q": 3.738303996055468e-06,
+        "v": 1.2680654669851252e-08,
+        "final_pressure": 1.3692494469170853e-05,
+        "final_velocity_l2": 3.0586817110232755e-06,
+        "final_area": 6.443469979944503e-10,
+        "final_vessel_flow": 1.2663904725668196e-08
+      },
+      "source": {
+        "cpu": {
+          "absolute_kg": 8.438643692461055e-15,
+          "net_kg": 3.439997694698603e-17,
+          "relative": 1.8190487715644436e-10
+        },
+        "vulkan": {
+          "absolute_kg": 4.61868275121624e-15,
+          "net_kg": 3.5026711531216383e-17,
+          "relative": 9.95611319903416e-11
+        }
+      },
+      "reference": {
+        "cpu": {
+          "pressure_error": 1.6404323522209823e-05,
+          "channel_flow_error": 0.00018080666019339186,
+          "vessel_flow_error": 0.000740397816933224,
+          "samples": [
+            {
+              "step": 492,
+              "pressure_pa": [
+                0.06928831602681694,
+                0.5364585776967945
+              ],
+              "pressure_difference_pa": -0.46717026166997755,
+              "channel_flow_m3_s": [
+                -4.33641957526197e-08,
+                -4.336976200327789e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                7.442393810240326e-09,
+                -7.7050392362274e-09
+              ],
+              "reference": {
+                "step": 492,
+                "time_s": 0.03,
+                "midpoint_s": 0.02996951219512195,
+                "pressure_pa": [
+                  0.06929241011770984,
+                  0.5364596248441056
+                ],
+                "pressure_difference_pa": -0.4671672147263958,
+                "channel_flow_m3_s": -4.338021141070729e-08,
+                "vessel_outward_flow_m3_s": [
+                  7.471822315310187e-09,
+                  -7.673704000286082e-09
+                ],
+                "vessel_excess_volume_m3": 2.937851884713395e-12
+              }
+            },
+            {
+              "step": 984,
+              "pressure_pa": [
+                0.08353858483803707,
+                0.5297995564683238
+              ],
+              "pressure_difference_pa": -0.4462609716302867,
+              "channel_flow_m3_s": [
+                -7.923606917214782e-08,
+                -7.924630011682672e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.879167456483791e-08,
+                -1.9225288368807397e-08
+              ],
+              "reference": {
+                "step": 984,
+                "time_s": 0.06,
+                "midpoint_s": 0.05996951219512195,
+                "pressure_pa": [
+                  0.08354093495849502,
+                  0.529798856173244
+                ],
+                "pressure_difference_pa": -0.44625792121474894,
+                "channel_flow_m3_s": -7.925414983816716e-08,
+                "vessel_outward_flow_m3_s": [
+                  1.8865140715810764e-08,
+                  -1.917106985512268e-08
+                ],
+                "vessel_excess_volume_m3": 1.1530661403846597e-11
+              }
+            },
+            {
+              "step": 1476,
+              "pressure_pa": [
+                0.10058375308395205,
+                0.5218293510345525
+              ],
+              "pressure_difference_pa": -0.42124559795060046,
+              "channel_flow_m3_s": [
+                -1.0937926755539954e-07,
+                -1.0939158058769314e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.588878148730362e-08,
+                -1.617022266360406e-08
+              ],
+              "reference": {
+                "step": 1476,
+                "time_s": 0.09,
+                "midpoint_s": 0.08996951219512195,
+                "pressure_pa": [
+                  0.10059167637221328,
+                  0.5218309014768923
+                ],
+                "pressure_difference_pa": -0.4212392251046789,
+                "channel_flow_m3_s": -1.0939551959749763e-07,
+                "vessel_outward_flow_m3_s": [
+                  1.586251145977768e-08,
+                  -1.609618288191074e-08
+                ],
+                "vessel_excess_volume_m3": 1.973718924627025e-11
+              }
+            },
+            {
+              "step": 1968,
+              "pressure_pa": [
+                0.12004073037843396,
+                0.5127406525924999
+              ],
+              "pressure_difference_pa": -0.3926999222140659,
+              "channel_flow_m3_s": [
+                -1.344080606235482e-07,
+                -1.3442216636674928e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                2.1902899459048588e-08,
+                -2.2310912509793197e-08
+              ],
+              "reference": {
+                "step": 1968,
+                "time_s": 0.12,
+                "midpoint_s": 0.11996951219512195,
+                "pressure_pa": [
+                  0.1200465305344407,
+                  0.5127412636618667
+                ],
+                "pressure_difference_pa": -0.39269473312742603,
+                "channel_flow_m3_s": -1.3442241708745773e-07,
+                "vessel_outward_flow_m3_s": [
+                  2.193639164615481e-08,
+                  -2.225363047112778e-08
+                ],
+                "vessel_excess_volume_m3": 2.7766593125509325e-11
+              }
+            }
+          ]
+        },
+        "vulkan": {
+          "pressure_error": 1.637432902581894e-05,
+          "channel_flow_error": 0.00017993228140219608,
+          "vessel_flow_error": 0.0007403957028855972,
+          "samples": [
+            {
+              "step": 492,
+              "pressure_pa": [
+                0.06928831623068568,
+                0.5364585775994151
+              ],
+              "pressure_difference_pa": -0.4671702613687294,
+              "channel_flow_m3_s": [
+                -4.336416204459965e-08,
+                -4.336976332683115e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                7.442393803048818e-09,
+                -7.705039232709795e-09
+              ],
+              "reference": {
+                "step": 492,
+                "time_s": 0.03,
+                "midpoint_s": 0.02996951219512195,
+                "pressure_pa": [
+                  0.06929241011770984,
+                  0.5364596248441056
+                ],
+                "pressure_difference_pa": -0.4671672147263958,
+                "channel_flow_m3_s": -4.338021141070729e-08,
+                "vessel_outward_flow_m3_s": [
+                  7.471822315310187e-09,
+                  -7.673704000286082e-09
+                ],
+                "vessel_excess_volume_m3": 2.937851884713395e-12
+              }
+            },
+            {
+              "step": 984,
+              "pressure_pa": [
+                0.08353858583128243,
+                0.5297995560631031
+              ],
+              "pressure_difference_pa": -0.4462609702318207,
+              "channel_flow_m3_s": [
+                -7.923615661002694e-08,
+                -7.92463663464412e-08
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.8791674526122682e-08,
+                -1.9225288350112004e-08
+              ],
+              "reference": {
+                "step": 984,
+                "time_s": 0.06,
+                "midpoint_s": 0.05996951219512195,
+                "pressure_pa": [
+                  0.08354093495849502,
+                  0.529798856173244
+                ],
+                "pressure_difference_pa": -0.44625792121474894,
+                "channel_flow_m3_s": -7.925414983816716e-08,
+                "vessel_outward_flow_m3_s": [
+                  1.8865140715810764e-08,
+                  -1.917106985512268e-08
+                ],
+                "vessel_excess_volume_m3": 1.1530661403846597e-11
+              }
+            },
+            {
+              "step": 1476,
+              "pressure_pa": [
+                0.10058376757129381,
+                0.521829344368462
+              ],
+              "pressure_difference_pa": -0.4212455767971681,
+              "channel_flow_m3_s": [
+                -1.0937946838270871e-07,
+                -1.093917874921113e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                1.588878099552712e-08,
+                -1.61702224521993e-08
+              ],
+              "reference": {
+                "step": 1476,
+                "time_s": 0.09,
+                "midpoint_s": 0.08996951219512195,
+                "pressure_pa": [
+                  0.10059167637221328,
+                  0.5218309014768923
+                ],
+                "pressure_difference_pa": -0.4212392251046789,
+                "channel_flow_m3_s": -1.0939551959749763e-07,
+                "vessel_outward_flow_m3_s": [
+                  1.586251145977768e-08,
+                  -1.609618288191074e-08
+                ],
+                "vessel_excess_volume_m3": 1.973718924627025e-11
+              }
+            },
+            {
+              "step": 1968,
+              "pressure_pa": [
+                0.12004076398277692,
+                0.5127406367678826
+              ],
+              "pressure_difference_pa": -0.3926998727851057,
+              "channel_flow_m3_s": [
+                -1.3440841976981608e-07,
+                -1.344225401971489e-07
+              ],
+              "vessel_outward_flow_m3_s": [
+                2.190289819098312e-08,
+                -2.2310911664784986e-08
+              ],
+              "reference": {
+                "step": 1968,
+                "time_s": 0.12,
+                "midpoint_s": 0.11996951219512195,
+                "pressure_pa": [
+                  0.1200465305344407,
+                  0.5127412636618667
+                ],
+                "pressure_difference_pa": -0.39269473312742603,
+                "channel_flow_m3_s": -1.3442241708745773e-07,
+                "vessel_outward_flow_m3_s": [
+                  2.193639164615481e-08,
+                  -2.225363047112778e-08
+                ],
+                "vessel_excess_volume_m3": 2.7766593125509325e-11
+              }
+            }
+          ]
+        }
+      },
+      "trace": {
+        "cpu": {
+          "count": 7872,
+          "retries": 0,
+          "sum_s": 0.11999999999999988
+        },
+        "vulkan": {
+          "count": 7872,
+          "retries": 0,
+          "sum_s": 0.11999999999999988
+        }
+      }
+    }
+  },
+  "gates": {
+    "complete": true,
+    "cpu_schedule": true,
+    "cpu_pressure_refinement": true,
+    "cpu_flow_refinement": true,
+    "vulkan_schedule": true,
+    "vulkan_pressure_refinement": true,
+    "vulkan_flow_refinement": true
+  },
+  "schedule": {
+    "cpu": {
+      "count_coarse": 7872,
+      "count_fine": 7872,
+      "max_duration_difference_s": 1.3864235280658388e-17
+    },
+    "vulkan": {
+      "count_coarse": 7872,
+      "count_fine": 7872,
+      "max_duration_difference_s": 1.3864235280658388e-17
+    }
+  },
+  "changes": {
+    "cpu": {
+      "raw": {
+        "p": 4.429166981131771e-05,
+        "q": 0.0018430438196664998,
+        "v": 7.80267481504111e-06
+      },
+      "channel_reference_time_corrected": 0.0006514620537567264,
+      "samples": [
+        {
+          "time_s": 0.03,
+          "midpoints_s": [
+            0.029878048780487804,
+            0.02996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.8430438196664997e-10,
+            -1.362741105269371e-10
+          ],
+          "reference_q_difference_m3_s": -1.1915817659097734e-10
+        },
+        {
+          "time_s": 0.06,
+          "midpoints_s": [
+            0.0598780487804878,
+            0.05996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.572697379902823e-10,
+            -1.2894289283648093e-10
+          ],
+          "reference_q_difference_m3_s": -1.0022600908349545e-10
+        },
+        {
+          "time_s": 0.09,
+          "midpoints_s": [
+            0.0898780487804878,
+            0.08996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.452945567114385e-10,
+            -9.945215445259822e-11
+          ],
+          "reference_q_difference_m3_s": -8.393907124602539e-11
+        },
+        {
+          "time_s": 0.12,
+          "midpoints_s": [
+            0.1198780487804878,
+            0.11996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.2292715177174108e-10,
+            -8.203508275838292e-11
+          ],
+          "reference_q_difference_m3_s": -6.891633579611224e-11
+        }
+      ]
+    },
+    "vulkan": {
+      "raw": {
+        "p": 4.4269026190499895e-05,
+        "q": 0.001842472353950216,
+        "v": 7.799138082571154e-06
+      },
+      "channel_reference_time_corrected": 0.0006508905880404426,
+      "samples": [
+        {
+          "time_s": 0.03,
+          "midpoints_s": [
+            0.029878048780487804,
+            0.02996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.842472353950216e-10,
+            -1.3624879326671202e-10
+          ],
+          "reference_q_difference_m3_s": -1.1915817659097734e-10
+        },
+        {
+          "time_s": 0.06,
+          "midpoints_s": [
+            0.0598780487804878,
+            0.05996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.57259014248847e-10,
+            -1.2891114447264812e-10
+          ],
+          "reference_q_difference_m3_s": -1.0022600908349545e-10
+        },
+        {
+          "time_s": 0.09,
+          "midpoints_s": [
+            0.0898780487804878,
+            0.08996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.453500263393015e-10,
+            -9.949621651322075e-11
+          ],
+          "reference_q_difference_m3_s": -8.393907124602539e-11
+        },
+        {
+          "time_s": 0.12,
+          "midpoints_s": [
+            0.1198780487804878,
+            0.11996951219512195
+          ],
+          "raw_q_difference_m3_s": [
+            -1.2291829828172677e-10,
+            -8.203790746630179e-11
+          ],
+          "reference_q_difference_m3_s": -6.891633579611224e-11
+        }
+      ]
+    }
+  },
+  "campaign_sha256": "dfe70fa2367892f467a69e3e275ff52bfc311d189cdb4a7bdf7a75ddd267f8ab",
+  "audit_sha256": "d63ccf4ae0fe542be1791fa0cab7394019f2aab4164b1e44229c3e8a47379e8b",
+  "clinical_acceptance": false
+}

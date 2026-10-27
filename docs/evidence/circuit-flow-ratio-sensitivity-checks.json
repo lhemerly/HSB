@@ -1,0 +1,57 @@
+{
+  "schema": "circuit-flow-ratio-sensitivity-checks-v1",
+  "checks": [
+    {
+      "command": "cargo +1.88.0 test --locked -p hemo-research",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 clippy --locked -p hemo-research --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --locked -p hemo-research",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --locked -p hemo-research --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo check --locked --workspace",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 build --locked --release -p hemo-research",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/audit_circuit_flow_ratio.py",
+      "exit_code": 0
+    },
+    {
+      "command": "rustfmt +1.88.0 --check --edition 2024 crates/hemo-research/src/sensitivity.rs crates/hemo-research/tests/sensitivity.rs crates/hemo-research/tests/bundle.rs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "toolchains": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_sha256": {
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-research/src/sensitivity.rs": "5667f0a4d3d37b40adbec7764b34bece0f15e93c8a32feb46a60858a5c79ff9d",
+    "crates/hemo-research/tests/sensitivity.rs": "e1ebb2d8c8929f07008820d76a6b99ac31c80af8df508529343396ba1a595443",
+    "crates/hemo-research/tests/bundle.rs": "975d1fea56b732f1b81c124c3d4ea5d62c2f72453de3bbc64e219009a7b69395",
+    "scripts/audit_circuit_flow_ratio.py": "35506b01ccd358aed89be98eaec57c26782d627c8b2c21093f5ea7860cd045f9",
+    "examples/synthetic-circuit-flow-ratio-sensitivity.json": "f35cc7962af4914a785ee225d78c853eef83898c5ef277afcf253ea7a7fe6ee1",
+    "docs/circuit-flow-ratio-sensitivity-plan.md": "a841877339add6ed3aaf1eb72a82955ed48535d63e38934c2c2f681c7b0556a2",
+    "docs/evidence/circuit-flow-ratio-sensitivity.json": "d458168432d9ac5744f0a2875172e029e282d1358afbdc4323780b4c7f41b08c"
+  },
+  "full_dependency_closure_hashed": false,
+  "clinical_validation": false
+}

@@ -118,6 +118,39 @@ pub struct NetworkAdvance {
     /// Complete accepted substep durations when there are at most 64 steps.
     /// `None` means the advance exceeded that bound; no partial trace is exposed.
     pub accepted_step_durations_seconds: Option<Vec<f64>>,
+    /// Present only for the explicit vessel-energy diagnostic advance.
+    pub vessel_energy: Option<VesselEnergy>,
+}
+
+/// Stage-integrated vessel-only energy terms. Boundary work sums every segment
+/// end, including internal junctions and RCR faces. The signed residual also
+/// contains numerical and quadrature effects; it is not asserted dissipative.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct VesselEnergy {
+    pub initial_elastic_j: f64,
+    pub initial_kinetic_j: f64,
+    pub final_elastic_j: f64,
+    pub final_kinetic_j: f64,
+    pub viscous_dissipation_j: f64,
+    pub boundary_pressure_work_out_j: f64,
+    pub boundary_kinetic_work_out_j: f64,
+    pub unresolved_residual_j: f64,
+    /// Algebraic decomposition of the signed residual, not physical losses.
+    pub decomposition: VesselEnergyDecomposition,
+}
+
+/// Work terms use the old-state mechanical-energy gradient and the actual
+/// accepted update. No component is assumed positive or uniquely physical.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct VesselEnergyDecomposition {
+    pub cell_energy_change_sum_j: f64,
+    pub chain_rule_remainder_j: f64,
+    pub flux_and_boundary_work_j: f64,
+    pub friction_and_stage_loss_j: f64,
+    pub boundary_correction_work_j: f64,
+    pub increment_reconstruction_work_j: f64,
+    pub storage_summation_gap_j: f64,
+    pub residual_reconstruction_error_j: f64,
 }
 /// Per-call limits can tighten a network's configured limits, for example when
 /// consuming one shared budget across many requested output intervals.
@@ -155,6 +188,16 @@ struct Stage {
     max_flow_residual: f64,
     max_head_mismatch: f64,
     exchanges: Vec<BoundaryExchange>,
+}
+struct VesselDiagnosticStep<'a> {
+    old: &'a [&'a [[f64; 2]]],
+    predicted: &'a [Vec<[f64; 2]>],
+    next: &'a [Vec<[f64; 2]>],
+    first: &'a Stage,
+    second: &'a Stage,
+    dt: f64,
+    first_power: [f64; 3],
+    second_power: [f64; 3],
 }
 impl Network {
     pub fn new(
@@ -376,6 +419,27 @@ impl Network {
         control: impl Fn() -> Result<()>,
         budget: AdvanceBudget,
     ) -> Result<NetworkAdvance> {
+        self.advance_coupled_impl(duration, dynamics, control, budget, false)
+    }
+    /// As `advance_coupled_bounded`, with accepted-stage vessel energy terms.
+    /// Diagnostic failures roll back the network and external ODE together.
+    pub fn advance_coupled_bounded_with_vessel_energy<D: BoundaryDynamics>(
+        &mut self,
+        duration: Time,
+        dynamics: &mut D,
+        control: impl Fn() -> Result<()>,
+        budget: AdvanceBudget,
+    ) -> Result<NetworkAdvance> {
+        self.advance_coupled_impl(duration, dynamics, control, budget, true)
+    }
+    fn advance_coupled_impl<D: BoundaryDynamics>(
+        &mut self,
+        duration: Time,
+        dynamics: &mut D,
+        control: impl Fn() -> Result<()>,
+        budget: AdvanceBudget,
+        energy: bool,
+    ) -> Result<NetworkAdvance> {
         control()?;
         if budget.maximum_steps == 0 || budget.maximum_attempts == 0 {
             return Err(Error::ResourceLimit("network advance budget"));
@@ -395,7 +459,7 @@ impl Network {
             .options
             .maximum_attempts
             .min(budget.maximum_attempts);
-        let report = working.advance_inner(target, &mut coupled, &control)?;
+        let report = working.advance_inner(target, &mut coupled, &control, energy)?;
         control()?;
         working.options = self.options;
         *self = working;
@@ -656,17 +720,225 @@ impl Network {
         positive(step, "network stable step must be positive")?;
         Ok(step)
     }
+    fn vessel_storage(
+        &self,
+        states: &[&[[f64; 2]]],
+        control: &impl Fn() -> Result<()>,
+    ) -> Result<(f64, f64)> {
+        let (mut elastic, mut kinetic) = (0., 0.);
+        for (segment, cells) in self.segments.iter().zip(states) {
+            let tube = segment.vessel.tube;
+            let dx = tube.length.value / cells.len() as f64;
+            for (index, &[area, flow]) in cells.iter().enumerate() {
+                if index % 1024 == 0 {
+                    control()?;
+                }
+                if !area.is_finite() || area <= 0. || !flow.is_finite() {
+                    return Err(Error::Numerical("network vessel energy state"));
+                }
+                let x = (area / tube.reference_area.value).sqrt() - 1.;
+                elastic += dx
+                    * tube.reference_area.value
+                    * (tube.reference_pressure.value * (2. * x + x * x)
+                        + tube.stiffness.value * (x * x + 2. * x * x * x / 3.));
+                kinetic += dx * 0.5 * tube.density.value * flow * flow / area;
+            }
+        }
+        if !elastic.is_finite() || !kinetic.is_finite() {
+            return Err(Error::Numerical("network vessel stored energy overflow"));
+        }
+        Ok((elastic, kinetic))
+    }
+
+    /// Returns viscous power and signed pressure/kinetic power out of all
+    /// segment ends at one accepted stage.
+    fn vessel_stage_powers(
+        &self,
+        states: &[&[[f64; 2]]],
+        stage: &Stage,
+        control: &impl Fn() -> Result<()>,
+    ) -> Result<[f64; 3]> {
+        let (mut viscous, mut pressure, mut kinetic) = (0., 0., 0.);
+        for (i, (segment, cells)) in self.segments.iter().zip(states).enumerate() {
+            let tube = segment.vessel.tube;
+            let dx = tube.length.value / cells.len() as f64;
+            for (index, &[area, flow]) in cells.iter().enumerate() {
+                if index % 1024 == 0 {
+                    control()?;
+                }
+                if !area.is_finite() || area <= 0. || !flow.is_finite() {
+                    return Err(Error::Numerical("network vessel power state"));
+                }
+                viscous += dx
+                    * segment.drag()
+                    * 8.
+                    * std::f64::consts::PI
+                    * tube.viscosity.value
+                    * flow
+                    * flow
+                    / (area * area);
+            }
+            for (side, face) in stage.boundaries[i].iter().enumerate() {
+                let area = face.state[0];
+                let outward = if side == 0 {
+                    -face.flux[0]
+                } else {
+                    face.flux[0]
+                };
+                if !area.is_finite() || area <= 0. || !outward.is_finite() {
+                    return Err(Error::Numerical("network vessel boundary energy state"));
+                }
+                let p = tube.reference_pressure.value
+                    + tube.stiffness.value * ((area / tube.reference_area.value).sqrt() - 1.);
+                pressure += p * outward;
+                kinetic += 0.5 * tube.density.value * outward * outward * outward / (area * area);
+            }
+        }
+        let values = [viscous, pressure, kinetic];
+        if values.iter().any(|v| !v.is_finite()) {
+            return Err(Error::Numerical("network vessel stage power overflow"));
+        }
+        Ok(values)
+    }
+
+    fn vessel_update_decomposition(
+        &self,
+        step: VesselDiagnosticStep<'_>,
+        control: &impl Fn() -> Result<()>,
+    ) -> Result<VesselEnergyDecomposition> {
+        let mut out = VesselEnergyDecomposition::default();
+        for (segment_index, segment) in self.segments.iter().enumerate() {
+            let tube = segment.vessel.tube;
+            let old = step.old[segment_index];
+            let predicted = &step.predicted[segment_index];
+            let next = &step.next[segment_index];
+            let bounds0 = &step.first.boundaries[segment_index];
+            let bounds1 = &step.second.boundaries[segment_index];
+            let n = old.len();
+            let dx = tube.length.value / n as f64;
+            for i in 0..n {
+                if i % 1024 == 0 {
+                    control()?;
+                }
+                let [area, flow] = old[i];
+                let [new_area, new_flow] = next[i];
+                let x = (area / tube.reference_area.value).sqrt() - 1.;
+                let new_x = (new_area / tube.reference_area.value).sqrt() - 1.;
+                let gradient = [
+                    tube.reference_pressure.value + tube.stiffness.value * x
+                        - 0.5 * tube.density.value * (flow / area).powi(2),
+                    tube.density.value * flow / area,
+                ];
+                let actual = [new_area - area, new_flow - flow];
+                let old_flux = tube.flux(old[i]);
+                let right_flux = tube.flux(if i + 1 == n {
+                    bounds0[1].state
+                } else {
+                    old[i + 1]
+                });
+                let predicted_flux = tube.flux(predicted[i]);
+                let left_flux = tube.flux(if i == 0 {
+                    bounds1[0].state
+                } else {
+                    predicted[i - 1]
+                });
+                let mut flux = [0.; 2];
+                let mut correction = [0.; 2];
+                let friction = [
+                    0.,
+                    0.5 * step.dt
+                        * segment.drag()
+                        * (tube.friction(old[i]) + tube.friction(predicted[i])),
+                ];
+                for k in 0..2 {
+                    flux[k] = -0.5 * step.dt / dx
+                        * ((right_flux[k] - old_flux[k]) + (predicted_flux[k] - left_flux[k]));
+                    if i == 0 {
+                        correction[k] += step.dt / dx
+                            * (0.5 * (bounds0[0].flux[k] + bounds1[0].flux[k])
+                                - 0.5 * (tube.flux(old[0])[k] + tube.flux(bounds1[0].state)[k]));
+                    }
+                    if i + 1 == n {
+                        correction[k] -= step.dt / dx
+                            * (0.5 * (bounds0[1].flux[k] + bounds1[1].flux[k])
+                                - 0.5
+                                    * (tube.flux(bounds0[1].state)[k]
+                                        + tube.flux(predicted[n - 1])[k]));
+                    }
+                }
+                let delta_elastic = tube.reference_area.value
+                    * (new_x - x)
+                    * (tube.reference_pressure.value * (2. + new_x + x)
+                        + tube.stiffness.value
+                            * (new_x + x + 2. * (new_x * new_x + new_x * x + x * x) / 3.));
+                let delta_kinetic = 0.5
+                    * tube.density.value
+                    * (new_flow * new_flow / new_area - flow * flow / area);
+                let cell_change = dx * (delta_elastic + delta_kinetic);
+                let dot = |value: [f64; 2]| dx * (gradient[0] * value[0] + gradient[1] * value[1]);
+                let difference = [
+                    actual[0] - flux[0] - friction[0] - correction[0],
+                    actual[1] - flux[1] - friction[1] - correction[1],
+                ];
+                out.cell_energy_change_sum_j += cell_change;
+                out.chain_rule_remainder_j += cell_change - dot(actual);
+                out.flux_and_boundary_work_j += dot(flux);
+                out.friction_and_stage_loss_j += dot(friction);
+                out.boundary_correction_work_j += dot(correction);
+                out.increment_reconstruction_work_j += dot(difference);
+            }
+        }
+        out.flux_and_boundary_work_j += 0.5
+            * step.dt
+            * (step.first_power[1]
+                + step.second_power[1]
+                + step.first_power[2]
+                + step.second_power[2]);
+        out.friction_and_stage_loss_j +=
+            0.5 * step.dt * (step.first_power[0] + step.second_power[0]);
+        if [
+            out.cell_energy_change_sum_j,
+            out.chain_rule_remainder_j,
+            out.flux_and_boundary_work_j,
+            out.friction_and_stage_loss_j,
+            out.boundary_correction_work_j,
+            out.increment_reconstruction_work_j,
+        ]
+        .iter()
+        .any(|v| !v.is_finite())
+        {
+            return Err(Error::Numerical(
+                "network vessel energy decomposition overflow",
+            ));
+        }
+        Ok(out)
+    }
+
     fn advance_inner<D: BoundaryDynamics>(
         &mut self,
         target: f64,
         dynamics: &mut D,
         control: &impl Fn() -> Result<()>,
+        collect_energy: bool,
     ) -> Result<NetworkAdvance> {
         let initial_volume = self.stored_volume();
         let mut report = NetworkAdvance {
             accepted_step_durations_seconds: Some(Vec::new()),
             ..NetworkAdvance::default()
         };
+        if collect_energy {
+            let states = self
+                .segments
+                .iter()
+                .map(|s| s.vessel.state.as_slice())
+                .collect::<Vec<_>>();
+            let (elastic, kinetic) = self.vessel_storage(&states, control)?;
+            report.vessel_energy = Some(VesselEnergy {
+                initial_elastic_j: elastic,
+                initial_kinetic_j: kinetic,
+                ..VesselEnergy::default()
+            });
+        }
         let mut predicted = self
             .segments
             .iter()
@@ -795,6 +1067,54 @@ impl Network {
             if next_pc.iter().any(|p| !p.is_finite()) {
                 return Err(Error::Numerical("RCR corrector overflow"));
             }
+            if let Some(energy) = &mut report.vessel_energy {
+                let predictor = predicted.iter().map(Vec::as_slice).collect::<Vec<_>>();
+                let first_power = self.vessel_stage_powers(&states, &first, control)?;
+                let second_power = self.vessel_stage_powers(&predictor, &second, control)?;
+                let details = self.vessel_update_decomposition(
+                    VesselDiagnosticStep {
+                        old: &states,
+                        predicted: &predicted,
+                        next: &next,
+                        first: &first,
+                        second: &second,
+                        dt,
+                        first_power,
+                        second_power,
+                    },
+                    control,
+                )?;
+                energy.viscous_dissipation_j += 0.5 * dt * (first_power[0] + second_power[0]);
+                energy.boundary_pressure_work_out_j +=
+                    0.5 * dt * (first_power[1] + second_power[1]);
+                energy.boundary_kinetic_work_out_j += 0.5 * dt * (first_power[2] + second_power[2]);
+                let decomposition = &mut energy.decomposition;
+                decomposition.cell_energy_change_sum_j += details.cell_energy_change_sum_j;
+                decomposition.chain_rule_remainder_j += details.chain_rule_remainder_j;
+                decomposition.flux_and_boundary_work_j += details.flux_and_boundary_work_j;
+                decomposition.friction_and_stage_loss_j += details.friction_and_stage_loss_j;
+                decomposition.boundary_correction_work_j += details.boundary_correction_work_j;
+                decomposition.increment_reconstruction_work_j +=
+                    details.increment_reconstruction_work_j;
+                if [
+                    energy.viscous_dissipation_j,
+                    energy.boundary_pressure_work_out_j,
+                    energy.boundary_kinetic_work_out_j,
+                    decomposition.cell_energy_change_sum_j,
+                    decomposition.chain_rule_remainder_j,
+                    decomposition.flux_and_boundary_work_j,
+                    decomposition.friction_and_stage_loss_j,
+                    decomposition.boundary_correction_work_j,
+                    decomposition.increment_reconstruction_work_j,
+                ]
+                .iter()
+                .any(|v| !v.is_finite())
+                {
+                    return Err(Error::Numerical(
+                        "network vessel energy accumulation overflow",
+                    ));
+                }
+            }
             let time = if dt == target - self.time_seconds {
                 target
             } else {
@@ -839,6 +1159,37 @@ impl Network {
         if !report.volume_balance_error.value.is_finite() {
             return Err(Error::Numerical("network volume balance overflow"));
         }
+        if let Some(energy) = &mut report.vessel_energy {
+            let states = self
+                .segments
+                .iter()
+                .map(|s| s.vessel.state.as_slice())
+                .collect::<Vec<_>>();
+            (energy.final_elastic_j, energy.final_kinetic_j) =
+                self.vessel_storage(&states, control)?;
+            energy.unresolved_residual_j = (energy.final_elastic_j - energy.initial_elastic_j)
+                + (energy.final_kinetic_j - energy.initial_kinetic_j)
+                + energy.viscous_dissipation_j
+                + energy.boundary_pressure_work_out_j
+                + energy.boundary_kinetic_work_out_j;
+            let d = &mut energy.decomposition;
+            d.storage_summation_gap_j = (energy.final_elastic_j - energy.initial_elastic_j)
+                + (energy.final_kinetic_j - energy.initial_kinetic_j)
+                - d.cell_energy_change_sum_j;
+            d.residual_reconstruction_error_j = energy.unresolved_residual_j
+                - (d.chain_rule_remainder_j
+                    + d.flux_and_boundary_work_j
+                    + d.friction_and_stage_loss_j
+                    + d.boundary_correction_work_j
+                    + d.increment_reconstruction_work_j
+                    + d.storage_summation_gap_j);
+            if !energy.unresolved_residual_j.is_finite()
+                || !d.storage_summation_gap_j.is_finite()
+                || !d.residual_reconstruction_error_j.is_finite()
+            {
+                return Err(Error::Numerical("network vessel energy residual overflow"));
+            }
+        }
         Ok(report)
     }
 }
@@ -850,4 +1201,167 @@ fn validate_dynamics(state: &[f64], dimension: usize) -> Result<()> {
         ));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod energy_decomposition_tests {
+    use super::*;
+    use hemo_core::{
+        Area, DynamicViscosity, Length, MassDensity, VolumeRate,
+        uom::si::{
+            area::square_meter, dynamic_viscosity::pascal_second, length::meter,
+            mass_density::kilogram_per_cubic_meter, volume_rate::cubic_meter_per_second,
+        },
+    };
+
+    fn physical_flux(area: f64, flow: f64) -> [f64; 2] {
+        [
+            flow,
+            flow * flow / area + 100. * area * (area / 9e-6).sqrt() / (3. * 1060.),
+        ]
+    }
+    fn density_energy(area: f64, flow: f64) -> f64 {
+        let x = (area / 9e-6).sqrt() - 1.;
+        9e-6 * (0.3 * (2. * x + x * x) + 100. * (x * x + 2. * x * x * x / 3.))
+            + 0.5 * 1060. * flow * flow / area
+    }
+    fn gradient(area: f64, flow: f64) -> [f64; 2] {
+        [
+            0.3 + 100. * ((area / 9e-6).sqrt() - 1.) - 0.5 * 1060. * (flow / area).powi(2),
+            1060. * flow / area,
+        ]
+    }
+    fn stage(bounds: [BoundarySample; 2]) -> Stage {
+        Stage {
+            boundaries: vec![bounds],
+            capacitor_rhs: vec![0.; 2],
+            external_in: 0.,
+            distal_out: 0.,
+            max_flow_residual: 0.,
+            max_head_mismatch: 0.,
+            exchanges: vec![],
+        }
+    }
+    #[test]
+    fn manufactured_increment_boundary_correction_and_gradient() {
+        let area = 9e-6 * 1.01f64.powi(2);
+        let q = 2e-8;
+        let h = 1e-11;
+        let k = 1e-11;
+        let g = gradient(area, q);
+        let fd_a = (density_energy(area + h, q) - density_energy(area - h, q)) / (2. * h);
+        let fd_q = (density_energy(area, q + k) - density_energy(area, q - k)) / (2. * k);
+        assert!((fd_a - g[0]).abs() < 1e-8 && (fd_q - g[1]).abs() < 1e-9);
+        let tube = Tube::new(
+            Length::new::<meter>(0.01),
+            Area::new::<square_meter>(9e-6),
+            Pressure::new::<pascal>(0.3),
+            Pressure::new::<pascal>(100.),
+            MassDensity::new::<kilogram_per_cubic_meter>(1060.),
+            DynamicViscosity::new::<pascal_second>(0.004),
+        )
+        .unwrap();
+        let old = (0..8)
+            .map(|i| if i == 0 { [9e-6, 2e-8] } else { [9e-6, -1e-8] })
+            .collect::<Vec<_>>();
+        let initial = old
+            .iter()
+            .map(|x| CellState {
+                area: Area::new::<square_meter>(x[0]),
+                flow: VolumeRate::new::<cubic_meter_per_second>(x[1]),
+            })
+            .collect();
+        let network = Network::new(
+            vec![NetworkSegment::new(1, 0, 1, tube, initial).unwrap()],
+            vec![NetworkNode::External, NetworkNode::External],
+            NetworkOptions::default(),
+        )
+        .unwrap();
+        let first = stage([
+            BoundarySample::physical(tube, [9e-6, 3e-8]),
+            BoundarySample::physical(tube, [9e-6, -2e-8]),
+        ]);
+        let second = stage([
+            BoundarySample::physical(tube, [9e-6, 4e-8]),
+            BoundarySample::physical(tube, [9e-6, -3e-8]),
+        ]);
+        let dt = 0.00001;
+        let spatial = SpatialStep { tube, dt, drag: 1. };
+        let mut predicted = vec![[0.; 2]; old.len()];
+        spatial.predict(&old, first.boundaries[0][1].state, &mut predicted);
+        let mut next = vec![[0.; 2]; old.len()];
+        spatial.correct(
+            &old,
+            &predicted,
+            &first.boundaries[0],
+            &second.boundaries[0],
+            &mut next,
+        );
+        let old_refs = vec![old.as_slice()];
+        let pred = vec![predicted];
+        let final_states = vec![next];
+        let pred_refs = vec![pred[0].as_slice()];
+        let p0 = network
+            .vessel_stage_powers(&old_refs, &first, &|| Ok(()))
+            .unwrap();
+        let p1 = network
+            .vessel_stage_powers(&pred_refs, &second, &|| Ok(()))
+            .unwrap();
+        let d = network
+            .vessel_update_decomposition(
+                VesselDiagnosticStep {
+                    old: &old_refs,
+                    predicted: &pred,
+                    next: &final_states,
+                    first: &first,
+                    second: &second,
+                    dt,
+                    first_power: p0,
+                    second_power: p1,
+                },
+                &|| Ok(()),
+            )
+            .unwrap();
+        let f_l0 = physical_flux(
+            first.boundaries[0][0].state[0],
+            first.boundaries[0][0].state[1],
+        );
+        let f_l1 = physical_flux(
+            second.boundaries[0][0].state[0],
+            second.boundaries[0][0].state[1],
+        );
+        let f_r0 = physical_flux(
+            first.boundaries[0][1].state[0],
+            first.boundaries[0][1].state[1],
+        );
+        let f_r1 = physical_flux(
+            second.boundaries[0][1].state[0],
+            second.boundaries[0][1].state[1],
+        );
+        let f_old = physical_flux(old[0][0], old[0][1]);
+        let last = old.len() - 1;
+        let f_pred = physical_flux(pred[0][last][0], pred[0][last][1]);
+        let gl = gradient(old[0][0], old[0][1]);
+        let gr = gradient(old[last][0], old[last][1]);
+        let mut expected = 0.;
+        for j in 0..2 {
+            expected += dt * gl[j] * (0.5 * (f_l0[j] + f_l1[j]) - 0.5 * (f_old[j] + f_l1[j]));
+            expected -= dt * gr[j] * (0.5 * (f_r0[j] + f_r1[j]) - 0.5 * (f_r0[j] + f_pred[j]));
+        }
+        assert!(expected.abs() > 1e-15);
+        assert!((d.boundary_correction_work_j - expected).abs() < 1e-20);
+        let (e0, k0) = network.vessel_storage(&old_refs, &|| Ok(())).unwrap();
+        let final_refs = vec![final_states[0].as_slice()];
+        let (e1, k1) = network.vessel_storage(&final_refs, &|| Ok(())).unwrap();
+        let delta = (e1 - e0) + (k1 - k0);
+        let residual = delta + 0.5 * dt * (p0[0] + p1[0] + p0[1] + p1[1] + p0[2] + p1[2]);
+        let gap = delta - d.cell_energy_change_sum_j;
+        let reconstructed = d.chain_rule_remainder_j
+            + d.flux_and_boundary_work_j
+            + d.friction_and_stage_loss_j
+            + d.boundary_correction_work_j
+            + d.increment_reconstruction_work_j
+            + gap;
+        assert!((residual - reconstructed).abs() < 1e-20);
+    }
 }

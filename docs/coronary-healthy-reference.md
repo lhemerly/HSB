@@ -92,6 +92,8 @@ workspace or GPU run is claimed. No library, API, existing model or earlier
 geometry-admission tolerance changed. The previous model remains rejected after
 development validation; reserved evaluation assets remain unopened.
 
+A later [cycle-closure diagnostic](coronary-cycle-closure.md) found that the 10020-to-11020 full-volume velocity and mean-free pressure differences fail predeclared closure checks, despite close port-flow vectors. It is independently audited and does not change source-unit or timestamp uncertainty.
+
 ## Preserved failures and next work
 
 Four preparation attempts remain in the archive: executable mode, appended

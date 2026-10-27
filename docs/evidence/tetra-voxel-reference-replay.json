@@ -1,0 +1,67 @@
+{
+  "schema": "tetra-voxel-bitwise-replay-v1",
+  "passed": true,
+  "arrays": {
+    "grid-24/mask.u8": {
+      "v1": "a276d77e58b1f206727315184d7d907bf88ef23fd49d7e2a05e209f70fbb09ff",
+      "v2": "a276d77e58b1f206727315184d7d907bf88ef23fd49d7e2a05e209f70fbb09ff",
+      "equal": true
+    },
+    "grid-24/owner.u32": {
+      "v1": "33ef8de4620dd78b1f4b9ddb41d8640222c65aa1d86f35672c5b1fe50fe0e946",
+      "v2": "33ef8de4620dd78b1f4b9ddb41d8640222c65aa1d86f35672c5b1fe50fe0e946",
+      "equal": true
+    },
+    "grid-24/bary.f64": {
+      "v1": "db3c34871b600ff496fa978df71aa515a1b70a576582d7a7a34d538a0389032c",
+      "v2": "db3c34871b600ff496fa978df71aa515a1b70a576582d7a7a34d538a0389032c",
+      "equal": true
+    },
+    "grid-24/fields.f64": {
+      "v1": "e0a1c79485011679696e469238c19b401ef111ca434138c2a5e53844610289ba",
+      "v2": "e0a1c79485011679696e469238c19b401ef111ca434138c2a5e53844610289ba",
+      "equal": true
+    },
+    "grid-36/mask.u8": {
+      "v1": "23be0c96920cc6ef7fa28059966b1329938c3083cbade61521fcfbc732db5efb",
+      "v2": "23be0c96920cc6ef7fa28059966b1329938c3083cbade61521fcfbc732db5efb",
+      "equal": true
+    },
+    "grid-36/owner.u32": {
+      "v1": "5ec51f166d6b717ad34f833da4e593f52e8235275f42b5a275a2281f63d67759",
+      "v2": "5ec51f166d6b717ad34f833da4e593f52e8235275f42b5a275a2281f63d67759",
+      "equal": true
+    },
+    "grid-36/bary.f64": {
+      "v1": "d0357640dec9b3fc3735ecb771be3adb0334aea4f090935f222ec846a00f38fc",
+      "v2": "d0357640dec9b3fc3735ecb771be3adb0334aea4f090935f222ec846a00f38fc",
+      "equal": true
+    },
+    "grid-36/fields.f64": {
+      "v1": "bbb16864f9c0f2052eb480e0bb8b90d08123303304a0cda7439d773f97e5d3d3",
+      "v2": "bbb16864f9c0f2052eb480e0bb8b90d08123303304a0cda7439d773f97e5d3d3",
+      "equal": true
+    },
+    "grid-48/mask.u8": {
+      "v1": "38fa5e7e4cdab2d4fc4cb772dbcb05fd14c0905d7010ab8235ffc92ac532d4b7",
+      "v2": "38fa5e7e4cdab2d4fc4cb772dbcb05fd14c0905d7010ab8235ffc92ac532d4b7",
+      "equal": true
+    },
+    "grid-48/owner.u32": {
+      "v1": "24a0f896004b35b606bfba47151efaf18481f118760505c1c1df9e23eec87e92",
+      "v2": "24a0f896004b35b606bfba47151efaf18481f118760505c1c1df9e23eec87e92",
+      "equal": true
+    },
+    "grid-48/bary.f64": {
+      "v1": "96ed4aace99743595ebfb6c5142ae812ec597791aac133100e259b37252ad147",
+      "v2": "96ed4aace99743595ebfb6c5142ae812ec597791aac133100e259b37252ad147",
+      "equal": true
+    },
+    "grid-48/fields.f64": {
+      "v1": "668b66ab7adccbcda270cfe617ccd780c8ddac399dda4399c7f170d8365929eb",
+      "v2": "668b66ab7adccbcda270cfe617ccd780c8ddac399dda4399c7f170d8365929eb",
+      "equal": true
+    }
+  },
+  "note": "replay after equivalent cancellation-poll lint correction"
+}

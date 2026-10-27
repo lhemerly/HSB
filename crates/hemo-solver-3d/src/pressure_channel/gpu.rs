@@ -1,7 +1,7 @@
 //! Hardware Vulkan trial execution for aligned pressure-channel states.
 use super::{
     ChannelDiagnostics, CollisionMode, PressureChannelState, PressureChannelTrial, PressureSample,
-    StepExchange, moments, offset, validate_config,
+    RetargetProvenance, StepExchange, moments, offset, validate_config,
 };
 pub use crate::voxel::gpu::{Identity, Timing};
 use crate::{Q, voxel::Failure};
@@ -17,6 +17,7 @@ use std::{
 };
 
 const SHADER: &str = include_str!("step.wgsl");
+const RETARGET_SHADER: &str = include_str!("retarget.wgsl");
 const CHUNK: usize = 64;
 const MAX_GPU_BYTES: u64 = 128 * 1024 * 1024;
 
@@ -111,6 +112,9 @@ pub struct PressureChannelGpu {
     interior: wgpu::ComputePipeline,
     boundary: wgpu::ComputePipeline,
     clock: wgpu::ComputePipeline,
+    retarget_layout: wgpu::BindGroupLayout,
+    retarget_pipeline: wgpu::ComputePipeline,
+    provenance: Arc<()>,
     identity: Identity,
     operation: Mutex<()>,
     lost: Arc<AtomicBool>,
@@ -196,6 +200,42 @@ impl PressureChannelGpu {
         let interior = pipeline("interior");
         let boundary = pipeline("boundary");
         let clock = pipeline("advance_clock");
+        let retarget_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("pressure channel retarget layout"),
+            entries: &[
+                storage(0, true),
+                storage(1, false),
+                wgpu::BindGroupLayoutEntry {
+                    binding: 2,
+                    visibility: wgpu::ShaderStages::COMPUTE,
+                    ty: wgpu::BindingType::Buffer {
+                        ty: wgpu::BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                    count: None,
+                },
+                storage(3, false),
+            ],
+        });
+        let retarget_pipeline_layout =
+            device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
+                label: Some("pressure channel retarget pipeline layout"),
+                bind_group_layouts: &[&retarget_layout],
+                push_constant_ranges: &[],
+            });
+        let retarget_shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: Some("pressure channel retarget shader"),
+            source: wgpu::ShaderSource::Wgsl(RETARGET_SHADER.into()),
+        });
+        let retarget_pipeline = device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+            label: Some("pressure channel retarget"),
+            layout: Some(&retarget_pipeline_layout),
+            module: &retarget_shader,
+            entry_point: Some("retarget"),
+            compilation_options: Default::default(),
+            cache: None,
+        });
         pop_scopes(&device)?;
         Ok(Self {
             device,
@@ -204,6 +244,9 @@ impl PressureChannelGpu {
             interior,
             boundary,
             clock,
+            retarget_layout,
+            retarget_pipeline,
+            provenance: Arc::new(()),
             identity: Identity {
                 name: info.name,
                 backend: format!("{:?}", info.backend),
@@ -220,6 +263,287 @@ impl PressureChannelGpu {
     }
     pub fn identity(&self) -> &Identity {
         &self.identity
+    }
+
+    /// Retarget only the two pressure planes of a one-step trial produced by
+    /// this GPU instance. The probe state remains private until it is accepted.
+    pub fn retarget(
+        &self,
+        mut probe: PressureChannelTrial,
+        sample: PressureSample,
+        cancelled: impl Fn() -> bool,
+    ) -> std::result::Result<(PressureChannelTrial, Timing), Failure> {
+        let status = Cell::new(0u32);
+        let result = self.retarget_inner(&mut probe, sample, cancelled, &status);
+        result
+            .map(|timing| (probe, timing))
+            .map_err(|cause| Failure {
+                cause,
+                completed_steps: 0,
+                failing_cell: None,
+                gpu_status: (status.get() != 0).then_some(status.get()),
+            })
+    }
+
+    fn retarget_inner(
+        &self,
+        probe: &mut PressureChannelTrial,
+        sample: PressureSample,
+        cancelled: impl Fn() -> bool,
+        gpu_status: &Cell<u32>,
+    ) -> Result<Timing> {
+        let floor = match probe.retarget_provenance.as_ref() {
+            Some(RetargetProvenance::Vulkan { floor, device })
+                if Arc::ptr_eq(device, &self.provenance) && probe.diagnostics.steps == 1 =>
+            {
+                *floor
+            }
+            _ => {
+                return Err(Error::InvalidInput(
+                    "pressure channel GPU retarget provenance",
+                ));
+            }
+        };
+        let cfg = &probe.state.config;
+        let (_, scale, _) = validate_config(cfg)?;
+        let target = [sample.inlet_pa / scale, sample.outlet_pa / scale];
+        if target
+            .iter()
+            .any(|x| !x.is_finite() || !(-0.1..=0.1).contains(x))
+        {
+            return Err(Error::InvalidInput("pressure channel boundary pressure"));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let _guard = self
+            .operation
+            .try_lock()
+            .map_err(|_| Error::ResourceLimit("pressure channel GPU busy"))?;
+        self.device
+            .poll(wgpu::PollType::Poll)
+            .map_err(|_| Error::Numerical("pressure channel GPU unavailable"))?;
+        if self.lost.load(Ordering::Acquire) {
+            return Err(Error::Numerical("pressure channel GPU device lost"));
+        }
+        let [nx, ny, nz] = cfg.dimensions;
+        let plane = ny * nz;
+        let bytes = (2 * plane * Q * 4) as u64;
+        let ts_bytes = if self.identity.timestamp_queries {
+            16
+        } else {
+            0
+        };
+        let allocated = bytes
+            .checked_mul(3)
+            .and_then(|v| v.checked_add(32 + 2 * ts_bytes))
+            .filter(|&v| v <= MAX_GPU_BYTES)
+            .ok_or(Error::ResourceLimit("pressure channel GPU buffer limit"))?;
+        push_scopes(&self.device);
+        let result = (|| {
+            let setup = Instant::now();
+            let mut data = Vec::with_capacity(bytes as usize);
+            for x in [1, nx - 2] {
+                for z in 0..nz {
+                    if cancelled() {
+                        return Err(Error::Cancelled);
+                    }
+                    for y in 0..ny {
+                        let at = super::index(x, y, z, nx, ny);
+                        for &v in &probe.state.shifted[at..at + Q] {
+                            data.extend_from_slice(&v.to_le_bytes());
+                        }
+                    }
+                }
+            }
+            let input = upload(
+                &self.device,
+                &self.queue,
+                "pressure retarget interiors",
+                &data,
+                wgpu::BufferUsages::STORAGE,
+            );
+            let output = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("pressure retarget planes"),
+                size: bytes,
+                usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+                mapped_at_creation: false,
+            });
+            let diag = upload(
+                &self.device,
+                &self.queue,
+                "pressure retarget diagnostics",
+                &[0; 16],
+                wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
+            );
+            let mut param = Vec::with_capacity(16);
+            param.extend_from_slice(&(plane as u32).to_le_bytes());
+            for v in [offset(), target[0] as f32, target[1] as f32] {
+                param.extend_from_slice(&v.to_le_bytes());
+            }
+            let uniform = upload(
+                &self.device,
+                &self.queue,
+                "pressure retarget parameters",
+                &param,
+                wgpu::BufferUsages::UNIFORM,
+            );
+            let bind = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+                label: Some("pressure retarget binding"),
+                layout: &self.retarget_layout,
+                entries: &[
+                    wgpu::BindGroupEntry {
+                        binding: 0,
+                        resource: input.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 1,
+                        resource: output.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 2,
+                        resource: uniform.as_entire_binding(),
+                    },
+                    wgpu::BindGroupEntry {
+                        binding: 3,
+                        resource: diag.as_entire_binding(),
+                    },
+                ],
+            });
+            let query = self.identity.timestamp_queries.then(|| {
+                self.device.create_query_set(&wgpu::QuerySetDescriptor {
+                    label: Some("pressure retarget timestamps"),
+                    ty: wgpu::QueryType::Timestamp,
+                    count: 2,
+                })
+            });
+            let resolved = query.as_ref().map(|_| {
+                self.device.create_buffer(&wgpu::BufferDescriptor {
+                    label: Some("pressure retarget timestamp resolve"),
+                    size: ts_bytes,
+                    usage: wgpu::BufferUsages::QUERY_RESOLVE | wgpu::BufferUsages::COPY_SRC,
+                    mapped_at_creation: false,
+                })
+            });
+            let readback = self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("pressure retarget readback"),
+                size: bytes + 16 + ts_bytes,
+                usage: wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ,
+                mapped_at_creation: false,
+            });
+            let setup_scopes = pop_scopes(&self.device);
+            push_scopes(&self.device);
+            setup_scopes?;
+            wait(&self.device, self.queue.submit([]))?;
+            if self.lost.load(Ordering::Acquire) {
+                return Err(Error::Numerical("pressure channel GPU device lost"));
+            }
+            let input_setup_seconds = setup.elapsed().as_secs_f64();
+            if cancelled() {
+                return Err(Error::Cancelled);
+            }
+            let solve = Instant::now();
+            let mut encoder = self
+                .device
+                .create_command_encoder(&wgpu::CommandEncoderDescriptor {
+                    label: Some("pressure retarget command"),
+                });
+            {
+                let timestamps = query.as_ref().map(|q| wgpu::ComputePassTimestampWrites {
+                    query_set: q,
+                    beginning_of_pass_write_index: Some(0),
+                    end_of_pass_write_index: Some(1),
+                });
+                let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                    label: Some("pressure retarget boundary"),
+                    timestamp_writes: timestamps,
+                });
+                pass.set_pipeline(&self.retarget_pipeline);
+                pass.set_bind_group(0, &bind, &[]);
+                pass.dispatch_workgroups((2 * plane).div_ceil(64) as u32, 1, 1);
+            }
+            encoder.copy_buffer_to_buffer(&output, 0, &readback, 0, bytes);
+            encoder.copy_buffer_to_buffer(&diag, 0, &readback, bytes, 16);
+            if let (Some(query), Some(resolved)) = (&query, &resolved) {
+                encoder.resolve_query_set(query, 0..2, resolved, 0);
+                encoder.copy_buffer_to_buffer(resolved, 0, &readback, bytes + 16, ts_bytes);
+            }
+            let submission = self.queue.submit([encoder.finish()]);
+            let (sender, receiver) = mpsc::sync_channel(1);
+            readback.slice(..).map_async(wgpu::MapMode::Read, move |r| {
+                let _ = sender.send(r);
+            });
+            wait(&self.device, submission)?;
+            if self.lost.load(Ordering::Acquire) {
+                return Err(Error::Numerical("pressure channel GPU device lost"));
+            }
+            receiver
+                .recv_timeout(Duration::from_secs(1))
+                .map_err(|_| Error::Numerical("pressure channel GPU map timeout"))?
+                .map_err(|_| Error::Numerical("pressure channel GPU map"))?;
+            let solve_seconds = solve.elapsed().as_secs_f64();
+            let read = Instant::now();
+            let mapped = readback.slice(..).get_mapped_range();
+            let at = bytes as usize;
+            let flags = u32::from_le_bytes(mapped[at..at + 4].try_into().expect("four bytes"));
+            let speed = f32::from_bits(u32::from_le_bytes(
+                mapped[at + 4..at + 8].try_into().expect("four bytes"),
+            ));
+            if flags != 0 || !speed.is_finite() {
+                gpu_status.set(flags);
+                return Err(Error::Numerical("pressure channel GPU retarget state"));
+            }
+            let device_seconds = if query.is_some() {
+                let a =
+                    u64::from_le_bytes(mapped[at + 16..at + 24].try_into().expect("eight bytes"));
+                let b =
+                    u64::from_le_bytes(mapped[at + 24..at + 32].try_into().expect("eight bytes"));
+                if b < a {
+                    return Err(Error::Numerical("pressure channel GPU timestamps"));
+                }
+                Some((b - a) as f64 * f64::from(self.queue.get_timestamp_period()) * 1e-9)
+            } else {
+                None
+            };
+            let mut pos = 0usize;
+            for x in [0, nx - 1] {
+                for z in 0..nz {
+                    if cancelled() {
+                        return Err(Error::Cancelled);
+                    }
+                    for y in 0..ny {
+                        let dst = super::index(x, y, z, nx, ny);
+                        for q in 0..Q {
+                            probe.state.shifted[dst + q] = f32::from_le_bytes(
+                                mapped[pos..pos + 4].try_into().expect("four bytes"),
+                            );
+                            pos += 4;
+                        }
+                        moments(&probe.state.shifted[dst..dst + Q])?;
+                        super::physical(&probe.state.shifted[dst..dst + Q])?;
+                    }
+                }
+            }
+            drop(mapped);
+            readback.unmap();
+            if cancelled() {
+                return Err(Error::Cancelled);
+            }
+            probe.diagnostics.maximum_mach = f64::from(floor.max(speed)).sqrt() * 3f64.sqrt();
+            Ok(Timing {
+                input_setup_seconds,
+                solve_seconds,
+                readback_seconds: read.elapsed().as_secs_f64(),
+                device_seconds,
+                allocated_buffer_bytes: allocated,
+                chunks: 1,
+            })
+        })();
+        let scope_result = pop_scopes(&self.device);
+        result.and_then(|v| {
+            scope_result?;
+            Ok(v)
+        })
     }
     /// GPU work is submitted in chunks of at most 64 steps. Cancellation cannot
     /// preempt a submitted chunk and the borrowed committed state is untouched.
@@ -638,9 +962,13 @@ impl PressureChannelGpu {
             readback.unmap();
             let (final_mass, _) = checked_mass_and_peak(cfg, &values, true)?;
             let mut exchanges = Vec::with_capacity(steps);
+            let mut interior_peak = initial_peak;
             for (step, block) in data.chunks_exact(groups * 4).enumerate() {
                 let mut sums = [0f64; 3];
                 for group in block.as_chunks::<4>().0 {
+                    if steps == 1 {
+                        interior_peak = interior_peak.max(group[3]);
+                    }
                     for i in 0..3 {
                         sums[i] += f64::from(group[i]);
                     }
@@ -689,6 +1017,10 @@ impl PressureChannelGpu {
                 return Err(Error::Numerical("pressure channel GPU mass ledger"));
             }
             let trial = PressureChannelTrial {
+                retarget_provenance: (steps == 1).then(|| RetargetProvenance::Vulkan {
+                    floor: interior_peak,
+                    device: Arc::clone(&self.provenance),
+                }),
                 state: PressureChannelState {
                     config: cfg.clone(),
                     shifted: values,
@@ -777,6 +1109,25 @@ mod tests {
         values[0] = f32::NAN;
         assert!(checked_mass_and_peak(&state.config, &values, true).is_err());
         assert!(checked_mass_and_peak(&state.config, &values, false).is_err());
+    }
+
+    #[test]
+    #[ignore = "requires hardware Vulkan"]
+    fn retarget_busy_and_simulated_loss_leave_original_unchanged() {
+        let state = state();
+        let before = state.shifted_populations().to_vec();
+        let gpu = PressureChannelGpu::new_vulkan().unwrap();
+        let probe = gpu.trial(&state, &schedule(1), || false).unwrap().0;
+        let guard = gpu.operation.lock().unwrap();
+        let busy = gpu.retarget(probe, schedule(1)[0], || false).unwrap_err();
+        assert!(matches!(busy.cause, Error::ResourceLimit(_)));
+        drop(guard);
+        let probe = gpu.trial(&state, &schedule(1), || false).unwrap().0;
+        gpu.lost.store(true, Ordering::Release);
+        let lost = gpu.retarget(probe, schedule(1)[0], || false).unwrap_err();
+        assert!(matches!(lost.cause, Error::Numerical(_)));
+        assert_eq!(state.shifted_populations(), before);
+        assert_eq!(state.steps(), 0);
     }
 
     #[test]

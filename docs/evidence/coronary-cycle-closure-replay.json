@@ -1,0 +1,13 @@
+{
+  "scientific_results_identical": true,
+  "initial_result_sha256": "e2e4519b2888658bdd91ad4f763566a07202666b8510889acc8e2bd8936e99c5",
+  "current_result_sha256": "32db11b68af62599cc88f0104060c4ae6941ceec12c7aef5d6e35cb73ccad661",
+  "initial_script_sha256": "89e32104f9cbf157b7236d14a426b5c1a7f9da83c3966e2218391150564ff433",
+  "current_script_sha256": "39109cc62b7ff566ced1398b96fc3eff074745e7734d5adf5f0cccbed744c6b3",
+  "failed_gates": [
+    "end_start_velocity",
+    "end_start_mean_free_pressure"
+  ],
+  "diagnostic_exit_code": 2,
+  "expected_failure": true
+}

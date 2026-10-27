@@ -1,0 +1,22 @@
+{
+  "schema": "hemo-elastic-cavity-vessel-prior-replay-v1",
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--release",
+    "--locked",
+    "-p",
+    "hemo-coupling",
+    "--features",
+    "elastic-cavity",
+    "--example",
+    "elastic_cavity_exchange_refinement"
+  ],
+  "exit_code": 0,
+  "baseline_audit_sha256": "e0f01943dc695bd02030b28660641d456407da800f9c4d8a05d31c30dd7dcd4a",
+  "recorded_trajectory_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+  "baseline_trajectory_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+  "replay_trajectory_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+  "passed": true
+}

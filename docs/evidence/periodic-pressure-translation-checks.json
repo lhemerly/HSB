@@ -1,0 +1,85 @@
+{
+  "schema": "periodic-pressure-translation-checks-v1",
+  "checks": [
+    {
+      "toolchain": "+1.88.0",
+      "features": "spectral-pressure",
+      "check": "test --tests",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "+1.88.0",
+      "features": "spectral-pressure",
+      "check": "clippy --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "+1.88.0",
+      "features": "gpu,spectral-pressure",
+      "check": "test --tests",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "+1.88.0",
+      "features": "gpu,spectral-pressure",
+      "check": "clippy --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "default",
+      "features": "spectral-pressure",
+      "check": "test --tests",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "default",
+      "features": "spectral-pressure",
+      "check": "clippy --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "default",
+      "features": "gpu,spectral-pressure",
+      "check": "test --tests",
+      "exit_code": 0
+    },
+    {
+      "toolchain": "default",
+      "features": "gpu,spectral-pressure",
+      "check": "clippy --all-targets -- -D warnings",
+      "exit_code": 0
+    }
+  ],
+  "post_run_six_test_suite_on_both_toolchains": true,
+  "feature_isolation_exit_code": 0,
+  "rustfmt_check_exit_code": 0,
+  "git_diff_check_exit_code": 0,
+  "historical_regression_before_fix": {
+    "test": "pressure_is_invariant_to_uniform_velocity",
+    "exit_code": 101,
+    "drift_m_s": [
+      100,
+      -75,
+      25
+    ],
+    "relative_pressure_error": 1.3855753616349636e-07
+  },
+  "initial_clippy_exit_code": 101,
+  "initial_clippy_issue": "needless_range_loop, corrected with an iterator",
+  "gpu_hardware_tests_in_test_suites_ignored": true,
+  "no_new_gpu_run": true,
+  "selected_sha256": {
+    "crates/hemo-solver-3d/src/periodic_pressure.rs": "6287d02c002927c77d7e6462472d60b7378dd4a2fc924b146690e1e434141196",
+    "crates/hemo-solver-3d/tests/periodic_pressure.rs": "f0c107692d9e41430421fdfdc4814fa521f9e0bce4e260a854a07f2f85b8efd5",
+    "scripts/check_periodic_pressure_translation.py": "6ae8782d61da72ed7214429dcd8fd5db4f85d1ffb26453c428694a3ed7163ebd",
+    "scripts/benchmark_periodic_pressure_translation.py": "6d15d5b4b7af0ff86d6aec5337afbec9766243a74bfd02edb5566fa4afe8997d",
+    "scripts/audit_periodic_pressure_translation.py": "3ff7fbfd13797601365a38ee5a9e408ada237fe4775fe2909e5cbbdf11119363",
+    "docs/periodic-pressure-translation-plan.md": "b18a4c48a8e755fa6095f345fc23ee7cd092bca79483034400a977acb60cb188",
+    "docs/evidence/periodic-pressure-translation-comparison-v2.json": "0db59c64e668668257e4531ef249119673afde8b743be70da037fec6f064ecff",
+    "docs/evidence/periodic-pressure-translation-parity-v2.json": "3b7555393b2189f06b81abf418b9c6eb3c7866c2531550d756c4c6e133191a4f",
+    "docs/evidence/periodic-pressure-translation-audit.json": "b2b86b736374ceff7617794563cd590d75d48af36cb848e0957e80fec007f2b4",
+    "docs/evidence/translated-abc-pressure-audit-v5.json": "9a781d50712ee8c625d35ae7f47a599733fdee0c7f10ad9e439e74b7ddd106ef",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e"
+  },
+  "complete_dependency_closure_hashed": false
+}

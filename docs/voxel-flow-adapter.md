@@ -14,6 +14,8 @@ inlet/outlet pressure, multiphysics exchange or anatomical mesh conversion.
 Rounded lattice weights still introduce small mass drift. The original
 Beltrami pressure-refinement benchmark remains failed.
 
+A separate [tetrahedral center map](tetra-voxel-map.md) can now generate a mask and sample fields from admitted volume geometry. The coarse public-case masks are fragmented and do not provide anatomical port boundaries.
+
 ## State and execution
 
 `VoxelState::initialize` accepts dimensionless density ratios and SI velocity values for all

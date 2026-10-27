@@ -1,0 +1,301 @@
+{
+  "schema": "hemo-closed-elastic-reservoir-checks-v1",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "091a23b58aa23fd4044ecbcf5fc18a1793367304d4acd305f3a1259b6fe6b2bc",
+    "crates/hemo-coupling/src/lib.rs": "57f34b31c536de491b215c2b57ca96f021cc25f0ce2a504d8a3d9711ac441875",
+    "crates/hemo-coupling/src/elastic_cavity.rs": "95dc36959a06dbd48ee033e6b8e06145ffa7b09e1368097973070ada8638d4f5",
+    "crates/hemo-coupling/src/elastic_cavity/dynamics.rs": "874d1b1bcd23c3312f3cdcc9d4ed1344f782cb4733040da4f7fc5b101b6be284",
+    "crates/hemo-coupling/src/elastic_cavity/closed_reservoir.rs": "9d2981513a85280607977f9df713997480156f7437a5a7f4e530fa4ea2670a0a",
+    "crates/hemo-coupling/src/surface_overlap.rs": "4eb2c77eba9d840b4b5ae14375052edcb7f654db9077d97feaaa65372f359ac8",
+    "crates/hemo-coupling/src/surface_traction.rs": "ccac1e768dc1f949c61aa8a04b3e62ccc83f888ca54db5ba8c3de2264546fb4c",
+    "crates/hemo-coupling/src/surface_transfer.rs": "795c69c7e83da4a84991794397671192e5c161a1c622b22fc0178014ded814d2",
+    "crates/hemo-coupling/tests/closed_elastic_reservoir.rs": "2e0a07ae623ecfe638e36ba12ce8d74012bf2360027042146c51e4bfe126ad3f",
+    "crates/hemo-coupling/examples/closed_elastic_reservoir_fixture.rs": "5c2ff3addedf95f11617a030ed35837a3bbab03ea61fedf853372f6e1730aaa9",
+    "crates/hemo-fields/src/lib.rs": "919484f9c05d27725b82e212d368a6877a7bf4e059f19a7a610f7a8eb86967e5",
+    "crates/hemo-fields/src/conservative_flux.rs": "cfbdc7e298e37065f5d321a0ab1226c2c0644683675621682a391bd58ca3f091",
+    "crates/hemo-fields/src/moving_flux.rs": "54f48118811a6df18251ef38d91d1405baa787d3b613aa9ecdc802904b0d2d55",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/src/moving_volume.rs": "925cd7d0343e476511fe95d4e98f89c5abacaf9be1b8f02c89d7edc37026ac83",
+    "crates/hemo-mechanics/src/lib.rs": "08cc4f150bb2cf5d0ae2319b373e3da038be6d69eae5ff45544d45653ba8b455",
+    "crates/hemo-solver-0d/src/circuit.rs": "f35eecc32f4d0358a1609984af4a425b75626c1dbf5391e616097796539169c7",
+    "crates/hemo-solver-0d/src/circuit/energy.rs": "156ee60bbf9231e45e80fe93d848917deea6877130245fd1193e4905597e2db5",
+    "scripts/audit_closed_elastic_reservoir.py": "6ebb85628985bdb666ae29515a1177cb8574c811ac4d4cad6fd088b2f15f321b",
+    "scripts/audit_resistive_replay.py": "cd93e57aaba0c6639bd1e72a5a0950c3222c92f2013ebd492fb95a3273a36e4e",
+    "scripts/validate_closed_elastic_reservoir.py": "1032c48208ec1d52a7951b11e200fdc7f0649cc6a881ff6e3578eba0b7a8279e",
+    "docs/closed-elastic-reservoir-plan.md": "91bf9577c301248d924ccfb286ece974113d7b43393499f42e44b859d2681b65"
+  },
+  "checks": [
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 22.374,
+      "log": "data/closed-elastic-reservoir-v1/coupling-rust-188.log",
+      "log_sha256": "42fbc0dc61cfa71d41f5c3ad1b300ccf4fa2934de870db0441f4359fd69131de"
+    },
+    {
+      "name": "clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.361,
+      "log": "data/closed-elastic-reservoir-v1/clippy-rust-188.log",
+      "log_sha256": "9e1b7df30b17674550a8e156d2d0a3bf82030b6f79eb26bdfc96dd6ba09906fa"
+    },
+    {
+      "name": "solver-0d-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-0d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 1.041,
+      "log": "data/closed-elastic-reservoir-v1/solver-0d-rust-188.log",
+      "log_sha256": "13c881702618b1ae6b57ef2fb162378587b82fab48781be183fb767f52840657"
+    },
+    {
+      "name": "mechanics-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-mechanics",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.268,
+      "log": "data/closed-elastic-reservoir-v1/mechanics-rust-188.log",
+      "log_sha256": "254e2772c18dcaa91e6a7e6484e92a503b093a0d7d0346cbd33c03f1e29140a7"
+    },
+    {
+      "name": "fields-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.362,
+      "log": "data/closed-elastic-reservoir-v1/fields-rust-188.log",
+      "log_sha256": "bd6f5ba75fd0ef5cad7fd50595fe0e3c2872189086ae7a0c21142e33ad6f371c"
+    },
+    {
+      "name": "geometry-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 0.12,
+      "log": "data/closed-elastic-reservoir-v1/geometry-rust-188.log",
+      "log_sha256": "b97313cd167d9a64964c4b952fbd786402fe10517f2a7a0e1c8e9c40d7a0a4ac"
+    },
+    {
+      "name": "coupling-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 18.33,
+      "log": "data/closed-elastic-reservoir-v1/coupling-rust-195.log",
+      "log_sha256": "59e03151f515bee2f6a39272d2472f49b6ba0255f901390f1058bf793f892e18"
+    },
+    {
+      "name": "clippy-rust-195",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.372,
+      "log": "data/closed-elastic-reservoir-v1/clippy-rust-195.log",
+      "log_sha256": "3f276c80d3323d72d41572f5c64c67a91527f9538dd855d186dd57b4e94834ab"
+    },
+    {
+      "name": "solver-0d-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-0d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 1.149,
+      "log": "data/closed-elastic-reservoir-v1/solver-0d-rust-195.log",
+      "log_sha256": "ad8bec0143d72ef8c4e2f5bec335c77d8a072cac570413e34302b8880a7c7846"
+    },
+    {
+      "name": "mechanics-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-mechanics",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.253,
+      "log": "data/closed-elastic-reservoir-v1/mechanics-rust-195.log",
+      "log_sha256": "7a3fb508e27c86696bcfc0d6ddef225752962f98ebc5147e29d1ba82dff253fc"
+    },
+    {
+      "name": "fields-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.333,
+      "log": "data/closed-elastic-reservoir-v1/fields-rust-195.log",
+      "log_sha256": "164b0b8c69d367a9847ff2e71febc48bae2f91f908a658ed423a71fdd1b29dff"
+    },
+    {
+      "name": "geometry-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 0.116,
+      "log": "data/closed-elastic-reservoir-v1/geometry-rust-195.log",
+      "log_sha256": "9fa670cf927f9d9c9fef1dc4d2ffb07ee031b94907522cc322229665fe1d66b4"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_closed_elastic_reservoir.py",
+        "--output",
+        "docs/evidence/closed-elastic-reservoir-audit.json",
+        "--trajectory",
+        "data/closed-elastic-reservoir-v1/trajectory.json"
+      ],
+      "exit_code": 0,
+      "seconds": 0.284,
+      "log": "data/closed-elastic-reservoir-v1/independent-audit.log",
+      "log_sha256": "ded650fe1c601e23343a642eaf245d94f3728325751c399c639aec6ed9a5e3bd"
+    },
+    {
+      "name": "fixed-pressure-replay",
+      "command": [
+        "python3",
+        "scripts/audit_resistive_replay.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.242,
+      "log": "data/closed-elastic-reservoir-v1/fixed-pressure-replay.log",
+      "log_sha256": "d99f56404096e8f318fc9d058c799db0e7ab869eed64bc2502c2fb52748c2f45"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/src/elastic_cavity/closed_reservoir.rs",
+        "crates/hemo-coupling/src/elastic_cavity/dynamics.rs",
+        "crates/hemo-coupling/tests/closed_elastic_reservoir.rs",
+        "crates/hemo-coupling/examples/closed_elastic_reservoir_fixture.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.037,
+      "log": "data/closed-elastic-reservoir-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.035,
+      "log": "data/closed-elastic-reservoir-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "independent_audit_sha256": "ded650fe1c601e23343a642eaf245d94f3728325751c399c639aec6ed9a5e3bd",
+  "trajectory_sha256": "dbdc788ff1caec30beeed23dc452c7ba866952e5e0608f0b1f9c2b4856d0719f",
+  "fixed_pressure_replay_sha256": "d99f56404096e8f318fc9d058c799db0e7ab869eed64bc2502c2fb52748c2f45",
+  "scope": "synthetic closed 0D reservoir and quasi-static solid; no 1D waves, 3D momentum, solid inertia or clinical validation"
+}

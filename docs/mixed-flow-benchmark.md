@@ -65,3 +65,9 @@ methods but this one smooth flow does not establish general boundary support,
 3D/circulation coupling, FSI, anatomical validity, or clinical accuracy. The
 original frozen Beltrami pressure-refinement failure remains failed; the
 correction should not be adopted generally on this evidence.
+
+A later [velocity-derived pressure diagnostic](mixed-velocity-pressure-diagnostic.md)
+reanalyses all 20 archived runs against the same spectral reference. It finds
+smaller timestep changes for that projected pressure, but the original
+corrected-start failure remains unchanged and the diagnostic is not an
+accepted pressure solver.

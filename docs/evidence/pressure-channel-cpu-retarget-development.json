@@ -1,0 +1,13 @@
+{
+  "schema": "pressure-channel-cpu-retarget-development-v1",
+  "status": "aborted_harness_error",
+  "error": "NameError: math is not defined while evaluating the first completed old-executable replay",
+  "partial_run": "coarse-old-1",
+  "partial_report_sha256": "c9accf5e1a3c0845e8dfb008cab0d772410731164b9e2d3ec68d358f5909add4",
+  "partial_initial_sha256": "456fd28ff53499a8c0a8eca878f9e80f47f4ab57b7a68cb51514d177e6c3d798",
+  "partial_final_sha256": "2fceff8732f6a7337490a64693652629490407e94f05e68c20f9a16ffc0413d5",
+  "harness_sha256": "efda4b2b3e2a25956c82f4f58f3bb467d72c88d20537ebc4939db721d1b93ad1",
+  "new_executable_sha256": "3cb0ac198f0d725e9dcbc96b6815db062ddb591c772855b3fa216ad2c2c66091",
+  "old_executable_sha256": "d0affe0b75314b31842ccbc9cf8bf1b5550f5997f9e13ca8cec4c41ddb1a90b6",
+  "note": "No optimized experiment ran in this attempt. The original source snapshot and partial artifacts remain in the v1 directory."
+}

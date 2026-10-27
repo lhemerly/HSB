@@ -1,0 +1,18 @@
+{
+  "schema": "pressure-channel-exchange-sampling-validation-v1",
+  "passed": true,
+  "checks": {
+    "diagnostic": true,
+    "audit": true,
+    "copy": true,
+    "audit_binding": true,
+    "source_binding": true,
+    "prior_failure_preserved": true,
+    "resource_budget": true
+  },
+  "diagnostic_sha256": "fe3a5c438f73bda7e9e5d71b5528ecf006b923120a7874d60a64096c3c5f0e9a",
+  "audit_sha256": "5d6c04bdbe0278ead9751b473aff20c33a3a1caad06f54f0d6fb9d2034b3df59",
+  "output_bytes": 1768699,
+  "total_wall_s": 1.1005562740028836,
+  "max_rss_kib": 105480
+}

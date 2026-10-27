@@ -54,12 +54,64 @@ fn limits() -> ChannelAcceptance {
 
 #[test]
 #[ignore = "requires hardware Vulkan"]
+fn compact_retarget_matches_full_gpu_trial_and_checks_provenance() {
+    let gpu = PressureChannelGpu::new_vulkan().unwrap();
+    let other = PressureChannelGpu::new_vulkan().unwrap();
+    let initial = state();
+    let before = initial.shifted_populations().to_vec();
+    let samples = schedule(3);
+    for mode in [CollisionMode::Legacy, CollisionMode::RestMassCorrection] {
+        let state = initial.clone().with_collision_mode(mode);
+        let probe = gpu.trial(&state, &samples[..1], || false).unwrap().0;
+        probe.validate(limits()).unwrap();
+        let (corrected, timing) = gpu.retarget(probe, samples[1], || false).unwrap();
+        let full = gpu.trial(&state, &samples[1..2], || false).unwrap().0;
+        assert_eq!(
+            corrected.state().shifted_populations(),
+            full.state().shifted_populations()
+        );
+        assert_eq!(
+            format!("{:?}", corrected.diagnostics),
+            format!("{:?}", full.diagnostics)
+        );
+        assert!(timing.allocated_buffer_bytes < 128 * 1024 * 1024);
+        assert_eq!(
+            corrected.commit(limits()).unwrap().shifted_populations(),
+            full.commit(limits()).unwrap().shifted_populations()
+        );
+        let fresh = || gpu.trial(&state, &samples[..1], || false).unwrap().0;
+        assert!(
+            matches!(other.retarget(fresh(), samples[1], || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+        );
+        assert!(
+            matches!(gpu.retarget(fresh(), PressureSample { inlet_pa: f64::NAN, outlet_pa: 0. }, || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+        );
+        assert!(
+            matches!(gpu.retarget(fresh(), samples[1], || true), Err(e) if e.cause == Error::Cancelled)
+        );
+        assert!(
+            matches!(gpu.retarget(state.trial_cpu(&samples[..1], || false).unwrap(), samples[1], || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+        );
+        assert!(
+            matches!(gpu.retarget(gpu.trial(&state, &samples[..2], || false).unwrap().0, samples[1], || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+        );
+    }
+    assert_eq!(initial.shifted_populations(), before);
+    assert_eq!(initial.steps(), 0);
+}
+
+#[test]
+#[ignore = "requires hardware Vulkan"]
 fn corrected_collision_parity_split_and_rollback() {
     let state = state().with_collision_mode(CollisionMode::RestMassCorrection);
     let before = state.shifted_populations().to_vec();
     let samples = schedule(70);
     let gpu = PressureChannelGpu::new_vulkan().unwrap();
     let cpu = state.trial_cpu(&samples, || false).unwrap();
+    let gpu_probe = gpu.trial(&state, &samples[..1], || false).unwrap().0;
+    assert!(
+        matches!(gpu_probe.retarget_cpu(samples[1], || false), Err(e) if matches!(e.cause, Error::InvalidInput(_)))
+    );
     let (whole, _) = gpu.trial(&state, &samples, || false).unwrap();
     for (c, g) in cpu
         .state()

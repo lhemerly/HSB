@@ -173,3 +173,221 @@ fn bundle_integrity_output_exclusivity_and_selection_size() {
         .is_err()
     );
 }
+
+fn directional_selection() -> Selection {
+    serde_json::from_value(json!({"schema_version":1,"metrics":[
+        {"id":"forward", "kind":"forward_connection_flow", "index":8},
+        {"id":"reverse", "kind":"reverse_connection_flow", "index":8},
+        {"id":"net", "kind":"mean_connection_flow", "index":8}
+    ]}))
+    .unwrap()
+}
+
+fn directional_report(m: &Manifest) -> Value {
+    let mut r = report(m);
+    for (i, s) in r["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .enumerate()
+    {
+        let base = &mut s["baseline"]["data"]["summary"];
+        base["directional"] =
+            json!({"forward_m3_s":vec![10. + i as f64;9],"reverse_m3_s":vec![3.;9]});
+        for (j, candidate) in s["candidates"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .enumerate()
+        {
+            let target = &mut candidate["outcome"]["data"]["summary"];
+            target["directional"] = if j == 1 {
+                json!({"forward_m3_s":vec![0.;9],"reverse_m3_s":vec![0.;9]})
+            } else {
+                json!({"forward_m3_s":vec![4. + i as f64;9],"reverse_m3_s":vec![1. + i as f64;9]})
+            };
+        }
+    }
+    r
+}
+
+#[test]
+fn directional_sensitivity_keeps_both_directions_and_closure() {
+    let mut m = manifest();
+    m.include_directional_transfers = true;
+    let report = directional_report(&m);
+    let output = analyze(&m, &report, &directional_selection()).unwrap();
+    let forward = &output["candidates"][0]["metrics"][0];
+    assert_eq!(forward["unit"], "m3/s");
+    assert_eq!(forward["scenario_pairs"][0]["baseline"], 10.);
+    assert_eq!(forward["scenario_pairs"][0]["candidate"], 4.);
+    assert_eq!(forward["paired_difference_envelope"]["minimum"], -6.);
+    let reverse = &output["candidates"][0]["metrics"][1];
+    assert_eq!(reverse["scenario_pairs"][0]["difference"], -2.);
+    assert_eq!(reverse["paired_difference_envelope"]["maximum"], 0.);
+    assert_eq!(
+        reverse["paired_difference_envelope"]["maximum_scenario_id"],
+        m.scenarios[2].id
+    );
+    let closed = &output["candidates"][1]["metrics"];
+    assert_eq!(closed[0]["scenario_pairs"][0]["candidate"], 0.);
+    assert_eq!(closed[1]["scenario_pairs"][0]["candidate"], 0.);
+    assert_eq!(closed[0]["paired_difference_envelope"]["minimum"], -12.);
+    assert_eq!(closed[1]["paired_difference_envelope"]["maximum"], -3.);
+}
+
+#[test]
+fn directional_sensitivity_rejects_missing_or_malformed_passed_data() {
+    let mut m = manifest();
+    let request = directional_selection();
+    assert!(analyze(&m, &report(&m), &request).is_err());
+    m.include_directional_transfers = true;
+    let original = directional_report(&m);
+    let mut bad = original.clone();
+    bad["scenarios"][0]["baseline"]["data"]["summary"]
+        .as_object_mut()
+        .unwrap()
+        .remove("directional");
+    assert!(analyze(&m, &bad, &request).is_err());
+    let mut bad = original.clone();
+    bad["scenarios"][0]["candidates"][0]["outcome"]["data"]["summary"]["directional"]["reverse_m3_s"] =
+        json!([1.]);
+    assert!(analyze(&m, &bad, &request).is_err());
+    let mut bad = original.clone();
+    bad["scenarios"][0]["baseline"]["data"]["summary"]["directional"]["forward_m3_s"][1] =
+        Value::Null;
+    assert!(analyze(&m, &bad, &request).is_err());
+    let mut bad = request.clone();
+    bad.metrics[1].index = 9;
+    assert!(analyze(&m, &original, &bad).is_err());
+    let mut bad = original;
+    bad["scenarios"][1]["candidates"][0]["outcome"] = json!({"status":"failed","error":"failure"});
+    bad["scenarios"][1]["candidates"][0]["difference"] = Value::Null;
+    let result = analyze(&m, &bad, &request).unwrap();
+    assert_eq!(result["candidates"][0]["metrics"][0]["complete"], false);
+    assert!(result["candidates"][0]["metrics"][0]["paired_difference_envelope"].is_null());
+    assert_eq!(result["candidates"][1]["metrics"][0]["complete"], true);
+    assert!(result["candidates"][0]["metrics"][0]["scenario_pairs"][1]["candidate"].is_null());
+}
+
+fn ratio_selection() -> Selection {
+    serde_json::from_value(json!({"schema_version":1,"metrics":[{
+        "id":"qp_qs", "kind":"mean_connection_flow_ratio", "index":5,
+        "denominator_index":1, "minimum_denominator_flow_m3_s":0.001
+    }]}))
+    .unwrap()
+}
+
+#[test]
+fn guarded_flow_ratios_preserve_pairs_and_scenario_envelopes() {
+    let m = manifest();
+    let mut r = report(&m);
+    for (i, s) in r["scenarios"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .enumerate()
+    {
+        let a = &mut s["baseline"]["data"]["summary"]["mean_connection_flow_m3_s"];
+        a[5] = json!(2. + i as f64);
+        a[1] = json!(2.);
+        let a = &mut s["candidates"][0]["outcome"]["data"]["summary"]["mean_connection_flow_m3_s"];
+        a[5] = json!(6.);
+        a[1] = json!(2.);
+    }
+    let result = analyze(&m, &r, &ratio_selection()).unwrap();
+    let metric = &result["candidates"][0]["metrics"][0];
+    assert_eq!(metric["unit"], "1");
+    assert_eq!(metric["complete"], true);
+    assert_eq!(metric["scenario_pairs"][0]["baseline"], 1.);
+    assert_eq!(metric["scenario_pairs"][0]["candidate"], 3.);
+    assert_eq!(metric["scenario_pairs"][0]["difference"], 2.);
+    assert_eq!(metric["scenario_pairs"][2]["difference"], 1.);
+    assert_eq!(
+        metric["scenario_pairs"][0]["baseline_metric_status"],
+        "available"
+    );
+    assert_eq!(
+        metric["paired_difference_envelope"]["minimum_scenario_id"],
+        m.scenarios[2].id
+    );
+}
+
+#[test]
+fn undefined_flow_ratios_do_not_become_complete_comparisons() {
+    let m = manifest();
+    let original = report(&m);
+    let req = ratio_selection();
+    for (num, den, expected) in [
+        (1., 0., "denominator_below_threshold"),
+        (1., 0.001, "denominator_below_threshold"),
+        (1., -1., "denominator_below_threshold"),
+        (-1., 1., "negative_numerator"),
+        (1e308, 0.002, "ratio_nonfinite"),
+    ] {
+        let mut r = original.clone();
+        let flows = &mut r["scenarios"][0]["candidates"][0]["outcome"]["data"]["summary"]["mean_connection_flow_m3_s"];
+        flows[5] = json!(num);
+        flows[1] = json!(den);
+        let out = analyze(&m, &r, &req).unwrap();
+        let metric = &out["candidates"][0]["metrics"][0];
+        assert_eq!(
+            metric["scenario_pairs"][0]["candidate_status"],
+            "passed_numerical_checks"
+        );
+        assert_eq!(
+            metric["scenario_pairs"][0]["candidate_metric_status"],
+            expected
+        );
+        assert!(metric["scenario_pairs"][0]["candidate"].is_null());
+        assert!(metric["paired_difference_envelope"].is_null());
+        assert_eq!(metric["complete"], false);
+    }
+    let mut r = original.clone();
+    let flows = &mut r["scenarios"][0]["candidates"][0]["outcome"]["data"]["summary"]["mean_connection_flow_m3_s"];
+    flows[5] = json!(f64::from_bits(1));
+    flows[1] = json!(1e308);
+    let out = analyze(&m, &r, &req).unwrap();
+    assert_eq!(
+        out["candidates"][0]["metrics"][0]["scenario_pairs"][0]["candidate_metric_status"],
+        "ratio_underflow"
+    );
+    let mut r = original;
+    r["scenarios"][0]["candidates"][0]["outcome"] = json!({"status":"failed","error":"failed"});
+    r["scenarios"][0]["candidates"][0]["difference"] = Value::Null;
+    let out = analyze(&m, &r, &req).unwrap();
+    assert_eq!(
+        out["candidates"][0]["metrics"][0]["scenario_pairs"][0]["candidate_metric_status"],
+        "run_not_passed"
+    );
+}
+
+#[test]
+fn ratio_selection_requires_explicit_valid_denominator_and_floor() {
+    let m = manifest();
+    let r = report(&m);
+    let req = ratio_selection();
+    let mut invalid = req.clone();
+    invalid.metrics[0].denominator_index = None;
+    assert!(analyze(&m, &r, &invalid).is_err());
+    let mut invalid = req.clone();
+    invalid.metrics[0].denominator_index = Some(9);
+    assert!(analyze(&m, &r, &invalid).is_err());
+    let mut invalid = req.clone();
+    invalid.metrics[0].index = 9;
+    assert!(analyze(&m, &r, &invalid).is_err());
+    for bad in [
+        None,
+        Some(0.),
+        Some(-1.),
+        Some(f64::INFINITY),
+        Some(f64::NAN),
+    ] {
+        let mut invalid = req.clone();
+        invalid.metrics[0].minimum_denominator_flow_m3_s = bad;
+        assert!(analyze(&m, &r, &invalid).is_err());
+    }
+    let mut invalid = selection();
+    invalid.metrics[0].denominator_index = Some(1);
+    assert!(analyze(&m, &r, &invalid).is_err());
+}

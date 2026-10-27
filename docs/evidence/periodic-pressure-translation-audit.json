@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "comparison_sha256": "0db59c64e668668257e4531ef249119673afde8b743be70da037fec6f064ecff",
+  "parity_sha256": "3b7555393b2189f06b81abf418b9c6eb3c7866c2531550d756c4c6e133191a4f",
+  "direct_dft": [
+    {
+      "case": "zero",
+      "direct_dft_pressure_difference": 6.0238081851704104e-15,
+      "direct_dft_velocity_difference": 2.5556555520715446e-15
+    },
+    {
+      "case": "large_background",
+      "direct_dft_pressure_difference": 4.587895458935469e-15,
+      "direct_dft_velocity_difference": 0.0
+    },
+    {
+      "case": "weak_fluctuation",
+      "direct_dft_pressure_difference": 9.948770326419955e-15,
+      "direct_dft_velocity_difference": 0.0
+    }
+  ],
+  "saved_abc_replays": 10,
+  "saved_parity_outputs": 30,
+  "new_test_source_added_after_runs_sha256": "f0c107692d9e41430421fdfdc4814fa521f9e0bce4e260a854a07f2f85b8efd5",
+  "historical_test_snapshot_sha256": "0a2f0d752578dc5f8c8e7614b5e782824231134a8d667e8ed27990fdf7584d56",
+  "clinical_acceptance": false
+}

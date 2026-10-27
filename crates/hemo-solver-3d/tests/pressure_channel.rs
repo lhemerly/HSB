@@ -49,6 +49,66 @@ fn schedule() -> Vec<PressureSample> {
 }
 
 #[test]
+fn single_step_cpu_retarget_matches_a_fresh_trial_and_keeps_failures_atomic() {
+    let mut cfg = config();
+    cfg.dimensions = [11, 8, 7];
+    let count = cfg.cells().unwrap();
+    let density: Vec<_> = (0..count)
+        .map(|i| 1. + 0.0001 * (i as f64 * 0.17).sin())
+        .collect();
+    let velocity: Vec<_> = (0..count)
+        .map(|i| [0.0002 * (i as f64 * 0.13).sin(), 0.0001, -0.00008])
+        .collect();
+    let initial = PressureChannelState::initialize(cfg, &density, &velocity).unwrap();
+    let original = initial.shifted_populations().to_vec();
+    for mode in [CollisionMode::Legacy, CollisionMode::RestMassCorrection] {
+        let state = initial.clone().with_collision_mode(mode);
+        for (probe, target) in [
+            (schedule()[0], schedule()[1]),
+            (schedule()[2], schedule()[0]),
+        ] {
+            let old = state.trial_cpu(&[probe], || false).unwrap();
+            old.validate(limits()).unwrap();
+            let reused = old.retarget_cpu(target, || false).unwrap();
+            let fresh = state.trial_cpu(&[target], || false).unwrap();
+            assert_eq!(
+                reused.state().shifted_populations(),
+                fresh.state().shifted_populations()
+            );
+            assert_eq!(
+                format!("{:?}", reused.diagnostics),
+                format!("{:?}", fresh.diagnostics)
+            );
+            assert_eq!(
+                reused.commit(limits()).unwrap().shifted_populations(),
+                fresh.commit(limits()).unwrap().shifted_populations()
+            );
+        }
+        let one = || state.trial_cpu(&schedule()[..1], || false).unwrap();
+        assert!(
+            matches!(one().retarget_cpu(PressureSample { inlet_pa: f64::NAN, outlet_pa: 0. }, || false), Err(f) if matches!(f.cause, Error::InvalidInput(_)))
+        );
+        assert!(
+            matches!(one().retarget_cpu(schedule()[0], || true), Err(f) if f.cause == Error::Cancelled)
+        );
+        assert!(
+            matches!(state.trial_cpu(&schedule()[..2], || false).unwrap().retarget_cpu(schedule()[0], || false), Err(f) if matches!(f.cause, Error::InvalidInput(_)))
+        );
+        let rejected =
+            one()
+                .retarget_cpu(schedule()[1], || false)
+                .unwrap()
+                .commit(ChannelAcceptance {
+                    maximum_mach: 0.,
+                    maximum_relative_mass_balance_residual: 1e-8,
+                });
+        assert!(matches!(rejected, Err(Error::Numerical(_))));
+        assert_eq!(state.shifted_populations(), original);
+        assert_eq!(state.steps(), 0);
+    }
+}
+
+#[test]
 fn initialization_preserves_requested_density_and_velocity() {
     let mut cfg = config();
     cfg.timestep_s = 0.2 / 1452.;

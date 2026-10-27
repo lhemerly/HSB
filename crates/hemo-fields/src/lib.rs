@@ -3,6 +3,7 @@
 //! pressure inference, smoothing, or no-slip correction of supplied velocities.
 pub mod conservative_flux;
 pub mod flow_conditions;
+pub mod moving_flux;
 pub mod ports;
 
 use hemo_core::uom::si::{frequency::hertz, pressure::pascal};
@@ -43,6 +44,8 @@ pub struct BoundaryField {
     pub outward_flow_m3_s: f64,
     /// Supplied nodal pressure averaged at the face centroid; never inferred.
     pub centroid_pressure_pa: Option<f64>,
+    /// Supplied nodal pressures in the boundary face's `vertices()` order.
+    pub vertex_pressure_pa: Option<[f64; 3]>,
     /// Tangential fluid-on-exterior traction: -(I - nn^T) mu(grad u+grad u^T)n.
     /// This is WSS only on faces explicitly selected as a lumen wall.
     pub fluid_on_exterior_tangential_traction_pa: [f64; 3],
@@ -187,6 +190,7 @@ impl<'a> VolumeFields<'a> {
                 centroid_velocity_m_s: centroid_velocity,
                 outward_flow_m3_s: outward_flow,
                 centroid_pressure_pa: centroid_pressure,
+                vertex_pressure_pa: pressure.map(|p| ids.map(|i| p[i as usize].value)),
                 fluid_on_exterior_tangential_traction_pa: shear,
             });
         }

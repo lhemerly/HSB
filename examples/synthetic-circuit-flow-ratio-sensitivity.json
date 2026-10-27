@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {"id":"pulmonary_to_systemic_net_flow_ratio", "kind":"mean_connection_flow_ratio",
+     "index":5, "denominator_index":1, "minimum_denominator_flow_m3_s":1e-8}
+  ]
+}

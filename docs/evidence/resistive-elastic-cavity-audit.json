@@ -1,0 +1,88 @@
+{
+  "schema": "hemo-resistive-elastic-cavity-audit-v1",
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--release",
+    "--locked",
+    "-p",
+    "hemo-coupling",
+    "--features",
+    "elastic-cavity",
+    "--example",
+    "resistive_elastic_cavity_fixture"
+  ],
+  "trajectory": "data/resistive-elastic-cavity-v1/trajectory.json",
+  "trajectory_sha256": "b48efb059924f15772161551e95b56b5c1751b2a91d80e0b03aeb19731880f0c",
+  "script_sha256": "b7e0f9de52353a9cb8bb0514e8e3592ee5269d8f509a89da84e5daed31117b43",
+  "fixture_source_sha256": "cd718c0b996ba739124df8e93a595e336fa59aafe808f75f91d154894568fed1",
+  "process_wall_s_including_cargo": 0.15803780299029313,
+  "child_max_rss_kib_including_cargo": 71168,
+  "analytical_time_constant_s": 0.07428571428571429,
+  "cases": [
+    {
+      "dt_s": 0.02,
+      "steps": 10,
+      "final_pressure_pa": 92.62632370903466,
+      "analytic_pressure_pa": 94.58204226726073,
+      "normalized_final_pressure_error": 0.02444648197782584,
+      "maximum_recurrence_error_pa": 7.582755756629922e-09,
+      "maximum_volume_and_time_check_error": 4.440892098500626e-16,
+      "maximum_energy_check_error_j": 2.195937542674248e-13,
+      "maximum_uniform_scalar_error": 4.440892098500626e-16,
+      "maximum_cell_geometry_or_flux_error": 8.326672684688674e-17,
+      "cumulative_energy_residual_j": 3.7719740525465895e-13,
+      "cumulative_work_j": {
+        "source": 0.005395098333418817,
+        "heat": 0.0020773099931555997,
+        "numerical": 0.00027963788359855067
+      },
+      "passed": true
+    },
+    {
+      "dt_s": 0.01,
+      "steps": 20,
+      "final_pressure_pa": 93.60093344687036,
+      "analytic_pressure_pa": 94.58204226726073,
+      "normalized_final_pressure_error": 0.012263860254879688,
+      "maximum_recurrence_error_pa": 1.8937143408948032e-08,
+      "maximum_volume_and_time_check_error": 6.661338147750939e-16,
+      "maximum_energy_check_error_j": 2.3434172760931557e-13,
+      "maximum_uniform_scalar_error": 4.440892098500626e-16,
+      "maximum_cell_geometry_or_flux_error": 9.251860303194945e-17,
+      "cumulative_energy_residual_j": -5.845194120390751e-13,
+      "cumulative_work_j": {
+        "source": 0.005467497911596396,
+        "heat": 0.0022129828129941677,
+        "numerical": 0.00014895076639729251
+      },
+      "passed": true
+    },
+    {
+      "dt_s": 0.005,
+      "steps": 40,
+      "final_pressure_pa": 94.09113037689261,
+      "analytic_pressure_pa": 94.58204226726073,
+      "normalized_final_pressure_error": 0.006136398629601558,
+      "maximum_recurrence_error_pa": 1.984086139827923e-08,
+      "maximum_volume_and_time_check_error": 6.661338147750939e-16,
+      "maximum_energy_check_error_j": 1.3427678787747817e-13,
+      "maximum_uniform_scalar_error": 4.440892098500626e-16,
+      "maximum_cell_geometry_or_flux_error": 9.251858979705965e-17,
+      "cumulative_energy_residual_j": 9.886627107269508e-13,
+      "cumulative_work_j": {
+        "source": 0.005503912544553559,
+        "heat": 0.002287201402310937,
+        "numerical": 7.697312403058106e-05
+      },
+      "passed": true
+    }
+  ],
+  "refinement_ratios": [
+    0.5016615587471281,
+    0.5003643634278967
+  ],
+  "passed": true,
+  "scope": "synthetic lumped resistor and quasi-static solid; no fluid momentum or dynamic FSI"
+}

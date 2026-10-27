@@ -1,0 +1,172 @@
+{
+  "schema": "hemo-moving-volume-checks-v1",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-geom/Cargo.toml": "acd24a199d1100c833c65990306cdd512605ea36d9b59a2a2af2aaa52ea646a4",
+    "crates/hemo-geom/src/lib.rs": "02a1e9f5baf036e9e810b20d827bb7ef68b632128c8e4138497eda9c4536c390",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/src/moving_volume.rs": "2fa34b47a0a8d0836645ae078f4b33e63bc3b988ddd48dc66c0dc4fa9cce7ca6",
+    "crates/hemo-geom/tests/moving_volume.rs": "1d73da49b61c26b984d680ffbb4a8f472d8bb5c62c013c1cd2dbd1acc1a0405f",
+    "crates/hemo-geom/examples/moving_volume_fixture.rs": "073b973ff247690363e8a4e7602c4508d68d7a86f6db10050c8f61926fb3971c",
+    "scripts/audit_moving_volume.py": "e6147983fd7b105657b4fa09517ef6bc90b0ed4aa7b96290402216b493fda069",
+    "scripts/validate_moving_volume.py": "26b81a82036f3d7b270f9207a7230ff06b4b49b3fffd0218647161441b7fda5c",
+    "docs/moving-volume-accounting-plan.md": "c37dfda908d20dd8fae57dffd9eff4a0ff9a66ef1c5838065638b5ed39bd6016"
+  },
+  "checks": [
+    {
+      "name": "geometry-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 2.645,
+      "log": "data/moving-volume-v1/geometry-rust-188.log",
+      "log_sha256": "8704ea4cf4b8e8907a5524ee7f3526b7c8e1ef0db926b8d88b0c44c4a6aa7c3f"
+    },
+    {
+      "name": "geometry-clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-geom",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.136,
+      "log": "data/moving-volume-v1/geometry-clippy-rust-188.log",
+      "log_sha256": "c92508a29848820f033cd2ea015c85dde0953c88b07cc967ce34b7c08f610549"
+    },
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 8.597,
+      "log": "data/moving-volume-v1/coupling-rust-188.log",
+      "log_sha256": "ba124400b489e265ba34b45d32154d1b80644ace76759423a42dffe744e665ed"
+    },
+    {
+      "name": "geometry-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 0.486,
+      "log": "data/moving-volume-v1/geometry-rust-195.log",
+      "log_sha256": "99538f404f0869751ad37f886cd137b54adf424f5df40a465a5523d881522315"
+    },
+    {
+      "name": "geometry-clippy-rust-195",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "hemo-geom",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 0.141,
+      "log": "data/moving-volume-v1/geometry-clippy-rust-195.log",
+      "log_sha256": "4cf86278c1e6d659943a46a3d7e3da429ac15be90f0f17742e24ef85228e7d3e"
+    },
+    {
+      "name": "coupling-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 4.454,
+      "log": "data/moving-volume-v1/coupling-rust-195.log",
+      "log_sha256": "2aef3dc8c3638d03813f6ec00b31151aec74990f73e5762c49455f80a4f20867"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_moving_volume.py",
+        "--output",
+        "docs/evidence/moving-volume-audit.json"
+      ],
+      "exit_code": 0,
+      "seconds": 8.783,
+      "log": "data/moving-volume-v1/independent-audit.log",
+      "log_sha256": "f3d30be70aa64e247baa35497505b2aaa8dc28cb46a7db1a7f1d957434c5d12f"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-geom/src/moving_volume.rs",
+        "crates/hemo-geom/tests/moving_volume.rs",
+        "crates/hemo-geom/examples/moving_volume_fixture.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.018,
+      "log": "data/moving-volume-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": "data/moving-volume-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "independent_audit_sha256": "f3d30be70aa64e247baa35497505b2aaa8dc28cb46a7db1a7f1d957434c5d12f",
+  "development_notes": [
+    "Initial Rust 1.88 Clippy flagged an indexed loop; iterator replacement passed the final checks."
+  ],
+  "scope": "synthetic prescribed linear mesh motion; no ALE flow, global intersection certification or clinical validation"
+}

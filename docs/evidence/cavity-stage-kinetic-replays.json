@@ -1,0 +1,138 @@
+{
+  "schema": "hemo-cavity-stage-kinetic-replays-v1",
+  "cases": [
+    {
+      "name": "fixed",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "resistive_elastic_cavity_fixture"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "e56942913d65e94fb17dcd8c0a4b9020e8cb86882e1e19ff63383af32554f8d4",
+      "recorded_sha256": "b48efb059924f15772161551e95b56b5c1751b2a91d80e0b03aeb19731880f0c",
+      "archive_sha256": "b48efb059924f15772161551e95b56b5c1751b2a91d80e0b03aeb19731880f0c",
+      "replay_sha256": "b48efb059924f15772161551e95b56b5c1751b2a91d80e0b03aeb19731880f0c",
+      "passed": true
+    },
+    {
+      "name": "closed",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "closed_elastic_reservoir_fixture"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "ded650fe1c601e23343a642eaf245d94f3728325751c399c639aec6ed9a5e3bd",
+      "recorded_sha256": "dbdc788ff1caec30beeed23dc452c7ba866952e5e0608f0b1f9c2b4856d0719f",
+      "archive_sha256": "dbdc788ff1caec30beeed23dc452c7ba866952e5e0608f0b1f9c2b4856d0719f",
+      "replay_sha256": "dbdc788ff1caec30beeed23dc452c7ba866952e5e0608f0b1f9c2b4856d0719f",
+      "passed": true
+    },
+    {
+      "name": "exchange",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "elastic_cavity_exchange_refinement"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "19d0e856dc7d22e7a7b2a087ba6bbf9ce8c528cfb24cb0960b9bf70e0e06e73f",
+      "recorded_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+      "archive_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+      "replay_sha256": "6a2901a51be9f3a00576e6a0b6dce6d3ec2803789fcd72b634093c244770a1ce",
+      "passed": true
+    },
+    {
+      "name": "vessel",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "elastic_cavity_vessel_refinement"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "7241a587ff1df557e0b9d6ffda066eea01e19a6bac0b4a3b636585d922b632ca",
+      "recorded_sha256": "7a4cd80c809ead87c75e6856cff9ecb26ce8b2a27b2635dc6e672d68e98deb3c",
+      "archive_sha256": "7a4cd80c809ead87c75e6856cff9ecb26ce8b2a27b2635dc6e672d68e98deb3c",
+      "replay_sha256": "7a4cd80c809ead87c75e6856cff9ecb26ce8b2a27b2635dc6e672d68e98deb3c",
+      "passed": true
+    },
+    {
+      "name": "energy",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "elastic_cavity_network_energy"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "2e74aa5b044e10c3be1e76e951c258aa7e5aafc6896f12ae139d4a2e7507ff55",
+      "recorded_sha256": "3c1daaf6102759a14ea7d538ebf25cd258f83c3a5a641b3094845b1c4e8c123c",
+      "archive_sha256": "3c1daaf6102759a14ea7d538ebf25cd258f83c3a5a641b3094845b1c4e8c123c",
+      "replay_sha256": "3c1daaf6102759a14ea7d538ebf25cd258f83c3a5a641b3094845b1c4e8c123c",
+      "passed": true
+    },
+    {
+      "name": "stage",
+      "command": [
+        "cargo",
+        "run",
+        "--quiet",
+        "--release",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity",
+        "--example",
+        "cavity_stage_energy_fixture"
+      ],
+      "exit_code": 0,
+      "baseline_audit_sha256": "89850f32c432fc814c9281abf13b0744a4166758520a15a0244c6f22d331b00e",
+      "recorded_sha256": "5f1105e204b4c54767886b6abd20dce19ff2133ffd635a0c47dfbb541b663d91",
+      "archive_sha256": "5f1105e204b4c54767886b6abd20dce19ff2133ffd635a0c47dfbb541b663d91",
+      "replay_sha256": "5f1105e204b4c54767886b6abd20dce19ff2133ffd635a0c47dfbb541b663d91",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

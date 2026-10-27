@@ -1,0 +1,254 @@
+{
+  "schema": "circuit-directional-sensitivity-v1",
+  "passed": true,
+  "command": [
+    "data/circuit-directional-sensitivity-v3/hemo-research",
+    "sensitivity",
+    "data/circuit-directional-comparison-v1/bundle",
+    "examples/synthetic-circuit-directional-sensitivity.json",
+    "data/circuit-directional-sensitivity-v3/analysis.json"
+  ],
+  "selected_source_sha256": {
+    "docs/circuit-directional-sensitivity-plan.md": "7ee51db8a52fa4382393f7eb84a9e4aae418fd6831d3c5231a0cebdc3a98c69b",
+    "scripts/audit_directional_sensitivity.py": "6ede403e04e76e4a305d381ddfbc99f4256ea669568dbd282c7539948f2aa69f",
+    "crates/hemo-research/src/sensitivity.rs": "0ee88aa7ef87a8737ecad424f144b257c78f38f4657c6847979dea0c319d5fb8",
+    "crates/hemo-research/tests/sensitivity.rs": "6d3b37ff3c975d0d5dc406b68a23404bce4cd2b97eb9862dde0addb206ac90d6",
+    "crates/hemo-research/tests/bundle.rs": "5d41413daec86d7ccd44ae59df0ccf1f4054a881e53c1d363acbcd13ef8bfa00",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e"
+  },
+  "inputs_sha256": {
+    "data/circuit-directional-comparison-v1/bundle/manifest.json": "c169cc7a4ef0ba535f9a4e8c8e553b2615c2796418ba8df6369caf2a48c00c4c",
+    "data/circuit-directional-comparison-v1/bundle/report.json": "5a22d06597ff08b2fcb5024da0d00eed4d1cbc3d8e52cbc71ecb47ecfca9c31c",
+    "data/circuit-directional-comparison-v1/bundle/checksums.json": "6b393a616303f061d4c91aa4ff47232117f0accff55f8ce474ef797dfe608e4b",
+    "data/circuit-directional-comparison-v1/bundle/run.json": "2f1e0055de4b8ec35bea4f2844cd9c28e3583ed5d47b6f414ef0924a4a28e076",
+    "examples/synthetic-circuit-directional-sensitivity.json": "e549e0881753cb9d6969ae9f8c829fc2a1b99d38ee9f03e0b816988b19162b72"
+  },
+  "binary_sha256": "6042d15532ad4df272a2e91feb3f380b9ee5ed09057d5223d1e10b9de9d878a5",
+  "analysis_sha256": "8c435c93a17e1f60f6abbbe42732b998959bab23d9bbf605b028813abd9c02a0",
+  "independent_pairs": [
+    {
+      "candidate": "partial",
+      "scenario": "low",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 4.153558082140567e-05,
+      "candidate_m3_s": 1.2364477091632902e-05,
+      "difference_m3_s": -2.9171103729772766e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "nominal",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 4.698957853568125e-05,
+      "candidate_m3_s": 1.414001084685961e-05,
+      "difference_m3_s": -3.284956768882164e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "high",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 5.173299858074739e-05,
+      "candidate_m3_s": 1.570903580889017e-05,
+      "difference_m3_s": -3.602396277185722e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "low",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "partial",
+      "scenario": "nominal",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "partial",
+      "scenario": "high",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "partial",
+      "scenario": "low",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020366634486555847,
+      "candidate_m3_s": 0.00018341145440246235,
+      "difference_m3_s": -2.0254890463096122e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "nominal",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020366168659010907,
+      "candidate_m3_s": 0.000180443948634681,
+      "difference_m3_s": -2.3217737955428066e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "high",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020365295396779283,
+      "candidate_m3_s": 0.00017780109101810893,
+      "difference_m3_s": -2.58518629496839e-05
+    },
+    {
+      "candidate": "partial",
+      "scenario": "low",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 5.827691480744892e-05,
+      "candidate_m3_s": 5.8608879261443126e-05,
+      "difference_m3_s": 3.3196445399420754e-07
+    },
+    {
+      "candidate": "partial",
+      "scenario": "nominal",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 5.9639457767262704e-05,
+      "candidate_m3_s": 6.0185424440947606e-05,
+      "difference_m3_s": 5.459666736849016e-07
+    },
+    {
+      "candidate": "partial",
+      "scenario": "high",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 6.08370875535948e-05,
+      "candidate_m3_s": 6.160107593012816e-05,
+      "difference_m3_s": 7.639883765333605e-07
+    },
+    {
+      "candidate": "closed",
+      "scenario": "low",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 4.153558082140567e-05,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": -4.153558082140567e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "nominal",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 4.698957853568125e-05,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": -4.698957853568125e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "high",
+      "direction": "forward",
+      "connection_index": 8,
+      "baseline_m3_s": 5.173299858074739e-05,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": -5.173299858074739e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "low",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "closed",
+      "scenario": "nominal",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "closed",
+      "scenario": "high",
+      "direction": "reverse",
+      "connection_index": 8,
+      "baseline_m3_s": 0.0,
+      "candidate_m3_s": 0.0,
+      "difference_m3_s": 0.0
+    },
+    {
+      "candidate": "closed",
+      "scenario": "low",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020366634486555847,
+      "candidate_m3_s": 0.00017522968915260992,
+      "difference_m3_s": -2.843665571294855e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "nominal",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020366168659010907,
+      "candidate_m3_s": 0.0001709339886818404,
+      "difference_m3_s": -3.2727697908268666e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "high",
+      "direction": "forward",
+      "connection_index": 6,
+      "baseline_m3_s": 0.00020365295396779283,
+      "candidate_m3_s": 0.00016708398123048873,
+      "difference_m3_s": -3.6568972737304096e-05
+    },
+    {
+      "candidate": "closed",
+      "scenario": "low",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 5.827691480744892e-05,
+      "candidate_m3_s": 5.89470667281848e-05,
+      "difference_m3_s": 6.701519207358845e-07
+    },
+    {
+      "candidate": "closed",
+      "scenario": "nominal",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 5.9639457767262704e-05,
+      "candidate_m3_s": 6.066185070346866e-05,
+      "difference_m3_s": 1.0223929362059573e-06
+    },
+    {
+      "candidate": "closed",
+      "scenario": "high",
+      "direction": "reverse",
+      "connection_index": 6,
+      "baseline_m3_s": 6.08370875535948e-05,
+      "candidate_m3_s": 6.221830217535954e-05,
+      "difference_m3_s": 1.3812146217647428e-06
+    }
+  ],
+  "wall_seconds": 0.12224390701157972,
+  "child_max_rss_kib": 27924,
+  "child_user_cpu_seconds": 0.05125,
+  "child_system_cpu_seconds": 0.011049,
+  "scenario_only_not_probability": true,
+  "clinical_validation": false,
+  "patient_data_loaded": false,
+  "previous_3d_pressure_failures_remain": true
+}

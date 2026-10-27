@@ -318,3 +318,8 @@ diagnostics, atomic multiphysics coordination, energy exchange and moving-wall
 validation are also missing. Earlier full numerical records, source snapshots,
 logs and executables are in the private direct-flow checkpoint release; the
 subsequent initialization and precision experiments are currently local.
+
+A later [velocity-derived pressure diagnostic](beltrami-velocity-pressure-diagnostic.md)
+reanalyses the frozen periodic Beltrami fields using a projected incompressible
+Poisson pressure. It reveals different spatial and timestep sensitivities, but
+the derived pressure is worse in some cases and the original gate remains failed.

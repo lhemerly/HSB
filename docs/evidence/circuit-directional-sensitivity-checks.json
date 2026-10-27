@@ -1,0 +1,55 @@
+{
+  "schema": "circuit-directional-sensitivity-checks-v1",
+  "checks": [
+    {
+      "command": "cargo +1.88.0 test --locked -p hemo-research",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 clippy --locked -p hemo-research --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --locked -p hemo-research",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --locked -p hemo-research --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo check --locked --workspace",
+      "exit_code": 0
+    },
+    {
+      "command": "rustfmt +1.88.0 --check --edition 2024 crates/hemo-research/src/sensitivity.rs crates/hemo-research/tests/sensitivity.rs crates/hemo-research/tests/bundle.rs",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 scripts/audit_directional_sensitivity.py",
+      "exit_code": 0
+    }
+  ],
+  "toolchains": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "first_audit_attempt": "failed before running analysis because /usr/bin/time was missing; retained in data/circuit-directional-sensitivity-v1",
+  "selected_sha256": {
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-research/src/sensitivity.rs": "0ee88aa7ef87a8737ecad424f144b257c78f38f4657c6847979dea0c319d5fb8",
+    "crates/hemo-research/tests/sensitivity.rs": "6d3b37ff3c975d0d5dc406b68a23404bce4cd2b97eb9862dde0addb206ac90d6",
+    "crates/hemo-research/tests/bundle.rs": "5d41413daec86d7ccd44ae59df0ccf1f4054a881e53c1d363acbcd13ef8bfa00",
+    "examples/synthetic-circuit-directional-sensitivity.json": "e549e0881753cb9d6969ae9f8c829fc2a1b99d38ee9f03e0b816988b19162b72",
+    "scripts/audit_directional_sensitivity.py": "6ede403e04e76e4a305d381ddfbc99f4256ea669568dbd282c7539948f2aa69f",
+    "docs/circuit-directional-sensitivity-plan.md": "7ee51db8a52fa4382393f7eb84a9e4aae418fd6831d3c5231a0cebdc3a98c69b",
+    "docs/evidence/circuit-directional-sensitivity-v2.json": "e056965c16af7615281b063dec63f63534b636935d94b108c0ee87316252d579",
+    "docs/evidence/circuit-directional-net-replay.json": "d692b460dcb5a623aa1a8a314cc6cd0e82d3fd12431deb3cb307583e0609fd48"
+  },
+  "full_dependency_closure_hashed": false,
+  "clinical_validation": false
+}

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Paired frozen-old/new CPU timing with exact coupled-trajectory gates."""
+import argparse,json,os,shutil,signal,statistics,time
+from pathlib import Path
+import validate_synthetic_shunt as common
+from benchmark_pressure_channel_circulation_refinement import metrics
+ROOT=Path('data/direct-flow-validation');OLD=ROOT/'pressure-channel-circulation-spatial-v1';REF=ROOT/'pressure-channel-circulation-wavefront-reference-v1/results.json';AUDIT=Path('docs/evidence/pressure-channel-circulation-spatial-audit.json');RA=Path('docs/evidence/pressure-channel-circulation-wavefront-reference-audit.json')
+def execute(out,exe,case,name,seed,deadline):
+ folder=out/name;stdout=out/(name+'.stdout');stderr=out/(name+'.stderr');cmd=[str(exe),case,'cpu',str(seed),str(folder)];row={'name':name,'case':case,'command':cmd,'status':'failed','rss_violation':False,'timed_out':False};begin=time.monotonic();peak=0
+ with stdout.open('x') as o,stderr.open('x') as e:
+  p=__import__('subprocess').Popen(cmd,stdout=o,stderr=e,start_new_session=True)
+  while True:
+   pid,status,usage=os.wait4(p.pid,os.WNOHANG)
+   if pid:code=os.waitstatus_to_exitcode(status);p.returncode=code;break
+   try:
+    for line in Path(f'/proc/{p.pid}/status').read_text().splitlines():
+     if line.startswith('VmRSS:'):peak=max(peak,int(line.split()[1]));break
+   except (FileNotFoundError,ProcessLookupError):pass
+   if peak>2*1024**2:row['rss_violation']=True
+   if time.monotonic()-begin>360 or time.monotonic()>deadline:row['timed_out']=True
+   if row['rss_violation'] or row['timed_out']:
+    try:os.killpg(p.pid,signal.SIGKILL)
+    except ProcessLookupError:pass
+   time.sleep(.01)
+ wall=time.monotonic()-begin;report=json.loads((folder/'report.json').read_text()) if (folder/'report.json').exists() else None
+ row.update({'exit_code':code,'wall_s':wall,'peak_rss_kib':max(peak,usage.ru_maxrss),'stdout_sha256':common.sha(stdout),'stderr_sha256':common.sha(stderr),'files':{p.name:common.sha(p) for p in folder.iterdir() if p.is_file()} if folder.exists() else {},'report':report})
+ row['resource_passed']=not(row['rss_violation'] or row['timed_out']) and wall<=360 and row['peak_rss_kib']<=2*1024**2
+ if code==0 and report and row['resource_passed']:row['status']='completed'
+ print(json.dumps({'name':name,'status':row['status'],'wall_s':wall}),flush=True);return row
+def main(out):
+ start=time.monotonic();deadline=start+1800;out.mkdir(parents=True,exist_ok=False);old=json.loads((OLD/'results.json').read_text());audit=json.loads(AUDIT.read_text());ref=json.loads(REF.read_text());ra=json.loads(RA.read_text());priorrows={x['name']:x for x in old['rows']}
+ if not(old['passed'] and audit['passed'] and audit['scientific_passed'] and audit['campaign_sha256']==common.sha(OLD/'results.json') and audit['audit_sha256']==common.sha('scripts/audit_pressure_channel_circulation_spatial.py') and ref['passed'] and ra['passed'] and common.sha(REF)==ra['reference_sha256']==old['reference_sha256'] and common.sha(OLD/'fixture')==old['binary_sha256'] and all(common.sha(OLD/'sources'/p)==h for p,h in old['source_sha256'].items())):raise RuntimeError('prior evidence')
+ paths=[Path(x) for x in ('HEART_VISION.md','HEART_SPEC_ADJUSTMENT.md','Cargo.toml','Cargo.lock','docs/pressure-channel-cpu-retarget-plan.md','scripts/benchmark_pressure_channel_cpu_retarget.py','scripts/audit_pressure_channel_cpu_retarget.py','scripts/benchmark_pressure_channel_circulation_refinement.py','scripts/audit_pressure_channel_circulation_spatial.py','scripts/validate_synthetic_shunt.py')]
+ for n in ('hemo-core','hemo-solver-0d','hemo-solver-1d','hemo-solver-3d','hemo-coupling'):paths.extend(p for p in (Path('crates')/n).rglob('*') if p.is_file())
+ hashes={str(p):common.sha(p) for p in paths}
+ for p in paths:
+  q=out/'sources'/p;q.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(p,q)
+ build=common.execute(['cargo','+1.99.0','build','--release','-p','hemo-coupling','--features','pressure-channel-gpu','--example','pressure_channel_circulation_spatial','--locked','--offline'],out/'build.stdout',out/'build.stderr',deadline)
+ if build['exit_code'] or not build['resource_passed']:raise RuntimeError('build')
+ oldexe=out/'fixture-old';newexe=out/'fixture-new';shutil.copy2(OLD/'fixture',oldexe);shutil.copy2('target/release/examples/pressure_channel_circulation_spatial',newexe);seed=OLD/'coarse-cpu'/'initial.f32';rows=[];issues=[]
+ order=[('coarse','old',1),('coarse','new',1),('coarse','new',2),('coarse','old',2),('coarse','old',3),('coarse','new',3),('fine','old',1),('fine','new',1)]
+ for case,variant,index in order:
+  name=f'{case}-{variant}-{index}';row=execute(out,oldexe if variant=='old' else newexe,case,name,seed,deadline);row.update({'variant':variant,'pair':index});rows.append(row)
+  if row['status']!='completed':issues.append('run '+name);row['passed']=False;continue
+  saved=priorrows[case+'-cpu'];arch=OLD/(case+'-cpu');prior=json.loads((arch/'report.json').read_text());rep=row['report'];rec=rep['records'];rc=next(x for x in ref['cases'] if x['n']==24 and x['steps']==rep['steps']);m=metrics(rec,rc)
+  exact=rec==prior['records'] and rep['final_cells']==prior['final_cells'] and row['files']['initial.f32']==saved['files']['initial.f32'] and row['files']['final.f32']==saved['files']['final.f32'];source=math.fsum(abs(x['collision_mass_change_kg']) for x in rec)
+  checks={'exact':exact,'source':source/rep['collision_source_reference_mass_kg']<=1e-8 and abs(source-rep['collision_source_accumulated_kg'])<=1e-23,'reference':max(m['pressure_error'],m['channel_flow_error'],m['vessel_flow_error'])<=.05}
+  row.update({'checks':checks,'passed':all(checks.values()),'reference':m,'source_absolute_kg':source,'prior_files':saved['files']})
+  if not row['passed']:issues.append('checks '+name)
+  print(json.dumps({'name':name,'passed':row['passed'],'checks':checks}),flush=True)
+ oldtimes=[r['wall_s'] for r in rows if r['case']=='coarse' and r['variant']=='old' and r['status']=='completed'];newtimes=[r['wall_s'] for r in rows if r['case']=='coarse' and r['variant']=='new' and r['status']=='completed'];timing={'coarse_old_median_s':statistics.median(oldtimes) if oldtimes else None,'coarse_new_median_s':statistics.median(newtimes) if newtimes else None,'fine_old_s':next((r['wall_s'] for r in rows if r['name']=='fine-old-1' and r['status']=='completed'),None),'fine_new_s':next((r['wall_s'] for r in rows if r['name']=='fine-new-1' and r['status']=='completed'),None)}
+ checks={'complete':len(rows)==8 and all(x['passed'] for x in rows),'sources':all(common.sha(p)==h for p,h in hashes.items()),'resources':time.monotonic()-start<=1800 and sum(p.stat().st_size for p in out.rglob('*') if p.is_file())<=1024**3,'earlier_failure':not json.loads((ROOT/'pressure-channel-vessel-refinement-v1/results.json').read_text())['passed'],'beltrami_failure':not json.loads(Path('docs/evidence/direct-flow-after-continuity-beltrami-replay.json').read_text())['before_benchmark_passed']}
+ result={'schema':'pressure-channel-cpu-retarget-v1','passed':all(checks.values()),'checks':checks,'issues':issues,'rows':rows,'timing':timing,'source_sha256':hashes,'old_binary_sha256':common.sha(oldexe),'new_binary_sha256':common.sha(newexe),'prior_sha256':common.sha(OLD/'results.json'),'prior_audit_sha256':common.sha(AUDIT),'reference_sha256':common.sha(REF),'reference_audit_sha256':common.sha(RA),'build':build,'wall_s':time.monotonic()-start,'clinical_acceptance':False};(out/'results.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n');print(json.dumps({'passed':result['passed'],'checks':checks,'issues':issues,'timing':timing}),flush=True);return result['passed']
+if __name__=='__main__':
+ p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args();raise SystemExit(0 if main(a.output) else 2)

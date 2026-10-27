@@ -1,0 +1,112 @@
+{
+  "schema": "circuit-flow-ratio-sensitivity-v1",
+  "passed": true,
+  "input_sha256": {
+    "data/circuit-directional-comparison-v1/bundle/manifest.json": "c169cc7a4ef0ba535f9a4e8c8e553b2615c2796418ba8df6369caf2a48c00c4c",
+    "data/circuit-directional-comparison-v1/bundle/report.json": "5a22d06597ff08b2fcb5024da0d00eed4d1cbc3d8e52cbc71ecb47ecfca9c31c",
+    "data/circuit-directional-comparison-v1/bundle/checksums.json": "6b393a616303f061d4c91aa4ff47232117f0accff55f8ce474ef797dfe608e4b",
+    "data/circuit-directional-comparison-v1/bundle/run.json": "2f1e0055de4b8ec35bea4f2844cd9c28e3583ed5d47b6f414ef0924a4a28e076",
+    "examples/synthetic-circuit-flow-ratio-sensitivity.json": "f35cc7962af4914a785ee225d78c853eef83898c5ef277afcf253ea7a7fe6ee1"
+  },
+  "selected_source_sha256": {
+    "scripts/audit_circuit_flow_ratio.py": "35506b01ccd358aed89be98eaec57c26782d627c8b2c21093f5ea7860cd045f9",
+    "docs/circuit-flow-ratio-sensitivity-plan.md": "a841877339add6ed3aaf1eb72a82955ed48535d63e38934c2c2f681c7b0556a2",
+    "crates/hemo-research/src/sensitivity.rs": "5667f0a4d3d37b40adbec7764b34bece0f15e93c8a32feb46a60858a5c79ff9d",
+    "crates/hemo-research/tests/sensitivity.rs": "e1ebb2d8c8929f07008820d76a6b99ac31c80af8df508529343396ba1a595443",
+    "crates/hemo-research/tests/bundle.rs": "975d1fea56b732f1b81c124c3d4ea5d62c2f72453de3bbc64e219009a7b69395",
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e"
+  },
+  "binary_sha256": "521daa54090f183b69c1548aeb2941c24ada2768f34172f278200f3344e6d5d6",
+  "analysis_sha256": "c96c7d579a043d2f14791f88e81f5a050977b0775915ad30365e88b53aed5f4f",
+  "independent_pairs": [
+    {
+      "candidate": "partial",
+      "scenario": "low",
+      "baseline_numerator_m3_s": 0.00014538942811423048,
+      "baseline_denominator_m3_s": 0.00010385385090123612,
+      "candidate_numerator_m3_s": 0.00012480257724771512,
+      "candidate_denominator_m3_s": 0.00011243809641871806,
+      "baseline_ratio": 1.3999425813540054,
+      "candidate_ratio": 1.1099670060488387,
+      "difference": -0.2899755753051667
+    },
+    {
+      "candidate": "partial",
+      "scenario": "nominal",
+      "baseline_numerator_m3_s": 0.00014402222772524345,
+      "baseline_denominator_m3_s": 9.703265099153223e-05,
+      "candidate_numerator_m3_s": 0.00012025852350215987,
+      "candidate_denominator_m3_s": 0.00010611851445722585,
+      "baseline_ratio": 1.484265618361925,
+      "candidate_ratio": 1.1332473331091868,
+      "difference": -0.35101828525273815
+    },
+    {
+      "candidate": "partial",
+      "scenario": "high",
+      "baseline_numerator_m3_s": 0.00014281586573888753,
+      "baseline_denominator_m3_s": 9.10828699282073e-05,
+      "candidate_numerator_m3_s": 0.00011620001536740568,
+      "candidate_denominator_m3_s": 0.00010049097925447812,
+      "baseline_ratio": 1.567977226139853,
+      "candidate_ratio": 1.156322848373751,
+      "difference": -0.4116543777661019
+    },
+    {
+      "candidate": "closed",
+      "scenario": "low",
+      "baseline_numerator_m3_s": 0.00014538942811423048,
+      "baseline_denominator_m3_s": 0.00010385385090123612,
+      "candidate_numerator_m3_s": 0.00011628262057786402,
+      "candidate_denominator_m3_s": 0.00011628262112763259,
+      "baseline_ratio": 1.3999425813540054,
+      "candidate_ratio": 0.9999999952721348,
+      "difference": -0.3999425860818706
+    },
+    {
+      "candidate": "closed",
+      "scenario": "nominal",
+      "baseline_numerator_m3_s": 0.00014402222772524345,
+      "baseline_denominator_m3_s": 9.703265099153223e-05,
+      "candidate_numerator_m3_s": 0.000110272135443004,
+      "candidate_denominator_m3_s": 0.00011027214077988077,
+      "baseline_ratio": 1.484265618361925,
+      "candidate_ratio": 0.9999999516026737,
+      "difference": -0.4842656667592512
+    },
+    {
+      "candidate": "closed",
+      "scenario": "high",
+      "baseline_numerator_m3_s": 0.00014281586573888753,
+      "baseline_denominator_m3_s": 9.10828699282073e-05,
+      "candidate_numerator_m3_s": 0.00010486567888208186,
+      "candidate_denominator_m3_s": 0.00010486567973858423,
+      "baseline_ratio": 1.567977226139853,
+      "candidate_ratio": 0.9999999918323862,
+      "difference": -0.5679772343074668
+    }
+  ],
+  "prior_replays": [
+    {
+      "name": "net",
+      "prior_sha256": "849eadc5868c1ecac98c5110929c5299bf085019e6ed2c5bb0d86fb72c2d11f3",
+      "current_sha256": "8d1cf203c81163db60e7af47cba722c18192ea2baba8ecb31e9c29a8d31ddbb7",
+      "prior_executable_sha256": "54479c38cca56ee35e632ce54af83c19f943a66bd6c40090b6ef74b5daf530e2",
+      "current_executable_sha256": "521daa54090f183b69c1548aeb2941c24ada2768f34172f278200f3344e6d5d6",
+      "identical_except_executable_hash": true
+    },
+    {
+      "name": "directional",
+      "prior_sha256": "8c435c93a17e1f60f6abbbe42732b998959bab23d9bbf605b028813abd9c02a0",
+      "current_sha256": "a7bb65d57264b80c88e56cbfda0b608229d6399328c5cc4a981e6569df71e1b8",
+      "prior_executable_sha256": "6042d15532ad4df272a2e91feb3f380b9ee5ed09057d5223d1e10b9de9d878a5",
+      "current_executable_sha256": "521daa54090f183b69c1548aeb2941c24ada2768f34172f278200f3344e6d5d6",
+      "identical_except_executable_hash": true
+    }
+  ],
+  "wall_seconds": 0.17987774100038223,
+  "child_max_rss_kib": 28092,
+  "clinical_validation": false,
+  "patient_data_loaded": false,
+  "scenario_envelope_not_probability": true
+}

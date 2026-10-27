@@ -26,9 +26,32 @@ The timing decision does not relax stent or complete-pipeline targets.
 | Services and retention | Authenticated REST, six native MCP tools, generated contracts, bounded uploads, live pressure/flow streams, cancellation, expiry, durable individual-case checkpoints, crash recovery and immutable case list/download APIs. |
 | Public CFD preparation | Four admitted coronary development volumes and a healthy 701,795-vertex / 3,831,813-tetrahedron volume with complete wall/26-port partition and 201 pressure/velocity snapshots. Exact boundary identity and native field/port witnesses are preserved. Source physical units and timestamps remain unverified. |
 
+An opt-in [synthetic elastic cavity connected to a closed 0D/1D circulation](elastic-cavity-circulation.md) now stages and commits the wall and network together. Its prescribed synthetic volume and pressure checks pass, with prior cavity histories replayed bit for bit. This remains quasi-static and lacks 3D momentum and a complete network energy ledger.
+A separate [exchange-step refinement](elastic-cavity-exchange-refinement.md)
+passes its synthetic sensitivity gates with the internal network step fixed.
+A [vessel-grid sensitivity study](elastic-cavity-vessel-refinement.md) passes its
+declared gates, but its adjacent-grid flow differences are nonmonotonic.
+A later [linearized independent reference](elastic-cavity-linear-reference.md)
+provides an approximate comparison after preserving two failed reference attempts.
+A separate [endpoint energy diagnostic](elastic-cavity-network-energy.md)
+passes its synthetic residual gates but leaves the discrete network energy
+budget unresolved.
+An opt-in [stage-integrated pressure-work path](cavity-stage-energy.md) now
+accounts for circuit and 0D/1D port work on accepted stages; the full vessel
+and coupled energy budget remains open.
+A [stage port-kinetic extension](cavity-stage-kinetic.md) adds signed kinetic
+transport; internal vessel and numerical energy terms remain unaccounted.
+An [accepted-stage vessel diagnostic](cavity-vessel-stage-energy.md) now records
+storage, viscous loss and all segment-end work, with a signed unresolved
+residual and no general energy-stability claim.
+A [discrete residual decomposition](vessel-energy-residual-decomposition.md)
+now exposes the cancelling update terms without classifying them as losses.
+
 ## Direct numerical flow research
 
 An isolated D3Q19 lattice-Boltzmann research module now provides CPU and optional hardware Vulkan execution with explicit trial/commit state and cancellation. Fixed synthetic channel and three-dimensional shear benchmarks pass their declared gates on both backends. A separate nonlinear three-component Beltrami case **fails its pressure-refinement gate** on both backends: the middle grid is less accurate than the coarse grid. An independent audit reproduces the failure; a post-hoc pressure trace is suggestive of an acoustic transient but does not establish its cause. This is not acceptance of general 3D flow, clinical accuracy, or 3D/0D/1D coupling. See [direct-flow results](direct-flow-benchmark.md).
+
+A new [translating ABC pressure challenge](translated-abc-pressure.md) passed its synthetic CPU and hardware Vulkan gates using the opt-in CPU f64 periodic pressure diagnostic. It also exposed lattice-pressure time-step sensitivity; the original failed pressure gates remain open.
 
 An initialization investigation subsequently compared four candidate starts and
 tested a continuity correction on new grid sizes with CPU and Vulkan. Both the
@@ -40,6 +63,15 @@ An independently audited [discrete acoustic diagnostic](beltrami-discrete-acoust
 predicts the pressure difference caused by the archived initialization change
 within 1.77%, 1.98% and 5.28% across the three original grids. This explains
 that measured difference only; it does not resolve the original failure.
+
+A [velocity-derived pressure diagnostic](beltrami-velocity-pressure-diagnostic.md)
+reanalyses the frozen Beltrami fields and finds different sensitivity from
+lattice pressure, with worse derived pressure in some cases. The original
+failure remains unresolved. A separate [mixed-flow reanalysis](mixed-velocity-pressure-diagnostic.md)
+finds smaller derived-pressure timestep changes against the existing spectral
+reference, without changing either failed gate.
+An [opt-in Rust periodic pressure diagnostic](periodic-pressure-rust.md) matches
+the saved Python calculations; it does not replace lattice pressure. A subsequent [translation-invariance correction](periodic-pressure-translation.md) reduces cancellation when small periodic fluctuations ride on a uniform background; it does not change the failed lattice pressure gates.
 
 A [periodic continuity initializer experiment](periodic-continuity-initializer.md)
 derives the correction from incompressible pressure evolution and passes its
@@ -83,6 +115,37 @@ An independent [static passive elasticity component](passive-elasticity.md)
 passes synthetic analytical tension and shear checks and both supported Rust
 toolchains. It uses fixed reference geometry and does not implement moving-wall
 flow, tissue calibration or fluid–structure interaction.
+An explicitly mapped [surface-transfer component](interface-transfer.md) now
+provides work-conjugate displacement and integrated-force transfer, tested on
+nonmatching synthetic samples and against a static elasticity face load. It
+does not yet connect moving fluid and solid domains.
+The later opt-in [fluid traction bridge](fluid-traction-transfer.md) evaluates
+pressure and full viscous traction on selected admitted fluid faces and maps
+quadrature forces onto admitted solid faces. Its analytical check covers a
+shared planar P1 interface; general nonmatching quadrature and dynamic FSI
+remain unverified.
+The [coplanar overlap builder](coplanar-interface-overlap.md) subsequently
+handles crossing planar triangulations with coverage, overlap and work limits;
+it passes synthetic load and power checks on opposite-diagonal patches. Curved
+surfaces and moving fluid–structure coupling are still outstanding.
+The [moving-volume trial](moving-volume-accounting.md) now verifies prescribed
+linear vertex motion, checks interior cell Jacobians and reconciles all swept
+boundary volumes with the endpoint volume change on synthetic tetrahedra. It
+does not yet advance fluid on the moving domain.
+The [cellwise moving-flux and passive-scalar component](moving-cell-transport.md)
+adds per-cell geometric checks and a conservative first-order update with
+caller-supplied physical face fluxes. It is not a momentum or FSI solver.
+The [static elastic cavity benchmark](static-elastic-cavity.md) now closes a
+synthetic lumped-pressure/solid-deformation feedback loop using traction,
+elasticity and moving-volume components, and matches a constrained-slab
+reference. It does not implement time-evolving fluid–structure dynamics.
+The [resistive elastic cavity transient](resistive-elastic-cavity.md) adds
+transactional backward-Euler lumped inflow, incremental wall geometry and a
+bounded work ledger. A synthetic pressure transient shows first-order refinement;
+3D fluid momentum and solid inertia remain absent.
+The [closed 0D reservoir follow-up](closed-elastic-reservoir.md) adds a second
+compliant volume and joint volume/energy checks, with independent transient
+refinement. It is still a two-compartment lumped-flow model.
 Its [non-affine refinement follow-up](passive-elasticity-refinement.md) failed
 the original coarse displacement-order gate and passed a separately planned
 finer interval; the original failure remains recorded.
@@ -229,6 +292,48 @@ two synthetic channel/circuit/vessel cases, with an independent audit. Single
 Vulkan runs were slower than CPU; this does not establish general 3D or clinical
 validation.
 
+A [512-cell exchange-sensitivity study](pressure-channel-circulation-exchange.md)
+now passes its fixed CPU/Vulkan sensitivity and conservation checks at three
+exchange intervals. Pressure and channel-flow error against its linear reference
+increase as the step shrinks, so the result is not a convergence claim. This
+follow-up is local.
+
+A follow-up [sampling and initialization diagnostic](pressure-channel-exchange-sampling-diagnostic.md)
+found that unequal channel-flow midpoint times materially affect the measured
+step-to-step differences, while the initial physical pressure and velocity
+moments match across timesteps. The reference-error trend remains unresolved.
+This follow-up is local.
+
+A [prescribed-pressure precision replay](pressure-channel-prescribed-precision.md)
+reproduces the f32 channel exactly and finds that the flow-error trend persists
+in f64 under the saved circuit pressure histories. It does not evolve the
+circuit in f64 and leaves the pressure-error cause open. This work is local.
+
+A separate [f64 channel feedback experiment](pressure-channel-circulation-f64.md)
+now re-evolves the circuit and 1D vessel with f64 channel transfers. Its
+pressure and flow errors still increase with finer exchange intervals; f32
+population arithmetic alone is not sufficient to explain the trend in this
+case. This work is local.
+
+A [rounded-input isolation study](pressure-channel-circulation-rounding.md)
+tested the f64 channel with unrounded pressure conversion, unrounded relaxation
+and normalized weights separately. All passed their fixed checks but retained
+the increasing pressure and flow reference-error trend. This work is local.
+
+A [matched-length channel refinement](pressure-channel-circulation-spatial.md)
+now passes its fixed CPU/Vulkan pressure and flow refinement checks with a
+512-cell vessel, using 24×24×24 and 47×48×48 channels at the same physical
+length. The timestep also changes, so this is combined space/time evidence,
+not an isolated convergence-order or clinical claim. This work is local.
+
+The [CPU boundary-retarget optimization](pressure-channel-cpu-retarget.md)
+reuses the validated channel interior rather than recomputing the full second
+channel step. Frozen coarse and fine joint trajectories match bit-for-bit;
+CPU wall time fell in the recorded paired measurements. A later
+[compact Vulkan retarget](pressure-channel-vulkan-retarget.md) runs the
+corrected boundary on the GPU without repeating the full channel step; its
+frozen CPU/GPU outputs also match bit-for-bit. These changes are local.
+
 A template-bound [joint checkpoint](pressure-channel-circulation-checkpoint.md)
 now preserves the channel, circuit, 1D network and collision ledger for that
 experimental path. A separate-process synthetic restart exactly matches the
@@ -300,6 +405,18 @@ snapshots pass 156 native port comparisons across Rust 1.99 and 1.88. All 201
 prepared samples and traces are finite and source-bound; native port witnessing
 covers those three snapshots, not every full-volume frame.
 
+The [source-time consistency check](coronary-healthy-time-consistency.md)
+finds that the 201 inlet fluxes match the archived periodic input at the
+hypothesized suffix-derived phase to 0.084% normalized RMS error, with phase
+and timestep negative controls. Physical units, absolute cycle and timestamp
+provenance remain unverified; this is not independent case validation.
+
+A subsequent [cycle-closure audit](coronary-cycle-closure.md) found a 45.954% full-volume velocity difference and 1.830% mean-free pressure difference between the proposed period endpoints, failing both fixed 1% checks despite close boundary flow. The cause and actual timestamp provenance remain unresolved.
+
+A [post-failure mismatch diagnostic](coronary-cycle-mismatch-diagnostic.md) finds a 44.69% residual after fitting one velocity scale and differences across all four geometric shells; a one-sided sample phase search does not recover closure. No cause or clinical validity is established.
+
+A separate [periodic-source admission contract](coronary-periodic-reference-contract.md) binds the evidence and rejects this case before target loading; the unchanged generic training loader does not imply periodic eligibility.
+
 The new [geometry-only module and audit](native-geodesic.md) add native port-distance
 and gradient witnesses plus a mesh-Voronoi quotient on that volume. The new adapter completes sampled training features and supplies explicit
 geometric strata. Anatomical regional validation, sampling convergence and an
@@ -320,6 +437,16 @@ median of 46.4 ms after reduction optimization. That is a sampled neural-kernel
 measurement; it does not establish full-volume or full-pipeline latency. See
 [compact neural reductions](mgn-reduction.md). No new GPU benchmark is claimed
 for the geometry-only addition.
+
+A local [directional scenario-sensitivity extension](circuit-directional-sensitivity.md) now compares gross forward and reverse circuit flow separately, with independently reconstructed archived transfers and no ranking or clinical claim.
+
+A local [guarded flow-ratio sensitivity](circuit-flow-ratio-sensitivity.md) compares explicitly chosen net-flow connections, records undefined results and reproduces the existing synthetic shunt ratios. It does not infer anatomy or establish clinical validity.
+
+An opt-in [moving-flux reversal guard](moving-flux-reversal.md) checks quadratic mesh-relative face flux under a caller-declared constant physical flux. A two-cell counterexample and independent audit show why net flux and endpoint signs are insufficient; automatic splitting and dynamic FSI remain open.
+
+A [sign-resolved moving-scalar step](moving-flux-gross-transport.md) now handles reversals under constant prescribed physical face flux, with gross CFL checks and a synthetic temporal-refinement study. It remains first-order transport, not moving-wall fluid momentum or FSI.
+
+A [tetrahedral-to-voxel center map](tetra-voxel-map.md) now connects admitted geometry to the research mask and samples fields. The public development mesh remains fragmented even under D3Q19 connectivity at the tested resolutions; its ports and physical units are not established.
 
 ## Still missing
 
@@ -385,3 +512,35 @@ archives were not redownloaded for this reconciliation. Restore earlier release
 assets as required, then download this supplement, verify `SHA256SUMS`, and
 extract the archive from the repository root. Rebuildable `target/`, virtual
 environments, caches, nested Git metadata and symlinks are excluded.
+
+## October 27 working checkpoint
+
+The current workspace checkpoint records the user's choice of individual
+de-identified scientific cases, continued work with available public assets,
+and acceptance of approximately 85 ms for ordinary geometric bypass for now.
+These decisions do not establish permission to publish any particular source
+asset or waive dataset licensing, de-identification review or hosting work.
+
+The [boundary-link proposal](tetra-voxel-boundary-links-plan.md) is a plan only:
+no mapping from voxel links to labeled anatomical ports or associated pressure
+boundary conditions has been implemented. The fine public coronary voxel mask
+has 72 D3Q19-connected components, and its openings are currently closed.
+The measured source period also fails the frozen velocity and pressure closure
+gates, while its physical units and timestamps remain unverified.
+
+At this checkpoint, `cargo +1.88.0 check --workspace --locked --offline`,
+`cargo +1.88.0 test -p hemo-geom --test voxel_map --locked --offline` (five tests),
+and `cargo +1.88.0 test -p hemo-coupling --features pressure-channel --test
+tetra_voxel_map --locked --offline` (one test) pass. This targeted checkpoint
+check is not a fresh full-workspace test campaign or clinical acceptance.
+
+The private [current checkpoint release](https://github.com/lhemerly/heart/releases/tag/working-checkpoint-2026-10-27)
+supplements the earlier releases with the newly added or changed research data.
+Its manifest records file paths and hashes; verify `SHA256SUMS` and extract the
+archive from the repository root after restoring the earlier releases. Git holds
+the code, documentation, plans and compact evidence. Rebuildable `target/`,
+local environments, caches, nested Git metadata and symlinks are excluded.
+The [coverage record](evidence/working-checkpoint-backup-coverage.json) reports
+4,004 new or changed files, with each archive member independently checked against
+its path, size and SHA-256. Reconciliation used local copies of earlier release
+manifests; earlier archives were not redownloaded for this checkpoint.

@@ -70,7 +70,8 @@ fn gpu_coupling_preserves_transaction_budget_and_checkpoint() {
     let before = initial.to_checkpoint_bytes().unwrap();
     let cpu = initial.trial_cpu(4, limits(), || false).unwrap();
     let (trial, timing) = initial.trial_vulkan(&gpu, 4, limits(), || false).unwrap();
-    assert_eq!(timing.channel_trials, 8);
+    assert_eq!(timing.channel_trials, 4);
+    assert_eq!(timing.boundary_retargets, 4);
     for (a, b) in cpu.steps.iter().zip(&trial.steps) {
         for k in 0..2 {
             assert!((a.reservoir_pressure_pa[k] - b.reservoir_pressure_pa[k]).abs() < 1e-4);

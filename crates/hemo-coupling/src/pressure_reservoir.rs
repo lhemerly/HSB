@@ -170,6 +170,17 @@ trait ChannelBackend {
         sample: PressureSample,
         cancelled: &(impl Fn() -> bool + Sync),
     ) -> std::result::Result<PressureChannelTrial, ChannelFailure>;
+
+    fn correct(
+        &mut self,
+        channel: &PressureChannelState,
+        probe: PressureChannelTrial,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+        drop(probe);
+        self.trial(channel, sample, cancelled)
+    }
 }
 struct CpuBackend;
 impl ChannelBackend for CpuBackend {
@@ -180,6 +191,16 @@ impl ChannelBackend for CpuBackend {
         cancelled: &(impl Fn() -> bool + Sync),
     ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
         channel.trial_cpu(&[sample], cancelled)
+    }
+
+    fn correct(
+        &mut self,
+        _channel: &PressureChannelState,
+        probe: PressureChannelTrial,
+        sample: PressureSample,
+        cancelled: &(impl Fn() -> bool + Sync),
+    ) -> std::result::Result<PressureChannelTrial, ChannelFailure> {
+        probe.retarget_cpu(sample, cancelled)
     }
 }
 
@@ -453,7 +474,7 @@ impl CoupledState {
         let probe = backend.trial(&self.channel, probe_target, cancelled)?;
         let probe_diag = probe.diagnostics.clone();
         let probe_exchange = probe_diag.exchanges[0];
-        probe.commit(limits.channel)?;
+        probe.validate(limits.channel)?;
         let density = self.channel.config().density_kg_m3;
         let old = [self.volumes[0].value, self.volumes[1].value];
         let predict = [
@@ -468,8 +489,9 @@ impl CoupledState {
             pressure(&self.reservoirs[0], next_time, predict[0])?,
             pressure(&self.reservoirs[1], next_time, predict[1])?,
         ];
-        let trial = backend.trial(
+        let trial = backend.correct(
             &self.channel,
+            probe,
             channel_target(&self.channel, target)?,
             cancelled,
         )?;

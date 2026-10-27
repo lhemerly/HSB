@@ -1,0 +1,24 @@
+{
+  "schema": "pressure-channel-circulation-f64-rerun-v1",
+  "passed": true,
+  "cases": {
+    "t492": {
+      "report_except_wall_exact": true,
+      "first_field_exact": true,
+      "final_field_exact": true
+    },
+    "t984": {
+      "report_except_wall_exact": true,
+      "first_field_exact": true,
+      "final_field_exact": true
+    },
+    "t1968": {
+      "report_except_wall_exact": true,
+      "first_field_exact": true,
+      "final_field_exact": true
+    }
+  },
+  "initial_campaign_sha256": "364503bd3dc5a9de1733104849d81a19275c7203e14ce67dcd4728fb218bbbd6",
+  "rerun_campaign_sha256": "40f86af200339ad202be541bbb6c0747ed704339fd5dd83bf025bab48be0940a",
+  "initial_failed_clippy_build_sha256": "6ca31af83b54962393c5b683b6c00bbc396792c7d62a156a60c6cf8fba00668b"
+}

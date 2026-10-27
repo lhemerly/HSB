@@ -5,6 +5,8 @@
 use hemo_core::{Error, Result};
 use rayon::prelude::*;
 
+#[cfg(feature = "spectral-pressure")]
+pub mod periodic_pressure;
 pub mod pressure_channel;
 pub mod voxel;
 

@@ -345,7 +345,7 @@ impl MultiscaleState {
             cancelled,
         )?;
         let probe_exchange = probe.diagnostics.exchanges[0];
-        probe.commit(limits.channel)?;
+        probe.validate(limits.channel)?;
         let cfg = self.channel.channel.config();
         let dt = cfg.timestep_s;
         let density = cfg.density_kg_m3;
@@ -398,8 +398,9 @@ impl MultiscaleState {
             circulation.circuit.model.compartments()[i]
                 .pressure_pa(time, circulation.circuit.volumes[i])
         });
-        let trial = backend.trial(
+        let trial = backend.correct(
             &self.channel.channel,
+            probe,
             channel_target(&self.channel.channel, target)?,
             cancelled,
         )?;
@@ -502,6 +503,56 @@ mod tests {
     }
     struct FailingBackend {
         calls: usize,
+    }
+    struct RejectedProbeBackend {
+        trials: usize,
+        corrections: usize,
+    }
+    impl ChannelBackend for RejectedProbeBackend {
+        fn trial(
+            &mut self,
+            channel: &PressureChannelState,
+            sample: super::super::PressureSample,
+            cancelled: &(impl Fn() -> bool + Sync),
+        ) -> std::result::Result<super::super::PressureChannelTrial, ChannelFailure> {
+            self.trials += 1;
+            let mut trial = CpuBackend.trial(channel, sample, cancelled)?;
+            trial.diagnostics.maximum_mach = 0.2;
+            Ok(trial)
+        }
+        fn correct(
+            &mut self,
+            channel: &PressureChannelState,
+            probe: super::super::PressureChannelTrial,
+            sample: super::super::PressureSample,
+            cancelled: &(impl Fn() -> bool + Sync),
+        ) -> std::result::Result<super::super::PressureChannelTrial, ChannelFailure> {
+            self.corrections += 1;
+            drop(probe);
+            CpuBackend.trial(channel, sample, cancelled)
+        }
+    }
+    #[test]
+    fn unacceptable_probe_is_rejected_before_any_correction() {
+        let state = fixture::build(12, 123, 140., 0.0005, false, 1060., None);
+        let before = state.to_checkpoint_bytes().unwrap();
+        let mut backend = RejectedProbeBackend {
+            trials: 0,
+            corrections: 0,
+        };
+        let failure = state
+            .trial_with_backend(
+                1,
+                fixture::limits(),
+                fixture::budget(),
+                &|_| false,
+                &mut backend,
+            )
+            .unwrap_err();
+        assert!(matches!(failure.cause, Error::Numerical(_)));
+        assert_eq!(failure.completed_steps, 0);
+        assert_eq!((backend.trials, backend.corrections), (1, 0));
+        assert_eq!(state.to_checkpoint_bytes().unwrap(), before);
     }
     impl ChannelBackend for FailingBackend {
         fn trial(

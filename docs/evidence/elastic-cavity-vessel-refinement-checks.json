@@ -1,0 +1,97 @@
+{
+  "schema": "hemo-elastic-cavity-vessel-refinement-checks-v1",
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "b1814a639f9931b0c63e440e133402012504e90ce76471a3d6c7c004c814f076",
+    "crates/hemo-coupling/examples/elastic_cavity_vessel_refinement.rs": "0c36edfbc54a147f9dbb12107212957723a6d8eeccadb7777ace16407a15aef9",
+    "crates/hemo-coupling/examples/support/elastic_cavity_circulation.rs": "9974642397970ac8e7c6684162be5829c7115bb8c2c211984a76914cfd77c1eb",
+    "crates/hemo-coupling/src/elastic_cavity/network_cavity.rs": "0e973c7641fcef970a4d55bd5723550833b8e829d4e0477a6e078092d63019e5",
+    "crates/hemo-coupling/src/elastic_cavity/dynamics.rs": "d0add709d684aa7cbe239eb40ad1bac3865a4debdf4c71d2293221351b27eb81",
+    "crates/hemo-solver-1d/src/network.rs": "8d52ca485a0892d621f0bfb90bf1c2d9614e75fb356b10c992afe0ff79739619",
+    "crates/hemo-solver-1d/src/lib.rs": "6d60bf208c23f1289a99dd1fbaeea2070a7dc84fd2e3dae139865a89e8fe57f2",
+    "docs/elastic-cavity-vessel-refinement-plan.md": "3c1613df80d401622c3c7c47d0ab22de7ab751eb649ae9675af58ab72a19e8e7",
+    "scripts/audit_elastic_cavity_vessel_refinement.py": "3a50d1867cbb88e0b47f392dd32350208b9e14adad8068d8bc521d24495d59cd",
+    "scripts/test_elastic_cavity_vessel_refinement.py": "a11cfd0c6f7ad97c752ed3d72bf6547ef2b499342301238fb11a6344be3de816",
+    "scripts/replay_elastic_cavity_exchange_refinement.py": "0bc9480c0981737fab374c9fc156b2250e9bb8da98ff4ea2462812aa4b6b680d",
+    "scripts/validate_elastic_cavity_vessel_refinement.py": "7db584e8f03f532c0c2018e3578f2b0c0c15e0e2e778ecd8b278c2eb0f915086"
+  },
+  "source_hash_scope": "selected files, not the full transitive dependency closure",
+  "checks": [
+    {
+      "name": "prior-frozen-replay",
+      "command": [
+        "python3",
+        "scripts/replay_elastic_cavity_exchange_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.31,
+      "log": "data/elastic-cavity-vessel-refinement-v1/prior-frozen-replay.log",
+      "log_sha256": "ad42ee5b68f1fb154e29f5dee384d413f9c9f92d62b104ae60ae494db5eb97e4"
+    },
+    {
+      "name": "prior-regressions",
+      "command": [
+        "python3",
+        "scripts/validate_elastic_cavity_exchange_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 21.308,
+      "log": "data/elastic-cavity-vessel-refinement-v1/prior-regressions.log",
+      "log_sha256": "839b6d741741c1d108abbf88895371db27c49854564f6888f9d4c31e72956329"
+    },
+    {
+      "name": "vessel-refinement-audit",
+      "command": [
+        "python3",
+        "scripts/audit_elastic_cavity_vessel_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.54,
+      "log": "data/elastic-cavity-vessel-refinement-v1/vessel-refinement-audit.log",
+      "log_sha256": "7241a587ff1df557e0b9d6ffda066eea01e19a6bac0b4a3b636585d922b632ca"
+    },
+    {
+      "name": "audit-corruption-tests",
+      "command": [
+        "python3",
+        "scripts/test_elastic_cavity_vessel_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.161,
+      "log": "data/elastic-cavity-vessel-refinement-v1/audit-corruption-tests.log",
+      "log_sha256": "60fd3d27ee304593bc377f04a2083f9bb4235592048ad2f46d59a4a8dad8db56"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/examples/elastic_cavity_vessel_refinement.rs",
+        "crates/hemo-coupling/examples/support/elastic_cavity_circulation.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.015,
+      "log": "data/elastic-cavity-vessel-refinement-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": "data/elastic-cavity-vessel-refinement-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "audit_sha256": "7241a587ff1df557e0b9d6ffda066eea01e19a6bac0b4a3b636585d922b632ca",
+  "prior_replay_sha256": "ad42ee5b68f1fb154e29f5dee384d413f9c9f92d62b104ae60ae494db5eb97e4",
+  "prior_checks_sha256": "cd0ef3ef4d1781e0ee18d553632b48d4fd14452d2f286c32ce40c0788969469f"
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "hemo-elastic-cavity-reference-timestep-followup-checks-v1",
+  "selected_source_sha256": {
+    "docs/elastic-cavity-linear-reference-plan.md": "b3d09ecc094dbce787e5d2ab4b9d36144aa5847c7f395da5b4bd829368b2284a",
+    "scripts/reference_elastic_cavity_linear.py": "74c7a467f9abe04c768105a0c32cee57921e933af806abbf28f8cde1f0017339",
+    "docs/elastic-cavity-characteristic-reference-plan.md": "3dc555e78ef7299227a6614e57de536e2d4de365994bc6a4c388d5f00f678a69",
+    "scripts/reference_elastic_cavity_characteristic.py": "1b41e2a21d7dd6344ee9428528a99374f913d32ca9a098bf613026eee5ab7d38",
+    "docs/evidence/elastic-cavity-linear-reference-failed.json": "42a00bf9480cce28cdd63666f6abcb61eef2ca8e6a5ae6955463adb201569b9d",
+    "docs/evidence/elastic-cavity-characteristic-reference.json": "4b4feb8b7e79c62665d4bf4f6862e718b71d35cffb3d7d754327aa70a6480951",
+    "docs/elastic-cavity-reference-timestep-followup-plan.md": "af2efb9cbf0a1f6c8194550836c2d2095461c9a099e47b7518fa0360e6d15d4a",
+    "scripts/reference_elastic_cavity_timestep_followup.py": "05c1a6d4d7f68a3326950d9108ff02829f1c2cc6b6743cabb9b81ab55af4afbf",
+    "scripts/audit_elastic_cavity_reference_followup.py": "6b9e8f925e73413f21ee238412169bd6879038873ccb704cecfe0db2cfc0a74a",
+    "scripts/validate_elastic_cavity_reference_followup.py": "b98c213ffd8d29750516b23f0bd47e567b6093d6444a14d69ceda28e156d9ae5"
+  },
+  "source_hash_scope": "selected files plus prior archive provenance; not full transitive dependencies",
+  "checks": [
+    {
+      "name": "reference",
+      "command": [
+        "python3",
+        "scripts/reference_elastic_cavity_timestep_followup.py"
+      ],
+      "exit_code": 0,
+      "seconds": 21.367,
+      "log": "data/elastic-cavity-reference-timestep-followup-v1/reference.log",
+      "log_sha256": "2096716929b423c14ee9d35845920d75661430562db8eaf71f796bda7cfc0676"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_elastic_cavity_reference_followup.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.09,
+      "log": "data/elastic-cavity-reference-timestep-followup-v1/independent-audit.log",
+      "log_sha256": "e3db35d524a1e3ad91a7339ba87cee9c17918aa8ebec920f2045c1071cd4cd7f"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": "data/elastic-cavity-reference-timestep-followup-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "reference_sha256": "4c9d84c038081211e89287e72e349c95f5c6f1bd29c8a318bdd2f0c0150fcf54",
+  "audit_sha256": "e3db35d524a1e3ad91a7339ba87cee9c17918aa8ebec920f2045c1071cd4cd7f"
+}

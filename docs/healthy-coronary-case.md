@@ -82,6 +82,8 @@ and region must still pass velocity relative L2 < 0.2 and pressure-difference
 relative L2 < 0.3 before a future frozen-candidate validation stage. The loader
 does not open validation or reserved evaluation cases.
 
+The [periodic-reference admission contract](coronary-periodic-reference-contract.md) is a separate opt-in path. It rejects this case on its failed closure checks without changing this training package or its historic loader.
+
 ## Evidence
 
 The [check record](evidence/healthy-coronary-case-checks.json) pins **380 sources**,

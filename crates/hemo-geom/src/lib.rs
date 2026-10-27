@@ -11,12 +11,14 @@ pub mod kdtree;
 pub mod lumen;
 pub mod lumen_union;
 pub mod mesh;
+pub mod moving_volume;
 pub mod planar_remesh;
 pub mod segmentation;
 pub mod spatial;
 pub mod spline;
 pub mod surface_ops;
 pub mod volume;
+pub mod voxel_map;
 
 pub use kdtree::PointIndex;
 pub use mesh::{HalfEdge, HalfEdgeMesh, TriangleMesh};

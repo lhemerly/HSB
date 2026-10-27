@@ -49,6 +49,10 @@ fn affine_fields_recover_gradients_flux_and_supplied_pressure() {
             .sum::<f64>()
             / 3.;
         close(field.centroid_pressure_pa.unwrap(), 123. + 20. * x, 1e-12);
+        let pressure_on_face = field.vertex_pressure_pa.unwrap();
+        for (i, vertex) in face.vertices().iter().enumerate() {
+            close(pressure_on_face[i], pressure[*vertex as usize].value, 0.);
+        }
     }
 }
 

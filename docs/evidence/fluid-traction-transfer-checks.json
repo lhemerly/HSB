@@ -1,0 +1,156 @@
+{
+  "schema": "hemo-fluid-traction-transfer-checks-v1",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "0ef2441d310e874d7951873f5e9e8b24c400689121be56d40ca8c786a969454c",
+    "crates/hemo-coupling/src/lib.rs": "e35a61dfb779adb421a7a2dd2383e483408d6253e2b7009c4ead27784066a7c8",
+    "crates/hemo-coupling/src/surface_traction.rs": "e6318ae915a92dfc2ad8ba9bdb775ccc031b3cd4154bc8fcd27fb8d3a31815cb",
+    "crates/hemo-coupling/src/surface_transfer.rs": "795c69c7e83da4a84991794397671192e5c161a1c622b22fc0178014ded814d2",
+    "crates/hemo-coupling/tests/surface_traction.rs": "7e5f5f0e42c786ba77daa7b0f4d43c445c8aaea8458f7304aed4594ea5706383",
+    "crates/hemo-fields/src/lib.rs": "9fb86f660f0c2aa2530daf43e9ddfa013e844d57a9b38b10e92d8e1be2db4c1e",
+    "crates/hemo-fields/tests/physics.rs": "00131f08df850ab281070b9994ba4b9055dda940cf91002a5c10098bbed735b3",
+    "crates/hemo-mechanics/src/lib.rs": "08cc4f150bb2cf5d0ae2319b373e3da038be6d69eae5ff45544d45653ba8b455",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "docs/fluid-traction-transfer-plan.md": "ec3c1f5a412f7ff8bda46ccb682f3e5d65b4e2412bee9628306c11a3338ecd39"
+  },
+  "checks": [
+    {
+      "name": "fields-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 3.891,
+      "log": "data/fluid-traction-transfer-v1/fields-rust-188.log",
+      "log_sha256": "9cd08299eea9162713354d72926ba4a9f316339037fec55aa7f52a62d6455624"
+    },
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 11.491,
+      "log": "data/fluid-traction-transfer-v1/coupling-rust-188.log",
+      "log_sha256": "eeef8abe6a5ccc336259ee5e239c6314bf420086b535c4710af0b700b9f0b9b7"
+    },
+    {
+      "name": "clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.936,
+      "log": "data/fluid-traction-transfer-v1/clippy-rust-188.log",
+      "log_sha256": "dd1c9d31151c1b0405f4544d4c827a5e316cbbe54500710013f9dbaaf7c45757"
+    },
+    {
+      "name": "fields-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.324,
+      "log": "data/fluid-traction-transfer-v1/fields-rust-195.log",
+      "log_sha256": "6518e179e1e082db2cd0dbed3e36bf482da278ce7e2ba40e421bb975e33108f4"
+    },
+    {
+      "name": "coupling-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 4.721,
+      "log": "data/fluid-traction-transfer-v1/coupling-rust-195.log",
+      "log_sha256": "c0b338bbb135703e8065ce1205d973b42b3f0da147b3d3b90d786a2d7ccaecee"
+    },
+    {
+      "name": "clippy-rust-195",
+      "command": [
+        "cargo",
+        "clippy",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.736,
+      "log": "data/fluid-traction-transfer-v1/clippy-rust-195.log",
+      "log_sha256": "1c7164d83f13ae4778bc1018a45b0c448f6934b9a642fc377ce2832ba8a81b35"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/src/surface_traction.rs",
+        "crates/hemo-coupling/tests/surface_traction.rs",
+        "crates/hemo-fields/src/lib.rs",
+        "crates/hemo-fields/tests/physics.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.039,
+      "log": "data/fluid-traction-transfer-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.007,
+      "log": "data/fluid-traction-transfer-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "development_note": "Initial 1.88 Clippy found an unnecessary vec in a test; fixed before recorded checks.",
+  "scope": "fixed reference planar synthetic fluid-traction transfer; no moving-wall or clinical validation"
+}

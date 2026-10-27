@@ -1,0 +1,211 @@
+{
+  "schema": "hemo-moving-cell-transport-checks-v1",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-fields/Cargo.toml": "228b9adbf7a80773ca247b014e6f54e583eeea2ecfefcf5eda59954dca82b455",
+    "crates/hemo-fields/src/lib.rs": "919484f9c05d27725b82e212d368a6877a7bf4e059f19a7a610f7a8eb86967e5",
+    "crates/hemo-fields/src/conservative_flux.rs": "cfbdc7e298e37065f5d321a0ab1226c2c0644683675621682a391bd58ca3f091",
+    "crates/hemo-fields/src/moving_flux.rs": "54f48118811a6df18251ef38d91d1405baa787d3b613aa9ecdc802904b0d2d55",
+    "crates/hemo-fields/tests/moving_flux.rs": "ea4e37267faaa67b54cb0bb6dd4e9c00d6570e15607c8d08767bec863031d0b9",
+    "crates/hemo-fields/examples/moving_flux_fixture.rs": "37b0a9f74a8121080018986e63e84a42321fe286049af46fcdb7b5e9c0596263",
+    "crates/hemo-geom/src/lib.rs": "02a1e9f5baf036e9e810b20d827bb7ef68b632128c8e4138497eda9c4536c390",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/src/moving_volume.rs": "925cd7d0343e476511fe95d4e98f89c5abacaf9be1b8f02c89d7edc37026ac83",
+    "scripts/audit_moving_flux.py": "74befc2db90049be18afaa956e734f2a76bcb93de252180e1fccf5243d39c70b",
+    "scripts/validate_moving_cell_transport.py": "1ca82726a84bd5df91316365366017702c29735bbce2818afd3bb5430fc516fe",
+    "docs/moving-cell-transport-plan.md": "93001e391648c79a2e7a3d6aba54e1c888033e6e4e42103286f3f20898f480eb"
+  },
+  "checks": [
+    {
+      "name": "geometry-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 1.487,
+      "log": "data/moving-cell-transport-v1/geometry-rust-188.log",
+      "log_sha256": "07a0e36022b5da78d9dfb4cf51dfc5429887d0462da2ba6b4121cd61cedbd24d"
+    },
+    {
+      "name": "fields-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 3.522,
+      "log": "data/moving-cell-transport-v1/fields-rust-188.log",
+      "log_sha256": "7582a9f3a88db51316633c715f28c94cc4e32f5063584a1ceda23836d31b0381"
+    },
+    {
+      "name": "clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.857,
+      "log": "data/moving-cell-transport-v1/clippy-rust-188.log",
+      "log_sha256": "81105db55f48ef7e4eca5cfdbb4bdc215355eaaa4e680df5f4ff8215ffd06064"
+    },
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 10.419,
+      "log": "data/moving-cell-transport-v1/coupling-rust-188.log",
+      "log_sha256": "a3e627f4a00f388fb00b21b7622e970cf28a39a4d00a8c05bb5fe111e665e9b5"
+    },
+    {
+      "name": "geometry-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 1.072,
+      "log": "data/moving-cell-transport-v1/geometry-rust-195.log",
+      "log_sha256": "e57f1d3112176ec58e5c0c462088b908097d2b757575e99a3dd73644a3dac4a6"
+    },
+    {
+      "name": "fields-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 2.177,
+      "log": "data/moving-cell-transport-v1/fields-rust-195.log",
+      "log_sha256": "7c6abb5f64c69c1fc84ff524a1c513e8a24031ba2330915752c88af42b83479a"
+    },
+    {
+      "name": "clippy-rust-195",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.736,
+      "log": "data/moving-cell-transport-v1/clippy-rust-195.log",
+      "log_sha256": "d70de52cec7275107609dbfea0534cbbdf732848c1bfe8ee9535755938bea2b9"
+    },
+    {
+      "name": "coupling-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "surface-traction,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 5.797,
+      "log": "data/moving-cell-transport-v1/coupling-rust-195.log",
+      "log_sha256": "83d0aa6cd84d68b955a0b53df3088c2b5c4081ea299424843bf3b4b6c829ec91"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_moving_flux.py",
+        "--output",
+        "docs/evidence/moving-cell-flux-audit.json"
+      ],
+      "exit_code": 0,
+      "seconds": 9.931,
+      "log": "data/moving-cell-transport-v1/independent-audit.log",
+      "log_sha256": "f32e8b317a1f4d3f0a95764e300f94ae4cd18c26faef1537574b2bfd7ed27c63"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-fields/src/moving_flux.rs",
+        "crates/hemo-fields/tests/moving_flux.rs",
+        "crates/hemo-fields/examples/moving_flux_fixture.rs",
+        "crates/hemo-geom/src/moving_volume.rs",
+        "crates/hemo-geom/examples/moving_volume_fixture.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.032,
+      "log": "data/moving-cell-transport-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.014,
+      "log": "data/moving-cell-transport-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "independent_audit_sha256": "f32e8b317a1f4d3f0a95764e300f94ae4cd18c26faef1537574b2bfd7ed27c63",
+  "scope": "synthetic moving-cell geometry and prescribed passive scalar; no momentum, FSI or clinical validation"
+}

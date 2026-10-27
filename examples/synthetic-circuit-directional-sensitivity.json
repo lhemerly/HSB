@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "metrics": [
+    {
+      "id": "shunt_forward_flow",
+      "kind": "forward_connection_flow",
+      "index": 8
+    },
+    {
+      "id": "shunt_reverse_flow",
+      "kind": "reverse_connection_flow",
+      "index": 8
+    },
+    {
+      "id": "shunt_net_flow",
+      "kind": "mean_connection_flow",
+      "index": 8
+    },
+    {
+      "id": "connection_6_forward_flow",
+      "kind": "forward_connection_flow",
+      "index": 6
+    },
+    {
+      "id": "connection_6_reverse_flow",
+      "kind": "reverse_connection_flow",
+      "index": 6
+    }
+  ]
+}

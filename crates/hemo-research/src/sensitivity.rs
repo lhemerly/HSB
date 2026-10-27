@@ -21,11 +21,18 @@ pub struct Metric {
     pub id: String,
     pub kind: MetricKind,
     pub index: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub denominator_index: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub minimum_denominator_flow_m3_s: Option<f64>,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MetricKind {
     MeanConnectionFlow,
+    MeanConnectionFlowRatio,
+    ForwardConnectionFlow,
+    ReverseConnectionFlow,
     SampledPressureMinimum,
     SampledPressureMaximum,
     FinalVolume,
@@ -33,7 +40,10 @@ pub enum MetricKind {
 impl MetricKind {
     fn unit(self) -> &'static str {
         match self {
-            Self::MeanConnectionFlow => "m3/s",
+            Self::MeanConnectionFlow
+            | Self::ForwardConnectionFlow
+            | Self::ReverseConnectionFlow => "m3/s",
+            Self::MeanConnectionFlowRatio => "1",
             Self::SampledPressureMinimum | Self::SampledPressureMaximum => "Pa",
             Self::FinalVolume => "m3",
         }
@@ -131,6 +141,24 @@ fn summary(run: &Value, ncomp: usize, nedge: usize) -> AnyResult<Option<&Value>>
 fn value(summary: &Value, metric: &Metric) -> AnyResult<f64> {
     let (key, sub) = match metric.kind {
         MetricKind::MeanConnectionFlow => ("mean_connection_flow_m3_s", None),
+        MetricKind::MeanConnectionFlowRatio => {
+            return Err("ratio requires guarded evaluation".into());
+        }
+        MetricKind::ForwardConnectionFlow | MetricKind::ReverseConnectionFlow => {
+            let directional = summary
+                .get("directional")
+                .ok_or("missing directional summary")?;
+            let key = if metric.kind == MetricKind::ForwardConnectionFlow {
+                "forward_m3_s"
+            } else {
+                "reverse_m3_s"
+            };
+            return get_array(directional, key)?
+                .get(metric.index)
+                .and_then(Value::as_f64)
+                .filter(|v| v.is_finite())
+                .ok_or_else(|| "invalid directional metric".into());
+        }
         MetricKind::SampledPressureMinimum => ("sampled_pressure_range_pa", Some(0)),
         MetricKind::SampledPressureMaximum => ("sampled_pressure_range_pa", Some(1)),
         MetricKind::FinalVolume => ("final_volume_m3", None),
@@ -145,6 +173,59 @@ fn value(summary: &Value, metric: &Metric) -> AnyResult<f64> {
     val.as_f64()
         .filter(|x| x.is_finite())
         .ok_or_else(|| "nonfinite metric".into())
+}
+
+// Return unavailable rather than treating an undefined ratio as a failed run.
+fn evaluated(summary: Option<&Value>, metric: &Metric) -> AnyResult<(Option<f64>, &'static str)> {
+    let Some(summary) = summary else {
+        return Ok((None, "run_not_passed"));
+    };
+    if metric.kind != MetricKind::MeanConnectionFlowRatio {
+        return Ok((Some(value(summary, metric)?), "available"));
+    }
+    let flows = get_array(summary, "mean_connection_flow_m3_s")?;
+    let numerator = flows[metric.index].as_f64().ok_or("invalid numerator")?;
+    let denominator = flows[metric
+        .denominator_index
+        .ok_or("missing denominator index")?]
+    .as_f64()
+    .ok_or("invalid denominator")?;
+    let floor = metric
+        .minimum_denominator_flow_m3_s
+        .ok_or("missing denominator floor")?;
+    if denominator <= floor {
+        return Ok((None, "denominator_below_threshold"));
+    }
+    if numerator < 0. {
+        return Ok((None, "negative_numerator"));
+    }
+    let ratio = numerator / denominator;
+    if !ratio.is_finite() {
+        return Ok((None, "ratio_nonfinite"));
+    }
+    if numerator > 0. && ratio == 0. {
+        return Ok((None, "ratio_underflow"));
+    }
+    Ok((Some(ratio), "available"))
+}
+
+fn check_directional(summary: Option<&Value>, nedge: usize) -> AnyResult<()> {
+    if let Some(summary) = summary {
+        let directional = summary
+            .get("directional")
+            .ok_or("missing directional summary")?;
+        for name in ["forward_m3_s", "reverse_m3_s"] {
+            let values = get_array(directional, name)?;
+            if values.len() != nedge
+                || values
+                    .iter()
+                    .any(|v| !v.as_f64().is_some_and(f64::is_finite))
+            {
+                return Err("invalid directional summary".into());
+            }
+        }
+    }
+    Ok(())
 }
 
 fn check_interval(summary: Option<&Value>, manifest: &Manifest) -> AnyResult<()> {
@@ -219,7 +300,13 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
         if metric.id.trim().is_empty() || metric.id.len() > 64 || !seen.insert(&metric.id) {
             return Err("invalid metric identity".into());
         }
-        let limit = if metric.kind == MetricKind::MeanConnectionFlow {
+        let limit = if matches!(
+            metric.kind,
+            MetricKind::MeanConnectionFlow
+                | MetricKind::MeanConnectionFlowRatio
+                | MetricKind::ForwardConnectionFlow
+                | MetricKind::ReverseConnectionFlow
+        ) {
             nedge
         } else {
             ncomp
@@ -227,6 +314,28 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
         if metric.index >= limit {
             return Err("metric index out of range".into());
         }
+        if metric.kind == MetricKind::MeanConnectionFlowRatio {
+            if metric.denominator_index.is_none_or(|i| i >= nedge)
+                || metric
+                    .minimum_denominator_flow_m3_s
+                    .is_none_or(|v| !v.is_finite() || v <= 0.)
+            {
+                return Err("invalid flow ratio denominator or threshold".into());
+            }
+        } else if metric.denominator_index.is_some()
+            || metric.minimum_denominator_flow_m3_s.is_some()
+        {
+            return Err("ratio parameters on another metric".into());
+        }
+    }
+    let directional_requested = selection.metrics.iter().any(|m| {
+        matches!(
+            m.kind,
+            MetricKind::ForwardConnectionFlow | MetricKind::ReverseConnectionFlow
+        )
+    });
+    if directional_requested && !manifest.include_directional_transfers {
+        return Err("directional metrics require directional integration".into());
     }
     if report.get("schema_version").and_then(Value::as_u64) != Some(1)
         || report.get("case_id").and_then(Value::as_str) != Some(manifest.case_id.as_str())
@@ -244,7 +353,11 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
             return Err("scenario order or identity".into());
         }
         let baseline = s.get("baseline").ok_or("missing baseline")?;
-        check_interval(summary(baseline, ncomp, nedge)?, manifest)?;
+        let base_summary = summary(baseline, ncomp, nedge)?;
+        check_interval(base_summary, manifest)?;
+        if directional_requested {
+            check_directional(base_summary, nedge)?;
+        }
         let candidates = get_array(s, "candidates")?;
         if candidates.len() != manifest.candidates.len() {
             return Err("candidate count".into());
@@ -258,7 +371,11 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
             let run = candidate
                 .get("outcome")
                 .ok_or("missing candidate outcome")?;
-            check_interval(summary(run, ncomp, nedge)?, manifest)?;
+            let candidate_summary = summary(run, ncomp, nedge)?;
+            check_interval(candidate_summary, manifest)?;
+            if directional_requested {
+                check_directional(candidate_summary, nedge)?;
+            }
             let both = status(baseline)? == "passed_numerical_checks"
                 && status(run)? == "passed_numerical_checks";
             if candidate.get("difference").is_none_or(|x| x.is_null()) == both {
@@ -275,12 +392,8 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
             for (scenario, expected) in scenarios.iter().zip(&manifest.scenarios) {
                 let baseline = &scenario["baseline"];
                 let run = &scenario["candidates"][ci]["outcome"];
-                let b = summary(baseline, ncomp, nedge)?
-                    .map(|x| value(x, metric))
-                    .transpose()?;
-                let c = summary(run, ncomp, nedge)?
-                    .map(|x| value(x, metric))
-                    .transpose()?;
+                let (b, b_status) = evaluated(summary(baseline, ncomp, nedge)?, metric)?;
+                let (c, c_status) = evaluated(summary(run, ncomp, nedge)?, metric)?;
                 let delta = match (b, c) {
                     (Some(b), Some(c)) => Some(c - b),
                     _ => None,
@@ -299,8 +412,13 @@ pub fn analyze(manifest: &Manifest, report: &Value, selection: &Selection) -> An
                         ),
                     });
                 }
-                pairs.push(json!({"scenario_id":expected.id,"baseline_status":status(baseline)?,"candidate_status":status(run)?,
-                    "baseline":b,"candidate":c,"difference":delta}));
+                let mut pair = json!({"scenario_id":expected.id,"baseline_status":status(baseline)?,"candidate_status":status(run)?,
+                    "baseline":b,"candidate":c,"difference":delta});
+                if metric.kind == MetricKind::MeanConnectionFlowRatio {
+                    pair["baseline_metric_status"] = json!(b_status);
+                    pair["candidate_metric_status"] = json!(c_status);
+                }
+                pairs.push(pair);
             }
             let complete = pairs.iter().all(|p| !p["difference"].is_null());
             let envelope = if complete {

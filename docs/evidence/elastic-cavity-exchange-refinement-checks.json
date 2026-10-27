@@ -1,0 +1,81 @@
+{
+  "schema": "hemo-elastic-cavity-exchange-refinement-checks-v1",
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "b1814a639f9931b0c63e440e133402012504e90ce76471a3d6c7c004c814f076",
+    "crates/hemo-coupling/examples/elastic_cavity_exchange_refinement.rs": "5d7ddbe593667029172b5d06cbcf24aaf853927ebe79491f81c3cd78071e7752",
+    "crates/hemo-coupling/examples/support/elastic_cavity_circulation.rs": "9974642397970ac8e7c6684162be5829c7115bb8c2c211984a76914cfd77c1eb",
+    "crates/hemo-coupling/src/elastic_cavity/network_cavity.rs": "0e973c7641fcef970a4d55bd5723550833b8e829d4e0477a6e078092d63019e5",
+    "crates/hemo-coupling/src/elastic_cavity/dynamics.rs": "d0add709d684aa7cbe239eb40ad1bac3865a4debdf4c71d2293221351b27eb81",
+    "docs/elastic-cavity-exchange-refinement-plan.md": "bc3cfc15848fcf6a615006001daa435a9ea5cdc7569f509eff744e78db469e12",
+    "scripts/audit_elastic_cavity_exchange_refinement.py": "904004b10a858b39d594a0f2d316380b470d716054de9f231877846353709a8a",
+    "scripts/test_elastic_cavity_exchange_refinement.py": "f4a85b170b697eeecb05bcda160bf086a0398086ca2b8bc07f44b4b5d13683f4",
+    "scripts/validate_elastic_cavity_exchange_refinement.py": "2f1660408e42125ee5a54b487a2cd40500ec95d4a649c09b0f910f329c2d8392"
+  },
+  "source_hash_scope": "selected files, not full transitive dependency closure",
+  "checks": [
+    {
+      "name": "coupling-regression-both-toolchains",
+      "command": [
+        "python3",
+        "scripts/validate_elastic_cavity_circulation.py"
+      ],
+      "exit_code": 0,
+      "seconds": 20.845,
+      "log": "data/elastic-cavity-exchange-refinement-v1/coupling-regression-both-toolchains.log",
+      "log_sha256": "b41b7544de6248f32ae5457589201511631704f276c96063adbf0f762829716c"
+    },
+    {
+      "name": "exchange-audit",
+      "command": [
+        "python3",
+        "scripts/audit_elastic_cavity_exchange_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.327,
+      "log": "data/elastic-cavity-exchange-refinement-v1/exchange-audit.log",
+      "log_sha256": "19d0e856dc7d22e7a7b2a087ba6bbf9ce8c528cfb24cb0960b9bf70e0e06e73f"
+    },
+    {
+      "name": "audit-corruption-tests",
+      "command": [
+        "python3",
+        "scripts/test_elastic_cavity_exchange_refinement.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.087,
+      "log": "data/elastic-cavity-exchange-refinement-v1/audit-corruption-tests.log",
+      "log_sha256": "266ccb7e366515dce389671f4742a85e408ce173590b1744ae625df8f6fb7c5a"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/examples/elastic_cavity_exchange_refinement.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.013,
+      "log": "data/elastic-cavity-exchange-refinement-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": "data/elastic-cavity-exchange-refinement-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "audit_sha256": "19d0e856dc7d22e7a7b2a087ba6bbf9ce8c528cfb24cb0960b9bf70e0e06e73f",
+  "prior_regression_sha256": "c16948745529599479f114d3b241031651f1931fdd142ee58a6b0eec52936eac"
+}

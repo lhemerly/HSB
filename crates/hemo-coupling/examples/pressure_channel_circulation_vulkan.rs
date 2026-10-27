@@ -121,7 +121,7 @@ fn run(
             (
                 trial,
                 json!({"kind":"hardware GPU","name":id.name,"backend":id.backend,"device_type":id.device_type,"vendor":id.vendor,"device":id.device,"driver":id.driver,"driver_info":id.driver_info,"timestamp_queries":id.timestamp_queries}),
-                json!({"device_setup_s":setup,"channel_trials":timing.channel_trials,"input_setup_s":timing.input_setup_seconds,"solve_s":timing.solve_seconds,"readback_s":timing.readback_seconds,"device_s":timing.device_seconds,"max_gpu_buffer_bytes":timing.max_allocated_buffer_bytes}),
+                json!({"device_setup_s":setup,"channel_trials":timing.channel_trials,"boundary_retargets":timing.boundary_retargets,"input_setup_s":timing.input_setup_seconds,"solve_s":timing.solve_seconds,"readback_s":timing.readback_seconds,"device_s":timing.device_seconds,"max_gpu_buffer_bytes":timing.max_allocated_buffer_bytes}),
             )
         }
         _ => return Err("unsupported backend".into()),

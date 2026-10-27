@@ -8,9 +8,14 @@ license.workspace = true
 [features]
 pressure-channel = ["dep:hemo-solver-3d", "dep:sha2"]
 pressure-channel-gpu = ["pressure-channel", "hemo-solver-3d/gpu"]
+surface-traction = ["dep:hemo-fields", "dep:hemo-geom"]
+elastic-cavity = ["surface-traction", "dep:hemo-mechanics"]
 
 [dependencies]
 hemo-core.workspace = true
+hemo-fields = { path = "../hemo-fields", optional = true }
+hemo-geom = { path = "../hemo-geom", optional = true }
+hemo-mechanics = { path = "../hemo-mechanics", optional = true }
 hemo-solver-0d.workspace = true
 hemo-solver-1d.workspace = true
 hemo-solver-3d = { path = "../hemo-solver-3d", optional = true }
@@ -18,6 +23,8 @@ sha2 = { version = "0.10", optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
+hemo-geom.workspace = true
+hemo-mechanics = { path = "../hemo-mechanics" }
 
 [[example]]
 name = "pressure_reservoir_benchmark"
@@ -65,3 +72,63 @@ required-features = ["pressure-channel"]
 [[example]]
 name = "pressure_channel_circulation_vulkan"
 required-features = ["pressure-channel-gpu"]
+
+[[example]]
+name = "pressure_channel_circulation_exchange"
+required-features = ["pressure-channel-gpu"]
+
+[[example]]
+name = "pressure_channel_circulation_f64"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_rounding"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_spatial"
+required-features = ["pressure-channel-gpu"]
+
+[[example]]
+name = "elastic_cavity_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "resistive_elastic_cavity_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "closed_elastic_reservoir_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "elastic_cavity_circulation_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "elastic_cavity_exchange_refinement"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "elastic_cavity_vessel_refinement"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "elastic_cavity_network_energy"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "cavity_stage_energy_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "cavity_stage_kinetic_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "cavity_vessel_stage_energy_fixture"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "vessel_energy_decomposition_fixture"
+required-features = ["elastic-cavity"]

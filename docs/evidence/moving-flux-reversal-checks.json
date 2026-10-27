@@ -1,0 +1,70 @@
+{
+  "schema": "moving-flux-reversal-checks-v1",
+  "checks": [
+    {
+      "command": "cargo +1.88.0 test --locked -p hemo-geom -p hemo-fields",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 test --locked -p hemo-coupling --features elastic-cavity",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 clippy --locked -p hemo-fields --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo +1.88.0 clippy --locked -p hemo-coupling --features elastic-cavity --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --locked -p hemo-geom -p hemo-fields",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo test --locked -p hemo-coupling --features elastic-cavity",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --locked -p hemo-fields --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo clippy --locked -p hemo-coupling --features elastic-cavity --all-targets -- -D warnings",
+      "exit_code": 0
+    },
+    {
+      "command": "cargo check --locked --workspace",
+      "exit_code": 0
+    },
+    {
+      "command": "rustfmt +1.88.0 --check --edition 2024 crates/hemo-fields/src/moving_flux.rs crates/hemo-fields/tests/moving_flux.rs crates/hemo-fields/examples/moving_flux_reversal_fixture.rs",
+      "exit_code": 0
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 python3 scripts/audit_moving_flux_reversal.py",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "toolchains": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "initial_failed_test": "net sign was incorrectly assumed to match endpoint sign; corrected using analytical time integral",
+  "failed_subdivision_attempt": "other boundary faces reversed and proposed shared-face roots were not established; no tolerance relaxation",
+  "selected_sha256": {
+    "Cargo.lock": "46cfb6c21f57dddf925c4e4aa9199e6427c341bc1f8cdd76664700873af4c53e",
+    "crates/hemo-fields/src/moving_flux.rs": "13eabcd032018c0625ab9c330b0ac71ea7538664c3bbae4e707ed9fdf3bde4c1",
+    "crates/hemo-fields/tests/moving_flux.rs": "19246aa31153bb1cf427db16e73cf6a31ecbd6b6ec0bc5fc8caa87f975628938",
+    "crates/hemo-fields/examples/moving_flux_reversal_fixture.rs": "7b890f794d795a9c7452420be96ae64321196d16506a4064c789fb8342a09eeb",
+    "scripts/audit_moving_flux_reversal.py": "a7a3315d3c647bff0e85cd2af888085ebc1d6d2cb146410578bf4b3e7f33bd9f",
+    "docs/moving-flux-reversal-plan.md": "0aba9ceed6a82f8184e26c07bbeb90a180d7e5921647705fa167d5b53adca345",
+    "docs/evidence/moving-flux-reversal-audit.json": "1ed0f61dcd173699fb0ce2c490396cf1cc6b037f0a79e063db9cf2f9a1f34961"
+  },
+  "full_dependency_closure_hashed": false,
+  "clinical_validation": false
+}

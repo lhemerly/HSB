@@ -1,0 +1,35 @@
+{
+  "schema": "hemo-coronary-source-time-consistency-v1",
+  "case": "0066_H_CORO_H",
+  "project_archive_sha256": "d375d7bc3620a13cbc302c8fb579992856efa38b903442553415e505209ae0f2",
+  "prepared_manifest_sha256": "11ed43418d3965eba2f4733cc9ca935ff709100a7b7523791c1054391827c009",
+  "prepared_input_sha256": {
+    "solver.inp": "18d34a3903ff7339a185feefc197ab8c7f2dae4b0531f592f187fc7561e56787",
+    "0002_0001.svpre": "0421e0696a32631da2d8ced4d5125d7f8800466306af5704221c70d0704d973b",
+    "field-contract.json": "91f156725ae2d5faffa2d13f30a6332417e306a56a99fea48c44fbc434080aa4",
+    "conditions.npz": "c40b7b864b5c51059a50edebb0397306e20121ded61151f69469a722b0b22c9e"
+  },
+  "source_member_sha256": {
+    "solver.inp": "18d34a3903ff7339a185feefc197ab8c7f2dae4b0531f592f187fc7561e56787",
+    "0002_0001.svpre": "0421e0696a32631da2d8ced4d5125d7f8800466306af5704221c70d0704d973b",
+    "inflow.flow": "7a14bd88ef88e043814fdec9c82368249dfe79318f20b3ce06dc1e2e78b982cf",
+    "numstart.dat": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  },
+  "script_sha256": "fd76639f78d922160135dac4f477c5282b4746f2cdbdff34629f255ca9de816a",
+  "source_timestep": 0.001,
+  "source_period": 1.0,
+  "first_source_step": 10020,
+  "last_source_step": 11020,
+  "source_step_stride": 5,
+  "samples": 201,
+  "results": {
+    "normalized_rmse": 0.0008360900688617223,
+    "phase_shift_control_normalized_rmse": 0.6744208344010753,
+    "double_timestep_control_normalized_rmse": 1.0024796725714218,
+    "consistent_with_hypothesis": true
+  },
+  "physical_units_verified": false,
+  "timestamps_verified": false,
+  "absolute_cycle_number_verified": false,
+  "scientific_acceptance": false
+}

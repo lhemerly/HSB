@@ -1,0 +1,544 @@
+{
+  "schema": "pressure-channel-prescribed-precision-campaign-v1",
+  "passed": true,
+  "checks": {
+    "complete": true,
+    "sources": true,
+    "resources": true,
+    "earlier_failure": true,
+    "beltrami_failure": true
+  },
+  "issues": [],
+  "rows": [
+    {
+      "command": [
+        "bash",
+        "-c",
+        "ulimit -v 2097152; exec \"$@\"",
+        "bounded",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/fixture",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t492-cpu/initial.f32",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t492-cpu/report.json",
+        "492",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/t492"
+      ],
+      "exit_code": 0,
+      "wall_s": 5.02864020501147,
+      "peak_rss_kib": 74596,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "t492",
+      "steps": 492,
+      "passed": true,
+      "checks": {
+        "f32_replay": true,
+        "f64_steps": true,
+        "positive_final": true,
+        "precision_phase": true,
+        "precision_pressure": true,
+        "precision_velocity": true
+      },
+      "max_all_step_flow_difference": 1.039478279545955e-06,
+      "max_phase_flow_difference": 8.879472763202204e-07,
+      "final_pressure_difference": 3.3705257469903503e-06,
+      "final_velocity_relative_l2": 6.154268272700012e-07,
+      "source": {
+        "f32": {
+          "net_kg": -7.648692201200902e-16,
+          "absolute_kg": 1.6831549525022634e-14
+        },
+        "f64": {
+          "net_kg": 1.0224916654638397e-24,
+          "absolute_kg": 3.3130900233504547e-23
+        }
+      },
+      "samples": [
+        {
+          "step": 123,
+          "time_s": 0.03,
+          "midpoint_s": 0.029878048780487804,
+          "reference_flow_m3_s": -4.326105323411631e-08,
+          "f32_flow_m3_s": [
+            -4.317989137065305e-08,
+            -4.3233487892750955e-08
+          ],
+          "f64_flow_m3_s": [
+            -4.31798843714563e-08,
+            -4.3233482164500974e-08
+          ],
+          "f32_error_m3_s": [
+            8.116186346326313e-11,
+            2.7565341365357618e-11
+          ],
+          "f64_error_m3_s": [
+            8.116886266001012e-11,
+            2.757106961533925e-11
+          ]
+        },
+        {
+          "step": 246,
+          "time_s": 0.06,
+          "midpoint_s": 0.0598780487804878,
+          "reference_flow_m3_s": -7.915392382908366e-08,
+          "f32_flow_m3_s": [
+            -7.907879943415754e-08,
+            -7.911735722399024e-08
+          ],
+          "f64_flow_m3_s": [
+            -7.90787700676917e-08,
+            -7.911732807628367e-08
+          ],
+          "f32_error_m3_s": [
+            7.512439492612603e-11,
+            3.656660509342062e-11
+          ],
+          "f64_error_m3_s": [
+            7.515376139196536e-11,
+            3.659575279999143e-11
+          ]
+        },
+        {
+          "step": 369,
+          "time_s": 0.09,
+          "midpoint_s": 0.0898780487804878,
+          "reference_flow_m3_s": -1.0931158052625161e-07,
+          "f32_flow_m3_s": [
+            -1.092339729986881e-07,
+            -1.0929212843324054e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.0923390503313726e-07,
+            -1.0929205343413752e-07
+          ],
+          "f32_error_m3_s": [
+            7.760752756351227e-11,
+            1.9452093011066857e-11
+          ],
+          "f64_error_m3_s": [
+            7.767549311434664e-11,
+            1.95270921140928e-11
+          ]
+        },
+        {
+          "step": 492,
+          "time_s": 0.12,
+          "midpoint_s": 0.1198780487804878,
+          "reference_flow_m3_s": -1.3435350075166162e-07,
+          "f32_flow_m3_s": [
+            -1.3428513347177646e-07,
+            -1.343401312839909e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.3428504467704883e-07,
+            -1.343400470176579e-07
+          ],
+          "f32_error_m3_s": [
+            6.83672798851552e-11,
+            1.3369467670716308e-11
+          ],
+          "f64_error_m3_s": [
+            6.845607461278722e-11,
+            1.3453734003722972e-11
+          ]
+        }
+      ],
+      "files": {
+        "final.f32": "2fceff8732f6a7337490a64693652629490407e94f05e68c20f9a16ffc0413d5",
+        "first.f64": "8847e09566431e51d31cb80ab3e994df74c095610fca190f65ee18586060111f",
+        "final.f64": "4f7f38aa93221466216fac8c7b2e045113e21a258070e05cd2f07dbd3fb5cfb9",
+        "report.json": "d4f535843ef622227328e52fc921535ced249fa8a4643aac95a3e7800909b1c7"
+      },
+      "prior_input_sha256": {
+        "initial.f32": "456fd28ff53499a8c0a8eca878f9e80f47f4ab57b7a68cb51514d177e6c3d798",
+        "final.f32": "2fceff8732f6a7337490a64693652629490407e94f05e68c20f9a16ffc0413d5",
+        "report.json": "3b5540a1efe6ea943dc12630d337cf9899157b35cc51259d3729951df639e3b7"
+      }
+    },
+    {
+      "command": [
+        "bash",
+        "-c",
+        "ulimit -v 2097152; exec \"$@\"",
+        "bounded",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/fixture",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t984-cpu/initial.f32",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t984-cpu/report.json",
+        "984",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/t984"
+      ],
+      "exit_code": 0,
+      "wall_s": 9.869367951003369,
+      "peak_rss_kib": 74596,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "t984",
+      "steps": 984,
+      "passed": true,
+      "checks": {
+        "f32_replay": true,
+        "f64_steps": true,
+        "positive_final": true,
+        "precision_phase": true,
+        "precision_pressure": true,
+        "precision_velocity": true
+      },
+      "max_all_step_flow_difference": 2.078106075140897e-06,
+      "max_phase_flow_difference": 1.8143327915845084e-06,
+      "final_pressure_difference": 9.484206036984482e-06,
+      "final_velocity_relative_l2": 1.3293814496334206e-06,
+      "source": {
+        "f32": {
+          "net_kg": 2.9747842461347314e-16,
+          "absolute_kg": 8.311923427299914e-15
+        },
+        "f64": {
+          "net_kg": 1.234668223792097e-25,
+          "absolute_kg": 2.0343466246158737e-23
+        }
+      },
+      "samples": [
+        {
+          "step": 246,
+          "time_s": 0.03,
+          "midpoint_s": 0.0299390243902439,
+          "reference_flow_m3_s": -4.334049922592827e-08,
+          "f32_flow_m3_s": [
+            -4.326657922578742e-08,
+            -4.327273386080923e-08
+          ],
+          "f64_flow_m3_s": [
+            -4.326656410633489e-08,
+            -4.3272724129755784e-08
+          ],
+          "f32_error_m3_s": [
+            7.392000014085117e-11,
+            6.776536511904328e-11
+          ],
+          "f64_error_m3_s": [
+            7.393511959338286e-11,
+            6.777509617248687e-11
+          ]
+        },
+        {
+          "step": 492,
+          "time_s": 0.06,
+          "midpoint_s": 0.0599390243902439,
+          "reference_flow_m3_s": -7.922074705385416e-08,
+          "f32_flow_m3_s": [
+            -7.913049533921002e-08,
+            -7.914104822568476e-08
+          ],
+          "f64_flow_m3_s": [
+            -7.913040666816723e-08,
+            -7.914101713321448e-08
+          ],
+          "f32_error_m3_s": [
+            9.025171464413952e-11,
+            7.969882816939223e-11
+          ],
+          "f64_error_m3_s": [
+            9.034038568692209e-11,
+            7.972992063968125e-11
+          ]
+        },
+        {
+          "step": 738,
+          "time_s": 0.09,
+          "midpoint_s": 0.0899390243902439,
+          "reference_flow_m3_s": -1.0936754512083525e-07,
+          "f32_flow_m3_s": [
+            -1.0927426299896905e-07,
+            -1.0928671309362979e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.0927410246204697e-07,
+            -1.0928657498572915e-07
+          ],
+          "f32_error_m3_s": [
+            9.328212186620698e-11,
+            8.083202720546601e-11
+          ],
+          "f64_error_m3_s": [
+            9.344265878828039e-11,
+            8.097013510610562e-11
+          ]
+        },
+        {
+          "step": 984,
+          "time_s": 0.12,
+          "midpoint_s": 0.1199390243902439,
+          "reference_flow_m3_s": -1.3439944984952084e-07,
+          "f32_flow_m3_s": [
+            -1.3430924248191584e-07,
+            -1.3432333247296045e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.3430908654018312e-07,
+            -1.343231510396813e-07
+          ],
+          "f32_error_m3_s": [
+            9.020736760499936e-11,
+            7.61173765603893e-11
+          ],
+          "f64_error_m3_s": [
+            9.036330933771882e-11,
+            7.629880983954775e-11
+          ]
+        }
+      ],
+      "files": {
+        "final.f32": "9c58e22cb2fd659e3c7dcd2c81fb25b2f45f43e3dd58dfb75929509c5a46388e",
+        "first.f64": "e22107a45678150c591ec539b86492e7c41a6b9537fa49fab6a93f7885f47250",
+        "final.f64": "6c2434dd154e9abc013467a4a27c6cc3da05305cccca28fa4886db49d1641204",
+        "report.json": "aad59c70ddd4a42bc56aa4462c771375a34c0584a6c7bea3495f3464d3012fb5"
+      },
+      "prior_input_sha256": {
+        "initial.f32": "2d97c91558e22f393adc45e70c7fb9635765feb66bdc3f8e622221f1c55da598",
+        "final.f32": "9c58e22cb2fd659e3c7dcd2c81fb25b2f45f43e3dd58dfb75929509c5a46388e",
+        "report.json": "8722083afc44793ade4b46ee981247488230fae2e5ee0b026796d699a5ebc0c4"
+      }
+    },
+    {
+      "command": [
+        "bash",
+        "-c",
+        "ulimit -v 2097152; exec \"$@\"",
+        "bounded",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/fixture",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t1968-cpu/initial.f32",
+        "data/direct-flow-validation/pressure-channel-circulation-exchange-v1/t1968-cpu/report.json",
+        "1968",
+        "data/direct-flow-validation/pressure-channel-prescribed-precision-v1/t1968"
+      ],
+      "exit_code": 0,
+      "wall_s": 19.393238671007566,
+      "peak_rss_kib": 79396,
+      "timed_out": false,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resource_passed": true,
+      "name": "t1968",
+      "steps": 1968,
+      "passed": true,
+      "checks": {
+        "f32_replay": true,
+        "f64_steps": true,
+        "positive_final": true,
+        "precision_phase": true,
+        "precision_pressure": true,
+        "precision_velocity": true
+      },
+      "max_all_step_flow_difference": 4.474244279222474e-06,
+      "max_phase_flow_difference": 4.052332443790183e-06,
+      "final_pressure_difference": 3.2957766258693266e-05,
+      "final_velocity_relative_l2": 2.7615282655197865e-06,
+      "source": {
+        "f32": {
+          "net_kg": -1.473946136343329e-16,
+          "absolute_kg": 4.9445069127074236e-15
+        },
+        "f64": {
+          "net_kg": -6.517124157801102e-26,
+          "absolute_kg": 1.5080367804776914e-23
+        }
+      },
+      "samples": [
+        {
+          "step": 492,
+          "time_s": 0.03,
+          "midpoint_s": 0.02996951219512195,
+          "reference_flow_m3_s": -4.338021141070729e-08,
+          "f32_flow_m3_s": [
+            -4.330045322944933e-08,
+            -4.330224552716171e-08
+          ],
+          "f64_flow_m3_s": [
+            -4.330042782639884e-08,
+            -4.330220571743173e-08
+          ],
+          "f32_error_m3_s": [
+            7.975818125795715e-11,
+            7.79658835455808e-11
+          ],
+          "f64_error_m3_s": [
+            7.978358430845183e-11,
+            7.800569327556352e-11
+          ]
+        },
+        {
+          "step": 984,
+          "time_s": 0.06,
+          "midpoint_s": 0.05996951219512195,
+          "reference_flow_m3_s": -7.925414983816716e-08,
+          "f32_flow_m3_s": [
+            -7.915188283871683e-08,
+            -7.915454487825335e-08
+          ],
+          "f64_flow_m3_s": [
+            -7.915173305047365e-08,
+            -7.915441913911794e-08
+          ],
+          "f32_error_m3_s": [
+            1.022669994503275e-10,
+            9.960495991381245e-11
+          ],
+          "f64_error_m3_s": [
+            1.0241678769350831e-10,
+            9.973069904921817e-11
+          ]
+        },
+        {
+          "step": 1476,
+          "time_s": 0.09,
+          "midpoint_s": 0.08996951219512195,
+          "reference_flow_m3_s": -1.0939551959749763e-07,
+          "f32_flow_m3_s": [
+            -1.0928353311526296e-07,
+            -1.0928669973123903e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.0928321779977454e-07,
+            -1.0928637868762293e-07
+          ],
+          "f32_error_m3_s": [
+            1.1198648223467369e-10,
+            1.0881986625860634e-10
+          ],
+          "f64_error_m3_s": [
+            1.1230179772309755e-10,
+            1.091409098747016e-10
+          ]
+        },
+        {
+          "step": 1968,
+          "time_s": 0.12,
+          "midpoint_s": 0.11996951219512195,
+          "reference_flow_m3_s": -1.3442241708745773e-07,
+          "f32_flow_m3_s": [
+            -1.3430798493354956e-07,
+            -1.3431161268490538e-07
+          ],
+          "f64_flow_m3_s": [
+            -1.343076094209754e-07,
+            -1.34311207451661e-07
+          ],
+          "f32_error_m3_s": [
+            1.144321539081652e-10,
+            1.1080440255235245e-10
+          ],
+          "f64_error_m3_s": [
+            1.1480766648232852e-10,
+            1.1120963579673147e-10
+          ]
+        }
+      ],
+      "files": {
+        "final.f32": "98e3746f070c16e61050339710a96a233fa605de1386da9334bca16711066d8c",
+        "first.f64": "e6f3186a82aae75c3508576ef0f8b7e4d6b58f2d387497bfd9c47c88f82b2e5e",
+        "final.f64": "4c24f175cbc525400760ab1898bb7952cc5bc12c5d1833f3044bdace51af046a",
+        "report.json": "367e09bad8aa9e7acead4a58357c9fead62e43f3286b9d71de45b66689fda6b7"
+      },
+      "prior_input_sha256": {
+        "initial.f32": "72acaa79332c06a198dbdaa959094b7e6d39d31352b3c7229c01a70fa0bb713f",
+        "final.f32": "98e3746f070c16e61050339710a96a233fa605de1386da9334bca16711066d8c",
+        "report.json": "f28a5d3ea22e15e59b07eab557ce9c0fd4febb3d1f9c22e55dbafa3111451ce4"
+      }
+    }
+  ],
+  "source_sha256": {
+    "HEART_VISION.md": "475ee6589a6ad955e426425cb1e23193d2149359689c7f5e9649d1a3d3501dc5",
+    "HEART_SPEC_ADJUSTMENT.md": "d9fe83aa24bb3a57d049feb4a23143e24a002eab99a7b6d1cb318a03991cc61f",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "Cargo.lock": "7f75d874f6a206c38710b2bb736ff5127032f23f2cc9330d60419edbc2e69e78",
+    "docs/pressure-channel-exchange-prescribed-precision-plan.md": "abd11aa5aa0e3ece1840123f5139faba2e6d959a5e2953579e1a8b3acea437fc",
+    "scripts/benchmark_pressure_channel_prescribed_precision.py": "93d07caee29c348f4816497405d8dcd3542b5be74acfcf2d0674c57b2774aa82",
+    "scripts/audit_pressure_channel_prescribed_precision.py": "95e5942d0b099a8f417335af8fdffe444b4aa0a472b9e9610ed5b8a9a46a1be3",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263",
+    "scripts/audit_pressure_channel_circulation_exchange.py": "a28e505f0ee094ad1a696c1fbc25991a3cb79de804a66086d3db097e110702f6",
+    "scripts/audit_pressure_channel_circulation_wavefront.py": "9b4b259e29fe07d008a3efce08464bbe3ef0e58d7db664331baf65c3e81bd727",
+    "crates/hemo-core/Cargo.toml": "e22a39562f90f88d9923c6dcdf746cb472b6b0a128e87b39cefe636a8c98a33f",
+    "crates/hemo-core/src/lib.rs": "ebb17b1ebbd36f9654b3b6e8561b5b0805112a7c916b07dfd4b41faad859761d",
+    "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-core/src/blood.rs": "74d61ee062d678042df47e6d70e0afb0f89e2bd2c1d197678395af1b2ed7ea98",
+    "crates/hemo-core/src/boundary.rs": "20a6c5dd4eb1aa6ad2bca88e8585c8412ca56b55f43cd1dc753ca2c698396d1d",
+    "crates/hemo-core/src/waveform.rs": "34928c09b6606990a9926d97dacef84f4fe33cb632be172b8cbdbd330fa9a1c4",
+    "crates/hemo-core/src/metrics.rs": "8f89c34082eb3397e6727df7b71636b8c57b0d47fafdfe77157b1e69d6be2205",
+    "crates/hemo-core/src/wall.rs": "e514435c10f7d187f4cfa83e577b80447172f0d22f442a6d797787066c683a3c",
+    "crates/hemo-core/tests/physics.rs": "9ddcf690a3449cd4a6ec2bbff4baab789b77b1eb899ab03ba8bbf05205d3e99d",
+    "crates/hemo-solver-3d/Cargo.toml": "ab065a9daed8a56edb67be7ad6fdb0cbf5fafa76b36ddc960e2c55dbae8ca21c",
+    "crates/hemo-solver-3d/src/lib.rs": "dd0bb47126d1ec3ca91bf0f83ba493662b1598c0bacb42c208934c4669a12f83",
+    "crates/hemo-solver-3d/src/step.wgsl": "e688a4195c3fcfdffe6859c1fad86bf00190facdd43359636e8e15ac27b7d477",
+    "crates/hemo-solver-3d/src/gpu.rs": "d1494f35390c3cbfdb3df73511de5d9d6d3e841272bd6963be8987f810bccc24",
+    "crates/hemo-solver-3d/src/voxel.rs": "777b43cddc61839c9471e2c3123df1ef97434ee97ca059b1a34fd86c900af1aa",
+    "crates/hemo-solver-3d/src/pressure_channel.rs": "c12f192fffbbe339744165d044bd5fa724e531e7d4dd51ed8db097751e6ed95b",
+    "crates/hemo-solver-3d/examples/direct_flow_benchmark.rs": "55414b7544814cdfcc6b0aea97ea0093890bd93662a291583d83c592be871c68",
+    "crates/hemo-solver-3d/examples/pressure_trace.rs": "ced2f14f0636c912ef8b15c9f4366b58e3c35920c70e56826cabf66b9412d9ab",
+    "crates/hemo-solver-3d/examples/precision_reference.rs": "09a33321af0852062fea04b17bce11e02cef23da5a64263ca72c648eee9a98a3",
+    "crates/hemo-solver-3d/examples/shifted_precision.rs": "9742414adc1cf768de960627cf53fd3ea7bbf7c11dd155a4dbf6680174cd573b",
+    "crates/hemo-solver-3d/examples/centered_step.wgsl": "51433c1dad660e9f260efaf21118c25881a5b60eb08bdcfd38899e913c77a4ca",
+    "crates/hemo-solver-3d/examples/shifted_vulkan.rs": "2eec15d70b5eaf76bf7502f2f973178c009ed08c7140c8495d7e3566cfe284ec",
+    "crates/hemo-solver-3d/examples/centered_periodic.wgsl": "fba8a49c58672953a5e9d0b906e8a094e66404a6b34406f8b144042178cfef1a",
+    "crates/hemo-solver-3d/examples/centered_tube.wgsl": "eb7be509f7256918b793e21235c2a27cfd0821146a7c3ac869e3067423c20a84",
+    "crates/hemo-solver-3d/examples/tube_seed.rs": "2dd755cc15253019ba427a8a97344ff540863434ad04d0d034eb41dcd009d5ed",
+    "crates/hemo-solver-3d/examples/voxel_benchmark.rs": "3f9d44b2b7526938d141979e65cbb767058e66ddc0156482ca76b3c00d305433",
+    "crates/hemo-solver-3d/examples/taylor_seed.rs": "9af5c64770d8a9f37b46ef8898416ca48fa4f881e5937471e046e352c8b7a11a",
+    "crates/hemo-solver-3d/examples/voxel_observation_probe.rs": "269fdd7966cae4be8e5a4f51815eb30968532edf3205f08a85b9d4acccaa32ee",
+    "crates/hemo-solver-3d/examples/mixed_seed.rs": "d669ead821517aa3504b8e9f6f39dcc8e885b84407db66a15c1c6a293ba49937",
+    "crates/hemo-solver-3d/examples/density_relaxed_seed.rs": "111bd83adb24d8a960c42aec3a25a3ff9d3db34cb26815df35166e9cdab3db31",
+    "crates/hemo-solver-3d/examples/pressure_boundary_cpu.rs": "c1ce05d6607da911dc5239622a3aa6e5714293b03f390e6d0b57589ad4adeefe",
+    "crates/hemo-solver-3d/examples/pressure_boundary.wgsl": "15acbdc31156b9c51f5d235382110e89b8637b21b84e94c3df91e4e52983bf7e",
+    "crates/hemo-solver-3d/examples/pressure_boundary_vulkan.rs": "71bfbc1323027a7cba1d401342f8b3d68178f598ce53f265d4d5175693e48278",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure_cpu.rs": "65dfbcf7719c81a1fcd7e4bf2427281b2a973bc5359eeaac39bf62915365ffcd",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure_vulkan.rs": "3c190220e272d063cd7d86f1e388004dca46f00ac075d8152f19b083dbaf639d",
+    "crates/hemo-solver-3d/examples/pulsatile_pressure.wgsl": "d69542bfe00c0dacebfdf5a40fe2607a805c092aa1d6bc2a0a2f4b3724b6ef7a",
+    "crates/hemo-solver-3d/examples/pressure_channel_replay.rs": "a88a818af15dc61ae0af86ac1f3e8bdaeb287e48f3b1db8142c97808b06ee7cc",
+    "crates/hemo-solver-3d/examples/pressure_channel_gpu_replay.rs": "7b80d9a0f271603739c5bfa894aac1a0b4c0372b89fe61aa1de0ce3a8eca4bff",
+    "crates/hemo-solver-3d/examples/pressure_reservoir_f64.rs": "fc20c4c4854ef99230cd1dbe0653a61938d1c0ac280f586d3742d3a3dfdf2784",
+    "crates/hemo-solver-3d/examples/compressible_reservoir_reference.rs": "1bd6ac480466e84be28d2a85771a24c457f385047ed170ece4d564fa9cf2baa7",
+    "crates/hemo-solver-3d/examples/pressure_reservoir_normalized_weights.rs": "9d964e32139ec6892ddd3d7b31e1682e542735a071ebaa6043b15e29694a73ee",
+    "crates/hemo-solver-3d/examples/pressure_channel_prescribed_precision.rs": "c6e035bafc2aa731266889b1374421686eb96e8963e1bf4ab438bcd0c1d1a732",
+    "crates/hemo-solver-3d/tests/flow.rs": "ecaca068711b3879e1f43c0ebe5f334af8255835dd7b1ea7b67d97ee59b3d1c7",
+    "crates/hemo-solver-3d/tests/failure_modes.rs": "32a9cecd5b728ff5547a1b9a0fa8dae3cf63aca043d31ef6df7d0119f6151ea3",
+    "crates/hemo-solver-3d/tests/trial_lifecycle.rs": "bf920c00095880a79dc73f997af4666328985808d8b83deeb4e5f13fdafa8b9e",
+    "crates/hemo-solver-3d/tests/voxel.rs": "da8ee4c3e80bd49e2a65dee3ef79bcc48885cde8a2c19d1de8661099eb2547c6",
+    "crates/hemo-solver-3d/tests/pressure_channel.rs": "56651f17e5391da0d090e3f4b13b284c4e03b5717632b0e0cff7052e62bfd66c",
+    "crates/hemo-solver-3d/tests/pressure_channel_gpu.rs": "5b7c0a3b08b83dec4888597cefc81a6aa6655d5292942b3a73d920578c5536b8",
+    "crates/hemo-solver-3d/src/voxel/step.wgsl": "169766e2e19d867064c6230e8c98b2593fa7e645bbeed916ec227efb9db405e4",
+    "crates/hemo-solver-3d/src/voxel/gpu.rs": "ddef175e63d7e4eaa4465b87c27962592b87fdeb2d1073f90e3d241a5e48ed80",
+    "crates/hemo-solver-3d/src/voxel/observe.rs": "754b6e84ed22e945ff7ad5ae07e3b5320e13e6452b1f2b8c1bff55509218a76d",
+    "crates/hemo-solver-3d/src/pressure_channel/step.wgsl": "8543c392123918e5d8911289110e714a0a44578e0c4ec3123d5940c8fca679b9",
+    "crates/hemo-solver-3d/src/pressure_channel/gpu.rs": "da1b01b1a97fb4993633f801508b348183f4f9903f0e0f1f59f489225d85bb4b"
+  },
+  "binary_sha256": "8f5f9a876a8d41bfe1d30ed29295209a170cde9c1dc65ac3c4eac03d24c51ebf",
+  "prior_sha256": "f76a30cc699b664b8dab36618823b48f204cfcdd2ecacf267b37e68fc4ea8061",
+  "prior_audit_sha256": "1aeb5295ad7a47aa4fc99ce53707e6ef4278077ea50bd48871afc6314f37a0d9",
+  "reference_sha256": "5ecd975e759b713d81150ae74fc87dafb643bc49d172c0b52281d1d54dc4bad9",
+  "reference_audit_sha256": "33965dedc9076ead948419dd5d8cc98049b01dcfa8f58e16b78fd1376464447a",
+  "build": {
+    "command": [
+      "cargo",
+      "+1.99.0",
+      "build",
+      "--release",
+      "-p",
+      "hemo-solver-3d",
+      "--example",
+      "pressure_channel_prescribed_precision",
+      "--locked",
+      "--offline"
+    ],
+    "exit_code": 0,
+    "wall_s": 3.4181017490045633,
+    "peak_rss_kib": 321044,
+    "timed_out": false,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "eec5377d409f44a52b51e57a205aa9d01baca6f72451ef0b7c724d3b2b86b27e",
+    "resource_passed": true
+  },
+  "wall_s": 38.11248998399242,
+  "clinical_acceptance": false
+}

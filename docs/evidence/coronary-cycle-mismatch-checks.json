@@ -1,0 +1,40 @@
+{
+  "schema": "coronary-cycle-mismatch-checks-v1",
+  "checks": [
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 python3 -m unittest discover -s scripts -p test_coronary_cycle*.py",
+      "exit_code": 0,
+      "test_count": 8
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 python3 scripts/diagnose_coronary_cycle_mismatch.py",
+      "exit_code": 0
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 python3 scripts/audit_coronary_cycle_mismatch.py",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m py_compile scripts/diagnose_coronary_cycle_mismatch.py scripts/audit_coronary_cycle_mismatch.py",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "selected_sha256": {
+    "docs/coronary-cycle-mismatch-diagnostic-plan.md": "f20a345d5022310f549f44a0dc453cd99b9f2aea8e9241cac7774d05eb405e83",
+    "scripts/diagnose_coronary_cycle_mismatch.py": "13f6992ddc13574fd8c6fc479dcfd9d622a091188205001bdd1ff742e611951d",
+    "scripts/test_coronary_cycle_mismatch.py": "f6abf462997f8e0892b1f7bafac21d0e412be84eaa4db60786de9748af9ec8ae",
+    "scripts/audit_coronary_cycle_mismatch.py": "b31c87d79c9ea8bac4c660b9e2a0e13cd6af713178ab2856008d6e473f0a7fed",
+    "docs/evidence/coronary-cycle-mismatch-diagnostic.json": "e635fe55829404054837f6422832bd63f16d8c9afa895f208c4ca3bb542c6924",
+    "docs/evidence/coronary-cycle-mismatch-audit.json": "ece653474f31c0de910da6fdaeade41b06712b14a9c124275a49c85e58d4a125",
+    "docs/evidence/coronary-cycle-closure.json": "e2e4519b2888658bdd91ad4f763566a07202666b8510889acc8e2bd8936e99c5",
+    "docs/evidence/coronary-cycle-closure-audit.json": "afcae809997942aa19f7a2b460a289ac1fa1b103755071148ab12778b232d5b0"
+  },
+  "original_closure_gates_passed": false,
+  "full_dependency_closure_hashed": false,
+  "clinical_validation": false,
+  "reserved_evaluation_loaded": false
+}

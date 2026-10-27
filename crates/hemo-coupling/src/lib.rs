@@ -1,6 +1,13 @@
-//! Closed 0D chamber/vascular circuits coupled bidirectionally to 1D arteries.
-//! No geometry, patient calibration, API, persistence, or neural-model defaults.
+//! Coupling components for circulation and explicitly mapped interfaces.
+//! No patient calibration, API, persistence, or neural-model defaults.
 pub mod multiport;
+#[cfg(feature = "elastic-cavity")]
+pub mod elastic_cavity;
+pub mod surface_transfer;
+#[cfg(feature = "surface-traction")]
+pub mod surface_traction;
+#[cfg(feature = "surface-traction")]
+pub mod surface_overlap;
 #[cfg(feature = "pressure-channel")]
 pub mod pressure_reservoir;
 use hemo_core::uom::si::{pressure::pascal, time::second, volume::cubic_meter};

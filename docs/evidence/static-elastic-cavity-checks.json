@@ -1,0 +1,252 @@
+{
+  "schema": "hemo-static-elastic-cavity-checks-v1",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "aaf1496ee40ad012b38e2ee95881918afa98789b68f75002101e3ff99c4c63a3",
+    "crates/hemo-coupling/src/lib.rs": "57f34b31c536de491b215c2b57ca96f021cc25f0ce2a504d8a3d9711ac441875",
+    "crates/hemo-coupling/src/elastic_cavity.rs": "7b60f1ccf152c22fbdb4736fe84b3b16af56961d278f5ab29b20a0c793040663",
+    "crates/hemo-coupling/src/surface_overlap.rs": "4eb2c77eba9d840b4b5ae14375052edcb7f654db9077d97feaaa65372f359ac8",
+    "crates/hemo-coupling/src/surface_traction.rs": "ccac1e768dc1f949c61aa8a04b3e62ccc83f888ca54db5ba8c3de2264546fb4c",
+    "crates/hemo-coupling/src/surface_transfer.rs": "795c69c7e83da4a84991794397671192e5c161a1c622b22fc0178014ded814d2",
+    "crates/hemo-coupling/tests/elastic_cavity.rs": "740a9e6b7dd89d7ecd8124bfbe1d71e35850f53e0f0bb15cf7b1a1aa24ceb9fa",
+    "crates/hemo-coupling/examples/elastic_cavity_fixture.rs": "0a220fabef562810fe50a24e7c37512d2c622263551337931cdca47dfbe4cf01",
+    "crates/hemo-fields/src/lib.rs": "919484f9c05d27725b82e212d368a6877a7bf4e059f19a7a610f7a8eb86967e5",
+    "crates/hemo-fields/src/conservative_flux.rs": "cfbdc7e298e37065f5d321a0ab1226c2c0644683675621682a391bd58ca3f091",
+    "crates/hemo-fields/src/moving_flux.rs": "54f48118811a6df18251ef38d91d1405baa787d3b613aa9ecdc802904b0d2d55",
+    "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
+    "crates/hemo-geom/src/moving_volume.rs": "925cd7d0343e476511fe95d4e98f89c5abacaf9be1b8f02c89d7edc37026ac83",
+    "crates/hemo-mechanics/src/lib.rs": "08cc4f150bb2cf5d0ae2319b373e3da038be6d69eae5ff45544d45653ba8b455",
+    "scripts/audit_elastic_cavity.py": "f4f22e6ea98f9a1031154042bb2102f20015b37b7e80c901084164ef88f54f54",
+    "scripts/validate_static_elastic_cavity.py": "bfab55d90d147d44a8ee20377afac1990ad811c6ca7b9d44114a6e7596bfb957",
+    "docs/static-elastic-cavity-plan.md": "364099be853655c1cffe801a40f2967cab6f63e25bf4d0a9adae6e62676fa270"
+  },
+  "checks": [
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 8.88,
+      "log": "data/static-elastic-cavity-v1/coupling-rust-188.log",
+      "log_sha256": "e32a6b5bdbb8ae2eee1c864fa4e7c248910572ae7233a894fcbe42ddb3b56c9a"
+    },
+    {
+      "name": "clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.359,
+      "log": "data/static-elastic-cavity-v1/clippy-rust-188.log",
+      "log_sha256": "1c04ac5f9b67ff3d587c7d358d3e00dfe957dfeb7ed5546862c4844ab05d7915"
+    },
+    {
+      "name": "mechanics-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-mechanics",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.279,
+      "log": "data/static-elastic-cavity-v1/mechanics-rust-188.log",
+      "log_sha256": "fa6e50e6b9e3a3c1f672a63a617aa95df1e0bc2410451fbb4b45091ad8582b28"
+    },
+    {
+      "name": "fields-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.329,
+      "log": "data/static-elastic-cavity-v1/fields-rust-188.log",
+      "log_sha256": "067fb80cf08ed21bed5bd2d03d84fae2e24133b550e2a55164deca4753cce447"
+    },
+    {
+      "name": "geometry-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 0.109,
+      "log": "data/static-elastic-cavity-v1/geometry-rust-188.log",
+      "log_sha256": "5eeb7e80d63c7a23d14154b671d0ea37b824f909f51ac027fefaa6cbe2129ec8"
+    },
+    {
+      "name": "coupling-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 6.586,
+      "log": "data/static-elastic-cavity-v1/coupling-rust-195.log",
+      "log_sha256": "74d7579bdabf62bb448d1f1210614a2812f7944922d3d2c5d246defaba82e068"
+    },
+    {
+      "name": "clippy-rust-195",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.129,
+      "log": "data/static-elastic-cavity-v1/clippy-rust-195.log",
+      "log_sha256": "dbb071b4fdce455bd93f0cb755947b631f0ae290fe0b0eeaa642bd7f6b64ead1"
+    },
+    {
+      "name": "mechanics-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-mechanics",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.262,
+      "log": "data/static-elastic-cavity-v1/mechanics-rust-195.log",
+      "log_sha256": "c061587d2fa47b620b033a49601799c5fb465b0646ba105d65975c7572232e40"
+    },
+    {
+      "name": "fields-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-fields",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.299,
+      "log": "data/static-elastic-cavity-v1/fields-rust-195.log",
+      "log_sha256": "ae81c0c6fbb37e9358201195ae10487a5df850bf7fa8f20d46dd9bfad69d3e4c"
+    },
+    {
+      "name": "geometry-rust-195",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-geom",
+        "--test",
+        "volume",
+        "--test",
+        "moving_volume"
+      ],
+      "exit_code": 0,
+      "seconds": 0.108,
+      "log": "data/static-elastic-cavity-v1/geometry-rust-195.log",
+      "log_sha256": "f30029fa5f6e184088696aa5062ba8ff9681036521cb066a2991e86f70c48640"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_elastic_cavity.py",
+        "--output",
+        "docs/evidence/static-elastic-cavity-audit.json"
+      ],
+      "exit_code": 0,
+      "seconds": 5.147,
+      "log": "data/static-elastic-cavity-v1/independent-audit.log",
+      "log_sha256": "0b9148146de7d6a3191121bb4b0af3b853054aab8c1c9b9ef6cf281532fad39f"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/src/elastic_cavity.rs",
+        "crates/hemo-coupling/tests/elastic_cavity.rs",
+        "crates/hemo-coupling/examples/elastic_cavity_fixture.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.019,
+      "log": "data/static-elastic-cavity-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.006,
+      "log": "data/static-elastic-cavity-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "independent_audit_sha256": "0b9148146de7d6a3191121bb4b0af3b853054aab8c1c9b9ef6cf281532fad39f",
+  "development_notes": [
+    "The initial compile found a non-mutable closure capturing iteration diagnostics; fixed before recorded checks."
+  ],
+  "scope": "synthetic static compressible pressure and elastic slab; no fluid momentum, evolving FSI or clinical validation"
+}

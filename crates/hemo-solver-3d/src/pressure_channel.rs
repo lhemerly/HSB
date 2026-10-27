@@ -73,15 +73,28 @@ pub struct ChannelAcceptance {
 }
 
 #[derive(Debug)]
+enum RetargetProvenance {
+    Cpu(f32),
+    #[cfg(feature = "gpu")]
+    Vulkan {
+        floor: f32,
+        device: std::sync::Arc<()>,
+    },
+}
+
+#[derive(Debug)]
 pub struct PressureChannelTrial {
     state: PressureChannelState,
     pub diagnostics: ChannelDiagnostics,
+    // Available only for a single step: initial and post-collision interior
+    // peak, with the backend provenance needed for boundary reconstruction.
+    retarget_provenance: Option<RetargetProvenance>,
 }
 impl PressureChannelTrial {
     pub fn state(&self) -> &PressureChannelState {
         &self.state
     }
-    pub fn commit(self, limits: ChannelAcceptance) -> Result<PressureChannelState> {
+    pub fn validate(&self, limits: ChannelAcceptance) -> Result<()> {
         if !limits.maximum_mach.is_finite()
             || !(0. ..=0.15).contains(&limits.maximum_mach)
             || !limits.maximum_relative_mass_balance_residual.is_finite()
@@ -96,7 +109,83 @@ impl PressureChannelTrial {
         {
             return Err(Error::Numerical("pressure channel trial acceptance"));
         }
+        Ok(())
+    }
+    pub fn commit(self, limits: ChannelAcceptance) -> Result<PressureChannelState> {
+        self.validate(limits)?;
         Ok(self.state)
+    }
+
+    /// Reconstruct the pressure planes of a single CPU trial without repeating
+    /// streaming or collision. The original committed state is untouched.
+    /// GPU and multi-step trials do not contain the required peak provenance.
+    pub fn retarget_cpu(
+        mut self,
+        sample: PressureSample,
+        cancelled: impl Fn() -> bool + Sync,
+    ) -> std::result::Result<Self, Failure> {
+        let mut peak = match self.retarget_provenance.as_ref() {
+            Some(RetargetProvenance::Cpu(peak)) => *peak,
+            _ => {
+                return Err(Failure::new(
+                    Error::InvalidInput("pressure channel retarget provenance"),
+                    0,
+                    None,
+                ));
+            }
+        };
+        if self.diagnostics.steps != 1 {
+            return Err(Failure::new(
+                Error::InvalidInput("pressure channel retarget steps"),
+                0,
+                None,
+            ));
+        }
+        let cfg = &self.state.config;
+        let (_, scale, _) = validate_config(cfg).map_err(|e| Failure::new(e, 0, None))?;
+        let targets = [sample.inlet_pa / scale, sample.outlet_pa / scale];
+        if targets
+            .iter()
+            .any(|x| !x.is_finite() || !(-0.1..=0.1).contains(x))
+        {
+            return Err(Failure::new(
+                Error::InvalidInput("pressure channel boundary pressure"),
+                0,
+                None,
+            ));
+        }
+        if cancelled() {
+            return Err(Failure::new(Error::Cancelled, 0, None));
+        }
+        let delta = targets.map(|x| x as f32);
+        let [nx, ny, nz] = cfg.dimensions;
+        for z in 0..nz {
+            if cancelled() {
+                return Err(Failure::new(Error::Cancelled, 0, None));
+            }
+            for y in 0..ny {
+                for (boundary, interior, target) in [(0, 1, delta[0]), (nx - 1, nx - 2, delta[1])] {
+                    let at = index(interior, y, z, nx, ny);
+                    let mut adjacent = [0f32; Q];
+                    adjacent.copy_from_slice(&self.state.shifted[at..at + Q]);
+                    let (inner, u) =
+                        moments(&adjacent).map_err(|e| Failure::new(e, 0, Some(at / Q)))?;
+                    let dst = index(boundary, y, z, nx, ny);
+                    for (q, &population) in adjacent.iter().enumerate() {
+                        self.state.shifted[dst + q] =
+                            eq(q, target, u) + population - eq(q, inner, u);
+                    }
+                    let (_, velocity) = moments(&self.state.shifted[dst..dst + Q])
+                        .map_err(|e| Failure::new(e, 0, Some(dst / Q)))?;
+                    peak = peak.max(velocity.iter().map(|v| v * v).sum());
+                }
+            }
+        }
+        if cancelled() {
+            return Err(Failure::new(Error::Cancelled, 1, None));
+        }
+        self.diagnostics.maximum_mach = f64::from(peak).sqrt() * 3f64.sqrt();
+        Ok(self)
     }
 }
 
@@ -423,6 +512,7 @@ impl PressureChannelState {
             peak = peak.max(u.iter().map(|v| v * v).sum());
         }
         let mut exchanges = Vec::with_capacity(count);
+        let mut retarget_floor_u2 = None;
         let [nx, ny, nz] = cfg.dimensions;
         for (step, delta) in targets.iter().enumerate() {
             if cancelled() {
@@ -504,6 +594,9 @@ impl PressureChannelState {
                     .try_reduce(Totals::default, |a, b| Ok(a.add(b)))
             });
             let mut totals = result.map_err(|(cell, e)| Failure::new(e, step, cell))?;
+            if count == 1 {
+                retarget_floor_u2 = Some(peak.max(totals.max_u2));
+            }
             for z in 0..nz {
                 if cancelled() {
                     return Err(Failure::new(Error::Cancelled, step, None));
@@ -584,6 +677,7 @@ impl PressureChannelState {
             ));
         }
         Ok(PressureChannelTrial {
+            retarget_provenance: retarget_floor_u2.map(RetargetProvenance::Cpu),
             state: Self {
                 config: cfg.clone(),
                 shifted: old,

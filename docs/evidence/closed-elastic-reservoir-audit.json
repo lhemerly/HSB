@@ -1,0 +1,83 @@
+{
+  "schema": "hemo-closed-elastic-reservoir-audit-v1",
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--release",
+    "--locked",
+    "-p",
+    "hemo-coupling",
+    "--features",
+    "elastic-cavity",
+    "--example",
+    "closed_elastic_reservoir_fixture"
+  ],
+  "trajectory": "data/closed-elastic-reservoir-v1/trajectory.json",
+  "trajectory_sha256": "dbdc788ff1caec30beeed23dc452c7ba866952e5e0608f0b1f9c2b4856d0719f",
+  "script_sha256": "6ebb85628985bdb666ae29515a1177cb8574c811ac4d4cad6fd088b2f15f321b",
+  "fixture_source_sha256": "5c2ff3addedf95f11617a030ed35837a3bbab03ea61fedf853372f6e1730aaa9",
+  "process_wall_s_including_cargo": 0.17239761099335738,
+  "child_max_rss_kib_including_cargo": 70984,
+  "analytic_equilibrium_pressure_pa": 73.33333333333333,
+  "analytic_time_constant_s": 0.049523809523809526,
+  "cases": [
+    {
+      "dt_s": 0.02,
+      "steps": 10,
+      "final_cavity_pressure_pa": 71.53941130199092,
+      "analytic_cavity_pressure_pa": 72.39335646473579,
+      "normalized_final_pressure_error": 0.010674314534310803,
+      "maximum_pressure_recurrence_error_pa": 9.038387815962778e-09,
+      "maximum_volume_time_and_flux_check_error": 4.276388559264948e-15,
+      "maximum_energy_check_error_j": 1.469937520770688e-13,
+      "maximum_cell_geometry_or_flux_error": 8.326672684688674e-17,
+      "maximum_uniform_scalar_error": 4.440892098500626e-16,
+      "cumulative_energy_residual_j": -4.55333145320258e-13,
+      "cumulative_resistor_heat_j": 0.0013170301509152916,
+      "cumulative_wall_numerical_j": 0.00017729252043183628,
+      "cumulative_reservoir_numerical_j": 8.864626021714946e-05,
+      "passed": true
+    },
+    {
+      "dt_s": 0.01,
+      "steps": 20,
+      "final_cavity_pressure_pa": 71.98603041778077,
+      "analytic_cavity_pressure_pa": 72.39335646473579,
+      "normalized_final_pressure_error": 0.005091575586937758,
+      "maximum_pressure_recurrence_error_pa": 1.2898098589175788e-08,
+      "maximum_volume_time_and_flux_check_error": 3.540215231207731e-15,
+      "maximum_energy_check_error_j": 1.3235364647518674e-13,
+      "maximum_cell_geometry_or_flux_error": 1.2027416541268856e-16,
+      "maximum_uniform_scalar_error": 6.661338147750939e-16,
+      "cumulative_energy_residual_j": -6.061968350792694e-13,
+      "cumulative_resistor_heat_j": 0.0014385157964531227,
+      "cumulative_wall_numerical_j": 9.682317868310777e-05,
+      "cumulative_reservoir_numerical_j": 4.841158934207632e-05,
+      "passed": true
+    },
+    {
+      "dt_s": 0.005,
+      "steps": 40,
+      "final_cavity_pressure_pa": 72.19541044688879,
+      "analytic_cavity_pressure_pa": 72.39335646473579,
+      "normalized_final_pressure_error": 0.0024743252230875258,
+      "maximum_pressure_recurrence_error_pa": 2.6644855211088725e-08,
+      "maximum_volume_time_and_flux_check_error": 3.746721704929652e-15,
+      "maximum_energy_check_error_j": 1.3243179669951573e-13,
+      "maximum_cell_geometry_or_flux_error": 8.326672684688674e-17,
+      "maximum_uniform_scalar_error": 4.440892098500626e-16,
+      "cumulative_energy_residual_j": 1.1371012807834691e-12,
+      "cumulative_resistor_heat_j": 0.0015079195409148439,
+      "cumulative_wall_numerical_j": 5.074729216613963e-05,
+      "cumulative_reservoir_numerical_j": 2.53736460834847e-05,
+      "passed": true
+    }
+  ],
+  "refinement_ratios": [
+    0.4769932130603551,
+    0.48596454689493607
+  ],
+  "passed": true,
+  "scope": "synthetic closed 0D reservoir and quasi-static solid; no 3D momentum or dynamic FSI"
+}

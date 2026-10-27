@@ -1,0 +1,231 @@
+{
+  "schema": "hemo-cavity-stage-energy-checks-v1",
+  "selected_source_sha256": {
+    "Cargo.lock": "298f8d1fbe6e32d519e53b3fa411a86f0830d898a814ff6ebfc38fcc8c01a5ab",
+    "crates/hemo-coupling/Cargo.toml": "40ed4b255ff4b28a887997a1374b92778a0ee8d9ad6e7e10f17fc29f0e862e40",
+    "crates/hemo-coupling/src/elastic_cavity/network_cavity.rs": "4fc3110c56d08f6e1fbedbe1e75ef84e4fcb82549567dfe16edf6aa982c02308",
+    "crates/hemo-coupling/src/elastic_cavity/dynamics.rs": "d0add709d684aa7cbe239eb40ad1bac3865a4debdf4c71d2293221351b27eb81",
+    "crates/hemo-coupling/src/lib.rs": "57f34b31c536de491b215c2b57ca96f021cc25f0ce2a504d8a3d9711ac441875",
+    "crates/hemo-solver-1d/src/network.rs": "8d52ca485a0892d621f0bfb90bf1c2d9614e75fb356b10c992afe0ff79739619",
+    "crates/hemo-solver-1d/src/dynamics.rs": "c02f0acd502c84a966e2c39788cb6765b15d4aeddc0685b7352d957dc7cca447",
+    "crates/hemo-solver-0d/src/circuit.rs": "f35eecc32f4d0358a1609984af4a425b75626c1dbf5391e616097796539169c7",
+    "crates/hemo-coupling/tests/cavity_stage_energy.rs": "6a78977b8287a48493656a233339ff380b392ecffddc85969fe34bba43ebca0b",
+    "crates/hemo-coupling/examples/support/elastic_cavity_circulation.rs": "9974642397970ac8e7c6684162be5829c7115bb8c2c211984a76914cfd77c1eb",
+    "crates/hemo-coupling/examples/cavity_stage_energy_fixture.rs": "ec8c3596ebf81be9451048c3e7b3d6b281bd0a320dcc481421e486aaaedb4a57",
+    "docs/cavity-stage-energy-plan.md": "0354d56cf33e70e668acaf2b06d57553f7e9a838200d94b44176f4524380bfc2",
+    "scripts/audit_cavity_stage_energy.py": "50dd8f3ea60969774b2a26fe3521334de5d4b2357cd9d7869d3a2440b065e03f",
+    "scripts/test_cavity_stage_energy_audit.py": "eeb296ddab7af338e9a790964cfad77e3ad654de95b99f29b761053fd2977f83",
+    "scripts/replay_cavity_stage_histories.py": "b0a85a3083544edf4c1b49c25db44ff439bb4d24d4ad1c2cf3e576426470a9a8",
+    "scripts/validate_cavity_stage_energy.py": "34bff9ea9a18b10fc0822c5a42595ab34a77732854e7782097d1e2d814f5401a"
+  },
+  "source_hash_scope": "selected files, not full transitive dependency closure",
+  "rust_versions": [
+    "rustc 1.88.0 (6b00bc388 2025-06-23)",
+    "rustc 1.95.0 (59807616e 2026-04-14)"
+  ],
+  "checks": [
+    {
+      "name": "coupling-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 24.911,
+      "log": "data/cavity-stage-energy-v1/coupling-rust-188.log",
+      "log_sha256": "e33b29656a6b765153ffc13409bde43f46490ae5c326392723870b2f33fd61e0"
+    },
+    {
+      "name": "clippy-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.757,
+      "log": "data/cavity-stage-energy-v1/clippy-rust-188.log",
+      "log_sha256": "665895521deec1137b4ccbaaeeadfd10ad8763fdc27cbfff8badace11917254c"
+    },
+    {
+      "name": "solver-1d-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-1d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.711,
+      "log": "data/cavity-stage-energy-v1/solver-1d-rust-188.log",
+      "log_sha256": "f82b0e7c44af0b5d8ce0669b95a1a485ca58ad53b2cc38c1b053870fa3766212"
+    },
+    {
+      "name": "solver-0d-rust-188",
+      "command": [
+        "cargo",
+        "+1.88.0",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-0d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.285,
+      "log": "data/cavity-stage-energy-v1/solver-0d-rust-188.log",
+      "log_sha256": "399ba1521fc6c71af17d958bbb923d0f1b04a967c331767a4cddfc7e65c61e3e"
+    },
+    {
+      "name": "coupling-default",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 19.584,
+      "log": "data/cavity-stage-energy-v1/coupling-default.log",
+      "log_sha256": "eacf5d9c82475057b851bfb12e737320b19ca70b89500cea22e8ff31b1169d65"
+    },
+    {
+      "name": "clippy-default",
+      "command": [
+        "cargo",
+        "clippy",
+        "--locked",
+        "-p",
+        "hemo-coupling",
+        "--features",
+        "elastic-cavity,pressure-channel",
+        "--all-targets",
+        "--",
+        "-D",
+        "warnings"
+      ],
+      "exit_code": 0,
+      "seconds": 1.461,
+      "log": "data/cavity-stage-energy-v1/clippy-default.log",
+      "log_sha256": "594449f99d8c08573c3433e39b212b34a103530cdc181bc9387c03ab7594a0b3"
+    },
+    {
+      "name": "solver-1d-default",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-1d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.662,
+      "log": "data/cavity-stage-energy-v1/solver-1d-default.log",
+      "log_sha256": "f5af548e12b53dd5dfcf074790b559bd82ae11c1522135e781de7ecb196f98ac"
+    },
+    {
+      "name": "solver-0d-default",
+      "command": [
+        "cargo",
+        "test",
+        "--locked",
+        "-p",
+        "hemo-solver-0d",
+        "--tests"
+      ],
+      "exit_code": 0,
+      "seconds": 0.225,
+      "log": "data/cavity-stage-energy-v1/solver-0d-default.log",
+      "log_sha256": "737e80dc4ae422ebf35ae1bfcd0fb9793b329091aaea770c17dc110950791560"
+    },
+    {
+      "name": "frozen-replays",
+      "command": [
+        "python3",
+        "scripts/replay_cavity_stage_histories.py"
+      ],
+      "exit_code": 0,
+      "seconds": 29.462,
+      "log": "data/cavity-stage-energy-v1/frozen-replays.log",
+      "log_sha256": "e55589791f79b57b3e4595be0cffe1b4978f108f1693df6d6bca863275672e2b"
+    },
+    {
+      "name": "stage-audit",
+      "command": [
+        "python3",
+        "scripts/audit_cavity_stage_energy.py"
+      ],
+      "exit_code": 0,
+      "seconds": 5.549,
+      "log": "data/cavity-stage-energy-v1/stage-audit.log",
+      "log_sha256": "89850f32c432fc814c9281abf13b0744a4166758520a15a0244c6f22d331b00e"
+    },
+    {
+      "name": "audit-corruption-tests",
+      "command": [
+        "python3",
+        "scripts/test_cavity_stage_energy_audit.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.06,
+      "log": "data/cavity-stage-energy-v1/audit-corruption-tests.log",
+      "log_sha256": "62cfbeb2911bb226088bfb0918eb4b05008ea70b20bce854ee2ca8a564bd37a5"
+    },
+    {
+      "name": "format-rust-188",
+      "command": [
+        "rustfmt",
+        "+1.88.0",
+        "--edition",
+        "2024",
+        "--check",
+        "crates/hemo-coupling/src/elastic_cavity/network_cavity.rs",
+        "crates/hemo-coupling/tests/cavity_stage_energy.rs",
+        "crates/hemo-coupling/examples/cavity_stage_energy_fixture.rs"
+      ],
+      "exit_code": 0,
+      "seconds": 0.032,
+      "log": "data/cavity-stage-energy-v1/format-rust-188.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.015,
+      "log": "data/cavity-stage-energy-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "audit_sha256": "89850f32c432fc814c9281abf13b0744a4166758520a15a0244c6f22d331b00e",
+  "frozen_replays_sha256": "e55589791f79b57b3e4595be0cffe1b4978f108f1693df6d6bca863275672e2b"
+}

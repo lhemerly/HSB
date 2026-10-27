@@ -1,0 +1,263 @@
+{
+  "schema": "hemo-elastic-cavity-vessel-refinement-v1",
+  "command": [
+    "cargo",
+    "run",
+    "--quiet",
+    "--release",
+    "--locked",
+    "-p",
+    "hemo-coupling",
+    "--features",
+    "elastic-cavity",
+    "--example",
+    "elastic_cavity_vessel_refinement"
+  ],
+  "exit_code": 0,
+  "trajectory": "data/elastic-cavity-vessel-refinement-v1/trajectory.json",
+  "trajectory_sha256": "7a4cd80c809ead87c75e6856cff9ecb26ce8b2a27b2635dc6e672d68e98deb3c",
+  "plan_sha256": "3c1613df80d401622c3c7c47d0ab22de7ab751eb649ae9675af58ab72a19e8e7",
+  "fixture_sha256": "0c36edfbc54a147f9dbb12107212957723a6d8eeccadb7777ace16407a15aef9",
+  "script_sha256": "3a50d1867cbb88e0b47f392dd32350208b9e14adad8068d8bc521d24495d59cd",
+  "process_wall_s_including_cargo": 0.4811382979969494,
+  "child_max_rss_kib_including_cargo": 71032,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "system": "Linux 7.2.6-1-cachyos x86_64 GNU/Linux",
+  "cpu_model": "Intel(R) Core(TM) i7-8700K CPU @ 3.70GHz",
+  "scope": "synthetic quasi-static cavity and 0D/1D network; same-solver differences are not independent accuracy",
+  "runs": [
+    {
+      "cell_count": 16,
+      "outer_step_s": 0.0025,
+      "completed_steps": 32,
+      "phases": [
+        {
+          "time": 0.02,
+          "pressure_pa": [
+            0.10229879757389426,
+            0.07468404910698995,
+            0.5260684722854827
+          ],
+          "midpoint_flow_m3_s": -2.7174517251321935e-09
+        },
+        {
+          "time": 0.04,
+          "pressure_pa": [
+            0.1045591370202601,
+            0.08020600343280372,
+            0.5212505329233272
+          ],
+          "midpoint_flow_m3_s": -1.478077345226037e-08
+        },
+        {
+          "time": 0.06000000000000002,
+          "pressure_pa": [
+            0.10678135557100177,
+            0.08603421749108983,
+            0.5163341273125079
+          ],
+          "midpoint_flow_m3_s": -1.3434573832959621e-08
+        },
+        {
+          "time": 0.08000000000000003,
+          "pressure_pa": [
+            0.10896507138386369,
+            0.0918811516478957,
+            0.5114366995320455
+          ],
+          "midpoint_flow_m3_s": -2.263308746265917e-08
+        }
+      ],
+      "maximum_volume_error_m3": 8.43873390619992e-16,
+      "maximum_pressure_error_pa": 0.0,
+      "maximum_clock_error_s": 2.7755575615628914e-17,
+      "maximum_cell_flow_m3_s": 2.2648675629888357e-08,
+      "pressure_evaluations": 1024,
+      "network_steps_all_pressure_evaluations": 20480,
+      "network_attempts_all_pressure_evaluations": 20480,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "cell_count": 32,
+      "outer_step_s": 0.0025,
+      "completed_steps": 32,
+      "phases": [
+        {
+          "time": 0.02,
+          "pressure_pa": [
+            0.10229879850521684,
+            0.07468400541886981,
+            0.5260685142576412
+          ],
+          "midpoint_flow_m3_s": -1.4981639700484476e-09
+        },
+        {
+          "time": 0.04,
+          "pressure_pa": [
+            0.10455914260819554,
+            0.08019679650818526,
+            0.5212546557242778
+          ],
+          "midpoint_flow_m3_s": -1.4264094487943828e-08
+        },
+        {
+          "time": 0.06000000000000002,
+          "pressure_pa": [
+            0.10678134625777602,
+            0.08605784291233189,
+            0.516319739250441
+          ],
+          "midpoint_flow_m3_s": -1.2595747883064165e-08
+        },
+        {
+          "time": 0.08000000000000003,
+          "pressure_pa": [
+            0.10896507417783141,
+            0.09188695533449756,
+            0.511434022369662
+          ],
+          "midpoint_flow_m3_s": -2.411417447297363e-08
+        }
+      ],
+      "maximum_volume_error_m3": 7.151669813015115e-16,
+      "maximum_pressure_error_pa": 0.0,
+      "maximum_clock_error_s": 2.7755575615628914e-17,
+      "maximum_cell_flow_m3_s": 2.41315439400114e-08,
+      "pressure_evaluations": 1024,
+      "network_steps_all_pressure_evaluations": 20480,
+      "network_attempts_all_pressure_evaluations": 20480,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "cell_count": 64,
+      "outer_step_s": 0.0025,
+      "completed_steps": 32,
+      "phases": [
+        {
+          "time": 0.02,
+          "pressure_pa": [
+            0.10229879850521684,
+            0.07468401510822974,
+            0.526068521916861
+          ],
+          "midpoint_flow_m3_s": -5.18977681020015e-10
+        },
+        {
+          "time": 0.04,
+          "pressure_pa": [
+            0.10455914447084069,
+            0.08019457032879747,
+            0.5212556212008732
+          ],
+          "midpoint_flow_m3_s": -1.4397449633333219e-08
+        },
+        {
+          "time": 0.06000000000000002,
+          "pressure_pa": [
+            0.10678134998306632,
+            0.08604950280332328,
+            0.516325268885694
+          ],
+          "midpoint_flow_m3_s": -1.2470625739567225e-08
+        },
+        {
+          "time": 0.08000000000000003,
+          "pressure_pa": [
+            0.10896507417783141,
+            0.09188618508060496,
+            0.5114335095712175
+          ],
+          "midpoint_flow_m3_s": -2.0217708189460017e-08
+        }
+      ],
+      "maximum_volume_error_m3": 7.338603080876446e-16,
+      "maximum_pressure_error_pa": 0.0,
+      "maximum_clock_error_s": 2.7755575615628914e-17,
+      "maximum_cell_flow_m3_s": 2.487578005799621e-08,
+      "pressure_evaluations": 1024,
+      "network_steps_all_pressure_evaluations": 20480,
+      "network_attempts_all_pressure_evaluations": 20480,
+      "problems": [],
+      "passed": true
+    },
+    {
+      "cell_count": 128,
+      "outer_step_s": 0.0025,
+      "completed_steps": 32,
+      "phases": [
+        {
+          "time": 0.02,
+          "pressure_pa": [
+            0.10229879850521684,
+            0.07468402062457295,
+            0.5260685257127793
+          ],
+          "midpoint_flow_m3_s": -5.7565709029932305e-11
+        },
+        {
+          "time": 0.04,
+          "pressure_pa": [
+            0.10455914447084069,
+            0.08019438193043217,
+            0.5212557020632553
+          ],
+          "midpoint_flow_m3_s": -1.3926684659429706e-08
+        },
+        {
+          "time": 0.06000000000000002,
+          "pressure_pa": [
+            0.10678134998306632,
+            0.0860476388412446,
+            0.5163250546657943
+          ],
+          "midpoint_flow_m3_s": -1.2438180059469716e-08
+        },
+        {
+          "time": 0.08000000000000003,
+          "pressure_pa": [
+            0.10896507417783141,
+            0.09188613182687883,
+            0.5114336119809973
+          ],
+          "midpoint_flow_m3_s": -2.1220275761135507e-08
+        }
+      ],
+      "maximum_volume_error_m3": 6.464814169432539e-16,
+      "maximum_pressure_error_pa": 0.0,
+      "maximum_clock_error_s": 2.7755575615628914e-17,
+      "maximum_cell_flow_m3_s": 2.508237488887917e-08,
+      "pressure_evaluations": 1024,
+      "network_steps_all_pressure_evaluations": 20480,
+      "network_attempts_all_pressure_evaluations": 20480,
+      "problems": [],
+      "passed": true
+    }
+  ],
+  "successive_differences": [
+    {
+      "coarse_cells": 16,
+      "fine_cells": 32,
+      "normalized_pressure": 4.7250842484108935e-05,
+      "normalized_midpoint_flow": 0.014810870103144623
+    },
+    {
+      "coarse_cells": 32,
+      "fine_cells": 64,
+      "normalized_pressure": 1.668021801720654e-05,
+      "normalized_midpoint_flow": 0.038964662835136145
+    },
+    {
+      "coarse_cells": 64,
+      "fine_cells": 128,
+      "normalized_pressure": 3.7279241573706656e-06,
+      "normalized_midpoint_flow": 0.010025675716754898
+    }
+  ],
+  "final_over_first_difference": {
+    "normalized_pressure": 0.0788964590128613,
+    "normalized_midpoint_flow": 0.6769133512707171
+  },
+  "passed": true
+}

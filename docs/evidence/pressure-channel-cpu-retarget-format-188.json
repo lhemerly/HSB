@@ -1,0 +1,28 @@
+{
+  "schema": "pressure-channel-cpu-retarget-format-188-v1",
+  "passed": true,
+  "command": [
+    "rustfmt",
+    "+1.88.0",
+    "--edition",
+    "2024",
+    "--check",
+    "crates/hemo-solver-3d/src/pressure_channel.rs",
+    "crates/hemo-solver-3d/src/pressure_channel/gpu.rs",
+    "crates/hemo-solver-3d/tests/pressure_channel.rs",
+    "crates/hemo-solver-3d/tests/pressure_channel_gpu.rs",
+    "crates/hemo-coupling/src/pressure_reservoir.rs",
+    "crates/hemo-coupling/src/pressure_reservoir/circulation.rs"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "source_sha256": {
+    "crates/hemo-solver-3d/src/pressure_channel.rs": "95e5593747de6aa5a3451d6feac6e6b5d9be6ab9d5c546cf040c8202ca8f15f9",
+    "crates/hemo-solver-3d/src/pressure_channel/gpu.rs": "3444644945dfe89973b35ad76c7c1c8a6f200e479e4a59a793210dd545c00fa2",
+    "crates/hemo-solver-3d/tests/pressure_channel.rs": "0e2e9dfa0d0096b855c3fc158a2a7eb1fa9c1b1eff411883f178340f6d1ee88c",
+    "crates/hemo-solver-3d/tests/pressure_channel_gpu.rs": "99073abb9e2ed06405ba3a822c0accd03ace3953b7cb43d76eced7ee3853901b",
+    "crates/hemo-coupling/src/pressure_reservoir.rs": "9f4ae1a4b3c061d42e0975d6c82267c544e2a63d6b8b69002c552851803823be",
+    "crates/hemo-coupling/src/pressure_reservoir/circulation.rs": "d5ba4555b107da8a2a2f28bcec41b3c12f18cd0825d9d651ef9dfd8a4c82f0e4"
+  }
+}

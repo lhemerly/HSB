@@ -42,6 +42,48 @@ fn directional_bundle_matches_service_and_budget_is_charged() {
     assert_eq!(closed["summary"]["directional"]["forward_m3_s"][0], 0.);
     assert_eq!(closed["summary"]["directional"]["reverse_m3_s"][0], 0.);
     assert!(report["scenarios"][0]["candidates"][1]["difference"].is_null());
+    let selection_path = tmp.path().join("directional-selection.json");
+    fs::write(
+        &selection_path,
+        serde_json::to_vec(&json!({"schema_version":1,"metrics":[
+            {"id":"forward","kind":"forward_connection_flow","index":0},
+            {"id":"reverse","kind":"reverse_connection_flow","index":0},
+            {"id":"ratio","kind":"mean_connection_flow_ratio","index":1,"denominator_index":0,"minimum_denominator_flow_m3_s":1e-20}
+        ]}))
+        .unwrap(),
+    )
+    .unwrap();
+    let output = tmp.path().join("sensitivity.json");
+    hemo_research::sensitivity::analyze_bundle(
+        &path,
+        &selection_path,
+        &output,
+        &std::env::current_exe().unwrap(),
+    )
+    .unwrap();
+    let result: Value = serde_json::from_slice(&fs::read(output).unwrap()).unwrap();
+    for item in result["candidates"][0]["metrics"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .take(2)
+    {
+        assert_eq!(item["complete"], true);
+        assert_eq!(item["scenario_pairs"][0]["candidate"], 0.);
+    }
+    let ratio = &result["candidates"][0]["metrics"][2];
+    assert_eq!(
+        ratio["scenario_pairs"][0]["candidate_status"],
+        "passed_numerical_checks"
+    );
+    assert_eq!(
+        ratio["scenario_pairs"][0]["candidate_metric_status"],
+        "denominator_below_threshold"
+    );
+    assert_eq!(ratio["complete"], false);
+    assert!(ratio["paired_difference_envelope"].is_null());
+    assert_eq!(result["candidates"][1]["metrics"][0]["complete"], false);
+    assert!(result["candidates"][1]["metrics"][0]["paired_difference_envelope"].is_null());
     let mut oversized = fixture();
     oversized["include_directional_transfers"] = json!(true);
     oversized["plan"]["integrator"]["maximum_attempts"] = json!(800_000);

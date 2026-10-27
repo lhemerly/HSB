@@ -9,7 +9,9 @@ specifies its synthetic scope and acceptance limits.
 At each lattice step a channel probe supplies signed outward mass transfers.
 Their equivalent constant volume rates enter the two circuit compartments at
 both synchronized 1D/0D stages. The circuit and network advance on cloned
-state; a second channel trial applies the resulting endpoint pressures. The
+state; a corrected channel trial applies the resulting endpoint pressures. The
+CPU and Vulkan paths reuse the validated probe interior; see [CPU retargeting](pressure-channel-cpu-retarget.md)
+and [compact Vulkan retargeting](pressure-channel-vulkan-retarget.md). The
 transaction accepts only if the probe and final transfers agree and channel,
 circuit and vessel storage satisfy the collision-adjusted mass ledger. It
 returns a staged state that must be committed as a whole. Cancellation, invalid

@@ -1,0 +1,29 @@
+{
+  "schema": "pressure-channel-exchange-sampling-audit-v1",
+  "passed": true,
+  "scientific_verdict": true,
+  "checks": {
+    "direction_order": true,
+    "source": true,
+    "prior": true,
+    "reference": true,
+    "earlier_failure": true,
+    "diagnostic_passed": true,
+    "no_issues": true,
+    "moments": true,
+    "endpoint_alignment": true,
+    "resources": true
+  },
+  "issues": [],
+  "peak": {
+    "density": 0.0,
+    "pressure_pa": 5.551115123125783e-17,
+    "velocity_m_s": 0.0,
+    "initial_summary_pa": 5.551115123125783e-17,
+    "endpoint_time_s": 0.0
+  },
+  "diagnostic_sha256": "fe3a5c438f73bda7e9e5d71b5528ecf006b923120a7874d60a64096c3c5f0e9a",
+  "audit_sha256": "2bc9d27cd360f8002f73fbf8874fc92b78f2c8152f491296a26396d8e2db042a",
+  "wall_s": 0.6659823090012651,
+  "peak_rss_kib": 83524
+}

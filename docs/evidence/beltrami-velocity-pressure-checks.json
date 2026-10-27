@@ -1,0 +1,68 @@
+{
+  "schema": "hemo-beltrami-velocity-pressure-checks-v1",
+  "environment_overrides": {
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "selected_source_sha256": {
+    "docs/beltrami-velocity-pressure-diagnostic-plan.md": "8206b6947cbab7c54c07f226e5be9069383dc0e450ce623aa0611db2aabfaed6",
+    "scripts/periodic_velocity_pressure.py": "d41143fdc7784201c28a1b0a8e4bd0b115256f20a2fd4ed589dbfd3a0b854228",
+    "scripts/direct_periodic_velocity_pressure.py": "2c7551bc398330ace2d2fc5a37369fdbc9031f8fd5943ebafe8bfcb8f354b327",
+    "scripts/diagnose_beltrami_velocity_pressure.py": "e20188552d1cd5d3e5fa304bea4428cdcc291550460504f6dcf9693d17e15637",
+    "scripts/audit_beltrami_velocity_pressure.py": "ebf099dc9a564be5a146f35b1d446351ac1ce20dfcbcc2fda6ea5512c6ac8c3b",
+    "scripts/test_periodic_velocity_pressure.py": "5afab6fbc48341eddaba10992221743bfb28ccd0321015b26846fbd10d0218c2",
+    "scripts/validate_beltrami_velocity_pressure.py": "e027aa2b491faf70f2729afbf1c888f18d7a79a7431cfd1446517940ef46dfe8",
+    "scripts/audit_beltrami_flow.py": "5d259caf4ef549bc5a87f42130f155456cfebade1fae1985b1860ab80a4cb0ee",
+    "scripts/audit_direct_flow_benchmark.py": "4def4a187362b54d6ccaeb04ab6995ecebc7cfca44a680896bfd16d71cc4ea1b"
+  },
+  "source_hash_scope": "selected files and frozen input hashes; not full transitive dependency closure",
+  "checks": [
+    {
+      "name": "formulation-tests",
+      "command": [
+        "python3",
+        "scripts/test_periodic_velocity_pressure.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.124,
+      "log": "data/direct-flow-validation/beltrami-velocity-pressure-v1/formulation-tests.log",
+      "log_sha256": "967c92d36cebcf36f2f214cac7698609db89c071c595426864067899c8d2dcc7"
+    },
+    {
+      "name": "frozen-diagnostic",
+      "command": [
+        "python3",
+        "scripts/diagnose_beltrami_velocity_pressure.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.296,
+      "log": "data/direct-flow-validation/beltrami-velocity-pressure-v1/frozen-diagnostic.log",
+      "log_sha256": "5e320b705dbe33b476fbe37e49c3bfe1a8cc3339978cbc73b5e395e2f0d2ad4b"
+    },
+    {
+      "name": "independent-audit",
+      "command": [
+        "python3",
+        "scripts/audit_beltrami_velocity_pressure.py"
+      ],
+      "exit_code": 0,
+      "seconds": 0.171,
+      "log": "data/direct-flow-validation/beltrami-velocity-pressure-v1/independent-audit.log",
+      "log_sha256": "bb37f00709d79e5105a3ffa5db2fc93b6350df032e39de0e8ee3b97aff400e9e"
+    },
+    {
+      "name": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "seconds": 0.007,
+      "log": "data/direct-flow-validation/beltrami-velocity-pressure-v1/diff-check.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "all_checks_passed": true,
+  "diagnostic_sha256": "23da9bf4c077a012343598d4b86fa81b35ac1119b9d721db6ed95cc53a6c54e6",
+  "audit_sha256": "bb37f00709d79e5105a3ffa5db2fc93b6350df032e39de0e8ee3b97aff400e9e"
+}

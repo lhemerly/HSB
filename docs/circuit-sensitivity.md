@@ -27,6 +27,10 @@ Pressure extrema are over recorded samples, not continuous-time extrema.
 The paired values are reconstructed from the two run summaries rather than
 the report's stored differences.
 
+An optional [directional sensitivity extension](circuit-directional-sensitivity.md) reports separately integrated forward and reverse flow when the source manifest enabled it.
+
+A [guarded net-flow ratio](circuit-flow-ratio-sensitivity.md) can also compare explicitly selected connections while preserving undefined ratios and incomplete scenario coverage.
+
 The command checks bundle integrity, report identity and shape, numerical
 statuses, cycle times and metric indices before writing. It refuses to overwrite
 the destination or create it inside the source bundle. A successful command can
