@@ -16,9 +16,23 @@ pub struct CouplingGpuTiming {
     pub device_seconds: Option<f64>,
     pub max_allocated_buffer_bytes: u64,
 }
-struct VulkanBackend<'a> {
+pub(super) struct VulkanBackend<'a> {
     gpu: &'a PressureChannelGpu,
     timing: CouplingGpuTiming,
+}
+impl<'a> VulkanBackend<'a> {
+    pub(super) fn new(gpu: &'a PressureChannelGpu) -> Self {
+        Self {
+            gpu,
+            timing: CouplingGpuTiming {
+                device_seconds: Some(0.),
+                ..CouplingGpuTiming::default()
+            },
+        }
+    }
+    pub(super) fn into_timing(self) -> CouplingGpuTiming {
+        self.timing
+    }
 }
 impl ChannelBackend for VulkanBackend<'_> {
     fn trial(
@@ -63,14 +77,8 @@ impl CoupledState {
         limits: CouplingLimits,
         cancelled: impl Fn(usize) -> bool + Sync,
     ) -> std::result::Result<(CoupledTrial, CouplingGpuTiming), CouplingFailure> {
-        let mut backend = VulkanBackend {
-            gpu,
-            timing: CouplingGpuTiming {
-                device_seconds: Some(0.),
-                ..CouplingGpuTiming::default()
-            },
-        };
+        let mut backend = VulkanBackend::new(gpu);
         let trial = self.trial_with_backend(steps, limits, &cancelled, &mut backend)?;
-        Ok((trial, backend.timing))
+        Ok((trial, backend.into_timing()))
     }
 }

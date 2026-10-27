@@ -183,6 +183,8 @@ impl ChannelBackend for CpuBackend {
     }
 }
 
+pub mod circulation;
+
 #[cfg(feature = "pressure-channel-gpu")]
 mod gpu;
 #[cfg(feature = "pressure-channel-gpu")]
@@ -223,21 +225,7 @@ fn pressure(compartment: &Compartment, time: f64, volume: f64) -> Result<f64> {
     Ok(p)
 }
 fn boundary_residual(channel: &PressureChannelState, pressure: [f64; 2]) -> Result<f64> {
-    let [nx, ny, nz] = channel.config().dimensions;
-    let fields = channel.fields()?;
-    let mut residual = 0f64;
-    for z in 0..nz {
-        for y in 0..ny {
-            for (x, target) in [(0, pressure[0]), (nx - 1, pressure[1])] {
-                let actual = fields[(z * ny + y) * nx + x].pressure_pa;
-                residual = residual.max((actual - target).abs());
-            }
-        }
-    }
-    if !residual.is_finite() {
-        return Err(Error::Numerical("pressure reservoir boundary residual"));
-    }
-    Ok(residual)
+    channel.boundary_pressure_residual_pa(pressure)
 }
 fn channel_target(channel: &PressureChannelState, p: [f64; 2]) -> Result<PressureSample> {
     let c = channel.config();

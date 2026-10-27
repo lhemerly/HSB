@@ -301,6 +301,38 @@ impl PressureChannelState {
             })
             .collect()
     }
+    /// Maximum gauge-pressure error on the two x boundary planes, in pascals.
+    /// The state has already passed the channel's full population checks.
+    pub fn boundary_pressure_residual_pa(&self, target: [f64; 2]) -> Result<f64> {
+        if target.iter().any(|p| !p.is_finite()) {
+            return Err(Error::InvalidInput("pressure channel boundary target"));
+        }
+        let (_, pressure_scale, _) = validate_config(&self.config)?;
+        let [nx, ny, nz] = self.config.dimensions;
+        let velocity_scale = self.config.spacing_m / self.config.timestep_s;
+        let mut residual = 0f64;
+        for z in 0..nz {
+            for y in 0..ny {
+                for (x, expected) in [(0, target[0]), (nx - 1, target[1])] {
+                    let start = index(x, y, z, nx, ny);
+                    let (rho, velocity) = physical(&self.shifted[start..start + Q])?;
+                    let density = rho * self.config.density_kg_m3;
+                    let pressure = (rho - 1.) * pressure_scale;
+                    if !density.is_finite()
+                        || !pressure.is_finite()
+                        || velocity.iter().any(|v| !(v * velocity_scale).is_finite())
+                    {
+                        return Err(Error::Numerical("pressure channel field conversion"));
+                    }
+                    residual = residual.max((pressure - expected).abs());
+                }
+            }
+        }
+        if !residual.is_finite() {
+            return Err(Error::Numerical("pressure channel boundary residual"));
+        }
+        Ok(residual)
+    }
     fn interior_mass(&self, g: &[f32]) -> Result<f64> {
         let [nx, _, _] = self.config.dimensions;
         g.as_chunks::<Q>()

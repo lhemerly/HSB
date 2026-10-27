@@ -1,0 +1,137 @@
+{
+  "schema": "pressure-channel-vessel-refinement-audit-v1",
+  "passed": true,
+  "scientific_passed": false,
+  "checks": {
+    "sources": true,
+    "binary": true,
+    "reference": true,
+    "prior": true,
+    "build": true,
+    "row_count": true,
+    "no_issues": true,
+    "ledgers": true,
+    "pressure": true,
+    "ports": true,
+    "fields": true,
+    "budget": true
+  },
+  "issues": [],
+  "peak": {
+    "channel_ledger_kg": 6.68207677549438e-21,
+    "global_ledger_kg": 0.0,
+    "network_ledger_m3": 0.0,
+    "circuit_ledger_m3": 2.6535954050701128e-20,
+    "pressure_pa": 0.0,
+    "port_resistance_pa": 9.994139823499282e-07,
+    "field_mass_kg": 9.486769009248164e-20,
+    "vessel_volume_m3": 2.6469779601696886e-23,
+    "source_relative": 3.7578884785911135e-10
+  },
+  "metrics": {
+    "16": {
+      "pressure_error": 8.722497486563561e-05,
+      "channel_flow_error": 0.0008116231773622437,
+      "vessel_flow_error": 0.027076616847548196,
+      "ports": [
+        [
+          7.48293226704769e-09,
+          -7.74392523439313e-09
+        ],
+        [
+          2.1476370789439285e-08,
+          -2.18787315398775e-08
+        ],
+        [
+          1.8273052847261174e-08,
+          -1.869258507985263e-08
+        ],
+        [
+          2.1430410501781023e-08,
+          -2.1822360458891816e-08
+        ]
+      ]
+    },
+    "32": {
+      "pressure_error": 5.1732123249065866e-05,
+      "channel_flow_error": 0.0008115965492345309,
+      "vessel_flow_error": 0.02429523697338862,
+      "ports": [
+        [
+          7.442666766789178e-09,
+          -7.706782950451816e-09
+        ],
+        [
+          1.7676722437709044e-08,
+          -1.8649911091787607e-08
+        ],
+        [
+          1.8292035157116542e-08,
+          -1.835091712974896e-08
+        ],
+        [
+          2.2703569042780518e-08,
+          -2.3208097049307743e-08
+        ]
+      ]
+    },
+    "64": {
+      "pressure_error": 5.508403525662444e-05,
+      "channel_flow_error": 0.0008116075194432442,
+      "vessel_flow_error": 0.015196126598222268,
+      "ports": [
+        [
+          7.442582744152182e-09,
+          -7.7067245940526e-09
+        ],
+        [
+          1.955476853624648e-08,
+          -2.033615128285771e-08
+        ],
+        [
+          1.7382124119599907e-08,
+          -1.7489640571083702e-08
+        ],
+        [
+          2.1601174587873657e-08,
+          -2.197159359959695e-08
+        ]
+      ]
+    },
+    "128": {
+      "pressure_error": 5.506986027797326e-05,
+      "channel_flow_error": 0.0008116245305157073,
+      "vessel_flow_error": 0.00836254120538797,
+      "ports": [
+        [
+          7.442547326027325e-09,
+          -7.706778631348482e-09
+        ],
+        [
+          1.8792517574520657e-08,
+          -1.9021486501133916e-08
+        ],
+        [
+          1.6698765580316477e-08,
+          -1.6778742925336714e-08
+        ],
+        [
+          2.1897244232473413e-08,
+          -2.2299778239190974e-08
+        ]
+      ]
+    }
+  },
+  "gates": {
+    "complete": true,
+    "reference_trend": true,
+    "phase_sensitivity": false
+  },
+  "sensitivity": {
+    "32_to_64": 0.018780460985374375,
+    "64_to_128": 0.013146647817237931
+  },
+  "campaign_sha256": "bff7e2ea29210ea5ef1bb983904d4d12b5348b6a819a8f55b5e4ec4a42963b37",
+  "audit_sha256": "4e73e1e1d1122e4fa4b30aa5724c145511bfd2b447891ab46a53388596602e7c",
+  "clinical_acceptance": false
+}

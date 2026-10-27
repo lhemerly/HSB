@@ -1,0 +1,51 @@
+{
+  "schema": "pressure-channel-circulation-checkpoint-audit-v1",
+  "passed": true,
+  "checks": {
+    "sources": true,
+    "binary": true,
+    "baseline": true,
+    "build": true,
+    "runs": true,
+    "fingerprint": true,
+    "split_steps": true,
+    "history": true,
+    "checkpoint": true,
+    "field": true,
+    "cells": true,
+    "final_state": true,
+    "ledger": true,
+    "no_issues": true,
+    "campaign": true
+  },
+  "issues": [],
+  "decoded": {
+    "whole": {
+      "fingerprint": "eeedc89c7b6883b00ea4b29289704f8bcb33faaf4d6d78716a30a3265e1bcae5",
+      "step": 123,
+      "time_s": 0.12,
+      "channel_mass_kg": 4.160586648496091e-05,
+      "vessel_volume_m3": 9.002830680098509e-08,
+      "bytes": 131928
+    },
+    "first": {
+      "fingerprint": "eeedc89c7b6883b00ea4b29289704f8bcb33faaf4d6d78716a30a3265e1bcae5",
+      "step": 61,
+      "time_s": 0.05951219512195122,
+      "channel_mass_kg": 4.1592743939442775e-05,
+      "vessel_volume_m3": 9.000878009940344e-08,
+      "bytes": 131928
+    },
+    "resume": {
+      "fingerprint": "eeedc89c7b6883b00ea4b29289704f8bcb33faaf4d6d78716a30a3265e1bcae5",
+      "step": 123,
+      "time_s": 0.12,
+      "channel_mass_kg": 4.160586648496091e-05,
+      "vessel_volume_m3": 9.002830680098509e-08,
+      "bytes": 131928
+    }
+  },
+  "campaign_sha256": "77020048474265a878465d309cb091e1cdc6c85a881856f0951ec21863d5f1b1",
+  "audit_sha256": "c8a03a4f569f7b5d7f5dd4f1d881b24cb5a73b71c0cc86b8025c0cd5d80ffd9c",
+  "clinical_acceptance": false
+}

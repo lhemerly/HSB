@@ -1,0 +1,435 @@
+{
+  "schema": "pressure-channel-circulation-laplace-reference-v1",
+  "passed": false,
+  "checks": {
+    "functions": false,
+    "cases": false,
+    "sources": true,
+    "resources": true
+  },
+  "issues": [
+    "12-123",
+    "24-492",
+    "24-984",
+    "24-1968"
+  ],
+  "function_errors": {
+    "constant": 2.789861675012162e-10,
+    "exponential": 2.3239465907209933e-12,
+    "sinusoidal": 2.6924451557164275e-10,
+    "delayed_step": 0.008585481845535557
+  },
+  "round_trip_delay_s": 0.0920869154657707,
+  "cases": [
+    {
+      "n": 12,
+      "steps": 123,
+      "pressure_scale_pa": 0.46199999999999997,
+      "flow_scale_m3_s": 1e-07,
+      "inverse_coarse": {
+        "pressure": 2.8033071787413136e-07,
+        "channel_flow": 1.840095248117969e-08,
+        "vessel_flow": 0.0007405708957216866
+      },
+      "inverse_fine": {
+        "pressure": 1.0280555747728578e-08,
+        "channel_flow": 5.945767625586263e-10,
+        "vessel_flow": 0.000671465703187846
+      },
+      "mode_error": {
+        "pressure": 1.6671960601388327e-07,
+        "channel_flow": 2.5807499083397406e-06,
+        "vessel_flow": 4.1895848776019556e-08
+      },
+      "storage_drift_m3": 2.5845635433578674e-17,
+      "isolated_error": {
+        "pressure": 1.3397436118653585e-10,
+        "channel_flow": 6.569510776543509e-10
+      },
+      "checks": {
+        "inverse_coarse": true,
+        "inverse_fine": false,
+        "modes": true,
+        "storage": true,
+        "isolated_reference": true
+      },
+      "passed": false,
+      "samples": [
+        {
+          "step": 31,
+          "time_s": 0.03024390243902439,
+          "midpoint_s": 0.02975609756097561,
+          "pressure_pa": [
+            0.07950392175118912,
+            0.526094337533676
+          ],
+          "pressure_difference_pa": -0.4465904157824868,
+          "channel_flow_m3_s": -4.309799432873714e-08,
+          "vessel_outward_flow_m3_s": [
+            7.132201236705598e-09,
+            -7.3286142147738826e-09
+          ],
+          "vessel_excess_volume_m3": 2.8742623858469127e-12
+        },
+        {
+          "step": 62,
+          "time_s": 0.06048780487804878,
+          "midpoint_s": 0.06,
+          "pressure_pa": [
+            0.09351420839285793,
+            0.5195449817580351
+          ],
+          "pressure_difference_pa": -0.42603077336517714,
+          "channel_flow_m3_s": -7.925759209703767e-08,
+          "vessel_outward_flow_m3_s": [
+            1.798389260194564e-08,
+            -1.8280818956824837e-08
+          ],
+          "vessel_excess_volume_m3": 1.1290769318345897e-11
+        },
+        {
+          "step": 92,
+          "time_s": 0.0897560975609756,
+          "midpoint_s": 0.08926829268292684,
+          "pressure_pa": [
+            0.10976125493386701,
+            0.5119525951849754
+          ],
+          "pressure_difference_pa": -0.40219134025110836,
+          "channel_flow_m3_s": -1.0866081368697725e-07,
+          "vessel_outward_flow_m3_s": [
+            1.525139099280478e-08,
+            -1.548185275514258e-08
+          ],
+          "vessel_excess_volume_m3": 1.9114409603103648e-11
+        },
+        {
+          "step": 123,
+          "time_s": 0.12,
+          "midpoint_s": 0.11951219512195121,
+          "pressure_pa": [
+            0.12893247926102064,
+            0.5029954535964659
+          ],
+          "pressure_difference_pa": -0.3740629743354453,
+          "channel_flow_m3_s": -1.3387986984730602e-07,
+          "vessel_outward_flow_m3_s": [
+            2.0935784842362097e-08,
+            -2.1245990971452036e-08
+          ],
+          "vessel_excess_volume_m3": 2.7042087138919776e-11
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "steps": 492,
+      "pressure_scale_pa": 0.48300000000000004,
+      "flow_scale_m3_s": 1e-07,
+      "inverse_coarse": {
+        "pressure": 5.344857849385449e-08,
+        "channel_flow": 2.3449693025033436e-08,
+        "vessel_flow": 0.0026188087649662846
+      },
+      "inverse_fine": {
+        "pressure": 9.243034018178476e-08,
+        "channel_flow": 5.12552871273378e-10,
+        "vessel_flow": 0.0008847455927318975
+      },
+      "mode_error": {
+        "pressure": 1.599164459124074e-07,
+        "channel_flow": 2.5816091601343057e-06,
+        "vessel_flow": 4.198115008924064e-08
+      },
+      "storage_drift_m3": 2.719084286782671e-17,
+      "isolated_error": {
+        "pressure": 1.345199544118596e-10,
+        "channel_flow": 6.666429874555122e-10
+      },
+      "checks": {
+        "inverse_coarse": false,
+        "inverse_fine": false,
+        "modes": true,
+        "storage": true,
+        "isolated_reference": true
+      },
+      "passed": false,
+      "samples": [
+        {
+          "step": 123,
+          "time_s": 0.03,
+          "midpoint_s": 0.029878048780487804,
+          "pressure_pa": [
+            0.06929241011771031,
+            0.5364596248441047
+          ],
+          "pressure_difference_pa": -0.46716721472639433,
+          "channel_flow_m3_s": -4.326105323411628e-08,
+          "vessel_outward_flow_m3_s": [
+            7.47182231912791e-09,
+            -7.673704004103773e-09
+          ],
+          "vessel_excess_volume_m3": 2.937851884713421e-12
+        },
+        {
+          "step": 246,
+          "time_s": 0.06,
+          "midpoint_s": 0.0598780487804878,
+          "pressure_pa": [
+            0.08354093499116727,
+            0.5297988561579959
+          ],
+          "pressure_difference_pa": -0.4462579211668287,
+          "channel_flow_m3_s": -7.915392382908271e-08,
+          "vessel_outward_flow_m3_s": [
+            1.8864689073237345e-08,
+            -1.9170618205549324e-08
+          ],
+          "vessel_excess_volume_m3": 1.153066140219009e-11
+        },
+        {
+          "step": 369,
+          "time_s": 0.09,
+          "midpoint_s": 0.0898780487804878,
+          "pressure_pa": [
+            0.10059172323656984,
+            0.521830879606938
+          ],
+          "pressure_difference_pa": -0.4212391563703681,
+          "channel_flow_m3_s": -1.0931158054707135e-07,
+          "vessel_outward_flow_m3_s": [
+            1.5883658470219718e-08,
+            -1.6117339812657515e-08
+          ],
+          "vessel_excess_volume_m3": 1.9737189187895683e-11
+        },
+        {
+          "step": 492,
+          "time_s": 0.12,
+          "midpoint_s": 0.1198780487804878,
+          "pressure_pa": [
+            0.12004653049185568,
+            0.5127412636817293
+          ],
+          "pressure_difference_pa": -0.3926947331898737,
+          "channel_flow_m3_s": -1.3435350075157456e-07,
+          "vessel_outward_flow_m3_s": [
+            2.1936203617091614e-08,
+            -2.22534424714125e-08
+          ],
+          "vessel_excess_volume_m3": 2.776659313283701e-11
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "steps": 984,
+      "pressure_scale_pa": 0.48300000000000004,
+      "flow_scale_m3_s": 1e-07,
+      "inverse_coarse": {
+        "pressure": 5.344857849385449e-08,
+        "channel_flow": 2.3710512468943165e-08,
+        "vessel_flow": 0.0026188087649662846
+      },
+      "inverse_fine": {
+        "pressure": 9.243034018178476e-08,
+        "channel_flow": 4.351756174483096e-10,
+        "vessel_flow": 0.0008847455927318975
+      },
+      "mode_error": {
+        "pressure": 1.599164459124074e-07,
+        "channel_flow": 2.5813438614081173e-06,
+        "vessel_flow": 4.198115008924064e-08
+      },
+      "storage_drift_m3": 2.719084286782671e-17,
+      "isolated_error": {
+        "pressure": 1.345199544118596e-10,
+        "channel_flow": 6.663692899344306e-10
+      },
+      "checks": {
+        "inverse_coarse": false,
+        "inverse_fine": false,
+        "modes": true,
+        "storage": true,
+        "isolated_reference": true
+      },
+      "passed": false,
+      "samples": [
+        {
+          "step": 246,
+          "time_s": 0.03,
+          "midpoint_s": 0.0299390243902439,
+          "pressure_pa": [
+            0.06929241011771031,
+            0.5364596248441047
+          ],
+          "pressure_difference_pa": -0.46716721472639433,
+          "channel_flow_m3_s": -4.334049922592832e-08,
+          "vessel_outward_flow_m3_s": [
+            7.47182231912791e-09,
+            -7.673704004103773e-09
+          ],
+          "vessel_excess_volume_m3": 2.937851884713421e-12
+        },
+        {
+          "step": 492,
+          "time_s": 0.06,
+          "midpoint_s": 0.0599390243902439,
+          "pressure_pa": [
+            0.08354093499116727,
+            0.5297988561579959
+          ],
+          "pressure_difference_pa": -0.4462579211668287,
+          "channel_flow_m3_s": -7.922074705382859e-08,
+          "vessel_outward_flow_m3_s": [
+            1.8864689073237345e-08,
+            -1.9170618205549324e-08
+          ],
+          "vessel_excess_volume_m3": 1.153066140219009e-11
+        },
+        {
+          "step": 738,
+          "time_s": 0.09,
+          "midpoint_s": 0.0899390243902439,
+          "pressure_pa": [
+            0.10059172323656984,
+            0.521830879606938
+          ],
+          "pressure_difference_pa": -0.4212391563703681,
+          "channel_flow_m3_s": -1.0936754513468958e-07,
+          "vessel_outward_flow_m3_s": [
+            1.5883658470219718e-08,
+            -1.6117339812657515e-08
+          ],
+          "vessel_excess_volume_m3": 1.9737189187895683e-11
+        },
+        {
+          "step": 984,
+          "time_s": 0.12,
+          "midpoint_s": 0.1199390243902439,
+          "pressure_pa": [
+            0.12004653049185568,
+            0.5127412636817293
+          ],
+          "pressure_difference_pa": -0.3926947331898737,
+          "channel_flow_m3_s": -1.3439944984944686e-07,
+          "vessel_outward_flow_m3_s": [
+            2.1936203617091614e-08,
+            -2.22534424714125e-08
+          ],
+          "vessel_excess_volume_m3": 2.776659313283701e-11
+        }
+      ]
+    },
+    {
+      "n": 24,
+      "steps": 1968,
+      "pressure_scale_pa": 0.48300000000000004,
+      "flow_scale_m3_s": 1e-07,
+      "inverse_coarse": {
+        "pressure": 5.344857849385449e-08,
+        "channel_flow": 2.380103170364268e-08,
+        "vessel_flow": 0.0026188087649662846
+      },
+      "inverse_fine": {
+        "pressure": 9.243034018178476e-08,
+        "channel_flow": 3.810236099902601e-10,
+        "vessel_flow": 0.0008847455927318975
+      },
+      "mode_error": {
+        "pressure": 1.599164459124074e-07,
+        "channel_flow": 2.5812113680512867e-06,
+        "vessel_flow": 4.198115008924064e-08
+      },
+      "storage_drift_m3": 2.719084286782671e-17,
+      "isolated_error": {
+        "pressure": 1.345199544118596e-10,
+        "channel_flow": 6.662644696072079e-10
+      },
+      "checks": {
+        "inverse_coarse": false,
+        "inverse_fine": false,
+        "modes": true,
+        "storage": true,
+        "isolated_reference": true
+      },
+      "passed": false,
+      "samples": [
+        {
+          "step": 492,
+          "time_s": 0.03,
+          "midpoint_s": 0.02996951219512195,
+          "pressure_pa": [
+            0.06929241011771031,
+            0.5364596248441047
+          ],
+          "pressure_difference_pa": -0.46716721472639433,
+          "channel_flow_m3_s": -4.338021141070732e-08,
+          "vessel_outward_flow_m3_s": [
+            7.47182231912791e-09,
+            -7.673704004103773e-09
+          ],
+          "vessel_excess_volume_m3": 2.937851884713421e-12
+        },
+        {
+          "step": 984,
+          "time_s": 0.06,
+          "midpoint_s": 0.05996951219512195,
+          "pressure_pa": [
+            0.08354093499116727,
+            0.5297988561579959
+          ],
+          "pressure_difference_pa": -0.4462579211668287,
+          "channel_flow_m3_s": -7.925414983813256e-08,
+          "vessel_outward_flow_m3_s": [
+            1.8864689073237345e-08,
+            -1.9170618205549324e-08
+          ],
+          "vessel_excess_volume_m3": 1.153066140219009e-11
+        },
+        {
+          "step": 1476,
+          "time_s": 0.09,
+          "midpoint_s": 0.08996951219512195,
+          "pressure_pa": [
+            0.10059172323656984,
+            0.521830879606938
+          ],
+          "pressure_difference_pa": -0.4212391563703681,
+          "channel_flow_m3_s": -1.0939551960566563e-07,
+          "vessel_outward_flow_m3_s": [
+            1.5883658470219718e-08,
+            -1.6117339812657515e-08
+          ],
+          "vessel_excess_volume_m3": 1.9737189187895683e-11
+        },
+        {
+          "step": 1968,
+          "time_s": 0.12,
+          "midpoint_s": 0.11996951219512195,
+          "pressure_pa": [
+            0.12004653049185568,
+            0.5127412636817293
+          ],
+          "pressure_difference_pa": -0.3926947331898737,
+          "channel_flow_m3_s": -1.3442241708739327e-07,
+          "vessel_outward_flow_m3_s": [
+            2.1936203617091614e-08,
+            -2.22534424714125e-08
+          ],
+          "vessel_excess_volume_m3": 2.776659313283701e-11
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "docs/pressure-channel-circulation-laplace-reference-plan.md": "d5b2ea8fab2aedfd8fa94cf5b89f9ae1b2d03ede0dd4f1405c91f67f5eb6c3b5",
+    "scripts/reference_pressure_channel_circulation_laplace.py": "063f5bdffe40593b7c3113bc58ee1464d8242245a74e1bd9531e34a149e0b496",
+    "scripts/audit_pressure_channel_circulation_laplace.py": "3cf69f27de1e283920df82c15e3dc3792ebb53d69befdd4e2c1856c5406da124",
+    "scripts/validate_synthetic_shunt.py": "8fba9f267767be9597adf5c815c942a567d051c0cfe82939ce7a8f0e954af263"
+  },
+  "isolated_reference_sha256": "676e3a1f723263fee44d80f70dac575b0480e0c10d8d9932e067cd1ae468d481",
+  "wall_s": 0.754669087997172,
+  "peak_rss_kib": 36644,
+  "clinical_acceptance": false
+}

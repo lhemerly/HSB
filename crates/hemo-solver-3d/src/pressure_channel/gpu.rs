@@ -81,6 +81,29 @@ fn storage(binding: u32, read_only: bool) -> wgpu::BindGroupLayoutEntry {
     }
 }
 
+// Keep f64 mass accumulation in cell order, while avoiding a second full
+// physical-population pass over the downloaded interior.
+fn checked_mass_and_peak(
+    cfg: &crate::Config,
+    values: &[f32],
+    validate_boundary_physical: bool,
+) -> Result<(f64, f32)> {
+    let nx = cfg.dimensions[0];
+    let mut mass = 0.;
+    let mut peak = 0f32;
+    for (cell, g) in values.as_chunks::<Q>().0.iter().enumerate() {
+        let (_, u) = moments(g)?;
+        peak = peak.max(u.iter().map(|v| v * v).sum());
+        let x = cell % nx;
+        if x > 0 && x + 1 < nx {
+            mass += super::physical(g)?.0;
+        } else if validate_boundary_physical {
+            super::physical(g)?;
+        }
+    }
+    Ok((mass, peak))
+}
+
 pub struct PressureChannelGpu {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -268,12 +291,7 @@ impl PressureChannelGpu {
         if self.lost.load(Ordering::Acquire) {
             return Err(Error::Numerical("pressure channel GPU device lost"));
         }
-        let initial_mass = committed.interior_mass(&committed.shifted)?;
-        let mut initial_peak = 0f32;
-        for g in committed.shifted.as_chunks::<Q>().0 {
-            let (_, u) = moments(g)?;
-            initial_peak = initial_peak.max(u.iter().map(|v| v * v).sum());
-        }
+        let (initial_mass, initial_peak) = checked_mass_and_peak(cfg, &committed.shifted, false)?;
         let groups = cells.div_ceil(64);
         let chunks = steps.div_ceil(CHUNK);
         let bytes = (cells * Q * 4) as u64;
@@ -618,11 +636,7 @@ impl PressureChannelGpu {
             };
             drop(mapped);
             readback.unmap();
-            for g in values.as_chunks::<Q>().0 {
-                moments(g)?;
-                super::physical(g)?;
-            }
-            let final_mass = committed.interior_mass(&values)?;
+            let (final_mass, _) = checked_mass_and_peak(cfg, &values, true)?;
             let mut exchanges = Vec::with_capacity(steps);
             for (step, block) in data.chunks_exact(groups * 4).enumerate() {
                 let mut sums = [0f64; 3];
@@ -736,6 +750,33 @@ mod tests {
             };
             n
         ]
+    }
+
+    #[test]
+    fn fused_validation_preserves_mass_peak_and_rejects_invalid_populations() {
+        let state = state();
+        let mut values = state.shifted.clone();
+        for (i, g) in values.as_chunks_mut::<Q>().0.iter_mut().enumerate() {
+            g[0] += ((i % 7) as f32 - 3.) * 1e-6;
+        }
+        let expected_mass = state.interior_mass(&values).unwrap();
+        let mut expected_peak = 0f32;
+        for g in values.as_chunks::<Q>().0 {
+            let (_, u) = moments(g).unwrap();
+            super::super::physical(g).unwrap();
+            expected_peak = expected_peak.max(u.iter().map(|v| v * v).sum());
+        }
+        assert_eq!(
+            checked_mass_and_peak(&state.config, &values, false).unwrap(),
+            (expected_mass, expected_peak)
+        );
+        assert_eq!(
+            checked_mass_and_peak(&state.config, &values, true).unwrap(),
+            (expected_mass, expected_peak)
+        );
+        values[0] = f32::NAN;
+        assert!(checked_mass_and_peak(&state.config, &values, true).is_err());
+        assert!(checked_mass_and_peak(&state.config, &values, false).is_err());
     }
 
     #[test]

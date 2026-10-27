@@ -318,3 +318,35 @@ fn rejects_invalid_shapes_geometry_time_and_population() {
         matches!(max.trial_cpu(&schedule()[..1],||false),Err(f) if matches!(f.cause,Error::ResourceLimit(_)))
     );
 }
+
+#[test]
+fn pressure_plane_residual_matches_full_field_on_nonuniform_state() {
+    let c = config();
+    let cells = c.cells().unwrap();
+    let ratios: Vec<_> = (0..cells)
+        .map(|i| 1. + ((i * 13 % 29) as f64 - 14.) * 1e-6)
+        .collect();
+    let velocity: Vec<_> = (0..cells)
+        .map(|i| [((i % 5) as f64 - 2.) * 0.001, 0.0002, -0.0001])
+        .collect();
+    let state = PressureChannelState::initialize(c.clone(), &ratios, &velocity).unwrap();
+    let targets = [0.03, -0.04];
+    let [nx, ny, nz] = c.dimensions;
+    let fields = state.fields().unwrap();
+    let mut expected = 0f64;
+    for z in 0..nz {
+        for y in 0..ny {
+            for (x, target) in [(0, targets[0]), (nx - 1, targets[1])] {
+                expected = expected.max((fields[(z * ny + y) * nx + x].pressure_pa - target).abs());
+            }
+        }
+    }
+    assert_eq!(
+        state.boundary_pressure_residual_pa(targets).unwrap(),
+        expected
+    );
+    assert!(matches!(
+        state.boundary_pressure_residual_pa([f64::NAN, 0.]),
+        Err(Error::InvalidInput(_))
+    ));
+}

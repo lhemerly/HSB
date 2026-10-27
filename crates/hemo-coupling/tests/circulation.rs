@@ -349,3 +349,21 @@ fn resistive_single_vessel_and_network_paths_agree_on_actual_cell_updates() {
         vessel.tube().reference_area()
     );
 }
+
+#[test]
+fn accepted_network_substep_trace_is_complete_or_absent() {
+    let mut short = passive([120.0, 60.0], 0.0001, false);
+    let a = short.advance(Time::new::<second>(0.001)).unwrap().network;
+    let trace = a.accepted_step_durations_seconds.unwrap();
+    assert_eq!(trace.len(), a.steps);
+    assert!(
+        trace
+            .iter()
+            .all(|dt| dt.is_finite() && *dt > 0. && *dt <= 0.0001)
+    );
+    assert!((trace.iter().sum::<f64>() - 0.001).abs() < 1e-15);
+    let mut long = passive([120.0, 60.0], 0.0001, false);
+    let b = long.advance(Time::new::<second>(0.02)).unwrap().network;
+    assert!(b.steps > 64);
+    assert!(b.accepted_step_durations_seconds.is_none());
+}

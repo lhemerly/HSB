@@ -37,3 +37,31 @@ required-features = ["pressure-channel-gpu"]
 
 [lints]
 workspace = true
+
+[[example]]
+name = "pressure_channel_circulation"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_checkpoint"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_refinement"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_vessel_refinement"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_vessel_fine"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_vessel_trace"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "pressure_channel_circulation_vulkan"
+required-features = ["pressure-channel-gpu"]

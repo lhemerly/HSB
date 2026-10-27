@@ -3,7 +3,7 @@
 The cardiovascular digital twin is substantially implemented but incomplete. No
 clinical, production or full-system acceptance is claimed. The source and research
 artifacts through the earlier checkpoint are backed up in the private [lhemerly/heart](https://github.com/lhemerly/heart)
-repository, including this checkpoint. The [specification tracker](implementation-status.md) retains the
+repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
@@ -199,9 +199,47 @@ An opt-in [hardware Vulkan reservoir-coupling trial](pressure-reservoir-vulkan.m
 now shares the CPU transaction, source budget and rollback rules. Two small
 synthetic cases pass CPU/GPU parity and conservation checks; Vulkan was slower
 in those measured cases because each step performs two host/device channel
-trials. General geometry, performance and clinical acceptance remain open. A predeclared
-[24³ Vulkan refinement plan](pressure-reservoir-vulkan-refinement-plan.md) has
-not yet been executed.
+trials. General geometry, performance and clinical acceptance remain open. A separately audited [24³ Vulkan refinement follow-up](pressure-reservoir-vulkan-refinement.md)
+passes the frozen synthetic refinement, sensitivity and CPU/GPU parity gates.
+Vulkan is slower for the measured cases; the result does not resolve general
+geometry, clinical validation or the original failures. This follow-up is local.
+
+An opt-in [CPU channel/0D/1D experiment](pressure-channel-circulation.md)
+now connects the pressure channel to two vascular circuit compartments and an
+existing 1D network in one rollback-safe transaction. Its synthetic reversed-
+flow study and independent ledger audit pass the declared checks; 1D/circuit
+timestep differences decrease at a fixed 3D timestep. Independent physical validation and general 3D coupling remain open. A later
+Vulkan follow-up is described below.
+
+A separately audited [linear-reference and lattice-refinement follow-up](pressure-channel-circulation-refinement.md)
+now passes its fixed synthetic CPU checks across 12³ and 24³ cases. Earlier
+finite-volume and uncorrected transform references failed their port-flow gates
+and remain recorded. The 16-cell vessel error and reference linearization limit
+the result; general and clinical accuracy remain open. This work is local.
+
+A [1D-vessel refinement study](pressure-channel-vessel-refinement.md) failed
+its original 64-to-128-cell phase-sensitivity gate. A separately planned
+128/256/512-cell follow-up met its own fixed checks, with independently audited
+identical 1D substep schedules; the earlier failure remains recorded. This work
+is local.
+
+A [hardware Vulkan follow-up](pressure-channel-circulation-vulkan.md) now
+passes its predeclared CPU parity, conservation and linear-reference checks on
+two synthetic channel/circuit/vessel cases, with an independent audit. Single
+Vulkan runs were slower than CPU; this does not establish general 3D or clinical
+validation.
+
+A template-bound [joint checkpoint](pressure-channel-circulation-checkpoint.md)
+now preserves the channel, circuit, 1D network and collision ledger for that
+experimental path. A separate-process synthetic restart exactly matches the
+uninterrupted history. Authenticated storage, broader workflow integration and
+clinical use remain open. This work is local.
+
+A [host-overhead follow-up](pressure-reservoir-host-overhead.md) avoids redundant
+full-field pressure checks and combines population-validation passes while
+preserving the tested outputs exactly. Paired synthetic 24³ Vulkan process
+wall time fell from 6.80 s to 5.19 s in two samples per version; the CPU was
+still faster at 4.42 s. This is local and does not establish general GPU speedup.
 
 A separate [synthetic closed-loop shunt comparison](synthetic-shunt-comparison.md)
 now exercises prescribed baseline, increased-resistance and closed-shunt
@@ -337,3 +375,13 @@ commit contains the corresponding source, tests, plans and reports. Rebuildable
 `target/`, caches and local Python environments are excluded.
 
 The later [reservoir-coupling checkpoint](https://github.com/lhemerly/heart/releases/tag/reservoir-coupling-checkpoint-2026-10-27) backs up 2,550 subsequent research files (186,188,251 bytes) and their per-file manifest. The [coverage record](evidence/reservoir-checkpoint-backup-coverage.json) describes the comparison against earlier manifests and the verified archive members. Download it after the earlier releases, verify `SHA256SUMS`, and extract from the repository root. The descriptions of work as local in individual historical reports refer to their time of writing. Rebuildable environments, caches, nested Git metadata, and symlinks are excluded.
+
+The [circulation and Vulkan checkpoint](https://github.com/lhemerly/heart/releases/tag/circulation-gpu-checkpoint-2026-10-27)
+adds 3,228 new or changed research files, including failed attempts, CPU/GPU
+studies, source snapshots, executables and logs. The [coverage record](evidence/circulation-checkpoint-backup-coverage.json)
+reconciles current data against local copies of 41 preceding release manifests
+and records independent verification of every new archive member. Earlier
+archives were not redownloaded for this reconciliation. Restore earlier release
+assets as required, then download this supplement, verify `SHA256SUMS`, and
+extract the archive from the repository root. Rebuildable `target/`, virtual
+environments, caches, nested Git metadata and symlinks are excluded.

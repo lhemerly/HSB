@@ -90,6 +90,10 @@ impl Tube {
     pub fn reference_area(&self) -> Area {
         self.reference_area
     }
+    /// Constant mass density shared by this vessel, in SI units.
+    pub fn density(&self) -> MassDensity {
+        self.density
+    }
     pub fn pressure(&self, area: Area) -> Result<Pressure> {
         positive(area.value, "area must be positive")?;
         let value = self.reference_pressure.value

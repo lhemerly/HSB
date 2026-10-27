@@ -1,5 +1,7 @@
 //! Synchronized MacCormack vessels and Heun RCR capacitors. Boundary mass flux
 //! is shared at both stages; a failed advance commits no state or clock change.
+pub mod checkpoint;
+
 use crate::{
     Boundary, BoundarySample, CellState, SpatialStep, Tube, Vessel,
     coupling::{
@@ -113,6 +115,9 @@ pub struct NetworkAdvance {
     pub volume_balance_error: Volume,
     pub maximum_junction_flow_residual_m3_s: f64,
     pub maximum_junction_head_mismatch_pa: f64,
+    /// Complete accepted substep durations when there are at most 64 steps.
+    /// `None` means the advance exceeded that bound; no partial trace is exposed.
+    pub accepted_step_durations_seconds: Option<Vec<f64>>,
 }
 /// Per-call limits can tighten a network's configured limits, for example when
 /// consuming one shared budget across many requested output intervals.
@@ -658,7 +663,10 @@ impl Network {
         control: &impl Fn() -> Result<()>,
     ) -> Result<NetworkAdvance> {
         let initial_volume = self.stored_volume();
-        let mut report = NetworkAdvance::default();
+        let mut report = NetworkAdvance {
+            accepted_step_durations_seconds: Some(Vec::new()),
+            ..NetworkAdvance::default()
+        };
         let mut predicted = self
             .segments
             .iter()
@@ -799,6 +807,13 @@ impl Network {
             std::mem::swap(&mut self.capacitor_pa, &mut next_pc);
             self.time_seconds = time;
             report.steps += 1;
+            if let Some(trace) = &mut report.accepted_step_durations_seconds {
+                if trace.len() < 64 {
+                    trace.push(dt);
+                } else {
+                    report.accepted_step_durations_seconds = None;
+                }
+            }
             report.external_volume_in +=
                 Volume::new::<cubic_meter>(0.5 * dt * (first.external_in + second.external_in));
             report.distal_volume_out +=

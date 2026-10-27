@@ -1,0 +1,34 @@
+{
+  "schema": "pressure-channel-circulation-linear-reference-audit-v1",
+  "passed": false,
+  "checks": {
+    "source": true,
+    "reference_passed": false,
+    "no_issues": true,
+    "resource": true
+  },
+  "issues": [],
+  "errors": {
+    "12-123": {
+      "rk4_refinement": 1.6705324638064017e-08,
+      "matrix_agreement": 1.1074416463590592e-09
+    },
+    "24-492": {
+      "rk4_refinement": 2.299770512707111e-08,
+      "matrix_agreement": 1.5342452364788216e-09
+    },
+    "24-984": {
+      "rk4_refinement": 2.299770512707111e-08,
+      "matrix_agreement": 1.5342452364788216e-09
+    },
+    "24-1968": {
+      "rk4_refinement": 2.299770512707111e-08,
+      "matrix_agreement": 1.5342452364788216e-09
+    }
+  },
+  "reference_sha256": "ac2801e354a7c1c5b918f4bf561285cb8b9d556c682570d9ca116b02545510af",
+  "audit_sha256": "bfee2ea366743425de7de83841be42d0ce39ac54629b780fdaba2be47ecaed93",
+  "wall_s": 5.11062367100385,
+  "peak_rss_kib": 33284,
+  "clinical_acceptance": false
+}

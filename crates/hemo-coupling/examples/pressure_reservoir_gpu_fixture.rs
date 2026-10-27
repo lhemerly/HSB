@@ -45,6 +45,9 @@ fn run(
     let (n, steps, height, duration, cl, cr, gradient, mean) = match case {
         "symmetric" => (8, 91, 0.004, 0.2, 5e-7, 5e-7, -100., 0.),
         "reversed" => (12, 123, 0.0036, 0.12, 3.5e-7, 7.5e-7, 140., 0.3),
+        "reversed-492" => (24, 492, 0.0036, 0.12, 3.5e-7, 7.5e-7, 140., 0.3),
+        "reversed-984" => (24, 984, 0.0036, 0.12, 3.5e-7, 7.5e-7, 140., 0.3),
+        "reversed-1968" => (24, 1968, 0.0036, 0.12, 3.5e-7, 7.5e-7, 140., 0.3),
         _ => return Err("unsupported case".into()),
     };
     let h = height / n as f64;
@@ -154,7 +157,7 @@ fn run(
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<_> = std::env::args().collect();
     if a.len() != 5 {
-        return Err("usage: fixture symmetric|reversed cpu|vulkan INPUT OUTPUT".into());
+        return Err("usage: fixture CASE cpu|vulkan INPUT OUTPUT".into());
     }
     run(&a[1], &a[2], Path::new(&a[3]), Path::new(&a[4]))
 }
