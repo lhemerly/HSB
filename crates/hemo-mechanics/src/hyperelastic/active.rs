@@ -49,6 +49,53 @@ impl Field<'_> {
     }
 }
 
+// Reassemble the active part directly, avoiding cancellation against a much
+// larger passive force. The evaluation must belong to the same mesh and field
+// and must have been computed at the desired displacement by the caller.
+pub(super) fn force_from_evaluation(
+    mesh: &TetrahedralMesh,
+    field: Field<'_>,
+    evaluation: &Evaluation,
+    cancelled: impl Fn() -> bool,
+) -> Result<Vec<[f64; 3]>> {
+    crate::check_cancel(&cancelled)?;
+    field.validate(mesh, &cancelled)?;
+    if evaluation.cells.len() != mesh.cells().len() {
+        return Err(Error::InvalidInput("active evaluation length"));
+    }
+    let mut result = vec![[0.; 3]; mesh.vertices_m().len()];
+    for (index, ((&ids, geom), state)) in mesh
+        .cells()
+        .iter()
+        .zip(mesh.cell_geometry())
+        .zip(&evaluation.cells)
+        .enumerate()
+    {
+        if index % 1024 == 0 {
+            crate::check_cancel(&cancelled)?;
+        }
+        let fiber = Vector3::from_row_slice(&field.reference_fibers[index]);
+        let stress: Matrix3<f64> = field.tension_pa[index]
+            * (super::matrix(state.deformation_gradient) * fiber)
+            * fiber.transpose();
+        if !super::finite(&stress) {
+            return Err(Error::Numerical("active stress overflow"));
+        }
+        for (a, &id) in ids.iter().enumerate() {
+            let grad = Vector3::from_row_slice(&geom.basis_gradients_per_meter()[a]);
+            let force = geom.volume_m3() * stress * grad;
+            for i in 0..3 {
+                result[id as usize][i] += force[i];
+            }
+        }
+    }
+    if result.iter().flatten().any(|x| !x.is_finite()) {
+        return Err(Error::Numerical("active force overflow"));
+    }
+    crate::check_cancel(&cancelled)?;
+    Ok(result)
+}
+
 /// Passive energy, combined passive/active stress, and combined internal force.
 /// Each cell's energy density and the total strain energy are passive only;
 /// they are not the potential whose derivative is the combined stress.

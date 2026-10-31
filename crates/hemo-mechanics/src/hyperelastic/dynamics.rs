@@ -2,6 +2,7 @@
 //!
 //! Matching and fixed-reference mortar circulation runs and their checkpoints
 //! use this state type; objective-interface trials also support finite strain.
+pub mod active;
 pub mod checkpoint;
 use super::{
     Material, evaluate,

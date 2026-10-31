@@ -17,9 +17,10 @@ assembly. Invalid fiber lengths, non-unit directions, negative or non-finite
 coefficients, work overrun, cancellation and inverted geometry are rejected.
 Returned stresses and internal forces combine passive and active terms, but
 the returned strain energy and cell energy densities remain **passive only**.
-Active work is not yet accumulated; combined stress is therefore not the
-gradient of the returned energy. Changing activation during a solve is not
-supported.
+The static solve does not accumulate active work; combined stress is therefore
+not the gradient of the returned energy. Changing activation during a solve
+is not supported. The separate [dynamic active state](active-fiber-dynamics.md)
+accounts for approximate endpoint active work across steps.
 
 Tests check the analytical force on a tetrahedron, objectivity under rotation,
 a finite-difference tangent, distinct cellwise fiber directions, total force
@@ -28,8 +29,7 @@ equilibrium equation. They also cover input, work-budget and cancellation
 rejection. These are synthetic static checks, not biological calibration or
 an anatomical heart model.
 
-Time-varying activation, active-work accounting, dynamic FSI/circulation
-coupling, checkpoint binding of fibers and activation, fiber generation,
+Dynamic FSI/circulation coupling, checkpoint binding of fibers and activation, fiber generation,
 electrophysiology and clinical validation remain open. The existing
 [synthetic activated-cycle run](hyperelastic-active-cycle-plan.md) still uses
 a passive 3D wall.
