@@ -1,0 +1,33 @@
+{
+  "acceptance": "For each accepted step independently audit solid, interface, final guess, flux, weak continuity, momentum and previous-state links. Full success requires both arms complete all five steps and pass all checks.",
+  "arms": {
+    "fresh": "filtered_continuity_80_sequence",
+    "reuse": "reused_filtered_continuity_80_sequence"
+  },
+  "binary_sha256": "3211c59656a84ecddc03bb2c35c97202b64e3d2d1a35b079a49ed6ff5b3e5834",
+  "comparison": "Compare iteration counts and acceptance, not wall time; both arms run under shared variable load.",
+  "created_utc": "2026-10-31T12:00:28.847660+00:00",
+  "dt": 0.0001,
+  "frozen_manifest_sha256": "73ff6ac64632fffac75770769421636d005cf0f8656cd5615db234323eb2ef2c",
+  "input_sha256": {
+    "fluid-boundary-tags.json": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+    "fluid.vtu": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+    "solid-boundary-tags.json": "c91c96728ab572d667a03e4f4d2b9b9d869d21a8b96fea4a9488ce2aac399e07",
+    "solid.vtu": "ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e"
+  },
+  "limitations": [
+    "source physical units and pressure gauge unverified",
+    "not an upstream solver comparison",
+    "not a refinement study",
+    "not clinical validation"
+  ],
+  "preflight_sha256": {
+    "preflight-fresh.json": "8d4fcc9e12f5eac736183cde83467bf087c8682666abdc9f2ce73a16fc8af172",
+    "preflight-reuse.json": "7eeac1f7363c77e79be49246e4892fbad8db6975e54d3de4761afed2b70c1a87"
+  },
+  "schema": "heart-filtered-history-pipe-protocol-v1",
+  "source_commit": "bfc614f5fb1d3fc17b908936685128521741f1df",
+  "source_tree": "7f67cf728e71a8858eb8de73e3a24e8ac2cd43a1",
+  "steps": 5,
+  "wall_timeout_seconds_per_arm": 28800
+}

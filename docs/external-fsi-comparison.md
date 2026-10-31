@@ -117,9 +117,9 @@ An opt-in, bounded [cross-step history experiment](filtered-history-reuse.md)
 inspired by preCICE's IQN-ILS configuration now passes a shifted fixed-point
 check with a known solution and a bounded coupled fixture. It is scoped to a
 single matching-interface sequence, so history cannot be supplied across a
-changed interface. The next comparison is against the existing current-step
-filtered method on the same continuity-gated pipe configuration, with identical
-initial states, fluid tolerances, coupling limits and work budgets. Record coupling
+changed interface. A [comparison](filtered-history-pipe-plan.md#observed-start) with the current-step
+filtered method has started on the same continuity-gated pipe configuration,
+with identical initial states, fluid tolerances, coupling limits and work budgets. Record coupling
 iterations, participant work and all independent checks for every accepted
 step; preserve any failures. A smaller iteration count alone would not establish
 that the solution is accurate or that the implementation matches preCICE.

@@ -18,8 +18,9 @@ retry accounting and checkpoints. [Objective-transfer circulation runs](hyperela
 finite-strain interface history and support bounded continuation and retries;
 finite-strain objective midpoint and checkpoints remain open.
 An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
-passes a shifted fixed-point check and a bounded matching-interface sequence;
-a controlled full-pipe comparison is still open.
+passes a shifted fixed-point check and a bounded matching-interface sequence.
+Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#observed-start)
+have started; no accepted step has been recorded yet.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

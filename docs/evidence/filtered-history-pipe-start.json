@@ -1,0 +1,8 @@
+{
+  "created_utc": "2026-10-31T12:00:48.087186+00:00",
+  "predeclared_sha256": "527dc6c29a0655737211e23d43f8e12b78d91b0eff783994716410e2d067942c",
+  "schema": "heart-filtered-history-pipe-start-v1",
+  "source_commit": "bfc614f5fb1d3fc17b908936685128521741f1df",
+  "source_tree": "7f67cf728e71a8858eb8de73e3a24e8ac2cd43a1",
+  "status": "both arms running when recorded; no accepted step yet"
+}

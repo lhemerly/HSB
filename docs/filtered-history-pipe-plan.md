@@ -23,3 +23,15 @@ A faster residual reduction would be evidence only for this configuration. The
 upstream pipe's units, physical model, mesh, discretization and pressure gauge
 still require reconciliation; neither arm constitutes cross-solver validation,
 refinement evidence, a full cardiac cycle or clinical validation.
+
+## Observed start
+
+Both [fresh-history](evidence/filtered-history-pipe-fresh-preflight.json) and
+[reused-history](evidence/filtered-history-pipe-reuse-preflight.json) full-mesh
+preflights passed, with matching records except the declared history settings.
+The [predeclared protocol](evidence/filtered-history-pipe-predeclared.json)
+records hashes, limits and the eight-hour timeout for each arm. Both arms were
+[confirmed running](evidence/filtered-history-pipe-start.json) from source
+commit `bfc614f5fb1d3fc17b908936685128521741f1df`; no accepted step had been
+recorded at that point. They run under shared load, so elapsed time is not a
+controlled speed comparison.
