@@ -35,6 +35,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("0.0625") => 0.0625,
         _ => return Err("CFL limit must be 0.5, 0.25, 0.125 or 0.0625".into()),
     };
+    let smooth = match std::env::args().nth(4).as_deref() {
+        None | Some("triangle") => false,
+        Some("smooth") => true,
+        _ => return Err("waveform must be triangle or smooth".into()),
+    };
     let tube = Tube::new(
         Length::new::<meter>(0.1),
         Area::new::<square_meter>(1e-4),
@@ -69,7 +74,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?
     .with_spatial_scheme(scheme)?;
     let inlet = |_: usize, t: f64| {
-        let q = 5e-7 * (1. - ((t - 0.05) / 0.05).abs()).clamp(0., 1.);
+        let q = if smooth && (0. ..=0.1).contains(&t) {
+            2.5e-7 * (1. - (2. * std::f64::consts::PI * t / 0.1).cos())
+        } else if smooth {
+            0.
+        } else {
+            5e-7 * (1. - ((t - 0.05) / 0.05).abs()).clamp(0., 1.)
+        };
         Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(q)))
     };
     let mut samples = Vec::new();
@@ -98,6 +109,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if cfl != 0.5 {
         output["cfl_limit"] = cfl.into();
+    }
+    if smooth {
+        output["waveform"] = "smooth".into();
     }
     println!("{output}");
     Ok(())
