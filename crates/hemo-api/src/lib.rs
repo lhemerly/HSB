@@ -84,6 +84,47 @@ impl Api {
         clock: Arc<dyn Clock>,
         options: ApiOptions,
     ) -> hemo_lifecycle::Result<Self> {
+        Self::new_inner(
+            repository,
+            outbox,
+            checkpoints,
+            authenticator,
+            clock,
+            options,
+            None,
+        )
+    }
+
+    /// Trusted host configuration for the optional private comparison journal.
+    pub fn new_with_comparisons(
+        repository: Arc<dyn DatasetRepository>,
+        outbox: Arc<dyn PublicationOutbox>,
+        checkpoints: Arc<dyn CheckpointStore>,
+        authenticator: Arc<dyn auth::Authenticator>,
+        clock: Arc<dyn Clock>,
+        options: ApiOptions,
+        publisher: Arc<hemo_lifecycle::comparison_recovery::ComparisonPublisher>,
+    ) -> hemo_lifecycle::Result<Self> {
+        Self::new_inner(
+            repository,
+            outbox,
+            checkpoints,
+            authenticator,
+            clock,
+            options,
+            Some(publisher),
+        )
+    }
+
+    fn new_inner(
+        repository: Arc<dyn DatasetRepository>,
+        outbox: Arc<dyn PublicationOutbox>,
+        checkpoints: Arc<dyn CheckpointStore>,
+        authenticator: Arc<dyn auth::Authenticator>,
+        clock: Arc<dyn Clock>,
+        options: ApiOptions,
+        publisher: Option<Arc<hemo_lifecycle::comparison_recovery::ComparisonPublisher>>,
+    ) -> hemo_lifecycle::Result<Self> {
         options.stream.validate()?;
         if !(1..=500_000_000).contains(&options.upload_bytes)
             || !(1..=1_000_000).contains(&options.json_bytes)
@@ -97,13 +138,23 @@ impl Api {
         {
             return Err(Error::InvalidInput("invalid API limits").into());
         }
-        let registry = Arc::new(SessionRegistry::new(
-            repository.clone(),
-            outbox,
-            checkpoints,
-            clock.clone(),
-            options.sessions,
-        )?);
+        let registry = Arc::new(match publisher {
+            Some(publisher) => SessionRegistry::new_with_comparisons(
+                repository.clone(),
+                outbox,
+                checkpoints,
+                clock.clone(),
+                options.sessions,
+                publisher,
+            )?,
+            None => SessionRegistry::new(
+                repository.clone(),
+                outbox,
+                checkpoints,
+                clock.clone(),
+                options.sessions,
+            )?,
+        });
         let openapi = serde_json::to_vec(&openapi::document(options))
             .map_err(|_| Error::InvalidInput("OpenAPI contract serialization failed"))?
             .into();

@@ -10,6 +10,8 @@ The library accepts an `Authenticator`, repository, publication outbox, checkpoi
 
 Startup holds an exclusive checkpoint-store lease and recovers de-identified checkpoints/final outbox records before listening; any unresolved recovery error fails startup. A one-second reaper repairs pending checkpoints and finalizes idle sessions. SIGINT/SIGTERM stops admission, drains admitted workers and closes sessions. If finalization fails, the process retains memory and retries before exiting. Forced termination recovers only the last durable scientific snapshot; raw sessions and later interrupted work are not resumed. See [checkpoints](checkpoints.md) and [lifecycle](lifecycle.md) for ownership, retry and cleanup limits.
 
+Optional private comparison-pair recovery uses `HEMO_COMPARISON_RECOVERY=1`; see [comparison journal startup](comparison-journal.md#optional-host-startup). This does not expose a comparison endpoint or tool.
+
 See the [OpenAPI contract](openapi.md) for generation, schema checks and host-specific limits.
 
 ## Synthetic comparison

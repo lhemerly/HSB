@@ -275,6 +275,32 @@ impl PairJournal for FilePairJournal {
         Ok(pair)
     }
     fn list(&self, after: Option<Uuid>, limit: usize) -> Result<Vec<Uuid>, StoreError> {
-        self.files.list(after, limit)
+        if limit == 0 || limit > 1000 {
+            return Err(StoreError::SizeLimit);
+        }
+        let mut ids = std::collections::BTreeSet::new();
+        for entry in fs::read_dir(&self.files.directory)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(id) = name
+                .to_str()
+                .and_then(|s| s.strip_suffix(".json"))
+                .and_then(|s| Uuid::parse_str(s).ok())
+            else {
+                continue;
+            };
+            // Never hide a journaled identity merely because its file became
+            // a symlink, directory or other nonregular object.
+            if !entry.file_type()?.is_file() {
+                return Err(StoreError::Conflict);
+            }
+            if after.is_none_or(|cursor| id > cursor) {
+                ids.insert(id);
+                if ids.len() > limit {
+                    ids.pop_last();
+                }
+            }
+        }
+        Ok(ids.into_iter().collect())
     }
 }

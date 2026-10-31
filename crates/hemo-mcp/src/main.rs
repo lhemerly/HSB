@@ -1,5 +1,5 @@
 //! Trusted local subprocess host. Stdout is exclusively MCP JSON-RPC.
-use hemo_dataset::{FileDataset, FileOutbox};
+use hemo_dataset::{DatasetRepository, FileDataset, FileOutbox};
 use hemo_lifecycle::{MonotonicClock, OwnerId, SessionOptions, SessionRegistry, SessionState};
 use hemo_mcp::{
     service::{Service, ServiceOptions},
@@ -26,15 +26,34 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("HEMO_DATA_DIRECTORY").unwrap_or_else(|_| "data/mcp-service".into()),
     );
     let clock = Arc::new(MonotonicClock::default());
-    let registry = Arc::new(SessionRegistry::new(
-        Arc::new(FileDataset::open(root.join("dataset"))?),
-        Arc::new(FileOutbox::open(root.join("outbox"))?),
-        Arc::new(hemo_dataset::FileCheckpoints::open(
-            root.join("checkpoints"),
-        )?),
-        clock.clone(),
-        SessionOptions::default(),
+    let repository: Arc<dyn DatasetRepository> = Arc::new(FileDataset::open(root.join("dataset"))?);
+    let outbox = Arc::new(FileOutbox::open(root.join("outbox"))?);
+    let checkpoints = Arc::new(hemo_dataset::FileCheckpoints::open(
+        root.join("checkpoints"),
     )?);
+    let flag = std::env::var_os("HEMO_COMPARISON_RECOVERY");
+    let comparisons = hemo_lifecycle::comparison_host::configure(
+        &root,
+        repository.clone(),
+        hemo_lifecycle::comparison_host::enabled(flag.as_deref())?,
+    )?;
+    let registry = Arc::new(match &comparisons {
+        Some(publisher) => SessionRegistry::new_with_comparisons(
+            repository,
+            outbox,
+            checkpoints,
+            clock.clone(),
+            SessionOptions::default(),
+            publisher.clone(),
+        )?,
+        None => SessionRegistry::new(
+            repository,
+            outbox,
+            checkpoints,
+            clock.clone(),
+            SessionOptions::default(),
+        )?,
+    });
     let recovering = registry.clone();
     tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {
         let mut after = None;
@@ -47,9 +66,14 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             }
             after = page.last().map(|r| r.case_id);
             if page.len() < 100 {
-                return Ok(());
+                break;
             }
         }
+        if let Some(publisher) = comparisons {
+            hemo_lifecycle::comparison_host::recover_before_serving(&publisher, 100)
+                .map_err(|_| hemo_lifecycle::SessionError::Lock)?;
+        }
+        Ok(())
     })
     .await??;
     let reaper = registry.start_reaper(Duration::from_secs(1))?;

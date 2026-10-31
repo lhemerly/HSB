@@ -27,6 +27,8 @@ Every tool outcome contains the current policy. Protocol results/errors also ide
 
 Creation and scientific mutations verify a durable de-identified checkpoint before success. The standalone host recovers active checkpoints and final outbox records before accepting requests, publishing the last durable scientific snapshot without restoring a raw session or interrupted worker. A final outbox record takes precedence; invalid records fail startup and remain for repair. At shutdown the host drains admitted workers and retries scientific finalization before exiting. Storage operations have no hard timeout, so unavailable storage can delay shutdown indefinitely. Later unacknowledged changes can be lost on forced death. Raw anatomy and response copies may outlive session closure; complete zeroization and OS page locking are not established. Storage remains local; external hosting/publication and dataset licensing are pending. See [checkpoints](checkpoints.md) for persistence and cleanup ordering.
 
+Optional private comparison-pair recovery uses `HEMO_COMPARISON_RECOVERY=1`; see [comparison journal startup](comparison-journal.md#optional-host-startup). This does not expose a comparison endpoint or tool.
+
 ## Tool behavior
 
 | Tool | Implemented behavior and explicit limits |

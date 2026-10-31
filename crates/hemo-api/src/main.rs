@@ -1,7 +1,7 @@
 //! Local server host; TLS and externally provisioned identities belong at the
 //! deployment boundary. No uploaded body, credential or patient value is logged.
 use hemo_api::{Api, ApiOptions, auth::StaticTokens};
-use hemo_dataset::{FileDataset, FileOutbox};
+use hemo_dataset::{DatasetRepository, FileDataset, FileOutbox};
 use hemo_lifecycle::{MonotonicClock, OwnerId, SessionState};
 use std::{path::PathBuf, sync::Arc, time::Duration};
 use uuid::Uuid;
@@ -20,18 +20,37 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(
         std::env::var("HEMO_DATA_DIRECTORY").unwrap_or_else(|_| "data/service".into()),
     );
-    let repository = Arc::new(FileDataset::open(root.join("dataset"))?);
+    let repository: Arc<dyn DatasetRepository> = Arc::new(FileDataset::open(root.join("dataset"))?);
     let outbox = Arc::new(FileOutbox::open(root.join("outbox"))?);
-    let api = Api::new(
-        repository,
-        outbox,
-        Arc::new(hemo_dataset::FileCheckpoints::open(
-            root.join("checkpoints"),
-        )?),
-        auth,
-        Arc::new(MonotonicClock::default()),
-        ApiOptions::default(),
+    let checkpoints = Arc::new(hemo_dataset::FileCheckpoints::open(
+        root.join("checkpoints"),
+    )?);
+    let flag = std::env::var_os("HEMO_COMPARISON_RECOVERY");
+    let comparisons = hemo_lifecycle::comparison_host::configure(
+        &root,
+        repository.clone(),
+        hemo_lifecycle::comparison_host::enabled(flag.as_deref())?,
     )?;
+    let clock = Arc::new(MonotonicClock::default());
+    let api = match &comparisons {
+        Some(publisher) => Api::new_with_comparisons(
+            repository,
+            outbox,
+            checkpoints,
+            auth,
+            clock,
+            ApiOptions::default(),
+            publisher.clone(),
+        )?,
+        None => Api::new(
+            repository,
+            outbox,
+            checkpoints,
+            auth,
+            clock,
+            ApiOptions::default(),
+        )?,
+    };
     let recovery_api = api.clone();
     tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {
         let mut after = None;
@@ -50,6 +69,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             if page.len() < 100 {
                 break;
             }
+        }
+        if let Some(publisher) = comparisons {
+            hemo_lifecycle::comparison_host::recover_before_serving(&publisher, 100)
+                .map_err(|_| hemo_lifecycle::SessionError::Lock)?;
         }
         Ok(())
     })

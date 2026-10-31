@@ -619,6 +619,7 @@ fn pair_journal_rejects_symlinked_records_and_uses_private_file_permissions() {
     );
     std::fs::remove_file(&path).unwrap();
     symlink(root.path().join("missing"), &path).unwrap();
+    assert!(matches!(journal.list(None, 10), Err(StoreError::Conflict)));
     assert!(matches!(journal.load(pair.id()), Err(StoreError::Conflict)));
     assert!(matches!(journal.stage(&pair), Err(StoreError::Conflict)));
 }
