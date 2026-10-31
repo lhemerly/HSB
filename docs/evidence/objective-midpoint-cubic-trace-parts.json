@@ -1,0 +1,33 @@
+{
+  "compressed_bytes": 2341107,
+  "compressed_sha256": "c0efad2efc86e57365472c5ab7e1231e47bbde57dcc758ef7eb00fc333c0b94a",
+  "parts": [
+    {
+      "bytes": 500000,
+      "path": "objective-midpoint-cubic-trace.json.gz.part-000",
+      "sha256": "35cba265693ef3044edf5ea3cd5b33c733ff8859f5654f3283daada17412906f"
+    },
+    {
+      "bytes": 500000,
+      "path": "objective-midpoint-cubic-trace.json.gz.part-001",
+      "sha256": "baee10f26ee89cc08b7da88cab98fd0767692a845d2e38564f6db69c123ed4bd"
+    },
+    {
+      "bytes": 500000,
+      "path": "objective-midpoint-cubic-trace.json.gz.part-002",
+      "sha256": "9e35d597783ee44e5fe997570f196b94201b2f078e44c421c307195714792fd7"
+    },
+    {
+      "bytes": 500000,
+      "path": "objective-midpoint-cubic-trace.json.gz.part-003",
+      "sha256": "02e70a335cb2cbe7b4f149cfb3716d0a6606625ce3a52e467842495f9e5e9c06"
+    },
+    {
+      "bytes": 341107,
+      "path": "objective-midpoint-cubic-trace.json.gz.part-004",
+      "sha256": "be14fc025ed5a6ee5f1ca94860acb85bbfb289ca9c6166ed2fbe52b27903b231"
+    }
+  ],
+  "schema": "heart-objective-midpoint-cubic-trace-parts-v1",
+  "uncompressed_sha256": "20931d583c2504de435f8b1a783ed556ba18ac521387a0fe7ebbdf99befac20e"
+}
