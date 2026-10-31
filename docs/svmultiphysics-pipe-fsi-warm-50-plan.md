@@ -30,3 +30,13 @@ timeout --signal=INT --kill-after=30s 7200s target/release/examples/svmultiphysi
 The probe writes a result only after accepting the step. If it succeeds, run
 `python3 scripts/audit_svmultiphysics_pipe_fsi_probe.py /tmp/heart-pipe-fsi-50.json /tmp/heart-pipe-fsi-50-audit.json`
 with a new audit output path. Preserve stderr and the exit status on failure.
+
+## Observed result
+
+The run exited without convergence after 50 iterations. All 50 structural
+trials passed their energy gate. The final pressure change was `0.0380 Pa`,
+below `5 Pa`, but the displacement residual was `1.260938089e-9 m`, above
+`1e-9 m`. At iteration 49 the residual was `1.048345056e-9 m`, still above the
+limit. No step was accepted. The
+[receipt](evidence/svmultiphysics-pipe-fsi-warm-50-result.json) records the
+log digest and limitations.
