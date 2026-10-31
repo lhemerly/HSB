@@ -1487,6 +1487,132 @@ pub fn trial_hyperelastic_step_warm_extended_inspected<'body, 'mesh>(
     Ok(HyperelasticStep { raw })
 }
 
+/// Advance one to five constant-load backward-Euler Stokes steps on the
+/// standalone finite-strain matching interface. Iteration and solid callbacks
+/// observe tentative trials; the step callback observes each accepted step
+/// and its actual preceding solid state. Callback effects are
+/// not rolled back if a later step fails; no partial sequence is complete.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_sequence_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    steps: usize,
+    mut observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
+    mut observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
+    mut observe_step: impl FnMut(
+        usize,
+        &finite_dynamics::State<'body, 'mesh>,
+        &HyperelasticStep<'body, 'mesh>,
+    ) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<()> {
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    if !(1..=5).contains(&steps)
+        || options.time_scheme != tetra_p2::TimeScheme::BackwardEuler
+        || !matches!(inputs.fluid_mode, Mode::Stokes)
+        || inputs.old_external_solid_force_n != inputs.new_external_solid_force_n
+        || inputs
+            .old_port_pressure_pa
+            .is_some_and(|old| old != inputs.port_pressure_pa)
+        || inputs
+            .port_traction_offsets
+            .is_some_and(|offsets| offsets.old_pa != offsets.endpoint_pa)
+    {
+        return Err(Error::InvalidInput("FSI sequence options or varying loads"));
+    }
+    for reserved in [
+        options.maximum_sparse_work,
+        options.maximum_structural_cell_applications,
+        options.maximum_harmonic_cell_applications,
+        options.maximum_total_jacobian_subintervals,
+    ] {
+        reserved
+            .checked_mul(steps as u64)
+            .ok_or(Error::ResourceLimit("FSI sequence work"))?;
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn advance<'body, 'mesh>(
+        interface: &SurfaceMotion<'_>,
+        old_fluid: &tetra_p2::State<'_, '_>,
+        old_solid: &finite_dynamics::State<'body, 'mesh>,
+        dt: f64,
+        inputs: &Inputs<'_>,
+        options: Options,
+        index: usize,
+        steps: usize,
+        observe_iteration: &mut impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
+        observe_solid: &mut impl FnMut(usize, SolidTrialObservation) -> Result<()>,
+        observe_step: &mut impl FnMut(
+            usize,
+            &finite_dynamics::State<'body, 'mesh>,
+            &HyperelasticStep<'body, 'mesh>,
+        ) -> Result<()>,
+        cancelled: &impl Fn() -> bool,
+    ) -> Result<()> {
+        let step_inputs = Inputs {
+            fluid_mode: inputs.fluid_mode,
+            other_fluid_increment_m: inputs.other_fluid_increment_m,
+            fluid_body_force_n_m3: inputs.fluid_body_force_n_m3,
+            port_pressure_pa: inputs.port_pressure_pa,
+            old_port_pressure_pa: inputs.old_port_pressure_pa,
+            port_traction_offsets: inputs.port_traction_offsets,
+            old_external_solid_force_n: inputs.old_external_solid_force_n,
+            new_external_solid_force_n: inputs.new_external_solid_force_n,
+        };
+        let step = trial_hyperelastic_step_warm_extended_inspected(
+            interface,
+            old_fluid,
+            old_solid,
+            dt,
+            step_inputs,
+            options,
+            |observation| observe_iteration(index, observation),
+            |observation| observe_solid(index, observation),
+            cancelled,
+        )?;
+        observe_step(index, old_solid, &step)?;
+        if index < steps {
+            let model = step.endpoint_model(cancelled)?;
+            let fluid = step.bind_fluid(&model)?;
+            advance(
+                interface,
+                &fluid,
+                step.solid(),
+                dt,
+                inputs,
+                options,
+                index + 1,
+                steps,
+                observe_iteration,
+                observe_solid,
+                observe_step,
+                cancelled,
+            )?;
+        }
+        Ok(())
+    }
+    advance(
+        interface,
+        old_fluid,
+        old_solid,
+        dt,
+        &inputs,
+        options,
+        1,
+        steps,
+        &mut observe_iteration,
+        &mut observe_solid,
+        &mut observe_step,
+        &cancelled,
+    )
+}
+
 /// Run a standalone FSI trial with a coplanar-reference mortar. The caller
 /// supplies a consistent old state and must choose gap, normal and work
 /// limits. Circulation has separate mortar trial, run and template-bound

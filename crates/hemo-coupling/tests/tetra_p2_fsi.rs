@@ -614,6 +614,186 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             }));
         }
     }
+    let mut times = Vec::new();
+    let mut iteration_counts = [0usize; 5];
+    let mut solid_counts = [0usize; 5];
+    let mut previous_state: Option<[Vec<[f64; 3]>; 4]> = None;
+    tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        inputs(),
+        options,
+        5,
+        |index, _| {
+            iteration_counts[index - 1] += 1;
+            Ok(())
+        },
+        |index, _| {
+            solid_counts[index - 1] += 1;
+            Ok(())
+        },
+        |index, previous, step| {
+            assert_eq!(index, times.len() + 1);
+            assert!((previous.time_s() - (index - 1) as f64 * 0.01).abs() < 1e-14);
+            assert!((step.solid().time_s() - index as f64 * 0.01).abs() < 1e-14);
+            if let Some(state) = &previous_state {
+                assert_eq!(previous.displacement_m(), state[0]);
+                assert_eq!(previous.velocity_m_s(), state[1]);
+                assert_eq!(previous.acceleration_m_s2(), state[2]);
+                assert_eq!(previous.force_n(), state[3]);
+            }
+            previous_state = Some([
+                step.solid().displacement_m().to_vec(),
+                step.solid().velocity_m_s().to_vec(),
+                step.solid().acceleration_m_s2().to_vec(),
+                step.solid().force_n().to_vec(),
+            ]);
+            times.push(step.solid().time_s());
+            Ok(())
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(times.len(), 5);
+    assert!(iteration_counts.iter().all(|&n| n > 0));
+    assert_eq!(iteration_counts, solid_counts);
+    for steps in [0, 6] {
+        assert!(matches!(
+            tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                options,
+                steps,
+                |_, _| Ok(()),
+                |_, _| Ok(()),
+                |_, _, _| Ok(()),
+                || false,
+            ),
+            Err(Error::InvalidInput("FSI sequence options or varying loads"))
+        ));
+    }
+    let mut varying = inputs();
+    varying.new_external_solid_force_n = &bad_force;
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            varying,
+            options,
+            2,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::InvalidInput("FSI sequence options or varying loads"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            Options {
+                maximum_sparse_work: u64::MAX,
+                ..options
+            },
+            2,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::ResourceLimit("FSI sequence work"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _| Ok(()),
+            || true,
+        ),
+        Err(Error::Cancelled)
+    ));
+    let mut accepted_after_iteration_error = false;
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            options,
+            1,
+            |_, _| Err(Error::Cancelled),
+            |_, _| Ok(()),
+            |_, _, _| {
+                accepted_after_iteration_error = true;
+                Ok(())
+            },
+            || false,
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert!(!accepted_after_iteration_error);
+    let mut varying_pressure = inputs();
+    varying_pressure.old_port_pressure_pa = Some(&zero_pressure);
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            varying_pressure,
+            options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::InvalidInput("FSI sequence options or varying loads"))
+    ));
+    let mut observed = 0;
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            options,
+            2,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _| {
+                observed += 1;
+                if observed == 2 {
+                    Err(Error::Cancelled)
+                } else {
+                    Ok(())
+                }
+            },
+            || false,
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(observed, 2);
     assert_eq!(old_solid.time_s(), 0.);
     assert_eq!(old_fluid.time_s(), 0.);
     if let Some(path) = trace_path {
