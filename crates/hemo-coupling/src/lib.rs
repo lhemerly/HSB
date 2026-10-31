@@ -3,6 +3,10 @@
 pub mod circulation_checkpoint;
 #[cfg(feature = "elastic-cavity")]
 pub mod elastic_cavity;
+#[cfg(all(feature = "external-svzerod", target_os = "linux"))]
+pub mod external_svzerod_network;
+#[cfg(all(feature = "external-svzerod", target_os = "linux"))]
+pub mod external_svzerod_rcr;
 pub mod multiport;
 #[cfg(feature = "pressure-channel")]
 pub mod pressure_reservoir;

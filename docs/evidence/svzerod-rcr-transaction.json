@@ -1,0 +1,426 @@
+{
+  "base_commit": "c2b04f33ee9ed27df97cfc314926ea73213d172a",
+  "cxx_version": "g++ (GCC) 16.2.1 20260810",
+  "limitations": [
+    "One short synthetic single-port 1D to open RCR case, with no physical or clinical outcome validation.",
+    "Fixed spatial grid and short temporal comparison do not establish asymptotic order, spatial convergence or whole-cycle behavior.",
+    "Native process is not a security sandbox; unit and artifact provenance remain caller responsibilities.",
+    "No 3D FSI coupling, patient-data lifecycle, checkpoint/restart or general native rollback guarantee.",
+    "The refinement audit rechecks reported per-window residuals and independently recomputes final field differences; it does not independently reassemble every 1D step."
+  ],
+  "log_sha256": {
+    "svzerod-coupled-network-audit-tests-v2.log": "d10ffbd9f0faa72cd6837063279524e199b59fbc3d035051302a1e8dbc4b36ad",
+    "svzerod-coupling-clippy-all-v2.log": "d8e9aaa5b89ab51494116b101d23ecc085b6a6df077b88661be411486e693348",
+    "svzerod-coupling-full-tests-v3.log": "2fd8e8cf15102c86a1c5835909b83f7187580851905a43cc51c9988a09d4605b",
+    "svzerod-coupling-msrv-real-v4.log": "54af9418c58da10c175bcf53171e0a6090dbe37546a072c43820546886f25aee",
+    "svzerod-coupling-msrv-unit-v4.log": "16ab3bf1c31579e1ccce452843bf8bd89995737f39d2bcf3b6eb0a109eb54cab",
+    "svzerod-coupling-real-v3.log": "9c952850a6b5d7ce036c2ef58eba79b2190ff321ba59e7bc0f0147fea96169c7",
+    "svzerod-network-temporal-audit-tests-v2.log": "c346f1228fe88f4ab3cb336ffa610dc3a34ec7c7bb7d05df7a1c222f2d928881",
+    "svzerod-rcr-worker-build-v4.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "msrv_rust_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "native_build_receipt_sha256": "f1c9a50f14a5246d1c8c7e1d7d748bb1cac47ab4756437a61fd99328c9aff76a",
+  "native_library_sha256": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3",
+  "native_worker_sha256": "8a6783657130c1d452e64edb7ec08eea07ed8cc35eb9f320ee6f233376742a76",
+  "network_audit": {
+    "checks": {
+      "combined_balance": true,
+      "continuity": true,
+      "interface_flow": true,
+      "interface_volume": true,
+      "network_balance": true,
+      "pressure_relation": true,
+      "rcr_exact": true,
+      "reported_residuals": true,
+      "time": true,
+      "work_bounds": true
+    },
+    "windows": [
+      {
+        "capacitor_relative_error": 1.0373862272794418e-11,
+        "combined_balance": -4.922597586412774e-15,
+        "endpoint_flow_error": 1.0107168496854e-10,
+        "exact_capacitor_pressure": 9994.726714728999,
+        "exchange_volume_error": 5.0781242756216e-15,
+        "network_balance": 8.116196e-22,
+        "time_end": 0.0001
+      },
+      {
+        "capacitor_relative_error": 2.3554440437177677e-14,
+        "combined_balance": -5.08035679800704e-15,
+        "endpoint_flow_error": -1.17607335327e-12,
+        "exact_capacitor_pressure": 9989.462411028584,
+        "exchange_volume_error": 5.080004855127e-15,
+        "network_balance": 1.001416e-21,
+        "time_end": 0.0002
+      }
+    ]
+  },
+  "network_trace": [
+    {
+      "iterations": 9,
+      "network_attempts": 1,
+      "network_balance": 1.128240428192518e-21,
+      "network_steps": 1,
+      "network_volume_end": 9.999995453987812e-06,
+      "network_volume_out": 4.5460121918116196e-12,
+      "network_volume_start": 1.0000000000000003e-05,
+      "pc_end": 9994.726714832683,
+      "pc_start": 10000.0,
+      "port_flow_end": 9.09197530356885e-08,
+      "port_flow_start": 0.0,
+      "pressure_end": 9995.453264283487,
+      "pressure_start": 10000.0,
+      "q_end": 9.081868135071996e-08,
+      "q_start": 0.0,
+      "reported_combined_balance": -4.922596825582752e-15,
+      "reported_flow_error": 1.0107168496854677e-10,
+      "reported_volume_error": 5.078124275621562e-15,
+      "time_end": 0.0001,
+      "time_start": 0.0
+    },
+    {
+      "iterations": 9,
+      "network_attempts": 1,
+      "network_balance": 5.842787025594043e-22,
+      "network_steps": 1,
+      "network_volume_end": 9.99998182643504e-06,
+      "network_volume_out": 1.3627552773001416e-11,
+      "network_volume_start": 9.999995453987812e-06,
+      "pc_end": 9989.462411028348,
+      "pc_start": 9994.726714832683,
+      "port_flow_end": 1.8162959793885255e-07,
+      "port_flow_start": 9.09197530356885e-08,
+      "pressure_end": 9990.915457220446,
+      "pressure_start": 9995.453264283487,
+      "q_end": 1.8163077401220582e-07,
+      "q_start": 9.081868135071996e-08,
+      "reported_combined_balance": -5.080356245479e-15,
+      "reported_flow_error": -1.1760733532692886e-12,
+      "reported_volume_error": 5.080004855125513e-15,
+      "time_end": 0.0002,
+      "time_start": 0.0001
+    }
+  ],
+  "refinement_audit": {
+    "checks": {
+      "reduction": true,
+      "reported": true,
+      "thresholds": true,
+      "time": true,
+      "window_gates": true
+    },
+    "metrics": {
+      "area_coarse": 3.251245059e-07,
+      "area_fine": 1.811272876e-07,
+      "flow_coarse": 0.009202653941983779,
+      "flow_fine": 0.0051258973809648785,
+      "pc_coarse": 9.441701288472374e-10,
+      "pc_fine": 3.0005999125842213e-10
+    },
+    "scales": {
+      "area": 0.0001,
+      "capacitor_pressure": 9989.462398599158,
+      "flow": 1.7666728344715468e-08
+    }
+  },
+  "refinement_initial_failure": {
+    "first_failure_log_sha256": "8c8e1810ef2213aa16ca7638870de4c0978fa4cc55c89eb8f34f3445e6c913bc",
+    "observed_flow_m3_s": -2.273736754432319e-20,
+    "previous_guard_m3_s": 1e-20,
+    "protocol_log_sha256": "cd759d4653dccfc7f5e95396a13a3d387540da667140f5773dc8979429caba6c",
+    "protocol_wrapper_sha256": "f4876fa3c55c5390e7d6886703d34aa54cf2bd17ce93adfe123015648d1006e0",
+    "reason": "relative-only endpoint flow guard rejected zero-flow numerical roundoff",
+    "requested_flow_m3_s": 0.0,
+    "source_snapshot_sha256": {
+      "crates/hemo-coupling/Cargo.toml": "52f113a1a1d908e2036f519be0c80b813776be1f647c48291b6ef63534d46166",
+      "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "633979ecae548e6bd6e34cb40b39d9ca643a7c7b66c31f9a72097fbd988f0d3e",
+      "crates/hemo-coupling/src/external_svzerod_network.rs": "a3f326563dcf1ba45eaf241354f20cd8e7fe01188bf1447aefe49aff48e60a95",
+      "crates/hemo-coupling/src/external_svzerod_rcr.rs": "794f240f7465b0a37c5e2dc91ed38dc06de11d70734c90053882413b4e107b3f",
+      "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "7aedd190678def3ad5003b22073b8d027a147afd71f5f130ac0ae088987d5c75"
+    },
+    "split_diagnostic_log_sha256": "be3a2acdad3d2f657330768d597a2e449a098b7cad07d5893dce25a780a848d9",
+    "status": "failed",
+    "subsequent_fix": "added pressure/resistance-scaled floating-point allowance, retained original coupling and refinement gates"
+  },
+  "refinement_trace": {
+    "area_coarse": 3.2512450590387217e-07,
+    "area_fine": 1.8112728764757557e-07,
+    "flow_coarse": 0.009202653941983777,
+    "flow_fine": 0.005125897380964891,
+    "pc_coarse": 9.441700383208275e-10,
+    "pc_fine": 3.0005999721846974e-10,
+    "runs": [
+      {
+        "areas": [
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          9.999994999908474e-05,
+          9.99964152879223e-05
+        ],
+        "capacitor_pressure": 9989.462411028348,
+        "flows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.5000262779215025e-10,
+          1.7919666514480596e-08
+        ],
+        "steps": 2,
+        "time": 0.0002,
+        "windows": [
+          {
+            "flow_error": 1.0107168496854677e-10,
+            "iterations": 9,
+            "network_balance": 1.128240428192518e-21,
+            "volume_error": 5.078124275621562e-15
+          },
+          {
+            "flow_error": -1.1760733532692886e-12,
+            "iterations": 9,
+            "network_balance": 5.842787025594043e-22,
+            "volume_error": 5.080004855125513e-15
+          }
+        ]
+      },
+      {
+        "areas": [
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          9.999999999588402e-05,
+          9.999999906450371e-05,
+          9.999991748663415e-05,
+          9.999644777511855e-05
+        ],
+        "capacitor_pressure": 9989.462401596596,
+        "flows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          2.0579859724842807e-14,
+          4.677135836781891e-12,
+          4.125834150356026e-10,
+          1.7757286181267863e-08
+        ],
+        "steps": 4,
+        "time": 0.0002,
+        "windows": [
+          {
+            "flow_error": 2.8893433857737513e-10,
+            "iterations": 7,
+            "network_balance": 2.890903344612633e-22,
+            "volume_error": 7.224936445065693e-15
+          },
+          {
+            "flow_error": 2.7571317625216394e-12,
+            "iterations": 7,
+            "network_balance": 5.081324458679933e-22,
+            "volume_error": 7.29808315573051e-15
+          },
+          {
+            "flow_error": 2.8541456070573995e-10,
+            "iterations": 7,
+            "network_balance": -3.229372888130974e-22,
+            "volume_error": 7.213625950796453e-15
+          },
+          {
+            "flow_error": 5.508086534760798e-12,
+            "iterations": 7,
+            "network_balance": 5.176955100102873e-22,
+            "volume_error": 7.285008213068228e-15
+          }
+        ]
+      },
+      {
+        "areas": [
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          0.0001,
+          9.999999999999915e-05,
+          9.999999999982928e-05,
+          9.999999997842528e-05,
+          9.999999819460658e-05,
+          9.999989998965108e-05,
+          9.999646588784731e-05
+        ],
+        "capacitor_pressure": 9989.462398599158,
+        "flows": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.2467984372452549e-20,
+          4.310657656816259e-18,
+          8.534758127682781e-16,
+          1.0787689467477315e-13,
+          9.026130730922146e-12,
+          5.000833847134617e-10,
+          1.7666728344715468e-08
+        ],
+        "steps": 8,
+        "time": 0.00020000000000000004,
+        "windows": [
+          {
+            "flow_error": 3.445169550209183e-10,
+            "iterations": 6,
+            "network_balance": 1.400687236435909e-21,
+            "volume_error": 4.306562119720418e-15
+          },
+          {
+            "flow_error": 8.828186674582007e-12,
+            "iterations": 6,
+            "network_balance": 5.753823710324287e-22,
+            "volume_error": 4.417191437377078e-15
+          },
+          {
+            "flow_error": 3.355793772545304e-10,
+            "iterations": 6,
+            "network_balance": -5.561331552030773e-22,
+            "volume_error": 4.305728710750368e-15
+          },
+          {
+            "flow_error": 1.7196879333174616e-11,
+            "iterations": 6,
+            "network_balance": -2.4629476414383292e-21,
+            "volume_error": 4.410561853101847e-15
+          },
+          {
+            "flow_error": 3.270967786762678e-10,
+            "iterations": 6,
+            "network_balance": 4.0912264239580385e-21,
+            "volume_error": 4.304722804124455e-15
+          },
+          {
+            "flow_error": 2.513213150216048e-11,
+            "iterations": 6,
+            "network_balance": -3.2516417372877666e-21,
+            "volume_error": 4.404058217648592e-15
+          },
+          {
+            "flow_error": 3.1904836343773014e-10,
+            "iterations": 6,
+            "network_balance": -4.234647748388656e-22,
+            "volume_error": 4.303555888769383e-15
+          },
+          {
+            "flow_error": 3.2658664708828617e-11,
+            "iterations": 6,
+            "network_balance": 1.8976161408884342e-21,
+            "volume_error": 4.397676724899912e-15
+          }
+        ]
+      }
+    ]
+  },
+  "repository_source_sha256": {
+    "Cargo.lock": "018e1081fc979a28f1067e14d098179841651f1fcd952f1538e82b9c6c6df68c",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "crates/hemo-coupling/Cargo.toml": "52f113a1a1d908e2036f519be0c80b813776be1f647c48291b6ef63534d46166",
+    "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "633979ecae548e6bd6e34cb40b39d9ca643a7c7b66c31f9a72097fbd988f0d3e",
+    "crates/hemo-coupling/src/external_svzerod_network.rs": "a3f326563dcf1ba45eaf241354f20cd8e7fe01188bf1447aefe49aff48e60a95",
+    "crates/hemo-coupling/src/external_svzerod_rcr.rs": "8b21dd97090ec772f26298bd0dc59339a644206f3a473963637e431b036ee0f6",
+    "crates/hemo-coupling/src/lib.rs": "74f596c39073ba27f49a5dffca7ebc6dbdf398b9d34412ee9d9b372ba85c2f07",
+    "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "984755a477810215543bc253e4ffd4a896ad5b98d6f99d38c968796698953673",
+    "crates/hemo-solver-1d/src/dynamics.rs": "c02f0acd502c84a966e2c39788cb6765b15d4aeddc0685b7352d957dc7cca447",
+    "crates/hemo-solver-1d/src/lib.rs": "443800ae1ea72e080d7fb79c3f7b4414ca2e4a257c42e6fb7971507f5888a9c6",
+    "crates/hemo-solver-1d/src/network.rs": "cebf46e903f6d008e3d4d1189cfd2c58dcd888a5b17a5fed341684cd71652148",
+    "docs/evidence/svzerod-native-coupling.json": "f1c9a50f14a5246d1c8c7e1d7d748bb1cac47ab4756437a61fd99328c9aff76a",
+    "docs/svzerod-rcr-transaction-plan.md": "30ff20ef28257ddbe8d3e306611bcc0f47b85dd7e050bb64b80bac56ce23d22d",
+    "scripts/audit_svzerod_rcr_network.py": "2c49ccbd1459630d166cbbeaa82227f4d44d3cf3db1cd77fb4b7be8d6a65a3ac",
+    "scripts/audit_svzerod_rcr_refinement.py": "8454b8256e98bb3ebf19b093e100acaa1c1c5baf521e83c1de40566ad3ca327c",
+    "scripts/test_audit_svzerod_rcr_network.py": "4627448b409b4600613733b267a58ed5558780bfbea632eb643aafd16b45e30d",
+    "scripts/test_audit_svzerod_rcr_refinement.py": "b038919488fa820cc4a307b78634cc4bc491d70dde2e5436a14d91819c5ca9e9"
+  },
+  "schema": "heart-svzerod-rcr-transaction-v1",
+  "scope": "experimental one-port 1D and external 0D synthetic coupling, not clinical validation",
+  "stable_rust_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "status": "passed_after_guard_correction",
+  "verification": {
+    "clippy": "all targets passed with existing collapsible_if and needless_range_loop categories allowed",
+    "format": "cargo fmt --all -- --check passed",
+    "independent_decimal_audits_and_mutations": "passed",
+    "msrv_real_tests_passed": 4,
+    "msrv_unit_tests_passed": 5,
+    "stable_and_msrv_traces_identical": true,
+    "stable_ignored_real_tests_run_and_passed": 4,
+    "stable_package_tests_passed": 40
+  }
+}

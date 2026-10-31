@@ -43,7 +43,13 @@ solvers, and caller-declared units are not validated or converted.
 The separate [native interface experiment](svzerod-native-interface-plan.md)
 built upstream source and reproduced one RCR trial after restoring state,
 derivative and input parameters. Two committed windows agree with an analytic
-RCR reference. ABI, lifecycle, broader rollback and Heart coupling remain open.
+RCR reference. ABI compatibility, production lifecycle and broader rollback remain open.
+An opt-in [single-port 1D exchange](svzerod-rcr-transaction-plan.md) now
+connects a Heart network to an external RCR worker with bounded trial,
+rejection and commit behavior. Two synthetic windows passed interface and
+independent balance checks. A short fixed-mesh temporal comparison passed after
+correcting a zero-flow roundoff guard; spatial refinement, multicycle and 3D
+coupling remain open.
 The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the

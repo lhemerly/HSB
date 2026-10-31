@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
+external-svzerod = ["dep:sha2"]
 pressure-channel = ["dep:hemo-solver-3d", "dep:sha2"]
 pressure-channel-gpu = ["pressure-channel", "hemo-solver-3d/gpu"]
 voxel-geometry = ["pressure-channel", "dep:hemo-geom"]
@@ -231,4 +232,12 @@ required-features = ["p2-fsi-circulation"]
 
 [[example]]
 name = "objective_active_cycle"
+required-features = ["p2-fsi-circulation"]
+
+[[example]]
+name = "active_matching_cycle"
+required-features = ["p2-fsi-circulation"]
+
+[[example]]
+name = "hyperelastic_objective_active_cycle"
 required-features = ["p2-fsi-circulation"]
