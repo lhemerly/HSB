@@ -42,6 +42,11 @@ initial algebraic fields differed and whole-trajectory agreement is unproven.
 A separate [stage-aligned comparison](svzerod-four-chamber-stage-comparison-plan.md)
 reduced the original-grid mitral difference in a prospective diagnostic, but
 does not reverse the failed endpoint gate or validate the initial mismatch.
+A [first-cycle stage diagnostic](svzerod-four-chamber-startup-stage-plan.md)
+passed its informed comparison gates, with a maximum field-peak-normalized
+stage difference of 0.459%. The largest endpoint difference after the first
+four steps was 1.804%; the unequal initial algebraic values and failed
+final-cycle endpoint gate remain unresolved.
 An exploratory [startup diagnostic](svzerod-four-chamber-startup.md) found
 that the external probe's initial endpoint pressures do not match its chamber
 laws at the reported volumes; direct matching requires further work.

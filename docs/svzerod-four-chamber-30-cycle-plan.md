@@ -77,6 +77,8 @@ outside the checkout and can be regenerated. The optional third argument of
 the Heart example selects 1, 3 or 30 cycles; omitting it preserves the previous
 three-cycle behavior. A subsequent [stage-aligned comparison](svzerod-four-chamber-stage-comparison-plan.md)
 reduces the observed mitral difference at matched intermediate times without
-changing this endpoint verdict. This study's receipt binds the earlier plan
+changing this endpoint verdict. A separate [first-cycle stage diagnostic](svzerod-four-chamber-startup-stage-plan.md)
+investigates the early trajectory without resolving the initial algebraic
+mismatch. This study's receipt binds the earlier plan
 and example source. This remains a numerical research case with unverified
 physical units, not clinical evidence.
