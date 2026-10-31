@@ -5,6 +5,7 @@ pub mod comparison;
 pub mod policy;
 pub mod record;
 pub mod store;
+pub mod study;
 
 pub use checkpoint::{
     Checkpoint, CheckpointLease, CheckpointOwnership, CheckpointReceipt, CheckpointStore,

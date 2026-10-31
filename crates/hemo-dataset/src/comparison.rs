@@ -53,7 +53,7 @@ impl DeidentifiedPair {
     pub fn candidate(&self) -> &DeidentifiedCase {
         &self.candidate
     }
-    fn recover(bytes: &[u8]) -> Result<Self, StoreError> {
+    pub(crate) fn recover(bytes: &[u8]) -> Result<Self, StoreError> {
         #[derive(Deserialize)]
         #[serde(deny_unknown_fields)]
         struct Stored {
@@ -230,13 +230,12 @@ impl FilePairJournal {
             owner: PairJournalOwnership::default(),
         })
     }
-}
-impl PairJournal for FilePairJournal {
-    fn claim_coordinator(&self) -> Result<PairJournalLease, StoreError> {
-        self.owner.claim()
-    }
-    fn stage(&self, pair: &DeidentifiedPair) -> Result<PairReceipt, StoreError> {
-        let (bytes, receipt) = pair.bytes_and_receipt()?;
+
+    /// Shared immutable private-record mechanics for pair and study journals.
+    pub(crate) fn stage_bytes(&self, id: Uuid, bytes: &[u8]) -> Result<(), StoreError> {
+        if bytes.len() as u64 > MAX_RECORD_BYTES {
+            return Err(StoreError::SizeLimit);
+        }
         let temporary = self
             .files
             .directory
@@ -250,13 +249,13 @@ impl PairJournal for FilePairJournal {
         }
         let mut file = options.open(&temporary)?;
         let _cleanup = TemporaryPath(temporary.clone());
-        file.write_all(&bytes)?;
+        file.write_all(bytes)?;
         file.sync_all()?;
         drop(file);
-        match fs::hard_link(&temporary, self.files.record_path(pair.id())) {
+        match fs::hard_link(&temporary, self.files.record_path(id)) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                if self.files.read_raw_json(pair.id())? != bytes {
+                if self.files.read_raw_json(id)? != bytes {
                     return Err(StoreError::Conflict);
                 }
             }
@@ -265,6 +264,20 @@ impl PairJournal for FilePairJournal {
         fs::remove_file(&temporary)?;
         #[cfg(unix)]
         File::open(&self.files.directory)?.sync_all()?;
+        Ok(())
+    }
+
+    pub(crate) fn load_bytes(&self, id: Uuid) -> Result<Vec<u8>, StoreError> {
+        self.files.read_raw_json(id)
+    }
+}
+impl PairJournal for FilePairJournal {
+    fn claim_coordinator(&self) -> Result<PairJournalLease, StoreError> {
+        self.owner.claim()
+    }
+    fn stage(&self, pair: &DeidentifiedPair) -> Result<PairReceipt, StoreError> {
+        let (bytes, receipt) = pair.bytes_and_receipt()?;
+        self.stage_bytes(pair.id(), &bytes)?;
         Ok(receipt)
     }
     fn load(&self, id: Uuid) -> Result<DeidentifiedPair, StoreError> {

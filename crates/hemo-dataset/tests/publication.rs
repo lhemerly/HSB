@@ -478,6 +478,341 @@ fn open_existing_never_creates_missing_dataset() {
 }
 
 #[test]
+fn study_recovers_from_uncertain_pair_staging() {
+    use hemo_dataset::{comparison::*, study::*};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    struct FaultPairJournal {
+        inner: FilePairJournal,
+        id: uuid::Uuid,
+        fail: AtomicBool,
+        after_write: bool,
+    }
+    impl PairJournal for FaultPairJournal {
+        fn claim_coordinator(&self) -> std::result::Result<PairJournalLease, StoreError> {
+            self.inner.claim_coordinator()
+        }
+        fn stage(&self, pair: &DeidentifiedPair) -> std::result::Result<PairReceipt, StoreError> {
+            if pair.id() == self.id && self.fail.swap(false, Ordering::SeqCst) {
+                if self.after_write {
+                    self.inner.stage(pair)?;
+                }
+                return Err(std::io::Error::from(std::io::ErrorKind::Interrupted).into());
+            }
+            self.inner.stage(pair)
+        }
+        fn load(&self, id: uuid::Uuid) -> std::result::Result<DeidentifiedPair, StoreError> {
+            self.inner.load(id)
+        }
+        fn list(
+            &self,
+            after: Option<uuid::Uuid>,
+            limit: usize,
+        ) -> std::result::Result<Vec<uuid::Uuid>, StoreError> {
+            self.inner.list(after, limit)
+        }
+    }
+    for failure_index in 0..2 {
+        for after_write in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let new_pair = || {
+                DeidentifiedPair::new(
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                )
+                .unwrap()
+            };
+            let study = DeidentifiedStudy::new(vec![new_pair(), new_pair()]).unwrap();
+            let studies = FileStudyJournal::open(root.path().join("studies")).unwrap();
+            let pairs = FaultPairJournal {
+                inner: FilePairJournal::open(root.path().join("pairs")).unwrap(),
+                id: study.pairs()[failure_index].id(),
+                fail: AtomicBool::new(true),
+                after_write,
+            };
+            let dataset = FileDataset::open(root.path().join("public")).unwrap();
+            assert!(matches!(
+                publish_study(&studies, &pairs, &dataset, &study),
+                Err(StoreError::Io(_))
+            ));
+            assert_eq!(studies.list(None, 10).unwrap(), vec![study.id()]);
+            assert_eq!(dataset.list(None, 10).unwrap().len(), 2 * failure_index);
+            let receipt = recover_study(&studies, &pairs, &dataset, study.id()).unwrap();
+            assert_eq!(receipt.pairs.len(), 2);
+            assert_eq!(dataset.list(None, 10).unwrap().len(), 4);
+            assert_eq!(
+                recover_study(&studies, &pairs, &dataset, study.id()).unwrap(),
+                receipt
+            );
+        }
+    }
+}
+
+#[test]
+fn study_recovers_after_staging_acknowledgment_is_lost() {
+    use hemo_dataset::{comparison::*, study::*};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    struct FaultStudyJournal {
+        inner: FileStudyJournal,
+        fail: AtomicBool,
+    }
+    impl StudyJournal for FaultStudyJournal {
+        fn claim_coordinator(&self) -> std::result::Result<PairJournalLease, StoreError> {
+            self.inner.claim_coordinator()
+        }
+        fn stage(
+            &self,
+            study: &DeidentifiedStudy,
+        ) -> std::result::Result<StudyReceipt, StoreError> {
+            let receipt = self.inner.stage(study)?;
+            if self.fail.swap(false, Ordering::SeqCst) {
+                return Err(std::io::Error::from(std::io::ErrorKind::Interrupted).into());
+            }
+            Ok(receipt)
+        }
+        fn load(&self, id: uuid::Uuid) -> std::result::Result<DeidentifiedStudy, StoreError> {
+            self.inner.load(id)
+        }
+        fn list(
+            &self,
+            after: Option<uuid::Uuid>,
+            limit: usize,
+        ) -> std::result::Result<Vec<uuid::Uuid>, StoreError> {
+            self.inner.list(after, limit)
+        }
+    }
+    let root = tempfile::tempdir().unwrap();
+    let pair = DeidentifiedPair::new(
+        StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+        StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+    )
+    .unwrap();
+    let study = DeidentifiedStudy::new(vec![pair]).unwrap();
+    let studies = FaultStudyJournal {
+        inner: FileStudyJournal::open(root.path().join("study")).unwrap(),
+        fail: AtomicBool::new(true),
+    };
+    let pairs = FilePairJournal::open(root.path().join("pairs")).unwrap();
+    let dataset = FileDataset::open(root.path().join("public")).unwrap();
+    assert!(matches!(
+        publish_study(&studies, &pairs, &dataset, &study),
+        Err(StoreError::Io(_))
+    ));
+    assert_eq!(dataset.list(None, 10).unwrap().len(), 0);
+    assert_eq!(pairs.list(None, 10).unwrap().len(), 0);
+    assert_eq!(studies.list(None, 10).unwrap(), vec![study.id()]);
+    assert_eq!(
+        recover_study(&studies, &pairs, &dataset, study.id())
+            .unwrap()
+            .study
+            .study_id,
+        study.id()
+    );
+}
+
+#[test]
+fn study_journal_recovers_after_every_uncertain_case_write() {
+    use hemo_dataset::{comparison::*, study::*};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    struct FaultDataset {
+        inner: FileDataset,
+        failed_id: uuid::Uuid,
+        fail: AtomicBool,
+        after_write: bool,
+    }
+    impl DatasetRepository for FaultDataset {
+        fn put(&self, case: &DeidentifiedCase) -> std::result::Result<Receipt, StoreError> {
+            if case.id() == self.failed_id && self.fail.swap(false, Ordering::SeqCst) {
+                if self.after_write {
+                    self.inner.put(case)?;
+                }
+                return Err(std::io::Error::from(std::io::ErrorKind::Interrupted).into());
+            }
+            self.inner.put(case)
+        }
+        fn get_json(&self, id: uuid::Uuid) -> std::result::Result<Vec<u8>, StoreError> {
+            self.inner.get_json(id)
+        }
+        fn list(
+            &self,
+            after: Option<uuid::Uuid>,
+            limit: usize,
+        ) -> std::result::Result<Vec<uuid::Uuid>, StoreError> {
+            self.inner.list(after, limit)
+        }
+    }
+    for fail_index in 0..4 {
+        for after_write in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let new_pair = || {
+                DeidentifiedPair::new(
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                )
+                .unwrap()
+            };
+            let study = DeidentifiedStudy::new(vec![new_pair(), new_pair()]).unwrap();
+            let ids: Vec<_> = study
+                .pairs()
+                .iter()
+                .flat_map(|p| [p.baseline().id(), p.candidate().id()])
+                .collect();
+            let studies = FileStudyJournal::open(root.path().join("studies")).unwrap();
+            let pairs = FilePairJournal::open(root.path().join("pairs")).unwrap();
+            let dataset = FaultDataset {
+                inner: FileDataset::open(root.path().join("public")).unwrap(),
+                failed_id: ids[fail_index],
+                fail: AtomicBool::new(true),
+                after_write,
+            };
+            assert!(matches!(
+                publish_study(&studies, &pairs, &dataset, &study),
+                Err(StoreError::Io(_))
+            ));
+            assert_eq!(studies.list(None, 10).unwrap(), vec![study.id()]);
+            assert_eq!(
+                dataset.list(None, 10).unwrap().len(),
+                fail_index + usize::from(after_write)
+            );
+            assert_eq!(studies.load(study.id()).unwrap().pairs().len(), 2);
+            drop(studies);
+            drop(pairs);
+            let studies = FileStudyJournal::open(root.path().join("studies")).unwrap();
+            let pairs = FilePairJournal::open(root.path().join("pairs")).unwrap();
+            let receipt = recover_study(&studies, &pairs, &dataset, study.id()).unwrap();
+            assert_eq!(receipt.study.study_id, study.id());
+            assert_eq!(receipt.pairs.len(), 2);
+            for (i, pair) in receipt.pairs.iter().enumerate() {
+                assert_eq!(pair.pair.pair_id, study.pairs()[i].id());
+                assert_eq!(pair.baseline.case_id, ids[2 * i]);
+                assert_eq!(pair.candidate.case_id, ids[2 * i + 1]);
+            }
+            assert_eq!(
+                recover_study(&studies, &pairs, &dataset, study.id()).unwrap(),
+                receipt
+            );
+            assert_eq!(dataset.list(None, 10).unwrap().len(), 4);
+        }
+    }
+}
+
+#[test]
+fn study_journal_rejects_collisions_and_corrupt_records() {
+    use hemo_dataset::{comparison::*, study::*};
+    let root = tempfile::tempdir().unwrap();
+    let a = StructuredDeidentifier.deidentify(&fixture()).unwrap();
+    let b = StructuredDeidentifier.deidentify(&fixture()).unwrap();
+    let c = StructuredDeidentifier.deidentify(&fixture()).unwrap();
+    let pair = DeidentifiedPair::new(a.clone(), b).unwrap();
+    assert!(matches!(
+        DeidentifiedStudy::new(vec![]),
+        Err(StoreError::InvalidRecord)
+    ));
+    assert!(matches!(
+        DeidentifiedStudy::new(vec![pair.clone(), pair.clone()]),
+        Err(StoreError::InvalidRecord)
+    ));
+    assert!(matches!(
+        DeidentifiedStudy::new(vec![pair.clone(), DeidentifiedPair::new(a, c).unwrap()]),
+        Err(StoreError::InvalidRecord)
+    ));
+    assert!(matches!(
+        DeidentifiedStudy::new(vec![pair.clone(); MAX_STUDY_PAIRS + 1]),
+        Err(StoreError::InvalidRecord)
+    ));
+    let study = DeidentifiedStudy::new(vec![pair]).unwrap();
+    let journal = FileStudyJournal::open(root.path()).unwrap();
+    assert!(matches!(
+        FileStudyJournal::open(root.path()),
+        Err(StoreError::Busy)
+    ));
+    let lease = journal.claim_coordinator().unwrap();
+    assert!(matches!(journal.claim_coordinator(), Err(StoreError::Busy)));
+    drop(lease);
+    let receipt = stage_study_verified(&journal, &study).unwrap();
+    assert_eq!(stage_study_verified(&journal, &study).unwrap(), receipt);
+    let path = root.path().join(format!("{}.json", study.id()));
+    let original = std::fs::read(&path).unwrap();
+    let mut altered: Value = serde_json::from_slice(&original).unwrap();
+    altered["unexpected"] = serde_json::json!(true);
+    std::fs::write(&path, serde_json::to_vec(&altered).unwrap()).unwrap();
+    assert!(matches!(
+        journal.load(study.id()),
+        Err(StoreError::InvalidRecord)
+    ));
+    assert!(matches!(journal.stage(&study), Err(StoreError::Conflict)));
+    std::fs::write(&path, &original).unwrap();
+    let mut many: Value = serde_json::from_slice(&original).unwrap();
+    let single = many["pairs"][0].clone();
+    many["pairs"] = Value::Array(vec![single; MAX_STUDY_PAIRS + 1]);
+    std::fs::write(&path, serde_json::to_vec(&many).unwrap()).unwrap();
+    assert!(matches!(
+        journal.load(study.id()),
+        Err(StoreError::InvalidRecord)
+    ));
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_len(16 * 1024 * 1024 + 1)
+        .unwrap();
+    assert!(matches!(
+        journal.load(study.id()),
+        Err(StoreError::SizeLimit)
+    ));
+    std::fs::write(&path, original).unwrap();
+    assert_eq!(stage_study_verified(&journal, &study).unwrap(), receipt);
+    assert!(matches!(journal.list(None, 0), Err(StoreError::SizeLimit)));
+    let maximum = DeidentifiedStudy::new(
+        (0..MAX_STUDY_PAIRS)
+            .map(|_| {
+                DeidentifiedPair::new(
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                    StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+                )
+                .unwrap()
+            })
+            .collect(),
+    )
+    .unwrap();
+    stage_study_verified(&journal, &maximum).unwrap();
+    assert_eq!(
+        journal.load(maximum.id()).unwrap().pairs().len(),
+        MAX_STUDY_PAIRS
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn study_journal_rejects_symlinks_and_uses_private_permissions() {
+    use hemo_dataset::{comparison::*, study::*};
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let root = tempfile::tempdir().unwrap();
+    let study = DeidentifiedStudy::new(vec![
+        DeidentifiedPair::new(
+            StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+            StructuredDeidentifier.deidentify(&fixture()).unwrap(),
+        )
+        .unwrap(),
+    ])
+    .unwrap();
+    let journal = FileStudyJournal::open(root.path()).unwrap();
+    stage_study_verified(&journal, &study).unwrap();
+    let path = root.path().join(format!("{}.json", study.id()));
+    assert_eq!(
+        std::fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    std::fs::remove_file(&path).unwrap();
+    symlink(root.path().join("missing"), &path).unwrap();
+    assert!(matches!(journal.list(None, 10), Err(StoreError::Conflict)));
+    assert!(matches!(
+        journal.load(study.id()),
+        Err(StoreError::Conflict)
+    ));
+    assert!(matches!(journal.stage(&study), Err(StoreError::Conflict)));
+}
+
+#[test]
 fn pair_journal_recovers_partial_or_uncertain_publication_without_changing_ids() {
     use hemo_dataset::comparison::*;
     use std::sync::atomic::{AtomicBool, Ordering};

@@ -590,6 +590,22 @@ fn comparison_study_admission_and_projection_are_all_or_nothing() {
             assert!(!text.contains(&source.id().as_uuid().to_string()));
         }
     }
+    let retained = cases.into_study().unwrap();
+    assert_eq!(retained.pairs().len(), 2);
+    let journal_bytes = serde_json::to_string(&retained).unwrap();
+    assert!(!journal_bytes.contains("PrivateMarker"));
+    assert!(!journal_bytes.contains(&source.id().as_uuid().to_string()));
+    let directory = tempfile::tempdir().unwrap();
+    let studies =
+        hemo_dataset::study::FileStudyJournal::open(directory.path().join("studies")).unwrap();
+    let pairs =
+        hemo_dataset::comparison::FilePairJournal::open(directory.path().join("pairs")).unwrap();
+    let dataset = FileDataset::open(directory.path().join("public")).unwrap();
+    let receipt =
+        hemo_dataset::study::publish_study(&studies, &pairs, &dataset, &retained).unwrap();
+    assert_eq!(receipt.study.study_id, retained.id());
+    assert_eq!(receipt.pairs.len(), 2);
+    assert_eq!(dataset.list(None, 10).unwrap().len(), 4);
     let second = &mut study.scenarios[1].comparison;
     second.source_generation += 1;
     assert!(matches!(

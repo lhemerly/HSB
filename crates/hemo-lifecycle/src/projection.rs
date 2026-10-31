@@ -156,6 +156,20 @@ pub struct ComparisonCases {
 pub struct ComparisonStudyCases {
     pub scenarios: Vec<ComparisonCases>,
 }
+impl ComparisonStudyCases {
+    /// Assign a fresh private study identity and pair identities. This does not
+    /// stage or publish the cases; retain the value for idempotent retries.
+    pub fn into_study(
+        self,
+    ) -> std::result::Result<hemo_dataset::study::DeidentifiedStudy, hemo_dataset::StoreError> {
+        let pairs = self
+            .scenarios
+            .into_iter()
+            .map(ComparisonCases::into_pair)
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        hemo_dataset::study::DeidentifiedStudy::new(pairs)
+    }
+}
 
 /// Project every scenario or return an error without returning partial cases.
 /// Structural checks do not authenticate a caller-supplied study or its ranges.
