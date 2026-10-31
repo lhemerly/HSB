@@ -60,3 +60,17 @@ passed; the momentum audit used the recorded mesh velocities. The [receipt](evid
 hashes the [compressed trace](evidence/pipe-fsi-continuity-step-001-trace.json.gz)
 and reports. This is one checked numerical step, not acceptance of the
 five-step sequence, matching upstream physics, refinement or clinical accuracy.
+
+## Observed second step
+
+The solver accepted step two at iteration 47. The independent [solid and
+interface audit](evidence/pipe-fsi-continuity-step-002-solid-audit.json)
+reconstructed a displacement residual of `9.4815e-10`, below `1e-9`, and
+verified the preceding state link. The [continuity audit](evidence/pipe-fsi-continuity-step-002-continuity-audit.json)
+passed all 8,509 pressure rows, with maximum row-to-limit ratio `0.01537`.
+The [flux](evidence/pipe-fsi-continuity-step-002-flux-audit.json) and
+[momentum](evidence/pipe-fsi-continuity-step-002-momentum-audit.json) checks
+passed; momentum used the recorded mesh velocities. The [receipt](evidence/pipe-fsi-continuity-step-002-result.json)
+hashes the [compressed trace](evidence/pipe-fsi-continuity-step-002-trace.json.gz)
+and reports. These are two checked steps, not acceptance of the five-step
+sequence, matching upstream physics, refinement or clinical accuracy.
