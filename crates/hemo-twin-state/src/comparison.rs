@@ -29,6 +29,7 @@ pub struct ComparisonJob {
     source_twin: TwinId,
     source_revision: RevisionId,
     source_generation: u64,
+    baseline_revision: AnatomyRevision,
     candidate_revision: AnatomyRevision,
     baseline: DigitalTwin,
     candidate: DigitalTwin,
@@ -74,6 +75,7 @@ pub struct ComparisonResult {
     pub source_twin: TwinId,
     pub source_revision: RevisionId,
     pub source_generation: u64,
+    pub baseline_revision: AnatomyRevision,
     pub candidate_revision: AnatomyRevision,
     pub baseline: Arc<SimulationResult>,
     pub candidate: Arc<SimulationResult>,
@@ -94,6 +96,17 @@ impl DigitalTwin {
         engine: &InterventionEngine<'_>,
         actions: &[Intervention],
     ) -> Result<ComparisonJob> {
+        self.prepare_comparison_validated(engine, actions, |_, _| Ok(()))
+    }
+
+    /// Validate both private scenario revisions before reserving or running
+    /// either simulation. The callback has no implicit persistence side effects.
+    pub fn prepare_comparison_validated(
+        &self,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        validate: impl FnOnce(&AnatomyRevision, &AnatomyRevision) -> hemo_core::Result<()>,
+    ) -> Result<ComparisonJob> {
         let source_twin = self.id();
         let source_revision = self.active_revision().id();
         let source_generation = self.generation();
@@ -102,14 +115,17 @@ impl DigitalTwin {
         if !actions.is_empty() {
             candidate.apply_interventions(engine, actions)?;
         }
+        let baseline_revision = baseline.active_revision().clone();
         let candidate_revision = candidate.active_revision().clone();
-        let terminals = match_terminals(baseline.active_revision(), &candidate_revision)?;
+        let terminals = match_terminals(&baseline_revision, &candidate_revision)?;
+        validate(&baseline_revision, &candidate_revision)?;
         let baseline_job = baseline.prepare_simulation()?;
         let candidate_job = candidate.prepare_simulation()?;
         Ok(ComparisonJob {
             source_twin,
             source_revision,
             source_generation,
+            baseline_revision,
             candidate_revision,
             baseline,
             candidate,
@@ -208,6 +224,7 @@ impl ComparisonJob {
             source_twin: self.source_twin,
             source_revision: self.source_revision,
             source_generation: self.source_generation,
+            baseline_revision: self.baseline_revision,
             candidate_revision: self.candidate_revision,
             baseline,
             candidate,

@@ -3,8 +3,12 @@ use hemo_core::uom::si::{
 };
 use hemo_core::{boundary::CuffMeasurements, error::positive, *};
 use hemo_dataset::{CaseDeidentifier, DeidentifiedCase, StructuredDeidentifier, record::*};
-use hemo_intervene::revision::{AnatomyRevision, Intervention};
-use hemo_twin_state::DigitalTwin;
+use hemo_intervene::revision::{AnatomyRevision, Intervention, InterventionEngine};
+use hemo_twin_state::{
+    DigitalTwin,
+    comparison::{ComparisonJob, ComparisonResult},
+    twin::SimulationResult,
+};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy)]
@@ -107,8 +111,104 @@ pub fn validate_revision_retention(anatomy: &AnatomyRevision, context: CaseConte
         .deidentify(&scientific_anatomy(anatomy, context)?)
         .map(|_| ())
 }
+/// Prepare a comparison only after both scenario anatomies pass the existing
+/// retention projection rules. This is admission, not persistence or publication.
+pub fn prepare_comparison(
+    twin: &DigitalTwin,
+    context: CaseContext,
+    engine: &InterventionEngine<'_>,
+    actions: &[Intervention],
+) -> hemo_twin_state::twin::Result<ComparisonJob> {
+    twin.prepare_comparison_validated(engine, actions, |baseline, candidate| {
+        validate_revision_retention(baseline, context)?;
+        validate_revision_retention(candidate, context)
+    })
+}
+
+/// Two separately de-identified schema-2 cases. No durable pair association is
+/// represented or published by this type.
+pub struct ComparisonCases {
+    pub baseline: DeidentifiedCase,
+    pub candidate: DeidentifiedCase,
+}
+
+/// Project both scenario results using the same disclosure and generalization
+/// rules as a session. Checks are structural; callers must own the fresh result
+/// and must not treat these checks as authentication of caller-supplied data.
+pub fn project_comparison(
+    comparison: &ComparisonResult,
+    context: CaseContext,
+) -> Result<ComparisonCases> {
+    if comparison.baseline_revision.id() != comparison.source_revision
+        || comparison.baseline.anatomy_revision != comparison.baseline_revision.id()
+        || comparison.candidate.anatomy_revision != comparison.candidate_revision.id()
+        || comparison.baseline.twin_id == comparison.candidate.twin_id
+        || comparison.baseline.run_id == comparison.candidate.run_id
+        || comparison.baseline.model_kind != comparison.candidate.model_kind
+        || comparison.baseline.twin_id == comparison.source_twin
+        || comparison.candidate.twin_id == comparison.source_twin
+        || comparison.baseline_revision.root_id() != comparison.candidate_revision.root_id()
+        || (comparison.candidate_revision.id() != comparison.source_revision
+            && comparison.candidate_revision.parent_id() != Some(comparison.source_revision))
+    {
+        return Err(Error::InvalidInput("comparison scenario provenance"));
+    }
+    let a = &comparison.baseline.frames;
+    let b = &comparison.candidate.frames;
+    if a.len() < 2
+        || a.len() != b.len()
+        || !comparison.window_start_s.is_finite()
+        || !comparison.window_end_s.is_finite()
+        || a[0].time_seconds != comparison.window_start_s
+        || a.last().expect("nonempty").time_seconds != comparison.window_end_s
+        || comparison.window_end_s <= comparison.window_start_s
+        || a.iter().zip(b).any(|(x, y)| {
+            let (x, y) = (x.time_seconds, y.time_seconds);
+            !x.is_finite() || !y.is_finite() || (x - y).abs() > 1e-12 * x.abs().max(y.abs()).max(1.)
+        })
+    {
+        return Err(Error::InvalidInput("comparison observation window"));
+    }
+    let baseline = project_case(
+        &comparison.baseline_revision,
+        Some(&comparison.baseline),
+        context,
+    )?;
+    let candidate = project_case(
+        &comparison.candidate_revision,
+        Some(&comparison.candidate),
+        context,
+    )?;
+    if baseline.id() == candidate.id() {
+        return Err(Error::Numerical("comparison case identity collision"));
+    }
+    Ok(ComparisonCases {
+        baseline,
+        candidate,
+    })
+}
+
 pub fn project(twin: &DigitalTwin, context: CaseContext) -> Result<DeidentifiedCase> {
     let anatomy = twin.active_revision();
+    if let Some(result) = twin.latest_result() {
+        if result.twin_id != twin.id()
+            || result.anatomy_revision != anatomy.id()
+            || result.generation != twin.generation()
+            || result.frames.len() < 2
+        {
+            return Err(Error::InvalidInput(
+                "simulation provenance does not match final anatomy",
+            ));
+        }
+    }
+    project_case(anatomy, twin.latest_result().map(|r| r.as_ref()), context)
+}
+
+fn project_case(
+    anatomy: &AnatomyRevision,
+    result: Option<&SimulationResult>,
+    context: CaseContext,
+) -> Result<DeidentifiedCase> {
     let mut source = scientific_anatomy(anatomy, context)?;
     let mut ordered = anatomy.centerlines().branches().iter().collect::<Vec<_>>();
     ordered.sort_by_key(|b| b.id);
@@ -119,12 +219,8 @@ pub fn project(twin: &DigitalTwin, context: CaseContext) -> Result<DeidentifiedC
         .collect::<BTreeMap<_, _>>();
     let branches = &source.branches;
     let mut simulations = Vec::new();
-    if let Some(result) = twin.latest_result() {
-        if result.twin_id != twin.id()
-            || result.anatomy_revision != anatomy.id()
-            || result.generation != twin.generation()
-            || result.frames.len() < 2
-        {
+    if let Some(result) = result {
+        if result.anatomy_revision != anatomy.id() || result.frames.len() < 2 {
             return Err(Error::InvalidInput(
                 "simulation provenance does not match final anatomy",
             ));

@@ -515,3 +515,113 @@ fn projection_uses_only_current_revision_and_labels_sampled_window_means() {
     assert_eq!(json["interventions"][0]["start_percent"], 30);
     assert_eq!(json["interventions"][0]["end_percent"], 70);
 }
+
+#[test]
+fn comparison_retention_admission_and_projection_keep_both_cases_separate() {
+    use hemo_core::boundary::FlowRestriction;
+    use hemo_geom::extraction::{CenterlineOptions, VoronoiCenterlines};
+    use hemo_intervene::{
+        CpuDeformer,
+        revision::{Intervention, InterventionEngine, RevisionOptions},
+    };
+    let mut source = twin();
+    let engine = InterventionEngine::new(
+        &CpuDeformer,
+        &VoronoiCenterlines,
+        RevisionOptions {
+            centerlines: CenterlineOptions {
+                sample_spacing_m: 0.002,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let action = Intervention::Occlude {
+        branch_id: 0,
+        restriction: FlowRestriction::ResistanceMultiplier(10.0),
+    };
+    let mut invalid = context();
+    invalid.cardiac_output =
+        hemo_core::VolumeRate::new::<hemo_core::uom::si::volume_rate::cubic_meter_per_second>(0.0);
+    assert!(matches!(
+        projection::prepare_comparison(&source, invalid, &engine, std::slice::from_ref(&action)),
+        Err(hemo_twin_state::TwinError::Model(
+            hemo_core::Error::InvalidInput(_)
+        ))
+    ));
+    assert_eq!(source.generation(), 0);
+    assert!(!source.simulation_in_progress());
+    let job =
+        projection::prepare_comparison(&source, context(), &engine, std::slice::from_ref(&action))
+            .unwrap();
+    let original_revision = source.active_revision().id();
+    source.apply_interventions(&engine, &[action]).unwrap();
+    assert_ne!(source.active_revision().id(), original_revision);
+    let mut result = job.execute(request()).unwrap();
+    assert_eq!(result.baseline_revision.id(), original_revision);
+    assert_eq!(result.source_generation, 0);
+    let cases = projection::project_comparison(&result, context()).unwrap();
+    assert_ne!(cases.baseline.id(), cases.candidate.id());
+    let a = serde_json::to_value(&cases.baseline).unwrap();
+    let b = serde_json::to_value(&cases.candidate).unwrap();
+    assert_eq!(a["schema_version"], 2);
+    assert_eq!(b["schema_version"], 2);
+    assert_eq!(a["inputs"], b["inputs"]);
+    assert!(a["interventions"].as_array().unwrap().is_empty());
+    assert_eq!(b["interventions"][0]["kind"], "occlusion");
+    for (case, run) in [(&a, &result.baseline), (&b, &result.candidate)] {
+        let integral: f64 = run
+            .frames
+            .windows(2)
+            .map(|f| {
+                0.5 * (f[1].time_seconds - f[0].time_seconds)
+                    * (f[0].branches[0].inlet_pressure.value
+                        + f[1].branches[0].inlet_pressure.value)
+            })
+            .sum();
+        let pressure =
+            hemo_core::Pressure::new::<hemo_core::uom::si::pressure::pascal>(integral / 0.01);
+        let generalized = (hemo_core::pressure_to_mmhg(pressure) / 5.0).round() * 5.0;
+        assert_eq!(
+            case["simulations"][0]["branch_results"][0]["mean_inlet_pressure_mmhg"]
+                .as_f64()
+                .unwrap(),
+            generalized
+        );
+    }
+    for case in [&a, &b] {
+        assert_eq!(case["simulations"].as_array().unwrap().len(), 1);
+        assert_eq!(case["simulations"][0]["window"]["duration_ms"], 10);
+        assert_eq!(case["simulations"][0]["window"]["samples"], 6);
+        assert_eq!(case["simulations"][0]["mean_flow_location"], "inlet");
+        assert_eq!(case["simulations"][0]["hyperemic"], false);
+        let text = case.to_string();
+        for private in [
+            result.source_twin.as_uuid(),
+            result.source_revision.as_uuid(),
+            result.baseline.twin_id.as_uuid(),
+            result.candidate.twin_id.as_uuid(),
+            result.baseline.run_id,
+            result.candidate.run_id,
+            result.candidate_revision.id().as_uuid(),
+        ] {
+            assert!(!text.contains(&private.to_string()));
+        }
+    }
+    result.window_start_s = -1.0;
+    assert!(matches!(
+        projection::project_comparison(&result, context()),
+        Err(hemo_core::Error::InvalidInput(
+            "comparison observation window"
+        ))
+    ));
+    result.window_start_s = 0.0;
+    result.candidate = result.baseline.clone();
+    assert!(matches!(
+        projection::project_comparison(&result, context()),
+        Err(hemo_core::Error::InvalidInput(
+            "comparison scenario provenance"
+        ))
+    ));
+}

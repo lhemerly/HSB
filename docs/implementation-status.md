@@ -4,7 +4,7 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-Local continuation: the native [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Lifecycle/retention and transport integration, uncertainty analysis, and independent validation remain pending.
+Local continuation: the native [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission and separate de-identified scenario projections exist; durable paired retention, lifecycle and transport integration, uncertainty analysis, and independent validation remain pending.
 
 Local continuation: the [link-closure transverse localization](pressure-link-transverse-localization.md)
 and [halfway-wall ablation](pressure-link-wall-ablation.md) reproduce the existing
