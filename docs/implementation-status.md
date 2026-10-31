@@ -25,7 +25,8 @@ are available and passed a scoped two-time-step comparison on two meshes.
 A [pinned CEPS source review](ceps-stimulus-mapping-plan.md) corrected the
 candidate stimulation sign and exposed the difference between cell-label
 support and volume-projected nodal current; prepared point-class inputs pass
-an independent geometric audit, but have not been imported by CEPS.
+an independent geometric audit. A [candidate run package and probe normalizer](ceps-br77-run-package-plan.md)
+have fabricated-data tests, but have not been exercised with CEPS.
 Clinical validation also remains open.
 The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline.md)
 reproduced its published regression and passed a scoped two-step comparison.

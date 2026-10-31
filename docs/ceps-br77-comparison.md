@@ -81,6 +81,8 @@ which characterizes this fixture but provides no independent solver evidence.
 
 The subsequently inspected 25.07.04 source shows that selecting a cell attribute propagates it to incident vertices; full-amplitude nodal stimulation would not reproduce Heart's volume-projected source at the region boundary. A [new candidate point-attribute mapping](ceps-stimulus-mapping-plan.md#observed-source-review-and-preparation) corrects the sign and matches the projected nodal fractions arithmetically on four exported meshes. CEPS itself has not read or run those files.
 
+A [complete candidate configuration and strict probe normalizer](ceps-br77-run-package-plan.md) are available for refinements 2 and 4 at two time steps. The normalizer has only been tested on fabricated writer-shaped data, and the configuration has not been run in CEPS.
+
 ## Work required for a meaningful comparison
 
 - Build and execute the now [hash-pinned CEPS source archive](ceps-stimulus-mapping-plan.md#observed-source-review-and-preparation), then capture its reported build

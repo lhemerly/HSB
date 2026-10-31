@@ -1,0 +1,659 @@
+{
+  "cases": {
+    "r2t1": {
+      "manifest": {
+        "candidate_vtk_sha256": "f3dfd5dc9db9b8d0720e1053d5ecfee4f93c27752e1eb2f073602f5620380280",
+        "case_yaml_sha256": "0c27f26a631bc38b5b667c2ab227968fa86087435e1c0e2e25fd12a3a1c493ce",
+        "ceps_executed": false,
+        "ceps_expected_version": "25.07.04",
+        "end_time_ms": 20.0,
+        "limitations": "Source-informed candidate; setup, solver execution and medical validity are unverified.",
+        "probe_points_cm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.0,
+            0.05,
+            0.0
+          ],
+          [
+            0.0,
+            0.05,
+            0.05
+          ],
+          [
+            0.0,
+            0.05,
+            0.1
+          ],
+          [
+            0.0,
+            0.1,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.05
+          ],
+          [
+            0.0,
+            0.1,
+            0.1
+          ],
+          [
+            0.3,
+            0.0,
+            0.0
+          ],
+          [
+            0.3,
+            0.0,
+            0.05
+          ],
+          [
+            0.3,
+            0.0,
+            0.1
+          ],
+          [
+            0.3,
+            0.05,
+            0.0
+          ],
+          [
+            0.3,
+            0.05,
+            0.05
+          ],
+          [
+            0.3,
+            0.05,
+            0.1
+          ],
+          [
+            0.3,
+            0.1,
+            0.0
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.3,
+            0.1,
+            0.1
+          ],
+          [
+            0.6,
+            0.0,
+            0.0
+          ],
+          [
+            0.6,
+            0.0,
+            0.05
+          ],
+          [
+            0.6,
+            0.0,
+            0.1
+          ],
+          [
+            0.6,
+            0.05,
+            0.0
+          ],
+          [
+            0.6,
+            0.05,
+            0.05
+          ],
+          [
+            0.6,
+            0.05,
+            0.1
+          ],
+          [
+            0.6,
+            0.1,
+            0.0
+          ],
+          [
+            0.6,
+            0.1,
+            0.05
+          ],
+          [
+            0.6,
+            0.1,
+            0.1
+          ]
+        ],
+        "refinement": 2,
+        "sample_period_ms": 0.1,
+        "schema": "heart-ceps-br77-case-v1",
+        "source_vtk_sha256": "d63a49b3c008b1bf613792d362e81307428b3fac586929cb372fca2204091137",
+        "source_vtu_sha256": "91135e30b2102eaf8e2f7f74722c5204a8ab4d9e6e4b9f105cdb7a1f5d16d21f",
+        "stimulus_manifest_sha256": "fa2b2104fe9447136d3f02e924beba2ad2e27e791528ecde4a97166948781eb1",
+        "time_factor": 1,
+        "time_step_ms": 0.0005,
+        "upstream_source_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a"
+      },
+      "manifest_sha256": "fa69c5489e31d34ae56f8b39c1d1981dcf77a07636d9aaadb488dfbe9ab56acd"
+    },
+    "r2t2": {
+      "manifest": {
+        "candidate_vtk_sha256": "f3dfd5dc9db9b8d0720e1053d5ecfee4f93c27752e1eb2f073602f5620380280",
+        "case_yaml_sha256": "3ddb46e29e76d0535b6adcdc777a5da9c2337c4e6bc84ee4436d36fc54401d59",
+        "ceps_executed": false,
+        "ceps_expected_version": "25.07.04",
+        "end_time_ms": 20.0,
+        "limitations": "Source-informed candidate; setup, solver execution and medical validity are unverified.",
+        "probe_points_cm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.0,
+            0.05,
+            0.0
+          ],
+          [
+            0.0,
+            0.05,
+            0.05
+          ],
+          [
+            0.0,
+            0.05,
+            0.1
+          ],
+          [
+            0.0,
+            0.1,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.05
+          ],
+          [
+            0.0,
+            0.1,
+            0.1
+          ],
+          [
+            0.3,
+            0.0,
+            0.0
+          ],
+          [
+            0.3,
+            0.0,
+            0.05
+          ],
+          [
+            0.3,
+            0.0,
+            0.1
+          ],
+          [
+            0.3,
+            0.05,
+            0.0
+          ],
+          [
+            0.3,
+            0.05,
+            0.05
+          ],
+          [
+            0.3,
+            0.05,
+            0.1
+          ],
+          [
+            0.3,
+            0.1,
+            0.0
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.3,
+            0.1,
+            0.1
+          ],
+          [
+            0.6,
+            0.0,
+            0.0
+          ],
+          [
+            0.6,
+            0.0,
+            0.05
+          ],
+          [
+            0.6,
+            0.0,
+            0.1
+          ],
+          [
+            0.6,
+            0.05,
+            0.0
+          ],
+          [
+            0.6,
+            0.05,
+            0.05
+          ],
+          [
+            0.6,
+            0.05,
+            0.1
+          ],
+          [
+            0.6,
+            0.1,
+            0.0
+          ],
+          [
+            0.6,
+            0.1,
+            0.05
+          ],
+          [
+            0.6,
+            0.1,
+            0.1
+          ]
+        ],
+        "refinement": 2,
+        "sample_period_ms": 0.1,
+        "schema": "heart-ceps-br77-case-v1",
+        "source_vtk_sha256": "d63a49b3c008b1bf613792d362e81307428b3fac586929cb372fca2204091137",
+        "source_vtu_sha256": "91135e30b2102eaf8e2f7f74722c5204a8ab4d9e6e4b9f105cdb7a1f5d16d21f",
+        "stimulus_manifest_sha256": "fa2b2104fe9447136d3f02e924beba2ad2e27e791528ecde4a97166948781eb1",
+        "time_factor": 2,
+        "time_step_ms": 0.00025,
+        "upstream_source_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a"
+      },
+      "manifest_sha256": "3041141cc782cd82da1550533a5d3f8254b04f1a8011491c7687604df04a5dff"
+    },
+    "r4t1": {
+      "manifest": {
+        "candidate_vtk_sha256": "bdfeaa0d7d6c180948f1e870f8373d6aaca8250122fd1e899ec7ca76e047999d",
+        "case_yaml_sha256": "0c27f26a631bc38b5b667c2ab227968fa86087435e1c0e2e25fd12a3a1c493ce",
+        "ceps_executed": false,
+        "ceps_expected_version": "25.07.04",
+        "end_time_ms": 20.0,
+        "limitations": "Source-informed candidate; setup, solver execution and medical validity are unverified.",
+        "probe_points_cm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.0,
+            0.05,
+            0.0
+          ],
+          [
+            0.0,
+            0.05,
+            0.05
+          ],
+          [
+            0.0,
+            0.05,
+            0.1
+          ],
+          [
+            0.0,
+            0.1,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.05
+          ],
+          [
+            0.0,
+            0.1,
+            0.1
+          ],
+          [
+            0.3,
+            0.0,
+            0.0
+          ],
+          [
+            0.3,
+            0.0,
+            0.05
+          ],
+          [
+            0.3,
+            0.0,
+            0.1
+          ],
+          [
+            0.3,
+            0.05,
+            0.0
+          ],
+          [
+            0.3,
+            0.05,
+            0.05
+          ],
+          [
+            0.3,
+            0.05,
+            0.1
+          ],
+          [
+            0.3,
+            0.1,
+            0.0
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.3,
+            0.1,
+            0.1
+          ],
+          [
+            0.6,
+            0.0,
+            0.0
+          ],
+          [
+            0.6,
+            0.0,
+            0.05
+          ],
+          [
+            0.6,
+            0.0,
+            0.1
+          ],
+          [
+            0.6,
+            0.05,
+            0.0
+          ],
+          [
+            0.6,
+            0.05,
+            0.05
+          ],
+          [
+            0.6,
+            0.05,
+            0.1
+          ],
+          [
+            0.6,
+            0.1,
+            0.0
+          ],
+          [
+            0.6,
+            0.1,
+            0.05
+          ],
+          [
+            0.6,
+            0.1,
+            0.1
+          ]
+        ],
+        "refinement": 4,
+        "sample_period_ms": 0.1,
+        "schema": "heart-ceps-br77-case-v1",
+        "source_vtk_sha256": "255fd9082471306605017a08832d3b8bbd10c58e5c10bd1fdf3b0af0ce6d0b0c",
+        "source_vtu_sha256": "0f98c09b7f3943d48bb0fb47442d6e84c8948c4d4dc38009222d80780f635ef0",
+        "stimulus_manifest_sha256": "19cbdde60341ce3652f651f9fe5444e979d74f1ae261a7c51d612532854bd20f",
+        "time_factor": 1,
+        "time_step_ms": 0.0005,
+        "upstream_source_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a"
+      },
+      "manifest_sha256": "0e4eea614c5338e9541ecae6ccd979fb0fab59f9cf715f62f00c27fae138b0ec"
+    },
+    "r4t2": {
+      "manifest": {
+        "candidate_vtk_sha256": "bdfeaa0d7d6c180948f1e870f8373d6aaca8250122fd1e899ec7ca76e047999d",
+        "case_yaml_sha256": "3ddb46e29e76d0535b6adcdc777a5da9c2337c4e6bc84ee4436d36fc54401d59",
+        "ceps_executed": false,
+        "ceps_expected_version": "25.07.04",
+        "end_time_ms": 20.0,
+        "limitations": "Source-informed candidate; setup, solver execution and medical validity are unverified.",
+        "probe_points_cm": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.05
+          ],
+          [
+            0.0,
+            0.0,
+            0.1
+          ],
+          [
+            0.0,
+            0.05,
+            0.0
+          ],
+          [
+            0.0,
+            0.05,
+            0.05
+          ],
+          [
+            0.0,
+            0.05,
+            0.1
+          ],
+          [
+            0.0,
+            0.1,
+            0.0
+          ],
+          [
+            0.0,
+            0.1,
+            0.05
+          ],
+          [
+            0.0,
+            0.1,
+            0.1
+          ],
+          [
+            0.3,
+            0.0,
+            0.0
+          ],
+          [
+            0.3,
+            0.0,
+            0.05
+          ],
+          [
+            0.3,
+            0.0,
+            0.1
+          ],
+          [
+            0.3,
+            0.05,
+            0.0
+          ],
+          [
+            0.3,
+            0.05,
+            0.05
+          ],
+          [
+            0.3,
+            0.05,
+            0.1
+          ],
+          [
+            0.3,
+            0.1,
+            0.0
+          ],
+          [
+            0.3,
+            0.1,
+            0.05
+          ],
+          [
+            0.3,
+            0.1,
+            0.1
+          ],
+          [
+            0.6,
+            0.0,
+            0.0
+          ],
+          [
+            0.6,
+            0.0,
+            0.05
+          ],
+          [
+            0.6,
+            0.0,
+            0.1
+          ],
+          [
+            0.6,
+            0.05,
+            0.0
+          ],
+          [
+            0.6,
+            0.05,
+            0.05
+          ],
+          [
+            0.6,
+            0.05,
+            0.1
+          ],
+          [
+            0.6,
+            0.1,
+            0.0
+          ],
+          [
+            0.6,
+            0.1,
+            0.05
+          ],
+          [
+            0.6,
+            0.1,
+            0.1
+          ]
+        ],
+        "refinement": 4,
+        "sample_period_ms": 0.1,
+        "schema": "heart-ceps-br77-case-v1",
+        "source_vtk_sha256": "255fd9082471306605017a08832d3b8bbd10c58e5c10bd1fdf3b0af0ce6d0b0c",
+        "source_vtu_sha256": "0f98c09b7f3943d48bb0fb47442d6e84c8948c4d4dc38009222d80780f635ef0",
+        "stimulus_manifest_sha256": "19cbdde60341ce3652f651f9fe5444e979d74f1ae261a7c51d612532854bd20f",
+        "time_factor": 2,
+        "time_step_ms": 0.00025,
+        "upstream_source_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a"
+      },
+      "manifest_sha256": "19ad878ef5179e2389c6fb56b379f9d89e1e8b1efbf51a8e3bc9cbacfc2f085f"
+    }
+  },
+  "ceps_executed": false,
+  "checks": {
+    "fabricated_normalized_self_comparison_max_voltage_difference_mv": 0,
+    "fabricated_primary_time_row_counts": [
+      40001,
+      80001
+    ],
+    "fabricated_probe_parser_and_corruption_tests_passed": 3,
+    "four_candidate_yamls_parsed_with_pyyaml": true
+  },
+  "schema": "heart-ceps-br77-run-package-evidence-v1",
+  "scope": "Source-informed candidate inputs and parser tests only. No CEPS execution, setup acceptance or clinical validation.",
+  "scripts_sha256": {
+    "scripts/audit_ceps_br77_stimulus.py": "8ceb33f005afc9bcdb17b162bb843949d256ce852162f1b2da0db7b4138735b6",
+    "scripts/compare_br77_slab_traces.py": "b356f9ca123dd3298f7515c786a16f67e09a3a2b8ed72d904a1ae01676ce6117",
+    "scripts/normalize_ceps_br77_traces.py": "0345e9fa08ba1ac043ddf144dc2fca751033befa5d625c23987457186d34f3b6",
+    "scripts/prepare_ceps_br77_case.py": "c022d02ab142eedf867f494bb76a47ec4ddd398f43d0632bfef569f457f9ef33",
+    "scripts/test_ceps_br77_run_package.py": "b625e275007b9f86a97c0c4086b8207ab9b80894e64f844528012f76865298df"
+  },
+  "source_file_sha256": {
+    "src/cardiac/assembler/FE/FEMonodomainAssembler.cpp": "ad81f9fe65df6ca734d4c20edfa4949137962c70bebbe737dfb5dc1851e1f10c",
+    "src/cardiac/solver/CardiacSolver.cpp": "e9322331fec9723159e921058f4816f8d28a1fe973b4c51eb8d72efd6f0b0348",
+    "src/pde/common/AbstractDiscretization.cpp": "99568097e6287f40f4373b24a1ebe695ec5abba427fb215c44a4fc80b7a93c98",
+    "src/pde/common/writers/TimeWriter.cpp": "bea0cbdedab5921f5469922d5400ed2ecd5a53faffd1aa2f24d709227c9b3346",
+    "src/pde/solver/timed/AbstractTimedPdeSolver.cpp": "8c5d889e851b83d5a8df8c60ce22246c0240a037acc236cffb9bda66783d1451"
+  },
+  "upstream_source_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a"
+}
