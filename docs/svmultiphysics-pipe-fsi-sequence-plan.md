@@ -26,3 +26,23 @@ Synthetic sequence/mutation tests must check rejection of missing or altered
 prior state and wrong time. A completed five-step Heart trace and audits
 would still not establish source units, matching fluid/mesh equations or
 boundary laws, refinement, cross-solver agreement or clinical validity.
+
+After preparing meshes with the [conversion guide](svmultiphysics-pipe-conversion.md),
+run with a new sequence output directory. This potentially long experiment is
+bounded to four hours:
+
+```sh
+cargo build --release -p hemo-coupling --features p2-fsi --example svmultiphysics_pipe_fsi_probe --locked
+timeout --signal=INT --kill-after=30s 14400s target/release/examples/svmultiphysics_pipe_fsi_probe \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json \
+  multisecant_warm_80_sequence /tmp/heart-pipe-fsi-sequence \
+  2> /tmp/heart-pipe-fsi-sequence.log &&
+python3 scripts/audit_svmultiphysics_pipe_fsi_sequence.py \
+  /tmp/heart-pipe-fsi-sequence /tmp/heart-pipe-fsi-sequence-audit
+```
+
+Run the audit only after the probe exits successfully. The sequence output
+directory may contain partial or incomplete files on failure and has no
+completion manifest unless all five steps finish. The audit output directory
+must also be new; it has no summary unless every step and state link passes.

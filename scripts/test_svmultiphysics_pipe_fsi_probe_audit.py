@@ -77,6 +77,7 @@ def main():
         previous_path = directory / 'sequence-previous.json'
         previous = copy.deepcopy(trace)
         previous['step_index'] = 1
+        previous['old_fluid_time'], previous['endpoint_fluid_time'] = 0.0, dt
         for name in ('old_solid_displacement', 'old_solid_velocity', 'old_solid_acceleration', 'old_solid_force'):
             previous[name] = [[0, 0, 0] for _ in range(4)]
         previous['fluid_reference_points'] = copy.deepcopy(trace['solid_points'])
@@ -92,10 +93,11 @@ def main():
         if first_result.returncode != 0:
             raise RuntimeError('sequence previous: ' + first_result.stderr)
         for name in ('sequence_valid', 'sequence_missing_previous', 'sequence_bad_old_state',
-                     'sequence_bad_old_fluid', 'sequence_bad_old_mesh', 'sequence_bad_old_momentum',
+                     'sequence_bad_old_fluid', 'sequence_bad_old_mesh', 'sequence_bad_old_momentum', 'sequence_wrong_fluid_time',
                      'sequence_wrong_time', 'sequence_wrong_mesh', 'sequence_wrong_previous_step'):
             data = copy.deepcopy(previous)
             data['step_index'], data['solid_time'] = 2, 2*dt
+            data['old_fluid_time'], data['endpoint_fluid_time'] = dt, 2*dt
             for old, current in (('old_solid_displacement','solid_displacement'),
                                  ('old_solid_velocity','solid_velocity'),
                                  ('old_solid_acceleration','solid_acceleration'),
@@ -111,6 +113,7 @@ def main():
             if name == 'sequence_bad_old_fluid': data['old_fluid_velocity'][0][0] += 1e-8
             if name == 'sequence_bad_old_mesh': data['old_fluid_points'][0][0] += 1e-8
             if name == 'sequence_bad_old_momentum': data['old_fluid_momentum_residual'][0][0] += 1e-8
+            if name == 'sequence_wrong_fluid_time': data['old_fluid_time'] += dt
             if name == 'sequence_wrong_time': data['solid_time'] += dt
             if name == 'sequence_wrong_mesh': data['solid_points'][1][0] += 0.1
             if name == 'sequence_wrong_previous_step': data['step_index'], data['solid_time'] = 3, 3*dt
@@ -123,6 +126,61 @@ def main():
             if (result.returncode == 0) != expected:
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
             print(name + (' accepted' if expected else ' rejected'))
+        sequence_directory = directory / 'sequence'
+        sequence_directory.mkdir()
+        last = None
+        for index in range(1, 6):
+            data = copy.deepcopy(previous)
+            data['step_index'], data['solid_time'] = index, index*dt
+            data['old_fluid_time'], data['endpoint_fluid_time'] = (index-1)*dt, index*dt
+            if last is not None:
+                for old, current in (('old_solid_displacement','solid_displacement'),
+                                     ('old_solid_velocity','solid_velocity'),
+                                     ('old_solid_acceleration','solid_acceleration'),
+                                     ('old_solid_force','solid_force')):
+                    data[old] = copy.deepcopy(last[current])
+                for old, current in (('old_fluid_velocity','fluid_velocity'),
+                                     ('old_fluid_pressure','fluid_pressure'),
+                                     ('old_fluid_momentum_residual','endpoint_fluid_momentum_residual'),
+                                     ('old_fluid_points','endpoint_fluid_points')):
+                    data[old] = copy.deepcopy(last[current])
+            data['solid_displacement'] = [[(2*index*index-2*index+1)*displacement, 0, 0] for _ in range(4)]
+            data['solid_velocity'] = [[(2*index-1)*velocity, 0, 0] for _ in range(4)]
+            (sequence_directory / f'step-{index:03}.json').write_text(json.dumps(data))
+            last = data
+        manifest = {'schema':'heart-svmultiphysics-pipe-fsi-sequence-v1', 'completed':True,
+                    'steps':[f'step-{i:03}.json' for i in range(1, 6)],
+                    'physical_units_verified':False, 'external_solver_comparison':False}
+        manifest_path = sequence_directory / 'manifest.json'
+        manifest_path.write_text(json.dumps(manifest))
+        sequence_auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_sequence.py')
+        valid_dir = directory/'sequence-audit-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(valid_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0:
+            raise RuntimeError('five-step sequence: '+result.stderr)
+        summary = json.loads((valid_dir/'summary.json').read_text())
+        if summary['checks_passed'] is not True or len(summary['steps']) != 5:
+            raise RuntimeError('five-step sequence summary mismatch')
+        print('five_step_sequence accepted')
+        broken = sequence_directory/'step-004.json'
+        data = json.loads(broken.read_text())
+        data['old_fluid_momentum_residual'][0][0] += 1e-8
+        broken.write_text(json.dumps(data))
+        invalid_dir = directory/'sequence-audit-invalid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(invalid_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (invalid_dir/'summary.json').exists():
+            raise RuntimeError('broken sequence incorrectly accepted')
+        print('five_step_broken_link rejected')
+        manifest['completed'] = False
+        manifest_path.write_text(json.dumps(manifest))
+        incomplete_dir = directory/'sequence-audit-incomplete'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(incomplete_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (incomplete_dir/'summary.json').exists():
+            raise RuntimeError('incomplete sequence incorrectly accepted')
+        print('five_step_incomplete rejected')
 
 
 if __name__ == '__main__':

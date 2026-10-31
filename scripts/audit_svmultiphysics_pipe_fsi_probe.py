@@ -96,6 +96,9 @@ def main():
     fluid = vector(d['fluid_velocity'], (fluid_n, 3))
     vector(d['fluid_pressure'], (d['fluid_vertices'],))
     if 'step_index' in d:
+        if (not np.isclose(d.get('old_fluid_time', float('nan')), (step_index-1)*d['dt'], rtol=1e-12, atol=1e-15)
+                or not np.isclose(d.get('endpoint_fluid_time', float('nan')), step_index*d['dt'], rtol=1e-12, atol=0)):
+            raise ValueError('fluid state time mismatch')
         fluid_vertices = d['fluid_vertices']
         reference_points = vector(d['fluid_reference_points'], (fluid_vertices, 3))
         old_velocity = vector(d['old_fluid_velocity'], (fluid_n, 3))

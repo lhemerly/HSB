@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Independently audit every step and state link in a completed pipe sequence."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('sequence', type=Path)
+    parser.add_argument('new_audit_directory', type=Path)
+    args = parser.parse_args()
+    manifest_path = args.sequence / 'manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    expected = [f'step-{index:03}.json' for index in range(1, 6)]
+    if (manifest.get('schema') != 'heart-svmultiphysics-pipe-fsi-sequence-v1'
+            or manifest.get('completed') is not True or manifest.get('steps') != expected
+            or manifest.get('physical_units_verified') is not False
+            or manifest.get('external_solver_comparison') is not False):
+        raise ValueError('invalid or incomplete sequence manifest')
+    args.new_audit_directory.mkdir(exist_ok=False)
+    auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
+    previous = None
+    reports = []
+    for index, name in enumerate(expected, 1):
+        trace = args.sequence / name
+        audit = args.new_audit_directory / f'audit-{index:03}.json'
+        command = [sys.executable, str(auditor), str(trace), str(audit)]
+        if previous is not None:
+            command += ['--previous', str(previous)]
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=120)
+        if result.returncode != 0:
+            raise ValueError(f'step {index} audit failed: {result.stderr.strip()}')
+        record = json.loads(audit.read_bytes())
+        trace_hash = digest(trace)
+        if record.get('checks_passed') is not True or record.get('trace_sha256') != trace_hash:
+            raise ValueError('step audit result mismatch')
+        if previous is not None and record.get('previous_trace_sha256') != digest(previous):
+            raise ValueError('previous trace digest mismatch')
+        reports.append({'step':index, 'trace_sha256':trace_hash, 'audit_sha256':digest(audit)})
+        previous = trace
+    summary = {'schema':'heart-svmultiphysics-pipe-fsi-sequence-audit-v1',
+               'checks_passed':True, 'manifest_sha256':digest(manifest_path), 'steps':reports,
+               'limitations':'Solid and interface reassembly and recorded state continuity only; fluid PDE, physical units and upstream equivalence are not independently established.',
+               'physical_units_verified':False, 'external_solver_comparison':False, 'clinical_validation':False}
+    with (args.new_audit_directory / 'summary.json').open('x') as out:
+        json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
+        out.write('\n')
+
+
+if __name__ == '__main__':
+    main()

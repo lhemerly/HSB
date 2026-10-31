@@ -1,4 +1,4 @@
-//! One bounded matching-interface FSI trial on the converted pipe geometry.
+//! Bounded matching-interface FSI trials on the converted pipe geometry.
 //! It is not a matched upstream solver comparison or physical-unit claim.
 use hemo_coupling::{
     surface_motion::{FaceMapping, SurfaceMotion},
@@ -86,6 +86,15 @@ fn face_coords(mesh: &TetrahedralMesh, face: usize) -> [[u64; 3]; 3] {
     result.sort_unstable();
     result
 }
+fn write_json_new(path: &Path, value: &Value) -> Result<(), Box<dyn std::error::Error>> {
+    let output = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)?;
+    serde_json::to_writer(output, value)?;
+    Ok(())
+}
+
 // Diagnostic only: compare a committed fixed-point guess update to the
 // preceding residual. This cannot by itself prove that an update was clipped.
 fn previous_update_ratio(
@@ -123,7 +132,26 @@ fn work_reservations(iterations: u64) -> (u64, u64, u64, u64) {
 
 #[cfg(test)]
 mod observation_tests {
-    use super::{previous_update_ratio, work_reservations};
+    use super::{previous_update_ratio, work_reservations, write_json_new};
+    #[test]
+    fn sequence_outputs_do_not_overwrite() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = std::env::temp_dir().join(format!(
+            "heart-sequence-output-{}-{unique}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&directory).unwrap();
+        let path = directory.join("step-001.json");
+        write_json_new(&path, &serde_json::json!({"step_index":1})).unwrap();
+        assert!(write_json_new(&path, &serde_json::json!({"step_index":2})).is_err());
+        let read: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(read["step_index"], 1);
+        std::fs::remove_dir_all(directory).unwrap();
+    }
     #[test]
     fn extended_work_reservation_covers_each_iteration() {
         assert_eq!(
@@ -162,9 +190,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_warm_cap2"
             && args[4] != "multisecant_warm_50"
             && args[4] != "multisecant_warm_tight"
-            && args[4] != "multisecant_warm_80")
+            && args[4] != "multisecant_warm_80"
+            && args[4] != "multisecant_warm_80_sequence")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80 NEW_OUTPUT.json".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80|multisecant_warm_80_sequence NEW_OUTPUT".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -281,7 +310,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         0.,
     )?;
     let aitken = args[4] == "aitken";
-    let extended = args[4] == "multisecant_warm_80";
+    let sequence = args[4] == "multisecant_warm_80_sequence";
+    let extended = args[4] == "multisecant_warm_80" || sequence;
     let long = args[4] == "multisecant_warm_50" || extended;
     let filtered = args[4] == "multisecant_filtered";
     let cap2 = args[4] == "multisecant_warm_cap2";
@@ -365,6 +395,174 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
         "fluid_sparse_relative_tolerance":if tight { 1e-11 } else { 1e-9 },
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
+    if sequence {
+        let output_dir = Path::new(&args[5]);
+        fs::create_dir(output_dir)?;
+        let other = vec![[0.; 3]; fluid.vertices_m().len()];
+        let inputs = Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: &zero_fluid,
+            port_pressure_pa: &pressures,
+            old_port_pressure_pa: None,
+            port_traction_offsets: None,
+            old_external_solid_force_n: &zero_solid,
+            new_external_solid_force_n: &zero_solid,
+        };
+        let interface_faces: Vec<_> = mappings.iter().map(|m| json!({
+            "fluid_nodes": model.boundary_face_velocity_nodes(m.fluid_face).expect("admitted face"),
+            "solid_vertices": solid.boundary_faces()[m.structural_face].vertices(),
+            "weights": m.structural_weights_at_fluid_vertices,
+        })).collect();
+        let solid_points: Vec<_> = solid.vertices_m().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let fluid_reference_points: Vec<_> =
+            fluid.vertices_m().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let fixed_dofs: Vec<_> = fixed.iter().map(|d| [d.vertex, d.axis]).collect();
+        let mut previous_guess: Option<(usize, Vec<[f64; 3]>, f64)> = None;
+        let mut output_error: Option<Box<dyn std::error::Error>> = None;
+        eprintln!("preflight passed; beginning five-step coupled sequence");
+        let sequence_result = tetra_p2_fsi::trial_hyperelastic_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            1e-4,
+            inputs,
+            options,
+            5,
+            |index, observation| {
+                let previous_ratio = previous_guess.as_ref().and_then(|(step, guess, residual)| {
+                    (*step == index)
+                        .then(|| {
+                            previous_update_ratio(
+                                guess,
+                                observation.guess_displacement_m,
+                                *residual,
+                            )
+                        })
+                        .flatten()
+                });
+                previous_guess = Some((
+                    index,
+                    observation.guess_displacement_m.to_vec(),
+                    observation.displacement_residual_m,
+                ));
+                eprintln!(
+                    "step={} iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} fluid_sparse_iterations={} previous_step_over_residual={:?}",
+                    index,
+                    observation.iteration,
+                    observation.check,
+                    observation.displacement_residual_m,
+                    observation.displacement_tolerance_m,
+                    observation.wall_velocity_mismatch_m_s,
+                    observation.pressure_iteration_change_pa,
+                    observation.fluid_sparse_iterations,
+                    previous_ratio
+                );
+                Ok(())
+            },
+            |index, solid_trial| {
+                let scale = (solid_trial.initial_kinetic_energy_j
+                    + solid_trial.initial_strain_energy_j)
+                    .abs()
+                    .max(
+                        (solid_trial.final_kinetic_energy_j + solid_trial.final_strain_energy_j)
+                            .abs(),
+                    )
+                    .max(solid_trial.external_work_j.abs());
+                eprintln!(
+                    "step={} solid_trial={} energy_residual={:.12e} energy_limit={:.12e} free_residual={:.12e}",
+                    index,
+                    solid_trial.iteration,
+                    solid_trial.energy_residual_j,
+                    1e-8_f64.max(1e-3 * scale),
+                    solid_trial.free_residual_norm_n
+                );
+                Ok(())
+            },
+            |index, previous_fluid, previous_solid, step, endpoint_fluid| {
+                let write_result = (|| -> Result<(), Box<dyn std::error::Error>> {
+                    let old_momentum = previous_fluid
+                        .momentum_residual_n()
+                        .ok_or("missing prior fluid momentum residual")?;
+                    let endpoint_momentum = endpoint_fluid
+                        .momentum_residual_n()
+                        .ok_or("missing endpoint fluid momentum residual")?;
+                    let old_points: Vec<_> = previous_fluid
+                        .model()
+                        .mesh()
+                        .vertices_m()
+                        .iter()
+                        .map(|p| [p.x, p.y, p.z])
+                        .collect();
+                    let endpoint_points: Vec<_> = endpoint_fluid
+                        .model()
+                        .mesh()
+                        .vertices_m()
+                        .iter()
+                        .map(|p| [p.x, p.y, p.z])
+                        .collect();
+                    let d = step.diagnostics();
+                    let mut record = result.clone();
+                    record["completed"] = json!(true);
+                    record["step_index"] = json!(index);
+                    record["dt"] = json!(1e-4);
+                    record["density"] = json!(1.);
+                    record["young_modulus"] = json!(1e7);
+                    record["poisson_ratio"] = json!(0.3);
+                    record["solid_points"] = json!(solid_points);
+                    record["solid_cells"] = json!(solid.cells());
+                    record["fixed_dofs"] = json!(fixed_dofs);
+                    record["lumped_mass"] = json!(body.lumped_mass_kg());
+                    record["interface_faces"] = json!(interface_faces);
+                    record["fluid_reference_points"] = json!(fluid_reference_points);
+                    record["old_fluid_time"] = json!(previous_fluid.time_s());
+                    record["old_fluid_velocity"] = json!(previous_fluid.velocity_m_s());
+                    record["old_fluid_pressure"] = json!(previous_fluid.pressure_pa());
+                    record["old_fluid_momentum_residual"] = json!(old_momentum);
+                    record["old_fluid_points"] = json!(old_points);
+                    record["endpoint_fluid_time"] = json!(endpoint_fluid.time_s());
+                    record["endpoint_fluid_momentum_residual"] = json!(endpoint_momentum);
+                    record["endpoint_fluid_points"] = json!(endpoint_points);
+                    record["fluid_velocity"] = json!(step.velocity_m_s());
+                    record["fluid_pressure"] = json!(step.pressure_pa());
+                    record["stage_reaction"] = json!(step.stage_momentum_residual_n());
+                    record["old_solid_displacement"] = json!(previous_solid.displacement_m());
+                    record["old_solid_velocity"] = json!(previous_solid.velocity_m_s());
+                    record["old_solid_acceleration"] = json!(previous_solid.acceleration_m_s2());
+                    record["old_solid_force"] = json!(previous_solid.force_n());
+                    record["solid_displacement"] = json!(step.solid().displacement_m());
+                    record["solid_velocity"] = json!(step.solid().velocity_m_s());
+                    record["solid_acceleration"] = json!(step.solid().acceleration_m_s2());
+                    record["solid_force"] = json!(step.solid().force_n());
+                    record["solid_time"] = json!(step.solid().time_s());
+                    record["diagnostics"] = json!({"iterations":d.iterations, "displacement_residual":d.displacement_residual_m,
+                        "pressure_iteration_change":d.pressure_iteration_change_pa,"wall_velocity_mismatch":d.endpoint_wall_velocity_mismatch_m_s,
+                        "solid_energy_residual":d.solid_energy_residual_j,"interface_power_residual":d.interface_power_residual_w,
+                        "energy_balance_residual":d.energy.balance_residual_j,"energy_balance_scale":d.energy.balance_scale_j,
+                        "minimum_mesh_jacobian_ratio":d.minimum_mesh_jacobian_ratio,
+                        "fluid_algebraic_residual":d.fluid.relative_algebraic_residual,"fluid_sparse_iterations":d.fluid.sparse_iterations});
+                    write_json_new(&output_dir.join(format!("step-{index:03}.json")), &record)?;
+                    eprintln!("sequence_step={} accepted", index);
+                    Ok(())
+                })();
+                if let Err(error) = write_result {
+                    output_error = Some(error);
+                    return Err(hemo_core::Error::Numerical("FSI sequence output"));
+                }
+                Ok(())
+            },
+            || false,
+        );
+        if let Some(error) = output_error {
+            return Err(error);
+        }
+        sequence_result?;
+        let manifest = json!({"schema":"heart-svmultiphysics-pipe-fsi-sequence-v1", "completed":true,
+            "steps":(1..=5).map(|i| format!("step-{i:03}.json")).collect::<Vec<_>>(),
+            "physical_units_verified":false, "external_solver_comparison":false});
+        write_json_new(&output_dir.join("manifest.json"), &manifest)?;
+        return Ok(());
+    }
     if args[4] == "step" || aitken || multisecant {
         eprintln!("preflight passed; beginning coupled step");
         let other = vec![[0.; 3]; fluid.vertices_m().len()];
