@@ -11,6 +11,9 @@ failed coupling does not advance either old state.
 The resulting `HyperelasticStep` provides the accepted solid state, endpoint
 fluid geometry and model binding, stage and endpoint fields, port histories,
 boundary exchange and diagnostics. It supports continued standalone steps.
+`trial_hyperelastic_step_diagnostic` can additionally report tentative
+fixed-point iterates; callback side effects are not rolled back, and passing a
+kinematic check does not guarantee that the later acceptance checks pass.
 The caller must provide valid initial loads, select appropriate tolerances, and
 account for the nonlinear Newmark energy residual. This path does not yet
 support the objective-mortar, circulation or checkpoint workflows.

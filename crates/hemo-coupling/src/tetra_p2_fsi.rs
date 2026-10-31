@@ -1254,6 +1254,35 @@ pub fn trial_hyperelastic_step<'body, 'mesh>(
     Ok(HyperelasticStep { raw })
 }
 
+/// Observe tentative finite-strain matching-interface iterates. Callback
+/// errors abort the trial; callback side effects are not rolled back.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_step_diagnostic<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
 /// Run a standalone FSI trial with a coplanar-reference mortar. The caller
 /// supplies a consistent old state and must choose gap, normal and work
 /// limits. Circulation has separate mortar trial, run and template-bound
@@ -1447,7 +1476,7 @@ fn trial_objective_midpoint_inner<'i, 'm, 'body, 'mesh>(
     }
 }
 
-/// Which convergence check an objective FSI iteration reached. Passing the
+/// Which convergence check an observed FSI iteration reached. Passing the
 /// kinematic checks does not imply that later work, power or volume checks pass.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum IterationCheck {

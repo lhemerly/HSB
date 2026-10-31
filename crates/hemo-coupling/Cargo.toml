@@ -32,6 +32,7 @@ serde_json = { workspace = true, optional = true }
 [dev-dependencies]
 serde_json.workspace = true
 hemo-geom.workspace = true
+hemo-io.workspace = true
 hemo-mechanics = { path = "../hemo-mechanics" }
 
 [[example]]
@@ -55,6 +56,10 @@ workspace = true
 
 [[example]]
 name = "tetra_p2_fsi_refinement"
+required-features = ["p2-fsi"]
+
+[[example]]
+name = "svmultiphysics_pipe_fsi_probe"
 required-features = ["p2-fsi"]
 
 [[example]]

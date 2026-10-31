@@ -1,0 +1,315 @@
+//! One bounded matching-interface FSI trial on the converted pipe geometry.
+//! It is not a matched upstream solver comparison or physical-unit claim.
+use hemo_coupling::{
+    surface_motion::{FaceMapping, SurfaceMotion},
+    tetra_p2_fsi::{self, Inputs, Options},
+};
+use hemo_geom::volume::{TetrahedralMesh, VolumeLimits};
+use hemo_io::vtu::{VtuLimits, read_tetrahedral};
+use hemo_mechanics::{
+    dynamics::{Acceptance, FixedDof},
+    hyperelastic::{Material, dynamics::DynamicBody, static_solve},
+};
+use hemo_solver_3d::{
+    tetra_harmonic,
+    tetra_p2::{Mode, Model, Options as FluidOptions, ViscousForm},
+    tetra_stokes::SparseOptions,
+};
+use serde_json::{Value, json};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    io::Read,
+    path::Path,
+};
+
+fn read(path: &Path, limit: usize) -> Result<Vec<u8>, Box<dyn std::error::Error>> {
+    let mut bytes = Vec::new();
+    fs::File::open(path)?
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() > limit {
+        return Err("input exceeds probe byte limit".into());
+    }
+    Ok(bytes)
+}
+fn mesh(path: &Path) -> Result<TetrahedralMesh, Box<dyn std::error::Error>> {
+    let source = read_tetrahedral(&read(path, 64_000_000)?, &[], VtuLimits::default(), || {
+        false
+    })?;
+    Ok(source.into_si(1., VolumeLimits::default(), || false)?.mesh)
+}
+fn key(mut face: [u32; 3]) -> [u32; 3] {
+    face.sort_unstable();
+    face
+}
+fn tagged(
+    mesh: &TetrahedralMesh,
+    tags: &Value,
+    name: &str,
+) -> Result<Vec<usize>, Box<dyn std::error::Error>> {
+    let lookup: BTreeMap<_, _> = mesh
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .map(|(i, f)| (key(f.vertices()), i))
+        .collect();
+    let mut seen = BTreeSet::new();
+    let mut result = Vec::new();
+    for item in tags
+        .get(name)
+        .and_then(Value::as_array)
+        .ok_or("missing face tag")?
+    {
+        let vertices: [u32; 3] = serde_json::from_value(item.clone())?;
+        let face = *lookup
+            .get(&key(vertices))
+            .ok_or("tag is not a boundary face")?;
+        if !seen.insert(face) {
+            return Err("duplicate tagged face".into());
+        }
+        result.push(face);
+    }
+    if result.is_empty() {
+        return Err("empty face tag".into());
+    }
+    Ok(result)
+}
+fn coord(mesh: &TetrahedralMesh, vertex: u32) -> [u64; 3] {
+    let p = mesh.vertices_m()[vertex as usize];
+    [p.x.to_bits(), p.y.to_bits(), p.z.to_bits()]
+}
+fn face_coords(mesh: &TetrahedralMesh, face: usize) -> [[u64; 3]; 3] {
+    let mut result = mesh.boundary_faces()[face]
+        .vertices()
+        .map(|v| coord(mesh, v));
+    result.sort_unstable();
+    result
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if args.len() != 6 || (args[4] != "preflight" && args[4] != "step") {
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step NEW_OUTPUT.json".into());
+    }
+    let fluid = mesh(Path::new(&args[0]))?;
+    let solid = mesh(Path::new(&args[2]))?;
+    let ft: Value = serde_json::from_slice(&read(Path::new(&args[1]), 16_000_000)?)?;
+    let st: Value = serde_json::from_slice(&read(Path::new(&args[3]), 16_000_000)?)?;
+    let fluid_faces = tagged(&fluid, &ft, "interface")?;
+    let solid_faces = tagged(&solid, &st, "interface")?;
+    if fluid_faces.len() != solid_faces.len() {
+        return Err("interface face count mismatch".into());
+    }
+    let mut by_geometry = BTreeMap::new();
+    for face in solid_faces {
+        if by_geometry
+            .insert(face_coords(&solid, face), face)
+            .is_some()
+        {
+            return Err("duplicate interface geometry".into());
+        }
+    }
+    let mut mappings = Vec::with_capacity(fluid_faces.len());
+    for fluid_face in fluid_faces {
+        let solid_face = by_geometry
+            .remove(&face_coords(&fluid, fluid_face))
+            .ok_or("unmatched interface face")?;
+        let solid_vertices = solid.boundary_faces()[solid_face].vertices();
+        let mut weights = [[0.; 3]; 3];
+        for (i, v) in fluid.boundary_faces()[fluid_face]
+            .vertices()
+            .into_iter()
+            .enumerate()
+        {
+            let j = solid_vertices
+                .iter()
+                .position(|&s| coord(&solid, s) == coord(&fluid, v))
+                .ok_or("unmatched interface vertex")?;
+            weights[i][j] = 1.;
+        }
+        mappings.push(FaceMapping {
+            fluid_face,
+            structural_face: solid_face,
+            structural_weights_at_fluid_vertices: weights,
+        });
+    }
+    if !by_geometry.is_empty() {
+        return Err("unmatched solid faces".into());
+    }
+    let interface = SurfaceMotion::new(&fluid, &solid, &mappings, 1e-8, 0.999_999, || false)?;
+    let mut fixed_vertices = BTreeSet::new();
+    for tag in ["start", "end"] {
+        for face in tagged(&solid, &st, tag)? {
+            fixed_vertices.extend(solid.boundary_faces()[face].vertices().map(|v| v as usize));
+        }
+    }
+    let fixed: Vec<_> = fixed_vertices
+        .into_iter()
+        .map(|vertex| FixedDof { vertex, axis: 2 })
+        .collect();
+    let body = DynamicBody::new(
+        &solid,
+        Material {
+            young_modulus_pa: 1e7,
+            poisson_ratio: 0.3,
+        },
+        1.,
+        &fixed,
+        static_solve::Options {
+            relative_tolerance: 1e-10,
+            absolute_tolerance_n: 1e-6,
+            linear_relative_tolerance: 1e-7,
+            maximum_newton_iterations: 20,
+            maximum_linear_iterations: 1_000,
+            maximum_backtracks: 20,
+            maximum_cell_applications: 200_000_000,
+            ..Default::default()
+        },
+        || false,
+    )?;
+    let zero_solid = vec![[0.; 3]; solid.vertices_m().len()];
+    let old_solid = body.initial_state(&zero_solid, &zero_solid, &zero_solid, || false)?;
+    let mut ports = tagged(&fluid, &ft, "start")?;
+    let inlet_count = ports.len();
+    ports.extend(tagged(&fluid, &ft, "end")?);
+    let pressures: Vec<_> = (0..ports.len())
+        .map(|i| if i < inlet_count { 50_000. } else { 0. })
+        .collect();
+    let model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1.,
+            dynamic_viscosity_pa_s: 0.04,
+            viscous_form: ViscousForm::SymmetricGradient,
+            maximum_velocity_nodes: 65_536,
+            maximum_relative_algebraic_residual: 1e-8,
+            absolute_boundary_flux_tolerance_m3_s: 1e-7,
+            relative_boundary_flux_tolerance: 1e-6,
+            sparse: SparseOptions {
+                maximum_nonzeros: 18_000_000,
+                maximum_work: 100_000_000_000,
+                relative_residual_tolerance: 1e-9,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+        || false,
+    )?
+    .with_traction_faces(&ports, || false)?;
+    let zero_fluid = vec![[0.; 3]; model.nodes_m().len()];
+    let old_fluid = model.initialize_with_momentum_residual(
+        &zero_fluid,
+        &vec![0.; fluid.vertices_m().len()],
+        &zero_fluid,
+        0.,
+    )?;
+    let options = Options {
+        maximum_iterations: 20,
+        relaxation: 0.5,
+        absolute_displacement_tolerance_m: 1e-9,
+        relative_displacement_tolerance: 1e-6,
+        absolute_interface_velocity_tolerance_m_s: 1e-4,
+        absolute_pressure_iteration_tolerance_pa: Some(5.),
+        absolute_energy_balance_tolerance_j: 1e-8,
+        relative_energy_balance_tolerance: 1e-3,
+        maximum_sparse_work: 2_000_000_000_000,
+        maximum_structural_cell_applications: 4_000_000_000,
+        maximum_harmonic_cell_applications: 2_100_000_000,
+        harmonic: tetra_harmonic::Options {
+            maximum_cell_applications: 100_000_000,
+            ..Default::default()
+        },
+        structural_acceptance: Acceptance {
+            relative_energy_residual: 1e-3,
+            absolute_energy_residual_j: 1e-8,
+        },
+        ..Default::default()
+    };
+    let mut result = json!({"schema":"heart-svmultiphysics-pipe-fsi-probe-v1", "completed":false,
+        "fluid_vertices":fluid.vertices_m().len(), "fluid_cells":fluid.cells().len(),
+        "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
+        "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
+        "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
+        "external_solver_comparison":false});
+    if args[4] == "step" {
+        eprintln!("preflight passed; beginning coupled step");
+        let other = vec![[0.; 3]; fluid.vertices_m().len()];
+        let step = tetra_p2_fsi::trial_hyperelastic_step_diagnostic(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            1e-4,
+            Inputs {
+                fluid_mode: Mode::Stokes,
+                other_fluid_increment_m: &other,
+                fluid_body_force_n_m3: &zero_fluid,
+                port_pressure_pa: &pressures,
+                old_port_pressure_pa: None,
+                port_traction_offsets: None,
+                old_external_solid_force_n: &zero_solid,
+                new_external_solid_force_n: &zero_solid,
+            },
+            options,
+            |o| {
+                eprintln!(
+                    "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?}",
+                    o.iteration,
+                    o.check,
+                    o.displacement_residual_m,
+                    o.displacement_tolerance_m,
+                    o.wall_velocity_mismatch_m_s,
+                    o.pressure_iteration_change_pa
+                );
+                Ok(())
+            },
+            || false,
+        )?;
+        let d = step.diagnostics();
+        let interface_faces: Vec<_> = mappings
+            .iter()
+            .map(|m| {
+                json!({
+            "fluid_nodes":model.boundary_face_velocity_nodes(m.fluid_face).expect("admitted face"),
+            "solid_vertices":solid.boundary_faces()[m.structural_face].vertices(),
+            "weights":m.structural_weights_at_fluid_vertices})
+            })
+            .collect();
+        result["completed"] = json!(true);
+        result["dt"] = json!(1e-4);
+        result["density"] = json!(1.);
+        result["young_modulus"] = json!(1e7);
+        result["poisson_ratio"] = json!(0.3);
+        result["solid_points"] = json!(
+            solid
+                .vertices_m()
+                .iter()
+                .map(|p| [p.x, p.y, p.z])
+                .collect::<Vec<_>>()
+        );
+        result["solid_cells"] = json!(solid.cells());
+        result["fixed_dofs"] = json!(fixed.iter().map(|d| [d.vertex, d.axis]).collect::<Vec<_>>());
+        result["lumped_mass"] = json!(body.lumped_mass_kg());
+        result["interface_faces"] = json!(interface_faces);
+        result["fluid_velocity"] = json!(step.velocity_m_s());
+        result["fluid_pressure"] = json!(step.pressure_pa());
+        result["stage_reaction"] = json!(step.stage_momentum_residual_n());
+        result["solid_displacement"] = json!(step.solid().displacement_m());
+        result["solid_velocity"] = json!(step.solid().velocity_m_s());
+        result["solid_acceleration"] = json!(step.solid().acceleration_m_s2());
+        result["solid_force"] = json!(step.solid().force_n());
+        result["solid_time"] = json!(step.solid().time_s());
+        result["diagnostics"] = json!({"iterations":d.iterations, "displacement_residual":d.displacement_residual_m,
+            "pressure_iteration_change":d.pressure_iteration_change_pa,"wall_velocity_mismatch":d.endpoint_wall_velocity_mismatch_m_s,
+            "solid_energy_residual":d.solid_energy_residual_j,"interface_power_residual":d.interface_power_residual_w,
+            "energy_balance_residual":d.energy.balance_residual_j,"energy_balance_scale":d.energy.balance_scale_j,
+            "minimum_mesh_jacobian_ratio":d.minimum_mesh_jacobian_ratio,
+            "fluid_algebraic_residual":d.fluid.relative_algebraic_residual,"fluid_sparse_iterations":d.fluid.sparse_iterations});
+    }
+    let out = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(Path::new(&args[5]))?;
+    serde_json::to_writer(out, &result)?;
+    Ok(())
+}

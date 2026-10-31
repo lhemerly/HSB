@@ -77,3 +77,8 @@ path](hyperelastic-matching-fsi.md) tested on a separate synthetic case. Next,
 establish the source unit convention and gauge, match the pipe boundary laws,
 and compare both solvers over the same time window. The upstream pipe FSI has
 not yet been run here; this is not an independent FSI accuracy result.
+A [bounded coupled-probe plan](svmultiphysics-pipe-fsi-probe-plan.md) records
+the first attempt on these converted meshes and its remaining differences.
+Its [setup preflight](evidence/svmultiphysics-pipe-fsi-preflight.json) admits
+both meshes, 1,280 interface faces and 96 axial solid constraints; this does
+not establish that the coupled step converges.

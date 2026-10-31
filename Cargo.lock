@@ -1877,6 +1877,7 @@ dependencies = [
  "hemo-core",
  "hemo-fields",
  "hemo-geom",
+ "hemo-io",
  "hemo-mechanics",
  "hemo-solver-0d",
  "hemo-solver-1d",

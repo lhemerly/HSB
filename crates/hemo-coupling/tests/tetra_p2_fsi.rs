@@ -264,13 +264,29 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         ),
         Err(Error::InvalidInput("FSI inconsistent old structural force"))
     ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step_diagnostic(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            options,
+            |_| Err(Error::Cancelled),
+            || false,
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(old_solid.time_s(), 0.0);
+    assert_eq!(old_fluid.time_s(), 0.0);
     let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
     let mut trace_runs = Vec::new();
     for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
         let mut first_input = inputs();
         first_input.old_port_pressure_pa =
             (scheme == TimeScheme::Midpoint).then_some(zero_pressure.as_slice());
-        let step = tetra_p2_fsi::trial_hyperelastic_step(
+        let mut observations = Vec::new();
+        let step = tetra_p2_fsi::trial_hyperelastic_step_diagnostic(
             &interface,
             &old_fluid,
             &old_solid,
@@ -280,9 +296,18 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                 time_scheme: scheme,
                 ..options
             },
+            |observation| {
+                observations.push((observation.iteration, observation.check));
+                Ok(())
+            },
             || false,
         )
         .unwrap();
+        assert_eq!(observations.len(), step.diagnostics().iterations);
+        assert_eq!(
+            observations.last().unwrap().1,
+            tetra_p2_fsi::IterationCheck::KinematicsPassed
+        );
         assert!((step.solid().time_s() - 0.01).abs() < 1e-15);
         assert!(
             step.solid()
