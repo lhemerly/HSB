@@ -1,0 +1,10 @@
+physics_valid accepted
+network_valid accepted
+solid_valid accepted
+tension rejected
+force rejected
+fluid_velocity rejected
+compartment rejected
+vessel rejected
+duration rejected
+solid_mass rejected

@@ -26,9 +26,10 @@ failed before its first accepted step at the fluid GMRES iteration limit;
 [dense fallback](active-matching-cycle-fallback-plan.md#observed-result) also
 failed its residual check before an accepted step. An [instrumented replay](active-cycle-matrix-diagnostic.md)
 identified a pressure null mode and incompatible right-hand-side component in
-that one-cell system.
-objective interfaces, full active cycles, restart and physiological validation
-remain open.
+that one-cell system. A separate [two-subdivision run](active-matching-cycle-grid2-plan.md#observed-result)
+completed one synthetic active period and passed scoped independent audits.
+Refinement, periodicity, interface reassembly, objective interfaces, restart
+and physiological validation remain open.
 
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)

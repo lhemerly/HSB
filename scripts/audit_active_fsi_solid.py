@@ -40,7 +40,9 @@ def main():
     x = np.asarray(trace['reference_vertices'], dtype=float)
     cells = np.asarray(trace['cells'], dtype=int)
     fibers = np.asarray(trace['reference_fibers'], dtype=float)
-    assert x.shape == (8, 3) and cells.shape == (6, 4) and fibers.shape == (6, 3)
+    assert x.ndim == 2 and x.shape[1] == 3 and 0 < len(x) <= 50000
+    assert cells.ndim == 2 and cells.shape[1] == 4 and 0 < len(cells) <= 100000
+    assert fibers.shape == (len(cells), 3) and np.all(cells >= 0) and np.all(cells < len(x))
     assert np.isfinite(x).all() and np.isfinite(fibers).all()
     assert np.max(np.abs(np.sum(fibers*fibers, axis=1)-1.)) < 1e-12
     fixed = np.zeros_like(x, dtype=bool)

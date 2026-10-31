@@ -1,0 +1,16 @@
+{
+  "binary_sha256": "46d55cbe42ea288b8f445f84d3f2e712bdac09ec03b765aac4cfe77678ba56c8",
+  "fsi_displacement_tolerance_m": 1e-15,
+  "grid_n": 2,
+  "maximum_dense_fallback_dimension": 512,
+  "peak_active_tension_pa": 0.5,
+  "period_s": 0.008,
+  "protocol": "docs/active-matching-cycle-grid2-plan.md",
+  "source_commit": "8ef1213c4dbef511f605a0b99cebe5795fc4d6c3",
+  "source_tree": "9655589cd4544f4028d9ecf6ae63f55d35732dd2",
+  "source_verification": "1013 Rust, Cargo and audit files match committed blobs",
+  "steps": 16,
+  "timeout_seconds": 7200,
+  "vessel_cells": 8,
+  "vessel_scheme": "maccormack"
+}

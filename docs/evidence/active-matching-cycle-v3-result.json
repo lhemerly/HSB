@@ -1,0 +1,30 @@
+{
+  "accepted_step_dense_fallback_solves": 0,
+  "accepted_steps": 16,
+  "artifacts": {
+    "active-matching-cycle-v3-audit-guards.txt": "598353c3a0a4b9712c9934343e138dde970be3d0cab515131daaf48fb11b7c2d",
+    "active-matching-cycle-v3-network-audit.json": "e3b31f6beee0993bb45f8ef4d1af41a2a9d738f84269e3b47e28bf6267596010",
+    "active-matching-cycle-v3-partial.jsonl.gz": "885de8ecccba2955145a242b01a5ad90aeb05f0389c803e31e90f18156eb9f13",
+    "active-matching-cycle-v3-physics-audit.json": "4f6521e5871afb7257341406b5dd73bb64f5c956d1f1e29e0dcad85b4737a0f0",
+    "active-matching-cycle-v3-predeclared.json": "81a9a566f4ec31be4f21b9399e896280af690e5b6c4eb1d64b3a397b0d5e1f82",
+    "active-matching-cycle-v3-solid-audit.json": "c30bf8662066eee64721a14cc204b3e5dd0e370a082316241cf553311638f022",
+    "active-matching-cycle-v3-trace.json.gz": "220f5b7d6d075ae96ff760323b5e0de1de307da2281a237e0ab47986c217e0e4"
+  },
+  "audit_guards": "passed",
+  "independent_solid_mass_audit": "passed",
+  "limitations": [
+    "synthetic accelerated activation and geometry",
+    "fallback use during discarded pressure probes not recorded",
+    "no spatial or temporal refinement",
+    "no periodic convergence",
+    "no cross-solver comparison",
+    "no clinical validation"
+  ],
+  "network_discrete_replay": "passed",
+  "partial_sha256": "f1f1635df4c02082dbf567d3a28318204e1bd364d197ca4517d5ef6614954f84",
+  "physics_audit": "passed",
+  "schema": "heart-active-matching-cycle-result-v1",
+  "source_commit": "8ef1213c4dbef511f605a0b99cebe5795fc4d6c3",
+  "status": "accepted scoped synthetic cycle",
+  "trace_sha256": "c685afda5ba18b197a77ffe0c8fd25240628bb14ac760856d5a6c2e510b192ea"
+}

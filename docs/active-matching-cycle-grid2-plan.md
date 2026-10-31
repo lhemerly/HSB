@@ -23,3 +23,29 @@ protocol. A failure remains a failure; do not adjust tolerances after seeing
 results. Even a pass covers only this synthetic fixture and does not establish
 periodic convergence, spatial accuracy, physiological behavior, external
 solver agreement or clinical validation.
+
+## Observed result
+
+The [predeclared run](evidence/active-matching-cycle-v3-predeclared.json) used
+source commit `8ef1213c4dbef511f605a0b99cebe5795fc4d6c3`. It completed all
+16 steps and one `0.008 s` prescribed activation period on 48 fluid and 48
+solid tetrahedra. The peak prescribed fiber coefficient was `0.5 Pa`. The
+[physics reconstruction](evidence/active-matching-cycle-v3-physics-audit.json),
+[discrete network replay](evidence/active-matching-cycle-v3-network-audit.json),
+and an additional independent [solid mass and force audit](evidence/active-matching-cycle-v3-solid-audit.json)
+passed. The [guards](evidence/active-matching-cycle-v3-audit-guards.txt)
+rejected selected altered tension, force, fluid velocity, compartment, vessel,
+substep-duration and mass data. The largest reconstructed free solid residual
+was `3.02e-15 N`, fluid momentum reassembly error `1.13e-22 N`, and cumulative
+fluid-plus-circuit volume deviation `1.91e-23 m³`.
+
+The [receipt](evidence/active-matching-cycle-v3-result.json) hashes the
+[compressed trace](evidence/active-matching-cycle-v3-trace.json.gz),
+[event stream](evidence/active-matching-cycle-v3-partial.jsonl.gz) and audit
+reports. No dense fallback was reported in the final accepted FSI candidate
+for any step; fallback use in discarded pressure probes was not recorded.
+The independent checks do not reassemble the interface transfer itself, and
+the network replay uses recorded substeps and sources. This is one accelerated
+synthetic period, not a spatial/time refinement, periodic steady state,
+anatomical or clinical validation. The earlier one-cell failures remain valid
+for their own configuration.

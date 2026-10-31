@@ -1,0 +1,173 @@
+{
+  "checks_passed": true,
+  "mass_error_kg": 2.6469779601696886e-22,
+  "scope": "Independent finite-strain solid and active-force/work reassembly for recorded FSI steps; does not independently audit fluid, interface, refinement, physiology or clinical accuracy.",
+  "states": [
+    {
+      "max_active_force_error_n": 0.0,
+      "max_free_solid_balance_n": 2.164697665928097e-17,
+      "time_s": 0.0
+    },
+    {
+      "active_work_error_j": 6.2592723192585165e-34,
+      "active_work_error_limit_j": 1.0000002966471844e-24,
+      "active_work_j": 2.9664718447039573e-19,
+      "max_active_force_error_n": 1.075334796318936e-23,
+      "max_free_solid_balance_n": 4.3605153978864325e-17,
+      "newmark_displacement_error_m": 1.2924697071141057e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0005
+    },
+    {
+      "active_work_error_j": 8.474091755303838e-33,
+      "active_work_error_limit_j": 1.0000038680478839e-24,
+      "active_work_j": 3.86804788401486e-18,
+      "max_active_force_error_n": 4.301339185275744e-23,
+      "max_free_solid_balance_n": 3.492486164916194e-17,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.001
+    },
+    {
+      "active_work_error_j": 2.619264724366641e-32,
+      "active_work_error_limit_j": 1.0000123404913876e-24,
+      "active_work_j": 1.2340491387750725e-17,
+      "max_active_force_error_n": 8.602678370551488e-23,
+      "max_free_solid_balance_n": 4.0748875582956304e-17,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0015
+    },
+    {
+      "active_work_error_j": 4.622231866529366e-32,
+      "active_work_error_limit_j": 1.0000207608837247e-24,
+      "active_work_j": 2.076088372482471e-17,
+      "max_active_force_error_n": 1.3234889800848443e-22,
+      "max_free_solid_balance_n": 3.8617422705020704e-17,
+      "newmark_displacement_error_m": 1.0339757656912846e-25,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.002
+    },
+    {
+      "active_work_error_j": 4.930380657631324e-32,
+      "active_work_error_limit_j": 1.000022250922113e-24,
+      "active_work_j": 2.225092211302819e-17,
+      "max_active_force_error_n": 1.852884572118782e-22,
+      "max_free_solid_balance_n": 3.058270027832285e-17,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0025
+    },
+    {
+      "active_work_error_j": 3.697785493223493e-32,
+      "active_work_error_limit_j": 1.0000161630198486e-24,
+      "active_work_j": 1.6163019848700003e-17,
+      "max_active_force_error_n": 2.514629062161204e-22,
+      "max_free_solid_balance_n": 3.178549167905858e-17,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.003
+    },
+    {
+      "active_work_error_j": 1.5407439555097887e-32,
+      "active_work_error_limit_j": 1.0000075924079268e-24,
+      "active_work_j": 7.59240792690074e-18,
+      "max_active_force_error_n": 2.6469779601696886e-22,
+      "max_free_solid_balance_n": 2.6074643887468455e-15,
+      "newmark_displacement_error_m": 3.2311742677852644e-27,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0035
+    },
+    {
+      "active_work_error_j": 4.237045877651919e-33,
+      "active_work_error_limit_j": 1.000001883770011e-24,
+      "active_work_j": 1.8837700110721373e-18,
+      "max_active_force_error_n": 2.9116757561866574e-22,
+      "max_free_solid_balance_n": 5.195748239274969e-16,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.004
+    },
+    {
+      "active_work_error_j": 1.8488927466117464e-32,
+      "active_work_error_limit_j": 1.0000085852517307e-24,
+      "active_work_j": -8.58525173075122e-18,
+      "max_active_force_error_n": 2.6469779601696886e-22,
+      "max_free_solid_balance_n": 1.051317564701407e-15,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0045000000000000005
+    },
+    {
+      "active_work_error_j": 4.930380657631324e-32,
+      "active_work_error_limit_j": 1.00002284142521e-24,
+      "active_work_j": -2.2841425209940327e-17,
+      "max_active_force_error_n": 2.514629062161204e-22,
+      "max_free_solid_balance_n": 3.0122535723980627e-15,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.005000000000000001
+    },
+    {
+      "active_work_error_j": 6.77927340424307e-32,
+      "active_work_error_limit_j": 1.0000289915996678e-24,
+      "active_work_j": -2.8991599667888584e-17,
+      "max_active_force_error_n": 2.117582368135751e-22,
+      "max_free_solid_balance_n": 3.618263816379928e-17,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.005500000000000001
+    },
+    {
+      "active_work_error_j": 5.546678239835239e-32,
+      "active_work_error_limit_j": 1.0000264576172167e-24,
+      "active_work_j": -2.6457617216771337e-17,
+      "max_active_force_error_n": 1.5881867761018131e-22,
+      "max_free_solid_balance_n": 4.637767792269021e-17,
+      "newmark_displacement_error_m": 1.0097419586828951e-28,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.006000000000000002
+    },
+    {
+      "active_work_error_j": 4.0059342843254506e-32,
+      "active_work_error_limit_j": 1.000017900877767e-24,
+      "active_work_j": -1.7900877767083633e-17,
+      "max_active_force_error_n": 8.602678370551488e-23,
+      "max_free_solid_balance_n": 2.274832876740654e-17,
+      "newmark_displacement_error_m": 1.2924697071141057e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.006500000000000002
+    },
+    {
+      "active_work_error_j": 1.8488927466117464e-32,
+      "active_work_error_limit_j": 1.0000085750263913e-24,
+      "active_work_j": -8.575026391385393e-18,
+      "max_active_force_error_n": 4.301339185275744e-23,
+      "max_free_solid_balance_n": 3.7966848555227165e-17,
+      "newmark_displacement_error_m": 8.077935669463161e-28,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.007000000000000003
+    },
+    {
+      "active_work_error_j": 5.007417855406813e-33,
+      "active_work_error_limit_j": 1.0000023102697119e-24,
+      "active_work_j": -2.310269712031197e-18,
+      "max_active_force_error_n": 9.926167350636332e-24,
+      "max_free_solid_balance_n": 2.823493328182779e-15,
+      "newmark_displacement_error_m": 2.5849394142282115e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.007500000000000003
+    },
+    {
+      "active_work_error_j": 3.6111186457260672e-34,
+      "active_work_error_limit_j": 1.0000001696853783e-24,
+      "active_work_j": -1.6968537832459734e-19,
+      "max_active_force_error_n": 4.241447904199041e-54,
+      "max_free_solid_balance_n": 2.457843642918621e-15,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.008000000000000004
+    }
+  ],
+  "trace_sha256": "c685afda5ba18b197a77ffe0c8fd25240628bb14ac760856d5a6c2e510b192ea"
+}

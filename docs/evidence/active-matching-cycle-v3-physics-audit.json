@@ -1,0 +1,300 @@
+{
+  "accepted_steps": 16,
+  "failure": null,
+  "numpy_version": "2.5.3",
+  "period_s": 0.008,
+  "scope": "Synthetic accelerated activation, independent 3D momentum, finite-strain solid including any prescribed active stress, port, pressure and volume checks; no independent 1D time integration, anatomical or clinical validation.",
+  "states": [
+    {
+      "active_force_error_n": 1.075334796318936e-23,
+      "active_work_error_j": 6.2592723192585165e-34,
+      "active_work_j": 2.9664718447039573e-19,
+      "flux_error_m3_s": 4.0389678347315804e-28,
+      "momentum_error_n": 4.080973100212789e-23,
+      "newmark_displacement_error_m": 1.2924697071141057e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.12928893576867725,
+        0.10000025272963357
+      ],
+      "quadrature_error_n": 2.9900783200791306e-23,
+      "solid_residual_n": 4.3605154162120084e-17,
+      "swept_volume_error_m3": 5.9294595125841245e-27,
+      "time_s": 0.0005,
+      "volume_error_m3": -1.6543612251060553e-24
+    },
+    {
+      "active_force_error_n": 4.301339185275744e-23,
+      "active_work_error_j": 8.474091755303838e-33,
+      "active_work_j": 3.86804788401486e-18,
+      "flux_error_m3_s": 1.6155871338926322e-27,
+      "momentum_error_n": 6.799036894273753e-23,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.19999613950312387,
+        0.100001610856681
+      ],
+      "quadrature_error_n": 5.459392082293028e-23,
+      "solid_residual_n": 3.4924860805825454e-17,
+      "swept_volume_error_m3": 3.5479523805960435e-27,
+      "time_s": 0.001,
+      "volume_error_m3": 6.617444900424222e-24
+    },
+    {
+      "active_force_error_n": 8.602678370551488e-23,
+      "active_work_error_j": 2.619264724366641e-32,
+      "active_work_j": 1.2340491387750725e-17,
+      "flux_error_m3_s": 3.2311742677852644e-27,
+      "momentum_error_n": 8.271806125530277e-23,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.27069404599900004,
+        0.1000052402377233
+      ],
+      "quadrature_error_n": 5.7450278481222e-23,
+      "solid_residual_n": 4.0748887152983563e-17,
+      "swept_volume_error_m3": 3.583305232137702e-27,
+      "time_s": 0.0015,
+      "volume_error_m3": 1.4889251025954498e-23
+    },
+    {
+      "active_force_error_n": 1.3234889800848443e-22,
+      "active_work_error_j": 4.622231866529366e-32,
+      "active_work_j": 2.076088372482471e-17,
+      "flux_error_m3_s": 6.462348535570529e-27,
+      "momentum_error_n": 1.1249656330721176e-22,
+      "newmark_displacement_error_m": 1.0339757656912846e-25,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.2999592714081793,
+        0.1000118817734614
+      ],
+      "quadrature_error_n": 6.948317145445432e-23,
+      "solid_residual_n": 3.86174228905176e-17,
+      "swept_volume_error_m3": 3.717538986291095e-27,
+      "time_s": 0.002,
+      "volume_error_m3": 1.9025154088719637e-23
+    },
+    {
+      "active_force_error_n": 1.852884572118782e-22,
+      "active_work_error_j": 4.930380657631324e-32,
+      "active_work_j": 2.225092211302819e-17,
+      "flux_error_m3_s": 6.462348535570529e-27,
+      "momentum_error_n": 9.595295105615121e-23,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.2706461660678155,
+        0.10002137009260927
+      ],
+      "quadrature_error_n": 7.444625512977249e-23,
+      "solid_residual_n": 3.058268042598815e-17,
+      "swept_volume_error_m3": 6.031497399560699e-27,
+      "time_s": 0.0025,
+      "volume_error_m3": 1.406207041340147e-23
+    },
+    {
+      "active_force_error_n": 2.514629062161204e-22,
+      "active_work_error_j": 3.697785493223493e-32,
+      "active_work_j": 1.6163019848700003e-17,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 9.595295105615121e-23,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.19992866537097176,
+        0.1000326876917944
+      ],
+      "quadrature_error_n": 6.452008777913616e-23,
+      "solid_residual_n": 3.178549147781385e-17,
+      "swept_volume_error_m3": 4.2886655186898605e-27,
+      "time_s": 0.003,
+      "volume_error_m3": 8.271806125530277e-24
+    },
+    {
+      "active_force_error_n": 2.6469779601696886e-22,
+      "active_work_error_j": 1.5407439555097887e-32,
+      "active_work_j": 7.59240792690074e-18,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.963083675318166e-23,
+      "newmark_displacement_error_m": 3.2311742677852644e-27,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.1292276627966312,
+        0.10004452227970573
+      ],
+      "quadrature_error_n": 3.88774887899923e-23,
+      "solid_residual_n": 2.607464377165408e-15,
+      "swept_volume_error_m3": 5.387760178622375e-27,
+      "time_s": 0.0035,
+      "volume_error_m3": 5.790264287871194e-24
+    },
+    {
+      "active_force_error_n": 2.9116757561866574e-22,
+      "active_work_error_j": 4.237045877651919e-33,
+      "active_work_j": 1.8837700110721373e-18,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.1617524569074205e-23,
+      "newmark_displacement_error_m": 5.169878828456423e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09994086828159152,
+        0.1000559996125823
+      ],
+      "quadrature_error_n": 3.143286327701505e-23,
+      "solid_residual_n": 5.19574847922197e-16,
+      "swept_volume_error_m3": 3.821050691157612e-27,
+      "time_s": 0.004,
+      "volume_error_m3": 3.308722450212111e-24
+    },
+    {
+      "active_force_error_n": 2.6469779601696886e-22,
+      "active_work_error_j": 1.8488927466117464e-32,
+      "active_work_j": -8.58525173075122e-18,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.9356186940419913e-23,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09993003306857376,
+        0.10006690877954873
+      ],
+      "quadrature_error_n": 2.812414082680294e-23,
+      "solid_residual_n": 1.0513175645472234e-15,
+      "swept_volume_error_m3": 7.840764859790407e-27,
+      "time_s": 0.0045000000000000005,
+      "volume_error_m3": 0.0
+    },
+    {
+      "active_force_error_n": 2.514629062161204e-22,
+      "active_work_error_j": 4.930380657631324e-32,
+      "active_work_j": -2.2841425209940327e-17,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.370809432033127e-23,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09991971002645411,
+        0.10007730023149733
+      ],
+      "quadrature_error_n": 3.8050308177439273e-23,
+      "solid_residual_n": 3.012253572192441e-15,
+      "swept_volume_error_m3": 4.276205522321653e-27,
+      "time_s": 0.005,
+      "volume_error_m3": -4.963083675318166e-24
+    },
+    {
+      "active_force_error_n": 2.117582368135751e-22,
+      "active_work_error_j": 6.77927340424307e-32,
+      "active_work_j": -2.8991599667888584e-17,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 3.7223127564886245e-23,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.0999098579802954,
+        0.10008721524845442
+      ],
+      "quadrature_error_n": 2.9778502051908996e-23,
+      "solid_residual_n": 3.618263777004646e-17,
+      "swept_volume_error_m3": 1.6274906809516578e-27,
+      "time_s": 0.0055,
+      "volume_error_m3": -7.444625512977249e-24
+    },
+    {
+      "active_force_error_n": 1.5881867761018131e-22,
+      "active_work_error_j": 5.546678239835239e-32,
+      "active_work_j": -2.6457617216771337e-17,
+      "flux_error_m3_s": 9.693522803355793e-27,
+      "momentum_error_n": 4.6270415514684986e-23,
+      "newmark_displacement_error_m": 1.0097419586828951e-28,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09990044289780306,
+        0.10009668862204218
+      ],
+      "quadrature_error_n": 2.7296960214249913e-23,
+      "solid_residual_n": 4.637767779893233e-17,
+      "swept_volume_error_m3": 6.176317220246411e-27,
+      "time_s": 0.006,
+      "volume_error_m3": -8.271806125530277e-24
+    },
+    {
+      "active_force_error_n": 8.602678370551488e-23,
+      "active_work_error_j": 4.0059342843254506e-32,
+      "active_work_j": -1.7900877767083633e-17,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.714929491552258e-23,
+      "newmark_displacement_error_m": 1.2924697071141057e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09989143551226155,
+        0.10010574996174808
+      ],
+      "quadrature_error_n": 2.812414082680294e-23,
+      "solid_residual_n": 2.2748327113045316e-17,
+      "swept_volume_error_m3": 5.984083508038813e-27,
+      "time_s": 0.006500000000000001,
+      "volume_error_m3": -8.271806125530277e-24
+    },
+    {
+      "active_force_error_n": 4.301339185275744e-23,
+      "active_work_error_j": 1.8488927466117464e-32,
+      "active_work_j": -8.575026391385393e-18,
+      "flux_error_m3_s": 1.2924697071141057e-26,
+      "momentum_error_n": 4.267734972890777e-23,
+      "newmark_displacement_error_m": 8.077935669463161e-28,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.0998828102071622,
+        0.10011442494492032
+      ],
+      "quadrature_error_n": 3.138116448873049e-23,
+      "solid_residual_n": 3.796684603168006e-17,
+      "swept_volume_error_m3": 7.621679687853416e-27,
+      "time_s": 0.007,
+      "volume_error_m3": -8.271806125530277e-24
+    },
+    {
+      "active_force_error_n": 9.926167350636332e-24,
+      "active_work_error_j": 5.007417855406813e-33,
+      "active_work_j": -2.310269712031197e-18,
+      "flux_error_m3_s": 6.462348535570529e-27,
+      "momentum_error_n": 3.816986162534733e-23,
+      "newmark_displacement_error_m": 2.5849394142282115e-26,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.0998745441908471,
+        0.10012273606551506
+      ],
+      "quadrature_error_n": 2.895132143935597e-23,
+      "solid_residual_n": 2.8234933281983504e-15,
+      "swept_volume_error_m3": 3.311375238828647e-27,
+      "time_s": 0.0075,
+      "volume_error_m3": -4.963083675318166e-24
+    },
+    {
+      "active_force_error_n": 4.241447904199041e-54,
+      "active_work_error_j": 3.6111186457260672e-34,
+      "active_work_j": -1.6968537832459734e-19,
+      "flux_error_m3_s": 6.462348535570529e-27,
+      "momentum_error_n": 4.218621124020441e-23,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "pressure_pa": [
+        0.09986661723342273,
+        0.10013070346768474
+      ],
+      "quadrature_error_n": 2.812414082680294e-23,
+      "solid_residual_n": 2.457843642918621e-15,
+      "swept_volume_error_m3": 7.130603855814123e-27,
+      "time_s": 0.008,
+      "volume_error_m3": -1.6543612251060553e-24
+    }
+  ],
+  "status": "completed",
+  "steps": 16,
+  "trace_sha256": "c685afda5ba18b197a77ffe0c8fd25240628bb14ac760856d5a6c2e510b192ea"
+}
