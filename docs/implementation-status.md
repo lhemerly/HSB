@@ -22,6 +22,10 @@ and its volume-preserving projection follow-up failed their far-face point gates
 a separate finer projected-source study passed its declared checks. An [independent CEPS comparison](ceps-br77-comparison.md)
 is a candidate but has not been run; [Heart-side comparison traces](br77-slab-traces-plan.md)
 are available and passed a scoped two-time-step comparison on two meshes.
+A [pinned CEPS source review](ceps-stimulus-mapping-plan.md) corrected the
+candidate stimulation sign and exposed the difference between cell-label
+support and volume-projected nodal current; prepared point-class inputs pass
+an independent geometric audit, but have not been imported by CEPS.
 Clinical validation also remains open.
 The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline.md)
 reproduced its published regression and passed a scoped two-step comparison.

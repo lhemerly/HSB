@@ -23,7 +23,7 @@ for Heart's existing slab, not yet an executed CEPS configuration:
 | Membrane area/volume | folded into effective diffusion | 1000 cm⁻¹, selected for this mapping |
 | Intra/extra conductivity ratio | effective tensor specified directly | `lambda = 1`; equal intra/extra tensors |
 | Intracellular tensor | effective `diag(1.15e-4, 1.5e-5, 1.5e-5)` m²/s | `diag(2.3, 0.3, 0.3)` mS/cm |
-| Stimulus | inward +0.5 µA/mm² per cell in the x <= 1.5 mm region, projected to nodes using lumped volumes | mathematical `I_app = -50` µA/cm² in that region while active, according to the sign in the documented PDE; confirm actual input convention and load assembly before executing |
+| Stimulus | inward +0.5 µA/mm² per cell in the x <= 1.5 mm region, projected to nodes using lumped volumes | The original mathematical `I_app = -50` candidate was **wrong for CEPS's input convention**. The inspected 25.07.04 BR77 source uses a positive input of +50 µA/cm² for +0.5 µA/mm² inward stimulation. Apply projected fractional amplitudes per node, as described in the [source-informed mapping](ceps-stimulus-mapping-plan.md); this remains unexecuted. |
 | Geometry | 0.006 x 0.001 x 0.001 m | 0.6 x 0.1 x 0.1 cm, with stimulus region x <= 0.15 cm |
 | Activation | first upward crossing of -40 mV | matching -40 mV crossing; verify CEPS tracking semantics |
 
@@ -79,9 +79,11 @@ been obtained or compared.
 The same two Heart meshes also passed the predeclared [two-time-step comparison](br77-slab-traces-plan.md#observed-temporal-refinement-results),
 which characterizes this fixture but provides no independent solver evidence.
 
+The subsequently inspected 25.07.04 source shows that selecting a cell attribute propagates it to incident vertices; full-amplitude nodal stimulation would not reproduce Heart's volume-projected source at the region boundary. A [new candidate point-attribute mapping](ceps-stimulus-mapping-plan.md#observed-source-review-and-preparation) corrects the sign and matches the projected nodal fractions arithmetically on four exported meshes. CEPS itself has not read or run those files.
+
 ## Work required for a meaningful comparison
 
-- Pin a CEPS source revision or container digest and capture its reported build
+- Build and execute the now [hash-pinned CEPS source archive](ceps-stimulus-mapping-plan.md#observed-source-review-and-preparation), then capture its reported build
   and numerical options. The documentation changes over time; it is not a
   pinned executable. This host did not expose `ceps`, `openCARP`, `mpiexec`,
   Docker, Podman or a PETSc pkg-config entry on the checked paths. CEPS's
