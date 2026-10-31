@@ -121,6 +121,21 @@ impl From<SessionError> for ApiError {
                 "recovery_required",
                 "scientific recovery must finish before creating sessions",
             ),
+            SessionError::ComparisonsUnavailable => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "comparison_unavailable",
+                "managed comparisons are not configured",
+            ),
+            SessionError::ComparisonRecoveryRequired => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "comparison_recovery_required",
+                "comparison journal recovery must finish before starting a comparison",
+            ),
+            SessionError::ComparisonRetentionPending => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "comparison_retention_pending",
+                "comparison retention is pending; retry the existing comparison",
+            ),
             SessionError::RetentionPending => Self(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "retention_pending",

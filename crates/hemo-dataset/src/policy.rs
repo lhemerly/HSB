@@ -38,3 +38,16 @@ pub fn check_acknowledgment(version: &str) -> hemo_core::Result<()> {
     }
     Ok(())
 }
+
+/// Additional opt-in for a managed comparison that retains a private link
+/// between two generalized cases. This does not alter existing session policy.
+pub const COMPARISON_POLICY_VERSION: &str = "comparison-pairs-v1";
+pub const COMPARISON_DISCLOSURE: &str = "A comparison retains two de-identified individual cases in the public scientific dataset and stores a private durable relationship between them. Public cases can appear separately, including after an interrupted operation; deleting a session does not retract them. Linking generalized cases can increase re-identification risk. Raw images and original anatomy are not stored in the pair journal.";
+pub fn check_comparison_acknowledgment(version: &str) -> hemo_core::Result<()> {
+    if version != COMPARISON_POLICY_VERSION {
+        return Err(hemo_core::Error::InvalidInput(
+            "comparison retention policy must be acknowledged",
+        ));
+    }
+    Ok(())
+}

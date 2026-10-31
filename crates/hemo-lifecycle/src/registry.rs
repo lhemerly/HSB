@@ -1,3 +1,5 @@
+#[path = "managed_comparison.rs"]
+mod managed_comparison;
 use crate::projection::{CaseContext, project};
 use hemo_core::Error;
 use hemo_dataset::{
@@ -12,6 +14,10 @@ use hemo_twin_state::{
         CancellationHandle, RegionId, SimulationCompletion, SimulationIdentity, SimulationProgress,
         SimulationResult,
     },
+};
+pub use managed_comparison::{
+    ManagedComparisonCompletion, ManagedComparisonJob, ManagedComparisonOutcome,
+    ManagedComparisonStatus,
 };
 use std::{
     collections::HashMap,
@@ -75,6 +81,12 @@ pub enum SessionError {
     RetentionPending,
     #[error("scientific recovery must finish before creating sessions")]
     RecoveryRequired,
+    #[error("managed comparisons are not configured")]
+    ComparisonsUnavailable,
+    #[error("comparison retention is pending")]
+    ComparisonRetentionPending,
+    #[error("comparison journal recovery must finish before starting a comparison")]
+    ComparisonRecoveryRequired,
     #[error("scientific storage initialization failed")]
     Storage(#[from] StoreError),
 }
@@ -156,6 +168,7 @@ struct Active {
     last_durable: Option<CheckpointReceipt>,
     checkpoint_pending: bool,
     projection_pending: bool,
+    comparison: Option<managed_comparison::ComparisonSlot>,
 }
 struct Closing {
     raw: Option<Box<Active>>,
@@ -228,6 +241,7 @@ pub struct SessionRegistry {
     clock: Arc<dyn Clock>,
     options: SessionOptions,
     maintenance_cursor: Mutex<Option<Uuid>>,
+    comparison_publisher: Option<Arc<crate::comparison_recovery::ComparisonPublisher>>,
 }
 fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>> {
     m.lock().map_err(|_| SessionError::Lock)
@@ -264,7 +278,25 @@ impl SessionRegistry {
             clock,
             options,
             maintenance_cursor: Mutex::new(None),
+            comparison_publisher: None,
         })
+    }
+    /// Enable the optional native managed-comparison path using the same
+    /// repository allocation as ordinary retained cases.
+    pub fn new_with_comparisons(
+        repository: Arc<dyn DatasetRepository>,
+        outbox: Arc<dyn PublicationOutbox>,
+        checkpoints: Arc<dyn CheckpointStore>,
+        clock: Arc<dyn Clock>,
+        options: SessionOptions,
+        publisher: Arc<crate::comparison_recovery::ComparisonPublisher>,
+    ) -> Result<Self> {
+        if !publisher.uses_dataset(&repository) {
+            return Err(Error::InvalidInput("comparison repository mismatch").into());
+        }
+        let mut registry = Self::new(repository, outbox, checkpoints, clock, options)?;
+        registry.comparison_publisher = Some(publisher);
+        Ok(registry)
     }
     pub fn insert(&self, owner: OwnerId, twin: DigitalTwin, context: CaseContext) -> Result<Uuid> {
         let checkpoint = Checkpoint::new(project(&twin, context)?);
@@ -293,6 +325,7 @@ impl SessionRegistry {
                 last_durable: None,
                 checkpoint_pending: true,
                 projection_pending: false,
+                comparison: None,
             })),
         }));
         let mut guard = lock(&entry)?;
@@ -393,6 +426,12 @@ impl SessionRegistry {
             return Err(SessionError::Closed);
         };
         if durable {
+            if matches!(
+                active.comparison,
+                Some(managed_comparison::ComparisonSlot::Pending { .. })
+            ) {
+                return Err(SessionError::ComparisonRetentionPending);
+            }
             self.persist_active(active)?;
             if active.checkpoint.sequence() == u64::MAX {
                 return Err(Error::ResourceLimit("scientific checkpoint sequence").into());
@@ -401,6 +440,11 @@ impl SessionRegistry {
         let generation = active.twin.generation();
         let result = operation(&mut active.twin, active.context)?;
         if active.twin.generation() != generation {
+            if let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
+                active.comparison.take()
+            {
+                cancellation.cancel();
+            }
             active.checkpoint_pending = true;
             active.projection_pending = true;
             self.persist_active(active)?;
@@ -608,6 +652,17 @@ impl SessionRegistry {
                 return Ok(guard.status());
             }
             if let State::Active(active) = &mut guard.state {
+                if matches!(
+                    active.comparison,
+                    Some(managed_comparison::ComparisonSlot::Pending { .. })
+                ) {
+                    return Err(SessionError::ComparisonRetentionPending);
+                }
+                if let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
+                    active.comparison.take()
+                {
+                    cancellation.cancel();
+                }
                 active.twin.cancel_simulation();
             }
             if matches!(guard.state, State::Active(_)) {
@@ -728,6 +783,14 @@ impl SessionRegistry {
                         cleanup_pending: false,
                         ..
                     } if now >= guard.expires => remove.push(guard.id),
+                    // A pending pair needs an explicit owner retry. Leave it
+                    // active without starving maintenance of unrelated sessions.
+                    State::Active(a)
+                        if now >= guard.expires
+                            && matches!(
+                                a.comparison,
+                                Some(managed_comparison::ComparisonSlot::Pending { .. })
+                            ) => {}
                     State::Active(_) if now >= guard.expires => {
                         due.push((guard.id, guard.owner, Some(CloseReason::Expired)))
                     }
@@ -784,9 +847,22 @@ impl SessionRegistry {
                 Ok((e.id, e.owner))
             })
             .collect::<Result<Vec<_>>>()?;
-        ids.into_iter()
-            .map(|(id, owner)| self.close(id, owner, CloseReason::Shutdown))
-            .collect()
+        let mut statuses = Vec::with_capacity(ids.len());
+        let mut first_error = None;
+        for (id, owner) in ids {
+            match self.close(id, owner, CloseReason::Shutdown) {
+                Ok(status) => statuses.push(status),
+                Err(error) => {
+                    if first_error.is_none() {
+                        first_error = Some(error);
+                    }
+                }
+            }
+        }
+        match first_error {
+            Some(error) => Err(error),
+            None => Ok(statuses),
+        }
     }
     /// On restart, recover independent prepared cases. No live session identity
     /// or raw anatomy is present in the outbox. Invalid entries remain visible.

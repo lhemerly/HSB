@@ -174,6 +174,18 @@ impl From<SessionError> for ToolError {
                 code: "recovery_required",
                 message: "scientific recovery must finish before creating sessions",
             },
+            SessionError::ComparisonsUnavailable => Self {
+                code: "comparison_unavailable",
+                message: "managed comparisons are not configured",
+            },
+            SessionError::ComparisonRecoveryRequired => Self {
+                code: "comparison_recovery_required",
+                message: "comparison journal recovery must finish before starting a comparison",
+            },
+            SessionError::ComparisonRetentionPending => Self {
+                code: "comparison_retention_pending",
+                message: "comparison retention is pending; retry the existing comparison",
+            },
             SessionError::RetentionPending => Self {
                 code: "retention_pending",
                 message: "scientific checkpoint pending; operation may have taken effect; inspect session status before retrying",

@@ -50,6 +50,9 @@ impl ComparisonCancellation {
         self.baseline.cancel();
         self.candidate.cancel();
     }
+    pub fn is_cancelled(&self) -> bool {
+        self.baseline.is_cancelled() || self.candidate.is_cancelled()
+    }
 }
 
 /// Time-weighted terminal means over the complete output window. Flow is

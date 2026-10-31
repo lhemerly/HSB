@@ -68,6 +68,10 @@ impl ComparisonPublisher {
             state: Mutex::new(state),
         })
     }
+    /// Compare the actual shared repository allocation used by this publisher.
+    pub fn uses_dataset(&self, dataset: &Arc<dyn DatasetRepository>) -> bool {
+        Arc::ptr_eq(&self.dataset, dataset)
+    }
     pub fn status(&self) -> Result<RecoveryStatus, ComparisonPublisherError> {
         Ok(*self
             .state
