@@ -31,3 +31,26 @@ The overall experiment requires both new runs to complete, their independent
 finite-strain/flow and discrete network audits to pass, and all shared-time
 reduction checks to pass. Otherwise retain the evidence and report the exact
 failed or incomplete gates. Each run has a 7200-second wall-time limit.
+
+## Observed result
+
+The [frozen record](evidence/hyperelastic-cycle-refinement/predeclared.json)
+identifies the previously tested solver source and binary, the prospective
+protocol commit and the reused 32-step trace. Both new runs completed. Their
+independent finite-strain/flow and network audits passed; raw traces, event
+streams, logs and audit reports for [64 steps](evidence/hyperelastic-cycle-refinement/cycle-64-audit.json)
+and [128 steps](evidence/hyperelastic-cycle-refinement/cycle-128-audit.json)
+are preserved in the same evidence directory. Compressed traces were checked
+against audit hashes and their event streams against complete observations.
+
+All seven shared-time reduction checks passed in the
+[comparison](evidence/hyperelastic-cycle-refinement/comparison.json). For
+32-to-64 and 64-to-128 steps respectively, the largest fluid-velocity
+differences were 3.09% and 1.57% of the sampled peak; fluid-pressure
+differences were 0.0283% and 0.0191%. The corresponding solid-velocity
+differences were 4.34% and 4.18%, and wall-velocity differences were 4.34%
+and 4.18%. The small decrease in solid and wall velocity differences leaves
+their time-step sensitivity material; these percentages are not error bounds.
+The [comparison guard tests](evidence/hyperelastic-cycle-refinement/audit-guards.txt)
+accepted a valid synthetic series and rejected incompatible metadata, wrong
+times, non-finite input, incomplete traces and growing pressure differences.

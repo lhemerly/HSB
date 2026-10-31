@@ -1,0 +1,6 @@
+valid accepted
+metadata rejected
+time rejected
+nonfinite rejected
+incomplete rejected
+growing_difference rejected

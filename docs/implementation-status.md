@@ -10,6 +10,10 @@ and an independent solid-only reassembly. An accelerated [activated-cycle
 run](hyperelastic-active-cycle-plan.md#observed-result) passed scoped discrete audits;
 the initializer does not establish clinical accuracy or a stress-free patient
 reference geometry.
+The subsequent [time-step comparison](hyperelastic-cycle-refinement-plan.md#observed-result)
+passed the declared reduction checks while retaining visible solid and wall
+velocity sensitivity. Its 3D wall is passive; active myocardial mechanics,
+spatial accuracy and external-solver agreement remain open.
 
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)
