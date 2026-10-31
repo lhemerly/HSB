@@ -39,7 +39,7 @@ def main():
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     with tempfile.TemporaryDirectory(prefix='heart-fsi-audit-test-') as temporary:
         directory = Path(temporary)
-        for name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'bad_iteration_budget', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate'):
+        for name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80', 'bad_iteration_budget', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate'):
             data = copy.deepcopy(trace)
             if name == 'valid_aitken':
                 data['coupling_method'], data['maximum_iterations'] = 'aitken', 30
@@ -53,6 +53,9 @@ def main():
             if name == 'valid_multisecant_50':
                 data['coupling_method'], data['maximum_iterations'] = 'multisecant_50', 50
                 data['diagnostics']['iterations'] = 45
+            if name == 'valid_multisecant_80':
+                data['coupling_method'], data['maximum_iterations'] = 'multisecant_80', 80
+                data['diagnostics']['iterations'] = 75
             if name == 'bad_iteration_budget': data['maximum_iterations'] = 30
             if name == 'displacement': data['solid_displacement'][0][0] += 1e-3
             if name == 'reaction': data['stage_reaction'][0][0] += 1e-3
@@ -63,9 +66,9 @@ def main():
             path.write_text(json.dumps(data))
             result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/(name+'-audit.json'))],
                                     capture_output=True, text=True, check=False)
-            if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50')):
+            if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
-            print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50') else ' rejected'))
+            print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80') else ' rejected'))
 
 
 if __name__ == '__main__':

@@ -110,9 +110,31 @@ fn previous_update_ratio(
     ratio.is_finite().then_some(ratio)
 }
 
+// This probe admits one fluid and one solid solve per coupling iteration,
+// plus one initial harmonic extension. Counts are limited to 80 by its modes.
+fn work_reservations(iterations: u64) -> (u64, u64, u64, u64) {
+    (
+        100_000_000_000 * iterations,
+        200_000_000 * iterations,
+        100_000_000 * (iterations + 1),
+        1_000_000 * iterations,
+    )
+}
+
 #[cfg(test)]
 mod observation_tests {
-    use super::previous_update_ratio;
+    use super::{previous_update_ratio, work_reservations};
+    #[test]
+    fn extended_work_reservation_covers_each_iteration() {
+        assert_eq!(
+            work_reservations(80),
+            (8_000_000_000_000, 16_000_000_000, 8_100_000_000, 80_000_000)
+        );
+        assert_eq!(
+            work_reservations(30),
+            (3_000_000_000_000, 6_000_000_000, 3_100_000_000, 30_000_000)
+        );
+    }
     #[test]
     fn previous_update_ratio_reports_actual_relative_step() {
         let previous = [[1.0, 2.0, 3.0]];
@@ -139,9 +161,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_filtered"
             && args[4] != "multisecant_warm_cap2"
             && args[4] != "multisecant_warm_50"
-            && args[4] != "multisecant_warm_tight")
+            && args[4] != "multisecant_warm_tight"
+            && args[4] != "multisecant_warm_80")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight NEW_OUTPUT.json".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80 NEW_OUTPUT.json".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -258,7 +281,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         0.,
     )?;
     let aitken = args[4] == "aitken";
-    let long = args[4] == "multisecant_warm_50";
+    let extended = args[4] == "multisecant_warm_80";
+    let long = args[4] == "multisecant_warm_50" || extended;
     let filtered = args[4] == "multisecant_filtered";
     let cap2 = args[4] == "multisecant_warm_cap2";
     let fast = args[4] == "multisecant_warm_fast" || filtered || cap2 || long || tight;
@@ -287,8 +311,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ..Default::default()
     };
     let options = if aitken || multisecant {
+        let iterations = if extended {
+            80
+        } else if long {
+            50
+        } else {
+            30
+        };
+        let (sparse_work, structural_work, harmonic_work, jacobian_work) =
+            work_reservations(iterations as u64);
         Options {
-            maximum_iterations: if long { 50 } else { 30 },
+            maximum_iterations: iterations,
             relaxation: 0.02,
             relaxation_strategy: if aitken {
                 RelaxationStrategy::Aitken {
@@ -314,18 +347,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     },
                 }
             },
-            maximum_sparse_work: if long {
-                5_000_000_000_000
-            } else {
-                3_000_000_000_000
-            },
-            maximum_structural_cell_applications: if long { 10_000_000_000 } else { 6_000_000_000 },
-            maximum_harmonic_cell_applications: if long { 5_100_000_000 } else { 3_100_000_000 },
-            maximum_total_jacobian_subintervals: if long {
-                50_000_000
-            } else {
-                options.maximum_total_jacobian_subintervals
-            },
+            maximum_sparse_work: sparse_work,
+            maximum_structural_cell_applications: structural_work,
+            maximum_harmonic_cell_applications: harmonic_work,
+            maximum_total_jacobian_subintervals: jacobian_work,
             ..options
         }
     } else {
@@ -336,7 +361,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
-        "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
+        "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if extended { "multisecant_80" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
         "fluid_sparse_relative_tolerance":if tight { 1e-11 } else { 1e-9 },
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
@@ -391,7 +416,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             Ok(())
         };
-        let step = if warm {
+        let step = if extended {
+            tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                1e-4,
+                inputs(),
+                options,
+                &mut observe,
+                &mut observe_solid,
+                || false,
+            )?
+        } else if warm {
             tetra_p2_fsi::trial_hyperelastic_step_warm_inspected(
                 &interface,
                 &old_fluid,
