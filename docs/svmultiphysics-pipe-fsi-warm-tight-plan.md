@@ -19,3 +19,14 @@ regularized history path. It is a different binary. Record every iteration,
 fluid iteration count, update ratio, and failure. If accepted, apply the
 unchanged independent audit. This post-observation experiment does not verify
 physical units, upstream agreement or clinical validity.
+
+## Observed result
+
+The run exited without convergence after 30 iterations. All 30 structural
+trials passed their energy gate. The final pressure change was `0.108 Pa`,
+below `5 Pa`, but displacement residual was `2.734432897e-8 m` against
+`1e-9 m`. This was lower than the `6.952220299e-8 m` residual in the separate
+`1e-9` fluid-solve-target run, but neither accepted a step and the builds were
+not identical. The
+[receipt](evidence/svmultiphysics-pipe-fsi-warm-tight-result.json) records the
+log digest and limits.
