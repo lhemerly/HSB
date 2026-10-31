@@ -1,0 +1,70 @@
+#![cfg(target_os = "linux")]
+use std::{fs, os::unix::fs::PermissionsExt, process::Command};
+
+#[test]
+fn runs_trusted_solver_and_records_success_and_failure() {
+    let dir = tempfile::tempdir().unwrap();
+    let case = dir.path().join("case.json");
+    fs::write(&case, br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true}}"#).unwrap();
+    let solver = dir.path().join("solver");
+    fs::write(
+        &solver,
+        "#!/bin/sh\nprintf 'name,time,y\\na,0,1\\na,1,2\\na,2,3\\n' > \"$2\"\n",
+    )
+    .unwrap();
+    fs::set_permissions(&solver, fs::Permissions::from_mode(0o700)).unwrap();
+    let output = dir.path().join("run");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .arg("--solver")
+            .arg(&solver)
+            .arg("--case")
+            .arg(&case)
+            .arg("--output")
+            .arg(&output)
+            .args(["--units", "unverified", "--provenance", "synthetic test"])
+            .output()
+            .unwrap()
+    };
+    let result = run();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(output.join("execution.json")).unwrap()).unwrap();
+    assert_eq!(receipt["status"], "passed");
+    assert_eq!(receipt["result"]["summary"]["samples_per_field"], 3);
+    assert_eq!(
+        fs::metadata(&output).unwrap().permissions().mode() & 0o777,
+        0o700
+    );
+    assert_eq!(
+        fs::metadata(output.join("case.json"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert!(!run().status.success());
+
+    fs::write(&solver, "#!/bin/sh\nexit 7\n").unwrap();
+    let failed = dir.path().join("failed");
+    let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&case)
+        .arg("--output")
+        .arg(&failed)
+        .args(["--units", "unverified", "--provenance", "synthetic failure"])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(failed.join("execution.json")).unwrap()).unwrap();
+    assert_eq!(receipt["status"], "failed");
+    assert_eq!(receipt["exit_code"], 7);
+}

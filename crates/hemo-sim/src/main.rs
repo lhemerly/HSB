@@ -1,0 +1,425 @@
+//! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
+use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
+use serde_json::{Map, Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    collections::{HashMap, HashSet},
+    env, fmt,
+    fs::{self, File, OpenOptions},
+    io::{self, BufRead, BufReader, Read, Write},
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+const MAX_INPUT: u64 = 1_000_000;
+const MAX_OUTPUT: u64 = 128 * 1024 * 1024;
+const MAX_ARTIFACT: u64 = 64 * 1024 * 1024;
+const MAX_SAMPLES: u64 = 30_000;
+const MAX_ROWS: usize = 1_500_000;
+const MAX_FIELDS: usize = 512;
+const WALL_SECS: u64 = 120;
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+
+// Reject duplicate keys instead of silently selecting one when handing JSON to a different parser.
+struct Unique(Value);
+impl<'de> Deserialize<'de> for Unique {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
+        struct V;
+        impl<'de> Visitor<'de> for V {
+            type Value = Value;
+            fn expecting(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str("a JSON value with unique keys")
+            }
+            fn visit_bool<E: de::Error>(self, x: bool) -> std::result::Result<Value, E> {
+                Ok(json!(x))
+            }
+            fn visit_i64<E: de::Error>(self, x: i64) -> std::result::Result<Value, E> {
+                Ok(json!(x))
+            }
+            fn visit_u64<E: de::Error>(self, x: u64) -> std::result::Result<Value, E> {
+                Ok(json!(x))
+            }
+            fn visit_f64<E: de::Error>(self, x: f64) -> std::result::Result<Value, E> {
+                serde_json::Number::from_f64(x)
+                    .map(Value::Number)
+                    .ok_or_else(|| E::custom("nonfinite number"))
+            }
+            fn visit_str<E: de::Error>(self, x: &str) -> std::result::Result<Value, E> {
+                Ok(Value::String(x.to_owned()))
+            }
+            fn visit_string<E: de::Error>(self, x: String) -> std::result::Result<Value, E> {
+                Ok(Value::String(x))
+            }
+            fn visit_unit<E: de::Error>(self) -> std::result::Result<Value, E> {
+                Ok(Value::Null)
+            }
+            fn visit_none<E: de::Error>(self) -> std::result::Result<Value, E> {
+                Ok(Value::Null)
+            }
+            fn visit_seq<A: SeqAccess<'de>>(
+                self,
+                mut a: A,
+            ) -> std::result::Result<Value, A::Error> {
+                let mut values = Vec::new();
+                while let Some(v) = a.next_element::<Unique>()? {
+                    values.push(v.0);
+                }
+                Ok(Value::Array(values))
+            }
+            fn visit_map<A: MapAccess<'de>>(
+                self,
+                mut a: A,
+            ) -> std::result::Result<Value, A::Error> {
+                let mut values = Map::new();
+                while let Some((key, value)) = a.next_entry::<String, Unique>()? {
+                    if values.insert(key, value.0).is_some() {
+                        return Err(de::Error::custom("duplicate JSON key"));
+                    }
+                }
+                Ok(Value::Object(values))
+            }
+        }
+        d.deserialize_any(V).map(Unique)
+    }
+}
+
+fn bounded_file(path: &Path, max: u64) -> Result<Vec<u8>> {
+    let mut file = File::open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err("input must be a regular file".into());
+    }
+    let mut data = Vec::new();
+    Read::by_ref(&mut file)
+        .take(max + 1)
+        .read_to_end(&mut data)?;
+    if data.is_empty() || data.len() as u64 > max {
+        return Err("input size limit".into());
+    }
+    Ok(data)
+}
+fn digest(data: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(data))
+}
+fn validate_case(raw: &[u8]) -> Result<u64> {
+    let value = serde_json::from_slice::<Unique>(raw)?.0;
+    let settings = value
+        .get("simulation_parameters")
+        .and_then(Value::as_object)
+        .ok_or("missing simulation parameters")?;
+    let cycles = settings
+        .get("number_of_cardiac_cycles")
+        .and_then(Value::as_u64)
+        .ok_or("invalid cycle count")?;
+    let points = settings
+        .get("number_of_time_pts_per_cardiac_cycle")
+        .and_then(Value::as_u64)
+        .ok_or("invalid time point count")?;
+    if !(1..=30).contains(&cycles) || !(2..=10_001).contains(&points) {
+        return Err("cycle or time point limit".into());
+    }
+    let samples = cycles
+        .checked_mul(points - 1)
+        .and_then(|n| n.checked_add(1))
+        .ok_or("sample overflow")?;
+    if samples > MAX_SAMPLES {
+        return Err("sample limit exceeded".into());
+    }
+    for key in ["output_variable_based", "output_all_cycles"] {
+        if settings.get(key) != Some(&Value::Bool(true)) {
+            return Err(format!("{key} must be true").into());
+        }
+    }
+    for key in [
+        "use_cycle_to_cycle_error",
+        "coupled_simulation",
+        "output_derivative",
+        "output_mean_only",
+    ] {
+        if settings.get(key).is_some_and(|v| v != &Value::Bool(false)) {
+            return Err(format!("{key} must be false or omitted").into());
+        }
+    }
+    if settings
+        .get("output_interval")
+        .is_some_and(|v| v.as_u64() != Some(1))
+    {
+        return Err("output_interval must be 1".into());
+    }
+    Ok(samples)
+}
+
+fn validate_output(path: &Path, samples: usize) -> Result<Value> {
+    let file = File::open(path)?;
+    if !file.metadata()?.is_file() || file.metadata()?.len() > MAX_OUTPUT {
+        return Err("output size limit".into());
+    }
+    let mut reader = BufReader::new(file);
+    let mut line = String::new();
+    reader.read_line(&mut line)?;
+    if line.trim_end_matches(['\r', '\n']) != "name,time,y" {
+        return Err("unexpected CSV header".into());
+    }
+    let mut names = HashSet::new();
+    let mut fields = Vec::new();
+    let mut times = Vec::new();
+    let mut current = String::new();
+    let mut count = 0usize;
+    let mut rows = 0usize;
+    let (mut minimum, mut maximum, mut last) = (f64::INFINITY, f64::NEG_INFINITY, 0.0);
+    loop {
+        line.clear();
+        if reader.read_line(&mut line)? == 0 {
+            break;
+        }
+        rows += 1;
+        if rows > MAX_ROWS || line.len() > 4096 {
+            return Err("output row limit".into());
+        }
+        let mut parts = line.trim_end_matches(['\r', '\n']).split(',');
+        let name = parts.next().ok_or("missing name")?;
+        let t: f64 = parts.next().ok_or("missing time")?.parse()?;
+        let v: f64 = parts.next().ok_or("missing value")?.parse()?;
+        if parts.next().is_some()
+            || name.is_empty()
+            || name.len() > 256
+            || name.chars().any(char::is_control)
+            || name.contains('"')
+            || !t.is_finite()
+            || !v.is_finite()
+        {
+            return Err("invalid output row".into());
+        }
+        if name != current {
+            if !current.is_empty() {
+                if count != samples {
+                    return Err("incomplete output field".into());
+                }
+                fields
+                    .push(json!({"name":current,"minimum":minimum,"maximum":maximum,"final":last}));
+            }
+            if names.len() >= MAX_FIELDS || !names.insert(name.to_owned()) {
+                return Err("duplicate or excessive output fields".into());
+            }
+            current = name.to_owned();
+            count = 0;
+            minimum = f64::INFINITY;
+            maximum = f64::NEG_INFINITY;
+        }
+        if count >= samples {
+            return Err("too many output samples".into());
+        }
+        if names.len() == 1 {
+            if (count == 0 && t != 0.0) || (count > 0 && t <= times[count - 1]) {
+                return Err("invalid output time grid".into());
+            }
+            times.push(t);
+        } else if times.get(count).copied() != Some(t) {
+            return Err("output time grids differ".into());
+        }
+        minimum = minimum.min(v);
+        maximum = maximum.max(v);
+        last = v;
+        count += 1;
+    }
+    if current.is_empty() || count != samples || times.len() != samples {
+        return Err("missing or incomplete output".into());
+    }
+    fields.push(json!({"name":current,"minimum":minimum,"maximum":maximum,"final":last}));
+    Ok(
+        json!({"field_count":fields.len(),"samples_per_field":samples,"rows":rows,"first_time":times[0],"last_time":times[samples-1],"fields":fields}),
+    )
+}
+
+fn private_file(path: &Path) -> io::Result<File> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(path)
+}
+fn private_dir(path: &Path) -> io::Result<()> {
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(path)
+}
+fn write_json(path: &Path, value: &Value) -> Result<()> {
+    let mut f = private_file(path)?;
+    serde_json::to_writer_pretty(&mut f, value)?;
+    f.write_all(b"\n")?;
+    Ok(())
+}
+fn run() -> Result<()> {
+    let arguments: Vec<_> = env::args_os().skip(1).collect();
+    if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
+        println!(
+            "Usage: hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL\nRuns a trusted native svZeroDSolver circuit locally. Research use only."
+        );
+        return Ok(());
+    }
+    if arguments.len() == 1 && arguments[0] == "--version" {
+        println!("hemo-sim {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if !cfg!(target_os = "linux") {
+        return Err("the bounded external solver runner requires Linux".into());
+    }
+    let mut args = arguments.into_iter();
+    let mut options = HashMap::new();
+    while let Some(k) = args.next() {
+        let key = k.into_string().map_err(|_| "invalid option")?;
+        let value = args.next().ok_or("missing option value")?;
+        if options.insert(key, value).is_some() {
+            return Err("duplicate option".into());
+        }
+    }
+    if options.len() != 5
+        || !["--solver", "--case", "--output", "--units", "--provenance"]
+            .iter()
+            .all(|k| options.contains_key(*k))
+    {
+        return Err("usage: hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL".into());
+    }
+    let units = options["--units"].to_str().ok_or("invalid units")?;
+    if units != "unverified" {
+        return Err(
+            "only unverified units are supported; no conversion or calibration is performed".into(),
+        );
+    }
+    let provenance = options["--provenance"]
+        .to_str()
+        .ok_or("invalid provenance")?
+        .trim();
+    if provenance.is_empty() || provenance.len() > 256 || provenance.chars().any(char::is_control) {
+        return Err("provenance must be 1 to 256 non-control characters".into());
+    }
+    let case = bounded_file(Path::new(&options["--case"]), MAX_INPUT)?;
+    let samples = validate_case(&case)? as usize;
+    let solver = PathBuf::from(&options["--solver"]).canonicalize()?;
+    let solver_hash = digest(&bounded_file(&solver, MAX_ARTIFACT)?);
+    let sidecar = solver
+        .parent()
+        .ok_or("invalid solver path")?
+        .join("libsvzero_interface.so");
+    let library_hash = if sidecar.exists() {
+        Some(digest(&bounded_file(&sidecar, MAX_ARTIFACT)?))
+    } else {
+        None
+    };
+    let output = PathBuf::from(&options["--output"]);
+    private_dir(&output)?;
+    let output = output.canonicalize()?;
+    private_file(&output.join("case.json"))?.write_all(&case)?;
+    let log = private_file(&output.join("solver.log"))?;
+    let errlog = log.try_clone()?;
+    let mut receipt = json!({"schema":"heart-svzerod-cli-v1","status":"failed","scope":"local research only; not patient or clinical validation","case_sha256":digest(&case),"solver_sha256":solver_hash,"sidecar_sha256":library_hash,"units":"unverified","provenance":provenance,"expected_samples":samples,"limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":3221225472u64,"file_bytes":MAX_OUTPUT}});
+    let result = (|| -> Result<Value> {
+        let mut child = Command::new("prlimit")
+            .args([
+                "--cpu=90",
+                "--as=3221225472",
+                "--fsize=134217728",
+                "--nofile=64",
+                "--core=0",
+                "--",
+            ])
+            .arg(&solver)
+            .arg(output.join("case.json"))
+            .arg(output.join("output.csv"))
+            .current_dir(&output)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("LC_ALL", "C")
+            .env("OMP_NUM_THREADS", "1")
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(log))
+            .stderr(Stdio::from(errlog))
+            .spawn()?;
+        let start = Instant::now();
+        let status = loop {
+            if let Some(status) = child.try_wait()? {
+                break status;
+            }
+            if start.elapsed() >= Duration::from_secs(WALL_SECS) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("solver exceeded wall-time limit".into());
+            }
+            thread::sleep(Duration::from_millis(50));
+        };
+        receipt["exit_code"] = json!(status.code());
+        if !status.success() {
+            return Err("solver failed; inspect solver.log".into());
+        }
+        let csv = output.join("output.csv");
+        let summary = validate_output(&csv, samples)?;
+        let hash = digest(&bounded_file(&csv, MAX_OUTPUT)?);
+        write_json(&output.join("summary.json"), &summary)?;
+        Ok(json!({"csv_sha256":hash,"summary":summary}))
+    })();
+    match result {
+        Ok(details) => {
+            receipt["status"] = json!("passed");
+            receipt["result"] = details;
+        }
+        Err(error) => {
+            receipt["error"] = json!(error.to_string());
+        }
+    }
+    write_json(&output.join("execution.json"), &receipt)?;
+    if receipt["status"] != "passed" {
+        return Err("simulation failed; inspect execution.json and solver.log".into());
+    }
+    println!(
+        "Simulation complete: {} (research use only)",
+        output.display()
+    );
+    Ok(())
+}
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("hemo-sim: {error}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn case_admission_rejects_duplicate_keys_and_unbounded_output() {
+        let valid = br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true}}"#;
+        assert_eq!(validate_case(valid).unwrap(), 3);
+        let duplicate = br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_cardiac_cycles":2,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true}}"#;
+        assert!(validate_case(duplicate).is_err());
+        let too_many = br#"{"simulation_parameters":{"number_of_cardiac_cycles":30,"number_of_time_pts_per_cardiac_cycle":10001,"output_variable_based":true,"output_all_cycles":true}}"#;
+        assert!(validate_case(too_many).is_err());
+        let mean_only = br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true,"output_mean_only":true}}"#;
+        assert!(validate_case(mean_only).is_err());
+    }
+    #[test]
+    fn output_admission_requires_complete_matching_time_series() {
+        let temp = tempfile::tempdir().unwrap();
+        let path = temp.path().join("output.csv");
+        fs::write(&path, "name,time,y\na,0,1\na,1,2\nb,0,-1\nb,1,4\n").unwrap();
+        let summary = validate_output(&path, 2).unwrap();
+        assert_eq!(summary["field_count"], 2);
+        assert_eq!(summary["fields"][1]["minimum"], -1.0);
+        for malformed in [
+            "name,time,y\na,0,1\na,1,2\nb,0,3\nb,2,4\n",
+            "name,time,y\na,0,1\na,1,NaN\n",
+            "name,time,y\na,0,1\nb,1,2\n",
+        ] {
+            fs::write(&path, malformed).unwrap();
+            assert!(validate_output(&path, 2).is_err());
+        }
+    }
+}
