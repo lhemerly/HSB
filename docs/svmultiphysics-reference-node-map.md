@@ -19,6 +19,8 @@ The source reference is at five steps of `1e-4` in its unspecified time units.
 This preparation does not compare Heart against the reference, establish
 physical units, or make a coupled FSI accuracy claim. In particular, Heart's
 one-step fixed-wall fluid probe is not a matched-time comparison.
+The [guarded comparison tool](svmultiphysics-pipe-comparison.md) has only been
+tested on fabricated fields; it awaits a compatible accepted Heart trace.
 
 To regenerate after fetching and tetrahedralizing the pinned case:
 
