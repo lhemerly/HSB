@@ -1,0 +1,10 @@
+{
+  "source_commit": "83db21a46fda77f5fe04cad56d5b0c449fb5f064",
+  "binary_sha256": "6288a4e1f6f20e225654fd0f5c019eb3556f256b5b73ffb1c9c716fa80d54219",
+  "started_utc": "2026-10-31T18:05:33.873186+00:00",
+  "timeout_seconds": 7200,
+  "status_at_recording": "launch prepared; process outcome must be checked separately",
+  "observed_utc": "2026-10-31T18:05:50.916765+00:00",
+  "observation": "Process session 8557 was live; log reported beginning five-step coupled sequence; no accepted step was recorded at observation.",
+  "log_path": "validation/backflow-continuity-v1/sequence.log"
+}

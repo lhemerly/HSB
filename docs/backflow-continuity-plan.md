@@ -36,6 +36,11 @@ tolerance, an incorrect warm-start setting, wrong backflow coefficient, bad
 displacement and a mismatched sequence manifest. These tests check the audit
 plumbing, not the physical simulation.
 
+The bounded run was [observed live](evidence/backflow-continuity-start.json)
+after launch with source commit `83db21a46fda77f5fe04cad56d5b0c449fb5f064`;
+the log showed that the coupled sequence had started, with no accepted step
+at that observation. This is a timestamped observation, not a result.
+
 The reference run will use this release binary SHA-256:
 `6288a4e1f6f20e225654fd0f5c019eb3556f256b5b73ffb1c9c716fa80d54219`.
 The source-file hashes and input-mesh hashes are recorded in the
