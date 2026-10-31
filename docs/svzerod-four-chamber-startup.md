@@ -38,7 +38,10 @@ by Heart under the same endpoint law. A meaningful comparison should either
 use an explicitly consistent common dynamic initial state in both solvers,
 with a separately identified modified case, or establish convergence to a
 common periodic state while accounting for initialization and time-step
-effects. Neither option has yet reproduced the unmodified published case.
+effects. A subsequent [comparison](svzerod-four-chamber-matched-plan.md) uses
+a consistent modified starting state and passes its declared numerical gates;
+it does not reproduce the unmodified published configuration. The receipt for
+this startup study records the earlier version of this document.
 
 To regenerate this observation on Linux x86-64 with CPython 3.14 and the pinned
 v3.2 source and module, use a new output directory:

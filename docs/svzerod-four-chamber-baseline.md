@@ -31,9 +31,10 @@ relaxation durations, and its connections were algebraic resistors without
 inertance. The subsequent [asymmetric chamber control](asymmetric-chamber-plan.md)
 adds separate activation durations; a later [inertial-flow control](inertial-circuit-plan.md)
 adds a separate experimental 0D model; a later [resistive-branch control](inertial-junction-plan.md)
-adds bounded junctions. Exact compliant vessel placement, initialization and
-the full-case comparison remain open. Do not claim
-Heart reproduced this case or map it by silently removing those features.
+adds bounded junctions. A later [matched comparison](svzerod-four-chamber-matched-plan.md)
+uses these components with the same model topology but a modified common
+initialization and integrator setting. Heart has not reproduced this exact
+default configuration; do not equate the modified comparison with it.
 An exploratory [startup preflight](svzerod-four-chamber-startup.md) found that
 the reported initialized pressures and volumes do not satisfy the chamber
 endpoint laws simultaneously in the one- and two-cycle probes.

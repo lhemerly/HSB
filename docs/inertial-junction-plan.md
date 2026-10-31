@@ -87,5 +87,6 @@ dynamic starting state. Exact topology, vessel compliance placement and
 the resulting initialized state need independent checks before comparison.
 The later [startup preflight](svzerod-four-chamber-startup.md) measured a
 reported pressure/volume endpoint mismatch that prevents exact direct mapping
-under the same chamber laws. The receipt for this junction study records the
-earlier version of this plan before that preflight link was added.
+under the same chamber laws. A subsequent [matched comparison](svzerod-four-chamber-matched-plan.md)
+uses an explicit consistent state with the full four-chamber topology. The
+receipt for this junction study records the earlier version of this plan.
