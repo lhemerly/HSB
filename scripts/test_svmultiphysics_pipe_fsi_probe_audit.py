@@ -35,6 +35,13 @@ def strict_trace(data):
     return data
 
 
+def continuity_trace(data):
+    strict_trace(data)
+    data.update(coupling_method='multisecant_continuity_80', fluid_sparse_relative_tolerance=1e-11,
+                weak_continuity_absolute=1e-10, weak_continuity_relative=1e-7)
+    return data
+
+
 def main():
     edges = {(0, 1): 4, (0, 2): 5, (0, 3): 6, (1, 2): 7, (1, 3): 8, (2, 3): 9}
     faces = []
@@ -119,6 +126,19 @@ def main():
             if (result.returncode == 0) != (name == 'valid'):
                 raise RuntimeError('strict '+name+': '+result.stderr)
             print('strict_'+name+(' accepted' if name == 'valid' else ' rejected'))
+        for name in ('valid', 'absolute', 'relative', 'missing', 'sparse'):
+            data = continuity_trace(copy.deepcopy(trace))
+            if name == 'absolute': data['weak_continuity_absolute'] = 1e-9
+            if name == 'relative': data['weak_continuity_relative'] = 1e-6
+            if name == 'missing': del data['weak_continuity_relative']
+            if name == 'sparse': data['fluid_sparse_relative_tolerance'] = 1e-9
+            path = directory / ('continuity-'+name+'.json')
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('continuity-'+name+'-audit.json'))],
+                                    capture_output=True, text=True, check=False)
+            if (result.returncode == 0) != (name == 'valid'):
+                raise RuntimeError('continuity '+name+': '+result.stderr)
+            print('continuity_'+name+(' accepted' if name == 'valid' else ' rejected'))
         for name in ('valid', 'wrong_mode', 'warm', 'bad_budget', 'too_many_solves', 'negative_defect',
                      'excess_defect', 'nonfinite_defect', 'bad_scale', 'changed_tolerance'):
             data = nonlinear_trace(copy.deepcopy(trace))
@@ -265,12 +285,36 @@ def main():
         if result.returncode == 0 or (mismatch_dir/'summary.json').exists():
             raise RuntimeError('manifest strict tolerance mismatch accepted')
         print('strict_manifest_mismatch rejected')
+        manifest['relative_displacement_tolerance'] = 0.
+        manifest.update(weak_continuity_absolute=1e-10, weak_continuity_relative=1e-7)
+        manifest_path.write_text(json.dumps(manifest))
+        for index in range(1, 6):
+            path = sequence_directory/f'step-{index:03}.json'
+            path.write_text(json.dumps(continuity_trace(json.loads(path.read_text()))))
+        continuity_dir = directory/'continuity-sequence-audit-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(continuity_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or json.loads((continuity_dir/'summary.json').read_text()).get('weak_continuity_absolute') != 1e-10:
+            raise RuntimeError('continuity five-step sequence: '+result.stderr)
+        print('continuity_five_step_sequence accepted')
+        del manifest['weak_continuity_relative']
+        manifest_path.write_text(json.dumps(manifest))
+        mismatch_dir = directory/'continuity-sequence-audit-mismatch'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(mismatch_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (mismatch_dir/'summary.json').exists():
+            raise RuntimeError('manifest continuity mismatch accepted')
+        print('continuity_manifest_mismatch rejected')
+        del manifest['weak_continuity_absolute']
+        del manifest['relative_displacement_tolerance']
         del manifest['absolute_displacement_tolerance_m']
         for index in range(1, 6):
             path = sequence_directory/f'step-{index:03}.json'
             data = json.loads(path.read_text())
             del data['absolute_displacement_tolerance_m']
             del data['relative_displacement_tolerance']
+            del data['weak_continuity_absolute']
+            del data['weak_continuity_relative']
             path.write_text(json.dumps(nonlinear_trace(data)))
         manifest['fluid_mode'] = 'nonlinear'
         manifest_path.write_text(json.dumps(manifest))

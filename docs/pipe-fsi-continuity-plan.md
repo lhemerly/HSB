@@ -1,0 +1,47 @@
+# Moving-wall FSI with continuity acceptance
+
+The previously declared [weak continuity check](svmultiphysics-pipe-continuity-plan.md)
+failed on the first three saved Stokes FSI steps. The subsequent
+[fixed-wall controls](pipe-continuity-control-plan.md) passed the same row
+limits with a tighter sparse solve, both with and without the solver gate.
+Those controls do not establish the outcome on a moving mesh.
+
+This separate prospective experiment keeps the converted pipe, numerical
+loads, material, backward-Euler Stokes fluid, warm-started multisecant
+coupling, five `1e-4` steps, 80-iteration limit and resource reservations of
+the [strict sequence](svmultiphysics-pipe-strict-plan.md). It changes the
+fluid sparse relative tolerance from `1e-9` to `1e-11` and enables the
+solver's row-wise continuity acceptance with absolute limit `1e-10` and
+relative limit `1e-7`. The strict absolute `1e-9` coupling displacement gate
+remains in force. This is a new experiment; previous traces and acceptance
+results are not changed.
+
+Before running, require a full-mesh preflight and a new output directory.
+The solver checks continuity during every fluid solve, and may reject a
+tentative coupling iteration before writing a step. Preserve the error and
+partial outputs if that happens. For every accepted step, separately audit
+solid/interface consistency and state links, the recorded final coupling
+guess, boundary flux, analytic weak continuity and fluid momentum. A full
+success requires all five steps and all these independent checks to pass;
+the sequence summary alone covers only solid/interface and state links. Keep
+the limits and work budgets unchanged on failure. Neither this trial nor a
+passing fixed-wall control establishes source units, refinement, matching
+upstream physics, external agreement or clinical validity.
+
+```sh
+cargo build --release --locked -p hemo-coupling --features p2-fsi --example svmultiphysics_pipe_fsi_probe
+target/release/examples/svmultiphysics_pipe_fsi_probe \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json \
+  preflight_continuity /tmp/heart-fsi-continuity-preflight.json
+timeout --signal=INT --kill-after=30s 14400s target/release/examples/svmultiphysics_pipe_fsi_probe \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json \
+  multisecant_continuity_80_sequence /tmp/heart-fsi-continuity-sequence \
+  2> /tmp/heart-fsi-continuity-sequence.log
+```
+
+Full-mesh [preflight](evidence/pipe-fsi-continuity-preflight.json) passed in
+both debug and release builds with matching configuration records; an existing
+output was rejected unchanged. The moving-wall continuity-gated experiment
+has not yet run.

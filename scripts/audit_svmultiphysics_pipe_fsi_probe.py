@@ -26,8 +26,9 @@ def main():
         raise ValueError('unexpected probe configuration or incomplete trace')
     backflow = d.get('coupling_method') == 'multisecant_backflow_80'
     nonlinear = d.get('coupling_method') in ('multisecant_nonlinear_80', 'multisecant_backflow_80')
-    strict = d.get('coupling_method') == 'multisecant_strict_80'
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
+    continuity = d.get('coupling_method') == 'multisecant_continuity_80'
+    strict = d.get('coupling_method') in ('multisecant_strict_80', 'multisecant_continuity_80')
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_continuity_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
     if strict:
@@ -36,10 +37,17 @@ def main():
                 or d.get('absolute_displacement_tolerance_m') != 1e-9
                 or d.get('relative_displacement_tolerance') != 0.
                 or d.get('warm_start') is not True or d.get('multisecant_step_limit') != 0.5
-                or d.get('fluid_sparse_relative_tolerance') != 1e-9):
+                or d.get('fluid_sparse_relative_tolerance') != (1e-11 if continuity else 1e-9)):
             raise ValueError('unexpected strict coupling configuration')
     elif any(key in d for key in ('absolute_displacement_tolerance_m', 'relative_displacement_tolerance')):
         raise ValueError('unexpected strict coupling metadata')
+    if continuity:
+        if (type(d.get('weak_continuity_absolute')) not in (int, float)
+                or type(d.get('weak_continuity_relative')) not in (int, float)
+                or d.get('weak_continuity_absolute') != 1e-10 or d.get('weak_continuity_relative') != 1e-7):
+            raise ValueError('unexpected continuity gate configuration')
+    elif any(key in d for key in ('weak_continuity_absolute', 'weak_continuity_relative')):
+        raise ValueError('unexpected continuity gate metadata')
     if nonlinear:
         if (d.get('fluid_mode') != 'nonlinear' or d.get('warm_start') is not False
                 or d.get('nonlinear_maximum_solves') != 10
@@ -121,7 +129,7 @@ def main():
                     'maximum_structural_cell_applications', 'maximum_harmonic_cell_applications',
                     'maximum_total_jacobian_subintervals', 'backflow_coefficient', 'backflow_boundary_tag',
                     'backflow_face_count', 'backflow_faces', 'absolute_displacement_tolerance_m',
-                    'relative_displacement_tolerance'):
+                    'relative_displacement_tolerance', 'weak_continuity_absolute', 'weak_continuity_relative'):
             if previous.get(key) != d.get(key):
                 raise ValueError('previous trace configuration mismatch')
         old = tuple(vector(d[name], (n, 3)) for name in old_names)
@@ -248,6 +256,9 @@ def main():
         report['absolute_displacement_tolerance_m'] = 1e-9
         report['relative_displacement_tolerance'] = 0.
         report['reconstructed_displacement_residual'] = reconstructed_displacement_residual
+    if continuity:
+        report['weak_continuity_absolute'] = 1e-10
+        report['weak_continuity_relative'] = 1e-7
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')

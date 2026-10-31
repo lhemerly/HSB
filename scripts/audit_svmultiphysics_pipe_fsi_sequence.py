@@ -39,6 +39,12 @@ def main():
                    or manifest.get('absolute_displacement_tolerance_m') != 1e-9
                    or manifest.get('relative_displacement_tolerance') != 0.):
         raise ValueError('invalid sequence strict coupling configuration')
+    continuity = 'weak_continuity_absolute' in manifest or 'weak_continuity_relative' in manifest
+    if continuity and (not strict or type(manifest.get('weak_continuity_absolute')) not in (int, float)
+                       or type(manifest.get('weak_continuity_relative')) not in (int, float)
+                       or manifest.get('weak_continuity_absolute') != 1e-10
+                       or manifest.get('weak_continuity_relative') != 1e-7):
+        raise ValueError('invalid sequence continuity configuration')
     args.new_audit_directory.mkdir(exist_ok=False)
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     previous = None
@@ -67,6 +73,11 @@ def main():
         if strict and (record['absolute_displacement_tolerance_m'] != 1e-9
                        or record.get('relative_displacement_tolerance') != 0.):
             raise ValueError('step and manifest strict coupling configuration differs')
+        if continuity != ('weak_continuity_absolute' in record):
+            raise ValueError('step and manifest continuity modes differ')
+        if continuity and (record['weak_continuity_absolute'] != 1e-10
+                           or record.get('weak_continuity_relative') != 1e-7):
+            raise ValueError('step and manifest continuity configuration differs')
         if previous is not None and record.get('previous_trace_sha256') != digest(previous):
             raise ValueError('previous trace digest mismatch')
         reports.append({'step':index, 'trace_sha256':trace_hash, 'audit_sha256':digest(audit)})
@@ -83,6 +94,9 @@ def main():
     if strict:
         summary['absolute_displacement_tolerance_m'] = 1e-9
         summary['relative_displacement_tolerance'] = 0.
+    if continuity:
+        summary['weak_continuity_absolute'] = 1e-10
+        summary['weak_continuity_relative'] = 1e-7
     with (args.new_audit_directory / 'summary.json').open('x') as out:
         json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')
