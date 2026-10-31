@@ -1,0 +1,121 @@
+{
+  "accepted_windows": 400,
+  "artifact_sha256": {
+    "svoned-reservoir-native-tight-input-v1.in": "50818bc5bce86308d948914fd330c4989244fd11ddf044e382a59018564485fe",
+    "svoned-reservoir-native-tolerance-audit-tests-final.log": "ce8b0dfabcff59f98cb72e1c34183e07c5a9bba6048ee9bc395e86231057d804",
+    "svoned-reservoir-native-tolerance-audit-v1.json": "3c1e4452a7142cb4cf5132e4a098ae583c7081f348ca03f5f36db22dbdcb2177",
+    "svoned-reservoir-native-tolerance-comparison-v1.json": "c4f748a6255eefe83ec0099726e590d8624b058f1cdd3bf0c4f00bd743825189",
+    "svoned-reservoir-native-tolerance-coupling-tests-final.log": "8e0ee0d464e2da674c160c1c4fdb3aad3600dbdbdbb9e8405356182ebdb5286f",
+    "svoned-reservoir-native-tolerance-diagnostic-commands-v1.txt": "07ec2844bb207c85a3215663f19eb21275a37e49ea7075053ca01debfd8ec39c",
+    "svoned-reservoir-native-tolerance-diagnostic-plan-prerun.sha256": "5b09a6fa4dedfc0a847baf66c668b0267d8789c88b4f62e90c306a9e0dffa854",
+    "svoned-reservoir-native-tolerance-diagnostic-v1.log": "b9c330b9ed2e63a66d21ca9b1d29e9923a418c27d843de08cc739602c9d4c331",
+    "svoned-reservoir-native-tolerance-fmt-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-reservoir-native-tolerance-full-audit-v2.json": "8331567a70371408674556478e3c94f266137bc8f9a13f0326f87e26401874d8",
+    "svoned-reservoir-native-tolerance-host-tests-final.log": "c5e8b2e122bdb9446acc8c0f3b2bbb0db9c8bc7cb9826c74025bd13bc522910a",
+    "svoned-reservoir-native-tolerance-plan-prerun.sha256": "2db588896a6c143c9a1d114b5652c777fe22436194311a00046600f747dc3750",
+    "svoned-reservoir-native-tolerance-precision-v1.log": "e0f3873f4fab23abd5735f8731fc983e8bc9418abbecd146923348ea4237a02c",
+    "svoned-reservoir-native-tolerance-precision-v1.protocol": "c1ea8f56868518e990ad690a16f3c9760672becbdde1833f3b1bb6f000c2d9fc",
+    "svoned-reservoir-native-tolerance-prior-failure-tests-final.log": "07bea83a5dca90d4ba436e3e66725595b47618bdf9c224c8d37a43d4abe99e61",
+    "svoned-reservoir-native-tolerance-replay-audit-v1.json": "5b5867a495f47933c44c6aef00384f146063f8007203a2fb0695912db9e5bf9f",
+    "svoned-reservoir-native-tolerance-replay-input-v1.txt": "dd7f859f2398a62bf7c73efdfc9b0f8495e57b8e73e950d52a2c99df7917a4ec",
+    "svoned-reservoir-native-tolerance-replay-v1.log": "85c63e63b2e3f57d4e9a4202d15d038d30a9e85f7b589853342c89dc989fcbc2",
+    "svoned-reservoir-native-tolerance-sources-prerun.sha256": "dce4b76f375f1eeffc0fa8f689195da1eb300d874a0ab82fb48f77cadd7423ba",
+    "svoned-reservoir-native-tolerance-temporal-tests-final.log": "e65638bd06454a732efe9fad976380594e8116ce8cc2dedb170d1e8539f0992a",
+    "svoned-reservoir-native-tolerance-v1.log": "4b065ad356a3c5b56f423a7ee1f5d490796bb07f8db10abbc5d41e7317d14bd7",
+    "svoned-reservoir-native-tolerance-v2.log": "4b065ad356a3c5b56f423a7ee1f5d490796bb07f8db10abbc5d41e7317d14bd7",
+    "svoned-reservoir-temporal-final/svoned-reservoir-temporal-400-v1.log": "b156f2f91917ea0a17e635629d7aae0f903294d0ddb4efb64e33bd6b1c4742e8",
+    "svoned-reservoir-tolerance-diagnostic-v1.log": "fcecfef923c451d1836059f99803a8651bdbd54909e914892fca802ef670a163",
+    "svoned-reservoir-tolerance-tight-v2.log": "8a30259a2cce96c955aa9f71bc3c05a6affee8fded459720ddc46ff6ead808c0"
+  },
+  "audit": {
+    "checks": {
+      "all_recorded_native_residuals_below_threshold": true,
+      "comparison": true,
+      "fresh_replay_exact": true,
+      "state_exact": true
+    },
+    "comparison": {
+      "differences": {
+        "capacitor_pressure": 9.655699630924133e-09,
+        "inlet_flow": 1.32247805592e-07,
+        "inlet_pressure": 1.24532562041e-06,
+        "outlet_flow": 1.41068413728e-07,
+        "reservoir_pressure": 9.0617686e-09,
+        "vessel_volume": 2.67403535e-10
+      },
+      "status": "passed",
+      "tight_audit": {
+        "accepted_windows": 400,
+        "checks": {
+          "combined_endpoint_balance": true,
+          "continuity": true,
+          "inlet_integral": true,
+          "rcr_endpoint_balance": true,
+          "reservoir_balance": true,
+          "summary": true,
+          "time": true,
+          "valve": true,
+          "vessel_endpoint_balance": true,
+          "waveform": true,
+          "work": true
+        },
+        "combined_endpoint_residual_cm3": -0.00012399224720751137,
+        "cumulative_inlet_cm3": 0.5,
+        "failure": null,
+        "max_rcr_endpoint_residual_cm3": 7.550814726412932e-07,
+        "max_valve_residual_cm3_s": 9.957863109046e-09,
+        "max_vessel_endpoint_residual_cm3": 1.433562899418675e-07,
+        "status": "complete"
+      }
+    },
+    "fresh_replay": {
+      "exact": true,
+      "max_area_cm2": 0.0,
+      "max_flow_cm3_s": 0.0,
+      "max_pressure_dyn_cm2": 0.0,
+      "windows": 32
+    },
+    "max_final_native_area_residual": 7.533704945044813e-14,
+    "max_final_native_flow_residual": 6.4374093242821e-11,
+    "native_substeps": 64
+  },
+  "base_commit": "85d7c1a1708c1348fcb3497621d2cfa304dbc267",
+  "baseline_fixture_sha256": "5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4",
+  "fixture_sha256": "50818bc5bce86308d948914fd330c4989244fd11ddf044e382a59018564485fe",
+  "limitations": [
+    "Both native and interface tolerances changed against the baseline; individual effects are not isolated.",
+    "The earlier tighter-interface-only control still failed; the cause of the sharp native response is not established.",
+    "Only the first 32 accepted states were compared with unpatched fresh replay, and native precision logging covered two windows.",
+    "Endpoint-quadrature balances do not independently reconstruct native integration stages.",
+    "The model is a synthetic open reservoir and vessel; no spatial convergence, periodicity, patient data or clinical validation."
+  ],
+  "max_trials_per_window": 31,
+  "original_library_sha256": "61fd368149a226d0efa74444eed7a615654c02d10c589511a9b5a9790e6d00c3",
+  "patched_library_sha256": "75b78c16046fa738f80135f35fc6100a37a0985c23a0e26268fa0ac15a5ea89c",
+  "precision_log_library_sha256": "e9e17413f819b04bc739b82b06c42d3a834aa4cde34eaf2e84545eb2b5a4ed16",
+  "replay_worker_sha256": "3ead172809f3ff5e164d9b091c3a12ebbbde768bdfd39661b07661e3b1f35fcd",
+  "repository_source_sha256": {
+    "README.md": "61c0b90abd2b02482c88fe776cf31f7fa8c17c3e1ca931a618f365978c1c8f3a",
+    "docs/implementation-status.md": "288b9120b6ee82124c7cfa8b336c319d21e65c5d2779bc116f56629f31bfe964",
+    "docs/svoned-rcr-transactional-plan.md": "31dbd1866a3d2d38b9f753209c695354e7139da27f7694d4652544651db29859",
+    "docs/svoned-reservoir-native-tolerance-plan.md": "3a27dfb6dd3d90495a62c3bf8e5d3e87b8da7e0d0fd565481aea3d977b5e4aa3",
+    "docs/svoned-reservoir-temporal-refinement-plan.md": "3be75652923fdfc7e7aeb73a1d59189b294bf4c8468f7d084997d3c68093e52c",
+    "scripts/audit_svoned_native_tolerance.py": "60109c484ec0c76df3fb86907920b8f03a4ef87ea09398670a7d13acf902ba24",
+    "scripts/audit_svoned_reservoir_coupling.py": "405e2a5a9f4dc88ab74ea9ec0fd02998863afe785f248ffc4cb645fda8befa0e",
+    "scripts/svoned_rcr_transaction.py": "b34b92ca84e113158144459b90d9efae1469f646d857b23933d6ed33142080df",
+    "scripts/test_audit_svoned_native_tolerance.py": "6ecc38bab6bbe0d65eb50a8ff8b2ce0901dedf2220fdd724734c88704d2eed34"
+  },
+  "schema": "heart-svoned-reservoir-native-tolerance-v1",
+  "status": "combined_tolerance_control_passed_prior_failure_retained",
+  "verification": {
+    "audit_mutation_tests_passed": true,
+    "fixture_diff_is_only_native_tolerance": true,
+    "format_check_passed": true,
+    "full_trace_repeated_byte_identical": true,
+    "host_and_coupling_failure_tests_passed": true,
+    "previous_failure_retained_and_regression_tested": true,
+    "temporal_audit_regression_passed": true
+  },
+  "worker_sha256": "e910514de559b95cad3ced50e09558e7993ce6c9087abb0255f0ec036f05fdc3",
+  "zero_flow_accepted_windows": 0
+}

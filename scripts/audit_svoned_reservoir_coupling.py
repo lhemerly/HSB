@@ -23,7 +23,7 @@ def audit(windows,failures,summaries,configs=()):
     if len(windows)>expected_windows or (summaries and len(windows)!=expected_windows):raise ValueError('invalid window count')
     if failures and failures[0]['step']!=len(windows)+1:raise ValueError('failure index')
     fixture=configs[0]['fixture_sha256'] if configs else '1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3'
-    if fixture not in ('1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3','5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4'):raise ValueError('unsupported fixture')
+    if fixture not in ('1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3','5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4','50818bc5bce86308d948914fd330c4989244fd11ddf044e382a59018564485fe'):raise ValueError('unsupported fixture')
     tolerance=D(str(configs[0].get('flow_tolerance','1e-6'))) if configs else D('1e-6')
     if tolerance not in (D('1e-6'),D('1e-8')):raise ValueError('unsupported valve tolerance')
     checks={'time':True,'continuity':True,'reservoir_balance':True,'valve':True,'work':True,
@@ -37,7 +37,7 @@ def audit(windows,failures,summaries,configs=()):
         pi=D('3.1415926535897932384626433832795028841971693993751')
         if fixture=='1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3':
             stiffness=D(4)/3*(D('1e15')*(-D(20)*(D(1)/pi).sqrt()).exp()+D('1e9'))
-        elif fixture=='5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4':stiffness=D(4)/3*D('1e6')
+        elif fixture in ('5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4','50818bc5bce86308d948914fd330c4989244fd11ddf044e382a59018564485fe'):stiffness=D(4)/3*D('1e6')
         else:raise ValueError('unsupported fixture')
         def conv(value):
             v=D(str(value))

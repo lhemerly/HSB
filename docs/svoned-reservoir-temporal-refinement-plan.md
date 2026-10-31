@@ -45,3 +45,5 @@ python3 scripts/run_svoned_reservoir_coupling.py "$WORKER" "$PATCHED_LIB" "$INPU
 ```
 
 The final command is expected to fail for the observed case and should not be used to overwrite earlier output. The independent replay uses the unpatched library and the first 32 accepted flow endpoints at each corresponding time step. The fresh-replay worker accepts an optional fourth argument of `0.002`, `0.001` or `0.0005` seconds; see [the original replay instructions](svoned-reservoir-coupling-plan.md#independent-replay-and-limitations). Set all paths to absolute paths and use a new output directory.
+
+A later [native-tolerance control](svoned-reservoir-native-tolerance-plan.md) completed all 400 windows with both the native and interface tolerances tightened. It passed the declared full-cycle differences and audits, and its first 32 states matched unpatched fresh replay. Because both tolerances changed, it does not isolate either effect or reverse the original failed control.

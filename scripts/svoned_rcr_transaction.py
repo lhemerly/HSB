@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experimental process-isolated transaction adapter for two synthetic fixtures.
+"""Experimental process-isolated transaction adapter for three synthetic fixtures.
 
 Native units are cgs. Not a security sandbox, clinical interface or patient-data path.
 """
@@ -16,7 +16,8 @@ import time
 
 FIXTURE_SHA256='1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3'
 COMPLIANT_FIXTURE_SHA256='5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4'
-SUPPORTED_FIXTURES=frozenset((FIXTURE_SHA256,COMPLIANT_FIXTURE_SHA256))
+NATIVE_TIGHT_FIXTURE_SHA256='50818bc5bce86308d948914fd330c4989244fd11ddf044e382a59018564485fe'
+SUPPORTED_FIXTURES=frozenset((FIXTURE_SHA256,COMPLIANT_FIXTURE_SHA256,NATIVE_TIGHT_FIXTURE_SHA256))
 MAX_RESPONSE=16384
 
 

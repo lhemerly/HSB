@@ -26,3 +26,5 @@ Use absolute paths and the independently generated four-window fresh-reference l
 A later [reservoir-coupling study](svoned-reservoir-coupling-plan.md) added a second exact-hash synthetic fixture with a more compliant wall. Its first 32 accepted coupled states matched an independent fresh process; the original worker's broader model and convergence limitations remain.
 
 The subsequent [temporal study](svoned-reservoir-temporal-refinement-plan.md) extends this fixture-specific worker to three explicitly checked window sizes. It does not extend native model support or remove the checkpoint limitations.
+
+The [native-tolerance study](svoned-reservoir-native-tolerance-plan.md) adds a third exact-hash synthetic fixture whose only change is the native Newton tolerance. The worker remains scoped to single-vessel RCR research cases.
