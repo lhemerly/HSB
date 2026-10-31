@@ -313,12 +313,23 @@ fn pending_comparison_does_not_block_expiry_of_other_sessions() {
         && matches!(status.state, SessionState::Published { .. })));
     assert_eq!(
         registry.comparison_status(pending, owner).unwrap(),
-        ManagedComparisonStatus::Pending { pair_id }
+        ManagedComparisonStatus::Published { pair_id }
     );
-    assert_eq!(repo.list(None, 10).unwrap().len(), 2);
+    assert_eq!(repo.list(None, 10).unwrap().len(), 3);
+    // A completed background result survives subsequent source-state changes.
+    let run = registry
+        .prepare_simulation(pending, owner)
+        .unwrap()
+        .execute(request());
+    registry.commit_simulation(run).unwrap();
+    assert_eq!(
+        registry.comparison_status(pending, owner).unwrap(),
+        ManagedComparisonStatus::Published { pair_id }
+    );
+    assert!(!registry.cancel_comparison(pending, owner).unwrap());
     assert!(matches!(
         registry.retry_comparison(pending, owner).unwrap(),
-        ManagedComparisonOutcome::Published { .. }
+        ManagedComparisonOutcome::Published { receipt, .. } if receipt.pair.pair_id == pair_id
     ));
     assert!(registry.close(pending, owner, CloseReason::Expired).is_ok());
 }
@@ -425,9 +436,11 @@ fn managed_comparison_waits_for_startup_pair_recovery() {
         registry.prepare_comparison(id, owner, &engine(), &[], COMPARISON_POLICY_VERSION),
         Err(SessionError::ComparisonRecoveryRequired)
     ));
-    let recovered = publisher.recover_next(1).unwrap();
-    assert_eq!(recovered.len(), 1);
-    assert!(recovered[0].result.is_ok());
+    registry.sweep().unwrap();
+    assert_eq!(
+        publisher.status().unwrap(),
+        hemo_lifecycle::comparison_recovery::RecoveryStatus::Ready
+    );
     let job = registry
         .prepare_comparison(id, owner, &engine(), &[], COMPARISON_POLICY_VERSION)
         .unwrap();
@@ -470,4 +483,153 @@ fn shutdown_attempts_other_sessions_when_one_comparison_is_pending() {
         ManagedComparisonOutcome::Published { .. }
     ));
     assert!(registry.close_all().is_ok());
+}
+
+#[test]
+fn reaper_retries_pending_and_preserves_result_for_owner_grace_period() {
+    use hemo_dataset::comparison::{DeidentifiedPair, PairJournal, PairJournalLease, PairReceipt};
+    struct BlockingJournal {
+        inner: FilePairJournal,
+        fail: AtomicBool,
+    }
+    impl PairJournal for BlockingJournal {
+        fn claim_coordinator(&self) -> std::result::Result<PairJournalLease, StoreError> {
+            self.inner.claim_coordinator()
+        }
+        fn stage(&self, pair: &DeidentifiedPair) -> std::result::Result<PairReceipt, StoreError> {
+            if self.fail.load(Ordering::Acquire) {
+                return Err(std::io::Error::from(std::io::ErrorKind::Interrupted).into());
+            }
+            self.inner.stage(pair)
+        }
+        fn load(&self, id: Uuid) -> std::result::Result<DeidentifiedPair, StoreError> {
+            self.inner.load(id)
+        }
+        fn list(
+            &self,
+            after: Option<Uuid>,
+            limit: usize,
+        ) -> std::result::Result<Vec<Uuid>, StoreError> {
+            self.inner.list(after, limit)
+        }
+    }
+    let root = tempfile::tempdir().unwrap();
+    let repo = Arc::new(FileDataset::open(root.path().join("public")).unwrap());
+    let repository: Arc<dyn DatasetRepository> = repo.clone();
+    let journal = Arc::new(BlockingJournal {
+        inner: FilePairJournal::open(root.path().join("pairs")).unwrap(),
+        fail: AtomicBool::new(true),
+    });
+    let publisher =
+        Arc::new(ComparisonPublisher::new(journal.clone(), repository.clone()).unwrap());
+    let clock = Arc::new(ManualClock::default());
+    let registry = Arc::new(
+        SessionRegistry::new_with_comparisons(
+            repository,
+            Arc::new(FileOutbox::open(root.path().join("outbox")).unwrap()),
+            Arc::new(FileCheckpoints::open(root.path().join("checkpoints")).unwrap()),
+            clock.clone(),
+            options(),
+            publisher,
+        )
+        .unwrap(),
+    );
+    let owner = OwnerId::default();
+    let other_owner = OwnerId::default();
+    let pending = registry.insert(owner, twin(), context()).unwrap();
+    let other = registry.insert(owner, twin(), context()).unwrap();
+    let completion = registry
+        .prepare_comparison(
+            pending,
+            owner,
+            &engine(),
+            &[action()],
+            COMPARISON_POLICY_VERSION,
+        )
+        .unwrap()
+        .execute(request());
+    let pair_id = match registry.commit_comparison(completion).unwrap() {
+        ManagedComparisonOutcome::Pending { pair_id } => pair_id,
+        _ => panic!("expected pending"),
+    };
+    clock.set_ms(11);
+    let reaper = registry.start_reaper(Duration::from_millis(10)).unwrap();
+    let until = std::time::Instant::now() + Duration::from_secs(3);
+    while reaper.health().pending_failure_observations == 0 && std::time::Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert!(reaper.health().pending_failure_observations > 0);
+    assert_eq!(
+        registry.comparison_status(pending, owner).unwrap(),
+        ManagedComparisonStatus::Pending { pair_id }
+    );
+    assert!(matches!(
+        registry.status(other, owner).unwrap().state,
+        SessionState::Published { .. }
+    ));
+    assert!(matches!(
+        registry.comparison_status(pending, other_owner),
+        Err(SessionError::NotFound)
+    ));
+    journal.fail.store(false, Ordering::Release);
+    while registry.comparison_status(pending, owner).unwrap()
+        != (ManagedComparisonStatus::Published { pair_id })
+        && std::time::Instant::now() < until
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(
+        registry.comparison_status(pending, owner).unwrap(),
+        ManagedComparisonStatus::Published { pair_id }
+    );
+    let status = registry.status(pending, owner).unwrap();
+    assert_eq!(
+        status.comparison,
+        Some(ManagedComparisonStatus::Published { pair_id })
+    );
+    assert_eq!(status.expires_at, Duration::from_millis(1011));
+    clock.set_ms(1010);
+    assert!(
+        matches!(registry.retry_comparison(pending, owner).unwrap(), ManagedComparisonOutcome::Published { receipt, .. } if receipt.pair.pair_id == pair_id)
+    );
+    assert_eq!(repo.list(None, 10).unwrap().len(), 3);
+    reaper.stop().unwrap();
+}
+
+#[test]
+fn reaper_recovers_startup_pairs_without_any_live_session() {
+    use hemo_dataset::comparison::{DeidentifiedPair, stage_pair_verified};
+    use hemo_lifecycle::comparison_recovery::RecoveryStatus;
+    let root = tempfile::tempdir().unwrap();
+    let repo = Arc::new(FileDataset::open(root.path().join("public")).unwrap());
+    let repository: Arc<dyn DatasetRepository> = repo.clone();
+    let journal = Arc::new(FilePairJournal::open(root.path().join("pairs")).unwrap());
+    let source = twin();
+    let pair = DeidentifiedPair::new(
+        projection::project(&source, context()).unwrap(),
+        projection::project(&source, context()).unwrap(),
+    )
+    .unwrap();
+    stage_pair_verified(journal.as_ref(), &pair).unwrap();
+    let publisher = Arc::new(ComparisonPublisher::new(journal, repository.clone()).unwrap());
+    let registry = Arc::new(
+        SessionRegistry::new_with_comparisons(
+            repository,
+            Arc::new(FileOutbox::open(root.path().join("outbox")).unwrap()),
+            Arc::new(FileCheckpoints::open(root.path().join("checkpoints")).unwrap()),
+            Arc::new(ManualClock::default()),
+            options(),
+            publisher.clone(),
+        )
+        .unwrap(),
+    );
+    let reaper = registry.start_reaper(Duration::from_millis(10)).unwrap();
+    let until = std::time::Instant::now() + Duration::from_secs(3);
+    while publisher.status().unwrap() != RecoveryStatus::Ready && std::time::Instant::now() < until
+    {
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(publisher.status().unwrap(), RecoveryStatus::Ready);
+    assert_eq!(repo.list(None, 10).unwrap().len(), 2);
+    reaper.stop().unwrap();
 }

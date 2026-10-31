@@ -146,6 +146,7 @@ pub struct SessionStatus {
     pub expires_at: Duration,
     pub state: SessionState,
     pub checkpoint: Option<CheckpointStatus>,
+    pub comparison: Option<ManagedComparisonStatus>,
 }
 #[derive(Debug, Clone)]
 pub struct CheckpointStatus {
@@ -220,6 +221,28 @@ impl Entry {
             created_at: self.created,
             expires_at: self.expires,
             state,
+            comparison: match &self.state {
+                State::Active(a) => {
+                    Some(match &a.comparison {
+                        None => ManagedComparisonStatus::Idle,
+                        Some(managed_comparison::ComparisonSlot::Running {
+                            cancellation, ..
+                        }) if cancellation.is_cancelled() => ManagedComparisonStatus::Idle,
+                        Some(managed_comparison::ComparisonSlot::Running { .. }) => {
+                            ManagedComparisonStatus::Running
+                        }
+                        Some(managed_comparison::ComparisonSlot::Pending { pair, .. }) => {
+                            ManagedComparisonStatus::Pending { pair_id: pair.id() }
+                        }
+                        Some(managed_comparison::ComparisonSlot::Completed { receipt, .. }) => {
+                            ManagedComparisonStatus::Published {
+                                pair_id: receipt.pair.pair_id,
+                            }
+                        }
+                    })
+                }
+                _ => None,
+            },
             checkpoint: match &self.state {
                 State::Active(a) => Some(CheckpointStatus {
                     case_id: a.checkpoint.case().id(),
@@ -440,10 +463,15 @@ impl SessionRegistry {
         let generation = active.twin.generation();
         let result = operation(&mut active.twin, active.context)?;
         if active.twin.generation() != generation {
-            if let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
-                active.comparison.take()
-            {
-                cancellation.cancel();
+            if matches!(
+                active.comparison,
+                Some(managed_comparison::ComparisonSlot::Running { .. })
+            ) {
+                if let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
+                    active.comparison.take()
+                {
+                    cancellation.cancel();
+                }
             }
             active.checkpoint_pending = true;
             active.projection_pending = true;
@@ -774,6 +802,12 @@ impl SessionRegistry {
     pub fn sweep(&self) -> Result<Vec<SessionStatus>> {
         let now = self.clock.now();
         let entries = lock(&self.entries)?.values().cloned().collect::<Vec<_>>();
+        #[derive(Clone, Copy)]
+        enum Maintenance {
+            Close(CloseReason),
+            Checkpoint,
+            Comparison,
+        }
         let mut due = Vec::new();
         let mut remove = Vec::new();
         for entry in entries {
@@ -783,28 +817,32 @@ impl SessionRegistry {
                         cleanup_pending: false,
                         ..
                     } if now >= guard.expires => remove.push(guard.id),
-                    // A pending pair needs an explicit owner retry. Leave it
-                    // active without starving maintenance of unrelated sessions.
                     State::Active(a)
-                        if now >= guard.expires
-                            && matches!(
-                                a.comparison,
-                                Some(managed_comparison::ComparisonSlot::Pending { .. })
-                            ) => {}
+                        if matches!(
+                            a.comparison,
+                            Some(managed_comparison::ComparisonSlot::Pending { .. })
+                        ) =>
+                    {
+                        due.push((guard.id, guard.owner, Maintenance::Comparison));
+                    }
                     State::Active(_) if now >= guard.expires => {
-                        due.push((guard.id, guard.owner, Some(CloseReason::Expired)))
+                        due.push((
+                            guard.id,
+                            guard.owner,
+                            Maintenance::Close(CloseReason::Expired),
+                        ));
                     }
                     State::Active(a) if a.checkpoint_pending => {
-                        due.push((guard.id, guard.owner, None))
+                        due.push((guard.id, guard.owner, Maintenance::Checkpoint));
                     }
                     State::Closing(c) if !c.busy => {
-                        due.push((guard.id, guard.owner, Some(c.reason)))
+                        due.push((guard.id, guard.owner, Maintenance::Close(c.reason)));
                     }
                     State::Published {
                         cleanup_pending: true,
                         reason,
                         ..
-                    } => due.push((guard.id, guard.owner, Some(*reason))),
+                    } => due.push((guard.id, guard.owner, Maintenance::Close(*reason))),
                     _ => {}
                 }
             }
@@ -830,13 +868,25 @@ impl SessionRegistry {
             }
             selected
         };
-        selected
+        let statuses = selected
             .into_iter()
-            .map(|(id, owner, reason)| match reason {
-                Some(reason) => self.close(id, owner, reason),
-                None => self.retry_checkpoint(id, owner),
+            .map(|(id, owner, task)| match task {
+                Maintenance::Close(reason) => self.close(id, owner, reason),
+                Maintenance::Checkpoint => self.retry_checkpoint(id, owner),
+                Maintenance::Comparison => self.maintain_comparison(id, owner),
             })
-            .collect()
+            .collect::<Result<Vec<_>>>()?;
+        // Startup scans also progress when no active comparison/session exists.
+        // Failures remain reflected in publisher recovery status and are retried.
+        if let Some(publisher) = &self.comparison_publisher {
+            if matches!(
+                publisher.status(),
+                Ok(crate::comparison_recovery::RecoveryStatus::Recovering { .. })
+            ) {
+                let _ = publisher.recover_next(self.options.maintenance_batch);
+            }
+        }
+        Ok(statuses)
     }
     pub fn close_all(&self) -> Result<Vec<SessionStatus>> {
         let entries = lock(&self.entries)?.values().cloned().collect::<Vec<_>>();
@@ -952,6 +1002,10 @@ impl SessionRegistry {
                             .filter(|s| {
                                 s.checkpoint.as_ref().is_some_and(|c| c.pending)
                                     || matches!(
+                                        s.comparison,
+                                        Some(ManagedComparisonStatus::Pending { .. })
+                                    )
+                                    || matches!(
                                         s.state,
                                         SessionState::Closing {
                                             last_failure: Some(_),
@@ -963,9 +1017,17 @@ impl SessionRegistry {
                                     )
                             })
                             .count();
-                        counters
-                            .pending_failures
-                            .fetch_add(pending as u64, Ordering::Relaxed);
+                        let recovery_pending =
+                            registry.comparison_publisher.as_ref().is_some_and(|p| {
+                                !matches!(
+                                    p.status(),
+                                    Ok(crate::comparison_recovery::RecoveryStatus::Ready)
+                                )
+                            });
+                        counters.pending_failures.fetch_add(
+                            pending as u64 + u64::from(recovery_pending),
+                            Ordering::Relaxed,
+                        );
                     }
                     Err(_) => {
                         counters.failed_passes.fetch_add(1, Ordering::Relaxed);
