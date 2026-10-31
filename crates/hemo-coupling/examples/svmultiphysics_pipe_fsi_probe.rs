@@ -138,9 +138,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_warm_fast"
             && args[4] != "multisecant_filtered"
             && args[4] != "multisecant_warm_cap2"
-            && args[4] != "multisecant_warm_50")
+            && args[4] != "multisecant_warm_50"
+            && args[4] != "multisecant_warm_tight")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50 NEW_OUTPUT.json".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight NEW_OUTPUT.json".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -226,6 +227,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pressures: Vec<_> = (0..ports.len())
         .map(|i| if i < inlet_count { 50_000. } else { 0. })
         .collect();
+    let tight = args[4] == "multisecant_warm_tight";
     let model = Model::new(
         &fluid,
         0,
@@ -240,7 +242,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             sparse: SparseOptions {
                 maximum_nonzeros: 18_000_000,
                 maximum_work: 100_000_000_000,
-                relative_residual_tolerance: 1e-9,
+                relative_residual_tolerance: if tight { 1e-11 } else { 1e-9 },
                 ..Default::default()
             },
             ..Default::default()
@@ -259,7 +261,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let long = args[4] == "multisecant_warm_50";
     let filtered = args[4] == "multisecant_filtered";
     let cap2 = args[4] == "multisecant_warm_cap2";
-    let fast = args[4] == "multisecant_warm_fast" || filtered || cap2 || long;
+    let fast = args[4] == "multisecant_warm_fast" || filtered || cap2 || long || tight;
     let warm = args[4] == "multisecant_warm" || fast;
     let multisecant = args[4] == "multisecant" || warm;
     let options = Options {
@@ -336,6 +338,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
         "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
+        "fluid_sparse_relative_tolerance":if tight { 1e-11 } else { 1e-9 },
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
     if args[4] == "step" || aitken || multisecant {
         eprintln!("preflight passed; beginning coupled step");
