@@ -49,7 +49,10 @@ four steps was 1.804%; the unequal initial algebraic values and failed
 final-cycle endpoint gate remain unresolved.
 An exploratory [startup diagnostic](svzerod-four-chamber-startup.md) found
 that the external probe's initial endpoint pressures do not match its chamber
-laws at the reported volumes; direct matching requires further work.
+laws at the reported volumes. A controlled [initializer replay](svzerod-four-chamber-initializer-replay-plan.md)
+reproduced all 48 reported initial fields exactly and linked the discrepancy
+to intermediate-stage enforcement and a time reset in this fixture. Matching
+complete initial states remains open.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or

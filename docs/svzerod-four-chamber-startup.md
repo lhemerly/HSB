@@ -44,6 +44,9 @@ it does not reproduce the unmodified published configuration. The receipt for
 this startup study records the earlier version of this document. A subsequent
 [periodic comparison](svzerod-four-chamber-periodic-plan.md) uses the original
 published final cycle as a warm start rather than reproducing its startup.
+A later [initializer replay](svzerod-four-chamber-initializer-replay-plan.md)
+reproduced the reported initial fields and tested the preliminary stage and
+time-reset explanation; it does not recover the hidden derivative state.
 
 To regenerate this observation on Linux x86-64 with CPython 3.14 and the pinned
 v3.2 source and module, use a new output directory:
