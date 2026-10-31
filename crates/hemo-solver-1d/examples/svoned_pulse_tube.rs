@@ -26,7 +26,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         None | Some("maccormack") => SpatialScheme::MacCormack,
         Some("minmod") => SpatialScheme::LimitedFiniteVolume,
         Some("mc") => SpatialScheme::MonotonizedCentral,
-        _ => return Err("scheme must be maccormack, minmod or mc".into()),
+        Some("wenoz") => SpatialScheme::WenoZ5,
+        _ => return Err("scheme must be maccormack, minmod, mc or wenoz".into()),
     };
     let cfl = match std::env::args().nth(3).as_deref() {
         None | Some("0.5") => 0.5,
@@ -112,6 +113,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         SpatialScheme::MacCormack => {}
         SpatialScheme::LimitedFiniteVolume => output["spatial_scheme"] = "minmod".into(),
         SpatialScheme::MonotonizedCentral => output["spatial_scheme"] = "mc".into(),
+        SpatialScheme::WenoZ5 => output["spatial_scheme"] = "wenoz".into(),
     }
     if cfl != 0.5 {
         output["cfl_limit"] = cfl.into();

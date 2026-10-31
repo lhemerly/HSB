@@ -41,6 +41,8 @@ impl Network {
             (SpatialScheme::MacCormack, true) => out.extend_from_slice(b"HEMO1DL4"),
             (SpatialScheme::LimitedFiniteVolume, true) => out.extend_from_slice(b"HEMO1DL5"),
             (SpatialScheme::MonotonizedCentral, true) => out.extend_from_slice(b"HEMO1DL6"),
+            (SpatialScheme::WenoZ5, false) => out.extend_from_slice(b"HEMO1DL7"),
+            (SpatialScheme::WenoZ5, true) => out.extend_from_slice(b"HEMO1DL8"),
         }
         let o = &self.options;
         put_f64(&mut out, o.cfl);

@@ -686,6 +686,7 @@ fn limited_network_preserves_equilibrium_and_closed_wave_volume() {
     for scheme in [
         SpatialScheme::LimitedFiniteVolume,
         SpatialScheme::MonotonizedCentral,
+        SpatialScheme::WenoZ5,
     ] {
         let mut equilibrium = bifurcation(32, 0.5e-4, true, false)
             .with_spatial_scheme(scheme)
@@ -745,6 +746,7 @@ fn limited_checkpoint_identity_and_failed_advance_are_transactional() {
     for scheme in [
         SpatialScheme::LimitedFiniteVolume,
         SpatialScheme::MonotonizedCentral,
+        SpatialScheme::WenoZ5,
     ] {
         let standard = bifurcation(32, 0.5e-4, true, true);
         let mut limited = standard.clone().with_spatial_scheme(scheme).unwrap();
@@ -792,6 +794,7 @@ fn limited_scheme_rejects_excess_cfl() {
     for scheme in [
         SpatialScheme::LimitedFiniteVolume,
         SpatialScheme::MonotonizedCentral,
+        SpatialScheme::WenoZ5,
     ] {
         let vessel = tube(1.0, 1e-4, 0.004);
         let network = Network::new(
@@ -843,6 +846,7 @@ fn limited_smooth_small_wave_converges_to_linear_travelling_solution() {
     for scheme in [
         SpatialScheme::LimitedFiniteVolume,
         SpatialScheme::MonotonizedCentral,
+        SpatialScheme::WenoZ5,
     ] {
         let coarse = limited_pulse_error(100, scheme);
         let fine = limited_pulse_error(200, scheme);

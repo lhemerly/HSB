@@ -344,6 +344,7 @@ fn limited_flux_energy_diagnostics_preserve_trajectory_and_reconstruct_update() 
     for scheme in [
         SpatialScheme::LimitedFiniteVolume,
         SpatialScheme::MonotonizedCentral,
+        SpatialScheme::WenoZ5,
     ] {
         let mut plain = network(9e-6, 1e-8, 1.).with_spatial_scheme(scheme).unwrap();
         let mut monitored = plain.clone();

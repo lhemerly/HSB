@@ -217,6 +217,8 @@ pub enum SpatialScheme {
     LimitedFiniteVolume,
     /// Experimental monotonized-central MUSCL/Rusanov finite volumes with SSPRK2.
     MonotonizedCentral,
+    /// Experimental component-wise WENO-Z5/Rusanov finite volumes with SSPRK2.
+    WenoZ5,
 }
 struct Stage {
     boundaries: Vec<[BoundarySample; 2]>,
@@ -1115,20 +1117,20 @@ impl Network {
                             first.boundaries[i][1].state,
                             &mut predicted[i],
                         ),
-                        SpatialScheme::LimitedFiniteVolume | SpatialScheme::MonotonizedCentral => {
-                            limited::euler(
-                                SpatialStep {
-                                    tube: segment.vessel.tube,
-                                    drag: segment.drag(),
-                                    dt,
-                                },
-                                states[i],
-                                &first.boundaries[i],
-                                self.spatial_scheme,
-                                &mut predicted[i],
-                                control,
-                            )?
-                        }
+                        SpatialScheme::LimitedFiniteVolume
+                        | SpatialScheme::MonotonizedCentral
+                        | SpatialScheme::WenoZ5 => limited::euler(
+                            SpatialStep {
+                                tube: segment.vessel.tube,
+                                drag: segment.drag(),
+                                dt,
+                            },
+                            states[i],
+                            &first.boundaries[i],
+                            self.spatial_scheme,
+                            &mut predicted[i],
+                            control,
+                        )?,
                     }
                     validate_state(&predicted[i])?;
                 }
@@ -1190,7 +1192,9 @@ impl Network {
                         &second.boundaries[i],
                         &mut next[i],
                     ),
-                    SpatialScheme::LimitedFiniteVolume | SpatialScheme::MonotonizedCentral => {
+                    SpatialScheme::LimitedFiniteVolume
+                    | SpatialScheme::MonotonizedCentral
+                    | SpatialScheme::WenoZ5 => {
                         limited::euler(
                             SpatialStep {
                                 tube: segment.vessel.tube,
