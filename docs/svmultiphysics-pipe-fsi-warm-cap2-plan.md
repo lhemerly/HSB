@@ -16,3 +16,13 @@ normal-equation path, so the builds are not byte-identical. Record all
 iterates and energy checks. If the step is
 accepted, use the same independent audit; otherwise retain the failure. This
 is not a blind experiment or an upstream or clinical validation.
+
+## Observed result
+
+The run exited without convergence after 30 iterations. All 30 structural
+trials passed their energy gate. The final pressure change was `1.1429 Pa`,
+under `5 Pa`, but displacement residual was `3.164506819e-8 m` against
+`1e-9 m`. This was lower than the `6.952220299e-8 m` residual in the separate
+`0.5`-cap run, but neither accepted a step. The
+[receipt](evidence/svmultiphysics-pipe-fsi-warm-cap2-result.json) records the
+log digest and limits.
