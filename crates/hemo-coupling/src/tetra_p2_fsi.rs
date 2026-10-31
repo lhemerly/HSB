@@ -1418,6 +1418,40 @@ pub fn trial_hyperelastic_step_inspected<'body, 'mesh>(
     Ok(HyperelasticStep { raw })
 }
 
+/// Opt in to at most 100 standalone finite-strain matching-interface coupling
+/// iterations without a fluid warm start. All per-solve and aggregate work
+/// limits and physical acceptance checks still apply.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_step_extended_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    mut observe_solid: impl FnMut(SolidTrialObservation) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        Some(&mut observe_solid),
+        false,
+        100,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
 /// Opt-in backward-Euler Stokes FSI trial that uses the preceding fluid
 /// coupling iterate as the next linear-solver hint. This does not alter the
 /// accepted old state or bypass any acceptance or work limits.
@@ -1539,6 +1573,83 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
     inputs: Inputs<'_>,
     options: Options,
     steps: usize,
+    observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
+    observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
+    observe_step: impl FnMut(
+        usize,
+        &tetra_p2::State<'_, '_>,
+        &finite_dynamics::State<'body, 'mesh>,
+        &HyperelasticStep<'body, 'mesh>,
+        &tetra_p2::State<'_, '_>,
+    ) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<()> {
+    trial_hyperelastic_sequence_impl(
+        interface,
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        steps,
+        true,
+        observe_iteration,
+        observe_solid,
+        observe_step,
+        cancelled,
+    )
+}
+
+/// Advance one to five constant-load backward-Euler finite-strain FSI steps
+/// with a nonlinear fluid mode. Each coupling iteration starts its fluid solve
+/// without a coupling-iterate warm start, with an opt-in limit of at most 100
+/// coupling iterations. Callback effects persist on error.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_nonlinear_sequence_full_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    steps: usize,
+    observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
+    observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
+    observe_step: impl FnMut(
+        usize,
+        &tetra_p2::State<'_, '_>,
+        &finite_dynamics::State<'body, 'mesh>,
+        &HyperelasticStep<'body, 'mesh>,
+        &tetra_p2::State<'_, '_>,
+    ) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<()> {
+    trial_hyperelastic_sequence_impl(
+        interface,
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        steps,
+        false,
+        observe_iteration,
+        observe_solid,
+        observe_step,
+        cancelled,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    steps: usize,
+    warm_stokes: bool,
     mut observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
     mut observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
     mut observe_step: impl FnMut(
@@ -1555,7 +1666,14 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
     }
     if !(1..=5).contains(&steps)
         || options.time_scheme != tetra_p2::TimeScheme::BackwardEuler
-        || !matches!(inputs.fluid_mode, Mode::Stokes)
+        || if warm_stokes {
+            !matches!(inputs.fluid_mode, Mode::Stokes)
+        } else {
+            !matches!(
+                inputs.fluid_mode,
+                Mode::Nonlinear(_) | Mode::Newton(_) | Mode::NewtonLineSearch(_)
+            )
+        }
         || inputs.old_external_solid_force_n != inputs.new_external_solid_force_n
         || inputs
             .old_port_pressure_pa
@@ -1586,6 +1704,7 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
         options: Options,
         index: usize,
         steps: usize,
+        warm_stokes: bool,
         observe_iteration: &mut impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
         observe_solid: &mut impl FnMut(usize, SolidTrialObservation) -> Result<()>,
         observe_step: &mut impl FnMut(
@@ -1607,17 +1726,31 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
             old_external_solid_force_n: inputs.old_external_solid_force_n,
             new_external_solid_force_n: inputs.new_external_solid_force_n,
         };
-        let step = trial_hyperelastic_step_warm_extended_inspected(
-            interface,
-            old_fluid,
-            old_solid,
-            dt,
-            step_inputs,
-            options,
-            |observation| observe_iteration(index, observation),
-            |observation| observe_solid(index, observation),
-            cancelled,
-        )?;
+        let step = if warm_stokes {
+            trial_hyperelastic_step_warm_extended_inspected(
+                interface,
+                old_fluid,
+                old_solid,
+                dt,
+                step_inputs,
+                options,
+                |observation| observe_iteration(index, observation),
+                |observation| observe_solid(index, observation),
+                cancelled,
+            )?
+        } else {
+            trial_hyperelastic_step_extended_inspected(
+                interface,
+                old_fluid,
+                old_solid,
+                dt,
+                step_inputs,
+                options,
+                |observation| observe_iteration(index, observation),
+                |observation| observe_solid(index, observation),
+                cancelled,
+            )?
+        };
         let model = step.endpoint_model(cancelled)?;
         let fluid = step.bind_fluid(&model)?;
         observe_step(index, old_fluid, old_solid, &step, &fluid)?;
@@ -1631,6 +1764,7 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
                 options,
                 index + 1,
                 steps,
+                warm_stokes,
                 observe_iteration,
                 observe_solid,
                 observe_step,
@@ -1648,6 +1782,7 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
         options,
         1,
         steps,
+        warm_stokes,
         &mut observe_iteration,
         &mut observe_solid,
         &mut observe_step,

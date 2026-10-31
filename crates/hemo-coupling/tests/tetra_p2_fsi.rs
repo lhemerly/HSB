@@ -109,6 +109,7 @@ fn mappings(fluid: &TetrahedralMesh, solid: &TetrahedralMesh) -> Vec<FaceMapping
 
 #[test]
 fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
+    type FluidSnapshot = (Vec<[f64; 3]>, Vec<f64>, Vec<[f64; 3]>, Vec<[f64; 3]>);
     use hemo_mechanics::hyperelastic::{
         Material as FiniteMaterial, dynamics::DynamicBody as FiniteBody,
     };
@@ -123,6 +124,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             "force_n":solid.force_n(), "kinetic_energy_j":solid.kinetic_energy_j(), "strain_energy_j":solid.strain_energy_j(),
             "fluid_velocity_m_s":step.velocity_m_s(), "fluid_pressure_pa":step.pressure_pa(),
             "fluid_stage_momentum_residual_n":step.stage_momentum_residual_n(), "fluid_endpoint_momentum_residual_n":endpoint_residual,
+            "fluid_solves":d.fluid.solves,
             "fsi_iterations":d.iterations, "displacement_residual_m":d.displacement_residual_m,
             "old_force_residual_n":d.old_force_residual_n, "solid_energy_residual_j":d.solid_energy_residual_j,
             "interface_power_residual_w":d.interface_power_residual_w, "energy_balance_residual_j":d.energy.balance_residual_j,
@@ -326,7 +328,9 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         ))
     ));
     let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
+    let nonlinear_trace_path = std::env::var_os("HEART_HYPERELASTIC_NONLINEAR_FSI_TRACE");
     let mut trace_runs = Vec::new();
+    let mut nonlinear_trace_steps = Vec::new();
     for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
         let strategy = if scheme == TimeScheme::BackwardEuler {
             tetra_p2_fsi::RelaxationStrategy::Multisecant {
@@ -618,7 +622,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     let mut iteration_counts = [0usize; 5];
     let mut solid_counts = [0usize; 5];
     let mut previous_state: Option<[Vec<[f64; 3]>; 4]> = None;
-    let mut previous_fluid: Option<(Vec<[f64; 3]>, Vec<f64>, Vec<[f64; 3]>, Vec<[f64; 3]>)> = None;
+    let mut previous_fluid: Option<FluidSnapshot> = None;
     tetra_p2_fsi::trial_hyperelastic_sequence_full_inspected(
         &interface,
         &old_fluid,
@@ -688,6 +692,288 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     assert_eq!(times.len(), 5);
     assert!(iteration_counts.iter().all(|&n| n > 0));
     assert_eq!(iteration_counts, solid_counts);
+    // Exercise finite-strain coupling with actual advective fluid solves and
+    // verify that each step starts from the accepted previous fluid state.
+    let driven_pressure: Vec<_> = ports
+        .iter()
+        .map(|&face| {
+            if fluid.boundary_faces()[face]
+                .vertices()
+                .iter()
+                .all(|&v| fluid.vertices_m()[v as usize].x == 0.)
+            {
+                0.2
+            } else {
+                0.
+            }
+        })
+        .collect();
+    let nonlinear = hemo_solver_3d::tetra_stokes::NonlinearOptions {
+        maximum_solves: 10,
+        absolute_defect_n: 1e-15,
+        relative_defect: 1e-6,
+        ..Default::default()
+    };
+    let nonlinear_input = || Inputs {
+        fluid_mode: Mode::Nonlinear(nonlinear),
+        port_pressure_pa: &driven_pressure,
+        ..inputs()
+    };
+    let nonlinear_options = Options {
+        maximum_sparse_work: 301_000_000_000,
+        ..options
+    };
+    let mut nonlinear_times = Vec::new();
+    let mut nonlinear_fluid: Option<FluidSnapshot> = None;
+    let mut nonlinear_solid: Option<[Vec<[f64; 3]>; 4]> = None;
+    let mut first_velocity = None;
+    tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        nonlinear_input(),
+        nonlinear_options,
+        5,
+        |_, _| Ok(()),
+        |_, _| Ok(()),
+        |index, old, previous, step, endpoint| {
+            if let Some((velocity, pressure, momentum, points)) = &nonlinear_fluid {
+                assert_eq!(old.velocity_m_s(), velocity);
+                assert_eq!(old.pressure_pa(), pressure);
+                assert_eq!(old.momentum_residual_n().unwrap(), momentum);
+                assert_eq!(
+                    old.model()
+                        .mesh()
+                        .vertices_m()
+                        .iter()
+                        .map(|p| [p.x, p.y, p.z])
+                        .collect::<Vec<_>>(),
+                    *points
+                );
+            }
+            if let Some(state) = &nonlinear_solid {
+                assert_eq!(previous.displacement_m(), state[0]);
+                assert_eq!(previous.velocity_m_s(), state[1]);
+                assert_eq!(previous.acceleration_m_s2(), state[2]);
+                assert_eq!(previous.force_n(), state[3]);
+            }
+            assert!((previous.time_s() - (index - 1) as f64 * 0.01).abs() < 1e-14);
+            assert!(step.diagnostics().fluid.solves > 1);
+            assert!(step.velocity_m_s().iter().flatten().any(|x| x.abs() > 1e-9));
+            if index == 1 {
+                first_velocity = Some(step.velocity_m_s().to_vec());
+            }
+            if nonlinear_trace_path.is_some() {
+                let mut record = snapshot(step, endpoint.momentum_residual_n().unwrap());
+                record["old_fluid_velocity_m_s"] = serde_json::json!(old.velocity_m_s());
+                record["old_fluid_pressure_pa"] = serde_json::json!(old.pressure_pa());
+                record["old_fluid_momentum_residual_n"] =
+                    serde_json::json!(old.momentum_residual_n().unwrap());
+                record["old_solid_displacement_m"] = serde_json::json!(previous.displacement_m());
+                record["old_solid_velocity_m_s"] = serde_json::json!(previous.velocity_m_s());
+                record["old_solid_acceleration_m_s2"] =
+                    serde_json::json!(previous.acceleration_m_s2());
+                record["old_solid_force_n"] = serde_json::json!(previous.force_n());
+                nonlinear_trace_steps.push(record);
+            }
+            nonlinear_fluid = Some((
+                endpoint.velocity_m_s().to_vec(),
+                endpoint.pressure_pa().to_vec(),
+                endpoint.momentum_residual_n().unwrap().to_vec(),
+                endpoint
+                    .model()
+                    .mesh()
+                    .vertices_m()
+                    .iter()
+                    .map(|p| [p.x, p.y, p.z])
+                    .collect(),
+            ));
+            nonlinear_solid = Some([
+                step.solid().displacement_m().to_vec(),
+                step.solid().velocity_m_s().to_vec(),
+                step.solid().acceleration_m_s2().to_vec(),
+                step.solid().force_n().to_vec(),
+            ]);
+            nonlinear_times.push(step.solid().time_s());
+            Ok(())
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(nonlinear_times.len(), 5);
+    let stokes_driven = tetra_p2_fsi::trial_hyperelastic_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        Inputs {
+            port_pressure_pa: &driven_pressure,
+            ..inputs()
+        },
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(
+        first_velocity
+            .unwrap()
+            .iter()
+            .flatten()
+            .zip(stokes_driven.velocity_m_s().iter().flatten())
+            .any(|(a, b)| (a - b).abs() > 1e-12)
+    );
+    for mode in [Mode::Newton(nonlinear), Mode::NewtonLineSearch(nonlinear)] {
+        let mut accepted = 0;
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            Inputs {
+                fluid_mode: mode,
+                ..nonlinear_input()
+            },
+            nonlinear_options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, step, _| {
+                assert!(step.diagnostics().fluid.solves > 1);
+                accepted += 1;
+                Ok(())
+            },
+            || false,
+        )
+        .unwrap();
+        assert_eq!(accepted, 1);
+    }
+    let extended_nonlinear = Options {
+        maximum_iterations: 51,
+        maximum_sparse_work: 511_000_000_000,
+        maximum_structural_cell_applications: 100_000_000_000,
+        maximum_harmonic_cell_applications: 100_000_000_000,
+        maximum_total_jacobian_subintervals: 100_000_000,
+        ..nonlinear_options
+    };
+    tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        nonlinear_input(),
+        extended_nonlinear,
+        1,
+        |_, _| Ok(()),
+        |_, _| Ok(()),
+        |_, _, _, _, _| Ok(()),
+        || false,
+    )
+    .unwrap();
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            nonlinear_options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::InvalidInput("FSI sequence options or varying loads"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            nonlinear_input(),
+            options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::ResourceLimit("FSI admitted work"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            nonlinear_input(),
+            Options {
+                maximum_iterations: 101,
+                ..nonlinear_options
+            },
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::InvalidInput("FSI options or timestep"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            nonlinear_input(),
+            nonlinear_options,
+            1,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, _, _| Ok(()),
+            || true,
+        ),
+        Err(Error::Cancelled)
+    ));
+    for count in [0, 6] {
+        assert!(matches!(
+            tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                nonlinear_input(),
+                nonlinear_options,
+                count,
+                |_, _| Ok(()),
+                |_, _| Ok(()),
+                |_, _, _, _, _| Ok(()),
+                || false,
+            ),
+            Err(Error::InvalidInput("FSI sequence options or varying loads"))
+        ));
+    }
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            nonlinear_input(),
+            Options {
+                maximum_sparse_work: u64::MAX,
+                ..nonlinear_options
+            },
+            2,
+            |_, _| Ok(()),
+            |_, _| Ok(()),
+            |_, _, _, _, _| Ok(()),
+            || false,
+        ),
+        Err(Error::ResourceLimit("FSI sequence work"))
+    ));
     for steps in [0, 6] {
         assert!(matches!(
             tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
@@ -825,7 +1111,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     assert_eq!(observed, 2);
     assert_eq!(old_solid.time_s(), 0.);
     assert_eq!(old_fluid.time_s(), 0.);
-    if let Some(path) = trace_path {
+    if trace_path.is_some() || nonlinear_trace_path.is_some() {
         let interface_faces: Vec<_> = mapping
             .iter()
             .map(|entry| {
@@ -843,12 +1129,25 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             "fluid_nodes":model.nodes_m().len(), "solid_points":points, "solid_cells":solid.cells(),
             "lumped_mass_kg":body.lumped_mass_kg(), "fixed_dofs":fixed_dofs,
             "interface_faces":interface_faces, "runs":trace_runs});
-        let out = std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(path)
-            .unwrap();
-        serde_json::to_writer(out, &trace).unwrap();
+        for (path, output) in [
+            (trace_path, trace.clone()),
+            (nonlinear_trace_path, {
+                let mut output = trace;
+                output["schema"] =
+                    serde_json::json!("heart-hyperelastic-nonlinear-sequence-fsi-v1");
+                output["runs"] = serde_json::json!([{"scheme":"backward_euler", "fluid_mode":"nonlinear", "steps":nonlinear_trace_steps}]);
+                output
+            }),
+        ] {
+            if let Some(path) = path {
+                let out = std::fs::OpenOptions::new()
+                    .write(true)
+                    .create_new(true)
+                    .open(path)
+                    .unwrap();
+                serde_json::to_writer(out, &output).unwrap();
+            }
+        }
     }
 }
 

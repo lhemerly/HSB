@@ -20,3 +20,7 @@ the circulation-feature build passed. This path is not wired to mortar,
 circulation or checkpointing, and it does not establish a five-step pipe
 solution, reference-unit provenance, matched physics, cross-solver agreement or
 clinical validity.
+
+A separate [nonlinear-fluid sequence](hyperelastic-nonlinear-fsi-sequence.md)
+supports the same bounded matching-interface state handoff without the
+Stokes-only coupling-iterate warm start.

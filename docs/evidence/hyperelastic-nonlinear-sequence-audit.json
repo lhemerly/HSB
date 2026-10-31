@@ -1,0 +1,81 @@
+{
+  "all_checks_passed": true,
+  "clinical_validation": false,
+  "external_solver_comparison": false,
+  "fluid_mode": "nonlinear",
+  "interface_edges": 16,
+  "interface_vertices": 9,
+  "maximum_mass_difference_kg": 0.0,
+  "schema": "heart-hyperelastic-matching-fsi-audit-v1",
+  "scope": "Solid equations, interface force transfer, Newmark kinematics and recorded state links; fluid momentum is not independently reassembled.",
+  "solid_cells": 6,
+  "solid_points": 8,
+  "steps": [
+    {
+      "coupled_energy_residual_j": 3.588087277458218e-15,
+      "free_equilibrium_residual_n": 4.75712257713809e-10,
+      "maximum_displacement_m": 1.540889864226397e-08,
+      "maximum_fluid_velocity_m_s": 0.002738683201375397,
+      "maximum_newmark_displacement_residual_m": 4.1359030627651384e-25,
+      "maximum_newmark_velocity_residual_m_s": 0.0,
+      "maximum_solid_force_n": 0.041901970029202276,
+      "maximum_transferred_force_error_n": 8.673617379884035e-19,
+      "minimum_solid_jacobian": 0.9999999732297513,
+      "scheme": "backward_euler",
+      "step": 1
+    },
+    {
+      "coupled_energy_residual_j": -1.2897223085176734e-14,
+      "free_equilibrium_residual_n": 4.999397289817617e-14,
+      "maximum_displacement_m": 7.697845264103762e-08,
+      "maximum_fluid_velocity_m_s": 0.005284951520471717,
+      "maximum_newmark_displacement_residual_m": 6.617444900424222e-24,
+      "maximum_newmark_velocity_residual_m_s": 8.470329472543003e-22,
+      "maximum_solid_force_n": 0.041840653044869607,
+      "maximum_transferred_force_error_n": 6.938893903907228e-18,
+      "minimum_solid_jacobian": 0.9999998662996613,
+      "scheme": "backward_euler",
+      "step": 2
+    },
+    {
+      "coupled_energy_residual_j": 2.1529522058100182e-16,
+      "free_equilibrium_residual_n": 1.0424152773093837e-13,
+      "maximum_displacement_m": 1.999058079002136e-07,
+      "maximum_fluid_velocity_m_s": 0.007666508902046771,
+      "maximum_newmark_displacement_residual_m": 3.3087224502121107e-23,
+      "maximum_newmark_velocity_residual_m_s": 8.470329472543003e-22,
+      "maximum_solid_force_n": 0.04181073761462679,
+      "maximum_transferred_force_error_n": 8.673617379884035e-19,
+      "minimum_solid_jacobian": 0.9999996529342184,
+      "scheme": "backward_euler",
+      "step": 3
+    },
+    {
+      "coupled_energy_residual_j": 2.0100039684606926e-15,
+      "free_equilibrium_residual_n": 8.970980281421939e-14,
+      "maximum_displacement_m": 3.83855483861327e-07,
+      "maximum_fluid_velocity_m_s": 0.00990639652842969,
+      "maximum_newmark_displacement_residual_m": 3.3087224502121107e-23,
+      "maximum_newmark_velocity_residual_m_s": 4.235164736271502e-22,
+      "maximum_solid_force_n": 0.04178368127782447,
+      "maximum_transferred_force_error_n": 6.938893903907228e-18,
+      "minimum_solid_jacobian": 0.9999993339327656,
+      "scheme": "backward_euler",
+      "step": 4
+    },
+    {
+      "coupled_energy_residual_j": 1.9554663212119828e-14,
+      "free_equilibrium_residual_n": 8.341103633697456e-14,
+      "maximum_displacement_m": 6.283875463318045e-07,
+      "maximum_fluid_velocity_m_s": 0.01202299342015653,
+      "maximum_newmark_displacement_residual_m": 5.293955920339377e-23,
+      "maximum_newmark_velocity_residual_m_s": 8.470329472543003e-22,
+      "maximum_solid_force_n": 0.04175897172529793,
+      "maximum_transferred_force_error_n": 6.938893903907228e-18,
+      "minimum_solid_jacobian": 0.9999989103449877,
+      "scheme": "backward_euler",
+      "step": 5
+    }
+  ],
+  "trace_sha256": "a789cf463271d1ba6cdaf6deb6d33c0e4071a1456d0b7024e8b5452ef6938e75"
+}

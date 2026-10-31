@@ -1,0 +1,27 @@
+{
+  "audit_sha256": "3487cfea86d60423b8b6676939debaba09017cfac4d8fda993e74400b329ccb8",
+  "base_commit": "73a43c54a95465b89a6d281359872bc5a39c8dc1",
+  "changed_source_sha256": {
+    "crates/hemo-coupling/src/tetra_p2_fsi.rs": "97628d747def589ae7abae0b8e88164d3af0ed45698428e84a23f51aa715e646",
+    "crates/hemo-coupling/tests/tetra_p2_fsi.rs": "8047ffb345e370dc7e0603f94e0b0ca10ed62fad0563d5de80a685e6bc4fe470",
+    "scripts/audit_hyperelastic_matching_fsi.py": "95fc9c4d445a3de1bc844562f666bc45d33b9f6b33464f596b871f8e83e26879",
+    "scripts/test_hyperelastic_nonlinear_sequence_audit.py": "22dce57b79f6275a452acced4083b698223f8715e787b061fb463597c5218fb1"
+  },
+  "checks": {
+    "audit_mutations": "9 rejected",
+    "clippy": "targeted check passed with three pre-existing dependency lint categories allowed; strict check failed on unchanged dependency files",
+    "coupling_regression": "4 passed",
+    "independent_solid_interface_and_state_audit": "passed, five steps",
+    "newton_variants": "one bounded step each in regression"
+  },
+  "compressed_trace_sha256": "e6bc65dcad24c2a7eb133bf0908705b354aaeb40aabe866391600c87ce2088d2",
+  "fixture": "synthetic pressure-driven matching-interface FSI; five backward-Euler nonlinear steps",
+  "limitations": [
+    "fluid momentum not independently reassembled",
+    "not an svMultiPhysics run or matched-solver comparison",
+    "not a mesh or timestep refinement study",
+    "not a clinical validation"
+  ],
+  "schema": "heart-hyperelastic-nonlinear-sequence-evidence-v1",
+  "trace_sha256": "a789cf463271d1ba6cdaf6deb6d33c0e4071a1456d0b7024e8b5452ef6938e75"
+}

@@ -60,7 +60,8 @@ def main():
     args = p.parse_args()
     raw = args.trace.read_bytes()
     data = json.loads(raw)
-    if data['schema'] != 'heart-hyperelastic-matching-fsi-v1' or not data['completed']:
+    nonlinear = data.get('schema') == 'heart-hyperelastic-nonlinear-sequence-fsi-v1'
+    if data.get('schema') not in ('heart-hyperelastic-matching-fsi-v1', 'heart-hyperelastic-nonlinear-sequence-fsi-v1') or data.get('completed') is not True:
         raise ValueError('trace incomplete')
     points = np.asarray(data['solid_points'], dtype=float)
     cells = np.asarray(data['solid_cells'], dtype=np.int64)
@@ -94,14 +95,16 @@ def main():
     dt = data['dt_s']
     if dt != 0.01 or e != 1000.0 or nu != 0.3 or data['density_kg_m3'] != 1000.0:
         raise ValueError('unexpected fixed parameters')
-    if {run['scheme'] for run in data['runs']} != {'backward_euler', 'midpoint'} or len(data['runs']) != 2:
+    expected_schemes = {'backward_euler'} if nonlinear else {'backward_euler', 'midpoint'}
+    if {run['scheme'] for run in data['runs']} != expected_schemes or len(data['runs']) != len(expected_schemes):
         raise ValueError('time schemes')
     results = []
     for run in data['runs']:
-        if len(run['steps']) != 2:
+        if len(run['steps']) != (5 if nonlinear else 2) or (nonlinear and run.get('fluid_mode') != 'nonlinear'):
             raise ValueError('step count')
         old_u = np.zeros((n, 3)); old_v = np.zeros((n, 3)); old_a = np.zeros((n, 3))
         old_endpoint = np.zeros((fluid_n, 3))
+        old_force = np.zeros((n, 3)); old_fluid_velocity = np.zeros((fluid_n, 3)); old_fluid_pressure = None
         for index, step in enumerate(run['steps']):
             u, v, a, force = (vector(step[name], (n, 3)) for name in ('displacement_m','velocity_m_s','acceleration_m_s2','force_n'))
             stage = vector(step['fluid_stage_momentum_residual_n'], (fluid_n, 3))
@@ -110,6 +113,15 @@ def main():
             pressure = np.asarray(step['fluid_pressure_pa'], dtype=float)
             if pressure.ndim != 1 or not np.isfinite(pressure).all() or not np.isfinite(step['time_s']):
                 raise ValueError('fluid or time data')
+            if nonlinear:
+                if old_fluid_pressure is None:
+                    old_fluid_pressure = np.zeros_like(pressure)
+                links = (('old_fluid_velocity_m_s', old_fluid_velocity), ('old_fluid_pressure_pa', old_fluid_pressure),
+                         ('old_fluid_momentum_residual_n', old_endpoint), ('old_solid_displacement_m', old_u),
+                         ('old_solid_velocity_m_s', old_v), ('old_solid_acceleration_m_s2', old_a), ('old_solid_force_n', old_force))
+                if (type(step.get('fluid_solves')) is not int or step['fluid_solves'] <= 1
+                        or any(not np.array_equal(vector(step[key], expected.shape), expected) for key, expected in links)):
+                    raise ValueError('nonlinear state continuity or solve count')
             f = np.eye(3) + np.einsum('nai,naj->nij', u[cells[:, 1:]] - u[cells[:, :1]], inverse)
             j = np.linalg.det(f)
             if np.any(j <= 0):
@@ -147,10 +159,14 @@ def main():
                 'maximum_displacement_m':displacement_size,'maximum_fluid_velocity_m_s':fluid_size,
                 'minimum_solid_jacobian':float(j.min()),'coupled_energy_residual_j':step['energy_balance_residual_j']})
             old_u, old_v, old_a, old_endpoint = u, v, a, endpoint
+            old_force, old_fluid_velocity, old_fluid_pressure = force, velocity, pressure
     report = {'schema':'heart-hyperelastic-matching-fsi-audit-v1','trace_sha256':hashlib.sha256(raw).hexdigest(),
               'solid_points':n,'solid_cells':len(cells),'interface_vertices':len(rows),'interface_edges':len(edges),
               'maximum_mass_difference_kg':max_mass_error,'steps':results,'all_checks_passed':True,
               'external_solver_comparison':False,'clinical_validation':False}
+    if nonlinear:
+        report['fluid_mode'] = 'nonlinear'
+        report['scope'] = 'Solid equations, interface force transfer, Newmark kinematics and recorded state links; fluid momentum is not independently reassembled.'
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')
