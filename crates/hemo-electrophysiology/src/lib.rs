@@ -14,6 +14,59 @@ pub struct Conductivity {
     pub transverse_m2_s: f64,
 }
 
+/// A symmetric positive-definite effective diffusion tensor in m²/s.
+/// Symmetric off-diagonal entries must be exactly equal.
+#[derive(Clone, Copy, Debug)]
+pub struct DiffusionTensor {
+    pub tensor_m2_s: [[f64; 3]; 3],
+}
+
+enum DiffusionInput<'a> {
+    Fiber(&'a [Conductivity]),
+    Tensor(&'a [DiffusionTensor]),
+}
+
+impl DiffusionInput<'_> {
+    fn len(&self) -> usize {
+        match self {
+            Self::Fiber(values) => values.len(),
+            Self::Tensor(values) => values.len(),
+        }
+    }
+}
+
+// Cholesky on a scaled matrix avoids overflow in the positive-definiteness
+// check. Matrices too close to singular for this check are rejected.
+fn validate_tensor(tensor: [[f64; 3]; 3]) -> Result<()> {
+    let scale = tensor.iter().flatten().fold(0.0_f64, |m, x| m.max(x.abs()));
+    if tensor.iter().flatten().any(|x| !x.is_finite())
+        || !scale.is_finite()
+        || scale <= 0.0
+        || tensor[0][1] != tensor[1][0]
+        || tensor[0][2] != tensor[2][0]
+        || tensor[1][2] != tensor[2][1]
+    {
+        return Err(Error::InvalidInput("electrophysiology diffusion tensor"));
+    }
+    let a = tensor[0][0] / scale;
+    if a <= 0.0 {
+        return Err(Error::InvalidInput("electrophysiology diffusion tensor"));
+    }
+    let l00 = a.sqrt();
+    let l10 = tensor[1][0] / scale / l00;
+    let l20 = tensor[2][0] / scale / l00;
+    let p1 = tensor[1][1] / scale - l10 * l10;
+    if !p1.is_finite() || p1 <= 0.0 {
+        return Err(Error::InvalidInput("electrophysiology diffusion tensor"));
+    }
+    let l21 = (tensor[2][1] / scale - l20 * l10) / p1.sqrt();
+    let p2 = tensor[2][2] / scale - l20 * l20 - l21 * l21;
+    if !p2.is_finite() || p2 <= 0.0 {
+        return Err(Error::InvalidInput("electrophysiology diffusion tensor"));
+    }
+    Ok(())
+}
+
 /// Dimensionless FitzHugh–Nagumo reaction with a caller-chosen time scale.
 /// `du/dt = rate*(u-u³/3-w)+applied_per_s` and
 /// `dw/dt = rate*epsilon*(u+a-b*w)`; this is not human ionic kinetics.
@@ -98,6 +151,40 @@ impl<'m> Model<'m> {
         limits: Limits,
         cancelled: impl Fn() -> bool,
     ) -> Result<Self> {
+        Self::build(
+            mesh,
+            DiffusionInput::Fiber(conductivity),
+            reaction,
+            limits,
+            cancelled,
+        )
+    }
+
+    /// Construct a model with one symmetric positive-definite diffusion tensor
+    /// per reference cell, supporting general orthotropic tissue directions.
+    pub fn new_with_tensors(
+        mesh: &'m TetrahedralMesh,
+        tensors: &[DiffusionTensor],
+        reaction: Option<Reaction>,
+        limits: Limits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        Self::build(
+            mesh,
+            DiffusionInput::Tensor(tensors),
+            reaction,
+            limits,
+            cancelled,
+        )
+    }
+
+    fn build(
+        mesh: &'m TetrahedralMesh,
+        conductivity: DiffusionInput<'_>,
+        reaction: Option<Reaction>,
+        limits: Limits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
         cancel(&cancelled)?;
         let n = mesh.vertices_m().len();
         if limits.maximum_vertices == 0
@@ -129,44 +216,64 @@ impl<'m> Model<'m> {
         let mut mass = vec![0.0; n];
         let mut row_bound = vec![0.0; n];
         let mut elements = Vec::with_capacity(mesh.cells().len());
-        for (index, ((&ids, geom), c)) in mesh
-            .cells()
-            .iter()
-            .zip(mesh.cell_geometry())
-            .zip(conductivity)
-            .enumerate()
-        {
+        for (index, (&ids, geom)) in mesh.cells().iter().zip(mesh.cell_geometry()).enumerate() {
             if index % 1024 == 0 {
                 cancel(&cancelled)?;
-            }
-            let norm2: f64 = c.fiber.iter().map(|x| x * x).sum();
-            if !norm2.is_finite()
-                || (norm2 - 1.0).abs() > 1e-8
-                || !c.longitudinal_m2_s.is_finite()
-                || c.longitudinal_m2_s <= 0.0
-                || !c.transverse_m2_s.is_finite()
-                || c.transverse_m2_s <= 0.0
-            {
-                return Err(Error::InvalidInput(
-                    "electrophysiology fiber or diffusivity",
-                ));
             }
             let gradients = geom.basis_gradients_per_meter();
             let volume = geom.volume_m3();
             let mut stiffness = [[0.0; 4]; 4];
-            for i in 0..4 {
-                let gi_f: f64 = gradients[i].iter().zip(c.fiber).map(|(g, f)| g * f).sum();
-                for j in 0..4 {
-                    let gj_f: f64 = gradients[j].iter().zip(c.fiber).map(|(g, f)| g * f).sum();
-                    let dot: f64 = gradients[i]
-                        .iter()
-                        .zip(gradients[j])
-                        .map(|(a, b)| a * b)
-                        .sum();
-                    stiffness[i][j] = volume
-                        * (c.transverse_m2_s * dot
-                            + (c.longitudinal_m2_s - c.transverse_m2_s) * gi_f * gj_f);
+            match &conductivity {
+                DiffusionInput::Fiber(values) => {
+                    let c = values[index];
+                    let norm2: f64 = c.fiber.iter().map(|x| x * x).sum();
+                    if !norm2.is_finite()
+                        || (norm2 - 1.0).abs() > 1e-8
+                        || !c.longitudinal_m2_s.is_finite()
+                        || c.longitudinal_m2_s <= 0.0
+                        || !c.transverse_m2_s.is_finite()
+                        || c.transverse_m2_s <= 0.0
+                    {
+                        return Err(Error::InvalidInput(
+                            "electrophysiology fiber or diffusivity",
+                        ));
+                    }
+                    for i in 0..4 {
+                        let gi_f: f64 = gradients[i].iter().zip(c.fiber).map(|(g, f)| g * f).sum();
+                        for j in 0..4 {
+                            let gj_f: f64 =
+                                gradients[j].iter().zip(c.fiber).map(|(g, f)| g * f).sum();
+                            let dot: f64 = gradients[i]
+                                .iter()
+                                .zip(gradients[j])
+                                .map(|(a, b)| a * b)
+                                .sum();
+                            stiffness[i][j] = volume
+                                * (c.transverse_m2_s * dot
+                                    + (c.longitudinal_m2_s - c.transverse_m2_s) * gi_f * gj_f);
+                        }
+                    }
                 }
+                DiffusionInput::Tensor(values) => {
+                    let tensor = values[index].tensor_m2_s;
+                    validate_tensor(tensor)?;
+                    for i in 0..4 {
+                        for j in 0..4 {
+                            stiffness[i][j] = volume
+                                * (0..3)
+                                    .map(|a| {
+                                        (0..3)
+                                            .map(|b| {
+                                                gradients[i][a] * tensor[a][b] * gradients[j][b]
+                                            })
+                                            .sum::<f64>()
+                                    })
+                                    .sum::<f64>();
+                        }
+                    }
+                }
+            }
+            for i in 0..4 {
                 let id = ids[i] as usize;
                 mass[id] += volume / 4.0;
                 row_bound[id] += stiffness[i].iter().map(|x| x.abs()).sum::<f64>();

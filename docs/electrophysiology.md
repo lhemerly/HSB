@@ -18,7 +18,8 @@ D = D_transverse I + (D_longitudinal - D_transverse) f ⊗ f
 ```
 
 The caller supplies strictly positive effective diffusivities in m²/s and a
-unit reference fiber `f` for every tetrahedron, the reaction parameters,
+unit reference fiber `f` for every tetrahedron, or an exactly symmetric
+positive-definite effective diffusion tensor for each tetrahedron, the reaction parameters,
 initial fields, normalized threshold and a nodal stimulus held constant for
 each step. Disabling the reaction gives a diffusion-only verification path.
 There are no implicit anatomical fibers or clinical defaults. This is a
@@ -119,8 +120,12 @@ focused tests and their historical source hashes are recorded in the
 The [FDA verification catalog](https://www.fda.gov/medical-devices/regulatory-science-tools-catalog/verification-test-problems-cardiac-electrophysiology-modeling-software)
 describes manufactured test problems for cardiac electrophysiology models;
 the [Niederer et al. benchmark](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263775/)
-provides an independently developed multi-solver comparison. Neither has been
-reproduced by this implementation. Further work includes verified ionic
-kinetics, finer space/time studies of propagation, physiological
+provides an independently developed multi-solver comparison. A
+[3D FDA exact-solution test](fda-monodomain-3d-plan.md#observed-result)
+passes its declared combined space/time refinement gates using a test-harness
+cell model. It has not yet established the asymptotic order or implemented a
+clinical ionic model. The Niederer multi-solver benchmark has not been
+reproduced. Further work includes verified ionic kinetics, separate space/time
+studies of propagation, physiological
 repolarization, realistic tissue and fibers, coupled electromechanics,
 reference-solver agreement and patient-specific/clinical validation.

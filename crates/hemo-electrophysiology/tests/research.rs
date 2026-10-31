@@ -1,5 +1,5 @@
 use hemo_core::Error;
-use hemo_electrophysiology::{Conductivity, Model, Reaction, Reactivation};
+use hemo_electrophysiology::{Conductivity, DiffusionTensor, Model, Reaction, Reactivation};
 use hemo_geom::{Point3, volume::TetrahedralMesh};
 use hemo_mechanics::hyperelastic::{Limits as SolidLimits, Material, active};
 
@@ -59,6 +59,59 @@ fn anisotropic_tetra_operator_matches_hand_calculation_and_conserves_mass() {
     };
     close(total(old.voltage()), total(next.voltage()), 1e-15);
     assert_eq!(old.time_s(), 0.);
+}
+
+#[test]
+fn full_tensor_diffusion_matches_hand_calculation_and_rejects_invalid_tensors() {
+    let mesh = tetra();
+    let tensor = DiffusionTensor {
+        tensor_m2_s: [[2., 0.5, 0.], [0.5, 1., 0.], [0., 0., 0.4]],
+    };
+    let model =
+        Model::new_with_tensors(&mesh, &[tensor], None, Default::default(), || false).unwrap();
+    let old = model
+        .initial_state(&[0., 1., 0., 0.], &[0.; 4], 2.)
+        .unwrap();
+    let next = model.step(&old, 0.001, &[0.; 4], || false).unwrap();
+    for (observed, expected) in next.voltage().iter().zip([0.010, 0.992, -0.002, 0.]) {
+        close(*observed, expected, 1e-14);
+    }
+    close(
+        next.voltage()
+            .iter()
+            .zip(model.lumped_volumes_m3())
+            .map(|(v, m)| v * m)
+            .sum(),
+        1. / 24.,
+        1e-15,
+    );
+    for invalid in [
+        [[2., 0.5, 0.], [0.4, 1., 0.], [0., 0., 0.4]],
+        [[1., 2., 0.], [2., 1., 0.], [0., 0., 1.]],
+        [[1., 0., 0.], [0., 0., 0.], [0., 0., 1.]],
+        [[f64::NAN, 0., 0.], [0., 1., 0.], [0., 0., 1.]],
+    ] {
+        assert!(matches!(
+            Model::new_with_tensors(
+                &mesh,
+                &[DiffusionTensor {
+                    tensor_m2_s: invalid
+                }],
+                None,
+                Default::default(),
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+    }
+    assert!(matches!(
+        Model::new_with_tensors(&mesh, &[], None, Default::default(), || false),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        Model::new_with_tensors(&mesh, &[tensor], None, Default::default(), || true),
+        Err(Error::Cancelled)
+    ));
 }
 
 #[test]
@@ -396,6 +449,100 @@ fn cube(n: usize) -> TetrahedralMesh {
         }
     }
     TetrahedralMesh::new(points, cells, Default::default(), || false).unwrap()
+}
+
+// Run explicitly in release mode: see docs/fda-monodomain-3d-plan.md.
+#[test]
+#[ignore = "3D convergence study; run explicitly in release mode"]
+fn fda_three_dimensional_monodomain_exact_solution() {
+    use std::f64::consts::PI;
+    let solve = |n: usize| {
+        let mesh = cube(n);
+        let scale = 1. / (6. * PI * PI);
+        let tensor = DiffusionTensor {
+            tensor_m2_s: [
+                [1.1 * scale, 0., 0.],
+                [0., 1.2 * scale, 0.],
+                [0., 0., 0.3 * scale],
+            ],
+        };
+        let model = Model::new_with_tensors(
+            &mesh,
+            &vec![tensor; mesh.cells().len()],
+            None,
+            Default::default(),
+            || false,
+        )
+        .unwrap();
+        let f: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .map(|p| (PI * p.x).cos() * (2. * PI * p.y).cos() * (3. * PI * p.z).cos())
+            .collect();
+        let g: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .map(|p| 1. + p.x * p.y.powi(2) * p.z.powi(3))
+            .collect();
+        let mut u1: Vec<_> = f.iter().zip(&g).map(|(f, g)| f + g).collect();
+        let mut u2: Vec<_> = g.iter().map(|g| 1. / g.sqrt()).collect();
+        let zeros = vec![0.; f.len()];
+        let mut state = model.initial_state(&f, &zeros, 2.).unwrap();
+        let final_time = 0.05;
+        let steps = n * n;
+        let dt = final_time / steps as f64;
+        assert!(dt <= model.diffusion_step_limit_s());
+        let mut ionic_rate = vec![0.; f.len()];
+        let mut next_u1 = u1.clone();
+        let mut next_u2 = u2.clone();
+        for _ in 0..steps {
+            for i in 0..f.len() {
+                let v = state.voltage()[i];
+                let gap = u1[i] - v;
+                let u2_squared = u2[i] * u2[i];
+                // -I_ion/Cm with u3 = 0 and beta/(chi*Cm) = -8.6/6.
+                ionic_rate[i] = 0.5 * gap * u2_squared * v + (8.6 / 6.) * v;
+                next_u1[i] = u1[i] + dt * (gap * gap * u2_squared + 0.5 * gap * u2_squared * v);
+                next_u2[i] = u2[i] - dt * gap * u2_squared * u2[i];
+            }
+            let next = model.step(&state, dt, &ionic_rate, || false).unwrap();
+            std::mem::swap(&mut u1, &mut next_u1);
+            std::mem::swap(&mut u2, &mut next_u2);
+            state = next;
+        }
+        let root_t = (1. + final_time).sqrt();
+        let mut error = [0.; 3];
+        for i in 0..f.len() {
+            let exact = [
+                root_t * f[i],
+                (1. + final_time) * g[i] + root_t * f[i],
+                1. / ((1. + final_time) * g[i].sqrt()),
+            ];
+            let actual = [state.voltage()[i], u1[i], u2[i]];
+            for j in 0..3 {
+                error[j] += model.lumped_volumes_m3()[i] * (actual[j] - exact[j]).powi(2);
+            }
+        }
+        error.map(f64::sqrt)
+    };
+    let errors = [solve(6), solve(12), solve(24)];
+    for (n, error) in [6, 12, 24].iter().zip(errors) {
+        eprintln!(
+            "FDA 3D n={n} V={:.12e} u1={:.12e} u2={:.12e}",
+            error[0], error[1], error[2]
+        );
+    }
+    for i in 0..3 {
+        assert!(errors.iter().all(|e| e[i].is_finite()));
+        assert!(
+            errors[1][i] < 0.6 * errors[0][i],
+            "component={i} errors={errors:?}"
+        );
+        assert!(
+            errors[2][i] < 0.6 * errors[1][i],
+            "component={i} errors={errors:?}"
+        );
+    }
 }
 
 #[test]
