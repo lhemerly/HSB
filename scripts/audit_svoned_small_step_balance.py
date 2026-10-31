@@ -7,14 +7,16 @@ from pathlib import Path
 import audit_svoned_pulse
 
 
-def balance(directory, heart, steps):
-    pre=audit_svoned_pulse.audit(directory,heart,200,steps)
-    if not all(pre['checks'].values()):
+def balance(directory, heart, steps, cells=200, require_profile=True):
+    if cells not in (50, 100, 200, 400): raise ValueError("unsupported cell count")
+    pre=audit_svoned_pulse.audit(directory,heart,cells,steps)
+    required = {k:v for k,v in pre['checks'].items() if require_profile or k not in ('pressure_profile', 'flow_profile')}
+    if not all(required.values()):
         raise ValueError('native/Heart profile precheck failed')
     def field(name):
         return [[float(x) for x in line.split()] for line in (directory/f'results_pulse_seg0_{name}.dat').read_text().splitlines()]
     a,p,q=field('area'),field('pressure'),field('flow')
-    n=200;dx=10./n;dt=.005; compliance=.001;rp=rd=50.
+    n=cells;dx=10./n;dt=.005; compliance=.001;rp=rd=50.
     volume=[dx*(.5*a[0][j]+sum(a[i][j] for i in range(1,n))+.5*a[n][j]) for j in range(21)]
     pc=[p[n][j]-rp*q[n][j] for j in range(21)]
     storage=[volume[j]+compliance*pc[j] for j in range(21)]
@@ -33,8 +35,8 @@ def balance(directory, heart, steps):
     return {'checks':checks,'steps':steps,'max_interval_residual_cm3':max_interval,'max_cumulative_residual_cm3':max_cumulative,'inlet_volume_cm3':cumulative_in,'windows':windows}
 
 if __name__=='__main__':
-    if len(sys.argv)!=5: raise SystemExit('usage: audit_svoned_small_step_balance.py NATIVE_DIR HEART_JSON STEPS NEW_REPORT')
-    result=balance(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]))
+    if len(sys.argv) not in (5,6): raise SystemExit('usage: audit_svoned_small_step_balance.py NATIVE_DIR HEART_JSON STEPS NEW_REPORT [CELLS]')
+    result=balance(Path(sys.argv[1]),Path(sys.argv[2]),int(sys.argv[3]),int(sys.argv[5]) if len(sys.argv)==6 else 200)
     with Path(sys.argv[4]).open('x') as f:json.dump(result,f,indent=2,sort_keys=True,allow_nan=False);f.write('\n')
     print(json.dumps(result,sort_keys=True))
     if not all(result['checks'].values()):raise SystemExit('endpoint balance failed; report retained')

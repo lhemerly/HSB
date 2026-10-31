@@ -10,7 +10,7 @@ use hemo_core::{
 };
 use hemo_solver_1d::{
     Boundary, CellState, Tube,
-    network::{Network, NetworkNode, NetworkSegment},
+    network::{Network, NetworkNode, NetworkSegment, SpatialScheme},
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -18,7 +18,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         None | Some("50") => 50,
         Some("100") => 100,
         Some("200") => 200,
-        _ => return Err("cell count must be 50, 100 or 200".into()),
+        Some("400") => 400,
+        _ => return Err("cell count must be 50, 100, 200 or 400".into()),
+    };
+    let scheme = match std::env::args().nth(2).as_deref() {
+        None | Some("maccormack") => SpatialScheme::MacCormack,
+        Some("minmod") => SpatialScheme::LimitedFiniteVolume,
+        Some("mc") => SpatialScheme::MonotonizedCentral,
+        _ => return Err("scheme must be maccormack, minmod or mc".into()),
     };
     let tube = Tube::new(
         Length::new::<meter>(0.1),
@@ -48,7 +55,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             },
         ],
         Default::default(),
-    )?;
+    )?
+    .with_spatial_scheme(scheme)?;
     let inlet = |_: usize, t: f64| {
         let q = 5e-7 * (1. - ((t - 0.05) / 0.05).abs()).clamp(0., 1.);
         Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(q)))
@@ -71,9 +79,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "outlet_pressure_pa":tube.pressure(terminal[0].end.area)?.value,
             "capacitor_pressure_pa":network.capacitor_pressure(1).ok_or("missing RCR capacitor")?.value}));
     }
-    println!(
-        "{}",
-        serde_json::json!({"samples":samples,"sum_absolute_volume_balance_m3":residual_sum,"accepted_steps":steps})
-    );
+    let mut output = serde_json::json!({"samples":samples,"sum_absolute_volume_balance_m3":residual_sum,"accepted_steps":steps});
+    match scheme {
+        SpatialScheme::MacCormack => {}
+        SpatialScheme::LimitedFiniteVolume => output["spatial_scheme"] = "minmod".into(),
+        SpatialScheme::MonotonizedCentral => output["spatial_scheme"] = "mc".into(),
+    }
+    println!("{output}");
     Ok(())
 }
