@@ -28,7 +28,12 @@ if (manifest['schema']!='heart-br77-slab-traces-v1' or manifest['status']!='comp
         or manifest['mesh_fixture']!='br77-slab-v1' or r not in (1,2,4)
         or mesh_manifest['refinement']!=r or manifest['external_solver_run'] is not False):
     raise SystemExit('manifest mismatch')
-for key,value in [('time_step_ms',.0005),('sample_period_ms',.1),('end_time_ms',20.),
+time_factor=manifest.get('time_factor',1)
+if type(time_factor) is not int or time_factor not in (1,2): raise SystemExit('invalid time factor')
+steps=40000*time_factor
+if manifest.get('steps',steps)!=steps or manifest.get('time_step_ms')!=.0005/time_factor:
+    raise SystemExit('time step or count mismatch')
+for key,value in [('sample_period_ms',.1),('end_time_ms',20.),
                   ('pulse_duration_ms',1.),('pulse_ua_mm2',.5),('threshold_mv',-40.),
                   ('longitudinal_diffusion_m2_s',.000115),('transverse_diffusion_m2_s',.000015)]:
     if manifest[key]!=value: raise SystemExit(f'wrong {key}')
@@ -45,7 +50,7 @@ if len(points)!=expected_nodes or len(cells)!=288*r**3 or len(labels)!=len(cells
     raise SystemExit('mesh counts')
 if manifest['nodes']!=len(points) or manifest['tetrahedra']!=len(cells) or manifest['probes']!=27 or manifest['samples_per_probe']!=201:
     raise SystemExit('trace manifest counts')
-if manifest['node_work']!=len(points)*40000 or manifest['cell_work']!=len(cells)*40000:
+if manifest['node_work']!=len(points)*steps or manifest['cell_work']!=len(cells)*steps:
     raise SystemExit('work count mismatch')
 vol=[0.]*len(points)
 load=[0.]*len(points)
@@ -137,8 +142,9 @@ if not m: raise SystemExit('archived spatial observation missing')
 old=[ast.literal_eval(m.group(i)) for i in (2,3)]
 current=[[times[probes[offset+j]] for j in range(9)] for offset in (0,18)]
 max_diff=max(abs(a-b) for a_side,b_side in zip(current,old,strict=True) for a,b in zip(a_side,b_side,strict=True))
-if max_diff>2e-12: raise SystemExit('activation differs from archived study')
-print(json.dumps({'status':'passed','refinement':r,'trace_rows':len(trace),'nodes':len(points),
+if max_diff>(2e-12 if time_factor==1 else 1e-5):
+    raise SystemExit('activation differs from archived study beyond declared tolerance')
+print(json.dumps({'status':'passed','refinement':r,'time_factor':time_factor,'trace_rows':len(trace),'nodes':len(points),
                   'projected_source_integral':source_integral,'max_archived_activation_difference_s':max_diff,
                   'trace_sha256':hashlib.sha256((run/'trace.csv').read_bytes()).hexdigest(),
                   'activation_sha256':hashlib.sha256((run/'activation.csv').read_bytes()).hexdigest(),

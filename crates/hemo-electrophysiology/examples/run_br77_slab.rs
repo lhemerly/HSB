@@ -1,5 +1,6 @@
 //! Bounded Heart-side BR77 slab traces, not an external solver comparison.
-//! Usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY (refinement 1, 2, 4).
+//! Usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR].
+//! Refinement is 1, 2 or 4; optional time factor is 1 (default) or 2.
 #[path = "../tests/common/br77_slab.rs"]
 mod br77_slab;
 
@@ -15,20 +16,32 @@ use std::{
     path::Path,
 };
 
-const DT_MS: f64 = 0.0005;
-const STEPS: usize = 40_000;
-const SAMPLE_EVERY: usize = 200;
-const PULSE_STEPS: usize = 2_000;
+const BASE_DT_MS: f64 = 0.0005;
+const BASE_STEPS: usize = 40_000;
+const BASE_SAMPLE_EVERY: usize = 200;
+const BASE_PULSE_STEPS: usize = 2_000;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
-    if args.len() != 2 {
-        return Err("usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY".into());
+    if !(2..=3).contains(&args.len()) {
+        return Err("usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR]".into());
     }
     let refinement: usize = args[0].to_str().ok_or("invalid refinement")?.parse()?;
     if ![1, 2, 4].contains(&refinement) {
         return Err("refinement must be 1, 2 or 4".into());
     }
+    let time_factor: usize = if args.len() == 3 {
+        args[2].to_str().ok_or("invalid time factor")?.parse()?
+    } else {
+        1
+    };
+    if ![1, 2].contains(&time_factor) {
+        return Err("time factor must be 1 or 2".into());
+    }
+    let dt_ms = BASE_DT_MS / time_factor as f64;
+    let steps = BASE_STEPS * time_factor;
+    let sample_every = BASE_SAMPLE_EVERY * time_factor;
+    let pulse_steps = BASE_PULSE_STEPS * time_factor;
     let output = Path::new(&args[1]);
     fs::create_dir(output)?;
     let mesh = br77_slab::box_mesh(
@@ -39,9 +52,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let node_count = mesh.vertices_m().len();
     let cell_count = mesh.cells().len();
-    let node_work = node_count.checked_mul(STEPS).ok_or("nodal work overflow")?;
-    let cell_work = cell_count.checked_mul(STEPS).ok_or("cell work overflow")?;
-    if node_work > 200_000_000 || cell_work > 800_000_000 {
+    let node_work = node_count.checked_mul(steps).ok_or("nodal work overflow")?;
+    let cell_work = cell_count.checked_mul(steps).ok_or("cell work overflow")?;
+    if node_work > 400_000_000 || cell_work > 1_600_000_000 {
         return Err("fixture work limit".into());
     }
     let c = Conductivity {
@@ -56,7 +69,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Default::default(),
         || false,
     )?;
-    if DT_MS / 1000. > diffusion.diffusion_step_limit_s() {
+    if dt_ms / 1000. > diffusion.diffusion_step_limit_s() {
         return Err("diffusion time bound".into());
     }
     let tissue = TissueModel::new(&diffusion)?;
@@ -108,8 +121,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         trace,
         "probe_id,node_id,x_m,y_m,z_m,time_ms,voltage_mv,m,h,j,calcium,d,f,x1"
     )?;
-    for step in 0..=STEPS {
-        if step % SAMPLE_EVERY == 0 {
+    for step in 0..=steps {
+        if step % sample_every == 0 {
             for (probe_id, &node_id) in probes.iter().enumerate() {
                 let p = mesh.vertices_m()[node_id];
                 let c = state.cells()[node_id];
@@ -131,11 +144,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 )?;
             }
         }
-        if step < STEPS {
+        if step < steps {
             state = tissue.step(
                 &state,
-                DT_MS / 1000.,
-                if step < PULSE_STEPS { &pulse } else { &zero },
+                dt_ms / 1000.,
+                if step < pulse_steps { &pulse } else { &zero },
                 limits,
                 || false,
             )?;
@@ -190,7 +203,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "{{\n  \"schema\": \"heart-br77-slab-traces-v1\",\n",
             "  \"status\": \"completed\",\n  \"mesh_fixture\": \"br77-slab-v1\",\n  \"refinement\": {},\n",
             "  \"nodes\": {},\n  \"tetrahedra\": {},\n  \"probes\": {},\n  \"samples_per_probe\": {},\n",
-            "  \"time_step_ms\": 0.0005,\n  \"sample_period_ms\": 0.1,\n  \"end_time_ms\": 20.0,\n",
+            "  \"time_step_ms\": {:.17e},\n  \"time_factor\": {},\n  \"steps\": {},\n  \"sample_period_ms\": 0.1,\n  \"end_time_ms\": 20.0,\n",
             "  \"pulse_duration_ms\": 1.0,\n  \"pulse_ua_mm2\": 0.5,\n  \"threshold_mv\": -40.0,\n",
             "  \"longitudinal_diffusion_m2_s\": 0.000115,\n  \"transverse_diffusion_m2_s\": 0.000015,\n",
             "  \"stimulus_projection\": \"cellwise_constant_lumped_volume\",\n",
@@ -201,7 +214,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         node_count,
         cell_count,
         probes.len(),
-        STEPS / SAMPLE_EVERY + 1,
+        steps / sample_every + 1,
+        dt_ms,
+        time_factor,
+        steps,
         integral,
         activated,
         node_work,

@@ -76,6 +76,8 @@ activation and the projected stimulus for two mesh resolutions. A strict
 numeric comparison utility accepts an externally normalized CSV, but does not
 verify the other solver's provenance or physical setup. No CEPS traces have
 been obtained or compared.
+The same two Heart meshes also passed the predeclared [two-time-step comparison](br77-slab-traces-plan.md#observed-temporal-refinement-results),
+which characterizes this fixture but provides no independent solver evidence.
 
 ## Work required for a meaningful comparison
 
