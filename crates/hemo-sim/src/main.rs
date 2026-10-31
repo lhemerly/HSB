@@ -1,4 +1,5 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
+use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
@@ -20,6 +21,7 @@ const MAX_SAMPLES: u64 = 30_000;
 const MAX_ROWS: usize = 1_500_000;
 const MAX_FIELDS: usize = 512;
 const WALL_SECS: u64 = 120;
+const PLOT_TEMPLATE: &str = include_str!("plot.html");
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 // Reject duplicate keys instead of silently selecting one when handing JSON to a different parser.
@@ -150,7 +152,22 @@ fn validate_case(raw: &[u8]) -> Result<u64> {
     Ok(samples)
 }
 
-fn validate_output(path: &Path, samples: usize) -> Result<Value> {
+#[derive(Serialize)]
+struct PlotField {
+    name: String,
+    values: Vec<f64>,
+}
+#[derive(Serialize)]
+struct PlotData {
+    times: Vec<f64>,
+    fields: Vec<PlotField>,
+}
+struct ValidatedOutput {
+    summary: Value,
+    plot: PlotData,
+}
+
+fn validate_output(path: &Path, samples: usize) -> Result<ValidatedOutput> {
     let file = File::open(path)?;
     if !file.metadata()?.is_file() || file.metadata()?.len() > MAX_OUTPUT {
         return Err("output size limit".into());
@@ -163,6 +180,8 @@ fn validate_output(path: &Path, samples: usize) -> Result<Value> {
     }
     let mut names = HashSet::new();
     let mut fields = Vec::new();
+    let mut plot_fields = Vec::new();
+    let mut values = Vec::new();
     let mut times = Vec::new();
     let mut current = String::new();
     let mut count = 0usize;
@@ -198,6 +217,10 @@ fn validate_output(path: &Path, samples: usize) -> Result<Value> {
                 }
                 fields
                     .push(json!({"name":current,"minimum":minimum,"maximum":maximum,"final":last}));
+                plot_fields.push(PlotField {
+                    name: current.clone(),
+                    values: std::mem::take(&mut values),
+                });
             }
             if names.len() >= MAX_FIELDS || !names.insert(name.to_owned()) {
                 return Err("duplicate or excessive output fields".into());
@@ -221,15 +244,38 @@ fn validate_output(path: &Path, samples: usize) -> Result<Value> {
         minimum = minimum.min(v);
         maximum = maximum.max(v);
         last = v;
+        values.push(v);
         count += 1;
     }
     if current.is_empty() || count != samples || times.len() != samples {
         return Err("missing or incomplete output".into());
     }
     fields.push(json!({"name":current,"minimum":minimum,"maximum":maximum,"final":last}));
-    Ok(
-        json!({"field_count":fields.len(),"samples_per_field":samples,"rows":rows,"first_time":times[0],"last_time":times[samples-1],"fields":fields}),
-    )
+    plot_fields.push(PlotField {
+        name: current,
+        values,
+    });
+    let summary = json!({"field_count":fields.len(),"samples_per_field":samples,"rows":rows,"first_time":times[0],"last_time":times[samples-1],"fields":fields});
+    Ok(ValidatedOutput {
+        summary,
+        plot: PlotData {
+            times,
+            fields: plot_fields,
+        },
+    })
+}
+
+fn write_plot(path: &Path, data: &PlotData) -> Result<String> {
+    // A field name can contain HTML syntax. Escaping '<' prevents an embedded
+    // JSON string from terminating its script element.
+    let encoded = serde_json::to_string(data)?.replace('<', "\\u003c");
+    if encoded.len() as u64 > MAX_OUTPUT {
+        return Err("plot data size limit".into());
+    }
+    let html = PLOT_TEMPLATE.replace("__HEART_TRACE_DATA__", &encoded);
+    let hash = digest(html.as_bytes());
+    private_file(path)?.write_all(html.as_bytes())?;
+    Ok(hash)
 }
 
 fn private_file(path: &Path) -> io::Result<File> {
@@ -360,10 +406,11 @@ fn run() -> Result<()> {
             return Err("solver failed; inspect solver.log".into());
         }
         let csv = output.join("output.csv");
-        let summary = validate_output(&csv, samples)?;
+        let output_data = validate_output(&csv, samples)?;
         let hash = digest(&bounded_file(&csv, MAX_OUTPUT)?);
-        write_json(&output.join("summary.json"), &summary)?;
-        Ok(json!({"csv_sha256":hash,"summary":summary}))
+        write_json(&output.join("summary.json"), &output_data.summary)?;
+        let plot_hash = write_plot(&output.join("plot.html"), &output_data.plot)?;
+        Ok(json!({"csv_sha256":hash,"plot_sha256":plot_hash,"summary":output_data.summary}))
     })();
     match result {
         Ok(details) => {
@@ -410,9 +457,11 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         let path = temp.path().join("output.csv");
         fs::write(&path, "name,time,y\na,0,1\na,1,2\nb,0,-1\nb,1,4\n").unwrap();
-        let summary = validate_output(&path, 2).unwrap();
-        assert_eq!(summary["field_count"], 2);
-        assert_eq!(summary["fields"][1]["minimum"], -1.0);
+        let output = validate_output(&path, 2).unwrap();
+        assert_eq!(output.summary["field_count"], 2);
+        assert_eq!(output.summary["fields"][1]["minimum"], -1.0);
+        assert_eq!(output.plot.times, [0.0, 1.0]);
+        assert_eq!(output.plot.fields[1].values, [-1.0, 4.0]);
         for malformed in [
             "name,time,y\na,0,1\na,1,2\nb,0,3\nb,2,4\n",
             "name,time,y\na,0,1\na,1,NaN\n",
@@ -421,5 +470,30 @@ mod tests {
             fs::write(&path, malformed).unwrap();
             assert!(validate_output(&path, 2).is_err());
         }
+    }
+
+    #[test]
+    fn plot_contains_all_samples_and_escapes_html_in_field_names() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("plot.html");
+        let name = "pressure:</script><script>alert(1)</script>";
+        let data = PlotData {
+            times: vec![0.0, 0.5, 1.0],
+            fields: vec![PlotField {
+                name: name.to_owned(),
+                values: vec![1.0, -2.0, 3.0],
+            }],
+        };
+        let hash = write_plot(&path, &data).unwrap();
+        let html = fs::read_to_string(path).unwrap();
+        assert_eq!(hash, digest(html.as_bytes()));
+        assert!(!html.contains(name));
+        let marker = "<script type=\"application/json\" id=\"trace-data\">";
+        let start = html.find(marker).unwrap() + marker.len();
+        let end = start + html[start..].find("</script>").unwrap();
+        let result: Value = serde_json::from_str(&html[start..end]).unwrap();
+        assert_eq!(result["times"], json!([0.0, 0.5, 1.0]));
+        assert_eq!(result["fields"][0]["name"], name);
+        assert_eq!(result["fields"][0]["values"], json!([1.0, -2.0, 3.0]));
     }
 }

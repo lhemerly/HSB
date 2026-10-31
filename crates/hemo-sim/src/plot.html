@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>HEART · circulation traces</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10161d; color: #eef4f7; }
+  body { max-width: 1100px; margin: auto; padding: 22px; }
+  h1 { font-size: 22px; margin: 0 0 10px; }
+  .notice { background: #493b1c; color: #ffdc96; padding: 12px; border-radius: 6px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; margin: 20px 0; }
+  label { display: grid; gap: 6px; font-size: 13px; color: #c6d5df; }
+  input,select,button { background: #253641; color: #eff6fa; border: 1px solid #49606d; border-radius: 5px; padding: 8px; font: inherit; }
+  select { max-width: min(450px, 82vw); } input { width: 140px; } button { cursor: pointer; }
+  canvas { width: 100%; height: auto; background: #192630; border: 1px solid #3b4a54; }
+  p { color: #b8c9d2; line-height: 1.5; }
+</style>
+</head>
+<body>
+<h1>Circulation simulation traces</h1>
+<div class="notice">Research preview only — not for diagnosis or treatment. Units and clinical validity are unverified. This file contains simulation data.</div>
+<div class="controls">
+  <label>Field <select id="field"></select></label>
+  <label>Time from <input id="from" type="number" step="any"></label>
+  <label>Time to <input id="to" type="number" step="any"></label>
+  <button id="plot" type="button">Update plot</button><button id="reset" type="button">Full time range</button>
+</div>
+<canvas id="chart" width="1000" height="480" role="img" aria-label="Selected simulation field over time"></canvas>
+<p id="status" role="status"></p>
+<p>Both axes use the original solver numerical units. Time and field values have not been converted or validated. The full values are also in output.csv.</p>
+<script type="application/json" id="trace-data">__HEART_TRACE_DATA__</script>
+<script>
+'use strict';
+(() => {
+  const data = JSON.parse(document.getElementById('trace-data').textContent);
+  const field = document.getElementById('field'), from = document.getElementById('from'), to = document.getElementById('to');
+  const chart = document.getElementById('chart'), ctx = chart.getContext('2d'), status = document.getElementById('status');
+  if (!ctx) { status.textContent = 'A 2D canvas is required to display traces. The full data remains in output.csv.'; return; }
+  for (const [index, series] of data.fields.entries()) { const option = document.createElement('option'); option.value = index; option.textContent = series.name; field.append(option); }
+  function reset() { from.value = data.times[0]; to.value = data.times[data.times.length-1]; }
+  function draw() {
+    const lo = from.value === '' ? NaN : Number(from.value), hi = to.value === '' ? NaN : Number(to.value);
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status.textContent = 'Enter a valid time range; the previous plot remains displayed.'; return; }
+    const series = data.fields[Number(field.value)], values = series.values, times = data.times;
+    let min = Infinity, max = -Infinity, count = 0;
+    for (let i=0; i<times.length; i++) if (times[i]>=lo && times[i]<=hi) { min=Math.min(min,values[i]); max=Math.max(max,values[i]); count++; }
+    if (!count) { status.textContent = 'No samples in that time range; the previous plot remains displayed.'; return; }
+    const xscale=Math.max(Math.abs(lo),Math.abs(hi),1), yscale=Math.max(Math.abs(min),Math.abs(max),1);
+    const xl=lo/xscale, xspan=hi/xscale-xl, yl=min/yscale, yspan=max/yscale-yl;
+    if (!(xspan>0)) { status.textContent = 'The selected time range is too narrow to plot; the previous plot remains displayed.'; return; }
+    const left=95, right=970, top=35, bottom=420;
+    ctx.clearRect(0,0,chart.width,chart.height); ctx.fillStyle='#192630'; ctx.fillRect(0,0,chart.width,chart.height);
+    ctx.strokeStyle='#859aa6'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(left,top); ctx.lineTo(left,bottom); ctx.lineTo(right,bottom); ctx.stroke();
+    ctx.fillStyle='#d6e5ed'; ctx.font='15px system-ui'; ctx.textAlign='right';
+    ctx.fillText(max.toPrecision(5),left-10,top+5); ctx.fillText(min.toPrecision(5),left-10,bottom);
+    ctx.textAlign='left'; ctx.fillText(lo.toPrecision(5),left,bottom+25); ctx.textAlign='right'; ctx.fillText(hi.toPrecision(5),right,bottom+25);
+    ctx.strokeStyle='#70dfc6'; ctx.lineWidth=2; ctx.beginPath(); let started=false, onlyX=0, onlyY=0;
+    for (let i=0; i<times.length; i++) {
+      if (times[i]<lo || times[i]>hi) continue;
+      const x=left+(right-left)*(times[i]/xscale-xl)/xspan;
+      const y=yspan===0 ? (top+bottom)/2 : bottom-(bottom-top)*(values[i]/yscale-yl)/yspan;
+      if (!started) { ctx.moveTo(x,y); onlyX=x; onlyY=y; started=true; } else ctx.lineTo(x,y);
+    }
+    if (count === 1) { ctx.beginPath(); ctx.arc(onlyX,onlyY,3,0,2*Math.PI); ctx.fillStyle='#70dfc6'; ctx.fill(); }
+    else ctx.stroke();
+    status.textContent = `${series.name}: ${count.toLocaleString()} samples shown. Minimum ${min}, maximum ${max}; original numerical units.`;
+  }
+  document.getElementById('plot').addEventListener('click',draw);
+  document.getElementById('reset').addEventListener('click',() => { reset(); draw(); });
+  field.addEventListener('change',draw); reset(); draw();
+})();
+</script>
+</body>
+</html>

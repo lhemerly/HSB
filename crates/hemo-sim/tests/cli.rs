@@ -36,6 +36,19 @@ fn runs_trusted_solver_and_records_success_and_failure() {
         serde_json::from_slice(&fs::read(output.join("execution.json")).unwrap()).unwrap();
     assert_eq!(receipt["status"], "passed");
     assert_eq!(receipt["result"]["summary"]["samples_per_field"], 3);
+    let plot = fs::read(output.join("plot.html")).unwrap();
+    assert!(
+        plot.windows(b"trace-data".len())
+            .any(|part| part == b"trace-data")
+    );
+    assert_eq!(
+        fs::metadata(output.join("plot.html"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
     assert_eq!(
         fs::metadata(&output).unwrap().permissions().mode() & 0o777,
         0o700
