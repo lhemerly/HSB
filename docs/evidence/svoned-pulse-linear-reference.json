@@ -1,0 +1,1206 @@
+{
+  "base_commit": "932a354f7fca06d44a50da5d49cfa566994d85b2",
+  "comparison": {
+    "checks": {
+      "heart_flow_error_m3_s": true,
+      "heart_pressure_error_pa": true,
+      "native_flow_error_m3_s": true,
+      "native_pressure_error_pa": true
+    },
+    "full_profile_precheck": {
+      "flow_profile": true,
+      "heart_balance": true,
+      "native_inlet": true,
+      "native_solver": true,
+      "positive_areas": true,
+      "pressure_profile": true,
+      "rest_initial": true,
+      "sample_times": true
+    },
+    "limitations": "Linearized distributed-tube comparison on 60 sampled points; nonlinear, physical, anatomical and clinical validity remain unproven.",
+    "maxima": {
+      "heart_flow_error_m3_s": 1.2785517204876479e-09,
+      "heart_pressure_error_pa": 0.11217484458055083,
+      "native_flow_error_m3_s": 1.1051370321842639e-09,
+      "native_pressure_error_pa": 0.08701273553471056
+    },
+    "points": [
+      {
+        "heart_flow_error_m3_s": 7.93691278121155e-12,
+        "heart_pressure_error_pa": 0.0006355823022763385,
+        "native_flow_error_m3_s": 8.078056607073747e-13,
+        "native_pressure_error_pa": -1.4778560733619273e-05,
+        "reference_flow_m3_s": 1.8448606711739292e-08,
+        "reference_pressure_pa": 1.5515331497307339,
+        "time_s": 0.005,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -2.4117176758423597e-17,
+        "heart_pressure_error_pa": -2.037074953113663e-09,
+        "native_flow_error_m3_s": 2.619246010574886e-14,
+        "native_pressure_error_pa": -1.2634628344253115e-05,
+        "reference_flow_m3_s": 2.4182760651136994e-17,
+        "reference_pressure_pa": 2.037074953113663e-09,
+        "time_s": 0.005,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -1.5392492008015005e-17,
+        "heart_pressure_error_pa": -1.2956460428411933e-09,
+        "native_flow_error_m3_s": 1.1069929607799198e-13,
+        "native_pressure_error_pa": -4.707516244452842e-06,
+        "reference_flow_m3_s": 1.5392492008015005e-17,
+        "reference_pressure_pa": 1.2956460428411933e-09,
+        "time_s": 0.005,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 3.016420053573213e-12,
+        "heart_pressure_error_pa": -0.0001808672872423145,
+        "native_flow_error_m3_s": 2.9616755753544443e-12,
+        "native_pressure_error_pa": -0.0004143963826876984,
+        "reference_flow_m3_s": 6.837399610002465e-08,
+        "reference_pressure_pa": 5.757082125182688,
+        "time_s": 0.01,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 2.2623835008436304e-12,
+        "heart_pressure_error_pa": 6.435821662620356e-05,
+        "native_flow_error_m3_s": 3.2032374917713597e-12,
+        "native_pressure_error_pa": 5.960190325993153e-05,
+        "reference_flow_m3_s": 3.6842134393108225e-08,
+        "reference_pressure_pa": 3.0997902840467404,
+        "time_s": 0.01,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.771957716035696e-10,
+        "heart_pressure_error_pa": 0.01489239547763549,
+        "native_flow_error_m3_s": 2.3292234450122132e-12,
+        "native_pressure_error_pa": 0.00016939920408931552,
+        "reference_flow_m3_s": 5.4043196384849875e-09,
+        "reference_pressure_pa": 0.4543643180239107,
+        "time_s": 0.01,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 5.923054594217015e-12,
+        "heart_pressure_error_pa": -0.0008053097689710853,
+        "native_flow_error_m3_s": 5.118032471653505e-12,
+        "native_pressure_error_pa": -0.0015078877831289361,
+        "reference_flow_m3_s": 1.1829947366252834e-07,
+        "reference_pressure_pa": 9.97257330039313,
+        "time_s": 0.015,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 9.070922342421034e-12,
+        "heart_pressure_error_pa": 6.42545734130806e-05,
+        "native_flow_error_m3_s": 7.536842423321291e-12,
+        "native_pressure_error_pa": -0.00041104086300958187,
+        "reference_flow_m3_s": 8.669308956127668e-08,
+        "reference_pressure_pa": 7.30273618061301,
+        "time_s": 0.015,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 8.11354710495531e-12,
+        "heart_pressure_error_pa": 0.0003290501377390953,
+        "native_flow_error_m3_s": 7.778418994546395e-12,
+        "native_pressure_error_pa": 0.0001208736858577808,
+        "reference_flow_m3_s": 5.5180742867905454e-08,
+        "reference_pressure_pa": 4.644778103244143,
+        "time_s": 0.015,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 8.437288442729666e-12,
+        "heart_pressure_error_pa": -0.0019315620503057573,
+        "native_flow_error_m3_s": 7.28912957825073e-12,
+        "native_pressure_error_pa": -0.003289409826555456,
+        "reference_flow_m3_s": 1.6822503914542176e-07,
+        "reference_pressure_pa": 14.197994935826557,
+        "time_s": 0.02,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -1.1072876959032576e-10,
+        "heart_pressure_error_pa": 0.009826754755577483,
+        "native_flow_error_m3_s": 3.701713992425551e-12,
+        "native_pressure_error_pa": -0.0008989604048288413,
+        "reference_flow_m3_s": 1.4608435464500756e-07,
+        "reference_pressure_pa": 10.71342925350483,
+        "time_s": 0.02,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.8337590641975678e-11,
+        "heart_pressure_error_pa": -4.1734687647121405e-05,
+        "native_flow_error_m3_s": 1.0652824159690201e-11,
+        "native_pressure_error_pa": -0.00020719714793493438,
+        "reference_flow_m3_s": 1.421210723668403e-07,
+        "reference_pressure_pa": 5.717876166867935,
+        "time_s": 0.02,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 1.8133894178086356e-11,
+        "heart_pressure_error_pa": -0.004305680326201156,
+        "native_flow_error_m3_s": -1.174726350649294e-11,
+        "native_pressure_error_pa": -0.004050315447802433,
+        "reference_flow_m3_s": 2.438333535325065e-07,
+        "reference_pressure_pa": 16.272858868947804,
+        "time_s": 0.025,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 1.684405487509168e-11,
+        "heart_pressure_error_pa": -0.0019039654500989656,
+        "native_flow_error_m3_s": 2.127978745710023e-13,
+        "native_pressure_error_pa": -0.0022756147522553505,
+        "reference_flow_m3_s": 2.395743550651254e-07,
+        "reference_pressure_pa": 11.261549169052257,
+        "time_s": 0.025,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.733313791904923e-11,
+        "heart_pressure_error_pa": -0.0004125578483469283,
+        "native_flow_error_m3_s": 7.52174827641506e-12,
+        "native_pressure_error_pa": -0.0009095204384195199,
+        "reference_flow_m3_s": 2.3531319439772358e-07,
+        "reference_pressure_pa": 6.26677940400842,
+        "time_s": 0.025,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -5.029000935785812e-11,
+        "heart_pressure_error_pa": -0.00846092251228292,
+        "native_flow_error_m3_s": -5.0306723900352086e-12,
+        "native_pressure_error_pa": -0.003488167381389573,
+        "reference_flow_m3_s": 3.2292420641039e-07,
+        "reference_pressure_pa": 15.662797257681389,
+        "time_s": 0.03,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 6.0480631706805196e-12,
+        "heart_pressure_error_pa": -0.0027538769808899133,
+        "native_flow_error_m3_s": -1.2729701074570196e-11,
+        "native_pressure_error_pa": -0.0037216646133657605,
+        "reference_flow_m3_s": 3.3261642273607456e-07,
+        "reference_pressure_pa": 11.848605618013366,
+        "time_s": 0.03,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.1742352097280179e-11,
+        "heart_pressure_error_pa": -0.0010873425310986562,
+        "native_flow_error_m3_s": -5.059964896875114e-12,
+        "native_pressure_error_pa": -0.0016702930917693593,
+        "reference_flow_m3_s": 3.2808708377589687e-07,
+        "reference_pressure_pa": 6.85217797183177,
+        "time_s": 0.03,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.2765428047076886e-11,
+        "heart_pressure_error_pa": -0.002584292267703958,
+        "native_flow_error_m3_s": -1.4901681615196765e-11,
+        "native_pressure_error_pa": -0.0012747082251447495,
+        "reference_flow_m3_s": 3.7243035833661516e-07,
+        "reference_pressure_pa": 12.632527680525145,
+        "time_s": 0.035,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 6.8024243740459244e-12,
+        "heart_pressure_error_pa": -0.0009241022460972914,
+        "native_flow_error_m3_s": -2.822178229044678e-11,
+        "native_pressure_error_pa": -0.002457593236337985,
+        "reference_flow_m3_s": 3.9497655730529043e-07,
+        "reference_pressure_pa": 9.92307580466634,
+        "time_s": 0.035,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 4.716106063534791e-10,
+        "heart_pressure_error_pa": 0.03824809948674179,
+        "native_flow_error_m3_s": -3.7939124683214584e-10,
+        "native_pressure_error_pa": -0.03190129987075263,
+        "reference_flow_m3_s": 4.176599357398321e-07,
+        "reference_pressure_pa": 7.232766270630753,
+        "time_s": 0.035,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.9062159325211534e-11,
+        "heart_pressure_error_pa": -0.00034282685794728707,
+        "native_flow_error_m3_s": -2.4634449562258004e-11,
+        "native_pressure_error_pa": 0.0020256573837329483,
+        "reference_flow_m3_s": 4.2199304224056223e-07,
+        "reference_pressure_pa": 9.664369746056268,
+        "time_s": 0.04,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -4.0511627341816555e-11,
+        "heart_pressure_error_pa": -0.0016610031501125277,
+        "native_flow_error_m3_s": -4.7772438410669485e-11,
+        "native_pressure_error_pa": 0.00045195187938951165,
+        "reference_flow_m3_s": 4.440997689364106e-07,
+        "reference_pressure_pa": 6.938249458780612,
+        "time_s": 0.04,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -4.7412998580044875e-11,
+        "heart_pressure_error_pa": -0.0015939469108801063,
+        "native_flow_error_m3_s": -7.65958733913631e-11,
+        "native_pressure_error_pa": -0.00025247412904150224,
+        "reference_flow_m3_s": 4.6633957710039133e-07,
+        "reference_pressure_pa": 4.228556843029042,
+        "time_s": 0.04,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -2.741201231693421e-11,
+        "heart_pressure_error_pa": 0.0028606966422843882,
+        "native_flow_error_m3_s": -3.4268545411984085e-11,
+        "native_pressure_error_pa": 0.006405957931615802,
+        "reference_flow_m3_s": 4.71606601301412e-07,
+        "reference_pressure_pa": 6.751160008278384,
+        "time_s": 0.045,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -2.650205643011605e-10,
+        "heart_pressure_error_pa": 0.01952702223367364,
+        "native_flow_error_m3_s": -6.779616611520355e-11,
+        "native_pressure_error_pa": 0.004944946674271478,
+        "reference_flow_m3_s": 4.866502696261152e-07,
+        "reference_pressure_pa": 4.569992851805728,
+        "time_s": 0.045,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -8.894162780220503e-11,
+        "heart_pressure_error_pa": 0.002730269451912015,
+        "native_flow_error_m3_s": -5.5896338866545855e-11,
+        "native_pressure_error_pa": 0.0012319251854417956,
+        "reference_flow_m3_s": 4.843919270608665e-07,
+        "reference_pressure_pa": 3.8703434381645585,
+        "time_s": 0.045,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 4.566114853584356e-11,
+        "heart_pressure_error_pa": 0.0012351711142999378,
+        "native_flow_error_m3_s": 2.347222208877424e-11,
+        "native_pressure_error_pa": 0.007553930421545729,
+        "reference_flow_m3_s": 5.004796602989112e-07,
+        "reference_pressure_pa": 5.634946330308455,
+        "time_s": 0.05,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -3.894039391522508e-11,
+        "heart_pressure_error_pa": 0.005114550073369806,
+        "native_flow_error_m3_s": 4.4997732501453905e-12,
+        "native_pressure_error_pa": 0.004964001376018601,
+        "reference_flow_m3_s": 4.979583964857498e-07,
+        "reference_pressure_pa": 4.889674087773981,
+        "time_s": 0.05,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -3.15270307484752e-11,
+        "heart_pressure_error_pa": 0.0018981852332702331,
+        "native_flow_error_m3_s": -7.737125280098379e-12,
+        "native_pressure_error_pa": 0.002343064016131713,
+        "reference_flow_m3_s": 4.9580368614928e-07,
+        "reference_pressure_pa": 4.138865080073868,
+        "time_s": 0.05,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.7994154871068617e-10,
+        "heart_pressure_error_pa": -0.009183526994909208,
+        "native_flow_error_m3_s": -1.2595799372892915e-11,
+        "native_pressure_error_pa": 0.004089333680570295,
+        "reference_flow_m3_s": 4.864251846043728e-07,
+        "reference_pressure_pa": 3.79056540961943,
+        "time_s": 0.055,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 3.086109316359954e-11,
+        "heart_pressure_error_pa": 0.00505411758626817,
+        "native_flow_error_m3_s": 6.930320864172413e-11,
+        "native_pressure_error_pa": 0.007047446300190607,
+        "reference_flow_m3_s": 5.101342335923582e-07,
+        "reference_pressure_pa": 5.19392832043981,
+        "time_s": 0.055,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.8810983057274105e-11,
+        "heart_pressure_error_pa": 0.002593423025992081,
+        "native_flow_error_m3_s": 5.6456481210452334e-11,
+        "native_pressure_error_pa": 0.003560553938962485,
+        "reference_flow_m3_s": 5.080695419427895e-07,
+        "reference_pressure_pa": 4.397014137701038,
+        "time_s": 0.055,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.4374550471356077e-11,
+        "heart_pressure_error_pa": 0.004545243343209826,
+        "native_flow_error_m3_s": -2.567950999618499e-12,
+        "native_pressure_error_pa": 0.005321301911357379,
+        "reference_flow_m3_s": 4.3715997009399956e-07,
+        "reference_pressure_pa": -1.1083962296713574,
+        "time_s": 0.06,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 5.5093226290783765e-11,
+        "heart_pressure_error_pa": 0.006887704899033453,
+        "native_flow_error_m3_s": -7.704963537717532e-12,
+        "native_pressure_error_pa": -0.0003565724168295148,
+        "reference_flow_m3_s": 4.741989709765377e-07,
+        "reference_pressure_pa": 1.3715402529368297,
+        "time_s": 0.06,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -2.472240685315373e-10,
+        "heart_pressure_error_pa": -0.023118938438821512,
+        "native_flow_error_m3_s": 1.1051370321842639e-09,
+        "native_pressure_error_pa": 0.08701273553471056,
+        "reference_flow_m3_s": 5.110848519858157e-07,
+        "reference_pressure_pa": 3.8044534757652895,
+        "time_s": 0.06,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 5.0781648489143665e-12,
+        "heart_pressure_error_pa": 0.005502349499270309,
+        "native_flow_error_m3_s": 8.740951625574932e-12,
+        "native_pressure_error_pa": 0.004635190112299625,
+        "reference_flow_m3_s": 3.8782380630437444e-07,
+        "reference_pressure_pa": -6.1006492808723,
+        "time_s": 0.065,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 1.0637415004155796e-12,
+        "heart_pressure_error_pa": 0.0007655825547012718,
+        "native_flow_error_m3_s": 1.4755087819477774e-11,
+        "native_pressure_error_pa": -0.0004289556422074625,
+        "reference_flow_m3_s": 4.2552946968018054e-07,
+        "reference_pressure_pa": -3.603084876037793,
+        "time_s": 0.065,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 1.8741431411570315e-11,
+        "heart_pressure_error_pa": -0.0026246601274835246,
+        "native_flow_error_m3_s": 2.758156565643137e-11,
+        "native_pressure_error_pa": -0.007318960930816187,
+        "reference_flow_m3_s": 4.6309330229134356e-07,
+        "reference_pressure_pa": -1.1487336963791839,
+        "time_s": 0.065,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 1.8262184299881785e-11,
+        "heart_pressure_error_pa": 0.003767974379581318,
+        "native_flow_error_m3_s": 2.01131488982368e-11,
+        "native_pressure_error_pa": 0.001867026908017877,
+        "reference_flow_m3_s": 3.3842433775810173e-07,
+        "reference_pressure_pa": -11.177232641408018,
+        "time_s": 0.07,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -1.1273539336484097e-10,
+        "heart_pressure_error_pa": 0.013695236240919506,
+        "native_flow_error_m3_s": 1.29003361184085e-10,
+        "native_pressure_error_pa": -0.009323536393345044,
+        "reference_flow_m3_s": 3.6202725592281594e-07,
+        "reference_pressure_pa": -7.425987317606655,
+        "time_s": 0.07,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -5.278447705588222e-11,
+        "heart_pressure_error_pa": 0.006962191192589895,
+        "native_flow_error_m3_s": -4.4561298243709134e-11,
+        "native_pressure_error_pa": 0.003263535530647843,
+        "reference_flow_m3_s": 3.6600866374124367e-07,
+        "reference_pressure_pa": -2.0733103803706476,
+        "time_s": 0.07,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.1561271381107053e-10,
+        "heart_pressure_error_pa": 0.01402505709555335,
+        "native_flow_error_m3_s": -3.6596397879730275e-11,
+        "native_pressure_error_pa": 0.004947049724833619,
+        "reference_flow_m3_s": 2.5432549783187974e-07,
+        "reference_pressure_pa": -13.415788536924834,
+        "time_s": 0.075,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 1.7172053119323408e-11,
+        "heart_pressure_error_pa": 0.003725802659738875,
+        "native_flow_error_m3_s": -1.2406752441446904e-11,
+        "native_pressure_error_pa": 0.0037775098271692897,
+        "reference_flow_m3_s": 2.5897703200544143e-07,
+        "reference_pressure_pa": -8.00274255947717,
+        "time_s": 0.075,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 3.7865896237120994e-11,
+        "heart_pressure_error_pa": 0.0017591779009387132,
+        "native_flow_error_m3_s": 1.4645049426675141e-12,
+        "native_pressure_error_pa": 0.002110711647328234,
+        "reference_flow_m3_s": 2.6334068129205734e-07,
+        "reference_pressure_pa": -2.6097287365073285,
+        "time_s": 0.075,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -1.1092600695518907e-10,
+        "heart_pressure_error_pa": -0.007712851793780118,
+        "native_flow_error_m3_s": 3.408124909715794e-11,
+        "native_pressure_error_pa": 0.0049651896135198825,
+        "reference_flow_m3_s": 1.7119066197390281e-07,
+        "reference_pressure_pa": -12.354056864113522,
+        "time_s": 0.08,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 4.576356645742577e-11,
+        "heart_pressure_error_pa": 0.0007986390702043877,
+        "native_flow_error_m3_s": 8.917095754904456e-12,
+        "native_pressure_error_pa": 0.0011019122872166776,
+        "reference_flow_m3_s": 1.556902959482451e-07,
+        "reference_pressure_pa": -8.627180415777216,
+        "time_s": 0.08,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 5.449150633315073e-11,
+        "heart_pressure_error_pa": 0.0008294325564968119,
+        "native_flow_error_m3_s": 2.30276647791096e-11,
+        "native_pressure_error_pa": 0.0008235502638815895,
+        "reference_flow_m3_s": 1.6040250616222088e-07,
+        "reference_pressure_pa": -3.1958157907838816,
+        "time_s": 0.08,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 4.0138061145128026e-11,
+        "heart_pressure_error_pa": -0.00036516079057591355,
+        "native_flow_error_m3_s": 3.675711904355316e-11,
+        "native_pressure_error_pa": 0.0013659358240989405,
+        "reference_flow_m3_s": 1.2131737576195644e-07,
+        "reference_pressure_pa": -8.5149165834241,
+        "time_s": 0.085,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": -4.604473394327561e-11,
+        "heart_pressure_error_pa": -0.00837033303841661,
+        "native_flow_error_m3_s": 7.646236144236738e-11,
+        "native_pressure_error_pa": 0.004132516681925935,
+        "reference_flow_m3_s": 9.253628984555762e-08,
+        "reference_pressure_pa": -5.901487748241927,
+        "time_s": 0.085,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -1.2785517204876479e-09,
+        "heart_pressure_error_pa": -0.11217484458055083,
+        "native_flow_error_m3_s": -4.116627007146847e-10,
+        "native_pressure_error_pa": -0.03693160203231027,
+        "reference_flow_m3_s": 6.287577614491468e-08,
+        "reference_pressure_pa": -3.35261910607769,
+        "time_s": 0.085,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": 1.328548245265854e-11,
+        "heart_pressure_error_pa": -0.004266336005610327,
+        "native_flow_error_m3_s": 1.676700246123415e-11,
+        "native_pressure_error_pa": -0.0018035543712997537,
+        "reference_flow_m3_s": 7.143383614343876e-08,
+        "reference_pressure_pa": -4.6919915815487006,
+        "time_s": 0.09,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 2.0668293978584193e-11,
+        "heart_pressure_error_pa": -0.003308674582636506,
+        "native_flow_error_m3_s": 3.6107714792931513e-11,
+        "native_pressure_error_pa": 0.0003754779832645383,
+        "reference_flow_m3_s": 4.276956405640707e-08,
+        "reference_pressure_pa": -2.0651980647932646,
+        "time_s": 0.09,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 2.42298544804308e-11,
+        "heart_pressure_error_pa": -0.0021940572627987542,
+        "native_flow_error_m3_s": 6.155735232038837e-11,
+        "native_pressure_error_pa": 0.0029378174103141808,
+        "reference_flow_m3_s": 1.4004262233679612e-08,
+        "reference_pressure_pa": 0.5628486301636859,
+        "time_s": 0.09,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -2.704181395601355e-12,
+        "heart_pressure_error_pa": -0.005033307269472931,
+        "native_flow_error_m3_s": -2.9542264999671135e-12,
+        "native_pressure_error_pa": -0.002651722214167762,
+        "reference_flow_m3_s": 2.1539975057799968e-08,
+        "reference_pressure_pa": -0.8839005899408323,
+        "time_s": 0.095,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 9.132007895979159e-10,
+        "heart_pressure_error_pa": -0.08040190394805358,
+        "native_flow_error_m3_s": -3.99733433221404e-10,
+        "native_pressure_error_pa": 0.032298490683244196,
+        "reference_flow_m3_s": 3.793515266431404e-09,
+        "reference_pressure_pa": 0.8471643991337559,
+        "time_s": 0.095,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": 8.440398447987142e-11,
+        "heart_pressure_error_pa": -0.008235009907777369,
+        "native_flow_error_m3_s": 6.138812756269875e-11,
+        "native_pressure_error_pa": -0.003752718333197569,
+        "reference_flow_m3_s": 4.9334052744273015e-09,
+        "reference_pressure_pa": 0.9808094273241975,
+        "time_s": 0.095,
+        "x_m": 0.075
+      },
+      {
+        "heart_flow_error_m3_s": -2.0427961112238484e-10,
+        "heart_pressure_error_pa": 0.011888419156394936,
+        "native_flow_error_m3_s": 4.9069329195696844e-11,
+        "native_pressure_error_pa": -0.007035586613459599,
+        "reference_flow_m3_s": -1.4738281925109684e-10,
+        "reference_pressure_pa": 0.5370193126594597,
+        "time_s": 0.1,
+        "x_m": 0.025
+      },
+      {
+        "heart_flow_error_m3_s": 3.463954514906429e-11,
+        "heart_pressure_error_pa": -0.008630257335870528,
+        "native_flow_error_m3_s": 1.7081755981247104e-11,
+        "native_pressure_error_pa": -0.004676002649646072,
+        "reference_flow_m3_s": 1.0861005988087528e-09,
+        "reference_pressure_pa": 0.6888135076666461,
+        "time_s": 0.1,
+        "x_m": 0.05
+      },
+      {
+        "heart_flow_error_m3_s": -2.4412427052991007e-11,
+        "heart_pressure_error_pa": -0.003354886550139158,
+        "native_flow_error_m3_s": -8.012705139516222e-13,
+        "native_pressure_error_pa": -0.0023055029625311807,
+        "reference_flow_m3_s": 2.1602725958639514e-09,
+        "reference_pressure_pa": 0.8440004136505312,
+        "time_s": 0.1,
+        "x_m": 0.075
+      }
+    ],
+    "reference_setting": "deep",
+    "reference_sha256": "6f1c6baf06fd40c668052879f99469af469501a619c2ddb9ff67b444dbc82c4a",
+    "status": "passed"
+  },
+  "independent_qualification": {
+    "checks": {
+      "independent_flow": true,
+      "independent_pressure": true,
+      "positions": true,
+      "reference_status": true,
+      "settings": true,
+      "times": true
+    },
+    "flow_max_m3_s": 9.719703069743096e-20,
+    "method": "scalar hyperbolic transmission matrix, separate Euler summation",
+    "points": [
+      {
+        "flow_error_m3_s": 9.926167350636332e-24,
+        "pressure_error_pa": 8.881784197001252e-16,
+        "time_s": 0.005,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 3.293435731027415e-27,
+        "pressure_error_pa": 1.60997471343646e-19,
+        "time_s": 0.005,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 9.872470969324522e-29,
+        "pressure_error_pa": 7.486604929064315e-21,
+        "time_s": 0.005,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 1.0587911840678754e-21,
+        "pressure_error_pa": 1.2789769243681803e-13,
+        "time_s": 0.01,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 7.940933880509066e-23,
+        "pressure_error_pa": 3.1086244689504383e-15,
+        "time_s": 0.01,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 9.926167350636332e-24,
+        "pressure_error_pa": 3.3306690738754696e-16,
+        "time_s": 0.01,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.160075382259008e-21,
+        "pressure_error_pa": 5.329070518200751e-13,
+        "time_s": 0.015,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 3.5734202462290796e-22,
+        "pressure_error_pa": 3.907985046680551e-14,
+        "time_s": 0.015,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.0587911840678754e-22,
+        "pressure_error_pa": 9.769962616701378e-15,
+        "time_s": 0.015,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 5.929230630780102e-21,
+        "pressure_error_pa": 1.0658141036401503e-13,
+        "time_s": 0.02,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 5.293955920339377e-23,
+        "pressure_error_pa": 8.881784197001252e-14,
+        "time_s": 0.02,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.164670302474663e-21,
+        "pressure_error_pa": 7.993605777301127e-14,
+        "time_s": 0.02,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 2.4246318115154347e-20,
+        "pressure_error_pa": 1.0977885267493548e-12,
+        "time_s": 0.025,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 1.5881867761018131e-22,
+        "pressure_error_pa": 6.039613253960852e-14,
+        "time_s": 0.025,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.0587911840678754e-22,
+        "pressure_error_pa": 5.595524044110789e-14,
+        "time_s": 0.025,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 3.017554874593445e-21,
+        "pressure_error_pa": 2.5508484213787597e-12,
+        "time_s": 0.03,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 1.2176098616780567e-21,
+        "pressure_error_pa": 6.927791673660977e-14,
+        "time_s": 0.03,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.4823076576950256e-21,
+        "pressure_error_pa": 3.1086244689504383e-13,
+        "time_s": 0.03,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 9.846758011831241e-21,
+        "pressure_error_pa": 7.887024366937112e-13,
+        "time_s": 0.035,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 5.135137242729196e-21,
+        "pressure_error_pa": 9.57456336436735e-13,
+        "time_s": 0.035,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 8.787966827763366e-21,
+        "pressure_error_pa": 1.0835776720341528e-13,
+        "time_s": 0.035,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 4.764560328305439e-22,
+        "pressure_error_pa": 1.815436689867056e-12,
+        "time_s": 0.04,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 1.1117307432712692e-21,
+        "pressure_error_pa": 1.553424056055519e-12,
+        "time_s": 0.04,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.9058241313221758e-21,
+        "pressure_error_pa": 6.847855615887966e-13,
+        "time_s": 0.04,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 2.763444990417155e-20,
+        "pressure_error_pa": 3.2303049124493555e-12,
+        "time_s": 0.045,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 2.498747194400186e-20,
+        "pressure_error_pa": 5.364597654988756e-13,
+        "time_s": 0.045,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 6.88214269644119e-21,
+        "pressure_error_pa": 7.016609515630989e-14,
+        "time_s": 0.045,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.623296525288703e-21,
+        "pressure_error_pa": 8.606448886894214e-13,
+        "time_s": 0.05,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 2.5516867536035798e-20,
+        "pressure_error_pa": 8.695266728864226e-13,
+        "time_s": 0.05,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 2.2234614865425384e-21,
+        "pressure_error_pa": 3.3661962106634746e-13,
+        "time_s": 0.05,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 2.2975768694272897e-20,
+        "pressure_error_pa": 8.189005029635155e-13,
+        "time_s": 0.055,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 1.249373597200093e-20,
+        "pressure_error_pa": 5.169198402654729e-12,
+        "time_s": 0.055,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 5.717472393966527e-21,
+        "pressure_error_pa": 1.2079226507921703e-12,
+        "time_s": 0.055,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 2.5463927976832404e-20,
+        "pressure_error_pa": 6.7408301163141005e-12,
+        "time_s": 0.06,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 2.0752307207730358e-20,
+        "pressure_error_pa": 3.362643496984674e-12,
+        "time_s": 0.06,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.0587911840678754e-20,
+        "pressure_error_pa": 3.9968028886505635e-15,
+        "time_s": 0.06,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 1.2811373327221293e-20,
+        "pressure_error_pa": 6.465938895416912e-13,
+        "time_s": 0.065,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 4.817499887508833e-21,
+        "pressure_error_pa": 8.886225089099753e-13,
+        "time_s": 0.065,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 3.2081372877256625e-20,
+        "pressure_error_pa": 2.6774138461860275e-12,
+        "time_s": 0.065,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.189192139820874e-20,
+        "pressure_error_pa": 4.002131959168764e-12,
+        "time_s": 0.07,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 3.8381180422460484e-20,
+        "pressure_error_pa": 3.539391002504999e-12,
+        "time_s": 0.07,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 6.156870735354696e-20,
+        "pressure_error_pa": 5.078160114635466e-12,
+        "time_s": 0.07,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 1.7946510569950488e-20,
+        "pressure_error_pa": 2.6361135496699717e-12,
+        "time_s": 0.075,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 3.155197728522269e-20,
+        "pressure_error_pa": 1.4033219031261979e-12,
+        "time_s": 0.075,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 1.9958213819679452e-20,
+        "pressure_error_pa": 3.1099567365799885e-12,
+        "time_s": 0.075,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.702705864093794e-20,
+        "pressure_error_pa": 2.913225216616411e-13,
+        "time_s": 0.08,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 8.623854194232845e-20,
+        "pressure_error_pa": 3.737454790098127e-12,
+        "time_s": 0.08,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 9.719703069743096e-20,
+        "pressure_error_pa": 6.895817250551772e-12,
+        "time_s": 0.08,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 2.506688128280695e-20,
+        "pressure_error_pa": 8.22453216642316e-12,
+        "time_s": 0.085,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 1.5431881507789284e-20,
+        "pressure_error_pa": 1.4814816040598089e-12,
+        "time_s": 0.085,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 5.751883107448733e-20,
+        "pressure_error_pa": 3.954614413714808e-12,
+        "time_s": 0.085,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.549181142403952e-20,
+        "pressure_error_pa": 2.0810020373573934e-12,
+        "time_s": 0.09,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 3.5998900258307764e-20,
+        "pressure_error_pa": 4.935163389063746e-12,
+        "time_s": 0.09,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 2.1447138922274902e-20,
+        "pressure_error_pa": 1.4144241333724494e-12,
+        "time_s": 0.09,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 5.598358385758891e-21,
+        "pressure_error_pa": 2.112754415861673e-12,
+        "time_s": 0.095,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 6.706449534334927e-20,
+        "pressure_error_pa": 2.684408251241166e-12,
+        "time_s": 0.095,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 2.5923840397411887e-21,
+        "pressure_error_pa": 5.077938070030541e-12,
+        "time_s": 0.095,
+        "x_m": 0.075
+      },
+      {
+        "flow_error_m3_s": 7.361227612656004e-20,
+        "pressure_error_pa": 3.897437927946612e-12,
+        "time_s": 0.1,
+        "x_m": 0.025
+      },
+      {
+        "flow_error_m3_s": 5.918270487663775e-21,
+        "pressure_error_pa": 7.702061211034561e-12,
+        "time_s": 0.1,
+        "x_m": 0.05
+      },
+      {
+        "flow_error_m3_s": 8.044910483506981e-20,
+        "pressure_error_pa": 2.117084285657711e-12,
+        "time_s": 0.1,
+        "x_m": 0.075
+      }
+    ],
+    "pressure_max_pa": 8.22453216642316e-12,
+    "reference_sha256": "6f1c6baf06fd40c668052879f99469af469501a619c2ddb9ff67b444dbc82c4a",
+    "setting": "deep",
+    "status": "qualified"
+  },
+  "limitations": [
+    "Reference is the linearization of this idealized synthetic problem, not an independent patient measurement or validation of nonlinear constitutive laws.",
+    "The separate scalar audit uses the same Euler/Fourier inversion family, so it is not a wholly independent inversion algorithm.",
+    "Sampling covers only 3 interior locations and 20 times; the previous full-profile Heart pressure-refinement gates remain failed.",
+    "Finite-parameter inversion convergence and agreement with analytical checks do not prove an absolute error bound in all cases.",
+    "The external solver was run without stabilization at tight tolerance; prior stabilized NaNs and default-tolerance false completion remain unresolved.",
+    "No anatomical, patient-specific or clinical reliability is established."
+  ],
+  "local_artifact_sha256": {
+    "svoned-pulse-heart-cfl-400-0.0625-v1.json": "f2f6b8dcbaaeb861b134327154d5b9557fc294732c208597680d77ef658588a1",
+    "svoned-pulse-linear-comparison-deep-v1.json": "1e602dd28643897803eb8fe4754f05c7047c07f15b79be3d5efd97fc0c2f918e",
+    "svoned-pulse-linear-comparison-deep-v1.log": "069d61246e3f23819d321db1d00e83913a0e83795d7918fd9da7f6ffdabcdd72",
+    "svoned-pulse-linear-comparison-deep-v2.json": "1e602dd28643897803eb8fe4754f05c7047c07f15b79be3d5efd97fc0c2f918e",
+    "svoned-pulse-linear-comparison-deep-v2.log": "069d61246e3f23819d321db1d00e83913a0e83795d7918fd9da7f6ffdabcdd72",
+    "svoned-pulse-linear-comparison-plan-prerun.sha256": "6b6f5c63aa4e6710d03f0b3acd78dae8d01eddb7af2b991fd95de5e8bf1bd6ed",
+    "svoned-pulse-linear-comparison-source-prerun.sha256": "a438aaf7f6308450b3dc9eb62634ba69316f021b63dffb89ff98fc010c7c2ce4",
+    "svoned-pulse-linear-comparison-v1.json": "d31a219c4a7e509d798ea8b282aaeb3e8e785e12b2855673632c4ff3d79bc05c",
+    "svoned-pulse-linear-comparison-v1.log": "c9a69297d4c519ccc5b51c24bf84ee1eb24aec436e40f9a007f8c7974657c9f1",
+    "svoned-pulse-linear-comparison-v1.py": "1ffc6ffb4b04cbee3091f0bc1155a5692b3144cbb881ad844250375fea23d831",
+    "svoned-pulse-linear-deep-plan-prerun.sha256": "50a32d9ed46c0ba8f3f32fcde6a6cf3f910e10d6b937601a0768eea8e1083e07",
+    "svoned-pulse-linear-deep-sources-prerun.sha256": "3a0a997627f50f134577e016a97ef11d9ad50f4a19ebd93070a8243c238c4635",
+    "svoned-pulse-linear-independent-deep-v1.json": "f168fc6affdaccad215066bf4a23510f4fbfc98a077ae1bda06b1aa537fb84cd",
+    "svoned-pulse-linear-independent-deep-v1.log": "61e50fa92ec2f9fa8078cbbc8e328a3ebf6b0b3fe18d0cac7b0bfa070e600390",
+    "svoned-pulse-linear-independent-deep-v2.json": "f168fc6affdaccad215066bf4a23510f4fbfc98a077ae1bda06b1aa537fb84cd",
+    "svoned-pulse-linear-independent-deep-v2.log": "61e50fa92ec2f9fa8078cbbc8e328a3ebf6b0b3fe18d0cac7b0bfa070e600390",
+    "svoned-pulse-linear-independent-source-prerun.sha256": "ece50c8188d08141c21f9955919f19082ef4a1b76e9afb5efcc04b53644a0c1c",
+    "svoned-pulse-linear-independent-v1.json": "e264772a9f93d5e3463355e7a681064b7214e0261ac1040e864b6fc223b9cd05",
+    "svoned-pulse-linear-independent-v1.log": "baac4ae421189dc3de2d571883ffd043ae6dc7746305e7c7b562017ed1bbd555",
+    "svoned-pulse-linear-independent-v1.py": "f184cd870e0965b4d3354810a415a49e26a90e2878df6430928d1da2759db517",
+    "svoned-pulse-linear-independent-v2-source-prerun.sha256": "3f3aee2d4693b9052ccb51d211a8f22572f7345464f2acea35b9a11b67bd8074",
+    "svoned-pulse-linear-independent-v2.json": "99128f408c6f96d96352c92188fa2d4044ccbe1b80ce0f3ac5928e348f845e16",
+    "svoned-pulse-linear-independent-v2.log": "baac4ae421189dc3de2d571883ffd043ae6dc7746305e7c7b562017ed1bbd555",
+    "svoned-pulse-linear-independent-v2.py": "4518e8e1ddc03c0d92d7cbedc8e9dd648c603f1d9b469e9b2eb8b712ca2f0aac",
+    "svoned-pulse-linear-reference-audit-plan-prerun.sha256": "b8685345c9da69fc3c005960651040d70d256e5d7c1b660bd85c3f2c4b2be3bd",
+    "svoned-pulse-linear-reference-binding-plan-prerun.sha256": "fb810b999e949d24ed099437a6d8d06cccc85c47e121552b1b0ca3a971e3149a",
+    "svoned-pulse-linear-reference-plan-prerun.sha256": "bda68e6d9df09cf3a77724e9ee46abdad5222b192f11de8f990ef5c3a236c22d",
+    "svoned-pulse-linear-reference-source-prerun.sha256": "5408f1b92a40d4ed3048bd69d3b260c8224656bc8258f01cf492ee057c864232",
+    "svoned-pulse-linear-reference-source-v2-prerun.sha256": "a35687c480d0e53b951496d7e5f88719c7204ce86ddf95417b2e86cf853ff20a",
+    "svoned-pulse-linear-reference-v1.json": "3b2514e8de7ee38a1d9043c70da41914b8f57cda289fe401700683522d10a029",
+    "svoned-pulse-linear-reference-v1.log": "66a8b55f46635c75098b7f5fb279fb4e7585e8abb7865c0e42831dbfabfedb93",
+    "svoned-pulse-linear-reference-v2.json": "3c956c497ae0ab16b767f7945eef1c09f300b1071e94c43197b6a4ffaa6f338c",
+    "svoned-pulse-linear-reference-v2.log": "37e6a53dfba5bcf3e3586e549c25926f58e0207cdb333bfeabcc2a68160b2e52",
+    "svoned-pulse-linear-reference-v2.py": "2d0a1426362f78422b6e71015c819afd0fd3f6ef2f3af9fc91a2b138054830cf",
+    "svoned-pulse-linear-reference-v3.json": "6f1c6baf06fd40c668052879f99469af469501a619c2ddb9ff67b444dbc82c4a",
+    "svoned-pulse-linear-reference-v3.log": "b6870bcc8ebc14b643edc62593daac02bd7638b0a47a07402581663d0f203653",
+    "svoned-pulse-linear-reference-v4.json": "6f1c6baf06fd40c668052879f99469af469501a619c2ddb9ff67b444dbc82c4a",
+    "svoned-pulse-linear-reference-v4.log": "b6870bcc8ebc14b643edc62593daac02bd7638b0a47a07402581663d0f203653",
+    "svoned-pulse-linear-tests-v1.log": "ce6f43efd8fbafa98e1d40388a5e1b562da74800f6fe413009615050c43c354c",
+    "svoned-pulse-linear-tests-v2.log": "716bbe399fa7ddff49b74b55242c5b25c43277dc01ab5e6de1fb668d17322d94",
+    "svoned-pulse-space-400-25600-v1/oned.log": "d3fb2496ee3774fb3931845ae7b8f84b1543a8f67906b5e76bad3bf869d419f8",
+    "svoned-pulse-space-400-25600-v1/results_pulse_seg0_area.dat": "6fb0b861c4286ac3bf4848781f31372c1adb122bf71589698982864e983ead0f",
+    "svoned-pulse-space-400-25600-v1/results_pulse_seg0_flow.dat": "6346cbff1352aeb7b80b3f798e5614fdb53ed68288b05a82bae1a8bc03d98c76",
+    "svoned-pulse-space-400-25600-v1/results_pulse_seg0_pressure.dat": "dd0652c54c60a89f069625bba0904c1dcc3c42d7a1e12b7bdc15c59310b3f9af"
+  },
+  "plan_reconstruction": "Content before indicated heading excluding preceding newline.",
+  "preregistered_plan_prefixes": [
+    {
+      "before_heading": "## Initial qualification and prospective independent audit",
+      "record": "svoned-pulse-linear-reference-plan-prerun.sha256",
+      "sha256": "3f7b839eba0afa18ec34b2b2a252b30f5e86307c8c155c8b1034e89cacc99b8c"
+    },
+    {
+      "before_heading": "## Independent audit result and input binding",
+      "record": "svoned-pulse-linear-reference-audit-plan-prerun.sha256",
+      "sha256": "81f51a99c088781d929cb911a93f23bbc9d38a478ea6d5db4b3ffb5494a9569a"
+    },
+    {
+      "before_heading": "## Bound reference and solver comparison",
+      "record": "svoned-pulse-linear-reference-binding-plan-prerun.sha256",
+      "sha256": "6f1c4be449626faec7dc49615f27d8a79248491bcb89451fc0589c61d3690546"
+    },
+    {
+      "before_heading": "## Initial solver comparison and prospective deeper inversion",
+      "record": "svoned-pulse-linear-comparison-plan-prerun.sha256",
+      "sha256": "bfd8f861db7759443e088df83b81024ba6b5f06205c9ebaf778deb32a2b4985e"
+    },
+    {
+      "before_heading": "## Deeper inversion result and validation boundary",
+      "record": "svoned-pulse-linear-deep-plan-prerun.sha256",
+      "sha256": "052658f524c6ec16504b600d982a59a9b9c72250922ea593e9a5e73c1e6a2f44"
+    }
+  ],
+  "reference_qualification": {
+    "characteristic_impedance_si": 84063468.08612329,
+    "checks": {
+      "deep_flow": true,
+      "deep_pressure": true,
+      "finite": true,
+      "inlet_transform": true,
+      "inverse_constant": true,
+      "inverse_delayed_triangle": true,
+      "inverse_exponential": true,
+      "inversion_flow": true,
+      "inversion_pressure": true,
+      "outlet_transform": true,
+      "transfer_flow": true,
+      "transfer_pressure": true
+    },
+    "differences": {
+      "fine_finer_flow_m3_s": 8.206534866708165e-11,
+      "fine_finer_pressure_pa": 0.007081721663702023,
+      "finer_deep_flow_m3_s": 1.1575732820174152e-11,
+      "finer_deep_pressure_pa": 0.0009743448609315086,
+      "normal_fine_flow_m3_s": 4.728351573524808e-10,
+      "normal_fine_pressure_pa": 0.04123161824195609
+    },
+    "inverse_function_errors": {
+      "constant": 2.79220646604017e-10,
+      "delayed_triangle_m3_s": 7.539931316462138e-12,
+      "exponential": 1.3166545631548843e-10
+    },
+    "settings": {
+      "deep": [
+        22.0,
+        1024,
+        512
+      ],
+      "fine": [
+        22.0,
+        256,
+        128
+      ],
+      "finer": [
+        22.0,
+        512,
+        256
+      ],
+      "normal": [
+        18.4,
+        128,
+        64
+      ]
+    },
+    "status": "qualified",
+    "times_s": [
+      0.005,
+      0.01,
+      0.015,
+      0.02,
+      0.025,
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05,
+      0.055,
+      0.06,
+      0.065,
+      0.07,
+      0.075,
+      0.08,
+      0.085,
+      0.09,
+      0.095,
+      0.1
+    ],
+    "transfer_errors": {
+      "flow_relative": 7.291123458696107e-16,
+      "inlet_relative": 0.0,
+      "outlet_relative": 8.543394833385946e-16,
+      "pressure_relative": 3.826431296621539e-15
+    },
+    "wave_speed_m_s": 7.930515857181441,
+    "x_m": [
+      0.025,
+      0.05,
+      0.075
+    ]
+  },
+  "scope": "Synthetic linearized distributed tube/RCR wave reference and sampled comparisons; no clinical or general nonlinear validation.",
+  "source_sha256": {
+    "README.md": "41497ae9add1e4de73cc0992cf5fc242b6ff6456ec46dfb6164ce986ad122db7",
+    "docs/implementation-status.md": "c42eaf22dea41da11f2fd6e76be6966c204e7ff39761c3d832218103860d241c",
+    "docs/svoned-pulse-heart-cfl-plan.md": "f21f38873772bde12ec47d3f79a7343e74c820a624c1b7adf45944106f378416",
+    "docs/svoned-pulse-linear-reference-plan.md": "7b7b7fe84afb380153f37d1bd2cf5ab0a50324289695158ec9d8801a169e9171",
+    "scripts/audit_svoned_pulse.py": "11f24a1a1088b3aef3edbfb5325fd9364a54b83a7bf2c9b2a64e1d71b03c1f70",
+    "scripts/audit_svoned_pulse_linear_reference.py": "adb325f888e34600088e9dfe3d214d65feb1b891c18f8992959a4b46eefc80d1",
+    "scripts/compare_svoned_pulse_linear.py": "e1843f9db24a633757ef23b367334ffa4900dbc17d88d65ff8b0d9d0c825dd91",
+    "scripts/reference_svoned_pulse_linear.py": "d2261de3e57fbfa05f72298c0e15599246a4e76b36b4d90c31133c1aa60b13e7",
+    "scripts/test_svoned_pulse_linear.py": "5f0c2174cf6bb4c864f053df7c30ab73de28d37f78828d1e510eeff3d08a2cea"
+  },
+  "upstream": {
+    "binary_sha256": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "input_sha256": "1758a766fb000097874f8a7cc5537a59146d0e2b9e4ce48f709a9ca874dbbe9d",
+    "note": "Reuses prior modified synthetic input and unpatched local binary, not an unmodified published pulsatile benchmark.",
+    "repository": "https://github.com/SimVascular/svOneDSolver"
+  },
+  "verification": {
+    "initial_failure": "first reference run failed while serializing NumPy boolean; incomplete file and log retained; subsequent conversion did not alter mathematical settings",
+    "mutation_tests": "six passed, including altered reference, mismatched audit hash/setting and Heart CFL label",
+    "numpy": "2.5.3",
+    "python": "3.14.7",
+    "python_compilation": "passed",
+    "reference_repeat": "deep reference, independent audit and 60-point comparison repeated byte-for-byte"
+  }
+}

@@ -41,3 +41,5 @@ python3 scripts/audit_svoned_pulse_heart_cfl_fine.py "$OUT/n100-25600" "$OUT/n20
 ```
 
 Each auditor writes its report and returns nonzero for its recorded sensitivity failures. `OUT` must already exist; retain the first report for the second command even when its exit is nonzero.
+
+A separate [linearized wave-reference comparison](svoned-pulse-linear-reference-plan.md) passes its qualified 60-point checks but does not reverse these full-profile sensitivity failures.
