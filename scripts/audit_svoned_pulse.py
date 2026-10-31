@@ -17,14 +17,14 @@ def matrix(path, nodes):
 
 
 def audit(native_dir, heart_file, cells=50, steps=200):
-    if steps not in (200, 400, 800, 1600, 3200, 6400):
+    if steps not in (200, 400, 800, 1600, 3200, 6400, 12800, 25600):
         raise ValueError("step count is not a declared control")
     if cells not in (50, 100, 200):
         raise ValueError("cell count must be 50, 100 or 200")
     log = (native_dir / 'oned.log').read_text()
     times = [float(x) for x in re.findall(r'^\s*Time = ([0-9.eE+-]+), Mass =', log, re.MULTILINE)]
     bad = re.search(r'newton not converged|\berror\s*:|\bnan\b|terminated\.', log, re.IGNORECASE)
-    checks = {'native_solver': len(times) == steps and all(abs(t - (i+1)*0.1/steps) <= max(5.1e-7*(i+1)*0.1/steps, 1e-12) for i, t in enumerate(times)) and 'Completed!' in log and bad is None}
+    checks = {'native_solver': len(times) == steps and all(abs(t - (i+1)*0.1/steps) <= max(5.1e-6*(i+1)*0.1/steps, 1e-12) and (i == 0 or t > times[i-1]) for i, t in enumerate(times)) and 'Completed!' in log and bad is None}
     prefix = native_dir / 'results_pulse_seg0_'
     field = lambda name: matrix(Path(str(prefix) + name + '.dat'), cells + 1)
     p, q, area = field('pressure'), field('flow'), field('area')

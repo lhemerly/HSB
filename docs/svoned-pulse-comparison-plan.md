@@ -68,3 +68,5 @@ python3 scripts/test_audit_svoned_pulse.py "$OUT/native" "$OUT/heart.json"
 ```
 
 Use absolute paths for `ONED`, `REPO`, and `OUT`. The other `examples/svoned-pulse-tube*.in` files encode the preceding controls; the known-failing 3200/6400 inputs terminate before writing usable fields with the tested binary. Passing a comparison does not validate the solver in general.
+
+A subsequent [small-step diagnostic](svoned-small-step-diagnostic-plan.md) retains these failures, tests stabilization and inlet controls, and identifies a separate non-stabilized tighter-tolerance configuration that meets selected profile, endpoint-balance and time-grid checks. It does not validate the original stabilized runs.
