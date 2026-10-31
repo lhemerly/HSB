@@ -1,0 +1,128 @@
+{
+  "all_checks_passed": true,
+  "cases": [
+    {
+      "name": "quadratic",
+      "series": [
+        {
+          "label": "4",
+          "recursive_l2_pa": 0.02096313728922659,
+          "three_stage_l2_pa": 0.025679843179255042,
+          "two_stage_l2_pa": 0.05826705800723666
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 0.01362603923675739,
+          "three_stage_l2_pa": 0.01578786277089294,
+          "two_stage_l2_pa": 0.014619258046771146
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 0.007599137269151291,
+          "three_stage_l2_pa": 0.008262424032885114,
+          "two_stage_l2_pa": 0.006209111574987319
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 0.003996098045449142,
+          "three_stage_l2_pa": 0.004177273597735029,
+          "two_stage_l2_pa": 0.003479425655924458
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.06000239995210997,
+          "three_stage_l2_pa": 0.03423356185900458,
+          "two_stage_l2_pa": 0.1426151380177981
+        }
+      ]
+    },
+    {
+      "name": "cubic",
+      "series": [
+        {
+          "label": "4",
+          "recursive_l2_pa": 0.05695119595496049,
+          "three_stage_l2_pa": 0.03515649413975967,
+          "two_stage_l2_pa": 0.15391353841648117
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 0.015431557071353054,
+          "three_stage_l2_pa": 0.012876061969911336,
+          "two_stage_l2_pa": 0.040061808033421166
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 0.006787267999411139,
+          "three_stage_l2_pa": 0.007790491097159859,
+          "two_stage_l2_pa": 0.010173301241797989
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 0.00365799305376311,
+          "three_stage_l2_pa": 0.004114511914004328,
+          "two_stage_l2_pa": 0.0034785946228318106
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.18455256617035617,
+          "three_stage_l2_pa": 0.11168001052107793,
+          "two_stage_l2_pa": 0.3299968116483646
+        }
+      ]
+    },
+    {
+      "name": "sinusoid",
+      "series": [
+        {
+          "label": "4",
+          "recursive_l2_pa": 0.07806641444817695,
+          "three_stage_l2_pa": 0.2668908296536424,
+          "two_stage_l2_pa": 0.041111634543417916
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 0.020249744178041647,
+          "three_stage_l2_pa": 0.04515260241121795,
+          "two_stage_l2_pa": 0.02546952634173191
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 0.006435184857535441,
+          "three_stage_l2_pa": 0.008162856091909436,
+          "two_stage_l2_pa": 0.01146803708990675
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 0.0025443849607573463,
+          "three_stage_l2_pa": 0.0025819239232543934,
+          "two_stage_l2_pa": 0.004073916310381965
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.14511466015657137,
+          "three_stage_l2_pa": 0.5231838428534672,
+          "two_stage_l2_pa": 0.3603520862842461
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "coordinates": true,
+    "endpoint_identity": true,
+    "stage_pressure": true,
+    "three_stage_formula": true,
+    "two_stage_formula": true,
+    "velocity": true,
+    "volume": true
+  },
+  "max_coordinate_error_m": 2.886579864025407e-15,
+  "max_endpoint_identity_residual_pa": 5.551115123125783e-17,
+  "max_stage_pressure_error_pa": 2.748521896189793e-13,
+  "max_three_stage_formula_residual_pa": 2.7755575615628914e-16,
+  "max_two_stage_formula_residual_pa": 1.1102230246251565e-16,
+  "max_velocity_component_error_m_s": 3.3741383442717576e-14,
+  "max_volume_error_m3": 1.9984014443252818e-15,
+  "schema": "heart-midpoint-moving-pressure-audit-v1",
+  "trace_sha256": "cadfb8d3c5104c451a4a6a29ab0f752096f50167560df75cf7c1a0735bbcdfde"
+}

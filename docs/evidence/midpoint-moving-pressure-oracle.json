@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "label": "4",
+      "last_stage_coordinate_offset_l2_pa": 0.025679843179099146,
+      "name": "quadratic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.007861176483241833
+    },
+    {
+      "label": "8",
+      "last_stage_coordinate_offset_l2_pa": 0.014739705906370684,
+      "name": "quadratic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.0009826470603554827
+    },
+    {
+      "label": "16",
+      "last_stage_coordinate_offset_l2_pa": 0.007869365208901236,
+      "name": "quadratic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.00012283088273898118
+    },
+    {
+      "label": "32",
+      "last_stage_coordinate_offset_l2_pa": 0.004062631440443419,
+      "name": "quadratic",
+      "oracle_three_stage_endpoint_error_l2_pa": 1.5353860077137924e-05
+    },
+    {
+      "label": "unequal",
+      "last_stage_coordinate_offset_l2_pa": 0.03434600413439678,
+      "name": "quadratic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.02361287784234988
+    },
+    {
+      "label": "4",
+      "last_stage_coordinate_offset_l2_pa": 0.022469862781711755,
+      "name": "cubic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.047827765327840104
+    },
+    {
+      "label": "8",
+      "last_stage_coordinate_offset_l2_pa": 0.013818474287222516,
+      "name": "cubic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.006366207450844688
+    },
+    {
+      "label": "16",
+      "last_stage_coordinate_offset_l2_pa": 0.007623447546123075,
+      "name": "cubic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.0008211175742892004
+    },
+    {
+      "label": "32",
+      "last_stage_coordinate_offset_l2_pa": 0.003999152824186491,
+      "name": "cubic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.0001042545348702541
+    },
+    {
+      "label": "unequal",
+      "last_stage_coordinate_offset_l2_pa": 0.027476803307517422,
+      "name": "cubic",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.13705643334048204
+    },
+    {
+      "label": "4",
+      "last_stage_coordinate_offset_l2_pa": 0.0032119009411358318,
+      "name": "sinusoid",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.25774007176880076
+    },
+    {
+      "label": "8",
+      "last_stage_coordinate_offset_l2_pa": 0.005389244457402511,
+      "name": "sinusoid",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.04029528011403379
+    },
+    {
+      "label": "16",
+      "last_stage_coordinate_offset_l2_pa": 0.0035927056163246743,
+      "name": "sinusoid",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.005019064903643475
+    },
+    {
+      "label": "32",
+      "last_stage_coordinate_offset_l2_pa": 0.002012240985427341,
+      "name": "sinusoid",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.0006082974634045804
+    },
+    {
+      "label": "unequal",
+      "last_stage_coordinate_offset_l2_pa": 0.0096918127558624,
+      "name": "sinusoid",
+      "oracle_three_stage_endpoint_error_l2_pa": 0.5132365182039023
+    }
+  ],
+  "maximum_stage_offset_residual_pa": 2.748526232998483e-13,
+  "schema": "heart-midpoint-moving-geometry-oracle-v1",
+  "scope": "post-hoc manufactured analytic-gradient oracle; not a general numerical method",
+  "trace_sha256": "cadfb8d3c5104c451a4a6a29ab0f752096f50167560df75cf7c1a0735bbcdfde"
+}
