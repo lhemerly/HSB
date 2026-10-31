@@ -290,6 +290,75 @@ fn manufactured_no_flux_diffusion_refines_in_space_and_time() {
 }
 
 #[test]
+fn manufactured_coupled_reaction_diffusion_refines() {
+    // Prescribed source cancels reaction in the voltage equation. Recovery has
+    // its own nonzero analytic trajectory and influences that source.
+    let error = |n| {
+        let mesh = cube(n);
+        let coefficients = vec![conductivity(0.1, 0.1); mesh.cells().len()];
+        let model = Model::new(
+            &mesh,
+            &coefficients,
+            Some(Reaction {
+                rate_per_s: 2.,
+                epsilon: 0.2,
+                a: 0.,
+                b: 0.,
+            }),
+            Default::default(),
+            || false,
+        )
+        .unwrap();
+        let base: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .map(|p| (std::f64::consts::PI * p.x).cos())
+            .collect();
+        let zeros = vec![0.; base.len()];
+        let mut state = model.initial_state(&base, &zeros, 2.).unwrap();
+        let lambda = 0.1 * std::f64::consts::PI.powi(2);
+        let final_time = 0.05;
+        let steps = (final_time / (0.5 * model.diffusion_step_limit_s())).ceil() as usize;
+        let dt = final_time / steps as f64;
+        for i in 0..steps {
+            let t = i as f64 * dt;
+            let decay = (-lambda * t).exp();
+            let current: Vec<_> = base
+                .iter()
+                .map(|b| {
+                    let u = b * decay;
+                    let w = 0.4 * b * (1. - decay) / lambda;
+                    -2. * (u - u.powi(3) / 3. - w)
+                })
+                .collect();
+            state = model.step(&state, dt, &current, || false).unwrap();
+        }
+        let decay = (-lambda * final_time).exp();
+        state
+            .voltage()
+            .iter()
+            .zip(state.recovery())
+            .zip(&base)
+            .zip(model.lumped_volumes_m3())
+            .map(|(((u, w), b), mass)| {
+                let expected_u = b * decay;
+                let expected_w = 0.4 * b * (1. - decay) / lambda;
+                mass * ((u - expected_u).powi(2) + (w - expected_w).powi(2))
+            })
+            .sum::<f64>()
+            .sqrt()
+    };
+    let coarse = error(4);
+    let medium = error(8);
+    let fine = error(16);
+    eprintln!("manufactured coupled L2 coarse={coarse:.12e} medium={medium:.12e} fine={fine:.12e}");
+    assert!(
+        medium < 0.6 * coarse && fine < 0.6 * medium,
+        "coarse={coarse} medium={medium} fine={fine}"
+    );
+}
+
+#[test]
 fn local_stimulus_produces_delayed_activation_in_reduced_excitable_tissue() {
     let mesh = cube(8);
     let coefficients = vec![conductivity(0.05, 0.05); mesh.cells().len()];

@@ -58,6 +58,10 @@ focused tests and their source hashes are recorded in the
   and 16 cells per side were `5.175e-3`, `1.746e-3` and `4.507e-4`; time
   step was refined along with the mesh, so this does not separate spatial
   and temporal orders.
+- A second manufactured solution exercises reaction and diffusion together,
+  using a prescribed source and a nonzero analytic recovery field. Its
+  combined voltage/recovery errors on the same grids were `5.188e-3`,
+  `1.752e-3` and `4.520e-4`; this likewise refines time and space together.
 - A local stimulus in a synthetic unit cube, with threshold crossings near
   the source at `0.0117 s` and at the far face at `1.0560 s`. A preliminary
   one-second observation ended before far-face activation; the final test uses
