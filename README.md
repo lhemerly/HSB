@@ -4,10 +4,11 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 
 ## First module: DICOM viewer
 
-The standalone Rust [DICOM viewer](docs/dicom-viewer.md) opens a CT or MR series and creates an offline browser view with slice navigation and a rotatable, thresholded 3D preview. A single file missing spatial geometry opens as a frame sequence with 3D disabled. Try it without patient data:
+The standalone Rust [DICOM viewer](docs/dicom-viewer.md) opens a CT or MR series and creates an offline browser view with slice navigation and a rotatable, thresholded 3D preview. A single file missing spatial geometry opens as a frame sequence with 3D disabled. Build the executable and try it without patient data:
 
 ```sh
-cargo run -p hemo-viewer --example demo -- /tmp/heart-viewer-demo.html
+cargo build --release -p hemo-viewer --locked
+./target/release/hemo-viewer --demo --output /tmp/heart-viewer-demo.html
 ```
 
 Open the generated file in a browser. To use a DICOM series, see the [viewer instructions](docs/dicom-viewer.md#view-a-dicom-series). The viewer is a research preview and is not for clinical use; exported HTML contains image data.
@@ -16,6 +17,8 @@ First-module status:
 
 - [x] Load a public 107-slice cardiac CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
 - [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.
+- [x] Build a standalone executable with a synthetic demo and command-line help; it does not need Rust at runtime.
+- [ ] Provide verified, downloadable binaries for supported platforms.
 - [x] Discover and select CT or MR series from nested DICOM exports using the [command-line workflow](docs/dicom-viewer.md#view-a-dicom-series).
 - [x] Carry MONOCHROME1/2 polarity into slice display; windowing remains a simple manual research preview.
 - [ ] Visually verify browser rendering and interaction, including on representative user-provided scans.

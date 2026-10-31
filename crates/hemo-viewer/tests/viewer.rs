@@ -1,9 +1,6 @@
-#[path = "../examples/demo.rs"]
-#[allow(dead_code)]
-mod demo;
-
 use base64::{Engine, engine::general_purpose::STANDARD};
 use hemo_io::Limits;
+use hemo_viewer::demo;
 use std::{fs, process::Command};
 
 fn payload(html: &str) -> serde_json::Value {
@@ -11,6 +8,40 @@ fn payload(html: &str) -> serde_json::Value {
     let start = html.find(marker).unwrap() + marker.len();
     let end = start + html[start..].find("</script>").unwrap();
     serde_json::from_str(&html[start..end]).unwrap()
+}
+
+#[test]
+fn standalone_binary_can_create_the_demo_and_explain_its_commands() {
+    let binary = env!("CARGO_BIN_EXE_hemo-viewer");
+    let help = Command::new(binary).arg("--help").output().unwrap();
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("--demo --output"));
+    let version = Command::new(binary).arg("--version").output().unwrap();
+    assert!(version.status.success());
+    assert!(String::from_utf8_lossy(&version.stdout).starts_with("hemo-viewer "));
+    let dir = tempfile::tempdir().unwrap();
+    let output = dir.path().join("demo.html");
+    let run = || {
+        Command::new(binary)
+            .args(["--demo", "--output"])
+            .arg(&output)
+            .output()
+            .unwrap()
+    };
+    let first = run();
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let html = fs::read_to_string(&output).unwrap();
+    assert_eq!(
+        payload(&html)["dimensions"],
+        serde_json::json!([32, 32, 24])
+    );
+    assert!(!html.contains("ViewerCanary"));
+    assert!(!run().status.success());
+    assert_eq!(fs::read_to_string(output).unwrap(), html);
 }
 
 #[test]

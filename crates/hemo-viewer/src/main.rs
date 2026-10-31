@@ -8,15 +8,49 @@ use std::{
 use zeroize::Zeroizing;
 
 fn usage() -> ! {
-    eprintln!(
-        "Usage:\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE --output NEW_VIEWER.html DICOM_DIRECTORY\n  hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\nThe generated HTML contains image data. This research viewer is not for clinical use."
-    );
+    eprintln!("{}", help());
     std::process::exit(2)
+}
+
+fn help() -> &'static str {
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE --output NEW_VIEWER.html DICOM_DIRECTORY\n  hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer --help | --version\nThe generated HTML contains image data. This research viewer is not for clinical use."
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args_os().skip(1);
     let first = args.next().unwrap_or_else(|| usage());
+    if first == "--help" || first == "-h" {
+        if args.next().is_some() {
+            usage();
+        }
+        println!("{}", help());
+        return Ok(());
+    }
+    if first == "--version" {
+        if args.next().is_some() {
+            usage();
+        }
+        println!("hemo-viewer {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if first == "--demo" {
+        if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+            usage();
+        }
+        let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
+        if args.next().is_some() {
+            usage();
+        }
+        let images = hemo_viewer::demo::demo_images();
+        let slices: Vec<_> = images.iter().map(Vec::as_slice).collect();
+        let html = hemo_viewer::render(&slices, Limits::default())?;
+        write_new(&output, html.as_bytes())?;
+        eprintln!(
+            "Saved {}. This demo contains synthetic data only. Research use only.",
+            output.display()
+        );
+        return Ok(());
+    }
     if first == "--list" {
         let directory = args.next().unwrap_or_else(|| usage());
         if args.next().is_some() {

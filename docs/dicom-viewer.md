@@ -4,20 +4,21 @@ The first viewer opens one CT or MR DICOM Part 10 series and creates a self-cont
 
 ## Try the synthetic demo
 
-With Rust 1.88 or later installed, from the repository root run:
+Build the executable once with Rust 1.88 or later, then run the synthetic demo from the repository root:
 
 ```sh
-cargo run -p hemo-viewer --example demo -- /tmp/heart-viewer-demo.html
+cargo build --release -p hemo-viewer --locked
+./target/release/hemo-viewer --demo --output /tmp/heart-viewer-demo.html
 ```
 
-Open `/tmp/heart-viewer-demo.html` in a browser with WebGL enabled. The demo contains generated synthetic images, not patient data. The destination must not already exist.
+Open `/tmp/heart-viewer-demo.html` in a browser with WebGL enabled. The demo contains generated synthetic images, not patient data. The destination must not already exist. The compiled executable does not need Rust or Python at runtime; it still needs the operating system libraries it was linked against. Run `./target/release/hemo-viewer --help` to see the commands. Prebuilt cross-platform downloads are not yet available.
 
 ## View a DICOM series
 
 Choose a private output location and pass either a directory containing a single series or explicit files from one series:
 
 ```sh
-cargo run --release -p hemo-viewer -- --output /private/path/viewer.html /path/to/dicom-series
+./target/release/hemo-viewer --output /private/path/viewer.html /path/to/dicom-series
 ```
 
 Open the generated HTML file in your browser. Select XY, XZ or YZ and move the slider to browse slices; change the window limits for contrast. Slice grayscale starts inverted for DICOM MONOCHROME1 and normal for MONOCHROME2; use **Invert grayscale** to change the display. The original modality-rescaled voxel values and the 3D intensity threshold are unchanged by this setting. Mixed grayscale polarities in one series are rejected. Change the 3D threshold and select **Update 3D view**; drag to rotate and scroll to zoom. The application runs locally and the HTML makes no network requests. No Python installation is required.
@@ -27,8 +28,8 @@ The viewer uses its own initial window limits and a simple linear contrast mappi
 If an export contains multiple series in nested folders, list the CT and MR series first, then select the code from the list:
 
 ```sh
-cargo run --release -p hemo-viewer -- --list /path/to/dicom-export
-cargo run --release -p hemo-viewer -- --series CODE --output /private/path/viewer.html /path/to/dicom-export
+./target/release/hemo-viewer --list /path/to/dicom-export
+./target/release/hemo-viewer --series CODE --output /private/path/viewer.html /path/to/dicom-export
 ```
 
 The list shows a stable code, modality, number of files and image matrix per series. A file may contain multiple frames, so file counts are not necessarily slice counts; a missing or varying matrix is labeled unknown. Codes are derived from series identifiers: they do not expose patient names or descriptions, but they can link repeated listings and are not de-identification. Confirm the intended series independently; the list does not determine anatomy or image quality. Discovery examines at most 10,000 directory entries, does not follow symbolic links inside the tree, and only includes Part 10 CT and MR files with a series identifier in numeric dotted form. Invalid or unreadable DICOM metadata stops discovery; other modalities and non-DICOM files are excluded. The selected series is checked again while loading and still must satisfy the viewer's input and geometry requirements.
