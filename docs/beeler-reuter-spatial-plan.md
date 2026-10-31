@@ -50,7 +50,7 @@ predeclared `0.500000 ms` limit. The weighted face means, in ms, were:
 The medium-to-fine face-mean changes did decrease and both face delays exceeded
 2 ms, but these facts do not override the failed point gate. The original
 failure is retained as a separate ignored diagnostic test and in the
-[receipt](evidence/beeler-reuter-spatial.json).
+[checkpoint receipt](evidence/beeler-reuter-spatial.json), which binds the earlier tested source.
 
 Before running a distinct follow-up, hold the physical stimulated region
 fixed as a cellwise constant field on the same aligned meshes. Compute each
@@ -84,8 +84,9 @@ will only show the stated convergence indicators for those resolutions and
 this stimulus, not provide independent physical or clinical validation.
 
 At last observation the finer projected-source experiment was still running;
-the 0.25 and 0.125 mm cases had completed and the 0.0625 mm case was underway. No outcome
-for the finer protocol has yet been observed. Run individual diagnostics with:
+the 0.25 and 0.125 mm cases had completed and the 0.0625 mm case was underway.
+The running test was compiled from commit `5fb47291c1275bc1025e7090dd4a7d6f58b00965`;
+no outcome for the finer protocol has yet been observed. Run individual diagnostics with:
 
 ```sh
 cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue paced_slab_spatial_refinement --locked -- --ignored --exact --nocapture

@@ -33,6 +33,31 @@ mS/µF = 1000 s⁻¹ and cm² = 1e-4 m². For example, `0.1 * 2.3 / (2 *
 1000 * 1) = 1.15e-4 m²/s`. This algebra does not prove CEPS interprets an
 input file or stimulus sign as assumed.
 
+## Shared Heart mesh export
+
+A research-only exporter uses the same Rust mesh generator as the Heart tissue
+tests and writes ASCII `slab.vtu` plus `manifest.json` to a new directory:
+
+```sh
+cargo run -p hemo-electrophysiology --example export_br77_slab --locked -- 4 /tmp/heart-br77-slab-r4
+python3 scripts/check_br77_slab_export.py /tmp/heart-br77-slab-r4
+```
+
+The accepted refinement factors are 1, 2, 4 and 8, corresponding to cubic
+cell sizes 0.5, 0.25, 0.125 and 0.0625 mm. File coordinates are meters, so
+CEPS's documented centimeter convention requires a candidate `geometry.scale`
+of 100. The positive integer `stim_region` cell attribute is 1 for cells
+wholly in the source region and 2 elsewhere. Its interpretation by CEPS,
+including transfer to nodes and assembled load, has **not** been tested.
+
+An independent Python audit checked counts, indices, orientation, extent,
+labels and integrated volume at all four resolutions. Heart's VTU reader
+admitted the 0.125 and 0.0625 mm files under the explicit meter declaration;
+the audit checked its decoded point and cell bytes against the exported XML.
+The [receipt](evidence/ceps-br77-slab-export.json) records source, artifacts and
+checksums. This establishes Heart-side mesh export and import only; no CEPS
+configuration, simulator run or cross-solver agreement is claimed.
+
 ## Work required for a meaningful comparison
 
 - Pin a CEPS source revision or container digest and capture its reported build
@@ -41,10 +66,9 @@ input file or stimulus sign as assumed.
   Docker, Podman or a PETSc pkg-config entry on the checked paths. CEPS's
   [installation instructions](https://carmen.gitlabpages.inria.fr/ceps/install.html)
   list MPI, PETSc, PTScotch and VTK or an official Docker image.
-- Export the *same tetrahedral mesh and vertex ordering*. CEPS documents
-  centimeter coordinates and optional geometry scaling, so a mesh written in
-  meters would need scale 100; verify the actual imported extents, labels,
-  anisotropy orientation and probe coordinates. Match
+- Import the exported tetrahedral mesh in a pinned CEPS build, then verify
+  its extents, labels, any reordered vertices, anisotropy orientation and
+  probe coordinates. Match
   initial states, threshold, exact rectangular time interval and spatial
   stimulus projection, including the nodal support variation recorded in the
   Heart refinement protocol. CEPS documents that [cell attributes propagate
