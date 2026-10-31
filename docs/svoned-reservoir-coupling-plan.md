@@ -45,3 +45,5 @@ python3 scripts/test_svoned_reservoir_coupling.py "$WORKER" "$PATCHED_LIB" "$COM
 ```
 
 The independent replay uses the [fresh-replay worker](../crates/hemo-coupling/native/svoned_replay_worker.cpp), the original unpatched library and the first 32 `native1` flows in order. Run it in a fresh working directory, then invoke `python3 scripts/audit_svoned_reservoir_replay.py "$OUT/coupled.log" "$OUT/replay.log" "$OUT/replay-audit.json"`. The high-precision expression control uses `svoned_pressure_precision.cpp` and `audit_svoned_pressure_precision.py`. The [receipt](evidence/svoned-reservoir-coupling.json) pins the predeclared protocols, failures, source, libraries, inputs, traces and audits.
+
+A subsequent [fixed-mesh temporal comparison](svoned-reservoir-temporal-refinement-plan.md) passed its declared adjacent-difference and endpoint-balance gates at three time steps, and the first 32 states of each matched unpatched fresh replays. A tighter flow-tolerance control failed in its second window; it did not produce a full-cycle sensitivity result. Zero-flow startup flags in the original finer runs indicate acceptance within tolerance, not demonstrated valve closure.

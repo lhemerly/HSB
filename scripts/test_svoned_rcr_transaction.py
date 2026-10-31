@@ -60,6 +60,7 @@ class TransactionTests(unittest.TestCase):
     def test_input_and_protocol_failures(self):
         with backend() as b:
             old=b.state()
+            with self.assertRaises(AttributeError):b.window_seconds=0.001
             for val in (True,101.,-101.,float('inf'),float('nan')):
                 with self.assertRaises(ValueError):b.trial(val)
             self.assertEqual(b.state(),old)
@@ -74,6 +75,9 @@ class TransactionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'artifact hash'):backend(worker=worker)
         with self.assertRaisesRegex(ValueError,'artifact hash'):
             tx.Transaction(WORKER,LIBRARY,FIXTURE,worker_sha256=WHASH,library_sha256='0'*64)
+        for dt in (0.003,True,float('nan')):
+            with self.assertRaisesRegex(ValueError,'window size'):
+                tx.Transaction(WORKER,LIBRARY,FIXTURE,worker_sha256=WHASH,library_sha256=LHASH,window_seconds=dt)
         with backend() as b:
             with patch.object(b,'_receive',side_effect=RuntimeError('worker timeout')):
                 with self.assertRaisesRegex(RuntimeError,'timeout'):b.trial(10.)

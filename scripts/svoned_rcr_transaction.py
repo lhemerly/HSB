@@ -39,8 +39,10 @@ class Trial:
 
 
 class Transaction:
-    def __init__(self,worker,library,fixture,*,worker_sha256,library_sha256,timeout=5.):
+    def __init__(self,worker,library,fixture,*,worker_sha256,library_sha256,timeout=5.,window_seconds=0.002):
         if not math.isfinite(timeout) or timeout<=0 or timeout>30:raise ValueError('timeout')
+        if type(window_seconds) not in (float,int) or window_seconds not in (0.002,0.001,0.0005):raise ValueError('window size')
+        self._window_seconds=float(window_seconds)
         worker=Path(worker).resolve(strict=True);library=Path(library).resolve(strict=True)
         if digest(worker,64*1024*1024)!=worker_sha256 or digest(library,64*1024*1024)!=library_sha256:raise ValueError('artifact hash')
         fixture=Path(fixture)
@@ -50,7 +52,7 @@ class Transaction:
         self._timeout=timeout;self._lock=threading.Lock();self._buffer=b'';self._pending=None;self._closed=False;self._commits=0
         self._tmp=tempfile.TemporaryDirectory(prefix='heart-svoned-tx-');local=Path(self._tmp.name)/'fixture.in';local.write_bytes(raw)
         try:
-            self._child=subprocess.Popen([str(worker),str(library),str(local)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+            self._child=subprocess.Popen([str(worker),str(library),str(local),repr(self.window_seconds)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,cwd=self._tmp.name,env={'PATH':os.defpath,'OMP_NUM_THREADS':'1'},bufsize=0)
             os.set_blocking(self._child.stdin.fileno(),False);os.set_blocking(self._child.stdout.fileno(),False)
             self._state=self._parse(self._receive(),'READY')
@@ -71,6 +73,10 @@ class Transaction:
             if child.stdout:child.stdout.close()
         tmp=getattr(self,'_tmp',None)
         if tmp is not None:tmp.cleanup()
+
+    @property
+    def window_seconds(self):
+        return self._window_seconds
 
     def close(self):
         with self._lock:
@@ -139,7 +145,7 @@ class Transaction:
                 line=self._exchange('TRY '+repr(float(flow_end)))
                 if line=='FAIL':raise ArithmeticError('native solver rejected trial')
                 candidate=self._parse(line,'TRIAL')
-                if abs(candidate[0]-(self._state[0]+0.002))>1e-12 or candidate[1]!=float(flow_end) or abs(candidate[3][1]-float(flow_end))>1e-10:
+                if abs(candidate[0]-(self._state[0]+self.window_seconds))>1e-12 or candidate[1]!=float(flow_end) or abs(candidate[3][1]-float(flow_end))>1e-10:
                     raise RuntimeError('candidate time or inlet mismatch')
                 t=Trial(*candidate);self._pending=t;return t
             except ArithmeticError:raise

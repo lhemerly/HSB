@@ -17,7 +17,10 @@ def backend():return native.Transaction(WORKER,LIBRARY,FIXTURE,worker_sha256=sha
 class CouplingFailureTests(unittest.TestCase):
     def test_native_failure_does_not_advance(self):
         with backend() as b:
-            system=coupling.ReservoirCoupling(b);initial=b.state()
+            initial=b.state()
+            with self.assertRaisesRegex(ValueError,'flow tolerance'):coupling.ReservoirCoupling(b,flow_tolerance=1e-9)
+            self.assertEqual(b.state(),initial)
+            system=coupling.ReservoirCoupling(b)
             with patch.object(b,'trial',side_effect=ArithmeticError('injected failure')):
                 with self.assertRaises(ArithmeticError):system.advance(1.)
             self.assertEqual(b.state(),initial)

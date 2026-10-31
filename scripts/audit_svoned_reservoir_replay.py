@@ -7,11 +7,16 @@ from pathlib import Path
 
 
 def audit(coupled_log,replay_log):
-    coupled=[json.loads(l.split('COUPLED_WINDOW ',1)[1]) for l in coupled_log.read_text().splitlines() if 'COUPLED_WINDOW ' in l]
+    lines=coupled_log.read_text().splitlines()
+    configs=[json.loads(l.split('COUPLED_CONFIG ',1)[1]) for l in lines if 'COUPLED_CONFIG ' in l]
+    if len(configs)!=1:raise ValueError('invalid configuration')
+    expected=configs[0].get('windows',100)
+    if expected not in (100,200,400):raise ValueError('invalid window count')
+    coupled=[json.loads(l.split('COUPLED_WINDOW ',1)[1]) for l in lines if 'COUPLED_WINDOW ' in l]
     text=replay_log.read_text()
     if 'Newton not converged' in text or 'replay error:' in text:raise ValueError('native replay failure')
     replay=[json.loads(l.split('SVONED_REPLAY ',1)[1]) for l in text.splitlines() if 'SVONED_REPLAY ' in l]
-    if len(coupled)!=100 or len(replay)!=32:raise ValueError('incomplete comparison')
+    if len(coupled)!=expected or len(replay)!=32:raise ValueError('incomplete comparison')
     max_area=max_flow=max_pressure=0.
     for i,(c,r) in enumerate(zip(coupled[:32],replay)):
         n=c['native1'];v=n[3];w=r['solution']

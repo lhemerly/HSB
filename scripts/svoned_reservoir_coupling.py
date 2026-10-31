@@ -4,7 +4,6 @@ from dataclasses import dataclass
 import math
 import svoned_rcr_transaction as native
 
-DT=0.002
 C0=0.001
 R=1000.
 FLOW_TOL=1e-6
@@ -27,8 +26,10 @@ class Window:
 
 class ReservoirCoupling:
     """Open synthetic system; units are cgs, not a clinical model."""
-    def __init__(self,worker):
-        self._worker=worker;self._pressure=0.;self._input=0.;self._failed=False
+    def __init__(self,worker,*,flow_tolerance=FLOW_TOL):
+        if type(flow_tolerance) not in (int,float) or flow_tolerance not in (1e-6,1e-8):raise ValueError('flow tolerance')
+        self._flow_tolerance=float(flow_tolerance)
+        self._worker=worker;self._dt=worker.window_seconds;self._pressure=0.;self._input=0.;self._failed=False
         if worker.state()[:2]!=(0.,0.):raise ValueError('native worker must be initial')
 
     def state(self):
@@ -46,19 +47,19 @@ class ReservoirCoupling:
                 nonlocal attempts
                 attempts+=1
                 candidate=self._worker.trial(q)
-                p1=p0+DT/(2*C0)*(input0-q0+input1-q)
+                p1=p0+self._dt/(2*C0)*(input0-q0+input1-q)
                 residual=q-max(0.,(p1-candidate.pressure_dyn_cm2)/R)
                 if not math.isfinite(p1) or not math.isfinite(residual):
                     self._worker.reject(candidate);raise RuntimeError('nonfinite coupling')
                 return candidate,p1,residual
             trial,p1,f0=evaluate(0.)
-            if abs(f0)<=FLOW_TOL:
+            if abs(f0)<=self._flow_tolerance:
                 closed=True;chosen=trial;residual=f0
             else:
                 self._worker.reject(trial)
                 if f0>=0:raise RuntimeError('invalid lower bracket')
                 trial,p1,fhi=evaluate(QMAX)
-                if abs(fhi)<=FLOW_TOL:
+                if abs(fhi)<=self._flow_tolerance:
                     closed=False;chosen=trial;residual=fhi
                 else:
                     self._worker.reject(trial)
@@ -67,7 +68,7 @@ class ReservoirCoupling:
                     for _ in range(MAX_ITER-2):
                         mid=(lo+hi)/2
                         trial,p1,residual=evaluate(mid)
-                        if abs(residual)<=FLOW_TOL:
+                        if abs(residual)<=self._flow_tolerance:
                             chosen=trial;break
                         self._worker.reject(trial)
                         if residual<0:lo=mid

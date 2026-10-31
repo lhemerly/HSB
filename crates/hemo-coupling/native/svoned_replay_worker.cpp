@@ -1,5 +1,6 @@
 // Bounded diagnostic worker for the pinned synthetic svOneDSolver RCR fixture.
 #include <cmath>
+#include <cstdlib>
 #include <dlfcn.h>
 #include <iomanip>
 #include <iostream>
@@ -15,7 +16,13 @@ template <typename T> T symbol(void* lib, const char* name) {
 
 int main(int argc, char** argv) {
     try {
-        if (argc != 3) throw std::runtime_error("expected library and fixture");
+        if (argc != 3 && argc != 4) throw std::runtime_error("expected library and fixture");
+        double dt=0.002;
+        if (argc==4) {
+            char* end=nullptr;dt=std::strtod(argv[3],&end);
+            if(end==argv[3]||*end!='\0'||(dt!=0.002&&dt!=0.001&&dt!=0.0005))
+                throw std::runtime_error("invalid window size");
+        }
         int count = 0;
         if (!(std::cin >> count) || count < 1 || count > 33) throw std::runtime_error("bad window count");
         std::vector<double> ends(count);
@@ -34,7 +41,6 @@ int main(int argc, char** argv) {
         int id = -1, size = -1;
         init(argv[2], id, size, coupling);
         if (id < 0 || size != 102) throw std::runtime_error("unexpected fixture system size");
-        constexpr double dt = 0.002;
         set_dt(id, dt);
         std::vector<double> out(size);
         double start = 0., time = 0.;

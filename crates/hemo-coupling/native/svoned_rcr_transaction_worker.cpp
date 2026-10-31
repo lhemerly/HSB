@@ -24,7 +24,13 @@ struct State {std::vector<double> vector;double memory[2];double time,flow,press
 
 int main(int argc,char** argv) {
  try {
-    if(argc!=3)throw std::runtime_error("arguments");
+    if(argc!=3 && argc!=4)throw std::runtime_error("arguments");
+    double window=0.002;
+    if(argc==4) {
+        char* end=nullptr;window=std::strtod(argv[3],&end);
+        if(end==argv[3]||*end!='\0'||(window!=0.002&&window!=0.001&&window!=0.0005))
+            throw std::runtime_error("window size");
+    }
     limit(RLIMIT_CPU,60,61);limit(RLIMIT_AS,3ULL<<30,3ULL<<30);
     limit(RLIMIT_FSIZE,16ULL<<20,16ULL<<20);limit(RLIMIT_NOFILE,64,64);limit(RLIMIT_CORE,0,0);
     std::cout.flush();fflush(stdout);int fd=dup(STDOUT_FILENO);
@@ -41,7 +47,7 @@ int main(int argc,char** argv) {
     auto sm=symbol<int(*)(int,const double*)>(lib,"heart_set_rcr_memory_1d");
     char neu[]="NEU",trialflag[]="D";int id=-1,size=-1;
     init(argv[2],id,size,neu);if(id<0||size!=102)throw std::runtime_error("fixture size");
-    setdt(id,0.002);
+    setdt(id,window);
     State committed{std::vector<double>(size),{0.,0.},0.,0.,0.},candidate=committed;
     get(id,committed.vector.data(),size);if(gm(id,committed.memory)!=0)throw std::runtime_error("memory");
     auto valid=[&](const State& s) {
@@ -70,11 +76,11 @@ int main(int argc,char** argv) {
         if(op=="TRY") {
             double q;if(!(in>>q)||(in>>extra)||pending||committed_windows>=512||!std::isfinite(q)||std::abs(q)>100.)
                 throw std::runtime_error("trial input");
-            double params[]={2.,committed.time,committed.time+0.002,committed.flow,q};
+            double params[]={2.,committed.time,committed.time+window,committed.flow,q};
             double pressure=NAN;int status=-999;
             candidate=committed;
             step(id,committed.time,100000,neu,params,candidate.vector.data(),pressure,trialflag,status);
-            candidate.time=committed.time+0.002;candidate.flow=q;candidate.pressure=pressure;
+            candidate.time=committed.time+window;candidate.flow=q;candidate.pressure=pressure;
             if(status==0 && gm(id,candidate.memory)==0 && valid(candidate) && std::abs(candidate.vector[1]-q)<=1e-10) {
                 restore(committed);pending=true;send("TRIAL",candidate);
             } else {
