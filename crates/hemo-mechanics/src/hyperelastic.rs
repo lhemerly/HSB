@@ -1,8 +1,9 @@
 //! P1 finite-strain neo-Hookean/Miehe material and tetrahedral operators.
 //!
 //! This provides force, energy and tangent evaluation together with bounded
-//! static and standalone dynamic solvers. They are not connected to FSI or
-//! clinically validated. Near-incompressible displacement elements may lock.
+//! static and dynamic solvers, including a standalone matching-interface FSI
+//! path. They are not clinically validated. Near-incompressible displacement
+//! elements may lock.
 //! Coordinates, displacements and forces use SI.
 pub mod dynamics;
 pub mod static_solve;

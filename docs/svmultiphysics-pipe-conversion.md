@@ -72,7 +72,9 @@ offline tests. The exact acquired files and checks are retained locally in
 The [finite-strain static solid](hyperelastic.md) passes an
 [affine patch on this geometry](svmultiphysics-solid-patch.md), and its
 [standalone dynamic state](hyperelastic-dynamics.md) passes one manufactured
-step. Finite-strain dynamics now has a [standalone matching-interface FSI
+step. Its constitutive stress and tangent action also pass a [selected
+source-equation comparison](svmultiphysics-material-parity.md) with the pinned
+upstream material law. Finite-strain dynamics now has a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md) tested on a separate synthetic case. Next,
 establish the source unit convention and gauge, match the pipe boundary laws,
 and compare both solvers over the same time window. The upstream pipe FSI has
