@@ -1,0 +1,42 @@
+{
+  "audit_sha256": "b2d675d7d47e5f7fb9753fe2fecc2cfde190d2eed143aebb0909e92a811973af",
+  "base_commit": "b74c38cc582bb95d8b338b8859514e955a2a47f8",
+  "checks": {
+    "broader_3d_regression": "running when recorded; 40 of 41 tests reported passed",
+    "circulation_feature": "build passed; backflow circulation execution not tested",
+    "corrupted_fixture_mutations": "11 rejected",
+    "fixed_moving_midpoint_audit": "passed for Picard, Newton and line-search Newton",
+    "fluid_checkpoint_regression": "5 passed including separate-process backflow restart and mismatch rejection",
+    "fluid_lib": "10 passed",
+    "fsi_regression": "4 passed, including two backflow finite-strain steps and endpoint configuration checks",
+    "legacy_checkpoint_layout": "byte-identical to archived version-1 fixture",
+    "targeted_clippy": "passed with pre-existing dependency lint categories allowed"
+  },
+  "compressed_trace_sha256": "d31a1ce45ecaf6c0b0f5800262e425601b580d4c8ab26ce0d95aa2cffdc46dcb",
+  "limitations": [
+    "no full pipe backflow run",
+    "no upstream solver execution or agreement",
+    "no spatial or temporal refinement",
+    "checkpoint envelope requires trusted configuration and authenticated storage",
+    "no clinical validation"
+  ],
+  "schema": "heart-p2-backflow-result-v1",
+  "source_sha256": {
+    "crates/hemo-coupling/src/tetra_p2_fsi.rs": "bbff69a122f761163d34f1c350ca7c7bc847d3dd968604bc947eba2cf37a1616",
+    "crates/hemo-coupling/tests/tetra_p2_fsi.rs": "9f9223eb7d7ebc7ca2fc26f9a84dd1385c97fead6b36283879e1857152b07f2b",
+    "crates/hemo-solver-3d/examples/tetra_p2_backflow.rs": "11b8003989b0cbf252cb29be19b64d0a2fd32a049857df14efc0f7b1d600e240",
+    "crates/hemo-solver-3d/src/tetra_p2.rs": "9308c36d20b3d1167e39e3e9f954e1c3cc48e5c1fa5e00189ba9d122697f4d85",
+    "crates/hemo-solver-3d/src/tetra_p2/checkpoint.rs": "9a9d9eadef126ea582438d688fa5084c9cb331700cb63df1bf0081fdaa7c1ef3",
+    "crates/hemo-solver-3d/tests/tetra_p2_checkpoint.rs": "87bf7f8899caad00942ad363f83950b19a5ac7c9f9c40e5b9904f154084863d0",
+    "docs/p2-backflow-plan.md": "cc1e6171c70c5d9d9ef101cfb261527abe82432468ef2ac380090ac7ce7b0df9",
+    "scripts/audit_tetra_oseen_volume.py": "56145319f0521c201316f420a0e3812d77900cfd921df083b28a89c28f924d75",
+    "scripts/audit_tetra_p2.py": "d2c89f17a1f68d2db7333e25e7d78ddba4444effa00cfc2d3a973c9ed8655567",
+    "scripts/audit_tetra_p2_backflow.py": "46b0e688c9c866ef325c3dd77800408b1fa8bdeea8aa7b44276b46ac9a122038",
+    "scripts/audit_tetra_p2_duct.py": "c8c535c6b68c0e6246fa79743c0daf045b02ebf12264ba489b6d55c70c76f712",
+    "scripts/audit_tetra_p2_reaction.py": "82e663008537a4425ca0de83ba2cd21dd340b9dd53086c8f8d43d427cf7bfe9f",
+    "scripts/test_tetra_p2_backflow_audit.py": "6dd46c61bbaffe63574fe84ece8f8e5230b5a4f560d7f4fa063e449bf6947062"
+  },
+  "source_sha256_note": "Frozen pre-result source. The plan was subsequently updated with observed results.",
+  "trace_sha256": "001a9f60be1d281e961790ca386a955d91699ba0e48db109b4c5eb58d6cf280d",
+  "validation_provenance": "Fixture, audit, FSI and lib checks used v3; v4 changed only the checkpoint test and supplied the final checkpoint and lint checks."
+}

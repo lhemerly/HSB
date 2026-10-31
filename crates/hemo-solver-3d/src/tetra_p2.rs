@@ -56,6 +56,33 @@ fn kinetic_pressure_linearization(
     }
 }
 
+// Linearize F(r) = beta*rho*max(-r.n, 0)*r about the ALE-relative
+// stage-velocity guess. The returned offset is J*r_guess - F(r_guess).
+fn backflow_linearization(
+    relative: [f64; 3],
+    normal: [f64; 3],
+    beta_rho: f64,
+    newton: bool,
+) -> ([[f64; 3]; 3], [f64; 3]) {
+    let normal_speed = relative.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>();
+    let gamma = beta_rho * (-normal_speed).max(0.);
+    let mut jacobian = [[0.; 3]; 3];
+    for k in 0..3 {
+        jacobian[k][k] = gamma;
+        if newton && normal_speed < 0. {
+            for axis in 0..3 {
+                jacobian[k][axis] -= beta_rho * relative[k] * normal[axis];
+            }
+        }
+    }
+    let offset = if newton {
+        relative.map(|v| gamma * v)
+    } else {
+        [0.; 3]
+    };
+    (jacobian, offset)
+}
+
 /// Viscous weak form and its corresponding natural traction.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ViscousForm {
@@ -255,6 +282,8 @@ pub struct Model<'m> {
     boundary: Vec<usize>,
     traction_faces: Vec<usize>,
     kinetic_pressure_faces: Vec<usize>,
+    backflow_faces: Vec<usize>,
+    backflow_coefficient: f64,
 }
 #[derive(Debug, Clone)]
 pub struct State<'a, 'm> {
@@ -645,6 +674,8 @@ impl<'m> Model<'m> {
             boundary,
             traction_faces: Vec::new(),
             kinetic_pressure_faces: Vec::new(),
+            backflow_faces: Vec::new(),
+            backflow_coefficient: 0.,
         })
     }
     /// Select faces carrying constant natural traction for the chosen viscous form.
@@ -659,6 +690,11 @@ impl<'m> Model<'m> {
         if !self.kinetic_pressure_faces.is_empty() {
             return Err(Error::InvalidInput(
                 "P2 set traction faces before kinetic pressure faces",
+            ));
+        }
+        if !self.backflow_faces.is_empty() {
+            return Err(Error::InvalidInput(
+                "P2 set traction faces before backflow stabilization",
             ));
         }
         let exterior = self.mesh.boundary_faces();
@@ -773,6 +809,55 @@ impl<'m> Model<'m> {
     }
     pub fn kinetic_pressure_faces(&self) -> &[usize] {
         &self.kinetic_pressure_faces
+    }
+    /// Add beta*rho*max(-(u-w).n, 0)*(u-w) to the momentum residual on
+    /// selected natural-traction faces. This is an opt-in ALE backflow term.
+    pub fn with_backflow_stabilization(
+        mut self,
+        faces: &[usize],
+        coefficient: f64,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        cancel(&cancelled)?;
+        if !coefficient.is_finite()
+            || coefficient < 0.
+            || !(coefficient * self.options.density_kg_m3).is_finite()
+            || faces.len() > self.traction_faces.len()
+            || (faces.is_empty() != (coefficient == 0.))
+        {
+            return Err(Error::InvalidInput("P2 backflow configuration"));
+        }
+        if faces.is_empty() {
+            self.backflow_faces.clear();
+            self.backflow_coefficient = 0.;
+            return Ok(self);
+        }
+        let mut allowed = vec![false; self.mesh.boundary_faces().len()];
+        for (i, &face) in self.traction_faces.iter().enumerate() {
+            if i % 4096 == 0 {
+                cancel(&cancelled)?;
+            }
+            allowed[face] = true;
+        }
+        let mut selected = faces.to_vec();
+        selected.sort_unstable();
+        for (i, &face) in selected.iter().enumerate() {
+            if i % 4096 == 0 {
+                cancel(&cancelled)?;
+            }
+            if (i > 0 && selected[i - 1] == face) || face >= allowed.len() || !allowed[face] {
+                return Err(Error::InvalidInput("P2 backflow faces"));
+            }
+        }
+        self.backflow_faces = selected;
+        self.backflow_coefficient = coefficient;
+        Ok(self)
+    }
+    pub fn backflow_faces(&self) -> &[usize] {
+        &self.backflow_faces
+    }
+    pub fn backflow_coefficient(&self) -> f64 {
+        self.backflow_coefficient
     }
     pub fn mesh(&self) -> &'m TetrahedralMesh {
         self.mesh
@@ -1288,6 +1373,9 @@ impl<'m> Model<'m> {
                 "P2 kinetic pressure requires nonlinear mode",
             ));
         }
+        if !self.backflow_faces.is_empty() && matches!(mode, Mode::Stokes | Mode::Lagged) {
+            return Err(Error::InvalidInput("P2 backflow requires nonlinear mode"));
+        }
         let settings = match mode {
             Mode::Nonlinear(o) | Mode::Newton(o) | Mode::NewtonLineSearch(o) => {
                 if !(1..=256).contains(&o.maximum_solves)
@@ -1420,14 +1508,21 @@ impl<'m> Model<'m> {
                         let (_, scale) = self.defect(
                             &stage_velocity,
                             &stage_velocity,
+                            mesh_velocity,
                             &mapping,
                             &quadrature,
                             &cancelled,
                         )?;
                         (defect, scale, Some((reaction, energy)))
                     } else {
-                        let (defect, scale) =
-                            self.defect(&adv, &stage_velocity, &mapping, &quadrature, &cancelled)?;
+                        let (defect, scale) = self.defect(
+                            &adv,
+                            &stage_velocity,
+                            mesh_velocity,
+                            &mapping,
+                            &quadrature,
+                            &cancelled,
+                        )?;
                         (defect, scale, None)
                     };
                 let tol = o.absolute_defect_n + o.relative_defect * scale;
@@ -1747,6 +1842,32 @@ impl<'m> Model<'m> {
                         factor * u.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>();
                 }
             }
+            if self.backflow_faces.binary_search(&face).is_ok() {
+                let normal = geometry.outward_normal();
+                for (shape, weight) in kinetic_face_quadrature() {
+                    let mut u = [0.; 3];
+                    let mut relative = [0.; 3];
+                    for (i, &node) in nodes.iter().enumerate() {
+                        for k in 0..3 {
+                            let stage = data.theta * state.velocity[node][k]
+                                + (1. - data.theta) * data.old.velocity[node][k];
+                            let mesh = data.mesh_velocity.map_or(0., |values| values[node][k]);
+                            u[k] += shape[i] * stage;
+                            relative[k] += shape[i] * (stage - mesh);
+                        }
+                    }
+                    let normal_speed = relative.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>();
+                    let gamma = self.backflow_coefficient * rho * (-normal_speed).max(0.);
+                    let factor = area * weight * gamma;
+                    for (i, &node) in nodes.iter().enumerate() {
+                        for k in 0..3 {
+                            residual[node][k] += factor * shape[i] * relative[k];
+                        }
+                    }
+                    energy.traction_power_w -=
+                        factor * u.iter().zip(relative).map(|(a, b)| a * b).sum::<f64>();
+                }
+            }
         }
         if residual.iter().flatten().any(|x| !x.is_finite()) {
             return Err(Error::Numerical("P2 momentum residual"));
@@ -1975,6 +2096,53 @@ impl<'m> Model<'m> {
                     }
                 }
             }
+            if self.backflow_faces.binary_search(&index).is_ok() {
+                let advector = data
+                    .advector
+                    .ok_or(Error::InvalidInput("P2 backflow requires nonlinear mode"))?;
+                let normal = face.outward_normal();
+                for (shape, weight) in kinetic_face_quadrature() {
+                    let mut relative = [0.; 3];
+                    let mut old = [0.; 3];
+                    let mut mesh = [0.; 3];
+                    for (i, &node) in nodes.iter().enumerate() {
+                        for k in 0..3 {
+                            let w = data.mesh_velocity.map_or(0., |values| values[node][k]);
+                            relative[k] += shape[i] * (advector[node][k] - w);
+                            old[k] += shape[i] * data.old.velocity[node][k];
+                            mesh[k] += shape[i] * w;
+                        }
+                    }
+                    let (jacobian, offset) = backflow_linearization(
+                        relative,
+                        normal,
+                        self.backflow_coefficient * rho,
+                        data.newton,
+                    );
+                    let factor = face.area_m2() * weight;
+                    for (i, &row) in nodes.iter().enumerate() {
+                        for k in 0..3 {
+                            let shift = offset[k]
+                                + (0..3)
+                                    .map(|axis| {
+                                        jacobian[k][axis]
+                                            * (mesh[axis] - (1. - data.theta) * old[axis])
+                                    })
+                                    .sum::<f64>();
+                            rhs[3 * row + k] += factor * shape[i] * shift;
+                            for (j, &col) in nodes.iter().enumerate() {
+                                for axis in 0..3 {
+                                    matrix[(3 * row + k, 3 * col + axis)] += factor
+                                        * shape[i]
+                                        * shape[j]
+                                        * data.theta
+                                        * jacobian[k][axis];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
         let mut constraints = Vec::with_capacity(self.boundary.len() * 3 + 1);
         for (i, &v) in self.boundary.iter().enumerate() {
@@ -2123,6 +2291,7 @@ impl<'m> Model<'m> {
         &self,
         adv: &[[f64; 3]],
         velocity: &[[f64; 3]],
+        mesh_velocity: Option<&[[f64; 3]]>,
         mapping: &[usize],
         quadrature: &[Quad],
         cancelled: &impl Fn() -> bool,
@@ -2200,6 +2369,41 @@ impl<'m> Model<'m> {
                 }
             }
         }
+        for (j, &face_index) in self.backflow_faces.iter().enumerate() {
+            if j % 4096 == 0 {
+                cancel(cancelled)?;
+            }
+            let face = &self.mesh.boundary_faces()[face_index];
+            let nodes = self.boundary_face_velocity_nodes(face_index)?;
+            let normal = face.outward_normal();
+            for (shape, weight) in kinetic_face_quadrature() {
+                let mut current = [0.; 3];
+                let mut guess = [0.; 3];
+                for (i, &node) in nodes.iter().enumerate() {
+                    for k in 0..3 {
+                        let mesh = mesh_velocity.map_or(0., |values| values[node][k]);
+                        current[k] += shape[i] * (velocity[node][k] - mesh);
+                        guess[k] += shape[i] * (adv[node][k] - mesh);
+                    }
+                }
+                let beta_rho = self.backflow_coefficient * self.options.density_kg_m3;
+                let current_gamma = beta_rho
+                    * (-current.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>()).max(0.);
+                let guess_gamma =
+                    beta_rho * (-guess.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>()).max(0.);
+                let factor = face.area_m2() * weight;
+                for (i, &node) in nodes.iter().enumerate() {
+                    if mapping[node] != usize::MAX {
+                        continue;
+                    }
+                    for k in 0..3 {
+                        defect[node][k] +=
+                            factor * shape[i] * (current_gamma - guess_gamma) * current[k];
+                        scale[node][k] += (factor * shape[i] * current_gamma * current[k]).abs();
+                    }
+                }
+            }
+        }
         let d = defect.iter().flatten().fold(0f64, |a, v| a.max(v.abs()));
         let s = scale.iter().flatten().fold(0f64, |a, v| a.max(*v));
         if !d.is_finite() || !s.is_finite() {
@@ -2212,10 +2416,55 @@ impl<'m> Model<'m> {
 #[cfg(test)]
 mod traction_tests {
     use super::{
-        BoundaryTraction, convection_newton_extra, kinetic_face_quadrature,
+        BoundaryTraction, backflow_linearization, convection_newton_extra, kinetic_face_quadrature,
         kinetic_pressure_linearization, newton_line_search,
     };
     use hemo_core::Error;
+
+    #[test]
+    fn backflow_tangent_and_picard_offset_match_ale_residual() {
+        let beta_rho = 0.2;
+        for normal in [[1., 0., 0.], [0.6, 0.8, 0.]] {
+            let residual = |r: [f64; 3]| {
+                let gamma =
+                    beta_rho * (-r.iter().zip(normal).map(|(a, b)| a * b).sum::<f64>()).max(0.);
+                r.map(|x| gamma * x)
+            };
+            for relative in [[-2., 0.5, 1.], [2., 0.5, 1.], [-0.1, -0.7, 0.4]] {
+                for newton in [false, true] {
+                    let (jacobian, offset) =
+                        backflow_linearization(relative, normal, beta_rho, newton);
+                    let expected = residual(relative);
+                    for k in 0..3 {
+                        let linear = (0..3)
+                            .map(|axis| jacobian[k][axis] * relative[axis])
+                            .sum::<f64>()
+                            - offset[k];
+                        assert!((linear - expected[k]).abs() < 1e-14);
+                    }
+                    if newton {
+                        for axis in 0..3 {
+                            let mut plus = relative;
+                            let mut minus = relative;
+                            plus[axis] += 1e-6;
+                            minus[axis] -= 1e-6;
+                            let fp = residual(plus);
+                            let fm = residual(minus);
+                            for k in 0..3 {
+                                assert!(((fp[k] - fm[k]) / 2e-6 - jacobian[k][axis]).abs() < 1e-10);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Fluid velocity 1 with mesh velocity 3 gives relative inflow -2.
+        let normal = [1., 0., 0.];
+        let (jacobian, _) = backflow_linearization([1. - 3., 0., 0.], normal, beta_rho, false);
+        assert!((jacobian[0][0] - 0.4).abs() < 1e-14);
+        let (outflow, _) = backflow_linearization([2., 1., 0.], normal, beta_rho, true);
+        assert_eq!(outflow, [[0.; 3]; 3]);
+    }
 
     #[test]
     fn kinetic_boundary_quadrature_and_newton_tangent_are_consistent() {

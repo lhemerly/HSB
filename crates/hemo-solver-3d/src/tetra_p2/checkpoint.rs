@@ -10,6 +10,7 @@ use hemo_geom::{
 };
 
 const LAYOUT_MAGIC: &[u8; 8] = b"HEMOP2L1";
+const BACKFLOW_LAYOUT_MAGIC: &[u8; 8] = b"HEMOP2L2";
 const STATE_MAGIC: &[u8; 8] = b"HEMOP2S1";
 const LAYOUT_HEADER: usize = 177;
 const STATE_HEADER: usize = 40;
@@ -76,6 +77,9 @@ struct LayoutCounts {
     traction: usize,
     kinetic: usize,
     gauge: usize,
+    backflow: usize,
+    backflow_coefficient: f64,
+    extended: bool,
 }
 impl LayoutCounts {
     fn length(self) -> Result<usize> {
@@ -88,8 +92,9 @@ impl LayoutCounts {
                 (self.boundary, 8),
                 (self.traction, 8),
                 (self.kinetic, 8),
+                (self.backflow, 8),
             ],
-            LAYOUT_HEADER,
+            LAYOUT_HEADER + if self.extended { 16 } else { 0 },
         )
     }
 }
@@ -101,10 +106,15 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         bytes: layout,
         position: 0,
     };
-    if r.take(8)? != LAYOUT_MAGIC {
+    let magic = r.take(8)?;
+    let extended = if magic == LAYOUT_MAGIC {
+        false
+    } else if magic == BACKFLOW_LAYOUT_MAGIC {
+        true
+    } else {
         return Err(Error::InvalidInput("P2 checkpoint layout header"));
-    }
-    let c = LayoutCounts {
+    };
+    let mut c = LayoutCounts {
         vertices: r.usize()?,
         cells: r.usize()?,
         nodes: r.usize()?,
@@ -112,7 +122,14 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         traction: r.usize()?,
         kinetic: r.usize()?,
         gauge: r.usize()?,
+        backflow: 0,
+        backflow_coefficient: 0.,
+        extended,
     };
+    if extended {
+        c.backflow = r.usize()?;
+        c.backflow_coefficient = r.f64()?;
+    }
     if c.vertices == 0
         || c.vertices > 40_000
         || c.cells == 0
@@ -122,6 +139,11 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         || c.boundary > c.nodes
         || c.traction > c.cells.saturating_mul(4)
         || c.kinetic > c.traction
+        || c.backflow > c.traction
+        || (extended
+            && (c.backflow == 0
+                || !c.backflow_coefficient.is_finite()
+                || c.backflow_coefficient <= 0.))
         || c.gauge >= c.vertices
     {
         return Err(Error::InvalidInput("P2 checkpoint layout counts"));
@@ -176,14 +198,25 @@ impl<'m> Model<'m> {
             traction: self.traction_faces.len(),
             kinetic: self.kinetic_pressure_faces.len(),
             gauge: self.gauge,
+            backflow: self.backflow_faces.len(),
+            backflow_coefficient: self.backflow_coefficient,
+            extended: !self.backflow_faces.is_empty(),
         };
         let expected = c.length()?;
         let mut out = Vec::with_capacity(expected);
-        out.extend_from_slice(LAYOUT_MAGIC);
+        out.extend_from_slice(if c.extended {
+            BACKFLOW_LAYOUT_MAGIC
+        } else {
+            LAYOUT_MAGIC
+        });
         for n in [
             c.vertices, c.cells, c.nodes, c.boundary, c.traction, c.kinetic, c.gauge,
         ] {
             put_usize(&mut out, n)?;
+        }
+        if c.extended {
+            put_usize(&mut out, c.backflow)?;
+            put_f64(&mut out, c.backflow_coefficient);
         }
         let o = self.options;
         for x in [o.density_kg_m3, o.dynamic_viscosity_pa_s] {
@@ -253,6 +286,7 @@ impl<'m> Model<'m> {
             &self.boundary,
             &self.traction_faces,
             &self.kinetic_pressure_faces,
+            &self.backflow_faces,
         ] {
             for (i, &index) in indices.iter().enumerate() {
                 if i % 1024 == 0 {

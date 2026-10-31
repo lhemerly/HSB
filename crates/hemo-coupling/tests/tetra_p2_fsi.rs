@@ -817,6 +817,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     .unwrap();
     assert!(
         first_velocity
+            .as_ref()
             .unwrap()
             .iter()
             .flatten()
@@ -848,6 +849,61 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         .unwrap();
         assert_eq!(accepted, 1);
     }
+    let inlet_faces: Vec<_> = ports
+        .iter()
+        .copied()
+        .filter(|&i| fluid.boundary_faces()[i].outward_normal()[0] < -0.99)
+        .collect();
+    let backflow_model = Model::new(&fluid, 0, model.options(), || false)
+        .unwrap()
+        .with_traction_faces(&ports, || false)
+        .unwrap()
+        .with_backflow_stabilization(&inlet_faces, 0.2, || false)
+        .unwrap();
+    let backflow_old = backflow_model
+        .initialize_with_momentum_residual(
+            &old_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    let mut backflow_steps = 0;
+    tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected(
+        &interface,
+        &backflow_old,
+        &old_solid,
+        0.01,
+        nonlinear_input(),
+        nonlinear_options,
+        2,
+        |_, _| Ok(()),
+        |_, _| Ok(()),
+        |index, _, _, step, endpoint| {
+            assert_eq!(endpoint.model().backflow_faces(), inlet_faces);
+            assert_eq!(endpoint.model().backflow_coefficient(), 0.2);
+            let unconfigured = Model::new(endpoint.model().mesh(), 0, model.options(), || false)
+                .unwrap()
+                .with_traction_faces(&ports, || false)
+                .unwrap();
+            assert!(step.bind_fluid(&unconfigured).is_err());
+            assert!(step.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            if index == 1 {
+                assert!(
+                    step.velocity_m_s()
+                        .iter()
+                        .flatten()
+                        .zip(first_velocity.as_ref().unwrap().iter().flatten())
+                        .any(|(a, b)| (a - b).abs() > 1e-12)
+                );
+            }
+            backflow_steps += 1;
+            Ok(())
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(backflow_steps, 2);
     let extended_nonlinear = Options {
         maximum_iterations: 51,
         maximum_sparse_work: 511_000_000_000,

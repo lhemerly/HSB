@@ -803,6 +803,8 @@ pub struct Step<'body, 'mesh> {
     gauge: usize,
     traction_faces: Vec<usize>,
     kinetic_pressure_faces: Vec<usize>,
+    backflow_faces: Vec<usize>,
+    backflow_coefficient: f64,
     endpoint_port_pressure_pa: Vec<f64>,
     endpoint_port_traction_offsets_pa: Option<Vec<[[f64; 3]; 6]>>,
     boundary_exchange: Vec<BoundaryExchange>,
@@ -825,6 +827,8 @@ struct RawStep<S> {
     gauge: usize,
     traction_faces: Vec<usize>,
     kinetic_pressure_faces: Vec<usize>,
+    backflow_faces: Vec<usize>,
+    backflow_coefficient: f64,
     endpoint_port_pressure_pa: Vec<f64>,
     endpoint_port_traction_offsets_pa: Option<Vec<[[f64; 3]; 6]>>,
     boundary_exchange: Vec<BoundaryExchange>,
@@ -849,6 +853,8 @@ impl<'body, 'mesh> From<RawStep<dynamics::State<'body, 'mesh>>> for Step<'body, 
             gauge: raw.gauge,
             traction_faces: raw.traction_faces,
             kinetic_pressure_faces: raw.kinetic_pressure_faces,
+            backflow_faces: raw.backflow_faces,
+            backflow_coefficient: raw.backflow_coefficient,
             endpoint_port_pressure_pa: raw.endpoint_port_pressure_pa,
             endpoint_port_traction_offsets_pa: raw.endpoint_port_traction_offsets_pa,
             boundary_exchange: raw.boundary_exchange,
@@ -913,13 +919,17 @@ impl<'body, 'mesh> HyperelasticStep<'body, 'mesh> {
         } else {
             model.with_traction_faces(&raw.traction_faces, &cancelled)?
         };
-        model.with_kinetic_pressure_faces(&raw.kinetic_pressure_faces, cancelled)
+        model
+            .with_kinetic_pressure_faces(&raw.kinetic_pressure_faces, &cancelled)?
+            .with_backflow_stabilization(&raw.backflow_faces, raw.backflow_coefficient, cancelled)
     }
     pub fn bind_fluid<'a, 'm>(&self, model: &'a Model<'m>) -> Result<tetra_p2::State<'a, 'm>> {
         let raw = &self.raw;
         if !ptr::eq(model.mesh(), &raw.endpoint)
             || model.traction_faces() != raw.traction_faces
             || model.kinetic_pressure_faces() != raw.kinetic_pressure_faces
+            || model.backflow_faces() != raw.backflow_faces
+            || model.backflow_coefficient() != raw.backflow_coefficient
             || model.gauge_vertex() != raw.gauge
             || model.density_kg_m3() != raw.fluid_options.density_kg_m3
             || model.dynamic_viscosity_pa_s() != raw.fluid_options.dynamic_viscosity_pa_s
@@ -999,12 +1009,16 @@ impl<'body, 'mesh> Step<'body, 'mesh> {
         } else {
             model.with_traction_faces(&self.traction_faces, &cancelled)?
         };
-        model.with_kinetic_pressure_faces(&self.kinetic_pressure_faces, cancelled)
+        model
+            .with_kinetic_pressure_faces(&self.kinetic_pressure_faces, &cancelled)?
+            .with_backflow_stabilization(&self.backflow_faces, self.backflow_coefficient, cancelled)
     }
     pub fn bind_fluid<'a, 'm>(&self, model: &'a Model<'m>) -> Result<tetra_p2::State<'a, 'm>> {
         if !ptr::eq(model.mesh(), &self.endpoint)
             || model.traction_faces() != self.traction_faces
             || model.kinetic_pressure_faces() != self.kinetic_pressure_faces
+            || model.backflow_faces() != self.backflow_faces
+            || model.backflow_coefficient() != self.backflow_coefficient
             || model.gauge_vertex() != self.gauge
             || model.density_kg_m3() != self.fluid_options.density_kg_m3
             || model.dynamic_viscosity_pa_s() != self.fluid_options.dynamic_viscosity_pa_s
@@ -1064,7 +1078,12 @@ impl<'body, 'mesh> Step<'body, 'mesh> {
             } else {
                 model.with_traction_faces(template.traction_faces(), &cancelled)?
             }
-            .with_kinetic_pressure_faces(template.kinetic_pressure_faces(), &cancelled)?;
+            .with_kinetic_pressure_faces(template.kinetic_pressure_faces(), &cancelled)?
+            .with_backflow_stabilization(
+                template.backflow_faces(),
+                template.backflow_coefficient(),
+                &cancelled,
+            )?;
             let state = model.checkpoint_restore(fluid_layout, fluid_state, &cancelled)?;
             let residual = state
                 .momentum_residual_n()
@@ -1142,6 +1161,8 @@ impl<'body, 'mesh> Step<'body, 'mesh> {
             gauge: template.gauge_vertex(),
             traction_faces: template.traction_faces().to_vec(),
             kinetic_pressure_faces: template.kinetic_pressure_faces().to_vec(),
+            backflow_faces: template.backflow_faces().to_vec(),
+            backflow_coefficient: template.backflow_coefficient(),
             endpoint_port_pressure_pa: metadata.endpoint_port_pressure_pa,
             endpoint_port_traction_offsets_pa: metadata.endpoint_port_traction_offsets_pa,
             boundary_exchange: metadata.boundary_exchange,
@@ -2789,7 +2810,12 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
         } else {
             model.with_traction_faces(faces, &cancelled)?
         }
-        .with_kinetic_pressure_faces(old_model.kinetic_pressure_faces(), &cancelled)?;
+        .with_kinetic_pressure_faces(old_model.kinetic_pressure_faces(), &cancelled)?
+        .with_backflow_stabilization(
+            old_model.backflow_faces(),
+            old_model.backflow_coefficient(),
+            &cancelled,
+        )?;
         for cell in 0..old_model.mesh().cells().len() {
             if cell % 1024 == 0 && cancelled() {
                 return Err(Error::Cancelled);
@@ -3449,6 +3475,8 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                     gauge: old_model.gauge_vertex(),
                     traction_faces: faces.to_vec(),
                     kinetic_pressure_faces: old_model.kinetic_pressure_faces().to_vec(),
+                    backflow_faces: old_model.backflow_faces().to_vec(),
+                    backflow_coefficient: old_model.backflow_coefficient(),
                     endpoint_port_pressure_pa: inputs.port_pressure_pa.to_vec(),
                     endpoint_port_traction_offsets_pa: inputs
                         .port_traction_offsets

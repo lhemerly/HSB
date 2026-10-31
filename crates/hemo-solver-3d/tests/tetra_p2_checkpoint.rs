@@ -7,6 +7,7 @@ use hemo_geom::{
 use hemo_solver_3d::tetra_p2::{
     self, Inputs, Mode, Model, Options, ViscousForm, checkpoint::mesh_from_checkpoint_layout,
 };
+use hemo_solver_3d::tetra_stokes::NonlinearOptions;
 use std::cell::Cell;
 
 fn mesh() -> TetrahedralMesh {
@@ -72,6 +73,19 @@ fn model(mesh: &TetrahedralMesh) -> Model<'_> {
         .with_traction_faces(&faces(mesh), || false)
         .unwrap()
 }
+fn child_model(mesh: &TetrahedralMesh) -> Model<'_> {
+    let base = model(mesh);
+    if std::env::var_os("HEART_P2_BACKFLOW").is_some() {
+        let inlet: Vec<_> = faces(mesh)
+            .into_iter()
+            .filter(|&i| mesh.boundary_faces()[i].outward_normal()[0] < 0.)
+            .collect();
+        base.with_backflow_stabilization(&inlet, 0.2, || false)
+            .unwrap()
+    } else {
+        base
+    }
+}
 fn advance<'a, 'm>(model: &'a Model<'m>, old: &tetra_p2::State<'a, 'm>) -> tetra_p2::State<'a, 'm> {
     let zero = vec![[0.; 3]; model.nodes_m().len()];
     let wall = vec![[0.; 3]; model.boundary_nodes().len()];
@@ -97,7 +111,14 @@ fn advance<'a, 'm>(model: &'a Model<'m>, old: &tetra_p2::State<'a, 'm>) -> tetra
                 body_force: &zero,
             },
             &traction,
-            Mode::Stokes,
+            if model.backflow_faces().is_empty() {
+                Mode::Stokes
+            } else {
+                Mode::Nonlinear(NonlinearOptions {
+                    maximum_solves: 20,
+                    ..Default::default()
+                })
+            },
             || false,
         )
         .unwrap()
@@ -105,6 +126,110 @@ fn advance<'a, 'm>(model: &'a Model<'m>, old: &tetra_p2::State<'a, 'm>) -> tetra
 }
 fn set_f64(bytes: &mut [u8], offset: usize, value: f64) {
     bytes[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+}
+
+#[test]
+fn backflow_layout_preserves_configuration_and_restart() {
+    let mesh = mesh();
+    let inlet: Vec<_> = faces(&mesh)
+        .into_iter()
+        .filter(|&i| mesh.boundary_faces()[i].outward_normal()[0] < 0.)
+        .collect();
+    let configured = model(&mesh)
+        .with_backflow_stabilization(&inlet, 0.2, || false)
+        .unwrap();
+    let zero = vec![[0.; 3]; configured.nodes_m().len()];
+    let initial = configured.initialize(&zero, 0.).unwrap();
+    let evolve = |model: &Model<'_>, state: &tetra_p2::State<'_, '_>| {
+        let wall = vec![[0.; 3]; model.boundary_nodes().len()];
+        let body = vec![[0.; 3]; model.nodes_m().len()];
+        let traction: Vec<_> = model
+            .traction_faces()
+            .iter()
+            .map(|&i| {
+                let normal = model.mesh().boundary_faces()[i].outward_normal();
+                normal.map(|n| -if normal[0] < 0. { 0.2 } else { 0.1 } * n)
+            })
+            .collect();
+        let trial = model
+            .trial_with_traction(
+                state,
+                0.01,
+                Inputs {
+                    boundary_velocity: &wall,
+                    body_force: &body,
+                },
+                &traction,
+                Mode::Nonlinear(NonlinearOptions {
+                    maximum_solves: 20,
+                    ..Default::default()
+                }),
+                || false,
+            )
+            .unwrap();
+        (
+            trial.state().checkpoint_state(|| false).unwrap(),
+            trial.state().velocity_m_s().to_vec(),
+        )
+    };
+    let (first_bytes, first_velocity) = evolve(&configured, &initial);
+    let layout = configured.checkpoint_layout(|| false).unwrap();
+    assert_eq!(&layout[..8], b"HEMOP2L2");
+    assert_eq!(
+        &model(&mesh).checkpoint_layout(|| false).unwrap()[..8],
+        b"HEMOP2L1"
+    );
+    let reconstructed =
+        mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || false).unwrap();
+    let fresh = model(&reconstructed)
+        .with_backflow_stabilization(&inlet, 0.2, || false)
+        .unwrap();
+    let restored = fresh
+        .checkpoint_restore(&layout, &first_bytes, || false)
+        .unwrap();
+    assert_eq!(restored.velocity_m_s(), first_velocity);
+    let original_restored = configured
+        .checkpoint_restore(&layout, &first_bytes, || false)
+        .unwrap();
+    assert_eq!(
+        evolve(&fresh, &restored).0,
+        evolve(&configured, &original_restored).0
+    );
+    let wrong = model(&reconstructed)
+        .with_backflow_stabilization(&inlet, 0.3, || false)
+        .unwrap();
+    assert!(matches!(
+        wrong.checkpoint_restore(&layout, &first_bytes, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    let outlet: Vec<_> = faces(&reconstructed)
+        .into_iter()
+        .filter(|&i| reconstructed.boundary_faces()[i].outward_normal()[0] > 0.)
+        .collect();
+    let wrong_faces = model(&reconstructed)
+        .with_backflow_stabilization(&outlet, 0.2, || false)
+        .unwrap();
+    assert!(matches!(
+        wrong_faces.checkpoint_restore(&layout, &first_bytes, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    let mut invalid_coefficient = layout.clone();
+    set_f64(&mut invalid_coefficient, 72, 0.);
+    assert!(
+        mesh_from_checkpoint_layout(&invalid_coefficient, VolumeLimits::default(), || false)
+            .is_err()
+    );
+    assert!(
+        fresh
+            .checkpoint_restore(&invalid_coefficient, &first_bytes, || false)
+            .is_err()
+    );
+    assert!(
+        mesh_from_checkpoint_layout(&layout[..layout.len() - 1], VolumeLimits::default(), || {
+            false
+        })
+        .is_err()
+    );
 }
 #[test]
 fn moved_mesh_and_residual_restart_exactly_and_reject_bad_inputs() {
@@ -337,7 +462,7 @@ fn p2_checkpoint_process_fixture() {
     match role.as_str() {
         "writer" => {
             let mesh = mesh();
-            let model = model(&mesh);
+            let model = child_model(&mesh);
             let zero = vec![[0.; 3]; model.nodes_m().len()];
             let initial = model.initialize(&zero, 0.).unwrap();
             let split = advance(&model, &initial);
@@ -363,7 +488,7 @@ fn p2_checkpoint_process_fixture() {
             let data = std::fs::read(dir.join("split.bin")).unwrap();
             let mesh =
                 mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || false).unwrap();
-            let model = model(&mesh);
+            let model = child_model(&mesh);
             let split = model.checkpoint_restore(&layout, &data, || false).unwrap();
             let resumed = advance(&model, &split);
             std::fs::write(
@@ -403,5 +528,41 @@ fn p2_separate_process_restart_matches_uninterrupted_bytes() {
     let resumed = std::fs::read(dir.join("resumed.bin")).unwrap();
     assert_eq!(full, resumed);
     eprintln!("p2_separate_process_final_bytes={}", resumed.len());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn p2_backflow_separate_process_restart_matches_uninterrupted_bytes() {
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "heart-p2-backflow-checkpoint-{}-{unique}",
+        std::process::id()
+    ));
+    std::fs::create_dir(&dir).unwrap();
+    for role in ["writer", "reader"] {
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "p2_checkpoint_process_fixture", "--nocapture"])
+            .env("HEART_P2_RESTART_CHILD", role)
+            .env("HEART_P2_RESTART_DIR", &dir)
+            .env("HEART_P2_BACKFLOW", "1")
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{role}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    assert_eq!(
+        &std::fs::read(dir.join("layout.bin")).unwrap()[..8],
+        b"HEMOP2L2"
+    );
+    assert_eq!(
+        std::fs::read(dir.join("uninterrupted.bin")).unwrap(),
+        std::fs::read(dir.join("resumed.bin")).unwrap()
+    );
     std::fs::remove_dir_all(dir).unwrap();
 }
