@@ -33,8 +33,9 @@ adds separate activation durations; a later [inertial-flow control](inertial-cir
 adds a separate experimental 0D model; a later [resistive-branch control](inertial-junction-plan.md)
 adds bounded junctions. A later [matched comparison](svzerod-four-chamber-matched-plan.md)
 uses these components with the same model topology but a modified common
-initialization and integrator setting. Heart has not reproduced this exact
-default configuration; do not equate the modified comparison with it.
+initialization and integrator setting. A separate [periodic comparison](svzerod-four-chamber-periodic-plan.md)
+uses this original default output with warm-started Heart runs. It does not
+reproduce the original external solver's startup trajectory.
 An exploratory [startup preflight](svzerod-four-chamber-startup.md) found that
 the reported initialized pressures and volumes do not satisfy the chamber
 endpoint laws simultaneously in the one- and two-cycle probes.

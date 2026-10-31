@@ -41,7 +41,9 @@ common periodic state while accounting for initialization and time-step
 effects. A subsequent [comparison](svzerod-four-chamber-matched-plan.md) uses
 a consistent modified starting state and passes its declared numerical gates;
 it does not reproduce the unmodified published configuration. The receipt for
-this startup study records the earlier version of this document.
+this startup study records the earlier version of this document. A subsequent
+[periodic comparison](svzerod-four-chamber-periodic-plan.md) uses the original
+published final cycle as a warm start rather than reproducing its startup.
 
 To regenerate this observation on Linux x86-64 with CPython 3.14 and the pinned
 v3.2 source and module, use a new output directory:
