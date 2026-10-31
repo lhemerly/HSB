@@ -14,3 +14,19 @@ regularized normal-equation path. The builds are not byte-identical. Limit wall
 clock to two hours. If a step is accepted, apply the unchanged independent
 reassembly audit. A failed or timed-out run is not a completed simulation; a
 successful step still would not verify physical units or upstream equivalence.
+
+After preparing the converted meshes as described in the [conversion guide](svmultiphysics-pipe-conversion.md),
+run the probe with a new output path:
+
+```sh
+cargo build --release -p hemo-coupling --features p2-fsi --example svmultiphysics_pipe_fsi_probe --locked
+target/release/examples/svmultiphysics_pipe_fsi_probe \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json \
+  multisecant_warm_50 /tmp/heart-pipe-fsi-50.json \
+  2> /tmp/heart-pipe-fsi-50.log
+```
+
+The probe writes a result only after accepting the step. If it succeeds, run
+`python3 scripts/audit_svmultiphysics_pipe_fsi_probe.py /tmp/heart-pipe-fsi-50.json /tmp/heart-pipe-fsi-50-audit.json`
+with a new audit output path. Preserve stderr and the exit status on failure.
