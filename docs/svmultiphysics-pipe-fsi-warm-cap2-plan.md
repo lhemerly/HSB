@@ -10,6 +10,9 @@ stable.
 Use the same mesh, initial state, physical inputs, warm fluid guess, base
 relaxation, history depth, regularization, 30-iteration budget and all fluid,
 solid, geometry and coupled acceptance gates as the `0.5`-cap experiment. Only
-the update cap changes. Record all iterates and energy checks. If the step is
+the configured update cap changes. The binary was rebuilt after adding the
+separate filtered-history option; this trial selects the original regularized
+normal-equation path, so the builds are not byte-identical. Record all
+iterates and energy checks. If the step is
 accepted, use the same independent audit; otherwise retain the failure. This
 is not a blind experiment or an upstream or clinical validation.
