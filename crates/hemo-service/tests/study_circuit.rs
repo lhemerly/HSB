@@ -45,6 +45,19 @@ fn closed_assumptions_scale_requested_quantities_without_mutating_source() {
         .configuration;
     let before = base.boundaries.circuit().unwrap();
     let after = changed.boundaries.circuit().unwrap();
+    let record = hemo_service::configuration::describe(&changed).unwrap();
+    assert_eq!(
+        record["circuit"]["compartments"].as_array().unwrap().len(),
+        after.model.compartments().len()
+    );
+    assert_eq!(
+        record["circuit"]["connections"][0]["forward_resistance_pa_s_per_m3"],
+        after.model.connections()[0].forward_resistance.si()
+    );
+    assert_eq!(
+        record["circuit"]["initial_volumes_m3"][0],
+        after.initial_volumes[0].value
+    );
     for (a, b) in before.initial_volumes.iter().zip(&after.initial_volumes) {
         assert_eq!(b.value, a.value * 1.1);
     }

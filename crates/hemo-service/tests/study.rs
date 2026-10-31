@@ -14,6 +14,25 @@ fn study_specs_apply_explicit_factors_without_mutating_source() {
         .unwrap()
         .remove(0)
         .configuration;
+    let exported = hemo_service::configuration::describe(&changed).unwrap();
+    assert_eq!(exported["version"], 1);
+    assert_eq!(
+        exported["assembly"]["density_kg_m3"],
+        changed.assembly.density.value
+    );
+    assert_eq!(
+        exported["boundaries"].as_array().unwrap().len(),
+        changed.boundaries.entries().len()
+    );
+    assert!(exported.get("circuit").is_none());
+    assert!(
+        exported["boundaries"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["condition"]["kind"] == "flow"
+                && b["condition"]["values_si"].as_array().unwrap().len() >= 2)
+    );
     assert_eq!(
         changed.assembly.reference_pressure.value,
         base.assembly.reference_pressure.value + 200.0
@@ -58,6 +77,29 @@ fn study_specs_apply_explicit_factors_without_mutating_source() {
         twin.configuration().assembly.reference_pressure.value,
         base.assembly.reference_pressure.value
     );
+}
+
+#[test]
+fn configuration_export_rejects_nonfinite_values() {
+    let mut config = common::twin().configuration().clone();
+    config.assembly.reference_pressure.value = f64::NAN;
+    assert!(hemo_service::configuration::describe(&config).is_err());
+}
+
+#[test]
+fn configuration_export_bounds_waveform_samples_before_materializing_output() {
+    use hemo_core::waveform::Waveform;
+    use hemo_twin_state::assembly::BoundaryConditions;
+    let mut config = common::twin().configuration().clone();
+    let port = *config.boundaries.entries().keys().next().unwrap();
+    let times = (0..100_001).map(f64::from).collect();
+    let waveform = Waveform::new(times, vec![0.0; 100_001], false).unwrap();
+    config.boundaries =
+        BoundaryConditions::new(vec![(port, TerminalCondition::Flow(waveform))]).unwrap();
+    assert!(matches!(
+        hemo_service::configuration::describe(&config),
+        Err(hemo_core::Error::ResourceLimit(_))
+    ));
 }
 
 #[test]

@@ -23,8 +23,8 @@ use hemo_lifecycle::{ManagedStudyOutcome, OwnerId, SessionError};
 use hemo_service::{
     comparison::{ComparisonScenario, FramePageError, FrameSection},
     study::{
-        ScenarioSpec, StudyFramePage, StudyPage, StudyPageError, StudyScenarioPage, StudyState,
-        build_scenarios,
+        ScenarioSpec, StudyConfiguration, StudyFramePage, StudyPage, StudyPageError,
+        StudyScenarioPage, StudyState, build_scenarios,
     },
 };
 use hemo_twin_state::SimulationRequest;
@@ -324,6 +324,28 @@ pub(crate) async fn scenario(
     })
     .await
 }
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ConfigurationQuery {
+    study_id: Uuid,
+    scenario_index: usize,
+}
+pub(crate) async fn configuration(
+    State(api): State<Api>,
+    Extension(owner): Extension<OwnerId>,
+    Path(value): Path<String>,
+    query: std::result::Result<Query<ConfigurationQuery>, axum::extract::rejection::QueryRejection>,
+) -> Result<Response> {
+    let id = id(&value)?;
+    let Query(q) = query.map_err(|_| ApiError::bad("invalid configuration query"))?;
+    blocking(api.control_permit()?, move || {
+        let (result, receipt) = api.0.registry.read_study(id, owner, q.study_id)?;
+        let record = StudyConfiguration::new(&result, &receipt, q.scenario_index)?;
+        response(&api, &record)
+    })
+    .await
+}
+
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct FrameQuery {

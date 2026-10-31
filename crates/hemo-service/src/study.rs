@@ -437,6 +437,38 @@ pub enum StudyPageError {
     Receipt,
 }
 
+/// Owner-visible, potentially sensitive assumptions for one published scenario.
+#[derive(Serialize, JsonSchema)]
+pub struct StudyConfiguration {
+    pub study_id: Uuid,
+    pub scenario_index: usize,
+    pub name: String,
+    pub pair_id: Uuid,
+    pub configuration: serde_json::Value,
+}
+impl StudyConfiguration {
+    pub fn new(
+        result: &ComparisonStudyResult,
+        receipt: &PublishedStudyReceipt,
+        index: usize,
+    ) -> Result<Self> {
+        if result.scenarios.len() != receipt.pairs.len() {
+            return Err(Error::Numerical("invalid study receipt"));
+        }
+        let scenario = result
+            .scenarios
+            .get(index)
+            .ok_or(Error::InvalidInput("study scenario index"))?;
+        Ok(Self {
+            study_id: receipt.study.study_id,
+            scenario_index: index,
+            name: scenario.name.clone(),
+            pair_id: receipt.pairs[index].pair.pair_id,
+            configuration: crate::configuration::describe(&scenario.comparison.configuration)?,
+        })
+    }
+}
+
 #[derive(Serialize, JsonSchema)]
 pub struct StudyScenarioPage {
     pub study_id: Uuid,

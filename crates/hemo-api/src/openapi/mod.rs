@@ -5,7 +5,9 @@ use crate::study::{StudyIdInput, StudyInput, StudyPolicy};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
 use hemo_service::comparison::{ComparisonFramePage, ComparisonPage, ComparisonState};
-use hemo_service::study::{StudyFramePage, StudyPage, StudyScenarioPage, StudyState};
+use hemo_service::study::{
+    StudyConfiguration, StudyFramePage, StudyPage, StudyScenarioPage, StudyState,
+};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
 
@@ -75,6 +77,7 @@ fn schemas() -> Map<String, Value> {
     register::<StudyState>(&mut output);
     register::<StudyPage>(&mut output);
     register::<StudyScenarioPage>(&mut output);
+    register::<StudyConfiguration>(&mut output);
     register::<StudyFramePage>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
@@ -268,6 +271,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("StudyScenarioPage"),
         ),
+        Endpoint::StudyConfiguration => (
+            "getStudyConfiguration",
+            "Export one study scenario's numerical configuration",
+            "Returns sensitive resolved configuration to the owner. It excludes geometry, interventions, build provenance and results; protect and retain it separately.",
+            "200",
+            reference("StudyConfiguration"),
+        ),
         Endpoint::StudyFrames => (
             "getStudyFrames",
             "Page a study scenario frame",
@@ -457,6 +467,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         | Endpoint::ComparisonFrames
         | Endpoint::StudyResult
         | Endpoint::StudyScenario
+        | Endpoint::StudyConfiguration
         | Endpoint::StudyFrames => &[400, 401, 404, 409, 410, 413, 422, 503, 500],
         Endpoint::Status
         | Endpoint::Close
@@ -575,7 +586,10 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             uuid(),
             "Exact running study job ID.",
         )),
-        Endpoint::StudyResult | Endpoint::StudyScenario | Endpoint::StudyFrames => {
+        Endpoint::StudyResult
+        | Endpoint::StudyScenario
+        | Endpoint::StudyConfiguration
+        | Endpoint::StudyFrames => {
             parameters.push(parameter(
                 "study_id",
                 "query",
@@ -583,7 +597,10 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                 uuid(),
                 "Exact published study ID.",
             ));
-            if matches!(endpoint, Endpoint::StudyScenario | Endpoint::StudyFrames) {
+            if matches!(
+                endpoint,
+                Endpoint::StudyScenario | Endpoint::StudyConfiguration | Endpoint::StudyFrames
+            ) {
                 parameters.push(parameter(
                     "scenario_index",
                     "query",
@@ -615,20 +632,22 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                     "Select the frame section.",
                 ));
             }
-            parameters.push(parameter(
-                "offset",
-                "query",
-                false,
-                json!({"type":"integer","minimum":0,"default":0}),
-                "Zero-based record offset.",
-            ));
-            parameters.push(parameter(
-                "limit",
-                "query",
-                false,
-                json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
-                "Maximum records returned.",
-            ));
+            if !matches!(endpoint, Endpoint::StudyConfiguration) {
+                parameters.push(parameter(
+                    "offset",
+                    "query",
+                    false,
+                    json!({"type":"integer","minimum":0,"default":0}),
+                    "Zero-based record offset.",
+                ));
+                parameters.push(parameter(
+                    "limit",
+                    "query",
+                    false,
+                    json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
+                    "Maximum records returned.",
+                ));
+            }
         }
         Endpoint::ComparisonCancel => {
             parameters.push(parameter(

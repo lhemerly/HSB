@@ -257,6 +257,24 @@ fn study_retention_pages_and_release_are_owned_and_repeatable() {
     let scenario_args = json!({"twin_id":id,"study_id":study,"scenario_index":1,"limit":1});
     let scenario = h.call("get_sensitivity_study_scenario", scenario_args)["data"].clone();
     assert_eq!(
+        other
+            .execute(
+                "get_sensitivity_study_configuration",
+                json!({"twin_id":id,"study_id":study,"scenario_index":0}),
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "not_found"
+    );
+    assert_eq!(
+        h.call(
+            "get_sensitivity_study_configuration",
+            json!({"twin_id":id,"study_id":study,"scenario_index":9})
+        )["error"]["code"],
+        "invalid_arguments"
+    );
+    assert_eq!(
         scenario["comparison"]["pair_id"],
         first["scenarios"][1]["pair_id"]
     );
@@ -442,6 +460,19 @@ fn closed_study_rejects_prescribed_changes_and_pages_compartments() {
     valid["scenarios"] = json!([{"name":"base"},{"name":"changed","circuit_initial_volume_factor":1.01,"circuit_resistance_factor":1.05,"circuit_compliance_factor":1.05,"circuit_elastance_factor":1.05}]);
     let published = h.call("start_sensitivity_study", valid);
     let study = published["data"]["study_id"].as_str().unwrap();
+    let config = h.call(
+        "get_sensitivity_study_configuration",
+        json!({"twin_id":id,"study_id":study,"scenario_index":1}),
+    );
+    assert_eq!(config["data"]["name"], "changed");
+    assert!(
+        (config["data"]["configuration"]["circuit"]["initial_volumes_m3"][0]
+            .as_f64()
+            .unwrap()
+            - 0.000101)
+            .abs()
+            < 1e-14
+    );
     let frame = h.call("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":1,"scenario":"candidate","frame_index":0,"section":"compartments","limit":1}));
     let baseline = h.call("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":0,"scenario":"candidate","frame_index":0,"section":"compartments","limit":1}));
     let volume = frame["data"]["frame"]["compartments"][0]["volume_m3"]
@@ -519,7 +550,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
     .await;
     let discovered = recv(&mut reader).await;
     let tools = discovered["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 25);
+    assert_eq!(tools.len(), 26);
     let args = start(id);
     let tool = tools
         .iter()
@@ -541,6 +572,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
         ("get_sensitivity_study_status",json!({"twin_id":id})),
         ("get_sensitivity_study_result",json!({"twin_id":id,"study_id":study,"limit":1})),
         ("get_sensitivity_study_scenario",json!({"twin_id":id,"study_id":study,"scenario_index":1,"limit":1})),
+        ("get_sensitivity_study_configuration",json!({"twin_id":id,"study_id":study,"scenario_index":1})),
         ("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":1,"scenario":"baseline","frame_index":0,"section":"branches","limit":1})),
         ("release_sensitivity_study_result",json!({"twin_id":id,"study_id":study})),
     ].into_iter().enumerate() {

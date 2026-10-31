@@ -41,6 +41,7 @@ endpoints! {
     StudyCancel => (DELETE, "/v1/twins/{id}/study", true),
     StudyResult => (GET, "/v1/twins/{id}/study/result", true),
     StudyScenario => (GET, "/v1/twins/{id}/study/scenario", true),
+    StudyConfiguration => (GET, "/v1/twins/{id}/study/configuration", true),
     StudyFrames => (GET, "/v1/twins/{id}/study/frames", true),
     StudyRetry => (POST, "/v1/twins/{id}/study/retry", true),
     StudyRelease => (POST, "/v1/twins/{id}/study/release", true),

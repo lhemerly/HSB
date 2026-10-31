@@ -283,6 +283,13 @@ pub struct StudyScenarioQuery {
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct StudyConfigurationQuery {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+    pub scenario_index: usize,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct StudyFrameQuery {
     pub twin_id: Uuid,
     pub study_id: Uuid,

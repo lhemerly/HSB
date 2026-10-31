@@ -10494,7 +10494,7 @@
         "openWorldHint": false,
         "readOnlyHint": false
       },
-      "description": "Run one to eight named matched 0D/1D scenarios under explicit bounded assumptions. Read hemo://study-policy and supply policy_ack=comparison-studies-v1; two to sixteen generalized cases and private associations are retained. Each pair has two separate run budgets. Boundary perturbations require matching prescribed flow or RCR boundaries; closed circuits accept assembly changes only. Cancellation can race with publication; reconcile study status before retrying. No clinical validity is claimed.",
+      "description": "Run one to eight named matched 0D/1D scenarios under explicit bounded assumptions. Read hemo://study-policy and supply policy_ack=comparison-studies-v1; two to sixteen generalized cases and private associations are retained. Each pair has two separate run budgets. Prescribed boundary and closed-circuit factors require matching targets. Cancellation can race with publication; reconcile study status before retrying. No clinical validity is claimed.",
       "inputSchema": {
         "$defs": {
           "BypassInput": {
@@ -12883,6 +12883,167 @@
             "anyOf": [
               {
                 "$ref": "#/$defs/StudyState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Export one scenario's potentially sensitive resolved numerical configuration for the exact published study. It excludes geometry, intervention inputs, solver build and results; protect and retain it separately.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "scenario_index": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "study_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "study_id",
+          "scenario_index"
+        ],
+        "title": "StudyConfigurationQuery",
+        "type": "object"
+      },
+      "name": "get_sensitivity_study_configuration",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "StudyConfiguration": {
+            "description": "Owner-visible, potentially sensitive assumptions for one published scenario.",
+            "properties": {
+              "configuration": true,
+              "name": {
+                "type": "string"
+              },
+              "pair_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "scenario_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "study_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "study_id",
+              "scenario_index",
+              "name",
+              "pair_id",
+              "configuration"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StudyConfiguration"
               },
               {
                 "type": "null"

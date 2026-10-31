@@ -5,7 +5,7 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 25] = [
+pub const NAMES: [&str; 26] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
@@ -31,6 +31,7 @@ pub const NAMES: [&str; 25] = [
     "get_sensitivity_study_scenario",
     "get_sensitivity_study_frame",
     "release_sensitivity_study_result",
+    "get_sensitivity_study_configuration",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -137,6 +138,10 @@ pub fn tools() -> Vec<Value> {
             input::<inputs::StudyId>(),
             output::<hemo_service::study::StudyState>(),
         ),
+        (
+            input::<inputs::StudyConfigurationQuery>(),
+            output::<hemo_service::study::StudyConfiguration>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -156,7 +161,7 @@ pub fn tools() -> Vec<Value> {
         "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Results are sampled-window research outputs, not clinical predictions.",
         "Release the exact completed in-memory result after receipt, permitting another comparison. The two retained cases and private pair association are not deleted.",
         "Read one baseline or candidate saved frame, paged by branches or circuit compartments. Each page pins the exact pair, scenario, run and frame. Branch flows use branch orientation; compartment indices preserve circuit order. At most 100 records per page; no retention retry occurs.",
-        "Run one to eight named matched 0D/1D scenarios under explicit bounded assumptions. Read hemo://study-policy and supply policy_ack=comparison-studies-v1; two to sixteen generalized cases and private associations are retained. Each pair has two separate run budgets. Boundary perturbations require matching prescribed flow or RCR boundaries; closed circuits accept assembly changes only. Cancellation can race with publication; reconcile study status before retrying. No clinical validity is claimed.",
+        "Run one to eight named matched 0D/1D scenarios under explicit bounded assumptions. Read hemo://study-policy and supply policy_ack=comparison-studies-v1; two to sixteen generalized cases and private associations are retained. Each pair has two separate run budgets. Prescribed boundary and closed-circuit factors require matching targets. Cancellation can race with publication; reconcile study status before retrying. No clinical validity is claimed.",
         "Read the owner's study state, including the running job ID or pending/published study ID. The status read does not refresh the session lease.",
         "Request cooperative cancellation of the exact running study job ID. A stale ID cannot cancel a replacement; pending retention cannot be cancelled.",
         "Retry retention of the exact pending study ID without creating new identities. Recovery can occur in the background; reconcile status after a lost response.",
@@ -164,12 +169,13 @@ pub fn tools() -> Vec<Value> {
         "Read a bounded page of terminal outcomes and diagnostics for one indexed scenario in the exact published study.",
         "Read one indexed study pair's saved baseline or candidate frame, paged by branch or circuit compartment. At most 100 records per page; no retention retry occurs.",
         "Release the exact completed in-memory study result. Public cases and private associations remain durable.",
+        "Export one scenario's potentially sensitive resolved numerical configuration for the exact published study. It excludes geometry, intervention inputs, solver build and results; protect and retain it separately.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23),"destructiveHint":matches!(i,1|5|15|24),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23|25),"destructiveHint":matches!(i,1|5|15|24),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23|25),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {

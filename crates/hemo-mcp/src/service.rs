@@ -478,6 +478,30 @@ impl Service {
                 let input: StudyScenarioQuery = parse(arguments)?;
                 self.study_scenario(input)
             }
+            "get_sensitivity_study_configuration" => {
+                let input: StudyConfigurationQuery = parse(arguments)?;
+                let (result, receipt) =
+                    self.registry
+                        .read_study(input.twin_id, self.owner, input.study_id)?;
+                if input.scenario_index >= result.scenarios.len() {
+                    return Err(ToolError::invalid());
+                }
+                let record = hemo_service::study::StudyConfiguration::new(
+                    &result,
+                    &receipt,
+                    input.scenario_index,
+                )?;
+                let value = serde_json::to_value(record).map_err(|_| ToolError {
+                    code: "internal",
+                    message: "operation failed",
+                })?;
+                bounded_json(
+                    &value,
+                    self.options.export_bytes,
+                    "study configuration output bytes",
+                )?;
+                Ok(value)
+            }
             "get_sensitivity_study_frame" => {
                 let input: StudyFrameQuery = parse(arguments)?;
                 self.study_frame(input)
