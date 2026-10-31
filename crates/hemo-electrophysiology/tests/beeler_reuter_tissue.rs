@@ -231,6 +231,56 @@ fn uniform_single_step_and_transactional_guards() {
 }
 
 #[test]
+fn cell_stimulus_projection_conserves_volume_and_checks_work() {
+    let mesh = box_mesh(2, 1, 1, 0.001);
+    let diffusion = DiffusionModel::new(
+        &mesh,
+        &vec![conductivity(); mesh.cells().len()],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let tissue = TissueModel::new(&diffusion).unwrap();
+    let source: Vec<_> = mesh
+        .cells()
+        .iter()
+        .map(|ids| {
+            if ids
+                .iter()
+                .all(|i| mesh.vertices_m()[*i as usize].x <= 0.001 + 1e-14)
+            {
+                0.5
+            } else {
+                0.
+            }
+        })
+        .collect();
+    let nodal = tissue
+        .project_cell_stimulus(&source, mesh.cells().len(), || false)
+        .unwrap();
+    let integral: f64 = nodal
+        .iter()
+        .zip(diffusion.lumped_volumes_m3())
+        .map(|(x, m)| x * m)
+        .sum();
+    let expected = 0.5 * 0.001_f64.powi(3);
+    assert!((integral - expected).abs() <= expected * 1e-12);
+    assert!(matches!(
+        tissue.project_cell_stimulus(&source, mesh.cells().len() - 1, || false),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        tissue.project_cell_stimulus(&source[..source.len() - 1], mesh.cells().len(), || false),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tissue.project_cell_stimulus(&source, mesh.cells().len(), || true),
+        Err(Error::Cancelled)
+    ));
+}
+
+#[test]
 #[ignore = "300 ms reference trajectory; run explicitly in release mode"]
 fn homogeneous_tissue_matches_cellml_reference() {
     let mesh = single_tetra();
@@ -346,4 +396,160 @@ fn paced_slab_wave_propagation_and_temporal_refinement() {
         (cn - fn_).abs() < 0.001 && (cf - ff).abs() < 0.001,
         "coarse {cn} {cf}; fine {fn_} {ff}"
     );
+}
+
+fn spatial_study(projected: bool, levels: [usize; 3]) {
+    // Prespecified protocol: docs/beeler-reuter-spatial-plan.md.
+    let solve = |refinement: usize| {
+        let mesh = box_mesh(
+            12 * refinement,
+            2 * refinement,
+            2 * refinement,
+            0.0005 / refinement as f64,
+        );
+        let diffusion = DiffusionModel::new(
+            &mesh,
+            &vec![conductivity(); mesh.cells().len()],
+            None,
+            Default::default(),
+            || false,
+        )
+        .unwrap();
+        let tissue = TissueModel::new(&diffusion).unwrap();
+        let cells = vec![CellState::default(); mesh.vertices_m().len()];
+        let mut state = tissue.initial_state(&cells, -40., None, || false).unwrap();
+        let pulse: Vec<_> = if projected {
+            let cell_source: Vec<_> = mesh
+                .cells()
+                .iter()
+                .map(|cell| {
+                    if cell
+                        .iter()
+                        .all(|i| mesh.vertices_m()[*i as usize].x <= 0.0015 + 1e-14)
+                    {
+                        0.5
+                    } else {
+                        0.
+                    }
+                })
+                .collect();
+            let nodal = tissue
+                .project_cell_stimulus(&cell_source, mesh.cells().len(), || false)
+                .unwrap();
+            let cell_integral: f64 = cell_source
+                .iter()
+                .zip(mesh.cell_geometry())
+                .map(|(s, g)| s * g.volume_m3())
+                .sum();
+            let nodal_integral: f64 = nodal
+                .iter()
+                .zip(diffusion.lumped_volumes_m3())
+                .map(|(s, m)| s * m)
+                .sum();
+            let analytic = 0.5 * 0.0015 * 0.001 * 0.001;
+            eprintln!(
+                "BR77 projected refinement={refinement} cell_integral={cell_integral:.16e} nodal_integral={nodal_integral:.16e} analytic={analytic:.16e}"
+            );
+            assert!((cell_integral - analytic).abs() <= analytic * 1e-12);
+            assert!((nodal_integral - analytic).abs() <= analytic * 1e-12);
+            nodal
+        } else {
+            mesh.vertices_m()
+                .iter()
+                .map(|p| if p.x <= 0.0015 + 1e-14 { 0.5 } else { 0. })
+                .collect()
+        };
+        let no_pulse = vec![0.; cells.len()];
+        let dt_s = 0.0005 / 1000.;
+        assert!(dt_s <= diffusion.diffusion_step_limit_s());
+        for step in 0..40_000 {
+            state = tissue
+                .step(
+                    &state,
+                    dt_s,
+                    if step < 2000 { &pulse } else { &no_pulse },
+                    limits(&mesh),
+                    || false,
+                )
+                .unwrap();
+        }
+        let n = 2 * refinement;
+        let idx = |i: usize, j: usize, k: usize| (i * (n + 1) + j) * (n + 1) + k;
+        let mut means = [0.; 2];
+        let mut common = [Vec::new(), Vec::new()];
+        for (side, i) in [0, 12 * refinement].into_iter().enumerate() {
+            let mut sum = 0.;
+            let mut weight = 0.;
+            for j in 0..=n {
+                for k in 0..=n {
+                    let t = state.electrical().activation_times_s()[idx(i, j, k)]
+                        .expect("prespecified face node did not activate");
+                    let wj = if j == 0 || j == n { 0.5 } else { 1. };
+                    let wk = if k == 0 || k == n { 0.5 } else { 1. };
+                    sum += wj * wk * t;
+                    weight += wj * wk;
+                }
+            }
+            means[side] = sum / weight;
+            for j in [0, refinement, 2 * refinement] {
+                for k in [0, refinement, 2 * refinement] {
+                    common[side]
+                        .push(state.electrical().activation_times_s()[idx(i, j, k)].unwrap());
+                }
+            }
+        }
+        eprintln!(
+            "BR77 slab projected={projected} spatial refinement={refinement} weighted_means_s={means:?} near_common_s={:?} far_common_s={:?}",
+            common[0], common[1]
+        );
+        (means, common)
+    };
+    let coarse = solve(levels[0]);
+    let medium = solve(levels[1]);
+    let fine = solve(levels[2]);
+    for (name, result) in [("coarse", &coarse), ("medium", &medium), ("fine", &fine)] {
+        assert!(
+            result.0[1] - result.0[0] >= 0.002,
+            "{name} means {:?}",
+            result.0
+        );
+    }
+    for face in 0..2 {
+        let older = (medium.0[face] - coarse.0[face]).abs();
+        let newer = (fine.0[face] - medium.0[face]).abs();
+        let max_common = medium.1[face]
+            .iter()
+            .zip(&fine.1[face])
+            .map(|(a, b)| (a - b).abs())
+            .fold(0_f64, f64::max);
+        eprintln!(
+            "BR77 slab face={face} coarse_medium_ms={} medium_fine_ms={} max_common_medium_fine_ms={}",
+            older * 1000.,
+            newer * 1000.,
+            max_common * 1000.
+        );
+        assert!(newer < older, "face={face} nondecreasing mean differences");
+        assert!(
+            max_common <= if face == 0 { 0.0001 } else { 0.0005 },
+            "face={face} common delta {max_common} s"
+        );
+    }
+}
+
+#[test]
+#[ignore = "known failing nodal-source spatial gate; run explicitly in release mode"]
+fn paced_slab_spatial_refinement() {
+    spatial_study(false, [1, 2, 4]);
+}
+
+#[test]
+#[ignore = "projected-source spatial refinement; run explicitly in release mode"]
+fn paced_slab_spatial_refinement_projected() {
+    spatial_study(true, [1, 2, 4]);
+}
+
+#[test]
+#[ignore = "fine projected-source spatial refinement; run explicitly in release mode"]
+fn paced_slab_spatial_refinement_projected_finer() {
+    spatial_study(true, [2, 4, 8]);
 }

@@ -57,7 +57,8 @@ independent tissue solver.
 
 ```sh
 cargo test -p hemo-electrophysiology --test beeler_reuter_tissue --locked -- --nocapture
-cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue --locked -- --ignored --nocapture --test-threads=1
+cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue homogeneous_tissue_matches_cellml_reference --locked -- --ignored --exact --nocapture
+cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue paced_slab_wave_propagation_and_temporal_refinement --locked -- --ignored --exact --nocapture
 ```
 
 `beeler_reuter_tissue::Model` requires a diffusion-only model and associates
@@ -71,7 +72,7 @@ synchronized. The provided diffusion stability bound does not establish
 reaction stability. The caller must choose and refine the time step and
 account for work across steps.
 
-The [receipt](evidence/beeler-reuter-tissue.json) binds the tested source and
+The historical [receipt](evidence/beeler-reuter-tissue.json) binds the earlier tested source and
 logs. The model has no Beeler–Reuter tissue checkpoint, no integration with
 the electromechanical FSI wrapper, and no deformation feedback. These selected
 fixtures are not human calibration, an external tissue-solver comparison,

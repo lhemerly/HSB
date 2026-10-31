@@ -38,6 +38,68 @@ impl<'a, 'm> Model<'a, 'm> {
         Ok(Self { diffusion })
     }
 
+    /// Project a piecewise-constant current density per tetrahedron to nodal
+    /// rates using the same lumped volumes as the diffusion model. This
+    /// preserves the discrete volume integral, subject to floating-point error.
+    pub fn project_cell_stimulus(
+        &self,
+        cell_stimulus_ua_mm2: &[f64],
+        maximum_cell_applications: usize,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Vec<f64>> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let mesh = self.diffusion.mesh();
+        if maximum_cell_applications == 0
+            || cell_stimulus_ua_mm2.len() != mesh.cells().len()
+            || cell_stimulus_ua_mm2.iter().any(|x| !x.is_finite())
+        {
+            return Err(Error::InvalidInput("Beeler–Reuter cell stimulus"));
+        }
+        if mesh.cells().len() > maximum_cell_applications {
+            return Err(Error::ResourceLimit(
+                "Beeler–Reuter stimulus projection work",
+            ));
+        }
+        let mut projected = vec![0.0; mesh.vertices_m().len()];
+        for (i, ((ids, geometry), source)) in mesh
+            .cells()
+            .iter()
+            .zip(mesh.cell_geometry())
+            .zip(cell_stimulus_ua_mm2)
+            .enumerate()
+        {
+            if i % 1024 == 0 && cancelled() {
+                return Err(Error::Cancelled);
+            }
+            let load = geometry.volume_m3() * source / 4.0;
+            if !load.is_finite() {
+                return Err(Error::Numerical("Beeler–Reuter stimulus projection"));
+            }
+            for id in ids {
+                projected[*id as usize] += load;
+            }
+        }
+        for (i, (value, mass)) in projected
+            .iter_mut()
+            .zip(self.diffusion.lumped_volumes_m3())
+            .enumerate()
+        {
+            if i % 4096 == 0 && cancelled() {
+                return Err(Error::Cancelled);
+            }
+            *value /= mass;
+            if !value.is_finite() {
+                return Err(Error::Numerical("Beeler–Reuter stimulus projection"));
+            }
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(projected)
+    }
+
     /// Voltage and gate initial values are supplied per mesh vertex. Activation
     /// threshold and optional reset are expressed in mV; refractory time is s.
     pub fn initial_state<'t>(
