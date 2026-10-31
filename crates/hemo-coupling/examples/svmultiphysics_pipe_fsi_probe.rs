@@ -235,7 +235,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if args[4] == "step" {
         eprintln!("preflight passed; beginning coupled step");
         let other = vec![[0.; 3]; fluid.vertices_m().len()];
-        let step = tetra_p2_fsi::trial_hyperelastic_step_diagnostic(
+        let step = tetra_p2_fsi::trial_hyperelastic_step_inspected(
             &interface,
             &old_fluid,
             &old_solid,
@@ -260,6 +260,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     o.displacement_tolerance_m,
                     o.wall_velocity_mismatch_m_s,
                     o.pressure_iteration_change_pa
+                );
+                Ok(())
+            },
+            |s| {
+                let scale = (s.initial_kinetic_energy_j + s.initial_strain_energy_j)
+                    .abs()
+                    .max((s.final_kinetic_energy_j + s.final_strain_energy_j).abs())
+                    .max(s.external_work_j.abs());
+                let limit = 1e-8_f64.max(1e-3 * scale);
+                eprintln!(
+                    "solid_trial={} energy_residual={:.12e} energy_limit={:.12e} kinetic={:.12e} strain={:.12e} work={:.12e} free_residual={:.12e}",
+                    s.iteration,
+                    s.energy_residual_j,
+                    limit,
+                    s.final_kinetic_energy_j,
+                    s.final_strain_energy_j,
+                    s.external_work_j,
+                    s.free_residual_norm_n
                 );
                 Ok(())
             },

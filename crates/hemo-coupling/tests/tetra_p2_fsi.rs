@@ -279,6 +279,33 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     ));
     assert_eq!(old_solid.time_s(), 0.0);
     assert_eq!(old_fluid.time_s(), 0.0);
+    let mut rejected_energy = Vec::new();
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            Options {
+                structural_acceptance: hemo_mechanics::dynamics::Acceptance {
+                    relative_energy_residual: 0.0,
+                    absolute_energy_residual_j: 0.0,
+                },
+                ..options
+            },
+            |_| Ok(()),
+            |s| {
+                rejected_energy.push(s);
+                Ok(())
+            },
+            || false,
+        ),
+        Err(Error::Numerical("hyperelastic dynamic energy acceptance"))
+    ));
+    assert_eq!(rejected_energy.len(), 1);
+    assert_ne!(rejected_energy[0].energy_residual_j, 0.0);
+    assert_eq!(old_solid.time_s(), 0.0);
     let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
     let mut trace_runs = Vec::new();
     for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
@@ -286,7 +313,8 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         first_input.old_port_pressure_pa =
             (scheme == TimeScheme::Midpoint).then_some(zero_pressure.as_slice());
         let mut observations = Vec::new();
-        let step = tetra_p2_fsi::trial_hyperelastic_step_diagnostic(
+        let mut solid_observations = Vec::new();
+        let step = tetra_p2_fsi::trial_hyperelastic_step_inspected(
             &interface,
             &old_fluid,
             &old_solid,
@@ -300,10 +328,20 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                 observations.push((observation.iteration, observation.check));
                 Ok(())
             },
+            |observation| {
+                solid_observations.push(observation);
+                Ok(())
+            },
             || false,
         )
         .unwrap();
         assert_eq!(observations.len(), step.diagnostics().iterations);
+        assert_eq!(solid_observations.len(), step.diagnostics().iterations);
+        assert!(
+            solid_observations
+                .iter()
+                .all(|s| s.energy_residual_j.is_finite())
+        );
         assert_eq!(
             observations.last().unwrap().1,
             tetra_p2_fsi::IterationCheck::KinematicsPassed

@@ -32,6 +32,21 @@ use crate::{
 // Internal abstraction lets both solid models use the same FSI iteration,
 // geometry, load, work, and acceptance checks. Public legacy checkpoint and
 // circulation types remain bound to the original small-strain state.
+/// Structural trial diagnostics before the energy-acceptance decision.
+/// This observation does not expose or commit the candidate state.
+#[derive(Debug, Clone, Copy)]
+pub struct SolidTrialObservation {
+    pub iteration: usize,
+    pub energy_residual_j: f64,
+    pub initial_kinetic_energy_j: f64,
+    pub final_kinetic_energy_j: f64,
+    pub initial_strain_energy_j: f64,
+    pub final_strain_energy_j: f64,
+    pub external_work_j: f64,
+    pub free_residual_norm_n: f64,
+}
+type SolidTrialObserver<'o> = dyn FnMut(SolidTrialObservation) -> Result<()> + 'o;
+
 trait CoupledSolid: Clone {
     fn mesh(&self) -> &TetrahedralMesh;
     fn maximum_step_cell_applications(&self) -> usize;
@@ -46,6 +61,8 @@ trait CoupledSolid: Clone {
         dt: f64,
         force: &[[f64; 3]],
         acceptance: Acceptance,
+        iteration: usize,
+        observe: &mut SolidTrialObserver<'_>,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<(Self, f64)>;
 }
@@ -80,10 +97,23 @@ impl CoupledSolid for dynamics::State<'_, '_> {
         dt: f64,
         force: &[[f64; 3]],
         acceptance: Acceptance,
+        iteration: usize,
+        observe: &mut SolidTrialObserver<'_>,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<(Self, f64)> {
         let trial = self.trial_step(dt, force, cancelled)?;
-        let energy = trial.diagnostics().energy_residual_j;
+        let d = trial.diagnostics();
+        let energy = d.energy_residual_j;
+        observe(SolidTrialObservation {
+            iteration,
+            energy_residual_j: energy,
+            initial_kinetic_energy_j: d.initial_kinetic_energy_j,
+            final_kinetic_energy_j: d.final_kinetic_energy_j,
+            initial_strain_energy_j: d.initial_strain_energy_j,
+            final_strain_energy_j: d.final_strain_energy_j,
+            external_work_j: d.external_work_j,
+            free_residual_norm_n: d.free_residual_norm_n,
+        })?;
         Ok((trial.commit(acceptance)?, energy))
     }
 }
@@ -118,10 +148,23 @@ impl CoupledSolid for finite_dynamics::State<'_, '_> {
         dt: f64,
         force: &[[f64; 3]],
         acceptance: Acceptance,
+        iteration: usize,
+        observe: &mut SolidTrialObserver<'_>,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<(Self, f64)> {
         let trial = self.trial_step(dt, force, cancelled)?;
-        let energy = trial.diagnostics().energy_residual_j;
+        let d = trial.diagnostics();
+        let energy = d.energy_residual_j;
+        observe(SolidTrialObservation {
+            iteration,
+            energy_residual_j: energy,
+            initial_kinetic_energy_j: d.initial_kinetic_energy_j,
+            final_kinetic_energy_j: d.final_kinetic_energy_j,
+            initial_strain_energy_j: d.initial_strain_energy_j,
+            final_strain_energy_j: d.final_strain_energy_j,
+            external_work_j: d.external_work_j,
+            free_residual_norm_n: d.free_residual_norm_n,
+        })?;
         let acceptance = finite_dynamics::Acceptance {
             relative_energy_residual: acceptance.relative_energy_residual,
             absolute_energy_residual_j: acceptance.absolute_energy_residual_j,
@@ -1246,6 +1289,7 @@ pub fn trial_hyperelastic_step<'body, 'mesh>(
         inputs,
         options,
         None,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1275,6 +1319,39 @@ pub fn trial_hyperelastic_step_diagnostic<'body, 'mesh>(
         inputs,
         options,
         Some(&mut observe),
+        None,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
+/// Observe both tentative coupling iterates and structural trial diagnostics.
+/// The structural callback runs before energy acceptance, even when that
+/// acceptance subsequently fails. Callback effects are not rolled back.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_step_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    mut observe_solid: impl FnMut(SolidTrialObservation) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        Some(&mut observe_solid),
         cancelled,
     )?;
     if history.is_some() {
@@ -1624,7 +1701,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<(Step<'body, 'mesh>, Option<ObjectiveResult<'i, 'm>>)> {
     let (raw, history) = trial_with_interface_core(
-        interface, old_fluid, old_solid, dt, inputs, options, observe, cancelled,
+        interface, old_fluid, old_solid, dt, inputs, options, observe, None, cancelled,
     )?;
     Ok((raw.into(), history))
 }
@@ -1638,6 +1715,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     inputs: Inputs<'_>,
     options: Options,
     mut observe: Option<&mut IterationObserver<'_>>,
+    mut observe_solid: Option<&mut SolidTrialObserver<'_>>,
     cancelled: impl Fn() -> bool,
 ) -> Result<(RawStep<S>, Option<ObjectiveResult<'i, 'm>>)> {
     if cancelled() {
@@ -2432,8 +2510,18 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
             .map(|(a, b)| std::array::from_fn(|k| a[k] + b[k]))
             .collect();
         check_vectors(&total, solid_n)?;
-        let (candidate, energy_residual) =
-            old_solid.advance(dt, &total, options.structural_acceptance, &cancelled)?;
+        let mut report_solid = |diagnostics| match observe_solid.as_deref_mut() {
+            Some(observer) => observer(diagnostics),
+            None => Ok(()),
+        };
+        let (candidate, energy_residual) = old_solid.advance(
+            dt,
+            &total,
+            options.structural_acceptance,
+            iteration,
+            &mut report_solid,
+            &cancelled,
+        )?;
         let mut residual = 0f64;
         for (a, b) in candidate.displacement_m().iter().zip(&guess) {
             for k in 0..3 {

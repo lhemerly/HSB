@@ -81,4 +81,6 @@ A [bounded coupled-probe plan](svmultiphysics-pipe-fsi-probe-plan.md) records
 the first attempt on these converted meshes and its remaining differences.
 Its [setup preflight](evidence/svmultiphysics-pipe-fsi-preflight.json) admits
 both meshes, 1,280 interface faces and 96 axial solid constraints; this does
-not establish that the coupled step converges.
+not establish that the coupled step converges. The [first coupled trial](evidence/svmultiphysics-pipe-fsi-first-attempt.json) did
+not converge: after its first fixed-point update, the second structural trial
+failed the declared energy acceptance check. No FSI step was accepted.
