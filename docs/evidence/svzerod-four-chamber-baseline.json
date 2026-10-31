@@ -1,0 +1,319 @@
+{
+  "artifacts_sha256": {
+    "fine-case.json": "d96c70dbc991a01694a586abf347e844e43b6450c1a8708b58cc629288ae35cb",
+    "fine.csv": "9d3e5622824bac31c6a100a9b136308ad056386b787f802ece71ed8e3dfccc2a",
+    "fine.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "published-case.json": "0d6f9042238764bda8a7c5fed4c306e485851f1aafdda7c178bb3818abd5c17c",
+    "published.csv": "9b4f7eaafa0241572e6430fb14acf18d86894736ff64afb12b720cf0f04e3cf0",
+    "published.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "base_commit": "26994195adabd1acec980642d39ac7d5ab05c7c0",
+  "checks": {
+    "all_final_cycle_endpoint_scaled_differences_le_0_02": true,
+    "all_time_refinement_scaled_differences_le_0_02": true,
+    "matching_refinement_times": true,
+    "published_reference_names_times_and_values": true,
+    "valve_flow_continuity": true
+  },
+  "checks_additional": {
+    "controlled_guards": "three tests passed; reference, time, refinement, endpoint, valve flow and nonfinite corruption rejected",
+    "module_identity_guard": "wrong module hash rejected before output creation",
+    "output_guard": "existing output directory rejected",
+    "python_compile": "both scripts compiled with CPython 3.14.7"
+  },
+  "external_module_sha256": "d95df5599ad50a3862a8b344524c006506b9eb5558d4f47814895cc305310eae",
+  "fields": {
+    "Vc:left_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 0.0,
+      "scale": 212.9217800880954,
+      "time_refinement_scaled_max": 9.363752580103844e-05
+    },
+    "Vc:left_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 1.817522188209786e-15,
+      "scale": 344.027496074076,
+      "time_refinement_scaled_max": 4.800042624419613e-05
+    },
+    "Vc:right_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 1.286371865255873e-14,
+      "scale": 243.0392114276045,
+      "time_refinement_scaled_max": 1.3656841280013908e-05
+    },
+    "Vc:right_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 9.292288662690513e-15,
+      "scale": 388.4465096477307,
+      "time_refinement_scaled_max": 1.0709370861623348e-05
+    },
+    "flow:J0:Lpul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 1.0837351699739402e-12,
+      "scale": 2059.441234129357,
+      "time_refinement_scaled_max": 0.0038527217156110773
+    },
+    "flow:J0:Rpul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 1.0837425015885378e-12,
+      "scale": 2059.4412341327893,
+      "time_refinement_scaled_max": 0.00385272171560457
+    },
+    "flow:J0a:pul_vein1": {
+      "fine_cycle_endpoint_scaled_difference": 6.892219736211131e-12,
+      "scale": 390.3613002884223,
+      "time_refinement_scaled_max": 4.0670278620150926e-05
+    },
+    "flow:J0b:pul_vein2": {
+      "fine_cycle_endpoint_scaled_difference": 6.8903267091736845e-12,
+      "scale": 390.36130029577004,
+      "time_refinement_scaled_max": 4.067027860089197e-05
+    },
+    "flow:J1:right_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 1.6174630149642684e-14,
+      "scale": 1194.8812574921026,
+      "time_refinement_scaled_max": 2.2492983935498928e-05
+    },
+    "flow:J2:sys_vein": {
+      "fine_cycle_endpoint_scaled_difference": 2.146149792458219e-15,
+      "scale": 794.5869257667106,
+      "time_refinement_scaled_max": 2.295007573782012e-05
+    },
+    "flow:J3:left_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 9.488576497533817e-15,
+      "scale": 1533.6246940886288,
+      "time_refinement_scaled_max": 0.0002566821808541469
+    },
+    "flow:Lpul_artery:J0b": {
+      "fine_cycle_endpoint_scaled_difference": 6.8903267091736845e-12,
+      "scale": 390.36130029577004,
+      "time_refinement_scaled_max": 4.067027860089197e-05
+    },
+    "flow:Rpul_artery:J0a": {
+      "fine_cycle_endpoint_scaled_difference": 6.892219736211131e-12,
+      "scale": 390.3613002884223,
+      "time_refinement_scaled_max": 4.0670278620150926e-05
+    },
+    "flow:aortic:sys_artery": {
+      "fine_cycle_endpoint_scaled_difference": 1.3210722754239706e-17,
+      "scale": 3832.202890387638,
+      "time_refinement_scaled_max": 0.0001715983175966691
+    },
+    "flow:left_atrium:mitral": {
+      "fine_cycle_endpoint_scaled_difference": 3.54055759655236e-15,
+      "scale": 2954.107872887981,
+      "time_refinement_scaled_max": 0.014871020782052588
+    },
+    "flow:left_ventricle:aortic": {
+      "fine_cycle_endpoint_scaled_difference": 1.3210722754239706e-17,
+      "scale": 3832.202890387638,
+      "time_refinement_scaled_max": 0.00017159831759663572
+    },
+    "flow:mitral:left_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 3.54055759655236e-15,
+      "scale": 2954.107872887981,
+      "time_refinement_scaled_max": 0.014871020782052569
+    },
+    "flow:pul_artery:J0": {
+      "fine_cycle_endpoint_scaled_difference": 3.665808201920548e-18,
+      "scale": 4118.882468262146,
+      "time_refinement_scaled_max": 0.0038527217156078047
+    },
+    "flow:pul_vein1:J3": {
+      "fine_cycle_endpoint_scaled_difference": 6.134312814791986e-11,
+      "scale": 766.8123470706784,
+      "time_refinement_scaled_max": 0.0002566821808746771
+    },
+    "flow:pul_vein2:J3": {
+      "fine_cycle_endpoint_scaled_difference": 6.132429925815001e-11,
+      "scale": 766.8123470179506,
+      "time_refinement_scaled_max": 0.00025668218083376484
+    },
+    "flow:pulmonary:pul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 3.665808201920548e-18,
+      "scale": 4118.882468262146,
+      "time_refinement_scaled_max": 0.0038527217156078047
+    },
+    "flow:right_atrium:tricuspid": {
+      "fine_cycle_endpoint_scaled_difference": 8.373888235791858e-15,
+      "scale": 2382.6494285968806,
+      "time_refinement_scaled_max": 0.0006138166961635846
+    },
+    "flow:right_ventricle:pulmonary": {
+      "fine_cycle_endpoint_scaled_difference": 3.665808201920548e-18,
+      "scale": 4118.882468262146,
+      "time_refinement_scaled_max": 0.00385272171560786
+    },
+    "flow:sys_artery:J2": {
+      "fine_cycle_endpoint_scaled_difference": 2.146149792458219e-15,
+      "scale": 794.5869257667106,
+      "time_refinement_scaled_max": 2.295007573782012e-05
+    },
+    "flow:sys_vein:J1": {
+      "fine_cycle_endpoint_scaled_difference": 1.6174630149642684e-14,
+      "scale": 1194.8812574921026,
+      "time_refinement_scaled_max": 2.2492983935498928e-05
+    },
+    "flow:tricuspid:right_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 8.373888235791858e-15,
+      "scale": 2382.6494285968806,
+      "time_refinement_scaled_max": 0.0006138166961635846
+    },
+    "pressure:J0:Lpul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 2.561298886506201e-16,
+      "scale": 227258.36965035702,
+      "time_refinement_scaled_max": 0.002977666149063896
+    },
+    "pressure:J0:Rpul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 2.561298886506201e-16,
+      "scale": 227258.36965035702,
+      "time_refinement_scaled_max": 0.002977666149063896
+    },
+    "pressure:J0a:pul_vein1": {
+      "fine_cycle_endpoint_scaled_difference": 1.10451801537048e-12,
+      "scale": 66783.57189841724,
+      "time_refinement_scaled_max": 1.7067114448597115e-05
+    },
+    "pressure:J0b:pul_vein2": {
+      "fine_cycle_endpoint_scaled_difference": 1.1063701367215602e-12,
+      "scale": 66783.57189844134,
+      "time_refinement_scaled_max": 1.706711444445092e-05
+    },
+    "pressure:J1:right_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 1.1105519576408865e-14,
+      "scale": 25551.469699440426,
+      "time_refinement_scaled_max": 0.00018337779005856436
+    },
+    "pressure:J2:sys_vein": {
+      "fine_cycle_endpoint_scaled_difference": 2.2145391455245638e-15,
+      "scale": 210274.57936284837,
+      "time_refinement_scaled_max": 2.2156119796779748e-05
+    },
+    "pressure:J3:left_atrium": {
+      "fine_cycle_endpoint_scaled_difference": 0.0,
+      "scale": 48648.738638675546,
+      "time_refinement_scaled_max": 0.00010679655765810033
+    },
+    "pressure:Lpul_artery:J0b": {
+      "fine_cycle_endpoint_scaled_difference": 1.1063701367215602e-12,
+      "scale": 66783.57189844134,
+      "time_refinement_scaled_max": 1.706711444455987e-05
+    },
+    "pressure:Rpul_artery:J0a": {
+      "fine_cycle_endpoint_scaled_difference": 1.10451801537048e-12,
+      "scale": 66783.57189841724,
+      "time_refinement_scaled_max": 1.7067114448597115e-05
+    },
+    "pressure:aortic:sys_artery": {
+      "fine_cycle_endpoint_scaled_difference": 1.718072466966898e-16,
+      "scale": 2413923.6963655143,
+      "time_refinement_scaled_max": 0.00016243414008034233
+    },
+    "pressure:left_atrium:mitral": {
+      "fine_cycle_endpoint_scaled_difference": 0.0,
+      "scale": 48648.738638675546,
+      "time_refinement_scaled_max": 0.00010679655765810033
+    },
+    "pressure:left_ventricle:aortic": {
+      "fine_cycle_endpoint_scaled_difference": 2.833501559610393e-17,
+      "scale": 2439440.948966577,
+      "time_refinement_scaled_max": 0.0001625235732107557
+    },
+    "pressure:mitral:left_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 2.833501559610393e-17,
+      "scale": 2439440.948966577,
+      "time_refinement_scaled_max": 0.0001625235732107557
+    },
+    "pressure:pul_artery:J0": {
+      "fine_cycle_endpoint_scaled_difference": 2.561298886506201e-16,
+      "scale": 227258.36965035702,
+      "time_refinement_scaled_max": 0.002977666149063896
+    },
+    "pressure:pul_vein1:J3": {
+      "fine_cycle_endpoint_scaled_difference": 0.0,
+      "scale": 48648.738638675546,
+      "time_refinement_scaled_max": 0.00010679655765810033
+    },
+    "pressure:pul_vein2:J3": {
+      "fine_cycle_endpoint_scaled_difference": 0.0,
+      "scale": 48648.738638675546,
+      "time_refinement_scaled_max": 0.00010679655765810033
+    },
+    "pressure:pulmonary:pul_artery": {
+      "fine_cycle_endpoint_scaled_difference": 2.561298886506201e-16,
+      "scale": 227258.36965035702,
+      "time_refinement_scaled_max": 0.002977666149063896
+    },
+    "pressure:right_atrium:tricuspid": {
+      "fine_cycle_endpoint_scaled_difference": 1.1105519576408865e-14,
+      "scale": 25551.469699440426,
+      "time_refinement_scaled_max": 0.00018337779005856436
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "fine_cycle_endpoint_scaled_difference": 5.892759457271979e-16,
+      "scale": 254662.73802733107,
+      "time_refinement_scaled_max": 0.0001472875660332624
+    },
+    "pressure:sys_artery:J2": {
+      "fine_cycle_endpoint_scaled_difference": 2.2837434938222063e-15,
+      "scale": 210274.57936284837,
+      "time_refinement_scaled_max": 2.2156119796779748e-05
+    },
+    "pressure:sys_vein:J1": {
+      "fine_cycle_endpoint_scaled_difference": 1.1105519576408865e-14,
+      "scale": 25551.469699440426,
+      "time_refinement_scaled_max": 0.00018337779005856436
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "fine_cycle_endpoint_scaled_difference": 5.892759457271979e-16,
+      "scale": 254662.73802733107,
+      "time_refinement_scaled_max": 0.0001472875660332624
+    }
+  },
+  "guard_log_sha256": "edb4e2159c923ea45a32656078835cdf531c3d7b414c670dd786978875cb0678",
+  "guard_script_sha256": "20bf6b88b1d5251501ff6b0c84fe6c1e1a2d4d51b23379720d0b103c55fbe083",
+  "limitations": [
+    "same-suite published output is regression evidence, not independent scientific validation",
+    "two time grids and one cycle-end comparison do not establish convergence or physiological accuracy",
+    "Heart did not run this published case; unequal chamber activation times and inertance are not supported by its current closed circuit",
+    "published wheel was not rebuilt independently from source; raw synthetic traces are retained outside checkout"
+  ],
+  "plan_sha256": "a0842bc6722a517f7a36526faea7c6be9e6c7db4b646f6e1e1059277e39cba27",
+  "published_case_sha256": "4a22fb645ea503e18950f14e30004ac135386e365ec299c96134db99ca9ce2b8",
+  "published_reference_failed_values": 0,
+  "published_reference_max_normalized_error": 4.599876489440426e-11,
+  "published_reference_max_time_error": 4.997180447219307e-11,
+  "published_reference_sha256": "0fd4a1d74c57794877f5f24b984d002e488908a3daaf7a9c134981d80b8eb6ad",
+  "python_version": "3.14.7",
+  "refinement_max_time_error": 1.7763568394002505e-15,
+  "runner_log_sha256": "f4a846d4ff94fcad98d4eb972ae3546737cd0338f330441bffb565f763d5c68d",
+  "schema": "heart-svzerod-four-chamber-baseline-v1",
+  "scope": "external solver regression and two-step sensitivity only; no Heart comparison or clinical validation",
+  "script_sha256": "eb585bcf5f85cb109507d06072d4d557c525f81eabd95b8a0a32748ade48cb32",
+  "source_commit": "62aecfece16302879257dc4b6a8a93ea19ebf19d",
+  "status": "passed",
+  "valves": {
+    "flow:left_atrium:mitral": {
+      "maximum_absolute_difference": 2.220446049250313e-16,
+      "maximum_time_difference": 0.0,
+      "other_endpoint": "flow:mitral:left_ventricle",
+      "passed": true,
+      "scale": 2954.107872887981
+    },
+    "flow:left_ventricle:aortic": {
+      "maximum_absolute_difference": 1.8189894035458565e-12,
+      "maximum_time_difference": 0.0,
+      "other_endpoint": "flow:aortic:sys_artery",
+      "passed": true,
+      "scale": 3831.657089592262
+    },
+    "flow:right_atrium:tricuspid": {
+      "maximum_absolute_difference": 1.1368683772161603e-13,
+      "maximum_time_difference": 0.0,
+      "other_endpoint": "flow:tricuspid:right_ventricle",
+      "passed": true,
+      "scale": 2382.3741877920866
+    },
+    "flow:right_ventricle:pulmonary": {
+      "maximum_absolute_difference": 4.547473508864641e-13,
+      "maximum_time_difference": 0.0,
+      "other_endpoint": "flow:pulmonary:pul_artery",
+      "passed": true,
+      "scale": 4118.832025348749
+    }
+  }
+}

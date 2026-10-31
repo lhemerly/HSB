@@ -23,6 +23,10 @@ a separate finer projected-source study passed its declared checks. An [independ
 is a candidate but has not been run; [Heart-side comparison traces](br77-slab-traces-plan.md)
 are available and passed a scoped two-time-step comparison on two meshes.
 Clinical validation also remains open.
+The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline.md)
+reproduced its published regression and passed a scoped two-step comparison.
+Its unequal activation timing and vessel inertance are not yet represented by
+Heart's closed circuit, so this is not a Heart cross-solver comparison.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or
