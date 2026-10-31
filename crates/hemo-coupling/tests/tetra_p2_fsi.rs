@@ -523,6 +523,34 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                     .all(|(a, b)| (a - b).abs() < 1e-9)
             );
             assert!(extended.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            let mut observed_iteration = 0;
+            let beyond_old_limit = tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                Options {
+                    maximum_iterations: 60,
+                    relaxation: 0.01,
+                    relaxation_strategy: tetra_p2_fsi::RelaxationStrategy::Fixed,
+                    absolute_displacement_tolerance_m: 1e-20,
+                    relative_displacement_tolerance: 0.0,
+                    ..extended_options
+                },
+                |o| {
+                    observed_iteration = o.iteration;
+                    if o.iteration == 51 {
+                        Err(Error::Cancelled)
+                    } else {
+                        Ok(())
+                    }
+                },
+                |_| Ok(()),
+                || false,
+            );
+            assert!(matches!(beyond_old_limit, Err(Error::Cancelled)));
+            assert_eq!(observed_iteration, 51);
             let filtered = tetra_p2_fsi::trial_hyperelastic_step(
                 &interface,
                 &old_fluid,

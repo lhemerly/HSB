@@ -11,6 +11,8 @@ The [test plan](hyperelastic-fsi-extended-iterations-plan.md) exercises an
 80-iteration allowance on a bounded coupled fixture, rejects insufficient
 aggregate work and an allowance above 100, checks cancellation and verifies
 that the old entry point still rejects 80. The full four-test coupling
-regression and a circulation-feature build pass. The fixture converges well
-before 80 iterations, so it does not establish full-pipe convergence, a
-successful 80-iteration run, external solver agreement or clinical validity.
+regression and a circulation-feature build pass. A separate deliberately
+under-relaxed fixture reached iteration 51 and was cancelled by its observer;
+it did not produce an accepted step. These checks do not establish full-pipe
+convergence, a successful 80-iteration run, external solver agreement or
+clinical validity.

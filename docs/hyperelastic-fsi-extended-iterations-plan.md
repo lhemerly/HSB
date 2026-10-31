@@ -19,3 +19,7 @@ is rejected, 101 is rejected, and the pre-existing entry point still rejects
 80. Run the matching FSI regression and formatting. This only extends a
 budgeted experimental standalone path; it does not imply mortar, circulation,
 checkpoint or clinical validation.
+
+A follow-up deliberately under-relaxes the bounded fixture and cancels from
+the observer at iteration 51. This verifies that the new loop crosses the
+old limit without claiming an accepted long step.
