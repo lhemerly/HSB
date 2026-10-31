@@ -40,6 +40,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("smooth") => true,
         _ => return Err("waveform must be triangle or smooth".into()),
     };
+    let extrapolate_flow = match std::env::args().nth(5).as_deref() {
+        None | Some("legacy") => false,
+        Some("extrapolated") => true,
+        _ => return Err("flow boundary must be legacy or extrapolated".into()),
+    };
     let tube = Tube::new(
         Length::new::<meter>(0.1),
         Area::new::<square_meter>(1e-4),
@@ -72,7 +77,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ..Default::default()
         },
     )?
-    .with_spatial_scheme(scheme)?;
+    .with_spatial_scheme(scheme)?
+    .with_extrapolated_prescribed_flow(extrapolate_flow)?;
     let inlet = |_: usize, t: f64| {
         let q = if smooth && (0. ..=0.1).contains(&t) {
             2.5e-7 * (1. - (2. * std::f64::consts::PI * t / 0.1).cos())
@@ -112,6 +118,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     if smooth {
         output["waveform"] = "smooth".into();
+    }
+    if extrapolate_flow {
+        output["flow_boundary"] = "extrapolated".into();
     }
     println!("{output}");
     Ok(())

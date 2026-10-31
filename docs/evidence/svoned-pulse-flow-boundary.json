@@ -1,0 +1,914 @@
+{
+  "base_commit": "0debab9164c8b6ffcf90e861b2e8b2d4f88596ac",
+  "comparison": {
+    "checks": {
+      "smooth-balance-100-0.0625": true,
+      "smooth-balance-200-0.0625": true,
+      "smooth-balance-400-0.0625": true,
+      "smooth-balance-800-0.0625": true,
+      "smooth-balance-800-0.125": true,
+      "smooth-mesh-100-200-flow": true,
+      "smooth-mesh-100-200-pressure": true,
+      "smooth-mesh-200-400-flow": true,
+      "smooth-mesh-200-400-pressure": true,
+      "smooth-mesh-400-800-flow": true,
+      "smooth-mesh-400-800-pressure": true,
+      "smooth-reference-100-flow": true,
+      "smooth-reference-100-pressure": true,
+      "smooth-reference-200-flow": true,
+      "smooth-reference-200-pressure": true,
+      "smooth-reference-400-flow": true,
+      "smooth-reference-400-pressure": true,
+      "smooth-reference-800-flow": true,
+      "smooth-reference-800-pressure": true,
+      "smooth-time-flow": true,
+      "smooth-time-pressure": true,
+      "triangle-balance-100-0.0625": true,
+      "triangle-balance-200-0.0625": true,
+      "triangle-balance-400-0.0625": true,
+      "triangle-balance-800-0.0625": true,
+      "triangle-balance-800-0.125": true,
+      "triangle-mesh-100-200-flow": true,
+      "triangle-mesh-100-200-pressure": false,
+      "triangle-mesh-200-400-flow": true,
+      "triangle-mesh-200-400-pressure": false,
+      "triangle-mesh-400-800-flow": true,
+      "triangle-mesh-400-800-pressure": false,
+      "triangle-native-100-flow_profile": true,
+      "triangle-native-100-heart_balance": true,
+      "triangle-native-100-native_inlet": true,
+      "triangle-native-100-native_solver": true,
+      "triangle-native-100-positive_areas": true,
+      "triangle-native-100-pressure_profile": true,
+      "triangle-native-100-rest_initial": true,
+      "triangle-native-100-sample_times": true,
+      "triangle-native-200-flow_profile": true,
+      "triangle-native-200-heart_balance": true,
+      "triangle-native-200-native_inlet": true,
+      "triangle-native-200-native_solver": true,
+      "triangle-native-200-positive_areas": true,
+      "triangle-native-200-pressure_profile": true,
+      "triangle-native-200-rest_initial": true,
+      "triangle-native-200-sample_times": true,
+      "triangle-native-400-flow_profile": true,
+      "triangle-native-400-heart_balance": true,
+      "triangle-native-400-native_inlet": true,
+      "triangle-native-400-native_solver": true,
+      "triangle-native-400-positive_areas": true,
+      "triangle-native-400-pressure_profile": true,
+      "triangle-native-400-rest_initial": true,
+      "triangle-native-400-sample_times": true,
+      "triangle-native-800-flow_profile": true,
+      "triangle-native-800-heart_balance": true,
+      "triangle-native-800-native_inlet": true,
+      "triangle-native-800-native_solver": true,
+      "triangle-native-800-positive_areas": true,
+      "triangle-native-800-pressure_profile": true,
+      "triangle-native-800-rest_initial": true,
+      "triangle-native-800-sample_times": true,
+      "triangle-reference-100-flow": true,
+      "triangle-reference-100-pressure": true,
+      "triangle-reference-200-flow": true,
+      "triangle-reference-200-pressure": true,
+      "triangle-reference-400-flow": true,
+      "triangle-reference-400-pressure": true,
+      "triangle-reference-800-flow": true,
+      "triangle-reference-800-pressure": true,
+      "triangle-time-flow": true,
+      "triangle-time-pressure": true
+    },
+    "heart_sha256": {
+      "smooth": {
+        "0": "0ef5a99e6aa02bf59820c624c2d698a0cd2034437527454b54b8e3b2f1087136",
+        "1": "52067c78b484f8fc54df5f44504715740b19fec0ee015ff15564fd02396e7a76",
+        "2": "b0c443bb6d54f85708abe086944fe301461ae90f49d41df031f01e5581392956",
+        "3": "019b700bca1e9c304909495278b3a20b452570f4cd54b0a5a12dfbc2c0d4f9b9",
+        "4": "1998113ae438d7eecc09dbc95c2a79ba3491b5ed710c05d39561369af0e2e2ce"
+      },
+      "triangle": {
+        "0": "a69a8cc3299deacc21424a2f65a11d4a8216d55a614eacdb6bbf6b2438ab55da",
+        "1": "399e4f32463c15a22cd98b0d8c0d91d143ab0355e59c7fe9a9cb7a4eea729673",
+        "2": "ba9f6e1c94a0f0915be9011e52efe3a9506be2bd6e4d54596e9c0e54830f2182",
+        "3": "2b533b0bbaae1872c9d29cf88ba312693b925819795749bff770ccf4bf9cea6a",
+        "4": "384d3596702e2f8f4ed259dde86fd0620c3d9b4e9a38e946e56ebf73c5602059"
+      }
+    },
+    "limitations": "Informed synthetic fixtures; linearized reference and sampled times; no general or clinical validation.",
+    "manifest_sha256": "d4951e22bdb8d4527bedee8465922c7054473459128bbf45c6ee0dcd7f9e5d36",
+    "old_smooth_400_800_pressure_pa": 0.018430286748601254,
+    "opt_in_status": "failed",
+    "original_triangle_checks": {
+      "original-sensitivity-100-200-flow": true,
+      "original-sensitivity-100-200-pressure": false,
+      "original-sensitivity-200-400-flow": true,
+      "original-sensitivity-200-400-pressure": false,
+      "original-sensitivity-400-800-pressure": false
+    },
+    "results": {
+      "smooth": {
+        "native": {},
+        "reference_errors": {
+          "100": {
+            "flow": {
+              "cell": 98,
+              "max_abs": 3.1336562345207415e-10,
+              "signed_error": 3.1336562345207415e-10,
+              "time_s": 0.075,
+              "x_m": 0.09850000000000002
+            },
+            "pressure": {
+              "cell": 0,
+              "max_abs": 0.027548039510254085,
+              "signed_error": 0.027548039510254085,
+              "time_s": 0.06,
+              "x_m": 0.0005
+            }
+          },
+          "200": {
+            "flow": {
+              "cell": 198,
+              "max_abs": 3.118660568477428e-10,
+              "signed_error": 3.118660568477428e-10,
+              "time_s": 0.08,
+              "x_m": 0.09925
+            },
+            "pressure": {
+              "cell": 0,
+              "max_abs": 0.027759839022925448,
+              "signed_error": 0.027759839022925448,
+              "time_s": 0.06,
+              "x_m": 0.00025
+            }
+          },
+          "400": {
+            "flow": {
+              "cell": 398,
+              "max_abs": 3.106102457698754e-10,
+              "signed_error": 3.106102457698754e-10,
+              "time_s": 0.08,
+              "x_m": 0.099625
+            },
+            "pressure": {
+              "cell": 0,
+              "max_abs": 0.027803637636830913,
+              "signed_error": 0.027803637636830913,
+              "time_s": 0.06,
+              "x_m": 0.000125
+            }
+          },
+          "800": {
+            "flow": {
+              "cell": 798,
+              "max_abs": 3.095143651752444e-10,
+              "signed_error": 3.095143651752444e-10,
+              "time_s": 0.08,
+              "x_m": 0.09981250000000001
+            },
+            "pressure": {
+              "cell": 0,
+              "max_abs": 0.027825017227538495,
+              "signed_error": 0.027825017227538495,
+              "time_s": 0.06,
+              "x_m": 6.25e-05
+            }
+          }
+        },
+        "spatial": {
+          "100-200": {
+            "flow_max_m3_s": 9.67044186402794e-11,
+            "flow_time_s": 0.065,
+            "flow_x_m": 0.09050000000000001,
+            "pressure_max_pa": 0.009565797517060104,
+            "pressure_time_s": 0.09,
+            "pressure_x_m": 0.09450000000000001
+          },
+          "200-400": {
+            "flow_max_m3_s": 3.421024492699447e-11,
+            "flow_time_s": 0.085,
+            "flow_x_m": 0.07075000000000001,
+            "pressure_max_pa": 0.0029486478296073537,
+            "pressure_time_s": 0.09,
+            "pressure_x_m": 0.08925000000000001
+          },
+          "400-800": {
+            "flow_max_m3_s": 1.3302585648213245e-11,
+            "flow_time_s": 0.085,
+            "flow_x_m": 0.071875,
+            "pressure_max_pa": 0.0010897363011963535,
+            "pressure_time_s": 0.1,
+            "pressure_x_m": 0.009375
+          }
+        },
+        "temporal": {
+          "flow_max_m3_s": 2.8036328363178134e-12,
+          "flow_time_s": 0.07,
+          "flow_x_m": 0.0999375,
+          "pressure_max_pa": 0.00022780251759035863,
+          "pressure_time_s": 0.07,
+          "pressure_x_m": 0.0999375
+        }
+      },
+      "triangle": {
+        "native": {
+          "100": {
+            "checks": {
+              "flow_profile": true,
+              "heart_balance": true,
+              "native_inlet": true,
+              "native_solver": true,
+              "positive_areas": true,
+              "pressure_profile": true,
+              "rest_initial": true,
+              "sample_times": true
+            },
+            "fixed_scales": {
+              "flow_m3_s": 5e-07,
+              "pressure_pa": 10.0
+            },
+            "flow_max_fixed_scale": 0.00795642930985875,
+            "heart_accepted_steps": 20492,
+            "heart_sum_absolute_volume_balance_m3": 6.778693114635777e-20,
+            "native_inlet_error_peak_scale": 6.48647802138e-13,
+            "native_wall_max_residual_pa": 3.331702309594675e-07,
+            "per_time": [
+              {
+                "flow_max_fixed_scale": 0.0,
+                "pressure_max_fixed_scale": 1.48029736617e-12,
+                "time_s": 0.0
+              },
+              {
+                "flow_max_fixed_scale": 0.0015684936856985997,
+                "pressure_max_fixed_scale": 0.006617254453262162,
+                "time_s": 0.005
+              },
+              {
+                "flow_max_fixed_scale": 0.0019852952436372738,
+                "pressure_max_fixed_scale": 0.008345813173147743,
+                "time_s": 0.01
+              },
+              {
+                "flow_max_fixed_scale": 0.0017309317223675302,
+                "pressure_max_fixed_scale": 0.009460900486887613,
+                "time_s": 0.015
+              },
+              {
+                "flow_max_fixed_scale": 0.0021455279579618938,
+                "pressure_max_fixed_scale": 0.009283136127479708,
+                "time_s": 0.02
+              },
+              {
+                "flow_max_fixed_scale": 0.0023977584836946592,
+                "pressure_max_fixed_scale": 0.009567311438432213,
+                "time_s": 0.025
+              },
+              {
+                "flow_max_fixed_scale": 0.002592713767939995,
+                "pressure_max_fixed_scale": 0.00988758663752396,
+                "time_s": 0.030000000000000002
+              },
+              {
+                "flow_max_fixed_scale": 0.0026410014275619633,
+                "pressure_max_fixed_scale": 0.010827742712964116,
+                "time_s": 0.035
+              },
+              {
+                "flow_max_fixed_scale": 0.0032442390244097883,
+                "pressure_max_fixed_scale": 0.007547256636357069,
+                "time_s": 0.04
+              },
+              {
+                "flow_max_fixed_scale": 0.0024888502905797104,
+                "pressure_max_fixed_scale": 0.01079573364936932,
+                "time_s": 0.045
+              },
+              {
+                "flow_max_fixed_scale": 0.0025710309062233253,
+                "pressure_max_fixed_scale": 0.011023746802732593,
+                "time_s": 0.049999999999999996
+              },
+              {
+                "flow_max_fixed_scale": 0.003533917962371889,
+                "pressure_max_fixed_scale": 0.015567321017898195,
+                "time_s": 0.05499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.004471298214769634,
+                "pressure_max_fixed_scale": 0.01884626462057275,
+                "time_s": 0.05999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.003695391588696233,
+                "pressure_max_fixed_scale": 0.021649072882356003,
+                "time_s": 0.06499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.004283176023441706,
+                "pressure_max_fixed_scale": 0.018768207681301517,
+                "time_s": 0.06999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.004405282040879302,
+                "pressure_max_fixed_scale": 0.018644836802490163,
+                "time_s": 0.075
+              },
+              {
+                "flow_max_fixed_scale": 0.0045117029706014606,
+                "pressure_max_fixed_scale": 0.01818934363522704,
+                "time_s": 0.08
+              },
+              {
+                "flow_max_fixed_scale": 0.004352568215378754,
+                "pressure_max_fixed_scale": 0.01838681605196415,
+                "time_s": 0.085
+              },
+              {
+                "flow_max_fixed_scale": 0.00795642930985875,
+                "pressure_max_fixed_scale": 0.010151257750293352,
+                "time_s": 0.09000000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.00404149922719189,
+                "pressure_max_fixed_scale": 0.01548973488143438,
+                "time_s": 0.09500000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.003923237702072929,
+                "pressure_max_fixed_scale": 0.015885089505233117,
+                "time_s": 0.10000000000000002
+              }
+            ],
+            "pressure_max_fixed_scale": 0.021649072882356003
+          },
+          "200": {
+            "checks": {
+              "flow_profile": true,
+              "heart_balance": true,
+              "native_inlet": true,
+              "native_solver": true,
+              "positive_areas": true,
+              "pressure_profile": true,
+              "rest_initial": true,
+              "sample_times": true
+            },
+            "fixed_scales": {
+              "flow_m3_s": 5e-07,
+              "pressure_pa": 10.0
+            },
+            "flow_max_fixed_scale": 0.0033332268155664875,
+            "heart_accepted_steps": 41109,
+            "heart_sum_absolute_volume_balance_m3": 1.4110359885337148e-19,
+            "native_inlet_error_peak_scale": 6.48647802138e-13,
+            "native_wall_max_residual_pa": 3.332569744607383e-07,
+            "per_time": [
+              {
+                "flow_max_fixed_scale": 0.0,
+                "pressure_max_fixed_scale": 1.48029736617e-12,
+                "time_s": 0.0
+              },
+              {
+                "flow_max_fixed_scale": 0.0009856879046258797,
+                "pressure_max_fixed_scale": 0.004140804248413388,
+                "time_s": 0.005
+              },
+              {
+                "flow_max_fixed_scale": 0.0012585505038253636,
+                "pressure_max_fixed_scale": 0.005287921800446643,
+                "time_s": 0.01
+              },
+              {
+                "flow_max_fixed_scale": 0.0012520261559073513,
+                "pressure_max_fixed_scale": 0.005828372336065435,
+                "time_s": 0.015
+              },
+              {
+                "flow_max_fixed_scale": 0.0014609394860599367,
+                "pressure_max_fixed_scale": 0.006246063239496636,
+                "time_s": 0.02
+              },
+              {
+                "flow_max_fixed_scale": 0.001612328138376861,
+                "pressure_max_fixed_scale": 0.0067879510006847,
+                "time_s": 0.025
+              },
+              {
+                "flow_max_fixed_scale": 0.0017080108822862081,
+                "pressure_max_fixed_scale": 0.007418109525165662,
+                "time_s": 0.030000000000000002
+              },
+              {
+                "flow_max_fixed_scale": 0.0018746787963642621,
+                "pressure_max_fixed_scale": 0.007727625856587039,
+                "time_s": 0.035
+              },
+              {
+                "flow_max_fixed_scale": 0.0017955692618538267,
+                "pressure_max_fixed_scale": 0.007866284509838284,
+                "time_s": 0.04
+              },
+              {
+                "flow_max_fixed_scale": 0.0017914143481236715,
+                "pressure_max_fixed_scale": 0.007865755580296608,
+                "time_s": 0.045
+              },
+              {
+                "flow_max_fixed_scale": 0.0018626705712625668,
+                "pressure_max_fixed_scale": 0.008265050756561365,
+                "time_s": 0.049999999999999996
+              },
+              {
+                "flow_max_fixed_scale": 0.002647178801908135,
+                "pressure_max_fixed_scale": 0.010648085124532792,
+                "time_s": 0.05499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.003184770307279252,
+                "pressure_max_fixed_scale": 0.013099856583913817,
+                "time_s": 0.05999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.003019981045636832,
+                "pressure_max_fixed_scale": 0.013447379921052226,
+                "time_s": 0.06499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0031335911198929665,
+                "pressure_max_fixed_scale": 0.01349162510001003,
+                "time_s": 0.06999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0032178032643486293,
+                "pressure_max_fixed_scale": 0.013743764645168355,
+                "time_s": 0.075
+              },
+              {
+                "flow_max_fixed_scale": 0.0032282205093537453,
+                "pressure_max_fixed_scale": 0.014032929509669324,
+                "time_s": 0.08
+              },
+              {
+                "flow_max_fixed_scale": 0.0033332268155664875,
+                "pressure_max_fixed_scale": 0.013666734316093221,
+                "time_s": 0.085
+              },
+              {
+                "flow_max_fixed_scale": 0.0031996707614144115,
+                "pressure_max_fixed_scale": 0.012167716961186504,
+                "time_s": 0.09000000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.0029153948219362313,
+                "pressure_max_fixed_scale": 0.012439429210370823,
+                "time_s": 0.09500000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.0028973811655319186,
+                "pressure_max_fixed_scale": 0.012464300029122683,
+                "time_s": 0.10000000000000002
+              }
+            ],
+            "pressure_max_fixed_scale": 0.014032929509669324
+          },
+          "400": {
+            "checks": {
+              "flow_profile": true,
+              "heart_balance": true,
+              "native_inlet": true,
+              "native_solver": true,
+              "positive_areas": true,
+              "pressure_profile": true,
+              "rest_initial": true,
+              "sample_times": true
+            },
+            "fixed_scales": {
+              "flow_m3_s": 5e-07,
+              "pressure_pa": 10.0
+            },
+            "flow_max_fixed_scale": 0.0030244471124336926,
+            "heart_accepted_steps": 82326,
+            "heart_sum_absolute_volume_balance_m3": 2.1772068411079535e-19,
+            "native_inlet_error_peak_scale": 6.48647802138e-13,
+            "native_wall_max_residual_pa": 3.3325599280153995e-07,
+            "per_time": [
+              {
+                "flow_max_fixed_scale": 0.0,
+                "pressure_max_fixed_scale": 1.48029736617e-12,
+                "time_s": 0.0
+              },
+              {
+                "flow_max_fixed_scale": 0.000757933744236792,
+                "pressure_max_fixed_scale": 0.0031837850112021436,
+                "time_s": 0.005
+              },
+              {
+                "flow_max_fixed_scale": 0.00106808413801326,
+                "pressure_max_fixed_scale": 0.0044877933191527315,
+                "time_s": 0.01
+              },
+              {
+                "flow_max_fixed_scale": 0.0011745551538407803,
+                "pressure_max_fixed_scale": 0.004893990214287713,
+                "time_s": 0.015
+              },
+              {
+                "flow_max_fixed_scale": 0.0013385764865426668,
+                "pressure_max_fixed_scale": 0.00574887903805994,
+                "time_s": 0.02
+              },
+              {
+                "flow_max_fixed_scale": 0.0014625584776775894,
+                "pressure_max_fixed_scale": 0.006690909305448756,
+                "time_s": 0.025
+              },
+              {
+                "flow_max_fixed_scale": 0.0016764930736691914,
+                "pressure_max_fixed_scale": 0.007042098024091281,
+                "time_s": 0.030000000000000002
+              },
+              {
+                "flow_max_fixed_scale": 0.0018360007578229782,
+                "pressure_max_fixed_scale": 0.007577562341530975,
+                "time_s": 0.035
+              },
+              {
+                "flow_max_fixed_scale": 0.0017709117638547002,
+                "pressure_max_fixed_scale": 0.0073093030930853065,
+                "time_s": 0.04
+              },
+              {
+                "flow_max_fixed_scale": 0.0018157343416850796,
+                "pressure_max_fixed_scale": 0.007841534378502235,
+                "time_s": 0.045
+              },
+              {
+                "flow_max_fixed_scale": 0.001871128141836109,
+                "pressure_max_fixed_scale": 0.00850210675406995,
+                "time_s": 0.049999999999999996
+              },
+              {
+                "flow_max_fixed_scale": 0.0023280172371188813,
+                "pressure_max_fixed_scale": 0.009557101146050595,
+                "time_s": 0.05499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.002779268616903169,
+                "pressure_max_fixed_scale": 0.011324594158545231,
+                "time_s": 0.05999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0027465816336789866,
+                "pressure_max_fixed_scale": 0.010790214496005257,
+                "time_s": 0.06499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0027742984664887228,
+                "pressure_max_fixed_scale": 0.01189211676212878,
+                "time_s": 0.06999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0028686972302478645,
+                "pressure_max_fixed_scale": 0.012335479675925142,
+                "time_s": 0.075
+              },
+              {
+                "flow_max_fixed_scale": 0.0029952429870109248,
+                "pressure_max_fixed_scale": 0.012302989880960702,
+                "time_s": 0.08
+              },
+              {
+                "flow_max_fixed_scale": 0.0030244471124336926,
+                "pressure_max_fixed_scale": 0.012480601814450454,
+                "time_s": 0.085
+              },
+              {
+                "flow_max_fixed_scale": 0.00246856972543146,
+                "pressure_max_fixed_scale": 0.012461791582192117,
+                "time_s": 0.09000000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.002684028288782756,
+                "pressure_max_fixed_scale": 0.011492467813708296,
+                "time_s": 0.09500000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.002699375412984606,
+                "pressure_max_fixed_scale": 0.011587257549013519,
+                "time_s": 0.10000000000000002
+              }
+            ],
+            "pressure_max_fixed_scale": 0.012480601814450454
+          },
+          "800": {
+            "checks": {
+              "flow_profile": true,
+              "heart_balance": true,
+              "native_inlet": true,
+              "native_solver": true,
+              "positive_areas": true,
+              "pressure_profile": true,
+              "rest_initial": true,
+              "sample_times": true
+            },
+            "fixed_scales": {
+              "flow_m3_s": 5e-07,
+              "pressure_pa": 10.0
+            },
+            "flow_max_fixed_scale": 0.0030310706737683058,
+            "heart_accepted_steps": 164695,
+            "heart_sum_absolute_volume_balance_m3": 5.117430741895098e-19,
+            "native_inlet_error_peak_scale": 6.48647802138e-13,
+            "native_wall_max_residual_pa": 3.332906199915442e-07,
+            "per_time": [
+              {
+                "flow_max_fixed_scale": 0.0,
+                "pressure_max_fixed_scale": 1.48029736617e-12,
+                "time_s": 0.0
+              },
+              {
+                "flow_max_fixed_scale": 0.0008004732280381658,
+                "pressure_max_fixed_scale": 0.0033631001472593943,
+                "time_s": 0.005
+              },
+              {
+                "flow_max_fixed_scale": 0.0011677586175047718,
+                "pressure_max_fixed_scale": 0.004907134269307399,
+                "time_s": 0.01
+              },
+              {
+                "flow_max_fixed_scale": 0.0012845927940977326,
+                "pressure_max_fixed_scale": 0.005440994413140077,
+                "time_s": 0.015
+              },
+              {
+                "flow_max_fixed_scale": 0.0014931657407074312,
+                "pressure_max_fixed_scale": 0.006400025207114091,
+                "time_s": 0.02
+              },
+              {
+                "flow_max_fixed_scale": 0.0015774514242981358,
+                "pressure_max_fixed_scale": 0.007782347184017624,
+                "time_s": 0.025
+              },
+              {
+                "flow_max_fixed_scale": 0.0018817364337978242,
+                "pressure_max_fixed_scale": 0.007869744886793484,
+                "time_s": 0.030000000000000002
+              },
+              {
+                "flow_max_fixed_scale": 0.002054054944210533,
+                "pressure_max_fixed_scale": 0.008493481106600243,
+                "time_s": 0.035
+              },
+              {
+                "flow_max_fixed_scale": 0.001956030650508278,
+                "pressure_max_fixed_scale": 0.008091220520379538,
+                "time_s": 0.04
+              },
+              {
+                "flow_max_fixed_scale": 0.002037842713553251,
+                "pressure_max_fixed_scale": 0.008785784519709771,
+                "time_s": 0.045
+              },
+              {
+                "flow_max_fixed_scale": 0.0020892154498485032,
+                "pressure_max_fixed_scale": 0.009584808855257431,
+                "time_s": 0.049999999999999996
+              },
+              {
+                "flow_max_fixed_scale": 0.0024509486359516187,
+                "pressure_max_fixed_scale": 0.010200816388425783,
+                "time_s": 0.05499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.002485285415328908,
+                "pressure_max_fixed_scale": 0.010097389687540615,
+                "time_s": 0.05999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.0023150017296269363,
+                "pressure_max_fixed_scale": 0.009784462568295627,
+                "time_s": 0.06499999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.002454076211064452,
+                "pressure_max_fixed_scale": 0.010555972413172654,
+                "time_s": 0.06999999999999999
+              },
+              {
+                "flow_max_fixed_scale": 0.002555289649016657,
+                "pressure_max_fixed_scale": 0.01106889766052781,
+                "time_s": 0.075
+              },
+              {
+                "flow_max_fixed_scale": 0.0026802998619852437,
+                "pressure_max_fixed_scale": 0.011031216470378524,
+                "time_s": 0.08
+              },
+              {
+                "flow_max_fixed_scale": 0.0028122995654133506,
+                "pressure_max_fixed_scale": 0.012053391982195506,
+                "time_s": 0.085
+              },
+              {
+                "flow_max_fixed_scale": 0.002796443816030082,
+                "pressure_max_fixed_scale": 0.011080775010175504,
+                "time_s": 0.09000000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.002926001023347722,
+                "pressure_max_fixed_scale": 0.012014986023851837,
+                "time_s": 0.09500000000000001
+              },
+              {
+                "flow_max_fixed_scale": 0.0030310706737683058,
+                "pressure_max_fixed_scale": 0.012976557425619229,
+                "time_s": 0.10000000000000002
+              }
+            ],
+            "pressure_max_fixed_scale": 0.012976557425619229
+          }
+        },
+        "reference_errors": {
+          "100": {
+            "flow": {
+              "cell": 99,
+              "max_abs": 4.127025720521695e-09,
+              "signed_error": 4.127025720521695e-09,
+              "time_s": 0.09,
+              "x_m": 0.0995
+            },
+            "pressure": {
+              "cell": 85,
+              "max_abs": 0.28311842902112594,
+              "signed_error": -0.28311842902112594,
+              "time_s": 0.065,
+              "x_m": 0.0855
+            }
+          },
+          "200": {
+            "flow": {
+              "cell": 172,
+              "max_abs": 2.2711165218713395e-09,
+              "signed_error": -2.2711165218713395e-09,
+              "time_s": 0.09,
+              "x_m": 0.08625
+            },
+            "pressure": {
+              "cell": 68,
+              "max_abs": 0.1932258219773928,
+              "signed_error": -0.1932258219773928,
+              "time_s": 0.08,
+              "x_m": 0.03425
+            }
+          },
+          "400": {
+            "flow": {
+              "cell": 27,
+              "max_abs": 1.510355664291648e-09,
+              "signed_error": -1.510355664291648e-09,
+              "time_s": 0.1,
+              "x_m": 0.006875
+            },
+            "pressure": {
+              "cell": 297,
+              "max_abs": 0.12386328863056395,
+              "signed_error": -0.12386328863056395,
+              "time_s": 0.085,
+              "x_m": 0.074375
+            }
+          },
+          "800": {
+            "flow": {
+              "cell": 620,
+              "max_abs": 7.492445892448231e-10,
+              "signed_error": 7.492445892448231e-10,
+              "time_s": 0.085,
+              "x_m": 0.0775625
+            },
+            "pressure": {
+              "cell": 27,
+              "max_abs": 0.06240692464334463,
+              "signed_error": -0.06240692464334463,
+              "time_s": 0.1,
+              "x_m": 0.0034375
+            }
+          }
+        },
+        "spatial": {
+          "100-200": {
+            "flow_max_m3_s": 5.528896361065891e-09,
+            "flow_time_s": 0.09,
+            "flow_x_m": 0.0995,
+            "pressure_max_pa": 0.2500677145578223,
+            "pressure_time_s": 0.085,
+            "pressure_x_m": 0.061500000000000006
+          },
+          "200-400": {
+            "flow_max_m3_s": 1.9315261559288136e-09,
+            "flow_time_s": 0.09,
+            "flow_x_m": 0.09975000000000002,
+            "pressure_max_pa": 0.16904776063420002,
+            "pressure_time_s": 0.09,
+            "pressure_x_m": 0.08875
+          },
+          "400-800": {
+            "flow_max_m3_s": 1.2570568494850288e-09,
+            "flow_time_s": 0.085,
+            "flow_x_m": 0.073875,
+            "pressure_max_pa": 0.10591219815244313,
+            "pressure_time_s": 0.09,
+            "pressure_x_m": 0.086625
+          }
+        },
+        "temporal": {
+          "flow_max_m3_s": 2.0989719627942784e-11,
+          "flow_time_s": 0.09,
+          "flow_x_m": 0.0999375,
+          "pressure_max_pa": 0.0021664064616306877,
+          "pressure_time_s": 0.09,
+          "pressure_x_m": 0.0946875
+        }
+      }
+    },
+    "smooth_reduces_mesh_difference_by_half": true,
+    "status": "failed"
+  },
+  "limitations": [
+    "The opt-in failed all three triangle pressure mesh thresholds; original failures remain failed.",
+    "The physical reference is linearized and sampled at 21 times.",
+    "Extrapolation may amplify sharp-wave oscillations; robustness on general networks is unproven.",
+    "Clinical and patient-specific validation remain unperformed.",
+    "Raw run artifacts remain local."
+  ],
+  "local_artifacts_sha256": {
+    "svoned-pulse-flow-boundary-audit-prerun.sha256": "e3e06cef12bfe05288126c43fd17965c55380b79d4b18935424cdf4dc54ae2a4",
+    "svoned-pulse-flow-boundary-audit-tests.log": "3b0b0bff5124974fd01a3856315e8f09c9e8a7c4e8743b8aafaf87f7bd3dca4e",
+    "svoned-pulse-flow-boundary-audit-v1.json": "13ab27b42ed289f0389e305c0decf6bb6c5651d553fe264e36c040cbaa090890",
+    "svoned-pulse-flow-boundary-audit-v1.log": "6088bcb5e429793816b8fabb15f8e62b73ebda91640ec2bcb8e1958a9b7b091d",
+    "svoned-pulse-flow-boundary-build.log": "2818c5c57e70fcd5b7051c235b89de67f4d0fae977f3628ce958677369173799",
+    "svoned-pulse-flow-boundary-cargo-test.log": "b7cb8f6336966afc8a8111a43318a2525c010a1b682887fcf8bd6a8f51233eed",
+    "svoned-pulse-flow-boundary-clippy.log": "2cfe7ec7b8917a0bc7f5804e30ca38a8ad4c0af051d393ceffcc2e1aff693f59",
+    "svoned-pulse-flow-boundary-fmt-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-inputs-prerun.sha256": "3d973562e7ae475c33ad6ddfe03a085b550727578f92d7f9dc1380c6c507f064",
+    "svoned-pulse-flow-boundary-manifest-v1.json": "d4951e22bdb8d4527bedee8465922c7054473459128bbf45c6ee0dcd7f9e5d36",
+    "svoned-pulse-flow-boundary-plan-prerun.sha256": "cc12a2f9bb314f0cbddb63bd4852e73789f5b6905f904a912de622279296cbb1",
+    "svoned-pulse-flow-boundary-rust188.log": "3b7599d07779448f230c8de33305e91f9f7f729bd42604874f33bfc368c43873",
+    "svoned-pulse-flow-boundary-smooth-100-00625-v1.json": "0ef5a99e6aa02bf59820c624c2d698a0cd2034437527454b54b8e3b2f1087136",
+    "svoned-pulse-flow-boundary-smooth-100-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-smooth-200-00625-v1.json": "52067c78b484f8fc54df5f44504715740b19fec0ee015ff15564fd02396e7a76",
+    "svoned-pulse-flow-boundary-smooth-200-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-smooth-400-00625-v1.json": "b0c443bb6d54f85708abe086944fe301461ae90f49d41df031f01e5581392956",
+    "svoned-pulse-flow-boundary-smooth-400-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-smooth-800-00625-v1.json": "019b700bca1e9c304909495278b3a20b452570f4cd54b0a5a12dfbc2c0d4f9b9",
+    "svoned-pulse-flow-boundary-smooth-800-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-smooth-800-0125-v1.json": "1998113ae438d7eecc09dbc95c2a79ba3491b5ed710c05d39561369af0e2e2ce",
+    "svoned-pulse-flow-boundary-smooth-800-0125-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-smooth-legacy-replay.json": "14eaa64f3a1581556cebf444c261de7359a66f64fbd7f5f11222652dff9c914d",
+    "svoned-pulse-flow-boundary-transaction-tests.log": "c03468f7fe73f3c28af7152b89deb25b51a4d4ba21bae1dd2cd52ccba4be771a",
+    "svoned-pulse-flow-boundary-triangle-100-00625-v1.json": "a69a8cc3299deacc21424a2f65a11d4a8216d55a614eacdb6bbf6b2438ab55da",
+    "svoned-pulse-flow-boundary-triangle-100-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-triangle-200-00625-v1.json": "399e4f32463c15a22cd98b0d8c0d91d143ab0355e59c7fe9a9cb7a4eea729673",
+    "svoned-pulse-flow-boundary-triangle-200-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-triangle-400-00625-v1.json": "ba9f6e1c94a0f0915be9011e52efe3a9506be2bd6e4d54596e9c0e54830f2182",
+    "svoned-pulse-flow-boundary-triangle-400-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-triangle-800-00625-v1.json": "2b533b0bbaae1872c9d29cf88ba312693b925819795749bff770ccf4bf9cea6a",
+    "svoned-pulse-flow-boundary-triangle-800-00625-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-triangle-800-0125-v1.json": "384d3596702e2f8f4ed259dde86fd0620c3d9b4e9a38e946e56ebf73c5602059",
+    "svoned-pulse-flow-boundary-triangle-800-0125-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-flow-boundary-triangle-legacy-replay.json": "922bf0a2c4ff538456cadb036c828b5a93d57ec1e9e20ad26f7e74708ef7c31e",
+    "svoned-pulse-flow-boundary-unit-v1.log": "2c9057c31727886d6a4253d437f91c56467833d2f4ad387982cd3f259c57faf9",
+    "svoned-pulse-flow-boundary-unit-v2.log": "f2644b3b20eea645995709e093351d5d005928f7f2809baafe104286213193f1"
+  },
+  "preregistered_plan_sha256": "8842b9951dc64afa2670fd7ea03a78e29a2a83280408fe5eaab0430d8a2ae365",
+  "scope": "Experimental prescribed-flow extrapolation on two synthetic pulses; not clinical",
+  "source_sha256": {
+    "README.md": "e3255553d5de7384586d61df4e150fd9eed9d4d1432d1617837b083936ce62e9",
+    "crates/hemo-solver-1d/examples/svoned_pulse_tube.rs": "9be96b63f2b0b9cbab0123a6d2e061f33631d5579055a001c443b762cf70a9c7",
+    "crates/hemo-solver-1d/src/network.rs": "93cd19b5f9a1c58b31169e5a9e16cf5181c423ad5321440cc660d9fab717bfa1",
+    "crates/hemo-solver-1d/src/network/checkpoint.rs": "b8c13b79a3164ce9478407b79dac92922f6ad4502950ce27e70e4b17b68d28e4",
+    "crates/hemo-solver-1d/tests/flow_boundary_transaction.rs": "d34b5436458114d7bedc91d84136dfd2f8902574976179f758676e320a0c2b9d",
+    "crates/hemo-solver-1d/tests/network.rs": "92c2668027bfcffe99bb7614d9efb67febf72e1aef781cd8d99616284fb482d7",
+    "docs/evidence/svoned-pulse-800-refinement.json": "e4fa906298a610ab29068c4e9b41fd056c29ccd89953291ba3ce6f784154f39d",
+    "docs/evidence/svoned-pulse-linear-full-profile.json": "dbfe2160525b56daacb904598edb2f843e5f970e03dab02e598f81835b3fba9c",
+    "docs/evidence/svoned-pulse-smooth-diagnostic.json": "f541566058d5bbec42f7a9c61f9fd4707f07349d2384e54400fe53b5f2e2a029",
+    "docs/implementation-status.md": "9e24dce0149c48c8e443c9a5b7460dd5b71a549be12f6e02bcae16d0637c63d2",
+    "docs/svoned-pulse-flow-boundary-plan.md": "5b0a120e5829ec24ae24de7cac70ab7087795dfa769098bc87d4f961dca31b1d",
+    "scripts/audit_svoned_pulse.py": "0b24e3aac96c95a33e14c7f9fd515ea4bf1428a241d05cda50864342e9e866cf",
+    "scripts/audit_svoned_pulse_flow_boundary.py": "119f822c778d050f76e102364f817dc3ce5b822a1809598abe76b7f49b0cde4b",
+    "scripts/audit_svoned_pulse_heart_cfl.py": "8027c84de9f0956cb72b901ae22544978a26b62973fac8770e8f005c3d756a13",
+    "scripts/audit_svoned_pulse_space.py": "d476a709bafc35afd28733a830f9b6b6b24f929616c718d17e39394b6f410be5",
+    "scripts/test_svoned_pulse_flow_boundary_audit.py": "61bdc79402754228e025c7343d11df581cf3baf93876a12dbd7a2ab0ef425e84"
+  },
+  "verification": {
+    "audit_integrity_tests": "4 passed",
+    "cargo_clippy_all_targets_all_features": "passed with documented existing lint allowances",
+    "cargo_fmt_check": "passed",
+    "cargo_test_hemo_solver_1d_all_features": "passed",
+    "corrected_targeted_tests": "19 passed",
+    "initial_targeted_tests": "failed: four-cell fixture below eight-cell minimum",
+    "legacy_triangle_and_smooth_800": "byte-identical to prior outputs",
+    "p2_fsi_circulation_coupling_regression": "running; final result not yet known",
+    "postrun_transaction_and_layout_tests": "2 passed",
+    "rust_1_88_example_check": "passed"
+  }
+}

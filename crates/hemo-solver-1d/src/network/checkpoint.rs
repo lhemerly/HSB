@@ -34,10 +34,13 @@ impl Network {
     pub fn closed_checkpoint_layout(&self) -> Result<Vec<u8>> {
         self.checkpoint_closed()?;
         let mut out = Vec::new();
-        match self.spatial_scheme {
-            SpatialScheme::MacCormack => out.extend_from_slice(b"HEMO1DL1"),
-            SpatialScheme::LimitedFiniteVolume => out.extend_from_slice(b"HEMO1DL2"),
-            SpatialScheme::MonotonizedCentral => out.extend_from_slice(b"HEMO1DL3"),
+        match (self.spatial_scheme, self.extrapolate_prescribed_flow) {
+            (SpatialScheme::MacCormack, false) => out.extend_from_slice(b"HEMO1DL1"),
+            (SpatialScheme::LimitedFiniteVolume, false) => out.extend_from_slice(b"HEMO1DL2"),
+            (SpatialScheme::MonotonizedCentral, false) => out.extend_from_slice(b"HEMO1DL3"),
+            (SpatialScheme::MacCormack, true) => out.extend_from_slice(b"HEMO1DL4"),
+            (SpatialScheme::LimitedFiniteVolume, true) => out.extend_from_slice(b"HEMO1DL5"),
+            (SpatialScheme::MonotonizedCentral, true) => out.extend_from_slice(b"HEMO1DL6"),
         }
         let o = &self.options;
         put_f64(&mut out, o.cfl);

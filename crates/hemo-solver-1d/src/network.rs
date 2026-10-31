@@ -205,6 +205,7 @@ pub struct Network {
     time_seconds: f64,
     options: NetworkOptions,
     spatial_scheme: SpatialScheme,
+    extrapolate_prescribed_flow: bool,
 }
 
 /// Spatial discretization for a complete synchronized network.
@@ -316,6 +317,7 @@ impl Network {
             time_seconds: 0.0,
             options,
             spatial_scheme: SpatialScheme::MacCormack,
+            extrapolate_prescribed_flow: false,
         };
         network.validate_volume()?;
         Ok(network)
@@ -331,6 +333,17 @@ impl Network {
     }
     pub fn spatial_scheme(&self) -> SpatialScheme {
         self.spatial_scheme
+    }
+    /// Experimentally extrapolate the outgoing invariant for prescribed-flow
+    /// faces. Other prescribed boundary kinds retain their legacy semantics.
+    pub fn with_extrapolated_prescribed_flow(mut self, enabled: bool) -> Result<Self> {
+        if enabled && !self.options.extrapolate_characteristics {
+            return Err(Error::InvalidInput(
+                "flow extrapolation requires characteristic extrapolation",
+            ));
+        }
+        self.extrapolate_prescribed_flow = enabled;
+        Ok(self)
     }
     pub fn segments(&self) -> &[NetworkSegment] {
         &self.segments
@@ -681,8 +694,15 @@ impl Network {
                                         self.options.coupling,
                                     )?
                                 } else {
+                                    let interior = if self.extrapolate_prescribed_flow
+                                        && matches!(boundary, Boundary::Flow(_))
+                                    {
+                                        self.characteristic(port, states)?.interior.raw()
+                                    } else {
+                                        self.interior(port, states)
+                                    };
                                     segment.vessel.ghost(
-                                        self.interior(port, states),
+                                        interior,
                                         boundary,
                                         port.end == VesselEnd::Start,
                                     )?

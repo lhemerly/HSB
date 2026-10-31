@@ -853,3 +853,113 @@ fn limited_smooth_small_wave_converges_to_linear_travelling_solution() {
         );
     }
 }
+
+#[test]
+fn prescribed_flow_extrapolation_respects_both_outgoing_invariants() {
+    let t = tube(0.1, 1e-4, 0.004);
+    let cells = vec![
+        state(1.001e-4, 2e-7),
+        state(1.002e-4, 1e-7),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(0.999e-4, -1e-7),
+        state(0.998e-4, -2e-7),
+    ];
+    let segment = NetworkSegment::new(0, 0, 1, t, cells.clone()).unwrap();
+    let net = Network::new(
+        vec![segment],
+        vec![NetworkNode::External, NetworkNode::External],
+        Default::default(),
+    )
+    .unwrap()
+    .with_extrapolated_prescribed_flow(true)
+    .unwrap();
+    let given = |node, _| {
+        Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(
+            if node == 0 { 1.5e-7 } else { -1.5e-7 },
+        )))
+    };
+    let face = net.boundary_states(given).unwrap()[0];
+    for (port, end, adjacent, sign, q) in [
+        (face.start, cells[0], cells[1], -1., 1.5e-7),
+        (face.end, cells[7], cells[6], 1., -1.5e-7),
+    ] {
+        let invariant = |s: CellState| {
+            s.flow.value / s.area.value + sign * 4. * t.wave_speed_m_s(s.area).unwrap()
+        };
+        let expected = 1.5 * invariant(end) - 0.5 * invariant(adjacent);
+        assert_eq!(port.flow.value, q);
+        assert!(
+            (invariant(port) - expected).abs() < 1e-9,
+            "outgoing invariant mismatch"
+        );
+        assert!(
+            (invariant(port) - invariant(end)).abs() > 1e-6,
+            "test needs a nonuniform invariant"
+        );
+    }
+}
+
+#[test]
+fn extrapolated_flow_is_opt_in_and_does_not_change_other_boundary_kinds() {
+    let t = tube(0.1, 1e-4, 0.004);
+    let cells = vec![
+        state(1.001e-4, 2e-7),
+        state(1.002e-4, 1e-7),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(1e-4, 0.),
+        state(0.999e-4, -1e-7),
+        state(0.998e-4, -2e-7),
+    ];
+    let make = |options| {
+        Network::new(
+            vec![NetworkSegment::new(0, 0, 1, t, cells.clone()).unwrap()],
+            vec![NetworkNode::External, NetworkNode::External],
+            options,
+        )
+        .unwrap()
+    };
+    let legacy = make(Default::default());
+    let opt = legacy
+        .clone()
+        .with_extrapolated_prescribed_flow(true)
+        .unwrap();
+    let flow = |_, _| {
+        Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(
+            1.5e-7,
+        )))
+    };
+    let old = legacy.boundary_states(flow).unwrap()[0];
+    let new = opt.boundary_states(flow).unwrap()[0];
+    assert!((old.start.area.value - new.start.area.value).abs() > 1e-12);
+    for boundary in [
+        Boundary::Closed,
+        Boundary::Transmissive,
+        Boundary::Pressure(Pressure::new::<pascal>(10_000.)),
+    ] {
+        let a = legacy.boundary_states(|_, _| Ok(boundary)).unwrap()[0];
+        let b = opt.boundary_states(|_, _| Ok(boundary)).unwrap()[0];
+        assert_eq!(a.start.area.value.to_bits(), b.start.area.value.to_bits());
+        assert_eq!(a.start.flow.value.to_bits(), b.start.flow.value.to_bits());
+        assert_eq!(a.end.area.value.to_bits(), b.end.area.value.to_bits());
+        assert_eq!(a.end.flow.value.to_bits(), b.end.flow.value.to_bits());
+    }
+    let options = NetworkOptions {
+        extrapolate_characteristics: false,
+        ..Default::default()
+    };
+    assert!(
+        make(options)
+            .with_extrapolated_prescribed_flow(true)
+            .is_err()
+    );
+    let old_layout = legacy.closed_checkpoint_layout().unwrap();
+    let new_layout = opt.closed_checkpoint_layout().unwrap();
+    assert_eq!(&old_layout[..8], b"HEMO1DL1");
+    assert_eq!(&new_layout[..8], b"HEMO1DL4");
+    assert_ne!(old_layout, new_layout);
+}
