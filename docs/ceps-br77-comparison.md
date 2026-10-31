@@ -36,7 +36,8 @@ input file or stimulus sign as assumed.
 ## Shared Heart mesh export
 
 A research-only exporter uses the same Rust mesh generator as the Heart tissue
-tests and writes ASCII `slab.vtu` plus `manifest.json` to a new directory:
+tests and writes ASCII `slab.vtk`, companion `slab.vtu` and `manifest.json` to
+a new directory:
 
 ```sh
 cargo run -p hemo-electrophysiology --example export_br77_slab --locked -- 4 /tmp/heart-br77-slab-r4
@@ -46,16 +47,25 @@ python3 scripts/check_br77_slab_export.py /tmp/heart-br77-slab-r4
 The accepted refinement factors are 1, 2, 4 and 8, corresponding to cubic
 cell sizes 0.5, 0.25, 0.125 and 0.0625 mm. File coordinates are meters, so
 CEPS's documented centimeter convention requires a candidate `geometry.scale`
-of 100. The positive integer `stim_region` cell attribute is 1 for cells
-wholly in the source region and 2 elsewhere. Its interpretation by CEPS,
+of 100. CEPS documents legacy `.vtk` as a readable mesh format; standalone
+`.vtu` is not listed as a mesh input, so `slab.vtk` is the candidate CEPS
+input and `slab.vtu` is retained for Heart-side verification. The positive
+integer `stim_region` cell attribute is 1 for cells wholly in the source
+region and 2 elsewhere. The export contains only volume tetrahedra, with no
+explicit boundary triangles; CEPS documents boundary elements for imposed
+boundary conditions, so confirm that its natural no-flux treatment works with
+this mesh or add and validate boundary elements. Attribute interpretation,
 including transfer to nodes and assembled load, has **not** been tested.
 
-An independent Python audit checked counts, indices, orientation, extent,
-labels and integrated volume at all four resolutions. Heart's VTU reader
+An independent Python audit checked that legacy VTK and VTU have identical
+points, cells, types and labels, and checked counts, indices, orientation,
+extent and integrated volume at all four resolutions. Controlled label,
+connectivity and header corruptions were rejected. Heart's VTU reader
 admitted the 0.125 and 0.0625 mm files under the explicit meter declaration;
 the audit checked its decoded point and cell bytes against the exported XML.
-The [receipt](evidence/ceps-br77-slab-export.json) records source, artifacts and
-checksums. This establishes Heart-side mesh export and import only; no CEPS
+The [receipt](evidence/ceps-br77-slab-export-v2.json) records source, artifacts
+and checksums; the earlier [VTU-only receipt](evidence/ceps-br77-slab-export.json)
+is historical. This establishes Heart-side mesh export and import only; no CEPS
 configuration, simulator run or cross-solver agreement is claimed.
 
 ## Work required for a meaningful comparison

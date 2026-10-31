@@ -51,6 +51,9 @@ The medium-to-fine face-mean changes did decrease and both face delays exceeded
 2 ms, but these facts do not override the failed point gate. The original
 failure is retained as a separate ignored diagnostic test and in the
 [checkpoint receipt](evidence/beeler-reuter-spatial.json), which binds the earlier tested source.
+The recorded [nodal observations](evidence/beeler-reuter-spatial-nodal-observation.log)
+and [projected observations](evidence/beeler-reuter-spatial-projected-observation.log)
+retain the numerical result and failure lines from those runs.
 
 Before running a distinct follow-up, hold the physical stimulated region
 fixed as a cellwise constant field on the same aligned meshes. Compute each
@@ -83,10 +86,24 @@ intact. This finer three-mesh experiment is separate: even if it passes, it
 will only show the stated convergence indicators for those resolutions and
 this stimulus, not provide independent physical or clinical validation.
 
-At last observation the finer projected-source experiment was still running;
-the 0.25 and 0.125 mm cases had completed and the 0.0625 mm case was underway.
-The running test was compiled from commit `5fb47291c1275bc1025e7090dd4a7d6f58b00965`;
-no outcome for the finer protocol has yet been observed. Run individual diagnostics with:
+## Finer projected-source result
+
+The finer experiment, compiled from commit
+`5fb47291c1275bc1025e7090dd4a7d6f58b00965`, **passed** its predeclared
+checks on Rust 1.95. Weighted near/far face means were `0.810473/10.495831`,
+`0.810340/9.880214`, and `0.810314/9.745270 ms` at cell sizes 0.25, 0.125
+and 0.0625 mm. The far-face mean changes contracted from `0.615617` to
+`0.134944 ms`; the maximum change at the nine common far-face points was
+`0.159844 ms`, below the `0.500000 ms` gate. The source-integral checks and
+near-face gate also passed. An [independent log audit](evidence/beeler-reuter-spatial-finer.json)
+recomputed these gates from the [recorded observation lines](evidence/beeler-reuter-spatial-finer-observation.log);
+it did not independently reconstruct the underlying fields. The observation
+files retain selected result lines and omit build and local-path output.
+
+This finer result does not erase the two earlier failures or prove general
+spatial convergence. It uses a single time step, one artificial geometry,
+and an historical cell model; external-solver and clinical validation remain
+open. Run individual diagnostics with:
 
 ```sh
 cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue paced_slab_spatial_refinement --locked -- --ignored --exact --nocapture
@@ -95,7 +112,7 @@ cargo test -p hemo-electrophysiology --release --test beeler_reuter_tissue paced
 ```
 
 The first two commands are expected to report the recorded failed gates at
-the current implementation; the third is pending. The bounded
+the current implementation; the third produced the passing finer result. The bounded
 `beeler_reuter_tissue::Model::project_cell_stimulus` utility projects one
 piecewise-constant source per tetrahedron into a nodal source using the same
 lumped volumes as diffusion. Its discrete volume integral is preserved to

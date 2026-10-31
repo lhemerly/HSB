@@ -8,7 +8,8 @@ medical decisions. The reduced FitzHugh–Nagumo tissue model uses dimensionless
 voltage and recovery; Beeler–Reuter voltage uses millivolts, with cell kinetics
 in milliseconds and the tissue clock in seconds. The [initial tissue spatial
 study](beeler-reuter-spatial-plan.md) and a volume-preserving projection
-follow-up both failed their far-face point gates; an [independent CEPS comparison](ceps-br77-comparison.md) remains unrun.
+follow-up both failed their far-face point gates, while a separate finer study
+passed; an [independent CEPS comparison](ceps-br77-comparison.md) remains unrun.
 
 ## Equations and inputs
 

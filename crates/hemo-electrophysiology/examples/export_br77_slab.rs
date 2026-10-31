@@ -92,6 +92,34 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "</DataArray></CellData></Piece></UnstructuredGrid></VTKFile>"
     )?;
     f.flush()?;
+
+    // CEPS lists legacy VTK as a readable mesh format; standalone VTU is
+    // retained for Heart's decoder and cross-checking. CEPS import remains
+    // unverified until run with a pinned CEPS binary.
+    let mut legacy = BufWriter::new(File::create(output.join("slab.vtk"))?);
+    writeln!(legacy, "# vtk DataFile Version 3.0")?;
+    writeln!(legacy, "Heart BR77 slab; coordinates in meters")?;
+    writeln!(legacy, "ASCII")?;
+    writeln!(legacy, "DATASET UNSTRUCTURED_GRID")?;
+    writeln!(legacy, "POINTS {} double", points.len())?;
+    for p in points {
+        writeln!(legacy, "{:.17e} {:.17e} {:.17e}", p.x, p.y, p.z)?;
+    }
+    writeln!(legacy, "CELLS {} {}", cells.len(), 5 * cells.len())?;
+    for c in cells {
+        writeln!(legacy, "4 {} {} {} {}", c[0], c[1], c[2], c[3])?;
+    }
+    writeln!(legacy, "CELL_TYPES {}", cells.len())?;
+    for _ in cells {
+        writeln!(legacy, "10")?;
+    }
+    writeln!(legacy, "CELL_DATA {}", cells.len())?;
+    writeln!(legacy, "SCALARS stim_region int 1")?;
+    writeln!(legacy, "LOOKUP_TABLE default")?;
+    for s in &selected {
+        writeln!(legacy, "{}", if *s { 1 } else { 2 })?;
+    }
+    legacy.flush()?;
     let manifest = format!(
         concat!(
             "{{\n  \"schema\": \"heart-br77-slab-export-v1\",\n",
