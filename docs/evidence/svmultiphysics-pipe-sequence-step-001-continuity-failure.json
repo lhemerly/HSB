@@ -1,0 +1,22 @@
+{
+  "absolute_tolerance": 1e-10,
+  "audit_commit": "4eba71951d60e023e6af61ec984de475e7d6e6bc",
+  "audit_error": "weak continuity gate failed at pressure node 2868",
+  "audit_exit_code": 1,
+  "checks_passed": false,
+  "failed_row_count": 3372,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "maximum_row_limit_ratio": 5.586329767623705,
+  "maximum_weak_divergence": 1.6626575567724178e-09,
+  "pressure_rows_checked": 8509,
+  "relative_tolerance": 1e-07,
+  "schema": "heart-pipe-fsi-continuity-failure-v1",
+  "scope": "Independent analytic P2/P1 weak continuity gate; no claim about physical units, upstream agreement, or clinical validity.",
+  "step_index": 1,
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "trace_sha256": "a9acbb8bb038a1ba447d0cad8b11c4bde4e208456bbcb9b1b3c6a002ab7228d7",
+  "worst_pressure_node": 2868,
+  "worst_residual": -5.608188941669053e-10,
+  "worst_row_limit": 1.0039129759528404e-10,
+  "worst_row_scale": 3.912975952840379e-06
+}

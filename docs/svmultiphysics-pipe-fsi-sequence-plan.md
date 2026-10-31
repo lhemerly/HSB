@@ -58,7 +58,9 @@ and [receipt](evidence/svmultiphysics-pipe-sequence-step-001-result.json) are
 available for review. The independent momentum
 check reconstructs the first step's quadratic mesh velocity from its zero
 initial state. These frozen probe binaries did not record mesh velocities for
-later steps.
+later steps. A subsequently declared independent [weak continuity gate](svmultiphysics-pipe-continuity-plan.md#observed-results)
+failed for this first step; the earlier momentum and flux checks did not gate
+individual continuity rows.
 
 ## Observed second step
 
@@ -70,7 +72,9 @@ run. The independent [boundary flux check](evidence/svmultiphysics-pipe-sequence
 passed. The [trace](evidence/svmultiphysics-pipe-sequence-step-002-trace.json.gz)
 and [result receipt](evidence/svmultiphysics-pipe-sequence-step-002-result.json)
 preserve the outcome. A successful solver step or flux check does not make the
-coupled audit pass; the full sequence remains independently unverified.
+coupled audit pass; the full sequence remains independently unverified. The
+subsequent [weak continuity gate](svmultiphysics-pipe-continuity-plan.md#observed-results)
+also failed for this step.
 
 The old probe did not record its mesh velocities. An independent reconstruction
 solves the old-mesh harmonic extension from the recorded structural velocity

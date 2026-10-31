@@ -15,6 +15,12 @@ ABSOLUTE_TOLERANCE = 1e-10
 RELATIVE_TOLERANCE = 1e-7
 
 
+class ContinuityFailure(ValueError):
+    def __init__(self, message, diagnostics):
+        super().__init__(message)
+        self.diagnostics = diagnostics
+
+
 def numbering(cells, vertex_count):
     edges = {}
     nodes = np.empty((len(cells), 10), dtype=np.int64)
@@ -61,12 +67,15 @@ def check(weak, scale):
             or np.any(scale < 0)):
         raise ValueError('invalid continuity residual')
     limits = ABSOLUTE_TOLERANCE + RELATIVE_TOLERANCE * scale
-    worst = int(np.argmax(np.abs(weak) / limits))
-    if np.any(np.abs(weak) > limits):
-        raise ValueError(f'weak continuity gate failed at pressure node {worst}')
-    return {'maximum_weak_divergence':float(np.max(np.abs(weak))),
-            'maximum_row_limit_ratio':float(np.max(np.abs(weak) / limits)),
-            'worst_pressure_node':worst, 'worst_row_limit':float(limits[worst])}
+    ratios = np.abs(weak) / limits
+    worst = int(np.argmax(ratios))
+    diagnostics = {'maximum_weak_divergence':float(np.max(np.abs(weak))),
+                   'maximum_row_limit_ratio':float(ratios[worst]), 'worst_pressure_node':worst,
+                   'worst_row_residual':float(weak[worst]), 'worst_row_scale':float(scale[worst]),
+                   'worst_row_limit':float(limits[worst]), 'failed_row_count':int(np.count_nonzero(ratios > 1))}
+    if diagnostics['failed_row_count']:
+        raise ContinuityFailure(f'weak continuity gate failed at pressure node {worst}', diagnostics)
+    return diagnostics
 
 
 def audit(reference, cells, tags, trace):
@@ -85,9 +94,14 @@ def audit(reference, cells, tags, trace):
             or not np.isfinite(velocity).all()):
         raise ValueError('invalid endpoint mesh or velocity')
     weak, scale = integrate(points, cells, nodes, velocity)
-    return {'checks_passed':True, **check(weak, scale), 'pressure_rows_checked':len(weak),
-            'absolute_tolerance':ABSOLUTE_TOLERANCE, 'relative_tolerance':RELATIVE_TOLERANCE,
-            'scope':'Analytic P2/P1 weak continuity on every pressure row with a termwise assembled scale; not momentum, coupled convergence, cross-solver or clinical validation.'}
+    report = {'pressure_rows_checked':len(weak), 'absolute_tolerance':ABSOLUTE_TOLERANCE,
+              'relative_tolerance':RELATIVE_TOLERANCE,
+              'scope':'Analytic P2/P1 weak continuity on every pressure row with a termwise assembled scale; not momentum, coupled convergence, cross-solver or clinical validation.'}
+    try:
+        report.update(checks_passed=True, **check(weak, scale))
+    except ContinuityFailure as error:
+        report.update(checks_passed=False, error=str(error), **error.diagnostics)
+    return report
 
 
 def main():
@@ -103,6 +117,8 @@ def main():
     with args.new_report.open('x') as output:
         json.dump(report, output, sort_keys=True, indent=2, allow_nan=False)
         output.write('\n')
+    if not report['checks_passed']:
+        raise SystemExit(1)
 
 
 if __name__ == '__main__':

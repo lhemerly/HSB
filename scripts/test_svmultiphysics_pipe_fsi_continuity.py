@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from audit_svmultiphysics_pipe_fsi_continuity import check, integrate, numbering
+from audit_svmultiphysics_pipe_fsi_continuity import ContinuityFailure, audit, check, integrate, numbering
 from audit_svmultiphysics_pipe_fsi_momentum import assemble_volume, velocity_nodes
 
 
@@ -52,6 +52,22 @@ class ContinuityAuditTest(unittest.TestCase):
             integrate(points, self.cells, self.nodes, np.zeros((10, 3)))
         with self.assertRaisesRegex(ValueError, 'invalid continuity residual'):
             check(np.zeros(4), np.array([0., 0., -1., 0.]))
+
+    def test_failed_field_retains_diagnostics(self):
+        tags = {'start': [[0, 1, 2]], 'end': [[0, 1, 3]],
+                'interface': [[0, 2, 3], [1, 2, 3]]}
+        trace = {'schema':'heart-svmultiphysics-pipe-fsi-probe-v1', 'completed':True,
+                 'physical_units_verified':False, 'external_solver_comparison':False,
+                 'fluid_vertices':4, 'fluid_cells':1, 'fluid_nodes':10,
+                 'fluid_reference_points':self.points.tolist(),
+                 'endpoint_fluid_points':self.points.tolist(), 'fluid_velocity':self.node_points.tolist()}
+        report = audit(self.points, self.cells, tags, trace)
+        self.assertFalse(report['checks_passed'])
+        self.assertEqual(report['failed_row_count'], 4)
+        self.assertGreater(report['maximum_row_limit_ratio'], 1.)
+        with self.assertRaises(ContinuityFailure) as failure:
+            check(np.array([1e-5, 0., 0., 0.]), np.zeros(4))
+        self.assertEqual(failure.exception.diagnostics['failed_row_count'], 1)
 
 
 if __name__ == '__main__':

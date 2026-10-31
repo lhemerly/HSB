@@ -23,6 +23,8 @@ flux and momentum checks. Its solver accepted a second step, but the independent
 coupled audit rejected its displacement residual against the predeclared
 absolute limit. Flux and a conditional momentum audit using reconstructed mesh
 motion passed; see the [sequence evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-second-step).
+A later [weak continuity check](svmultiphysics-pipe-continuity-plan.md#observed-results)
+failed for both archived steps under its separately declared row-wise limits.
 A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md)
 has passed full-mesh preflight and started its bounded sequence; no strict
 step has yet been accepted.

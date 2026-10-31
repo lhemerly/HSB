@@ -24,6 +24,25 @@ coupled-step outcome is changed. This check does not establish momentum
 balance, FSI convergence, source units, external agreement or clinical
 validity.
 
+## Observed results
+
+Both archived Stokes sequence steps failed the declared check. In [step one](evidence/svmultiphysics-pipe-sequence-step-001-continuity-failure.json),
+3,372 of 8,509 rows exceeded their limits, with a maximum row-to-limit ratio of
+5.59. In [step two](evidence/svmultiphysics-pipe-sequence-step-002-continuity-failure.json),
+2,578 rows exceeded their limits, with a maximum ratio of 2.86. The analytic
+maximum weak divergence differs from the earlier independent Gauss integration
+by `1.05e-17` and `1.57e-17`, respectively. The earlier momentum and boundary
+flux checks remain as recorded; they did not gate these individual continuity
+rows. This additional research gate fails for both steps and does not by itself
+establish the cause or physical significance of the residuals.
+
+After observing the failures, the auditor was changed only to retain a
+structured failed report before exiting nonzero; its formula and limits were
+not changed. Reruns retained [step one](evidence/svmultiphysics-pipe-sequence-step-001-continuity-audit.json)
+and [step two](evidence/svmultiphysics-pipe-sequence-step-002-continuity-audit.json)
+reports with the same failing counts and ratios. Existing reports are not
+overwritten.
+
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 scripts/test_svmultiphysics_pipe_fsi_continuity.py
 OPENBLAS_NUM_THREADS=1 python3 scripts/audit_svmultiphysics_pipe_fsi_continuity.py \
