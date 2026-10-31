@@ -35,6 +35,10 @@ the [published default final-cycle comparison](svzerod-four-chamber-periodic-pla
 subsequently passed its finer-grid gates with a warm-started Heart run. The
 published grid differed by up to 2.10%, and Heart did not reproduce the
 external solver's original 30-cycle startup.
+The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
+retained the external original initialization and matched derived Heart
+dynamic states, but its final published-grid gate failed at 2.1001%; the
+initial algebraic fields differed and whole-trajectory agreement is unproven.
 An exploratory [startup diagnostic](svzerod-four-chamber-startup.md) found
 that the external probe's initial endpoint pressures do not match its chamber
 laws at the reported volumes; direct matching requires further work.

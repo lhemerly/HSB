@@ -54,6 +54,9 @@ warm-started runs, the maximum difference between Heart's final two cycles was
 last-cycle state and the reconstructed Heart starting fields was `3.53e-14`.
 Modeled-volume and external flow-continuity gates passed. These observations
 do not prove that the two solvers followed the same original startup path.
+The subsequent [30-cycle dynamic-state study](svzerod-four-chamber-30-cycle-plan.md)
+compares from the external initialization and retains a failed original-grid
+gate. This periodic study's receipt binds the earlier version of this plan.
 
 After observing these comparisons, a separate diagnostic reconstructed the
 default generalized-alpha intermediate stage from consecutive external

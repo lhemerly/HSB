@@ -15,9 +15,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let intervals: usize = args.next().ok_or("missing intervals")?.parse()?;
     let mode = args.next().ok_or("missing tolerance mode")?;
+    let cycles: usize = args.next().map_or(Ok(3), |v| v.parse())?;
     if args.next().is_some()
         || ![344, 688, 1376, 2752].contains(&intervals)
         || !["standard", "tight"].contains(&mode.as_str())
+        || ![3, 30].contains(&cycles)
     {
         return Err("invalid experiment arguments".into());
     }
@@ -152,7 +154,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let model =
         InertialCircuit::new_with_junctions(compartments, edges, inertial, vec![star], period)?;
-    let times: Vec<_> = (0..=3 * intervals)
+    let times: Vec<_> = (0..=cycles * intervals)
         .map(|i| period * i as f64 / intervals as f64)
         .collect();
     let options = if mode == "tight" {

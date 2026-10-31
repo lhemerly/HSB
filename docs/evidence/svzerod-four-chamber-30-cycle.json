@@ -1,0 +1,1317 @@
+{
+  "artifact_sha256": {
+    "external-case.json": "ed4459a34252c2c270f8d7b33c91cba13ceef9728d216128f3a8c6885a12daf6",
+    "external-full.csv": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+    "external.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "heart-input.txt": "028d3214d7aaedaebcee8b89bd881ffee488777ede6ce7bd61359b33ec6eb8d6",
+    "heart-standard.csv": "4fd1258925f8e34f99c396655391883be71b316792df12f9a4555a524ee704c7",
+    "heart-standard.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "heart-tight.csv": "4ac78eaf4c81f010cb9624709bf21f5ecc3f0a4074918c665eb51d608a2a531a",
+    "heart-tight.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "base_commit": "66e6c7468b41a21b8ad5e98856b07554c65b083e",
+  "baseline_csv_sha256": "9b4f7eaafa0241572e6430fb14acf18d86894736ff64afb12b720cf0f04e3cf0",
+  "baseline_receipt_sha256": "2bb4e0158e8b53c7b4f72b690c5317986313da559671ed549fb15fef20307cb9",
+  "cycles": 30,
+  "default_three_cycle_compatibility_sha256": "0299cd334b8a5e5a74529048b8c8790f5652b158416c8208af3ec21740cf8cae",
+  "external_change": "output_all_cycles set true; model, initialization, time grid and integrator unchanged",
+  "external_conservation": {
+    "flow_balance_max_abs": 5.2558448260242585e-08,
+    "flow_balance_normalized": 1.1404495603480727e-11,
+    "flow_scale": 4608.572802132643,
+    "initial_total_volume": 2225.4278206797844,
+    "max_volume_drift": 4.4565240386873484e-11,
+    "relative_volume_drift": 2.0025471045500133e-14
+  },
+  "external_last_cycle_vs_archived_max_normalized_difference": 0.0,
+  "external_module_sha256": "d95df5599ad50a3862a8b344524c006506b9eb5558d4f47814895cc305310eae",
+  "external_vs_heart_final_cycle": {
+    "Vc:left_atrium": {
+      "max_absolute": 0.026503745493215547,
+      "max_normalized": 0.000124478298156662,
+      "reference_scale": 212.918604171944
+    },
+    "Vc:left_ventricle": {
+      "max_absolute": 0.01844525991847945,
+      "max_normalized": 5.361632368297998e-05,
+      "reference_scale": 344.02321254888153
+    },
+    "Vc:right_atrium": {
+      "max_absolute": 0.0042465108718090505,
+      "max_normalized": 1.747268878171151e-05,
+      "reference_scale": 243.03705771110805
+    },
+    "Vc:right_ventricle": {
+      "max_absolute": 0.005376415848843408,
+      "max_normalized": 1.384089284038964e-05,
+      "reference_scale": 388.44429408154093
+    },
+    "flow:J0:Lpul_artery": {
+      "max_absolute": 5.492840634256563,
+      "max_normalized": 0.0026676689088070216,
+      "reference_scale": 2059.0413660865265
+    },
+    "flow:J0:Rpul_artery": {
+      "max_absolute": 5.492840634253746,
+      "max_normalized": 0.00266766890880122,
+      "reference_scale": 2059.0413660899485
+    },
+    "flow:J0a:pul_vein1": {
+      "max_absolute": 0.0213774159998934,
+      "max_normalized": 5.4765497038243566e-05,
+      "reference_scale": 390.3445993554159
+    },
+    "flow:J0b:pul_vein2": {
+      "max_absolute": 0.021377415990855297,
+      "max_normalized": 5.476549701405573e-05,
+      "reference_scale": 390.34459936278347
+    },
+    "flow:J1:right_atrium": {
+      "max_absolute": 0.036822816801645786,
+      "max_normalized": 3.081834243484636e-05,
+      "reference_scale": 1194.8344360016638
+    },
+    "flow:J2:sys_vein": {
+      "max_absolute": 0.024165581848023976,
+      "max_normalized": 3.0413679949296518e-05,
+      "reference_scale": 794.5629035457426
+    },
+    "flow:J3:left_atrium": {
+      "max_absolute": 0.5288808249117665,
+      "max_normalized": 0.00034487270817206784,
+      "reference_scale": 1533.553721067111
+    },
+    "flow:Lpul_artery:J0b": {
+      "max_absolute": 0.021377415990855297,
+      "max_normalized": 5.476549701405573e-05,
+      "reference_scale": 390.34459936278347
+    },
+    "flow:Rpul_artery:J0a": {
+      "max_absolute": 0.0213774159998934,
+      "max_normalized": 5.4765497038243566e-05,
+      "reference_scale": 390.3445993554159
+    },
+    "flow:aortic:sys_artery": {
+      "max_absolute": 0.822065193020542,
+      "max_normalized": 0.0002145557449789703,
+      "reference_scale": 3831.4760255015162
+    },
+    "flow:left_atrium:mitral": {
+      "max_absolute": 62.00311596965615,
+      "max_normalized": 0.02100094726401709,
+      "reference_scale": 2952.3961557625526
+    },
+    "flow:left_ventricle:aortic": {
+      "max_absolute": 0.8220651930205127,
+      "max_normalized": 0.00021455574497896264,
+      "reference_scale": 3831.4760255015162
+    },
+    "flow:mitral:left_ventricle": {
+      "max_absolute": 62.00311596965615,
+      "max_normalized": 0.02100094726401709,
+      "reference_scale": 2952.3961557625526
+    },
+    "flow:pul_artery:J0": {
+      "max_absolute": 10.985681268509772,
+      "max_normalized": 0.0026676689088039954,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:pul_vein1:J3": {
+      "max_absolute": 0.2644404124855555,
+      "max_normalized": 0.0003448727081988903,
+      "reference_scale": 766.7768605599578
+    },
+    "flow:pul_vein2:J3": {
+      "max_absolute": 0.26444041242632466,
+      "max_normalized": 0.00034487270814539364,
+      "reference_scale": 766.7768605071532
+    },
+    "flow:pulmonary:pul_artery": {
+      "max_absolute": 10.985681268509772,
+      "max_normalized": 0.0026676689088039954,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:right_atrium:tricuspid": {
+      "max_absolute": 2.2636048211729176,
+      "max_normalized": 0.0009502607936546942,
+      "reference_scale": 2382.087987095747
+    },
+    "flow:right_ventricle:pulmonary": {
+      "max_absolute": 10.985681268509772,
+      "max_normalized": 0.0026676689088039954,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:sys_artery:J2": {
+      "max_absolute": 0.024165581848023976,
+      "max_normalized": 3.0413679949296518e-05,
+      "reference_scale": 794.5629035457426
+    },
+    "flow:sys_vein:J1": {
+      "max_absolute": 0.036822816801645786,
+      "max_normalized": 3.081834243484636e-05,
+      "reference_scale": 1194.8344360016638
+    },
+    "flow:tricuspid:right_ventricle": {
+      "max_absolute": 2.2636048211729176,
+      "max_normalized": 0.0009502607936546942,
+      "reference_scale": 2382.087987095747
+    },
+    "pressure:J0:Lpul_artery": {
+      "max_absolute": 468.56589886754955,
+      "max_normalized": 0.0020621234680773207,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:J0:Rpul_artery": {
+      "max_absolute": 468.56589886754955,
+      "max_normalized": 0.0020621234680773207,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:J0a:pul_vein1": {
+      "max_absolute": 1.5802060377900489,
+      "max_normalized": 2.3661740603230285e-05,
+      "reference_scale": 66783.16968677782
+    },
+    "pressure:J0b:pul_vein2": {
+      "max_absolute": 1.580206037077005,
+      "max_normalized": 2.3661740592544965e-05,
+      "reference_scale": 66783.16968680131
+    },
+    "pressure:J1:right_atrium": {
+      "max_absolute": 5.385582137681922,
+      "max_normalized": 0.0002108058511557972,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:J2:sys_vein": {
+      "max_absolute": 6.16167651762953,
+      "max_normalized": 2.9303857822395457e-05,
+      "reference_scale": 210268.44161523582
+    },
+    "pressure:J3:left_atrium": {
+      "max_absolute": 6.906628131568141,
+      "max_normalized": 0.00014197173087391842,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:Lpul_artery:J0b": {
+      "max_absolute": 1.580206037084281,
+      "max_normalized": 2.3661740592653914e-05,
+      "reference_scale": 66783.16968680131
+    },
+    "pressure:Rpul_artery:J0a": {
+      "max_absolute": 1.5802060377900489,
+      "max_normalized": 2.3661740603230285e-05,
+      "reference_scale": 66783.16968677782
+    },
+    "pressure:aortic:sys_artery": {
+      "max_absolute": 490.15971331239416,
+      "max_normalized": 0.00020309157099140175,
+      "reference_scale": 2413491.170114322
+    },
+    "pressure:left_atrium:mitral": {
+      "max_absolute": 6.906628131568141,
+      "max_normalized": 0.00014197173087391842,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:left_ventricle:aortic": {
+      "max_absolute": 495.61895547807217,
+      "max_normalized": 0.00020320550628012487,
+      "reference_scale": 2439003.5710688205
+    },
+    "pressure:mitral:left_ventricle": {
+      "max_absolute": 495.61895547807217,
+      "max_normalized": 0.00020320550628012487,
+      "reference_scale": 2439003.5710688205
+    },
+    "pressure:pul_artery:J0": {
+      "max_absolute": 468.56589886754955,
+      "max_normalized": 0.0020621234680773207,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:pul_vein1:J3": {
+      "max_absolute": 6.906628131568141,
+      "max_normalized": 0.00014197173087391842,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:pul_vein2:J3": {
+      "max_absolute": 6.906628131568141,
+      "max_normalized": 0.00014197173087391842,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:pulmonary:pul_artery": {
+      "max_absolute": 468.56589886754955,
+      "max_normalized": 0.0020621234680773207,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:right_atrium:tricuspid": {
+      "max_absolute": 5.385582137681922,
+      "max_normalized": 0.0002108058511557972,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "max_absolute": 46.885178783189986,
+      "max_normalized": 0.00018413497585266075,
+      "reference_scale": 254623.97117159367
+    },
+    "pressure:sys_artery:J2": {
+      "max_absolute": 6.16167651762953,
+      "max_normalized": 2.9303857822395457e-05,
+      "reference_scale": 210268.44161523582
+    },
+    "pressure:sys_vein:J1": {
+      "max_absolute": 5.385582137681922,
+      "max_normalized": 0.0002108058511557972,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "max_absolute": 46.885178783189986,
+      "max_normalized": 0.00018413497585266075,
+      "reference_scale": 254623.97117159367
+    }
+  },
+  "external_vs_heart_full_trajectory": {
+    "Vc:left_atrium": {
+      "max_absolute": 0.21722855687926312,
+      "max_normalized": 0.0009585448449582743,
+      "reference_scale": 226.6232592265614
+    },
+    "Vc:left_ventricle": {
+      "max_absolute": 0.2882992786626346,
+      "max_normalized": 0.000802975924920312,
+      "reference_scale": 359.0385087712881
+    },
+    "Vc:right_atrium": {
+      "max_absolute": 0.2063900806008121,
+      "max_normalized": 0.0008000350760601208,
+      "reference_scale": 257.97628976120336
+    },
+    "Vc:right_ventricle": {
+      "max_absolute": 0.20646533144088153,
+      "max_normalized": 0.0004866242124218928,
+      "reference_scale": 424.2808437609769
+    },
+    "flow:J0:Lpul_artery": {
+      "max_absolute": 12.557751370667534,
+      "max_normalized": 0.00545030071919965,
+      "reference_scale": 2304.0474310767163
+    },
+    "flow:J0:Rpul_artery": {
+      "max_absolute": 12.557742132763323,
+      "max_normalized": 0.00545022093829338,
+      "reference_scale": 2304.079463005313
+    },
+    "flow:J0a:pul_vein1": {
+      "max_absolute": 0.09552650866882573,
+      "max_normalized": 0.00022247232628146523,
+      "reference_scale": 429.38602866033995
+    },
+    "flow:J0b:pul_vein2": {
+      "max_absolute": 0.0954782668175369,
+      "max_normalized": 0.00022245450697773434,
+      "reference_scale": 429.2035621786409
+    },
+    "flow:J1:right_atrium": {
+      "max_absolute": 1.8844537424087093,
+      "max_normalized": 0.0015300014687888665,
+      "reference_scale": 1231.6679302931805
+    },
+    "flow:J2:sys_vein": {
+      "max_absolute": 0.1469358969662835,
+      "max_normalized": 0.00017996286976579707,
+      "reference_scale": 816.4789612296429
+    },
+    "flow:J3:left_atrium": {
+      "max_absolute": 2.5640830390432825,
+      "max_normalized": 0.0012552755561526085,
+      "reference_scale": 2042.6455581610621
+    },
+    "flow:Lpul_artery:J0b": {
+      "max_absolute": 0.0954782668175369,
+      "max_normalized": 0.00022245450697773434,
+      "reference_scale": 429.2035621786409
+    },
+    "flow:Rpul_artery:J0a": {
+      "max_absolute": 0.09552650866882573,
+      "max_normalized": 0.00022247232628146523,
+      "reference_scale": 429.38602866033995
+    },
+    "flow:aortic:sys_artery": {
+      "max_absolute": 4.301386344427247,
+      "max_normalized": 0.0010736049321881634,
+      "reference_scale": 4006.4889937310495
+    },
+    "flow:left_atrium:mitral": {
+      "max_absolute": 1659.263790433959,
+      "max_normalized": 0.5200954446498255,
+      "reference_scale": 3190.306332237005
+    },
+    "flow:left_ventricle:aortic": {
+      "max_absolute": 4.3013863444273035,
+      "max_normalized": 0.0010736049321881777,
+      "reference_scale": 4006.4889937310495
+    },
+    "flow:mitral:left_ventricle": {
+      "max_absolute": 1659.263790433959,
+      "max_normalized": 0.5200954446498255,
+      "reference_scale": 3190.306332237005
+    },
+    "flow:pul_artery:J0": {
+      "max_absolute": 25.115493503430244,
+      "max_normalized": 0.005450260828469101,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:pul_vein1:J3": {
+      "max_absolute": 1.28198315503343,
+      "max_normalized": 0.0012557419299338358,
+      "reference_scale": 1020.8969888430634
+    },
+    "flow:pul_vein2:J3": {
+      "max_absolute": 1.28209988400954,
+      "max_normalized": 0.0012548095710721882,
+      "reference_scale": 1021.7485693179987
+    },
+    "flow:pulmonary:pul_artery": {
+      "max_absolute": 25.115493503430244,
+      "max_normalized": 0.005450260828469101,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:right_atrium:tricuspid": {
+      "max_absolute": 1215.6201346727923,
+      "max_normalized": 0.501542151527991,
+      "reference_scale": 2423.7646446451245
+    },
+    "flow:right_ventricle:pulmonary": {
+      "max_absolute": 25.115493503430237,
+      "max_normalized": 0.005450260828469099,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:sys_artery:J2": {
+      "max_absolute": 0.1469358969662835,
+      "max_normalized": 0.00017996286976579707,
+      "reference_scale": 816.4789612296429
+    },
+    "flow:sys_vein:J1": {
+      "max_absolute": 1.8844537161294284,
+      "max_normalized": 0.0015300014474525303,
+      "reference_scale": 1231.6679302931805
+    },
+    "flow:tricuspid:right_ventricle": {
+      "max_absolute": 1215.6201346727923,
+      "max_normalized": 0.501542151527991,
+      "reference_scale": 2423.7646446451245
+    },
+    "pressure:J0:Lpul_artery": {
+      "max_absolute": 1074.885260917472,
+      "max_normalized": 0.004329504733390864,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:J0:Rpul_artery": {
+      "max_absolute": 1074.885260917472,
+      "max_normalized": 0.004329504733390864,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:J0a:pul_vein1": {
+      "max_absolute": 6.335827404698648,
+      "max_normalized": 9.135811802158902e-05,
+      "reference_scale": 69351.55344598294
+    },
+    "pressure:J0b:pul_vein2": {
+      "max_absolute": 6.335452331011766,
+      "max_normalized": 9.134952867791436e-05,
+      "reference_scale": 69353.96846271296
+    },
+    "pressure:J1:right_atrium": {
+      "max_absolute": 8102.861882671938,
+      "max_normalized": 0.30013400671469564,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:J2:sys_vein": {
+      "max_absolute": 37.53012262104312,
+      "max_normalized": 0.00017405565831295214,
+      "reference_scale": 215621.3879215805
+    },
+    "pressure:J3:left_atrium": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.20895048656204337,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:Lpul_artery:J0b": {
+      "max_absolute": 6.335452331011766,
+      "max_normalized": 9.134952867791436e-05,
+      "reference_scale": 69353.96846271296
+    },
+    "pressure:Rpul_artery:J0a": {
+      "max_absolute": 6.335827404698648,
+      "max_normalized": 9.135811802158902e-05,
+      "reference_scale": 69351.55344598294
+    },
+    "pressure:aortic:sys_artery": {
+      "max_absolute": 2567.153398081071,
+      "max_normalized": 0.0010193628363566313,
+      "reference_scale": 2518390.22036206
+    },
+    "pressure:left_atrium:mitral": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.20895048656204337,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:left_ventricle:aortic": {
+      "max_absolute": 2042.5212032435302,
+      "max_normalized": 0.0008025413367160844,
+      "reference_scale": 2545066.6648540674
+    },
+    "pressure:mitral:left_ventricle": {
+      "max_absolute": 2042.5212032434792,
+      "max_normalized": 0.0008025413367160645,
+      "reference_scale": 2545066.6648540674
+    },
+    "pressure:pul_artery:J0": {
+      "max_absolute": 1074.885260917472,
+      "max_normalized": 0.004329504733390864,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:pul_vein1:J3": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.20895048656204337,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:pul_vein2:J3": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.20895048656204337,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:pulmonary:pul_artery": {
+      "max_absolute": 1074.885260917472,
+      "max_normalized": 0.004329504733390864,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:right_atrium:tricuspid": {
+      "max_absolute": 8102.861882671941,
+      "max_normalized": 0.3001340067146958,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "max_absolute": 315.703440436826,
+      "max_normalized": 0.0011319711533736892,
+      "reference_scale": 278897.07215233706
+    },
+    "pressure:sys_artery:J2": {
+      "max_absolute": 37.53012262104312,
+      "max_normalized": 0.00017405565831295214,
+      "reference_scale": 215621.3879215805
+    },
+    "pressure:sys_vein:J1": {
+      "max_absolute": 8102.861882671938,
+      "max_normalized": 0.30013400671469564,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "max_absolute": 315.703440436846,
+      "max_normalized": 0.0011319711533737608,
+      "reference_scale": 278897.07215233706
+    }
+  },
+  "heart_binary_sha256": "95d59ce67dc5c8caef9b04566934a5a48f4f39773391fbfcfdc5b6be259e985c",
+  "heart_final_two_cycle_difference": {
+    "Vc:left_atrium": {
+      "max_absolute": 2.7895907805941533e-11,
+      "max_normalized": 1.3101677006774845e-13,
+      "reference_scale": 212.918604171944
+    },
+    "Vc:left_ventricle": {
+      "max_absolute": 2.2168933355715126e-11,
+      "max_normalized": 6.444022538905043e-14,
+      "reference_scale": 344.02321254888153
+    },
+    "Vc:right_atrium": {
+      "max_absolute": 1.807620719773695e-11,
+      "max_normalized": 7.437634148461292e-14,
+      "reference_scale": 243.03705771110805
+    },
+    "Vc:right_ventricle": {
+      "max_absolute": 1.9383605831535533e-11,
+      "max_normalized": 4.990060641093261e-14,
+      "reference_scale": 388.44429408154093
+    },
+    "flow:J0:Lpul_artery": {
+      "max_absolute": 3.6170839656790577e-09,
+      "max_normalized": 1.7566834864293144e-12,
+      "reference_scale": 2059.0413660865265
+    },
+    "flow:J0:Rpul_artery": {
+      "max_absolute": 3.6172540518464302e-09,
+      "max_normalized": 1.756766090967602e-12,
+      "reference_scale": 2059.0413660899485
+    },
+    "flow:J0a:pul_vein1": {
+      "max_absolute": 1.4573942053175415e-08,
+      "max_normalized": 3.7336092460973373e-11,
+      "reference_scale": 390.3445993554159
+    },
+    "flow:J0b:pul_vein2": {
+      "max_absolute": 1.4486943200608948e-08,
+      "max_normalized": 3.711321541083981e-11,
+      "reference_scale": 390.34459936278347
+    },
+    "flow:J1:right_atrium": {
+      "max_absolute": 2.0293100533308461e-10,
+      "max_normalized": 1.6984027177201482e-13,
+      "reference_scale": 1194.8344360016638
+    },
+    "flow:J2:sys_vein": {
+      "max_absolute": 1.3073986337985843e-10,
+      "max_normalized": 1.6454312527860395e-13,
+      "reference_scale": 794.5629035457426
+    },
+    "flow:J3:left_atrium": {
+      "max_absolute": 8.941469786805101e-10,
+      "max_normalized": 5.830555306913703e-13,
+      "reference_scale": 1533.553721067111
+    },
+    "flow:Lpul_artery:J0b": {
+      "max_absolute": 1.4486943200608948e-08,
+      "max_normalized": 3.711321541083981e-11,
+      "reference_scale": 390.34459936278347
+    },
+    "flow:Rpul_artery:J0a": {
+      "max_absolute": 1.4573942053175415e-08,
+      "max_normalized": 3.7336092460973373e-11,
+      "reference_scale": 390.3445993554159
+    },
+    "flow:aortic:sys_artery": {
+      "max_absolute": 3.4560798667371273e-10,
+      "max_normalized": 9.02023095990728e-14,
+      "reference_scale": 3831.4760255015162
+    },
+    "flow:left_atrium:mitral": {
+      "max_absolute": 8.853433541844424e-10,
+      "max_normalized": 2.9987281769636827e-13,
+      "reference_scale": 2952.3961557625526
+    },
+    "flow:left_ventricle:aortic": {
+      "max_absolute": 3.4560798667371273e-10,
+      "max_normalized": 9.02023095990728e-14,
+      "reference_scale": 3831.4760255015162
+    },
+    "flow:mitral:left_ventricle": {
+      "max_absolute": 8.853433541844424e-10,
+      "max_normalized": 2.9987281769636827e-13,
+      "reference_scale": 2952.3961557625526
+    },
+    "flow:pul_artery:J0": {
+      "max_absolute": 4.934008757118136e-10,
+      "max_normalized": 1.1981324995164533e-13,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:pul_vein1:J3": {
+      "max_absolute": 8.374698268198699e-08,
+      "max_normalized": 1.0921949655709315e-10,
+      "reference_scale": 766.7768605599578
+    },
+    "flow:pul_vein2:J3": {
+      "max_absolute": 8.351337044132379e-08,
+      "max_normalized": 1.0891482873659918e-10,
+      "reference_scale": 766.7768605071532
+    },
+    "flow:pulmonary:pul_artery": {
+      "max_absolute": 4.934008757118136e-10,
+      "max_normalized": 1.1981324995164533e-13,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:right_atrium:tricuspid": {
+      "max_absolute": 2.473825588822365e-10,
+      "max_normalized": 1.0385114245248618e-13,
+      "reference_scale": 2382.087987095747
+    },
+    "flow:right_ventricle:pulmonary": {
+      "max_absolute": 4.934008757118136e-10,
+      "max_normalized": 1.1981324995164533e-13,
+      "reference_scale": 4118.082732176467
+    },
+    "flow:sys_artery:J2": {
+      "max_absolute": 1.3073986337985843e-10,
+      "max_normalized": 1.6454312527860395e-13,
+      "reference_scale": 794.5629035457426
+    },
+    "flow:sys_vein:J1": {
+      "max_absolute": 2.0293100533308461e-10,
+      "max_normalized": 1.6984027177201482e-13,
+      "reference_scale": 1194.8344360016638
+    },
+    "flow:tricuspid:right_ventricle": {
+      "max_absolute": 2.473825588822365e-10,
+      "max_normalized": 1.0385114245248618e-13,
+      "reference_scale": 2382.087987095747
+    },
+    "pressure:J0:Lpul_artery": {
+      "max_absolute": 2.019805833697319e-08,
+      "max_normalized": 8.889014374910952e-14,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:J0:Rpul_artery": {
+      "max_absolute": 2.019805833697319e-08,
+      "max_normalized": 8.889014374910952e-14,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:J0a:pul_vein1": {
+      "max_absolute": 1.2122472980991006e-07,
+      "max_normalized": 1.8151988050053716e-12,
+      "reference_scale": 66783.16968677782
+    },
+    "pressure:J0b:pul_vein2": {
+      "max_absolute": 1.203297870233655e-07,
+      "max_normalized": 1.801798081577833e-12,
+      "reference_scale": 66783.16968680131
+    },
+    "pressure:J1:right_atrium": {
+      "max_absolute": 1.902662916108966e-09,
+      "max_normalized": 7.44752313192945e-14,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:J2:sys_vein": {
+      "max_absolute": 3.093737177550793e-08,
+      "max_normalized": 1.471327391683405e-13,
+      "reference_scale": 210268.44161523582
+    },
+    "pressure:J3:left_atrium": {
+      "max_absolute": 9.680661605671048e-09,
+      "max_normalized": 1.9899439465691252e-13,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:Lpul_artery:J0b": {
+      "max_absolute": 1.203297870233655e-07,
+      "max_normalized": 1.801798081577833e-12,
+      "reference_scale": 66783.16968680131
+    },
+    "pressure:Rpul_artery:J0a": {
+      "max_absolute": 1.2122472980991006e-07,
+      "max_normalized": 1.8151988050053716e-12,
+      "reference_scale": 66783.16968677782
+    },
+    "pressure:aortic:sys_artery": {
+      "max_absolute": 2.0372681319713593e-07,
+      "max_normalized": 8.441166709861458e-14,
+      "reference_scale": 2413491.170114322
+    },
+    "pressure:left_atrium:mitral": {
+      "max_absolute": 9.680661605671048e-09,
+      "max_normalized": 1.9899439465691252e-13,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:left_ventricle:aortic": {
+      "max_absolute": 2.0605511963367462e-07,
+      "max_normalized": 8.448332018775073e-14,
+      "reference_scale": 2439003.5710688205
+    },
+    "pressure:mitral:left_ventricle": {
+      "max_absolute": 2.0605511963367462e-07,
+      "max_normalized": 8.448332018775073e-14,
+      "reference_scale": 2439003.5710688205
+    },
+    "pressure:pul_artery:J0": {
+      "max_absolute": 2.019805833697319e-08,
+      "max_normalized": 8.889014374910952e-14,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:pul_vein1:J3": {
+      "max_absolute": 9.680661605671048e-09,
+      "max_normalized": 1.9899439465691252e-13,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:pul_vein2:J3": {
+      "max_absolute": 9.680661605671048e-09,
+      "max_normalized": 1.9899439465691252e-13,
+      "reference_scale": 48647.91102463734
+    },
+    "pressure:pulmonary:pul_artery": {
+      "max_absolute": 2.019805833697319e-08,
+      "max_normalized": 8.889014374910952e-14,
+      "reference_scale": 227224.94851602183
+    },
+    "pressure:right_atrium:tricuspid": {
+      "max_absolute": 1.902662916108966e-09,
+      "max_normalized": 7.44752313192945e-14,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "max_absolute": 2.3457687348127365e-08,
+      "max_normalized": 9.212678303693172e-14,
+      "reference_scale": 254623.97117159367
+    },
+    "pressure:sys_artery:J2": {
+      "max_absolute": 3.093737177550793e-08,
+      "max_normalized": 1.471327391683405e-13,
+      "reference_scale": 210268.44161523582
+    },
+    "pressure:sys_vein:J1": {
+      "max_absolute": 1.902662916108966e-09,
+      "max_normalized": 7.44752313192945e-14,
+      "reference_scale": 25547.593238774374
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "max_absolute": 2.3457687348127365e-08,
+      "max_normalized": 9.212678303693172e-14,
+      "reference_scale": 254623.97117159367
+    }
+  },
+  "heart_tolerance_refinement": {
+    "Vc:left_atrium": {
+      "max_absolute": 1.1468741547560057e-06,
+      "max_normalized": 5.0607080609031605e-09,
+      "reference_scale": 226.6232592265614
+    },
+    "Vc:left_ventricle": {
+      "max_absolute": 1.1202169503121695e-06,
+      "max_normalized": 3.120046799842747e-09,
+      "reference_scale": 359.0385087712881
+    },
+    "Vc:right_atrium": {
+      "max_absolute": 1.0119534579189349e-06,
+      "max_normalized": 3.922660717601812e-09,
+      "reference_scale": 257.97628976120336
+    },
+    "Vc:right_ventricle": {
+      "max_absolute": 1.6949933296928066e-06,
+      "max_normalized": 3.9949796334611305e-09,
+      "reference_scale": 424.2808437609769
+    },
+    "flow:J0:Lpul_artery": {
+      "max_absolute": 1.205577109431033e-05,
+      "max_normalized": 5.232431820501406e-09,
+      "reference_scale": 2304.0474310767163
+    },
+    "flow:J0:Rpul_artery": {
+      "max_absolute": 1.2055766774210497e-05,
+      "max_normalized": 5.2323572028568956e-09,
+      "reference_scale": 2304.079463005313
+    },
+    "flow:J0a:pul_vein1": {
+      "max_absolute": 2.485970952648131e-06,
+      "max_normalized": 5.789594413223503e-09,
+      "reference_scale": 429.38602866033995
+    },
+    "flow:J0b:pul_vein2": {
+      "max_absolute": 2.485974093247023e-06,
+      "max_normalized": 5.792063049589332e-09,
+      "reference_scale": 429.2035621786409
+    },
+    "flow:J1:right_atrium": {
+      "max_absolute": 8.267243060799956e-06,
+      "max_normalized": 6.7122337583573036e-09,
+      "reference_scale": 1231.6679302931805
+    },
+    "flow:J2:sys_vein": {
+      "max_absolute": 2.6880251198235783e-06,
+      "max_normalized": 3.292216024495387e-09,
+      "reference_scale": 816.4789612296429
+    },
+    "flow:J3:left_atrium": {
+      "max_absolute": 2.2900615476828534e-05,
+      "max_normalized": 1.1211252674421564e-08,
+      "reference_scale": 2042.6455581610621
+    },
+    "flow:Lpul_artery:J0b": {
+      "max_absolute": 2.485974093247023e-06,
+      "max_normalized": 5.792063049589332e-09,
+      "reference_scale": 429.2035621786409
+    },
+    "flow:Rpul_artery:J0a": {
+      "max_absolute": 2.485970952648131e-06,
+      "max_normalized": 5.789594413223503e-09,
+      "reference_scale": 429.38602866033995
+    },
+    "flow:aortic:sys_artery": {
+      "max_absolute": 1.3794396636512829e-05,
+      "max_normalized": 3.443013735491826e-09,
+      "reference_scale": 4006.4889937310495
+    },
+    "flow:left_atrium:mitral": {
+      "max_absolute": 0.00017797682148312788,
+      "max_normalized": 5.57867499069698e-08,
+      "reference_scale": 3190.306332237005
+    },
+    "flow:left_ventricle:aortic": {
+      "max_absolute": 1.3794396636512829e-05,
+      "max_normalized": 3.443013735491826e-09,
+      "reference_scale": 4006.4889937310495
+    },
+    "flow:mitral:left_ventricle": {
+      "max_absolute": 0.00017797682148312788,
+      "max_normalized": 5.57867499069698e-08,
+      "reference_scale": 3190.306332237005
+    },
+    "flow:pul_artery:J0": {
+      "max_absolute": 2.4111530365189537e-05,
+      "max_normalized": 5.232392883137551e-09,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:pul_vein1:J3": {
+      "max_absolute": 1.1450297165538359e-05,
+      "max_normalized": 1.1215918247064737e-08,
+      "reference_scale": 1020.8969888430634
+    },
+    "flow:pul_vein2:J3": {
+      "max_absolute": 1.1450318311290175e-05,
+      "max_normalized": 1.1206590990318768e-08,
+      "reference_scale": 1021.7485693179987
+    },
+    "flow:pulmonary:pul_artery": {
+      "max_absolute": 2.4111530365189537e-05,
+      "max_normalized": 5.232392883137551e-09,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:right_atrium:tricuspid": {
+      "max_absolute": 6.47644695419558e-05,
+      "max_normalized": 2.6720609892978406e-08,
+      "reference_scale": 2423.7646446451245
+    },
+    "flow:right_ventricle:pulmonary": {
+      "max_absolute": 2.4111530365189537e-05,
+      "max_normalized": 5.232392883137551e-09,
+      "reference_scale": 4608.1268940820255
+    },
+    "flow:sys_artery:J2": {
+      "max_absolute": 2.6880251198235783e-06,
+      "max_normalized": 3.292216024495387e-09,
+      "reference_scale": 816.4789612296429
+    },
+    "flow:sys_vein:J1": {
+      "max_absolute": 8.267243060799956e-06,
+      "max_normalized": 6.7122337583573036e-09,
+      "reference_scale": 1231.6679302931805
+    },
+    "flow:tricuspid:right_ventricle": {
+      "max_absolute": 6.47644695419558e-05,
+      "max_normalized": 2.6720609892978406e-08,
+      "reference_scale": 2423.7646446451245
+    },
+    "pressure:J0:Lpul_artery": {
+      "max_absolute": 0.0009061354503501207,
+      "max_normalized": 3.6498013918578805e-09,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:J0:Rpul_artery": {
+      "max_absolute": 0.0009061354503501207,
+      "max_normalized": 3.6498013918578805e-09,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:J0a:pul_vein1": {
+      "max_absolute": 0.00018363146955380216,
+      "max_normalized": 2.647834986087665e-09,
+      "reference_scale": 69351.55344598294
+    },
+    "pressure:J0b:pul_vein2": {
+      "max_absolute": 0.00018363184062764049,
+      "max_normalized": 2.647748134648808e-09,
+      "reference_scale": 69353.96846271296
+    },
+    "pressure:J1:right_atrium": {
+      "max_absolute": 0.00016226968182309065,
+      "max_normalized": 6.010549171279124e-09,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:J2:sys_vein": {
+      "max_absolute": 0.0006952160038053989,
+      "max_normalized": 3.2242441740438223e-09,
+      "reference_scale": 215621.3879215805
+    },
+    "pressure:J3:left_atrium": {
+      "max_absolute": 0.0004761838572449051,
+      "max_normalized": 9.118939241393216e-09,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:Lpul_artery:J0b": {
+      "max_absolute": 0.00018363184062764049,
+      "max_normalized": 2.647748134648808e-09,
+      "reference_scale": 69353.96846271296
+    },
+    "pressure:Rpul_artery:J0a": {
+      "max_absolute": 0.00018363146955380216,
+      "max_normalized": 2.647834986087665e-09,
+      "reference_scale": 69351.55344598294
+    },
+    "pressure:aortic:sys_artery": {
+      "max_absolute": 0.008615420199930668,
+      "max_normalized": 3.421002881234212e-09,
+      "reference_scale": 2518390.22036206
+    },
+    "pressure:left_atrium:mitral": {
+      "max_absolute": 0.0004761838572449051,
+      "max_normalized": 9.118939241393216e-09,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:left_ventricle:aortic": {
+      "max_absolute": 0.008707251865416765,
+      "max_normalized": 3.4212274223143127e-09,
+      "reference_scale": 2545066.6648540674
+    },
+    "pressure:mitral:left_ventricle": {
+      "max_absolute": 0.008707251865416765,
+      "max_normalized": 3.4212274223143127e-09,
+      "reference_scale": 2545066.6648540674
+    },
+    "pressure:pul_artery:J0": {
+      "max_absolute": 0.0009061354503501207,
+      "max_normalized": 3.6498013918578805e-09,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:pul_vein1:J3": {
+      "max_absolute": 0.0004761838572449051,
+      "max_normalized": 9.118939241393216e-09,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:pul_vein2:J3": {
+      "max_absolute": 0.0004761838572449051,
+      "max_normalized": 9.118939241393216e-09,
+      "reference_scale": 52219.215924082906
+    },
+    "pressure:pulmonary:pul_artery": {
+      "max_absolute": 0.0009061354503501207,
+      "max_normalized": 3.6498013918578805e-09,
+      "reference_scale": 248269.79691869344
+    },
+    "pressure:right_atrium:tricuspid": {
+      "max_absolute": 0.00016226968182309065,
+      "max_normalized": 6.010549171279124e-09,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "max_absolute": 0.0010659809922799468,
+      "max_normalized": 3.822130451400704e-09,
+      "reference_scale": 278897.07215233706
+    },
+    "pressure:sys_artery:J2": {
+      "max_absolute": 0.0006952160038053989,
+      "max_normalized": 3.2242441740438223e-09,
+      "reference_scale": 215621.3879215805
+    },
+    "pressure:sys_vein:J1": {
+      "max_absolute": 0.00016226968182309065,
+      "max_normalized": 6.010549171279124e-09,
+      "reference_scale": 26997.480130182103
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "max_absolute": 0.0010659809922799468,
+      "max_normalized": 3.822130451400704e-09,
+      "reference_scale": 278897.07215233706
+    }
+  },
+  "heart_volume_relative_drift": 1.7982055632693998e-14,
+  "initial_dynamic_max_normalized_difference": 1.245927936587882e-16,
+  "initial_external_vs_heart_fields": {
+    "Vc:left_atrium": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 165.81579298719154
+    },
+    "Vc:left_ventricle": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 342.837369004993
+    },
+    "Vc:right_atrium": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 146.3872376762511
+    },
+    "Vc:right_ventricle": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 299.03022157184455
+    },
+    "flow:J0:Lpul_artery": {
+      "max_absolute": 2.419291150265341,
+      "max_normalized": 0.940908665624706,
+      "reference_scale": 2.5712284716381895
+    },
+    "flow:J0:Rpul_artery": {
+      "max_absolute": 2.4192911502653742,
+      "max_normalized": 0.9197513360693097,
+      "reference_scale": 2.6303752496892963
+    },
+    "flow:J0a:pul_vein1": {
+      "max_absolute": 2.842170943040401e-14,
+      "max_normalized": 1.1245456984209107e-16,
+      "reference_scale": 252.73947933208785
+    },
+    "flow:J0b:pul_vein2": {
+      "max_absolute": 3.501554601825774e-08,
+      "max_normalized": 1.3836727666840416e-10,
+      "reference_scale": 253.06233425531784
+    },
+    "flow:J1:right_atrium": {
+      "max_absolute": 5.2558334573404863e-08,
+      "max_normalized": 5.760024525080704e-11,
+      "reference_scale": 912.4672012167946
+    },
+    "flow:J2:sys_vein": {
+      "max_absolute": 4.2375972952868324e-08,
+      "max_normalized": 2.2814480763572458e-10,
+      "reference_scale": 185.74156208950154
+    },
+    "flow:J3:left_atrium": {
+      "max_absolute": 5.684341886080801e-13,
+      "max_normalized": 1.1572619551944692e-15,
+      "reference_scale": 491.1888670120146
+    },
+    "flow:Lpul_artery:J0b": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 253.06233425531784
+    },
+    "flow:Rpul_artery:J0a": {
+      "max_absolute": 2.842170943040401e-14,
+      "max_normalized": 1.1245456984209107e-16,
+      "reference_scale": 252.73947933208785
+    },
+    "flow:aortic:sys_artery": {
+      "max_absolute": 4.301386344427247,
+      "max_normalized": 1.7783208935145416,
+      "reference_scale": 2.4187908718354567
+    },
+    "flow:left_atrium:mitral": {
+      "max_absolute": 1659.263790433959,
+      "max_normalized": 1659.263790433959,
+      "reference_scale": 1.0
+    },
+    "flow:left_ventricle:aortic": {
+      "max_absolute": 4.3013863444273035,
+      "max_normalized": 1.7783208935145651,
+      "reference_scale": 2.4187908718354567
+    },
+    "flow:mitral:left_ventricle": {
+      "max_absolute": 1659.263790433959,
+      "max_normalized": 1659.263790433959,
+      "reference_scale": 1.0
+    },
+    "flow:pul_artery:J0": {
+      "max_absolute": 4.838582300530908,
+      "max_normalized": 0.930209712187814,
+      "reference_scale": 5.2016037213272766
+    },
+    "flow:pul_vein1:J3": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 245.91638363505638
+    },
+    "flow:pul_vein2:J3": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 245.27248337695823
+    },
+    "flow:pulmonary:pul_artery": {
+      "max_absolute": 4.838582300530908,
+      "max_normalized": 0.930209712187814,
+      "reference_scale": 5.2016037213272766
+    },
+    "flow:right_atrium:tricuspid": {
+      "max_absolute": 1215.6201346727923,
+      "max_normalized": 62.3904302144556,
+      "reference_scale": 19.484080018270788
+    },
+    "flow:right_ventricle:pulmonary": {
+      "max_absolute": 4.83858230052878,
+      "max_normalized": 0.9302097121874049,
+      "reference_scale": 5.2016037213272766
+    },
+    "flow:sys_artery:J2": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 185.74156208950154
+    },
+    "flow:sys_vein:J1": {
+      "max_absolute": 1.1368683772161603e-13,
+      "max_normalized": 1.2459279365878816e-16,
+      "reference_scale": 912.4672012167946
+    },
+    "flow:tricuspid:right_ventricle": {
+      "max_absolute": 1215.6201346727923,
+      "max_normalized": 62.3904302144556,
+      "reference_scale": 19.484080018270788
+    },
+    "pressure:J0:Lpul_artery": {
+      "max_absolute": 206.39456661143777,
+      "max_normalized": 0.0046969846049853565,
+      "reference_scale": 43941.929550369736
+    },
+    "pressure:J0:Rpul_artery": {
+      "max_absolute": 206.39456661143777,
+      "max_normalized": 0.0046969846049853565,
+      "reference_scale": 43941.929550369736
+    },
+    "pressure:J0a:pul_vein1": {
+      "max_absolute": 0.0,
+      "max_normalized": 0.0,
+      "reference_scale": 44533.071187575886
+    },
+    "pressure:J0b:pul_vein2": {
+      "max_absolute": 3.267297870479524e-06,
+      "max_normalized": 7.337191279051027e-11,
+      "reference_scale": 44530.63503752771
+    },
+    "pressure:J1:right_atrium": {
+      "max_absolute": 8102.861882671938,
+      "max_normalized": 0.8617222020063321,
+      "reference_scale": 9403.102141045214
+    },
+    "pressure:J2:sys_vein": {
+      "max_absolute": 1.0569419828243554e-05,
+      "max_normalized": 1.7551586723049083e-10,
+      "reference_scale": 60219.16989626691
+    },
+    "pressure:J3:left_atrium": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.29997863412773296,
+      "reference_scale": 36373.35907923179
+    },
+    "pressure:Lpul_artery:J0b": {
+      "max_absolute": 1.1330776032991707e-05,
+      "max_normalized": 2.5444901074154495e-10,
+      "reference_scale": 44530.63503752771
+    },
+    "pressure:Rpul_artery:J0a": {
+      "max_absolute": 8.063478162512183e-06,
+      "max_normalized": 1.8106719225692618e-10,
+      "reference_scale": 44533.071187575886
+    },
+    "pressure:aortic:sys_artery": {
+      "max_absolute": 2567.153398081071,
+      "max_normalized": 0.04732108392112082,
+      "reference_scale": 54249.67446561962
+    },
+    "pressure:left_atrium:mitral": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.29997863412773296,
+      "reference_scale": 36373.35907923179
+    },
+    "pressure:left_ventricle:aortic": {
+      "max_absolute": 2042.5212032435302,
+      "max_normalized": 0.05356950249997427,
+      "reference_scale": 38128.4333048363
+    },
+    "pressure:mitral:left_ventricle": {
+      "max_absolute": 2042.5212032434792,
+      "max_normalized": 0.053569502499972936,
+      "reference_scale": 38128.4333048363
+    },
+    "pressure:pul_artery:J0": {
+      "max_absolute": 206.39455705370347,
+      "max_normalized": 0.004696984387477059,
+      "reference_scale": 43941.929550369736
+    },
+    "pressure:pul_vein1:J3": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.29997863412773296,
+      "reference_scale": 36373.35907923179
+    },
+    "pressure:pul_vein2:J3": {
+      "max_absolute": 10911.230575225527,
+      "max_normalized": 0.29997863412773296,
+      "reference_scale": 36373.35907923179
+    },
+    "pressure:pulmonary:pul_artery": {
+      "max_absolute": 206.39456661143777,
+      "max_normalized": 0.0046969846049853565,
+      "reference_scale": 43941.929550369736
+    },
+    "pressure:right_atrium:tricuspid": {
+      "max_absolute": 8102.861882671941,
+      "max_normalized": 0.8617222020063324,
+      "reference_scale": 9403.102141045214
+    },
+    "pressure:right_ventricle:pulmonary": {
+      "max_absolute": 315.703440436826,
+      "max_normalized": 0.0340445642494864,
+      "reference_scale": 9273.24074772344
+    },
+    "pressure:sys_artery:J2": {
+      "max_absolute": 2.5150053261313587e-05,
+      "max_normalized": 4.1764197853668327e-10,
+      "reference_scale": 60219.16989626691
+    },
+    "pressure:sys_vein:J1": {
+      "max_absolute": 8102.861882671938,
+      "max_normalized": 0.8617222020063321,
+      "reference_scale": 9403.102141045214
+    },
+    "pressure:tricuspid:right_ventricle": {
+      "max_absolute": 315.703440436846,
+      "max_normalized": 0.03404456424948856,
+      "reference_scale": 9273.24074772344
+    }
+  },
+  "initial_inertial_flows": [
+    185.74156208950154,
+    912.4672012167945,
+    252.73947933208788,
+    253.06233425531784,
+    245.91638363505638,
+    245.27248337695823
+  ],
+  "initial_volumes": [
+    146.3872376762511,
+    299.03022157184455,
+    165.81579298719154,
+    342.837369004993,
+    63.3880937044416,
+    625.2742451673549,
+    165.6983279195557,
+    165.67939716140017,
+    125.75629695373912,
+    125.56083853301251
+  ],
+  "intervals_per_cycle": 688,
+  "limitations": [
+    "original-grid final-cycle gate failed at approximately 0.021001, above 0.02",
+    "initial algebraic states differ, despite matching the reconstructed volume and inertial-flow state",
+    "external whole-trajectory run changes only output retention and reproduces archived final output exactly",
+    "external wheel not independently rebuilt; source numerical units unverified",
+    "one synthetic 0D model, not 3D, patient-specific, or clinical validation",
+    "raw synthetic trajectories and exact executable remain in the workspace validation directory"
+  ],
+  "log_sha256": {
+    "four-chamber-30-cycle-0d-tests.log": "d28c995230afdcb48922fd7a437abc98d10db322c3c0b6b75a7f453830afc8f1",
+    "four-chamber-30-cycle-build.log": "31c45aee3647270ad5ed19d743dc82cb63037c420b382faa7a13d08ed323276f",
+    "four-chamber-30-cycle-clippy.log": "92f7a7292481259e7c158ddf12e741677de03b6efa41104ed87dfc90b3496ae2",
+    "four-chamber-30-cycle-guards.log": "6f283ee6225d2cef4c0127d95456a6f954c45141c92b97dd89016cb1c630e8f4",
+    "four-chamber-30-cycle-invalid.log": "de8b255c671359ffbe77eae0e8e019dce4c5cc4bf0dd56ebf5dd5e4efd1f89f8",
+    "four-chamber-30-cycle-msrv.log": "4f1f47a0ea70cb94f043562c27b0a99873f15bab7af43dad7738536620f5cf8b",
+    "four-chamber-30-cycle-v1.log": "ea6065f11ff8a42e57a763a4086bf424a853d134d7b9eb50fd3a59ada5c2a159"
+  },
+  "predeclared_checks": {
+    "external_flow_continuity": true,
+    "external_last_cycle_reproduces_archive": true,
+    "heart_final_cycles": true,
+    "heart_tolerance_refinement": true,
+    "initial_dynamic_state_matches_derived_values": true,
+    "original_grid_final_cycle_comparison": false,
+    "volume_conservation": true
+  },
+  "published_reference_sha256": "0fd4a1d74c57794877f5f24b984d002e488908a3daaf7a9c134981d80b8eb6ad",
+  "retained_executable_sha256": "95d59ce67dc5c8caef9b04566934a5a48f4f39773391fbfcfdc5b6be259e985c",
+  "schema": "heart-svzerod-four-chamber-30-cycle-v1",
+  "scope": "published external trajectory compared with Heart from derived dynamic state; unequal initial algebraic fields; not clinical validation",
+  "script_sha256": "2f4a15db9e3d75e6d79b13d29f5980cbdd316196489720654de2f3d6b9f48263",
+  "source_case_sha256": "4a22fb645ea503e18950f14e30004ac135386e365ec299c96134db99ca9ce2b8",
+  "source_sha256": {
+    "Cargo.lock": "018e1081fc979a28f1067e14d098179841651f1fcd952f1538e82b9c6c6df68c",
+    "crates/hemo-solver-0d/examples/svzerod_four_chamber_matched.rs": "d6a8878215e4150c6c3de9de73b522ee68b13f6c48d335d16d09f818a03f2abe",
+    "crates/hemo-solver-0d/src/circuit.rs": "b83177859b5e3df68461091e3e446c538cfc5c1d94e48a4ed2ceda96dc472fc7",
+    "crates/hemo-solver-0d/src/inertial_circuit.rs": "1ddcbbac8125096b9c54b51b53e5c0289c0208cfd3461a81365a6e2d4f3cde6a",
+    "crates/hemo-solver-0d/src/integrate.rs": "3b2d7cd144c787fc33142df162bec2fa77f6a023ae97e543042ebd3604760727",
+    "docs/evidence/svzerod-four-chamber-baseline.json": "2bb4e0158e8b53c7b4f72b690c5317986313da559671ed549fb15fef20307cb9",
+    "docs/svzerod-four-chamber-30-cycle-plan.md": "f28257aea737e76275dadad6bb259ddbefb4476dfb2743a237d62c7577d8b483",
+    "scripts/compare_svzerod_four_chamber_30_cycles.py": "2f4a15db9e3d75e6d79b13d29f5980cbdd316196489720654de2f3d6b9f48263",
+    "scripts/compare_svzerod_four_chamber_matched.py": "e1633d513b45319e07da30c93a0893aa3cc50630fecef5213bced35410560936",
+    "scripts/compare_svzerod_four_chamber_periodic.py": "263b2114ab356b0dc5691f01ba9bb56d59f712f1f747475c56d3a93ab9563adc",
+    "scripts/run_svzerod_four_chamber.py": "eb585bcf5f85cb109507d06072d4d557c525f81eabd95b8a0a32748ade48cb32",
+    "scripts/test_compare_svzerod_four_chamber_30_cycles.py": "b5e22455870e754516c500ded722f82343689a002aa59fe821712ff4ed75a328"
+  },
+  "status": "failed",
+  "verification": {
+    "cli": "unsupported cycle count rejected; omitted cycle count reproduced archived three-cycle CSV byte-for-byte",
+    "clippy": "0d all-target clippy -D warnings with existing needless_range_loop and collapsible_if categories allowed passed",
+    "format": "Rust formatting check and Python compilation passed",
+    "msrv": "Rust 1.88 example check passed",
+    "solver_tests": "34 passed across seven test binaries",
+    "trajectory_guards": "two Python tests passed for time/shape and archived reference comparisons"
+  }
+}
