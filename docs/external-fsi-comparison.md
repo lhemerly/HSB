@@ -36,7 +36,9 @@ linear tetrahedra. We also retrieved and checked the exact LFS hashes and sizes
 of both volume meshes and all seven named boundary faces, as recorded in the
 [artifact receipt](evidence/svmultiphysics-pipe-reference.json). The fluid
 mesh has 1,869 points and 1,600 hexahedra; the solid mesh has 672 points and
-320 hexahedra. The files do not establish their units merely through their
+320 hexahedra. A [domain-aware reference node map](svmultiphysics-reference-node-map.md)
+preserves the separate coincident interface points for future comparisons.
+The files do not establish their units merely through their
 numeric ranges. The upstream solid's nonlinear material also differs from
 Heart's small-strain model; the newer finite-strain law passes a [selected
 pointwise source-equation comparison](svmultiphysics-material-parity.md).

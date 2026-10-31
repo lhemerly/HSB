@@ -1,0 +1,20 @@
+{
+  "checks_passed": true,
+  "coincident_interface_coordinates": 336,
+  "fields_verified": [
+    "Displacement",
+    "FS_Displacement",
+    "Pressure",
+    "Velocity"
+  ],
+  "fluid_cells": 1600,
+  "fluid_points": 1869,
+  "heart_solution_compared": false,
+  "mapping_sha256": "6b0143e424499ab39e9222aadc01b9924c0d988d5c4bf1c5e255e687b54cbe5f",
+  "physical_units_verified": false,
+  "reference_sha256": "b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266",
+  "schema": "heart-svmultiphysics-pipe-reference-node-audit-v1",
+  "separate_domain_indices": true,
+  "solid_cells": 320,
+  "solid_points": 672
+}
