@@ -9,14 +9,70 @@ use zeroize::Zeroizing;
 
 fn usage() -> ! {
     eprintln!(
-        "Usage: hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\nThe generated HTML contains image data. This research viewer is not for clinical use."
+        "Usage:\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE --output NEW_VIEWER.html DICOM_DIRECTORY\n  hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\nThe generated HTML contains image data. This research viewer is not for clinical use."
     );
     std::process::exit(2)
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args_os().skip(1);
-    if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+    let first = args.next().unwrap_or_else(|| usage());
+    if first == "--list" {
+        let directory = args.next().unwrap_or_else(|| usage());
+        if args.next().is_some() {
+            usage();
+        }
+        let series = discover::discover(Path::new(&directory), Limits::default())?;
+        if series.is_empty() {
+            return Err("no CT or MR DICOM series found".into());
+        }
+        println!("CODE              MODALITY  FILES  MATRIX");
+        for group in series {
+            let matrix = group
+                .matrix
+                .map(|(w, h)| format!("{w}x{h}"))
+                .unwrap_or_else(|| "unknown or varying".to_owned());
+            println!(
+                "{}  {:8}  {:5}  {}",
+                group.code,
+                group.modality,
+                group.files.len(),
+                matrix
+            );
+        }
+        return Ok(());
+    }
+    if first == "--series" {
+        let code = args.next().unwrap_or_else(|| usage());
+        let code = code.to_str().ok_or("invalid series code")?;
+        if code.len() != 16
+            || !code
+                .bytes()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase())
+        {
+            return Err("series code must be the 16-character lowercase code from --list".into());
+        }
+        if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+            usage();
+        }
+        let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
+        let directory = args.next().unwrap_or_else(|| usage());
+        if args.next().is_some() {
+            usage();
+        }
+        let series = discover::discover(Path::new(&directory), Limits::default())?;
+        let selected = series
+            .into_iter()
+            .find(|item| item.code == code)
+            .ok_or("series code not found; list the directory again")?;
+        let paths = selected
+            .files
+            .into_iter()
+            .map(|path| (path, false))
+            .collect();
+        return render_paths(&output, paths, Some(code));
+    }
+    if first != "--output" {
         usage();
     }
     let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
@@ -44,6 +100,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if paths.len() > 10_000 {
         return Err("too many input files".into());
     }
+    render_paths(&output, paths, None)
+}
+
+fn render_paths(
+    output: &Path,
+    paths: Vec<(PathBuf, bool)>,
+    selected_code: Option<&str>,
+) -> Result<(), Box<dyn std::error::Error>> {
     let limits = Limits::default();
     let mut total = 0usize;
     let mut instances = Vec::with_capacity(paths.len());
@@ -64,6 +128,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if file.len() != size {
             return Err("input file changed while reading".into());
         }
+        if let Some(code) = selected_code {
+            if !discover::has_series_code(&file, code)? {
+                return Err("selected DICOM series changed while reading; list again".into());
+            }
+        }
         instances.push(file);
     }
     if instances.is_empty() {
@@ -71,7 +140,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
     let html = hemo_viewer::render(&slices, limits)?;
-    write_new(&output, html.as_bytes())?;
+    write_new(output, html.as_bytes())?;
     eprintln!(
         "Saved {}. The file contains image data; store and share it accordingly. Research use only.",
         output.display()
@@ -102,3 +171,4 @@ fn main() {
         std::process::exit(1);
     }
 }
+mod discover;

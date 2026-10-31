@@ -16,6 +16,7 @@ First-module status:
 
 - [x] Load a public 107-slice cardiac CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
 - [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.
+- [x] Discover and select CT or MR series from nested DICOM exports using the [command-line workflow](docs/dicom-viewer.md#view-a-dicom-series).
 - [ ] Visually verify browser rendering and interaction, including on representative user-provided scans.
 - [ ] Broaden DICOM compatibility and validation before considering clinical use.
 

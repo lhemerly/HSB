@@ -126,3 +126,75 @@ fn cli_loads_directory_and_refuses_to_overwrite() {
     assert!(!run().status.success());
     assert_eq!(fs::read(&output).unwrap(), saved);
 }
+
+#[test]
+fn cli_discovers_nested_series_and_loads_the_selected_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let first = dir.path().join("study/series-a");
+    let second = dir.path().join("study/series-b");
+    fs::create_dir_all(&first).unwrap();
+    fs::create_dir_all(&second).unwrap();
+    let tag = [0x20, 0, 0x0e, 0, b'U', b'I', 8, 0];
+    for (index, image) in demo::demo_images().iter().enumerate() {
+        fs::write(first.join(format!("{index:03}.dcm")), image).unwrap();
+        let mut other = image.clone();
+        let offset = other.windows(tag.len()).position(|v| v == tag).unwrap() + tag.len();
+        assert_eq!(&other[offset..offset + 7], b"1.2.3.4");
+        other[offset + 6] = b'5';
+        fs::write(second.join(format!("{index:03}.dcm")), other).unwrap();
+    }
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&first, dir.path().join("linked-series")).unwrap();
+    let list = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+        .arg("--list")
+        .arg(dir.path())
+        .output()
+        .unwrap();
+    assert!(
+        list.status.success(),
+        "{}",
+        String::from_utf8_lossy(&list.stderr)
+    );
+    let listing = String::from_utf8(list.stdout).unwrap();
+    assert!(!listing.contains("ViewerCanary"));
+    assert!(!listing.contains("1.2.3.4"));
+    let lines: Vec<_> = listing.lines().skip(1).collect();
+    assert_eq!(lines.len(), 2);
+    let codes: Vec<_> = lines
+        .iter()
+        .map(|line| {
+            let parts: Vec<_> = line.split_whitespace().collect();
+            assert_eq!(&parts[1..], &["CT", "24", "32x32"]);
+            parts[0]
+        })
+        .collect();
+    assert_ne!(codes[0], codes[1]);
+    for (index, code) in codes.iter().enumerate() {
+        let output = dir.path().join(format!("viewer-{index}.html"));
+        let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+            .args(["--series", code, "--output"])
+            .arg(&output)
+            .arg(dir.path())
+            .output()
+            .unwrap();
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        let html = fs::read_to_string(output).unwrap();
+        assert_eq!(
+            payload(&html)["dimensions"],
+            serde_json::json!([32, 32, 24])
+        );
+    }
+    let missing = dir.path().join("missing.html");
+    let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+        .args(["--series", "0000000000000000", "--output"])
+        .arg(&missing)
+        .arg(dir.path())
+        .output()
+        .unwrap();
+    assert!(!run.status.success());
+    assert!(!missing.exists());
+}

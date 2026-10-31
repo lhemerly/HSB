@@ -22,9 +22,18 @@ cargo run --release -p hemo-viewer -- --output /private/path/viewer.html /path/t
 
 Open the generated HTML file in your browser. Select XY, XZ or YZ and move the slider to browse slices; change the window limits for contrast. Change the 3D threshold and select **Update 3D view**; drag to rotate and scroll to zoom. The application runs locally and the HTML makes no network requests. No Python installation is required.
 
+If an export contains multiple series in nested folders, list the CT and MR series first, then select the code from the list:
+
+```sh
+cargo run --release -p hemo-viewer -- --list /path/to/dicom-export
+cargo run --release -p hemo-viewer -- --series CODE --output /private/path/viewer.html /path/to/dicom-export
+```
+
+The list shows a stable code, modality, number of files and image matrix per series. A file may contain multiple frames, so file counts are not necessarily slice counts; a missing or varying matrix is labeled unknown. Codes are derived from series identifiers: they do not expose patient names or descriptions, but they can link repeated listings and are not de-identification. Confirm the intended series independently; the list does not determine anatomy or image quality. Discovery examines at most 10,000 directory entries, does not follow symbolic links inside the tree, and only includes Part 10 CT and MR files with a series identifier in numeric dotted form. Invalid or unreadable DICOM metadata stops discovery; other modalities and non-DICOM files are excluded. The selected series is checked again while loading and still must satisfy the viewer's input and geometry requirements.
+
 **The HTML contains the image-derived volume.** It does not include the original DICOM tags or file names, but it is not de-identified and must be treated as sensitive. On Unix the output is created with owner-only permissions; other platforms use their normal file-permission defaults. The program refuses to overwrite an existing file. Delete the file when it is no longer needed according to your local data policy.
 
-For directories, only immediate files with a DICOM Part 10 header are considered. Mixed series, inconsistent geometry and unsupported transfer syntaxes are rejected; see [DICOM input details](io-formats.md#dicom-volumes). No physiological phase is inferred. Inputs are bounded by the existing DICOM reader limits.
+When passing a directory directly without `--series`, only immediate files with a DICOM Part 10 header are considered. Mixed series, inconsistent geometry and unsupported transfer syntaxes are rejected; see [DICOM input details](io-formats.md#dicom-volumes). No physiological phase is inferred. Inputs are bounded by the existing DICOM reader limits.
 
 For one CT or MR DICOM file that lacks required spatial geometry, the viewer can instead show its frames in stored order. It labels spatial geometry as unavailable and disables the 3D view: frames may represent time or another dimension, and no spacing or anatomical orientation is inferred. This fallback is limited to a single monochrome file; inconsistent or missing geometry across multiple files still fails.
 
