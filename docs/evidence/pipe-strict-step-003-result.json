@@ -1,0 +1,28 @@
+{
+  "artifacts": {
+    "pipe-strict-step-003-continuity-audit.json": "fe9d4d1970ba2acec8e96269193dca5ce4b6aa9f2d41a5d6acb6bd15a0ba5a65",
+    "pipe-strict-step-003-flux-audit.json": "08dcf1c0c107c3b9e506ec775108770a050ab5a000ea3d47d68681d80260489d",
+    "pipe-strict-step-003-momentum-audit.json": "69e3dbf1798d9000bbb608fc08979147b3a3da9ce1286ebd7d41e17c2a0c3f5d",
+    "pipe-strict-step-003-solid-audit.json": "be08bcf7f46d05459e3cb54d508382847d60b2bf27e7d937e4b46081b279ec33",
+    "pipe-strict-step-003-trace.json.gz": "7814f8abdcec2f38240a9b6409df5adf7af6eee0597f1285c26b408439d609bf"
+  },
+  "auditor_script_sha256": {
+    "harness_continuity": "81be475a3d4ab02b0976ed91fdaf64ad9b67ded61ecbd54eccf3f9c9194fd33e",
+    "harness_flux": "bee0a110448b5b29b05e17bf96e2f71d0b73f2923ed9c0a459621ed9f18e606f",
+    "harness_momentum": "3ab058dbf925d1fa6d43c2ba43714fd10c8949ba60ebbc34c798e694c3670bf0",
+    "harness_probe": "ffd6ea9eef7529ee99f25a56dac03a8e0174018a91625225ec4297dcef0a4bbe"
+  },
+  "checks": {
+    "continuity": "failed: 3541 of 8509 rows; maximum row limit ratio 3.6873422769273336",
+    "flux": "passed",
+    "momentum": "passed using recorded mesh velocities",
+    "solid_interface_and_displacement": "passed"
+  },
+  "previous_trace_sha256": "93e9dc6370de2c7be2d82ea91c3329bc5b60c0db03ccd11a9f34259983ff9ec3",
+  "raw_trace_sha256": "a11bc9a0f85cce60653dbc74effe5acd9adefb4a1903418bb690a82aac43d3e0",
+  "schema": "heart-pipe-strict-step-result-v1",
+  "scope": "One solver-accepted strict-coupling step, not full independent acceptance, upstream solver agreement, refinement, verified physical units or clinical validation.",
+  "solver": "accepted at iteration 51",
+  "source_commit": "9ccd956aeb57f95dabf609aaf949202d6fac7fb4",
+  "step": 3
+}

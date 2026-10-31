@@ -58,7 +58,7 @@ are still in progress.
 continuity, flux and momentum audits with and without the gate, producing
 identical fields. This does not resolve the moving-wall FSI failures.
 A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md#observed-first-step)
-accepted its first two steps, which passed independent displacement, solid,
+accepted its first three steps, which passed independent displacement, solid,
 interface, flux and momentum checks but each failed the separately declared
 row-wise continuity check. Its bounded sequence remains in progress.
 

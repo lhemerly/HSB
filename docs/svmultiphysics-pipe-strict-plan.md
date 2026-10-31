@@ -75,6 +75,19 @@ The [result receipt](evidence/pipe-strict-step-002-result.json) binds the
 [compressed trace](evidence/pipe-strict-step-002-trace.json.gz) and reports.
 This step is not accepted by all independent checks.
 
+## Observed third step
+
+The solver accepted step three at iteration 51. The [solid and interface audit](evidence/pipe-strict-step-003-solid-audit.json)
+reconstructed a displacement residual of `7.1178e-10`, below `1e-9`. The
+[flux](evidence/pipe-strict-step-003-flux-audit.json) and
+[momentum](evidence/pipe-strict-step-003-momentum-audit.json) checks passed;
+the momentum audit used recorded mesh velocities. The independently declared
+[continuity audit](evidence/pipe-strict-step-003-continuity-audit.json) failed
+in 3,541 of 8,509 pressure rows, with a maximum row-to-limit ratio of `3.687`.
+The [result receipt](evidence/pipe-strict-step-003-result.json) binds the
+[compressed trace](evidence/pipe-strict-step-003-trace.json.gz), reports and
+auditor hashes. This step is not accepted by all independent checks.
+
 Even a completed and audited sequence would not establish physical units,
 matching upstream physics, refinement, cross-solver agreement or clinical
 accuracy.
