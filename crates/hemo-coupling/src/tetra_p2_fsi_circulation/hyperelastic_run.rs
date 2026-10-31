@@ -7,6 +7,7 @@ pub struct HyperelasticRun<'body, 'mesh> {
     circulation: Circulation,
     steps: Vec<RunStep>,
     usage: RunUsage,
+    retry_reservations: RunUsage,
     initial_circuit: f64,
     initial_fluid: f64,
     budget: RunBudget,
@@ -28,6 +29,10 @@ impl<'body, 'mesh> HyperelasticRun<'body, 'mesh> {
     pub fn usage(&self) -> RunUsage {
         self.usage
     }
+    /// Worst-case work reserved for unsuccessful owned continuation attempts.
+    pub fn retry_reservations(&self) -> RunUsage {
+        self.retry_reservations
+    }
     pub fn budget(&self) -> RunBudget {
         self.budget
     }
@@ -43,6 +48,7 @@ struct Context {
     initial_circuit: f64,
     initial_fluid: f64,
     usage: RunUsage,
+    retry_reservations: RunUsage,
     records: Vec<RunStep>,
     budget: RunBudget,
     interface_definition: MotionDefinition,
@@ -100,6 +106,7 @@ pub fn run_hyperelastic_observed<'body, 'mesh, T>(
         initial_circuit,
         initial_fluid,
         usage: RunUsage::default(),
+        retry_reservations: RunUsage::default(),
         records: Vec::new(),
         budget: run_budget,
         interface_definition: initial.interface.definition(),
@@ -118,8 +125,8 @@ pub fn run_hyperelastic_observed<'body, 'mesh, T>(
 }
 
 /// Continue from an accepted run without resetting its work or volume limits.
-/// A failed continuation leaves `previous` unchanged; failed external retries
-/// are not charged, so callers must bound retries separately.
+/// A failed borrowed continuation leaves `previous` unchanged and does not
+/// charge work. Use an owned attempt to retain conservative retry reservations.
 pub fn continue_hyperelastic_run<'body, 'mesh>(
     previous: &HyperelasticRun<'body, 'mesh>,
     interface: &SurfaceMotion<'_>,
@@ -196,6 +203,7 @@ pub fn continue_hyperelastic_run_observed<'body, 'mesh, T>(
         initial_circuit: previous.initial_circuit,
         initial_fluid: previous.initial_fluid,
         usage: previous.usage,
+        retry_reservations: previous.retry_reservations,
         records: previous.steps.clone(),
         budget: previous.budget,
         interface_definition: previous.interface_definition.clone(),
@@ -209,6 +217,103 @@ pub fn continue_hyperelastic_run_observed<'body, 'mesh, T>(
         step_budget,
         context,
         observe,
+        cancelled,
+    )
+}
+
+/// An owned attempt either advances or returns the unchanged physical endpoint.
+/// Rejections after admission retain a worst-case reservation, not measured work.
+pub enum HyperelasticContinuationAttempt<'body, 'mesh, T> {
+    Advanced {
+        run: HyperelasticRun<'body, 'mesh>,
+        observations: Vec<T>,
+    },
+    Rejected {
+        run: HyperelasticRun<'body, 'mesh>,
+        error: Error,
+        reservation_charged: bool,
+    },
+}
+
+/// Attempt one continuation with conservative work reserved on failure.
+/// Observer side effects are the caller's responsibility.
+pub fn attempt_continue_hyperelastic_observed<'body, 'mesh, T>(
+    mut previous: HyperelasticRun<'body, 'mesh>,
+    interface: &SurfaceMotion<'_>,
+    input: Inputs<'_>,
+    options: &Options,
+    step_budget: AdvanceBudget,
+    observe: impl FnMut(
+        &tetra_p2_fsi::HyperelasticStep<'body, 'mesh>,
+        &Circulation,
+        &RunStep,
+    ) -> Result<T>,
+    cancelled: impl Fn() -> bool,
+) -> HyperelasticContinuationAttempt<'body, 'mesh, T> {
+    let preflight = (|| {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        if previous.steps.len() >= previous.budget.maximum_steps {
+            return Err(Error::ResourceLimit("FSI circulation run steps"));
+        }
+        let reservation = reserve_retry(options, step_budget)?;
+        let total = add_usage(
+            add_usage(previous.usage, previous.retry_reservations)?,
+            reservation,
+        )?;
+        ensure_usage_within(previous.budget, total)?;
+        Ok(reservation)
+    })();
+    let reservation = match preflight {
+        Ok(value) => value,
+        Err(error) => {
+            return HyperelasticContinuationAttempt::Rejected {
+                run: previous,
+                error,
+                reservation_charged: false,
+            };
+        }
+    };
+    match continue_hyperelastic_run_observed(
+        &previous,
+        interface,
+        &[input],
+        options,
+        step_budget,
+        observe,
+        cancelled,
+    ) {
+        Ok((run, observations)) => HyperelasticContinuationAttempt::Advanced { run, observations },
+        Err(error) => {
+            // The preflight checked this exact addition.
+            previous.retry_reservations = add_usage(previous.retry_reservations, reservation)
+                .expect("retry reservation was preflight checked");
+            HyperelasticContinuationAttempt::Rejected {
+                run: previous,
+                error,
+                reservation_charged: true,
+            }
+        }
+    }
+}
+
+/// Attempt one continuation without endpoint observations.
+pub fn attempt_continue_hyperelastic<'body, 'mesh>(
+    previous: HyperelasticRun<'body, 'mesh>,
+    interface: &SurfaceMotion<'_>,
+    input: Inputs<'_>,
+    options: &Options,
+    step_budget: AdvanceBudget,
+    cancelled: impl Fn() -> bool,
+) -> HyperelasticContinuationAttempt<'body, 'mesh, ()> {
+    attempt_continue_hyperelastic_observed(
+        previous,
+        interface,
+        input,
+        options,
+        step_budget,
+        |_, _, _| Ok(()),
         cancelled,
     )
 }
@@ -354,6 +459,7 @@ fn advance<'body, 'mesh, T>(
         initial_circuit,
         initial_fluid,
         mut usage,
+        retry_reservations,
         mut records,
         budget,
         interface_definition,
@@ -383,6 +489,7 @@ fn advance<'body, 'mesh, T>(
         return Err(Error::ResourceLimit("FSI circulation run steps"));
     }
     let interface = initial.interface;
+    let available_budget = budget_after_reservations(budget, retry_reservations)?;
     let mut observations = Vec::with_capacity(inputs.len());
     let mut state: Option<(tetra_p2_fsi::HyperelasticStep<'body, 'mesh>, Circulation)> = None;
     for &input in inputs {
@@ -395,7 +502,7 @@ fn advance<'body, 'mesh, T>(
                 input,
                 options,
                 step_budget,
-                budget,
+                available_budget,
                 &mut usage,
                 &cancelled,
             )?,
@@ -420,7 +527,7 @@ fn advance<'body, 'mesh, T>(
                     input,
                     options,
                     step_budget,
-                    budget,
+                    available_budget,
                     &mut usage,
                     &cancelled,
                 )?
@@ -464,6 +571,7 @@ fn advance<'body, 'mesh, T>(
             circulation,
             steps: records,
             usage,
+            retry_reservations,
             initial_circuit,
             initial_fluid,
             budget,

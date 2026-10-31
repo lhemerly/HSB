@@ -20,9 +20,13 @@ original limits and baseline, and rejects changes to the interface, ports or
 source profile. Observed variants return one caller-defined observation for
 each accepted endpoint. A failed run or continuation leaves its supplied
 initial state unchanged, although external observer side effects cannot be
-undone. Failed external retries are not charged; callers must bound them
-separately. Finite-strain mortar, objective-interface history, budgeted retry
-reservations and checkpoint integration remain open. This research path is
+undone. The owned `attempt_continue_hyperelastic` APIs preflight worst-case
+work and, when an admitted attempt fails, return the unchanged physical state
+with a conservative reservation deducted from subsequent work limits. These
+reservations are bounds, not measurements. Borrowed continuation failures do
+not charge work, so callers using those APIs must bound retries separately.
+Finite-strain mortar, objective-interface history and checkpoint integration
+remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed
@@ -33,7 +37,9 @@ circulation with its recorded source waveform. The same test exercises a
 midpoint FSI step with a constant source. It compares a managed run and
 continuation against the separately advanced endpoint, checks accumulated
 work and volume, rejects a changed source profile and a step-limit overrun,
-and checks rollback after a later invalid step. These checks do not establish
+and checks rollback after a later invalid step. Owned retry checks cover
+unadmitted cancellation and budget rejection, an observer failure after a real
+step, charged work and a successful continuation under the remaining budget. These checks do not establish
 anatomical accuracy, timestep or mesh convergence, external-solver agreement,
 or clinical validity.
 

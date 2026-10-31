@@ -381,14 +381,14 @@ fn finite_strain_matching_fsi_circulation_advances_transactionally() {
 
     let run_budget = RunBudget {
         maximum_steps: 2,
-        maximum_fsi_evaluations: 32,
-        maximum_network_evaluations: 32,
-        maximum_network_steps: 20000,
-        maximum_network_attempts: 40000,
-        maximum_sparse_work: 1_000_000_000_000,
-        maximum_structural_cell_applications: 40_000_000_000,
-        maximum_harmonic_cell_applications: 20_000_000_000,
-        maximum_jacobian_subintervals: 1_000_000_000,
+        maximum_fsi_evaluations: 64,
+        maximum_network_evaluations: 64,
+        maximum_network_steps: 40000,
+        maximum_network_attempts: 80000,
+        maximum_sparse_work: 2_000_000_000_000,
+        maximum_structural_cell_applications: 80_000_000_000,
+        maximum_harmonic_cell_applications: 40_000_000_000,
+        maximum_jacobian_subintervals: 2_000_000_000,
         maximum_cumulative_volume_error_m3: 2e-18,
     };
     let (one, observations) = tetra_p2_fsi_circulation::run_hyperelastic_observed(
@@ -532,6 +532,102 @@ fn finite_strain_matching_fsi_circulation_advances_transactionally() {
     assert_eq!(circulation.volumes_m3(), initial_volumes);
     assert_eq!(one.steps().len(), 1);
     assert_eq!(one.usage(), one_usage);
+
+    use tetra_p2_fsi_circulation::{
+        HyperelasticContinuationAttempt as Attempt, attempt_continue_hyperelastic,
+        attempt_continue_hyperelastic_observed,
+    };
+    let one =
+        match attempt_continue_hyperelastic(one, &interface, inputs, &options, budget, || true) {
+            Attempt::Rejected {
+                run,
+                error: Error::Cancelled,
+                reservation_charged: false,
+            } => run,
+            _ => panic!("cancellation should not reserve work"),
+        };
+    assert_eq!(one.retry_reservations(), Default::default());
+    let oversized = AdvanceBudget {
+        maximum_steps: run_budget.maximum_network_steps,
+        ..budget
+    };
+    let one =
+        match attempt_continue_hyperelastic(one, &interface, inputs, &options, oversized, || false)
+        {
+            Attempt::Rejected {
+                run,
+                error: Error::ResourceLimit(_),
+                reservation_charged: false,
+            } => run,
+            _ => panic!("over-budget attempt should fail before admission"),
+        };
+    let one = match attempt_continue_hyperelastic_observed(
+        one,
+        &interface,
+        inputs,
+        &options,
+        budget,
+        |_, _, _| Err::<(), _>(Error::Numerical("observer rejected")),
+        || false,
+    ) {
+        Attempt::Rejected {
+            run,
+            error: Error::Numerical("observer rejected"),
+            reservation_charged: true,
+        } => run,
+        _ => panic!("failed observer should retain a work reservation"),
+    };
+    let reserved = one.retry_reservations();
+    assert_eq!(reserved.fsi_evaluations, options.maximum_fsi_evaluations);
+    assert_eq!(reserved.network_steps, budget.maximum_steps);
+    assert_eq!(
+        reserved.admitted_sparse_work,
+        options.fsi.maximum_sparse_work * options.maximum_fsi_evaluations as u64
+    );
+    assert_eq!(one.usage(), one_usage);
+    assert_eq!(one.steps().len(), 1);
+    assert_eq!(
+        one.circulation().volumes_m3(),
+        next_circulation.volumes_m3()
+    );
+    let mut exhausted_options = options.clone();
+    exhausted_options.fsi.maximum_sparse_work = run_budget.maximum_sparse_work;
+    assert!(matches!(
+        tetra_p2_fsi_circulation::continue_hyperelastic_run(
+            &one,
+            &interface,
+            &[inputs],
+            &exhausted_options,
+            budget,
+            || false,
+        ),
+        Err(Error::ResourceLimit("FSI circulation run budget"))
+    ));
+    assert_eq!(one.retry_reservations(), reserved);
+    let advanced =
+        match attempt_continue_hyperelastic(one, &interface, inputs, &options, budget, || false) {
+            Attempt::Advanced { run, observations } => {
+                assert_eq!(observations.len(), 1);
+                run
+            }
+            _ => panic!("retry should advance within remaining budget"),
+        };
+    assert_eq!(advanced.retry_reservations(), reserved);
+    assert_eq!(advanced.usage(), continued.usage());
+    assert_eq!(advanced.steps().len(), 2);
+    assert!(
+        advanced.usage().fsi_evaluations + reserved.fsi_evaluations
+            <= run_budget.maximum_fsi_evaluations
+    );
+    assert!(
+        advanced
+            .fsi()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(continued.fsi().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-12)
+    );
 }
 
 #[derive(Clone)]

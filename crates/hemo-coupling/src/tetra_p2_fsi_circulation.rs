@@ -16,8 +16,9 @@ use hemo_solver_1d::network::{AdvanceBudget, NetworkAdvance};
 use hemo_solver_3d::tetra_p2::{self, Mode};
 pub use hyperelastic::{HyperelasticOld, HyperelasticTrial, trial_hyperelastic};
 pub use hyperelastic_run::{
-    HyperelasticRun, continue_hyperelastic_run, continue_hyperelastic_run_observed,
-    run_hyperelastic, run_hyperelastic_observed,
+    HyperelasticContinuationAttempt, HyperelasticRun, attempt_continue_hyperelastic,
+    attempt_continue_hyperelastic_observed, continue_hyperelastic_run,
+    continue_hyperelastic_run_observed, run_hyperelastic, run_hyperelastic_observed,
 };
 pub use midpoint_run::{
     ObjectiveMidpointContinuationAttempt, ObjectiveMidpointContinuationObserved,

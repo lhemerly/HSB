@@ -9,8 +9,9 @@ path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.
 and [filtered-history](filtered-multisecant.md) updates, and a P2 fluid
 [warm start](p2-warm-start.md), all checked on bounded synthetic fixtures.
 An experimental [matching-interface circulation link](hyperelastic-circulation.md)
-adds transactional finite-strain pressure and volume exchange, bounded runs
-and continuation; budgeted retries, mortar and checkpoints remain open.
+adds transactional finite-strain pressure and volume exchange, bounded runs,
+continuation and conservatively budgeted owned retries; mortar and checkpoints
+remain open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

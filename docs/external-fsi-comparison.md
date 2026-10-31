@@ -11,8 +11,8 @@ mesh-motion equation and an svZeroDSolver interface. Heart's current
 `tetra_p2_fsi` implementation instead uses partitioned fixed-point coupling.
 It supports small-strain dynamics and a newer [finite-strain
 matching-interface path](hyperelastic-matching-fsi.md), including a
-[circulation link with bounded runs](hyperelastic-circulation.md). Budgeted
-finite-strain retries, objective-mortar and checkpoint workflows remain open.
+[circulation link with bounded runs and owned retries](hyperelastic-circulation.md).
+Finite-strain objective-mortar and checkpoint workflows remain open.
 Those differences are design choices to evaluate, not proof that either
 implementation solves the other's problem.
 svMultiPhysics also has a
