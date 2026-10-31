@@ -23,3 +23,11 @@ Newmark and interface-force reassembly without loosening its thresholds.
 An accepted single step still does not establish upstream equivalence, temporal
 convergence, accuracy or clinical validity. If it fails or times out, retain
 the diagnostics and report the failure; do not report a completed simulation.
+
+## Observed result
+
+The run exited with a nonconvergence error after 30 iterations. All 30
+structural trials passed their energy gate, but the final displacement residual
+was `1.447327441e-4 m` against an absolute tolerance of `1e-9 m`. No coupled
+step was accepted. The [receipt](evidence/svmultiphysics-pipe-fsi-aitken-result.json)
+records the log digest and scope.

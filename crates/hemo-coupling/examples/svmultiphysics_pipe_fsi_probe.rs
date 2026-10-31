@@ -92,9 +92,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         || (args[4] != "preflight"
             && args[4] != "step"
             && args[4] != "aitken"
-            && args[4] != "multisecant")
+            && args[4] != "multisecant"
+            && args[4] != "multisecant_warm")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant NEW_OUTPUT.json".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm NEW_OUTPUT.json".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -210,7 +211,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         0.,
     )?;
     let aitken = args[4] == "aitken";
-    let multisecant = args[4] == "multisecant";
+    let warm = args[4] == "multisecant_warm";
+    let multisecant = args[4] == "multisecant" || warm;
     let options = Options {
         maximum_iterations: 20,
         relaxation: 0.5,
@@ -263,59 +265,77 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
         "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if multisecant { "multisecant" } else { "fixed" },
-        "maximum_iterations":options.maximum_iterations});
+        "maximum_iterations":options.maximum_iterations, "warm_start":warm});
     if args[4] == "step" || aitken || multisecant {
         eprintln!("preflight passed; beginning coupled step");
         let other = vec![[0.; 3]; fluid.vertices_m().len()];
-        let step = tetra_p2_fsi::trial_hyperelastic_step_inspected(
-            &interface,
-            &old_fluid,
-            &old_solid,
-            1e-4,
-            Inputs {
-                fluid_mode: Mode::Stokes,
-                other_fluid_increment_m: &other,
-                fluid_body_force_n_m3: &zero_fluid,
-                port_pressure_pa: &pressures,
-                old_port_pressure_pa: None,
-                port_traction_offsets: None,
-                old_external_solid_force_n: &zero_solid,
-                new_external_solid_force_n: &zero_solid,
-            },
-            options,
-            |o| {
-                eprintln!(
-                    "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} relaxation={:.9e}",
-                    o.iteration,
-                    o.check,
-                    o.displacement_residual_m,
-                    o.displacement_tolerance_m,
-                    o.wall_velocity_mismatch_m_s,
-                    o.pressure_iteration_change_pa,
-                    o.relaxation_factor
-                );
-                Ok(())
-            },
-            |s| {
-                let scale = (s.initial_kinetic_energy_j + s.initial_strain_energy_j)
-                    .abs()
-                    .max((s.final_kinetic_energy_j + s.final_strain_energy_j).abs())
-                    .max(s.external_work_j.abs());
-                let limit = 1e-8_f64.max(1e-3 * scale);
-                eprintln!(
-                    "solid_trial={} energy_residual={:.12e} energy_limit={:.12e} kinetic={:.12e} strain={:.12e} work={:.12e} free_residual={:.12e}",
-                    s.iteration,
-                    s.energy_residual_j,
-                    limit,
-                    s.final_kinetic_energy_j,
-                    s.final_strain_energy_j,
-                    s.external_work_j,
-                    s.free_residual_norm_n
-                );
-                Ok(())
-            },
-            || false,
-        )?;
+        let inputs = || Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: &zero_fluid,
+            port_pressure_pa: &pressures,
+            old_port_pressure_pa: None,
+            port_traction_offsets: None,
+            old_external_solid_force_n: &zero_solid,
+            new_external_solid_force_n: &zero_solid,
+        };
+        let mut observe = |o: tetra_p2_fsi::IterationObservation<'_>| -> hemo_core::Result<()> {
+            eprintln!(
+                "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} relaxation={:.9e} fluid_sparse_iterations={}",
+                o.iteration,
+                o.check,
+                o.displacement_residual_m,
+                o.displacement_tolerance_m,
+                o.wall_velocity_mismatch_m_s,
+                o.pressure_iteration_change_pa,
+                o.relaxation_factor,
+                o.fluid_sparse_iterations
+            );
+            Ok(())
+        };
+        let mut observe_solid = |s: tetra_p2_fsi::SolidTrialObservation| -> hemo_core::Result<()> {
+            let scale = (s.initial_kinetic_energy_j + s.initial_strain_energy_j)
+                .abs()
+                .max((s.final_kinetic_energy_j + s.final_strain_energy_j).abs())
+                .max(s.external_work_j.abs());
+            let limit = 1e-8_f64.max(1e-3 * scale);
+            eprintln!(
+                "solid_trial={} energy_residual={:.12e} energy_limit={:.12e} kinetic={:.12e} strain={:.12e} work={:.12e} free_residual={:.12e}",
+                s.iteration,
+                s.energy_residual_j,
+                limit,
+                s.final_kinetic_energy_j,
+                s.final_strain_energy_j,
+                s.external_work_j,
+                s.free_residual_norm_n
+            );
+            Ok(())
+        };
+        let step = if warm {
+            tetra_p2_fsi::trial_hyperelastic_step_warm_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                1e-4,
+                inputs(),
+                options,
+                &mut observe,
+                &mut observe_solid,
+                || false,
+            )?
+        } else {
+            tetra_p2_fsi::trial_hyperelastic_step_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                1e-4,
+                inputs(),
+                options,
+                &mut observe,
+                &mut observe_solid,
+                || false,
+            )?
+        };
         let d = step.diagnostics();
         let interface_faces: Vec<_> = mappings
             .iter()
