@@ -17,12 +17,14 @@ does not run a coupled step or prove that runtime convergence or work
 admission will succeed. The auditors distinguish nonlinear and Stokes traces,
 check reported nonlinear convergence and require manifest and step modes to
 match. A separate momentum auditor can independently reassemble nonlinear
-fluid equations, and has synthetic tests; it has not yet audited an accepted
-nonlinear pipe step.
+fluid equations and has synthetic tests. The later partial-run audit below
+applies it to the first accepted nonlinear step.
 
 The run was later interrupted during its second step, after saving one
-solver-accepted step. That step has not yet been independently audited; see
-the [partial-run receipt](evidence/interrupted-pipe-sequences.json).
+solver-accepted step. Its independent solid, flux and momentum checks passed,
+but continuity failed for 2,540 of 8,509 rows, with maximum row-to-limit
+ratio 2.499. See the [audit results](evidence/interrupted-pipe-audits.json) and
+[partial-run receipt](evidence/interrupted-pipe-sequences.json).
 
 After preparing meshes using the [conversion guide](svmultiphysics-pipe-conversion.md),
 run this potentially long experiment with a new output directory and a

@@ -39,7 +39,9 @@ controlled speed comparison.
 ## Interrupted partial results
 
 Both runs were interrupted during step two. Each saved one solver-accepted
-step; neither saved step has undergone the independent audits in this
-protocol. The [partial-run receipt](evidence/interrupted-pipe-sequences.json)
-records log and trace hashes. There is no completed comparison or conclusion
+step. Both passed independent solid, interface, flux, row-wise continuity
+and momentum checks. Each had a worst continuity row-to-limit ratio of 0.04751
+and maximum displacement residual of 6.77e-10. The [audit results](evidence/interrupted-pipe-audits.json)
+and [partial-run receipt](evidence/interrupted-pipe-sequences.json) record the
+checks and log and trace hashes. The raw traces remain local. There is no completed comparison or conclusion
 about the relative performance of the two methods.

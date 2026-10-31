@@ -18,8 +18,10 @@ auditor tests passed. Preflight does not perform a coupled solve or prove
 runtime convergence.
 
 The bounded backflow-enabled sequence was interrupted after one solver-accepted
-step. Its saved trace has not been independently audited against the declared
-gates below; see the [partial-run receipt](evidence/interrupted-pipe-sequences.json).
+step. Independent solid, interface, flux and momentum checks passed, but the
+row-wise continuity check failed for 2,624 of 8,509 rows, with maximum
+row-to-limit ratio 2.450. See the [audit results](evidence/interrupted-pipe-audits.json)
+and [partial-run receipt](evidence/interrupted-pipe-sequences.json).
 
 The per-step auditor checks the recorded coefficient, face metadata,
 nonlinear convergence, solid and interface consistency, mesh kinematics and

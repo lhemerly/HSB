@@ -49,7 +49,7 @@ matching, bounded continuation, retries and checkpoints.
 An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
 passes a shifted fixed-point check and a bounded matching-interface sequence.
 Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#interrupted-partial-results)
-were interrupted after one solver-accepted step each; those steps remain unaudited.
+were interrupted after one step each; independent solid, flux, continuity and momentum checks passed for each saved step.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled
@@ -86,7 +86,7 @@ identical fields. This does not resolve the moving-wall FSI failures.
 A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md#observed-first-step)
 accepted its first three steps, which passed independent displacement, solid,
 interface, flux and momentum checks but each failed the separately declared
-row-wise continuity check. The solver subsequently accepted step four, which remains unaudited; the sequence was interrupted.
+row-wise continuity check. The solver subsequently accepted step four; it passed solid, flux and momentum but failed continuity. The sequence was interrupted. The [partial audits](evidence/interrupted-pipe-audits.json) record the results.
 
 Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 
