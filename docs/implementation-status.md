@@ -50,6 +50,11 @@ rejection and commit behavior. Two synthetic windows passed interface and
 independent balance checks. A short fixed-mesh temporal comparison passed after
 correcting a zero-flow roundoff guard; spatial refinement, multicycle and 3D
 coupling remain open.
+An extended [prescribed-inlet pulse](svzerod-multiport-pulse-plan.md) uses
+per-node network volume accounting and a fixed 1D schedule with a two-segment
+external flow profile. It passed 800 synthetic windows and an independent
+RCR/volume audit after the original linear and adaptive-midpoint configurations
+failed. Spatial and temporal refinement and periodic steady state remain open.
 The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the

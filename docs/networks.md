@@ -44,6 +44,13 @@ volume_balance_error = stored_final - stored_initial
                      - external_volume_in + distal_volume_out
 ```
 
+Fresh advance reports also expose `external_port_volumes`: accepted-stage
+signed volume into the network for each External node, including zero for a
+blocked port. This is an in-memory diagnostic and is deliberately omitted from
+serialized reports; a deserialized report has `None`, so callers cannot
+mistake a missing historical port ledger for zero exchange. Summing the ports
+matches the aggregate ledger up to floating-point accumulation differences.
+
 The default outgoing characteristic uses linear face extrapolation at coupled ports; this can be disabled. No slope limiter or positivity repair is applied. Invalid areas, nonfinite flux/storage, supercritical ports, failed roots and exceeded budgets return errors. Every `advance` commits all vessels, capacitor pressures and the clock together only after the complete requested interval succeeds. This transaction does not undo effects performed by a caller's callback.
 
 `advance_controlled` additionally polls a caller control callback between steps, trial attempts and vessel sweeps, and before commit. It propagates cancellation/error with the same rollback semantics. `advance_bounded` accepts remaining accepted-step and attempt budgets, tightening the configured limits for that call without changing future limits. Twin workers use this to share one work budget across output intervals. Cancellation is cooperative; these checks do not establish a hard wall-clock deadline.

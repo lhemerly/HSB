@@ -1,0 +1,477 @@
+{
+  "adaptive_midpoint_failure": {
+    "accepted_windows": 567,
+    "diagnostic_log_sha256": "35d58b768cf6684b7dd85c6dc0d1b9b3ed8f466732d2b7375f74fa6876ff727e",
+    "failure": {
+      "candidate_flow": 5.33371620582638e-05,
+      "external_volume_in": 5.3514496759358424e-08,
+      "flow_error": 1.3507401879994402e-08,
+      "history": [
+        {
+          "flow": 5.358113907947859e-05,
+          "flow_error": -2.8768618779472166e-07,
+          "iteration": 1,
+          "mid": 5.358113907947859e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": -7.520357671306356e-11
+        },
+        {
+          "flow": 5.3437295985581094e-05,
+          "flow_error": -1.2355617039538143e-07,
+          "iteration": 2,
+          "mid": 5.350593550276553e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 8.499942034428241e-12
+        },
+        {
+          "flow": 5.33755179003832e-05,
+          "flow_error": -5.329515102147638e-08,
+          "iteration": 3,
+          "mid": 5.351443544479996e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 2.3935001749562973e-11
+        },
+        {
+          "flow": 5.3348870324872234e-05,
+          "flow_error": 3.5943784172729875e-10,
+          "iteration": 4,
+          "mid": 5.353837044654952e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": 1.0059012531958702e-11
+        },
+        {
+          "flow": 5.3349050043792895e-05,
+          "flow_error": 9.837569032501194e-11,
+          "iteration": 5,
+          "mid": 5.354842945908148e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": 4.94390909179956e-12
+        },
+        {
+          "flow": 5.334909923163786e-05,
+          "flow_error": -2.3447376664003923e-08,
+          "iteration": 6,
+          "mid": 5.355337336817327e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 1.2784887954239345e-11
+        },
+        {
+          "flow": 5.333737554330561e-05,
+          "flow_error": 1.3285147938174493e-08,
+          "iteration": 7,
+          "mid": 5.356615825612752e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.4580512475672504e-13
+        },
+        {
+          "flow": 5.334401811727449e-05,
+          "flow_error": 5.726813811363085e-09,
+          "iteration": 8,
+          "mid": 5.356591245100276e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.241379912775593e-12
+        },
+        {
+          "flow": 5.334688152417996e-05,
+          "flow_error": 2.480650444159813e-09,
+          "iteration": 9,
+          "mid": 5.356367107108999e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.0279003956797727e-12
+        },
+        {
+          "flow": 5.334812184940184e-05,
+          "flow_error": 1.080468788054636e-09,
+          "iteration": 10,
+          "mid": 5.35616431706943e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.403951531362811e-12
+        },
+        {
+          "flow": 5.3348662083795664e-05,
+          "flow_error": -2.298845431086816e-08,
+          "iteration": 11,
+          "mid": 5.3560239219162934e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 9.472134339440516e-12
+        },
+        {
+          "flow": 5.3337167856639986e-05,
+          "flow_error": 1.3501542457733048e-08,
+          "iteration": 12,
+          "mid": 5.356971135350237e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.966078655239301e-12
+        },
+        {
+          "flow": 5.334391862786865e-05,
+          "flow_error": 5.829739762341934e-09,
+          "iteration": 13,
+          "mid": 5.356774527484712e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -3.1312013840705906e-12
+        },
+        {
+          "flow": 5.334683349774962e-05,
+          "flow_error": 2.5300084757512876e-09,
+          "iteration": 14,
+          "mid": 5.3564614073463056e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.4867292387470994e-12
+        },
+        {
+          "flow": 5.334809850198729e-05,
+          "flow_error": 1.1043188607214992e-09,
+          "iteration": 15,
+          "mid": 5.3562127344224304e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.6399501389291106e-12
+        },
+        {
+          "flow": 5.334865066141745e-05,
+          "flow_error": -2.2976849505826704e-08,
+          "iteration": 16,
+          "mid": 5.356048739408537e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 9.350993669566591e-12
+        },
+        {
+          "flow": 5.33371622366643e-05,
+          "flow_error": 1.3507224485389592e-08,
+          "iteration": 17,
+          "mid": 5.356983838775494e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.0281597642422705e-12
+        },
+        {
+          "flow": 5.3343915848906784e-05,
+          "flow_error": 5.832537397112536e-09,
+          "iteration": 18,
+          "mid": 5.356781022799071e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -3.162973879481636e-12
+        },
+        {
+          "flow": 5.334683211760514e-05,
+          "flow_error": 2.531392710471679e-09,
+          "iteration": 19,
+          "mid": 5.356464725411122e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.5029724787485907e-12
+        },
+        {
+          "flow": 5.334809781396018e-05,
+          "flow_error": 1.1050067002908726e-09,
+          "iteration": 20,
+          "mid": 5.356214428163247e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.648246929687701e-12
+        },
+        {
+          "flow": 5.3348650317310126e-05,
+          "flow_error": -2.2976506445285792e-08,
+          "iteration": 21,
+          "mid": 5.356049603470278e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 9.346758862006908e-12
+        },
+        {
+          "flow": 5.333716206408724e-05,
+          "flow_error": 1.3507396130483834e-08,
+          "iteration": 22,
+          "mid": 5.35698427935648e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.0303199946928308e-12
+        },
+        {
+          "flow": 5.334391576215228e-05,
+          "flow_error": 5.832623510195346e-09,
+          "iteration": 23,
+          "mid": 5.356781247357011e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -3.164075299868558e-12
+        },
+        {
+          "flow": 5.334683207390717e-05,
+          "flow_error": 2.5314360120088936e-09,
+          "iteration": 24,
+          "mid": 5.356464839827024e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.5035338371487416e-12
+        },
+        {
+          "flow": 5.334809779191297e-05,
+          "flow_error": 1.105028516085215e-09,
+          "iteration": 25,
+          "mid": 5.35621448644331e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.6485329332144602e-12
+        },
+        {
+          "flow": 5.3348650306170816e-05,
+          "flow_error": -2.2976495435863252e-08,
+          "iteration": 26,
+          "mid": 5.356049633149989e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 9.346613183768308e-12
+        },
+        {
+          "flow": 5.333716205845264e-05,
+          "flow_error": 1.350740169378268e-08,
+          "iteration": 27,
+          "mid": 5.356984294468365e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.0303941811139865e-12
+        },
+        {
+          "flow": 5.3343915759299325e-05,
+          "flow_error": 5.832626324357281e-09,
+          "iteration": 28,
+          "mid": 5.3567812550502533e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -3.1641130719197948e-12
+        },
+        {
+          "flow": 5.33468320724613e-05,
+          "flow_error": 2.531437437470476e-09,
+          "iteration": 29,
+          "mid": 5.356464843743061e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.503553065994402e-12
+        },
+        {
+          "flow": 5.3348097791179835e-05,
+          "flow_error": 1.1050292382655058e-09,
+          "iteration": 30,
+          "mid": 5.356214488436462e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -1.648542721070595e-12
+        },
+        {
+          "flow": 5.334865030579877e-05,
+          "flow_error": -2.2976495069443575e-08,
+          "iteration": 31,
+          "mid": 5.356049634164354e-05,
+          "network_attempts": 3,
+          "network_steps": 3,
+          "volume_error": 9.346608202109465e-12
+        },
+        {
+          "flow": 5.33371620582638e-05,
+          "flow_error": 1.3507401879994402e-08,
+          "iteration": 32,
+          "mid": 5.356984294984565e-05,
+          "network_attempts": 7,
+          "network_steps": 4,
+          "volume_error": -2.0303967162041883e-12
+        }
+      ],
+      "iteration": 32,
+      "network_balance": -4.029196763745798e-21,
+      "network_endpoint_flow": 5.33506694601438e-05,
+      "network_volume_out": 5.351246636264222e-08,
+      "step": 568,
+      "volume_error": -2.0303967162041883e-12
+    },
+    "original_log_sha256": "3c785e327e043969f233f6f80311d19b3ab0308ffc76254793d49ff415d47eb4",
+    "source_snapshot_sha256": {
+      "Cargo.lock": "24db267b7b85e4b172e931bf09830aa26e6d0801f4fcffd30ef0186b25c1d0af",
+      "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "162a1281a7a20ae38e7561c5227b8e1c724c928aca6aa97fa76a088f564dd4a9",
+      "crates/hemo-coupling/src/external_svzerod_network.rs": "6834d0963ae54abd857be28f435ac3b59b11f5ecffeb31c08b674531458769c5",
+      "crates/hemo-coupling/src/external_svzerod_rcr.rs": "69a898a186a0d3b9b070a397718a5d33870d3f18c30ce976f5858b0846fa00a3",
+      "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "cbef6502a67a42bc13530c99e585eb103ad49903e60bad2843f9bb82d6040a70",
+      "crates/hemo-solver-1d/Cargo.toml": "939b7853939f5ce62f9de4bb22e1f68de98570a9cdbb1ece43598a11cf2a48e0",
+      "crates/hemo-solver-1d/src/network.rs": "ad57758f2c9fa35951bc6e6fb6cfd0177793bf533c450fd0979ac934262e9e64"
+    }
+  },
+  "audit_initial_consistency_failure": {
+    "reason": "decimal subtraction differed from the stored binary64 subtraction by about 1e-20 m3/s; the consistency check now reproduces binary64 arithmetic without changing physical thresholds",
+    "report_sha256": "023214768028129cc90c6368fed43191d2770d96f82481c1e61a0d86b74e455f"
+  },
+  "base_commit": "c660e0b6ac11da7e46f4e62a780586af49765ea9",
+  "cxx_version": "g++ (GCC) 16.2.1 20260810",
+  "fixed_midpoint": {
+    "accepted_windows": 800,
+    "audit": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -6.503659531483315e-13,
+      "distal_volume_m3": 4.262841502940434e-05,
+      "final_capacitor_pressure_pa": 4331.478742631651,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 7.506901481e-11,
+      "maximum_exchange_error_m3": 9.99637012e-15,
+      "maximum_network_balance_m3": 5.5795e-21,
+      "maximum_port_sum_error_m3": 3.2e-23,
+      "maximum_rcr_relative_error": 9.699582848274356e-10,
+      "outlet_volume_m3": 3.4125633793717754e-05,
+      "windows": 800
+    },
+    "audit_sha256": "8b936a942b6ea3537ca36bc0c48cb0ab44ffa26e8c6b3449343f2255c2aa5e81",
+    "repeat_trace_sha256": "426d4626c8d09ca04af5d7620fe89730bf1ce3680b54c5e6f354dfb13dbdcbd1",
+    "summary": {
+      "final_capacitor_pressure": 4331.478742631651,
+      "inlet_volume": 3.199999999999997e-05,
+      "network_final_volume": 7.874366206282237e-06,
+      "network_initial_volume": 1.0000000000000003e-05,
+      "windows": 800
+    },
+    "window_records_identical_on_repeat": true
+  },
+  "limitations": [
+    "One synthetic 0.8-second cycle on one fixed spatial and temporal grid; not spatial/temporal convergence or periodic steady state.",
+    "Native worker is not a security sandbox, and the input parameters are not patient calibrated or clinically validated.",
+    "Independent audit recomputes RCR dynamics and conservation from reported port volumes and storage; it does not reassemble every 1D field update.",
+    "Original linear and adaptive-midpoint runs failed; the fixed schedule and piecewise flow are a distinct informed follow-up.",
+    "This is an open RCR boundary on a 1D vessel, not whole-heart circulation or 3D FSI."
+  ],
+  "linear_failure": {
+    "accepted_windows": 21,
+    "diagnostic_log_sha256": "1474fb3b27f9d0d6ec142f87f06196c748a12406f6b3929a34cea9c183897335",
+    "failure": {
+      "candidate_flow": 1.6241786932697996e-05,
+      "external_volume_in": 1.594047937694312e-08,
+      "flow_error": 2.727692321349124e-09,
+      "iteration": 32,
+      "network_balance": -1.1117307432712692e-21,
+      "network_endpoint_flow": 1.6244514625019345e-05,
+      "network_volume_out": 1.5940479376943723e-08,
+      "step": 22,
+      "volume_error": 6.0218748593860415e-22
+    },
+    "original_log_sha256": "d1e78308c5e9882b965767eddda2bd0ac932b0d314138fe9ddd29c2d3c2ed6f0",
+    "source_snapshot_sha256": {
+      "Cargo.lock": "24db267b7b85e4b172e931bf09830aa26e6d0801f4fcffd30ef0186b25c1d0af",
+      "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "633979ecae548e6bd6e34cb40b39d9ca643a7c7b66c31f9a72097fbd988f0d3e",
+      "crates/hemo-coupling/src/external_svzerod_network.rs": "fdcd54c2087bb079fd9e7e1b101e2c593a428896353224ba825c1886279ad6c9",
+      "crates/hemo-coupling/src/external_svzerod_rcr.rs": "8b21dd97090ec772f26298bd0dc59339a644206f3a473963637e431b036ee0f6",
+      "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "882b56dcf298e3342563b8d8e5523165f6e1d0abb3cdacff37045aec06bb0bbb",
+      "crates/hemo-solver-1d/Cargo.toml": "939b7853939f5ce62f9de4bb22e1f68de98570a9cdbb1ece43598a11cf2a48e0",
+      "crates/hemo-solver-1d/src/network.rs": "ad57758f2c9fa35951bc6e6fb6cfd0177793bf533c450fd0979ac934262e9e64",
+      "crates/hemo-solver-1d/tests/network.rs": "11242ea33e2a8257955ab5de7056657e6d0a4f4ab9eb8a8a160c4de8dfe6ca7c"
+    }
+  },
+  "log_sha256": {
+    "svzerod-multiport-1d-msrv-final.log": "aaea6c80104dc6e3862119e87e95c5d27cd42c0b3eb2ceb1864211e8b7872e60",
+    "svzerod-multiport-1d-tests-final.log": "e8ec366fff3794d7ad8a0c1512947b3bd7b762b44acd1ebaecfe51f32ca553a7",
+    "svzerod-multiport-clippy-final.log": "16b5c338cbe2cc96e594f09baf966d1e5ad4c0482ee7994ca95a0df0575b736a",
+    "svzerod-multiport-coupling-msrv-final.log": "5f938a856f3d184e4c0c0c7d73fca42c7da3e167dbd67930e1fab2e67c07b319",
+    "svzerod-multiport-coupling-tests-final.log": "bc805a5c1423e89776f0e9883bea82f100c3cb83d9bed9fcd74d3255a80824f6",
+    "svzerod-multiport-pulse-audit-final.log": "0394020130957284ca45943f8a98fbe5b13368d4c2d84120e73c3c79c816d853",
+    "svzerod-multiport-pulse-audit-tests-final2.log": "81c2490574a40a0821c5627e332c1bea1de6452003fc5562b1430869c5dd1e3e",
+    "svzerod-multiport-pulse-fixed-final.log": "dfd1bca48b813cc7683b2ebee9b533698c931a509a7ec9ff7871de9cdd0b3385",
+    "svzerod-multiport-real-msrv-final.log": "98162ffdf15804a24060a5c601b4e79032cf5be3b8b6de1b022d0184f99adde2",
+    "svzerod-multiport-real-stable-final.log": "4cc32d77f7b3b6012f6a461e08329e56e9ca9943f8b312c23132a15d43ca7ebd",
+    "svzerod-multiport-single-compat-final.log": "7484e0b17976cccf9eb89cd2104a2e9dbda0bebd0413097661e862ceb95a6052",
+    "svzerod-multiport-workspace-check.log": "d2b7dac9fb8546e82dd602ecd0738b53ee45bcc716cc678e67bf1538d6efed00",
+    "svzerod-rcr-worker-build-v5.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svzerod-rcr-worker-build-v6.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "msrv_rust_version": "rustc 1.88.0 (6b00bc388 2025-06-23)",
+  "native_library_sha256": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3",
+  "native_worker_repeat_sha256": "5e732679e1111cffd75ec13de01f8e4e606dea1284d403102c80b924bb432845",
+  "native_worker_sha256": "5e732679e1111cffd75ec13de01f8e4e606dea1284d403102c80b924bb432845",
+  "repository_source_sha256": {
+    "Cargo.lock": "24db267b7b85e4b172e931bf09830aa26e6d0801f4fcffd30ef0186b25c1d0af",
+    "Cargo.toml": "e86d8cf7408aea21895720327cd4b4199d0fe975f310cbb454b5d75d688939a6",
+    "README.md": "12e6eb810f951f0cf553473efcd48f4c97063dc151689e5a8801cf6f3c53741d",
+    "crates/hemo-coupling/Cargo.toml": "52f113a1a1d908e2036f519be0c80b813776be1f647c48291b6ef63534d46166",
+    "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "162a1281a7a20ae38e7561c5227b8e1c724c928aca6aa97fa76a088f564dd4a9",
+    "crates/hemo-coupling/src/external_svzerod_network.rs": "c66d6e2be583e14f22fe61119cd9b9727345009d4b7cb63dd1384bd6260382cd",
+    "crates/hemo-coupling/src/external_svzerod_rcr.rs": "69a898a186a0d3b9b070a397718a5d33870d3f18c30ce976f5858b0846fa00a3",
+    "crates/hemo-coupling/src/lib.rs": "74f596c39073ba27f49a5dffca7ebc6dbdf398b9d34412ee9d9b372ba85c2f07",
+    "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "03fbcd79f15fa10b274928b751a54b170862e844abf935a67486aba32ac58ad2",
+    "crates/hemo-solver-1d/Cargo.toml": "939b7853939f5ce62f9de4bb22e1f68de98570a9cdbb1ece43598a11cf2a48e0",
+    "crates/hemo-solver-1d/src/dynamics.rs": "c02f0acd502c84a966e2c39788cb6765b15d4aeddc0685b7352d957dc7cca447",
+    "crates/hemo-solver-1d/src/lib.rs": "443800ae1ea72e080d7fb79c3f7b4414ca2e4a257c42e6fb7971507f5888a9c6",
+    "crates/hemo-solver-1d/src/network.rs": "ad57758f2c9fa35951bc6e6fb6cfd0177793bf533c450fd0979ac934262e9e64",
+    "crates/hemo-solver-1d/tests/network.rs": "11242ea33e2a8257955ab5de7056657e6d0a4f4ab9eb8a8a160c4de8dfe6ca7c",
+    "docs/evidence/svzerod-native-coupling.json": "f1c9a50f14a5246d1c8c7e1d7d748bb1cac47ab4756437a61fd99328c9aff76a",
+    "docs/evidence/svzerod-rcr-transaction.json": "0278721c2c62f825458daa5cbee010ade0ed577e093ac4830183c313fd5a742f",
+    "docs/implementation-status.md": "f63d7be27d825a6500b05fbc9ee5029ef160ceaa6e3e035928d27f945d35526d",
+    "docs/networks.md": "a373d90f8a11e377c4becc343d8da3ca711ba13c0212fdf1a54353a553dbf930",
+    "docs/svzerod-multiport-pulse-plan.md": "0f7a39cfc20069764c87c3196e3431ce779c83d559f23c813c2094268ce93ca0",
+    "docs/svzerod-rcr-transaction-plan.md": "0aa01eada0005f027fd611993f425570fb8c30d7fcabe816d3e4a3b84e8a95bf",
+    "scripts/audit_svzerod_multiport_pulse.py": "00a965030fc26880c9bcde76de5d7444769d462f760655e785e62233e63a0d1e",
+    "scripts/test_audit_svzerod_multiport_pulse.py": "632f266f8b555fd91b4c8af75b6db44da1aba7b14e99a52be606beb71fe6ca8f"
+  },
+  "schema": "heart-svzerod-multiport-pulse-v1",
+  "scope": "synthetic prescribed-inlet 1D vessel with external RCR; no patient or clinical validation",
+  "stable_rust_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "status": "passed_after_retained_failures",
+  "transient_test_failure": {
+    "log_sha256": "df68247a8750abd122027969c73261ea89bfe49c36188a6178371b86afd7112b",
+    "observation": "one fake-worker unit-test launch failed without an exposed operating-system reason; the targeted retry and 12 subsequent package-test runs passed, but the cause was not established",
+    "subsequent_stress_log_sha256": {
+      "1": "80215ca6c02eb7c31d4d42030d273862848e6c8e3036150c85fbc6c14b7637fa",
+      "10": "be3319d8d49eefeeb9828f1e895b00a60d6e149c3e144569ef4691fa13a88b57",
+      "11": "80215ca6c02eb7c31d4d42030d273862848e6c8e3036150c85fbc6c14b7637fa",
+      "12": "be3319d8d49eefeeb9828f1e895b00a60d6e149c3e144569ef4691fa13a88b57",
+      "2": "80215ca6c02eb7c31d4d42030d273862848e6c8e3036150c85fbc6c14b7637fa",
+      "3": "be3319d8d49eefeeb9828f1e895b00a60d6e149c3e144569ef4691fa13a88b57",
+      "4": "19efec126791200e9d7372aceddae386cc670fe1304f0d18862590c9e47c43cf",
+      "5": "19efec126791200e9d7372aceddae386cc670fe1304f0d18862590c9e47c43cf",
+      "6": "80215ca6c02eb7c31d4d42030d273862848e6c8e3036150c85fbc6c14b7637fa",
+      "7": "be3319d8d49eefeeb9828f1e895b00a60d6e149c3e144569ef4691fa13a88b57",
+      "8": "beb7ccd6334db1bc52c244837b9d2c27c7691c402daa204316198e507bfc726c",
+      "9": "beb7ccd6334db1bc52c244837b9d2c27c7691c402daa204316198e507bfc726c"
+    }
+  },
+  "verification": {
+    "clippy": "all targets passed with existing collapsible_if and needless_range_loop categories allowed",
+    "format": "cargo fmt --all -- --check passed",
+    "msrv_1d_tests_passed": 38,
+    "msrv_coupling_unit_tests_passed": 5,
+    "msrv_real_solver_tests_passed": 8,
+    "port_ledger_serde": "serialized form omits transient ledger; deserialization returns None",
+    "real_test_scope": "two real-solver tests confirm that the earlier linear and adaptive-midpoint configurations stop at their recorded failures; only fixed-midpoint completed the pulse",
+    "single_port_prior_records_identical": true,
+    "stable_1d_tests_passed": 38,
+    "stable_coupling_tests_passed": 40,
+    "stable_real_solver_tests_passed": 8,
+    "worker_build_repeat_identical": true,
+    "workspace_check": "cargo check --workspace --locked --offline passed"
+  }
+}

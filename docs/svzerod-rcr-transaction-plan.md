@@ -127,7 +127,9 @@ The generated model is an open RCR with a prescribed distal pressure, not a
 closed circulation. Each window assumes linearly varying 1D boundary pressure
 and RCR inflow. Accepted flow and volume bounds do not establish spatial or
 temporal convergence, equality of the full waveforms, or 3D FSI accuracy.
-Only one external network port is supported. Cancellation is checked around
+The original `advance` entry point requires one External node; the separate
+`advance_with_boundaries` variants support other prescribed external nodes and
+one external RCR. Cancellation is checked around
 the native solve, not inside it; a lost acknowledgement poisons the worker
 and leaves its external outcome unknown. A process boundary limits failure
 propagation but is not a security sandbox or patient-data policy.

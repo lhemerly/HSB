@@ -14,6 +14,7 @@ serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 hemo-solver-0d.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

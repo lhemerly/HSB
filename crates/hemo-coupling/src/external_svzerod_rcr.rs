@@ -118,6 +118,7 @@ pub struct ExternalRcr {
     timeout: Duration,
     endpoint: Endpoint,
     proximal_resistance: f64,
+    samples_per_window: usize,
     poisoned: bool,
 }
 
@@ -234,6 +235,7 @@ impl ExternalRcr {
                 capacitor_pressure_pa: 0.,
             },
             proximal_resistance: parameters.proximal_pa_s_per_m3,
+            samples_per_window,
             poisoned: false,
         };
         let line = result.receive()?;
@@ -304,6 +306,29 @@ impl ExternalRcr {
 
     /// Evaluate a linear-flow window without committing the previous state.
     pub fn trial(&mut self, dt_seconds: f64, end_flow_m3_s: f64) -> Result<Trial<'_>> {
+        self.trial_profile(dt_seconds, None, end_flow_m3_s)
+    }
+
+    /// Evaluate a continuous two-segment linear flow with a midpoint sample.
+    /// An odd number of samples aligns the midpoint with a native time step.
+    pub fn trial_with_midpoint(
+        &mut self,
+        dt_seconds: f64,
+        mid_flow_m3_s: f64,
+        end_flow_m3_s: f64,
+    ) -> Result<Trial<'_>> {
+        if self.samples_per_window % 2 != 1 || !mid_flow_m3_s.is_finite() {
+            return Err(Error::InvalidInput("external RCR midpoint grid or flow"));
+        }
+        self.trial_profile(dt_seconds, Some(mid_flow_m3_s), end_flow_m3_s)
+    }
+
+    fn trial_profile(
+        &mut self,
+        dt_seconds: f64,
+        mid_flow_m3_s: Option<f64>,
+        end_flow_m3_s: f64,
+    ) -> Result<Trial<'_>> {
         let end_time = self.endpoint.time_seconds + dt_seconds;
         if !dt_seconds.is_finite()
             || dt_seconds <= 0.
@@ -313,7 +338,12 @@ impl ExternalRcr {
         {
             return Err(Error::InvalidInput("external RCR trial"));
         }
-        let reply = self.send(&format!("TRY {dt_seconds:.17e} {end_flow_m3_s:.17e}"))?;
+        let request = if let Some(mid) = mid_flow_m3_s {
+            format!("TRY3 {dt_seconds:.17e} {mid:.17e} {end_flow_m3_s:.17e}")
+        } else {
+            format!("TRY {dt_seconds:.17e} {end_flow_m3_s:.17e}")
+        };
+        let reply = self.send(&request)?;
         let candidate = parse_endpoint(&reply, "TRIAL").inspect_err(|_| self.poison())?;
         let flow_scale = end_flow_m3_s
             .abs()

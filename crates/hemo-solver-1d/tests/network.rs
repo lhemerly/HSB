@@ -232,6 +232,68 @@ fn rcr() -> WindkesselRcr {
         venous_pressure: Pressure::new::<pascal>(10_000.0),
     }
 }
+
+#[test]
+fn external_port_volume_ledger_tracks_both_orientations_and_blocked_ports() {
+    for q in [-2e-7, 2e-7] {
+        let t = tube(0.1, 1e-4, 1e-12);
+        let segment = NetworkSegment::new(9, 0, 1, t, vec![state(1e-4, q); 20]).unwrap();
+        let mut net = Network::new(
+            vec![segment],
+            vec![NetworkNode::External, NetworkNode::External],
+            Default::default(),
+        )
+        .unwrap();
+        let report = net
+            .advance(Time::new::<second>(0.02), |_, _| {
+                Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(q)))
+            })
+            .unwrap();
+        let ports = report.external_port_volumes.as_ref().unwrap();
+        assert_eq!(ports.len(), 2);
+        assert_eq!((ports[0].node, ports[1].node), (0, 1));
+        assert!((ports[0].volume_in.value - q * 0.02).abs() < 1e-18);
+        assert!((ports[1].volume_in.value + q * 0.02).abs() < 1e-18);
+        assert!(
+            (ports.iter().map(|p| p.volume_in.value).sum::<f64>()
+                - report.external_volume_in.value)
+                .abs()
+                < 1e-18
+        );
+        #[cfg(feature = "checkpoint-serde")]
+        {
+            let encoded = serde_json::to_string(&report).unwrap();
+            assert!(!encoded.contains("external_port_volumes"));
+            let restored: NetworkAdvance = serde_json::from_str(&encoded).unwrap();
+            assert!(restored.external_port_volumes.is_none());
+            assert_eq!(
+                restored.external_volume_in.value,
+                report.external_volume_in.value
+            );
+        }
+    }
+    let t = tube(0.1, 1e-4, 1e-12);
+    let segment = NetworkSegment::new(9, 0, 1, t, vec![state(1e-4, 0.); 20]).unwrap();
+    let mut net = Network::new(
+        vec![segment],
+        vec![NetworkNode::External, NetworkNode::External],
+        Default::default(),
+    )
+    .unwrap();
+    net.set_restriction(9, FlowRestriction::Closed).unwrap();
+    let report = net
+        .advance(Time::new::<second>(0.001), |node, _| {
+            assert_eq!(node, 0);
+            Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(
+                0.,
+            )))
+        })
+        .unwrap();
+    let ports = report.external_port_volumes.unwrap();
+    assert_eq!(ports.len(), 2);
+    assert_eq!(ports[1].node, 1);
+    assert_eq!(ports[1].volume_in.value, 0.);
+}
 fn rcr_network(q: f64, cells: usize) -> Network {
     let p = rcr();
     let pc = p.venous_pressure.value + p.distal.si() * q;

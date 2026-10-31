@@ -2083,6 +2083,7 @@ dependencies = [
  "hemo-core",
  "hemo-solver-0d",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

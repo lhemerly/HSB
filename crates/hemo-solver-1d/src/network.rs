@@ -115,6 +115,11 @@ pub struct NetworkAdvance {
     pub attempts: usize,
     /// Signed flow into the vessel domain through External nodes.
     pub external_volume_in: Volume,
+    /// Accepted-stage signed volume into the network at each External node.
+    /// This transient diagnostic is not serialized; deserialized reports have
+    /// `None` rather than an incomplete or fabricated port ledger.
+    #[cfg_attr(feature = "checkpoint-serde", serde(skip))]
+    pub external_port_volumes: Option<Vec<ExternalPortVolume>>,
     /// Signed flow from RCR capacitors into their distal pressure reservoirs.
     pub distal_volume_out: Volume,
     pub volume_balance_error: Volume,
@@ -125,6 +130,13 @@ pub struct NetworkAdvance {
     pub accepted_step_durations_seconds: Option<Vec<f64>>,
     /// Present only for the explicit vessel-energy diagnostic advance.
     pub vessel_energy: Option<VesselEnergy>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ExternalPortVolume {
+    pub node: usize,
+    /// Positive volume enters the vessel network from this external port.
+    pub volume_in: Volume,
 }
 
 /// Stage-integrated vessel-only energy terms. Boundary work sums every segment
@@ -995,6 +1007,18 @@ impl Network {
         let initial_volume = self.stored_volume();
         let mut report = NetworkAdvance {
             accepted_step_durations_seconds: Some(Vec::new()),
+            external_port_volumes: Some(
+                self.nodes
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(node, kind)| {
+                        matches!(kind, NetworkNode::External).then_some(ExternalPortVolume {
+                            node,
+                            volume_in: Volume::new::<cubic_meter>(0.),
+                        })
+                    })
+                    .collect(),
+            ),
             ..NetworkAdvance::default()
         };
         if collect_energy {
@@ -1243,6 +1267,28 @@ impl Network {
             }
             report.external_volume_in +=
                 Volume::new::<cubic_meter>(0.5 * dt * (first.external_in + second.external_in));
+            let ports = report
+                .external_port_volumes
+                .as_mut()
+                .ok_or(Error::Numerical("missing network port ledger"))?;
+            if first.exchanges.len() != ports.len() || second.exchanges.len() != ports.len() {
+                return Err(Error::Numerical("network port ledger shape"));
+            }
+            for ((entry, a), b) in ports
+                .iter_mut()
+                .zip(&first.exchanges)
+                .zip(&second.exchanges)
+            {
+                if entry.node != a.node || entry.node != b.node {
+                    return Err(Error::Numerical("network port ledger identity"));
+                }
+                entry.volume_in += Volume::new::<cubic_meter>(
+                    -0.5 * dt * (a.outward_flow.value + b.outward_flow.value),
+                );
+                if !entry.volume_in.value.is_finite() {
+                    return Err(Error::Numerical("network port ledger overflow"));
+                }
+            }
             report.distal_volume_out +=
                 Volume::new::<cubic_meter>(0.5 * dt * (first.distal_out + second.distal_out));
             self.validate_volume()?;

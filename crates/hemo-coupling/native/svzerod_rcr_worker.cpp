@@ -96,10 +96,19 @@ int main(int argc,char** argv) {
   while(std::getline(std::cin,line)) {
     if(line.size()>512)throw std::runtime_error("line size");
     std::istringstream command(line);std::string op,extra;command>>op;
-    if(op=="TRY") {
-      double dt=0.,end_q=0.;if(!(command>>dt>>end_q)||(command>>extra)||pending||!std::isfinite(dt)||dt<=0.||!std::isfinite(end_q)||!std::isfinite(time+dt)||time+dt<=time)
+    if(op=="TRY" || op=="TRY3") {
+      double dt=0.,mid_q=0.,end_q=0.;
+      if(!(command>>dt))throw std::runtime_error("trial input");
+      if(op=="TRY3" && !(command>>mid_q))throw std::runtime_error("midpoint input");
+      if(!(command>>end_q)||(command>>extra)||pending||!std::isfinite(dt)||dt<=0.||!std::isfinite(mid_q)||!std::isfinite(end_q)||!std::isfinite(time+dt)||time+dt<=time)
         throw std::runtime_error("trial input");
-      set_state(id,committed,committed_dot);set_step(id,dt);Vec params={2.,time,time+dt,committed[fi],end_q};
+      Vec params;
+      if(op=="TRY3") {
+        double midpoint=time+dt/2.;
+        if(outputs%2!=1||midpoint<=time||midpoint>=time+dt)throw std::runtime_error("midpoint grid");
+        params={3.,time,midpoint,time+dt,committed[fi],mid_q,end_q};
+      } else params={2.,time,time+dt,committed[fi],end_q};
+      set_state(id,committed,committed_dot);set_step(id,dt);
       set_params(id,"RCR_coupling",params);Vec times(outputs),values(static_cast<size_t>(outputs)*names.size());int error=0;
       run(id,time,times,values,error);if(error)throw std::runtime_error("solve");finite(times);finite(values);
       get_y(id,candidate);get_dot(id,candidate_dot);finite(candidate);finite(candidate_dot);

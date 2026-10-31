@@ -207,7 +207,9 @@ fn network_terminal_flow_sign_and_single_port_are_checked() {
             volume_rate::cubic_meter_per_second,
         },
     };
-    use hemo_coupling::external_svzerod_network::terminal_outflow;
+    use hemo_coupling::external_svzerod_network::{
+        terminal_outflow, terminal_outflow_with_boundaries,
+    };
     use hemo_solver_1d::{
         CellState, Tube,
         network::{Network, NetworkNode, NetworkSegment},
@@ -239,6 +241,19 @@ fn network_terminal_flow_sign_and_single_port_are_checked() {
     assert!((terminal_outflow(&start, 0, 10000.).unwrap() + 1e-6).abs() < 1e-15);
     let two = network(vec![NetworkNode::External, NetworkNode::External]);
     assert!(terminal_outflow(&two, 0, 10000.).is_err());
+    let inlet = |node, _| {
+        assert_eq!(node, 0);
+        Ok(hemo_solver_1d::Boundary::Flow(VolumeRate::new::<
+            cubic_meter_per_second,
+        >(1e-6)))
+    };
+    assert!(
+        (terminal_outflow_with_boundaries(&two, 1, 10000., inlet).unwrap() - 1e-6).abs() < 1e-15
+    );
+    assert!(
+        terminal_outflow_with_boundaries(&two, 1, 10000., |_, _| Err(hemo_core::Error::Cancelled))
+            .is_err()
+    );
 }
 
 #[test]
@@ -326,6 +341,54 @@ fn real_native_solver_handles_flow_reversal_and_changed_window() {
 
 #[test]
 #[ignore = "requires the separately built pinned native library and worker"]
+fn real_native_solver_midpoint_profile_and_rollback() {
+    let worker = PathBuf::from(std::env::var_os("HEART_SVZERO_WORKER").expect("worker path"));
+    let library = PathBuf::from(std::env::var_os("HEART_SVZERO_LIBRARY").expect("library path"));
+    let p = parameters();
+    let init = initial();
+    let mut even = ExternalRcr::spawn(
+        &worker,
+        &library,
+        hashes(&worker, &library),
+        p,
+        init,
+        50,
+        Duration::from_secs(5),
+    )
+    .unwrap();
+    let old = even.endpoint();
+    assert!(even.trial_with_midpoint(0.005, 3e-5, 2e-5).is_err());
+    assert_eq!(even.endpoint(), old);
+    even.trial(0.005, 2e-5).unwrap().reject().unwrap();
+    let mut ext = ExternalRcr::spawn(
+        &worker,
+        &library,
+        hashes(&worker, &library),
+        p,
+        init,
+        51,
+        Duration::from_secs(5),
+    )
+    .unwrap();
+    let first = {
+        let t = ext.trial_with_midpoint(0.005, 3e-5, 2e-5).unwrap();
+        t.endpoint()
+    };
+    assert_eq!(ext.endpoint().time_seconds, 0.);
+    let replay = ext.trial_with_midpoint(0.005, 3e-5, 2e-5).unwrap();
+    assert_eq!(replay.endpoint(), first);
+    let final_state = replay.commit().unwrap();
+    let half = exact_pc(init.capacitor_pressure_pa, 1e-5, 3e-5, 0.0025, p);
+    let exact = exact_pc(half, 3e-5, 2e-5, 0.0025, p) + p.proximal_pa_s_per_m3 * 2e-5;
+    assert!((final_state.pressure_pa - exact).abs() / exact.abs().max(1.) < 1e-5);
+    println!(
+        "midpoint pressure={} exact={}",
+        final_state.pressure_pa, exact
+    );
+}
+
+#[test]
+#[ignore = "requires the separately built pinned native library and worker"]
 fn real_native_solver_couples_transactionally_to_1d_network() {
     use hemo_core::{
         Area, DynamicViscosity, Length, MassDensity, Pressure, VolumeRate,
@@ -397,6 +460,85 @@ fn real_native_solver_couples_transactionally_to_1d_network() {
     };
     let before = snapshot();
     let endpoint = external.endpoint();
+    let mut fixed_network = network.clone();
+    let mut fixed_external = ExternalRcr::spawn(
+        &worker,
+        &library,
+        hashes(&worker, &library),
+        p,
+        init,
+        51,
+        Duration::from_secs(5),
+    )
+    .unwrap();
+    let fixed_before = fixed_external.endpoint();
+    let mut bounded = limits;
+    bounded.network_budget.maximum_steps = 3;
+    let schedule = external_svzerod_network::FixedSchedule {
+        coupling: bounded,
+        network_subwindows: 4,
+    };
+    assert!(
+        external_svzerod_network::advance_with_midpoint_fixed(
+            &mut fixed_network,
+            &mut fixed_external,
+            1,
+            0.0001,
+            schedule,
+            |_, _| Err(hemo_core::Error::InvalidInput("unexpected port")),
+            || Ok(())
+        )
+        .is_err()
+    );
+    assert_eq!(fixed_external.endpoint(), fixed_before);
+    assert_eq!(fixed_network.time_seconds(), 0.);
+    let schedule = external_svzerod_network::FixedSchedule {
+        coupling: limits,
+        network_subwindows: 4,
+    };
+    assert!(
+        external_svzerod_network::advance_with_midpoint_fixed(
+            &mut fixed_network,
+            &mut fixed_external,
+            1,
+            0.004,
+            schedule,
+            |_, _| Err(hemo_core::Error::InvalidInput("unexpected port")),
+            || Ok(())
+        )
+        .is_err()
+    );
+    assert_eq!(fixed_external.endpoint(), fixed_before);
+    assert_eq!(fixed_network.time_seconds(), 0.);
+    let mut observed_fixed = 0;
+    let observer_failure = external_svzerod_network::advance_with_midpoint_fixed_observed(
+        &mut fixed_network,
+        &mut fixed_external,
+        1,
+        0.0001,
+        schedule,
+        |_, _| Err(hemo_core::Error::InvalidInput("unexpected port")),
+        || Ok(()),
+        |_| {
+            observed_fixed += 1;
+            Err(hemo_core::Error::Cancelled)
+        },
+    );
+    assert!(matches!(observer_failure, Err(hemo_core::Error::Cancelled)));
+    assert_eq!(observed_fixed, 1);
+    assert_eq!(fixed_external.endpoint(), fixed_before);
+    assert_eq!(fixed_network.time_seconds(), 0.);
+    let fixed_result = external_svzerod_network::advance_with_midpoint_fixed(
+        &mut fixed_network,
+        &mut fixed_external,
+        1,
+        0.0001,
+        schedule,
+        |_, _| Err(hemo_core::Error::InvalidInput("unexpected port")),
+        || Ok(()),
+    )
+    .unwrap();
+    assert_eq!(fixed_result.network.steps, 4);
     let mut wrong_clock = init;
     wrong_clock.time_seconds = 0.0001;
     let mut mismatched = ExternalRcr::spawn(
@@ -437,6 +579,24 @@ fn real_native_solver_couples_transactionally_to_1d_network() {
             .collect::<Vec<_>>(),
         before
     );
+    let mut observed = 0;
+    let observer_failure = external_svzerod_network::advance_with_boundaries_observed(
+        &mut network,
+        &mut external,
+        1,
+        0.0001,
+        limits,
+        |_, _| Err(hemo_core::Error::InvalidInput("unexpected port")),
+        || Ok(()),
+        |_| {
+            observed += 1;
+            Err(hemo_core::Error::Cancelled)
+        },
+    );
+    assert!(matches!(observer_failure, Err(hemo_core::Error::Cancelled)));
+    assert_eq!(observed, 1);
+    assert_eq!(external.endpoint(), endpoint);
+    assert_eq!(network.time_seconds(), 0.);
     let mut strict = limits;
     strict.maximum_iterations = 1;
     strict.flow_tolerance_m3_s = 1e-25;
@@ -650,4 +810,270 @@ fn real_native_solver_network_temporal_refinement() {
     );
     assert!(area_fine < 1e-4 && flow_fine < 0.05 && pc_fine < 1e-3);
     assert!(area_fine < area_coarse && flow_fine < flow_coarse && pc_fine < pc_coarse);
+}
+
+#[test]
+#[ignore = "requires the separately built pinned native library and worker"]
+fn real_native_solver_inlet_outlet_synthetic_pulse() {
+    run_synthetic_pulse(false, false);
+}
+
+#[test]
+#[ignore = "requires the separately built pinned native library and worker"]
+fn real_native_solver_midpoint_synthetic_pulse() {
+    run_synthetic_pulse(true, false);
+}
+
+#[test]
+#[ignore = "requires the separately built pinned native library and worker"]
+fn real_native_solver_fixed_midpoint_synthetic_pulse() {
+    run_synthetic_pulse(true, true);
+}
+
+fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
+    use hemo_core::{
+        Area, DynamicViscosity, Length, MassDensity, Pressure, VolumeRate,
+        uom::si::{
+            area::square_meter, dynamic_viscosity::pascal_second, length::meter,
+            mass_density::kilogram_per_cubic_meter, pressure::pascal,
+            volume_rate::cubic_meter_per_second,
+        },
+    };
+    use hemo_coupling::external_svzerod_network::{self, Limits};
+    use hemo_solver_1d::{
+        Boundary, CellState, Tube,
+        network::{AdvanceBudget, Network, NetworkNode, NetworkSegment},
+    };
+    let worker = PathBuf::from(std::env::var_os("HEART_SVZERO_WORKER").expect("worker path"));
+    let library = PathBuf::from(std::env::var_os("HEART_SVZERO_LIBRARY").expect("library path"));
+    let p = parameters();
+    let mut init = initial();
+    init.flow_m3_s = 0.;
+    let mut external = ExternalRcr::spawn(
+        &worker,
+        &library,
+        hashes(&worker, &library),
+        p,
+        init,
+        if midpoint { 51 } else { 50 },
+        Duration::from_secs(5),
+    )
+    .unwrap();
+    let tube = Tube::new(
+        Length::new::<meter>(0.1),
+        Area::new::<square_meter>(1e-4),
+        Pressure::new::<pascal>(10000.),
+        Pressure::new::<pascal>(50000.),
+        MassDensity::new::<kilogram_per_cubic_meter>(1000.),
+        DynamicViscosity::new::<pascal_second>(0.004),
+    )
+    .unwrap();
+    let state = CellState {
+        area: Area::new::<square_meter>(1e-4),
+        flow: VolumeRate::new::<cubic_meter_per_second>(0.),
+    };
+    let segment = NetworkSegment::new(1, 0, 1, tube, vec![state; 20]).unwrap();
+    let mut network = Network::new(
+        vec![segment],
+        vec![NetworkNode::External, NetworkNode::External],
+        Default::default(),
+    )
+    .unwrap();
+    let limits = Limits {
+        maximum_iterations: 32,
+        relaxation: 0.5,
+        flow_tolerance_m3_s: 2e-9,
+        exchange_volume_tolerance_m3: 1e-14,
+        network_balance_tolerance_m3: 1e-13,
+        network_budget: AdvanceBudget {
+            maximum_steps: 100,
+            maximum_attempts: 200,
+        },
+    };
+    let inflow = |node: usize, time: f64| {
+        if node != 0 {
+            return Err(hemo_core::Error::InvalidInput("unexpected prescribed port"));
+        }
+        let phase = std::f64::consts::PI * time / 0.8;
+        Ok(Boundary::Flow(VolumeRate::new::<cubic_meter_per_second>(
+            8e-5 * phase.sin().powi(2),
+        )))
+    };
+    let mut inlet_total = 0.;
+    let start_volume = network.stored_volume().value;
+    for i in 0..800 {
+        let old = external.endpoint();
+        let v0 = network.stored_volume().value;
+        let port_start = external_svzerod_network::terminal_outflow_with_boundaries(
+            &network,
+            1,
+            old.pressure_pa,
+            inflow,
+        )
+        .unwrap();
+        let cells_before = network.segments()[0]
+            .vessel()
+            .cells()
+            .map(|s| (s.area.value, s.flow.value))
+            .collect::<Vec<_>>();
+        let mut last = None;
+        let mut history = Vec::new();
+        let result = if fixed {
+            external_svzerod_network::advance_with_midpoint_fixed_observed(
+                &mut network,
+                &mut external,
+                1,
+                0.001,
+                external_svzerod_network::FixedSchedule {
+                    coupling: limits,
+                    network_subwindows: 4,
+                },
+                inflow,
+                || Ok(()),
+                |observation| {
+                    last = Some(observation);
+                    history.push(observation);
+                    Ok(())
+                },
+            )
+        } else if midpoint {
+            external_svzerod_network::advance_with_midpoint_observed(
+                &mut network,
+                &mut external,
+                1,
+                0.001,
+                limits,
+                inflow,
+                || Ok(()),
+                |observation| {
+                    last = Some(observation);
+                    history.push(observation);
+                    Ok(())
+                },
+            )
+        } else {
+            external_svzerod_network::advance_with_boundaries_observed(
+                &mut network,
+                &mut external,
+                1,
+                0.001,
+                limits,
+                inflow,
+                || Ok(()),
+                |observation| {
+                    last = Some(observation);
+                    history.push(observation);
+                    Ok(())
+                },
+            )
+        };
+        let report = match result {
+            Ok(value) => value,
+            Err(error) => {
+                if let Some(o) = last {
+                    eprintln!(
+                        "PULSE_FAILURE {}",
+                        serde_json::json!({"step":i+1,"iteration":o.iteration,
+                        "candidate_flow":o.candidate_flow_m3_s,"network_endpoint_flow":o.network_endpoint_flow_m3_s,
+                        "network_volume_out":o.network_volume_out_m3,"external_volume_in":o.external_volume_in_m3,
+                        "volume_error":o.volume_error_m3,"flow_error":o.endpoint_flow_error_m3_s,
+                        "network_balance":o.network_balance_error_m3,
+                        "history":history.iter().map(|x|serde_json::json!({"iteration":x.iteration,
+                            "flow":x.candidate_flow_m3_s,"mid":x.midpoint_flow_m3_s,
+                            "volume_error":x.volume_error_m3,"flow_error":x.endpoint_flow_error_m3_s,
+                            "network_steps":x.network_steps,"network_attempts":x.network_attempts})).collect::<Vec<_>>()})
+                    );
+                    if !midpoint {
+                        assert_eq!(i + 1, 22);
+                        assert_eq!(o.iteration, 32);
+                        assert!(
+                            o.volume_error_m3.abs() <= 1e-14
+                                && o.endpoint_flow_error_m3_s.abs() > 2e-9
+                        );
+                        assert_eq!(external.endpoint(), old);
+                        assert_eq!(network.time_seconds(), old.time_seconds);
+                        assert_eq!(
+                            network.segments()[0]
+                                .vessel()
+                                .cells()
+                                .map(|s| (s.area.value, s.flow.value))
+                                .collect::<Vec<_>>(),
+                            cells_before
+                        );
+                        return;
+                    }
+                    if !fixed {
+                        assert_eq!(i + 1, 568);
+                        assert_eq!(o.iteration, 32);
+                        assert!(
+                            o.volume_error_m3.abs() > 1e-14
+                                && o.endpoint_flow_error_m3_s.abs() > 2e-9
+                        );
+                        assert_eq!(external.endpoint(), old);
+                        assert_eq!(network.time_seconds(), old.time_seconds);
+                        assert_eq!(
+                            network.segments()[0]
+                                .vessel()
+                                .cells()
+                                .map(|s| (s.area.value, s.flow.value))
+                                .collect::<Vec<_>>(),
+                            cells_before
+                        );
+                        return;
+                    }
+                }
+                panic!("pulse failed: {error}");
+            }
+        };
+        let ports = report.network.external_port_volumes.as_ref().unwrap();
+        assert_eq!(ports.len(), 2);
+        assert_eq!((ports[0].node, ports[1].node), (0, 1));
+        let vin = ports[0].volume_in.value;
+        let vout = -ports[1].volume_in.value;
+        let port_end = external_svzerod_network::terminal_outflow_with_boundaries(
+            &network,
+            1,
+            report.endpoint.pressure_pa,
+            inflow,
+        )
+        .unwrap();
+        assert!(
+            (ports.iter().map(|x| x.volume_in.value).sum::<f64>()
+                - report.network.external_volume_in.value)
+                .abs()
+                < 1e-16
+        );
+        assert!(
+            report.exchange_volume_error_m3.abs() <= 1e-14
+                && report.endpoint_flow_error_m3_s.abs() <= 2e-9
+        );
+        assert!(report.network.volume_balance_error.value.abs() <= 1e-13);
+        if fixed {
+            assert_eq!(report.network.steps, 4);
+        }
+        inlet_total += vin;
+        println!(
+            "PULSE_WINDOW {}",
+            serde_json::json!({"step":i+1,"time_start":old.time_seconds,
+            "time_end":report.endpoint.time_seconds,"q_start":old.flow_m3_s,"q_mid":report.midpoint_flow_m3_s,"q_end":report.endpoint.flow_m3_s,
+            "pc_start":old.capacitor_pressure_pa,"pc_end":report.endpoint.capacitor_pressure_pa,
+            "port_flow_start":port_start,"port_flow_end":port_end,
+            "pressure_end":report.endpoint.pressure_pa,"network_volume_start":v0,
+            "network_volume_end":network.stored_volume().value,"inlet_volume_in":vin,"outlet_volume_out":vout,
+            "aggregate_volume_in":report.network.external_volume_in.value,"network_balance":report.network.volume_balance_error.value,
+            "reported_exchange_error":report.exchange_volume_error_m3,"reported_flow_error":report.endpoint_flow_error_m3_s,
+            "iterations":report.iterations,"network_steps":report.network.steps,"network_attempts":report.network.attempts})
+        );
+        if (i + 1) % 100 == 0 {
+            eprintln!("pulse completed {} windows", i + 1);
+        }
+    }
+    assert!((inlet_total - 3.2e-5).abs() < 1e-10);
+    assert!((network.time_seconds() - 0.8).abs() < 1e-12);
+    println!(
+        "PULSE_SUMMARY {}",
+        serde_json::json!({"windows":800,"inlet_volume":inlet_total,
+        "network_initial_volume":start_volume,"network_final_volume":network.stored_volume().value,
+        "final_capacitor_pressure":external.endpoint().capacitor_pressure_pa})
+    );
 }
