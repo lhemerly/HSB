@@ -33,18 +33,29 @@ directory; use a fresh directory for a retry.
 The comparator requires exactly matching coordinates, cell connectivity,
 cell types and domain/mesh labels before comparing corresponding points. It
 will reject a different ordering instead of silently aligning coincident
-interface points. It reports whether `TimeValue` is present but does not
-independently decode or validate its value, so the output time must be checked
-separately in the solver log. A passing comparison is a regression check for
-one five-step case, not proof of general numerical accuracy.
+interface points. Its full reproduction check also requires a single finite
+scalar `TimeValue` in VTK field data within `1e-10` of `0.0005` in the
+case's numerical time units (five steps of `1e-4`). ASCII, inline compressed
+binary and appended compressed binary values are supported. Missing time
+metadata leaves the field result available but makes the full check return
+nonzero; an incorrect time does likewise. The timestamp is output metadata,
+not independent proof that the solver executed every intended step, so also
+inspect the solver log. A passing comparison is a regression check for one
+five-step case, not proof of general numerical accuracy.
 
 ## Current evidence and limitations
 
 The [comparator](../scripts/compare_svmultiphysics_upstream_run.py) produced
-zero field differences when run against the pinned reference itself, and
-its controlled guards rejected altered pressure, geometry, input hash,
-nonfinite values and mismatched shapes. A self-comparison tests only the
-plumbing; it is not an svMultiPhysics simulation.
+zero field differences when run against the pinned reference itself. The
+reference has no `TimeValue`, so the updated full check correctly leaves that
+self-comparison unverified and exits nonzero. Synthetic insertions of a
+correct or incorrect timestamp into a copy exercised the pass and mismatch
+paths; tests also cover absent, malformed, duplicated, misplaced and encoded
+time metadata, changed pressure and geometry, input hash, nonfinite values
+and mismatched shapes. The [check record](evidence/svmultiphysics-time-gate.json)
+pins this evidence. The earlier self-comparison report used the preceding
+comparator. Neither self-comparison nor inserted metadata is an svMultiPhysics
+simulation.
 
 We independently verified the image manifest and selected PETSc executable
 and library layers, then attempted a local launch. MPI initialization failed

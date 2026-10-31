@@ -37,7 +37,13 @@ else
   exit "$code"
 fi
 
-python3 "$script_dir/compare_svmultiphysics_upstream_run.py" \
-  "$output_dir/case/result_005.vtu" "$output_dir/case/1-procs/result_005.vtu" \
-  "$output_dir/comparison.json"
+if python3 "$script_dir/compare_svmultiphysics_upstream_run.py" \
+    "$output_dir/case/result_005.vtu" "$output_dir/case/1-procs/result_005.vtu" \
+    "$output_dir/comparison.json"; then
+  :
+else
+  code=$?
+  printf 'Comparison failed or output time is unverified; inspect %s/comparison.json and solver.log.\n' "$output_dir" >&2
+  exit "$code"
+fi
 printf 'Completed; inspect %s/comparison.json and solver.log.\n' "$output_dir"

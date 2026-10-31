@@ -1,0 +1,72 @@
+{
+  "base_commit": "ae00173e40fc07ad7bce36d87fc4c77008c92596",
+  "checks": {
+    "absent": {
+      "fields_pass": true,
+      "report_sha256": "d4051b25ef40ecb0e0649dd6725c0d3172ed2b134e90a9f6064034288125e33d",
+      "reproduction_pass": false,
+      "time": {
+        "absolute_tolerance": 1e-10,
+        "expected": 0.0005,
+        "passed": false,
+        "status": "absent"
+      }
+    },
+    "correct": {
+      "fields_pass": true,
+      "report_sha256": "aef4a7123a6130c6306411fcddf8fac8758f90dfffa882fd64659d0d675165e6",
+      "reproduction_pass": true,
+      "time": {
+        "absolute_error": 0.0,
+        "absolute_tolerance": 1e-10,
+        "expected": 0.0005,
+        "observed": 0.0005,
+        "passed": true,
+        "status": "verified"
+      }
+    },
+    "wrong": {
+      "fields_pass": true,
+      "report_sha256": "cf95f6e61aedca93cfc206959f49213a42c0f960955033ed35184471e5632c2c",
+      "reproduction_pass": false,
+      "time": {
+        "absolute_error": 9.999999999999999e-05,
+        "absolute_tolerance": 1e-10,
+        "expected": 0.0005,
+        "observed": 0.0004,
+        "passed": false,
+        "status": "mismatch"
+      }
+    }
+  },
+  "expected_time": 0.0005,
+  "limitations": [
+    "Timestamp insertion into the upstream reference is a synthetic comparator test, not a solver run.",
+    "A timestamp is metadata and cannot prove the solver executed all steps.",
+    "The existing image is not proven to be built from the pinned input revision.",
+    "Missing TimeValue prevents automatic full acceptance even if the fields pass."
+  ],
+  "reference_sha256": "b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266",
+  "repository_source_sha256": {
+    "docs/svmultiphysics-upstream-reproduction.md": "81ad328324ddd16a03cfd914ff901b244b28fc6235c100c562da8a6321ebb542",
+    "scripts/compare_svmultiphysics_upstream_run.py": "3a3984176915b99faf180da2ee2adc97b022c96854b848c57e60cb680f524fa2",
+    "scripts/run_svmultiphysics_upstream_pipe.sh": "fee4d3215e7da19a305e750d14975fb11d71aae070d2342f45ab6be1676da4c3",
+    "scripts/test_compare_svmultiphysics_upstream_run.py": "8306daabe77720d20a546b4032bb854f85ed37e55c8732b88c5a06a90156a6d5",
+    "scripts/vtk_inline_reference.py": "d0de71d23757869c176dc3fe007647eda686a15bdc6c28f8c3d21b272247a33d"
+  },
+  "schema": "heart-svmultiphysics-time-gate-v1",
+  "scope": "output-time comparator verification; no external 3D run or clinical claim",
+  "solver_xml_sha256": "b08be0945a918842428236212ffda80a58f14ec3f7bf4972aaaf1fafe3adefda",
+  "synthetic_modified_vtu_sha256": {
+    "correct": "3e194d44731749b5cbd00641db44512f65d1d5dc26216a2c2d13e283e0e51f0d",
+    "wrong": "19cdc57641f51646a96e6fff3e98d6db85332418a8803ba4e35630a3c8b6ccd7"
+  },
+  "test_log_sha256": "eb422cf29605e0a036aa356c33de0656a6dc23a37adfdaf822be3c5ddfb76c54",
+  "time_absolute_tolerance": 1e-10,
+  "verification": [
+    "seven timing and comparator tests passed",
+    "four tetra preparation unit tests passed",
+    "seven reference-node corruption guards rejected mutations",
+    "Python compilation and shell syntax passed"
+  ]
+}

@@ -33,16 +33,30 @@ class InlineVtk:
             assert offsets and len(set(offsets)) == len(offsets)
             assert all(0 <= offset < len(self.appended) for offset in offsets)
             self.appended_offsets = sorted(offsets)
+        field_nodes = self.root.findall('./'+self.root.get('type')+'/FieldData/DataArray') + self.piece.findall('FieldData/DataArray')
         assert all(node.get('format') == 'binary' or
-                   (node.get('format') == 'appended' and self.appended is not None) for node in arrays)
+                   (node.get('format') == 'appended' and self.appended is not None) or
+                   (node.get('format') == 'ascii' and node in field_nodes and node.get('Name') == 'TimeValue')
+                   for node in arrays)
 
     def array(self, section, name=None):
         nodes = self.piece.findall(section+'/DataArray')
         if name is not None:
             nodes = [n for n in nodes if n.get('Name') == name]
-        assert len(nodes) == 1; node = nodes[0]
+        assert len(nodes) == 1
+        return self.array_node(nodes[0])
+
+    def array_node(self, node):
         assert node.get('type') in TYPES
         components = int(node.get('NumberOfComponents', '1')); assert 1 <= components <= 16
+        if node.get('format') == 'ascii':
+            assert node.get('Name') == 'TimeValue' and node.get('type') in ('Float32', 'Float64') and components == 1
+            content = node.text or ''; assert len(content) <= 128
+            words = content.split(); assert len(words) == 1
+            value = np.array([float(words[0])], dtype=np.float64)
+            assert np.isfinite(value).all()
+            self.decoded_bytes += value.nbytes; assert self.decoded_bytes <= self.maximum_decoded_bytes
+            return value
         if node.get('format') == 'binary':
             encoded = ''.join((node.text or '').split()).encode('ascii')
         else:
