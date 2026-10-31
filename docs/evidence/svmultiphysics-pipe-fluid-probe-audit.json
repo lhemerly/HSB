@@ -1,0 +1,18 @@
+{
+  "absolute_net_flux": 3.7092808846672654e-07,
+  "checks_passed": true,
+  "cross_solver_comparison": false,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "inlet_flux": -1.504322401775683,
+  "maximum_reported_flux_error": 6.661338147750939e-16,
+  "maximum_velocity": 0.7476488519877031,
+  "net_flux_threshold": 3.1086444326232778e-06,
+  "outlet_flux": 1.5043220308475946,
+  "pressure_nodes": 8509,
+  "result_sha256": "fd44ca9d99117dedbc8ed80812b12e4cadc8a2634c0f397dcaeeb6b3c7f9c3d6",
+  "schema": "heart-svmultiphysics-pipe-fluid-probe-audit-v1",
+  "scientific_acceptance": false,
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "velocity_nodes": 56377,
+  "wall_velocity_maximum": 0.0
+}

@@ -49,8 +49,8 @@ does not prove numerical equivalence to the hexahedral calculation.
 The converted fluid mesh also passes [native P2 model admission](evidence/svmultiphysics-pipe-p2-admission.json)
 with 56,377 velocity nodes. An [independent element-pattern count](evidence/svmultiphysics-pipe-p2-pattern.json)
 finds 16,267,756 sparse entries, above the default budgets; the probe explicitly
-raises those budgets. This establishes model admission and the pattern count,
-not successful sparse factorization, a flow solution, or FSI accuracy.
+raises those budgets. A separate [fixed-wall fluid probe](svmultiphysics-pipe-fluid-probe.md)
+also completes one pressure-driven step. Neither result establishes FSI accuracy.
 
 To reproduce with Python, NumPy, Rust 1.88 and network access:
 
