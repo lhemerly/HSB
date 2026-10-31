@@ -118,6 +118,8 @@ def main():
         previous['old_fluid_points'] = copy.deepcopy(previous['fluid_reference_points'])
         previous['endpoint_fluid_momentum_residual'] = [[0, 0, 0] for _ in range(10)]
         previous['endpoint_fluid_points'] = copy.deepcopy(previous['fluid_reference_points'])
+        previous['initial_mesh_velocity'] = [[0, 0, 0] for _ in range(4)]
+        previous['endpoint_mesh_velocity'] = [[0, 0, 0] for _ in range(4)]
         previous_path.write_text(json.dumps(previous))
         first_result = subprocess.run([sys.executable, str(auditor), str(previous_path), str(directory/'sequence-previous-audit.json')],
                                       capture_output=True, text=True, check=False)
@@ -125,7 +127,8 @@ def main():
             raise RuntimeError('sequence previous: ' + first_result.stderr)
         for name in ('sequence_valid', 'sequence_missing_previous', 'sequence_bad_old_state',
                      'sequence_bad_old_fluid', 'sequence_bad_old_mesh', 'sequence_bad_old_momentum', 'sequence_wrong_fluid_time',
-                     'sequence_wrong_time', 'sequence_wrong_mesh', 'sequence_wrong_previous_step'):
+                     'sequence_wrong_time', 'sequence_wrong_mesh', 'sequence_wrong_previous_step',
+                     'sequence_bad_mesh_velocity', 'sequence_missing_mesh_velocity'):
             data = copy.deepcopy(previous)
             data['step_index'], data['solid_time'] = 2, 2*dt
             data['old_fluid_time'], data['endpoint_fluid_time'] = dt, 2*dt
@@ -148,6 +151,8 @@ def main():
             if name == 'sequence_wrong_time': data['solid_time'] += dt
             if name == 'sequence_wrong_mesh': data['solid_points'][1][0] += 0.1
             if name == 'sequence_wrong_previous_step': data['step_index'], data['solid_time'] = 3, 3*dt
+            if name == 'sequence_bad_mesh_velocity': data['endpoint_mesh_velocity'][0][0] = 1.
+            if name == 'sequence_missing_mesh_velocity': del data['initial_mesh_velocity']
             path = directory / (name+'.json')
             path.write_text(json.dumps(data))
             command = [sys.executable, str(auditor), str(path), str(directory/(name+'-audit.json'))]

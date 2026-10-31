@@ -122,7 +122,20 @@ def main():
         old_momentum = vector(d['old_fluid_momentum_residual'], (fluid_n, 3))
         old_points = vector(d['old_fluid_points'], (fluid_vertices, 3))
         vector(d['endpoint_fluid_momentum_residual'], (fluid_n, 3))
-        vector(d['endpoint_fluid_points'], (fluid_vertices, 3))
+        endpoint_points = vector(d['endpoint_fluid_points'], (fluid_vertices, 3))
+        has_mesh_velocity = 'initial_mesh_velocity' in d or 'endpoint_mesh_velocity' in d
+        if has_mesh_velocity:
+            if 'initial_mesh_velocity' not in d or 'endpoint_mesh_velocity' not in d:
+                raise ValueError('both quadratic mesh velocities are required')
+            initial_mesh_velocity = vector(d['initial_mesh_velocity'], (fluid_vertices, 3))
+            endpoint_mesh_velocity = vector(d['endpoint_mesh_velocity'], (fluid_vertices, 3))
+            kinematic_error = np.max(np.abs(initial_mesh_velocity + endpoint_mesh_velocity
+                                             - 2*(endpoint_points-old_points)/d['dt']))
+            kinematic_scale = max(1., float(np.max(np.abs(initial_mesh_velocity))), float(np.max(np.abs(endpoint_mesh_velocity))))
+            if kinematic_error > 1e-8*kinematic_scale:
+                raise ValueError('quadratic mesh velocity mismatch')
+            if step_index == 1 and np.any(initial_mesh_velocity != 0):
+                raise ValueError('first mesh velocity must start from rest')
         if step_index == 1:
             if (np.any(old_velocity != 0) or np.any(old_pressure != 0) or np.any(old_momentum != 0)
                     or not np.array_equal(old_points, reference_points)):

@@ -18,8 +18,12 @@ reported individual fluxes within `6.67e-16`; the recorded wall velocity was
 zero. Corrupted wall velocity, reported flux, pressure length and nonfinite
 pressure were each rejected by the audit. The [compressed field](evidence/svmultiphysics-pipe-fluid-probe.json.gz)
 contains the complete recorded P2 velocity and P1 pressure; decompress it to
-rerun the audit. The audit checks boundary flux and field integrity, not an
-independent reassembly of the momentum or continuity equations.
+rerun the audit. A later [independent momentum audit](svmultiphysics-pipe-momentum-audit-plan.md)
+reassembled the fluid equations and weak continuity on this fixed-wall field.
+Its normalized maximum free momentum residual was `8.79e-11`; the two
+quadrature orders differed by `1.25e-15` on the same scale. This checks the
+recorded discrete field using the probe's numerical inputs, not physical
+accuracy or a coupled FSI step.
 
 To reproduce after preparing the tetrahedral geometry:
 

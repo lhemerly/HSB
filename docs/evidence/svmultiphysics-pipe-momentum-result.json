@@ -1,0 +1,33 @@
+{
+  "audit_sha256": "14e7021086d7c10fcb0ca7e04761c900e86d5b79ee92269ebe656c1d6bae33b1",
+  "base_commit": "b4941215146b92a17b97b4584f42f46f7b8efb9b",
+  "checks": {
+    "fixed_wall_full_mesh_momentum_audit": "passed",
+    "pressure_mutation": "pressure[500] increased by 50000; rejected by momentum gate; exit 1",
+    "probe_auditor_tests": "passed, including quadratic mesh velocity mutations",
+    "probe_example_tests": "3 passed",
+    "small_volume_quadrature_and_mesh_tests": "4 passed"
+  },
+  "frozen_source_sha256": {
+    "crates/hemo-coupling/examples/svmultiphysics_pipe_fsi_probe.rs": "cc9b27887bd7042d77d449d947e31621d453d24964393eb2712ae5b6e04b7586",
+    "docs/svmultiphysics-pipe-momentum-audit-plan.md": "8e2eef56d18da066563e0171fbbd6ea55ebe4ba30a06095387aebae1c2037e6d",
+    "scripts/audit_svmultiphysics_pipe_fsi_momentum.py": "32e9184acc0535b49ffa66738453a6092e92357be7a08b976fa282ff80aea334",
+    "scripts/audit_svmultiphysics_pipe_fsi_probe.py": "da0b6a45dbb29da93c594fa9c2bc41607157b7f35add6cf2f91a75b988940a69",
+    "scripts/audit_svmultiphysics_pipe_tetra.py": "397130ccaa8136e3041b5b8ca19916559a77d12aaf898b2b435d490669a10772",
+    "scripts/audit_tetra_oseen_volume.py": "56145319f0521c201316f420a0e3812d77900cfd921df083b28a89c28f924d75",
+    "scripts/audit_tetra_p2.py": "d2c89f17a1f68d2db7333e25e7d78ddba4444effa00cfc2d3a973c9ed8655567",
+    "scripts/audit_tetra_p2_duct.py": "c8c535c6b68c0e6246fa79743c0daf045b02ebf12264ba489b6d55c70c76f712",
+    "scripts/audit_tetra_p2_reaction.py": "82e663008537a4425ca0de83ba2cd21dd340b9dd53086c8f8d43d427cf7bfe9f",
+    "scripts/test_svmultiphysics_pipe_fsi_momentum.py": "df28415fda108503398c717c02ecbac89c3f855cf106a1a2d8a0d2a02e4e8e84",
+    "scripts/test_svmultiphysics_pipe_fsi_probe_audit.py": "08e2b3213897b0c2d08eddfa8075cc86ed1ec299bec0c551a258fd8006c0a05f",
+    "scripts/vtk_inline_reference.py": "6718e4d7f82a5ad944dda3095760c917be1a329905c0768b7714359d7191254f",
+    "scripts/vtk_stream_reference.py": "42ac9c2d0277eae39186fa796bdf3c14e5a92b015ffbd58920809f274af60c1f"
+  },
+  "input_sha256": {
+    "fluid-boundary-tags.json": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+    "fluid-trace.json": "fd44ca9d99117dedbc8ed80812b12e4cadc8a2634c0f397dcaeeb6b3c7f9c3d6",
+    "fluid.vtu": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a"
+  },
+  "qualification": "Checks discrete equations of the archived fixed-wall field with recorded numerical assumptions; fluid physical accuracy, coupled FSI, external comparison and clinical validity remain unproven.",
+  "schema": "heart-svmultiphysics-pipe-momentum-result-v1"
+}

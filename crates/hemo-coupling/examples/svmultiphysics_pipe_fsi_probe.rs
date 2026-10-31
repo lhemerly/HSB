@@ -552,6 +552,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                             record["endpoint_fluid_time"] = json!(endpoint_fluid.time_s());
                             record["endpoint_fluid_momentum_residual"] = json!(endpoint_momentum);
                             record["endpoint_fluid_points"] = json!(endpoint_points);
+                            record["initial_mesh_velocity"] = json!(step.initial_mesh_velocity_m_s());
+                            record["endpoint_mesh_velocity"] = json!(step.endpoint_mesh_velocity_m_s());
                             record["fluid_velocity"] = json!(step.velocity_m_s());
                             record["fluid_pressure"] = json!(step.pressure_pa());
                             record["stage_reaction"] = json!(step.stage_momentum_residual_n());
