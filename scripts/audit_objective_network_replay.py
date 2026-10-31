@@ -18,7 +18,7 @@ def main():
     if len(sys.argv) != 3:
         raise SystemExit('usage: audit_objective_network_replay.py TRACE_JSON AUDIT_JSON')
     raw = Path(sys.argv[1]).read_bytes(); d = json.loads(raw); v = d['vessel']; rows = d['observations']
-    assert d['schema'] == 'objective-active-synthetic-v1' and len(rows) == d['steps']
+    assert d['schema'] in ('objective-active-synthetic-v1', 'hyperelastic-objective-active-synthetic-v1') and len(rows) == d['steps']
     n = v['cells']; scheme = v.get('spatial_scheme','maccormack'); length = v['length_m']; a0 = v['reference_area_m2']; pref = v['reference_pressure_pa']
     assert scheme in ('maccormack','minmod','mc')
     stiffness = v['stiffness_pa']; rho = v['density_kg_m3']; mu = v['viscosity_pa_s']; resistance = v['resistance_pa_s_m3']

@@ -202,6 +202,48 @@ impl<'mesh> DynamicBody<'mesh> {
         &self.mass_kg
     }
 
+    /// Maximum force component on unconstrained degrees of freedom.
+    pub fn maximum_free_force_n(
+        &self,
+        force_n: &[[f64; 3]],
+        cancelled: impl Fn() -> bool,
+    ) -> Result<f64> {
+        crate::check_cancel(&cancelled)?;
+        check_field(force_n, self.fixed.len())?;
+        let mut maximum = 0_f64;
+        for (i, (force, fixed)) in force_n.iter().zip(&self.fixed).enumerate() {
+            if i % 1024 == 0 {
+                crate::check_cancel(&cancelled)?;
+            }
+            for (&value, &is_fixed) in force.iter().zip(fixed) {
+                if !is_fixed {
+                    maximum = maximum.max(value.abs());
+                }
+            }
+        }
+        Ok(maximum)
+    }
+
+    /// Solve static equilibrium from the supplied displacement guess, using
+    /// this body's material, stationary constraints and bounded Newton options.
+    /// Loads are assembled nodal forces; follower loading requires an outer solve.
+    pub fn static_equilibrium(
+        &self,
+        initial_displacement_m: &[[f64; 3]],
+        force_n: &[[f64; 3]],
+        cancelled: impl Fn() -> bool,
+    ) -> Result<static_solve::Solution> {
+        static_solve::solve(
+            self.mesh,
+            self.material,
+            initial_displacement_m,
+            force_n,
+            &self.constraints,
+            self.options,
+            cancelled,
+        )
+    }
+
     /// Initialize at time zero, computing acceleration from force equilibrium.
     pub fn initial_state<'body>(
         &'body self,

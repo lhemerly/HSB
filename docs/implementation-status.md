@@ -4,6 +4,13 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
+The finite-strain path now has a bounded [hydrostatic initializer](hyperelastic-hydrostatic.md)
+for matching and nonmatching interfaces. It has synthetic equilibrium tests
+and an independent solid-only reassembly. An accelerated [activated-cycle
+protocol](hyperelastic-active-cycle-plan.md) is specified but not yet accepted;
+the initializer does not establish clinical accuracy or a stress-free patient
+reference geometry.
+
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)
 and [filtered-history](filtered-multisecant.md) updates, and a P2 fluid

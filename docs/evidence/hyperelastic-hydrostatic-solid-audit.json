@@ -1,0 +1,12 @@
+{
+  "checks_passed": true,
+  "maximum_dynamic_balance_error_n": 5.932754287820001e-14,
+  "maximum_free_equilibrium_residual_n": 9.615220841752148e-10,
+  "maximum_mass_error_kg": 8.526512829121202e-14,
+  "minimum_jacobian": 0.9998594222629614,
+  "schema": "heart-finite-hydrostatic-solid-audit-v1",
+  "scope": "Independent finite-strain solid force and mass reassembly; not an independent fluid/interface, spatial convergence, cross-solver or clinical validation.",
+  "solid_cells": 6,
+  "solid_vertices": 8,
+  "trace_sha256": "190faacf3263db0a1c2f61bb5543855a41c01223d7cb9626a0fb0adae6dd5f76"
+}

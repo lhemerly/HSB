@@ -1,12 +1,19 @@
 //! Bounded hydrostatic initialization for the experimental P2 FSI path.
 //!
 //! The fluid has zero velocity and body force, with the same constant
-//! pressure on all natural-traction faces. The solid uses its fixed-reference
-//! small-strain model and optional constant external nodal force. This is not
+//! pressure on all natural-traction faces. Separate initializers support the
+//! fixed-reference small-strain model and the finite-strain model, with an
+//! optional constant external nodal force. This is not
 //! an initializer for a nonuniform pressure, nonzero flow, or a general FSI
 //! equilibrium. The caller identifies all interface and traction faces.
 //! As in `SurfaceMotion::p2_reactions`, the interface owns the full reaction
 //! at shared constrained nodes, including adjacent non-interface walls.
+
+mod hyperelastic;
+pub use hyperelastic::{
+    HyperelasticEquilibrium, initialize_hyperelastic, initialize_hyperelastic_mortar,
+    initialize_hyperelastic_objective,
+};
 
 use std::{collections::HashSet, ptr};
 
