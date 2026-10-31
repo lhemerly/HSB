@@ -108,6 +108,283 @@ fn mappings(fluid: &TetrahedralMesh, solid: &TetrahedralMesh) -> Vec<FaceMapping
 }
 
 #[test]
+fn active_finite_strain_matching_fsi_accounts_for_work_and_continues() {
+    use hemo_mechanics::hyperelastic::{
+        Material as FiniteMaterial, active, dynamics::DynamicBody as FiniteBody,
+    };
+    let fluid = grid(2, 0., 1.);
+    let solid = grid(1, 1., 0.5);
+    let interface = SurfaceMotion::new(
+        &fluid,
+        &solid,
+        &mappings(&fluid, &solid),
+        1e-7,
+        0.99,
+        || false,
+    )
+    .unwrap();
+    let fixed: Vec<_> = solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 1.5)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let body = FiniteBody::new(
+        &solid,
+        FiniteMaterial {
+            young_modulus_pa: 1000.,
+            poisson_ratio: 0.3,
+        },
+        1000.,
+        &fixed,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let zeros = vec![[0.; 3]; solid.vertices_m().len()];
+    let fibers = vec![[0., 0., 1.]; solid.cells().len()];
+    let inactive = vec![0.; solid.cells().len()];
+    let active_tension = vec![1.; solid.cells().len()];
+    let old_solid = body
+        .initial_active_state(
+            &zeros,
+            &zeros,
+            &zeros,
+            active::Field {
+                reference_fibers: &fibers,
+                tension_pa: &inactive,
+            },
+            || false,
+        )
+        .unwrap();
+    let passive_solid = body
+        .initial_state(&zeros, &zeros, &zeros, || false)
+        .unwrap();
+    let ports: Vec<_> = fluid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| fluid.vertices_m()[v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect();
+    let model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1.,
+            dynamic_viscosity_pa_s: 0.1,
+            absolute_boundary_flux_tolerance_m3_s: 1e-10,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap();
+    let old_velocity = vec![[0.; 3]; model.nodes_m().len()];
+    let old_fluid = model
+        .initialize_with_momentum_residual(
+            &old_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    let other = vec![[0.; 3]; fluid.vertices_m().len()];
+    let body_force = vec![[0.; 3]; model.nodes_m().len()];
+    let pressure = vec![0.; ports.len()];
+    let inputs = || Inputs {
+        fluid_mode: Mode::Stokes,
+        other_fluid_increment_m: &other,
+        fluid_body_force_n_m3: &body_force,
+        port_pressure_pa: &pressure,
+        old_port_pressure_pa: None,
+        port_traction_offsets: None,
+        old_external_solid_force_n: &zeros,
+        new_external_solid_force_n: &zeros,
+    };
+    let options = Options {
+        maximum_iterations: 30,
+        relaxation: 0.7,
+        absolute_displacement_tolerance_m: 1e-11,
+        maximum_sparse_work: 31_000_000_000,
+        absolute_energy_balance_tolerance_j: 1e-10,
+        relative_energy_balance_tolerance: 1e-4,
+        structural_acceptance: hemo_mechanics::dynamics::Acceptance {
+            relative_energy_residual: 1e-4,
+            absolute_energy_residual_j: 1e-10,
+        },
+        ..Default::default()
+    };
+    assert!(matches!(
+        tetra_p2_fsi::trial_active_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            &active_tension[..1],
+            0.01,
+            inputs(),
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_active_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            &active_tension,
+            0.01,
+            inputs(),
+            Options {
+                maximum_structural_cell_applications: 1,
+                ..options
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_active_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            &active_tension,
+            0.01,
+            inputs(),
+            options,
+            || true
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(old_solid.time_s(), 0.);
+    let passive = tetra_p2_fsi::trial_hyperelastic_step(
+        &interface,
+        &old_fluid,
+        &passive_solid,
+        0.01,
+        inputs(),
+        options,
+        || false,
+    )
+    .unwrap();
+    let zero = tetra_p2_fsi::trial_active_hyperelastic_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        &inactive,
+        0.01,
+        inputs(),
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(passive.diagnostics().energy.active_solid_work_j.is_none());
+    assert_eq!(zero.diagnostics().energy.active_solid_work_j, Some(0.));
+    for (a, b) in zero
+        .solid()
+        .displacement_m()
+        .iter()
+        .flatten()
+        .zip(passive.solid().displacement_m().iter().flatten())
+    {
+        assert!((a - b).abs() < 1e-13);
+    }
+    let step = tetra_p2_fsi::trial_active_hyperelastic_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        &active_tension,
+        0.01,
+        inputs(),
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(
+        step.solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .any(|x| x.abs() > 1e-10)
+    );
+    let active_work = step.diagnostics().energy.active_solid_work_j.unwrap();
+    let expected: f64 = old_solid
+        .active_force_n()
+        .iter()
+        .zip(step.solid().active_force_n())
+        .zip(old_solid.displacement_m())
+        .zip(step.solid().displacement_m())
+        .map(|(((a, b), u0), u1)| {
+            (0..3)
+                .map(|j| -0.5 * (a[j] + b[j]) * (u1[j] - u0[j]))
+                .sum::<f64>()
+        })
+        .sum();
+    assert!(active_work > 0. && (expected - active_work).abs() < 1e-15);
+    assert!(
+        step.diagnostics().energy.balance_residual_j.abs()
+            <= 1e-10 + 1e-4 * step.diagnostics().energy.balance_scale_j
+    );
+    let endpoint_model = step.endpoint_model(|| false).unwrap();
+    let next_fluid = step.bind_fluid(&endpoint_model).unwrap();
+    let next = tetra_p2_fsi::trial_active_hyperelastic_step(
+        &interface,
+        &next_fluid,
+        step.solid(),
+        &inactive,
+        0.01,
+        inputs(),
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!((next.solid().time_s() - 0.02).abs() < 1e-15);
+    assert_eq!(next.solid().tension_pa(), inactive);
+    assert!(
+        next.diagnostics()
+            .energy
+            .active_solid_work_j
+            .unwrap()
+            .is_finite()
+    );
+    if let Ok(path) = std::env::var("HEART_ACTIVE_FSI_TRACE") {
+        use std::io::Write;
+        let snapshot = |state: &hemo_mechanics::hyperelastic::dynamics::active::State<'_, '_>,
+                        work: Option<f64>| {
+            serde_json::json!({"time_s":state.time_s(),"displacement_m":state.displacement_m(),
+                "velocity_m_s":state.velocity_m_s(),"acceleration_m_s2":state.acceleration_m_s2(),
+                "force_n":state.force_n(),"active_force_n":state.active_force_n(),"tension_pa":state.tension_pa(),
+                "kinetic_energy_j":state.kinetic_energy_j(),"passive_strain_energy_j":state.passive_strain_energy_j(),"active_work_j":work})
+        };
+        let trace = serde_json::json!({"schema":"heart-active-fsi-solid-v1", "dt_s":0.01,
+            "reference_vertices":solid.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),
+            "cells":solid.cells(),"fixed_dofs":fixed.iter().map(|d|[d.vertex,d.axis]).collect::<Vec<_>>(),
+            "reference_fibers":fibers,"young_pa":1000.,"poisson":0.3,"density_kg_m3":1000.,
+            "lumped_mass_kg":body.lumped_mass_kg(),
+            "states":[snapshot(&old_solid,None),snapshot(step.solid(),step.diagnostics().energy.active_solid_work_j),
+                      snapshot(next.solid(),next.diagnostics().energy.active_solid_work_j)]});
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .unwrap();
+        serde_json::to_writer(&mut file, &trace).unwrap();
+        writeln!(file).unwrap();
+    }
+}
+
+#[test]
 fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     type FluidSnapshot = (Vec<[f64; 3]>, Vec<f64>, Vec<[f64; 3]>, Vec<[f64; 3]>);
     use hemo_mechanics::hyperelastic::{

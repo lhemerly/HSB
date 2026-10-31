@@ -1,0 +1,24 @@
+{
+  "balance_residual_j": -3.557409072811881e-20,
+  "balance_scale_j": 6.711121720869068e-18,
+  "external_solid_work_j": 0.0,
+  "fluid": {
+    "backward_euler_dissipation_j": 1.256294141903307e-18,
+    "body_force_power_w": 0.0,
+    "convection_power_w": 3.720289451922421e-23,
+    "energy_residual_j": -1.5792625543975334e-32,
+    "momentum_residual_power_w": -3.1062975055383467e-15,
+    "new_kinetic_j": 1.256294141903307e-18,
+    "old_kinetic_on_current_mesh_j": 0.0,
+    "pressure_power_w": -2.902761612180442e-30,
+    "traction_power_w": 1.3493391623194372e-14,
+    "viscous_power_w": 3.367409452266153e-16
+  },
+  "free_momentum_residual_power_w": 8.389505111423794e-29,
+  "new_solid_energy_j": 5.0148047291136766e-18,
+  "noninterface_constraint_power_w": -2.3620143973730854e-16,
+  "old_field_mesh_transport_j": 0.0,
+  "old_fluid_kinetic_j": 0.0,
+  "old_solid_energy_j": 4.698657636219613e-18,
+  "other_fluid_reaction_power_w": -2.362014397372246e-16
+}

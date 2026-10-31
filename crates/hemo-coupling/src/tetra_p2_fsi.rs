@@ -46,6 +46,8 @@ pub struct SolidTrialObservation {
     pub initial_strain_energy_j: f64,
     pub final_strain_energy_j: f64,
     pub external_work_j: f64,
+    /// Work supplied by prescribed active stress, when an active solid is used.
+    pub active_work_j: Option<f64>,
     pub free_residual_norm_n: f64,
 }
 type SolidTrialObserver<'o> = dyn FnMut(SolidTrialObservation) -> Result<()> + 'o;
@@ -59,6 +61,9 @@ trait CoupledSolid: Clone {
     fn force_n(&self) -> &[[f64; 3]];
     fn kinetic_energy_j(&self) -> f64;
     fn strain_energy_j(&self) -> f64;
+    fn active_work_j(&self) -> Option<f64> {
+        None
+    }
     fn advance(
         &self,
         dt: f64,
@@ -115,6 +120,7 @@ impl CoupledSolid for dynamics::State<'_, '_> {
             initial_strain_energy_j: d.initial_strain_energy_j,
             final_strain_energy_j: d.final_strain_energy_j,
             external_work_j: d.external_work_j,
+            active_work_j: None,
             free_residual_norm_n: d.free_residual_norm_n,
         })?;
         Ok((trial.commit(acceptance)?, energy))
@@ -166,6 +172,7 @@ impl CoupledSolid for finite_dynamics::State<'_, '_> {
             initial_strain_energy_j: d.initial_strain_energy_j,
             final_strain_energy_j: d.final_strain_energy_j,
             external_work_j: d.external_work_j,
+            active_work_j: None,
             free_residual_norm_n: d.free_residual_norm_n,
         })?;
         let acceptance = finite_dynamics::Acceptance {
@@ -173,6 +180,81 @@ impl CoupledSolid for finite_dynamics::State<'_, '_> {
             absolute_energy_residual_j: acceptance.absolute_energy_residual_j,
         };
         Ok((trial.commit(acceptance)?, energy))
+    }
+}
+
+#[derive(Clone)]
+struct ActiveSolid<'body, 'mesh> {
+    state: finite_dynamics::active::State<'body, 'mesh>,
+    next_tension_pa: Vec<f64>,
+    last_active_work_j: Option<f64>,
+}
+impl CoupledSolid for ActiveSolid<'_, '_> {
+    fn mesh(&self) -> &TetrahedralMesh {
+        self.state.body().mesh()
+    }
+    fn maximum_step_cell_applications(&self) -> usize {
+        self.state.maximum_step_cell_applications()
+    }
+    fn time_s(&self) -> f64 {
+        self.state.time_s()
+    }
+    fn displacement_m(&self) -> &[[f64; 3]] {
+        self.state.displacement_m()
+    }
+    fn velocity_m_s(&self) -> &[[f64; 3]] {
+        self.state.velocity_m_s()
+    }
+    fn force_n(&self) -> &[[f64; 3]] {
+        self.state.force_n()
+    }
+    fn kinetic_energy_j(&self) -> f64 {
+        self.state.kinetic_energy_j()
+    }
+    fn strain_energy_j(&self) -> f64 {
+        self.state.passive_strain_energy_j()
+    }
+    fn active_work_j(&self) -> Option<f64> {
+        self.last_active_work_j
+    }
+    fn advance(
+        &self,
+        dt: f64,
+        force: &[[f64; 3]],
+        acceptance: Acceptance,
+        iteration: usize,
+        observe: &mut SolidTrialObserver<'_>,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<(Self, f64)> {
+        let trial = self
+            .state
+            .trial_step(dt, force, &self.next_tension_pa, cancelled)?;
+        let d = trial.diagnostics();
+        let energy = d.energy_residual_j;
+        let active_work = d.active_work_j;
+        observe(SolidTrialObservation {
+            iteration,
+            energy_residual_j: energy,
+            initial_kinetic_energy_j: d.initial_kinetic_energy_j,
+            final_kinetic_energy_j: d.final_kinetic_energy_j,
+            initial_strain_energy_j: d.initial_passive_strain_energy_j,
+            final_strain_energy_j: d.final_passive_strain_energy_j,
+            external_work_j: d.external_work_j,
+            active_work_j: Some(active_work),
+            free_residual_norm_n: d.free_residual_norm_n,
+        })?;
+        let acceptance = finite_dynamics::Acceptance {
+            relative_energy_residual: acceptance.relative_energy_residual,
+            absolute_energy_residual_j: acceptance.absolute_energy_residual_j,
+        };
+        Ok((
+            Self {
+                state: trial.commit(acceptance)?,
+                next_tension_pa: self.next_tension_pa.clone(),
+                last_active_work_j: Some(active_work),
+            },
+            energy,
+        ))
     }
 }
 
@@ -766,6 +848,12 @@ pub struct CoupledEnergyDiagnostics {
     pub noninterface_constraint_power_w: f64,
     pub free_momentum_residual_power_w: f64,
     pub external_solid_work_j: f64,
+    /// Work supplied by prescribed active stress, when present.
+    #[cfg_attr(
+        feature = "p2-fsi-circulation",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub active_solid_work_j: Option<f64>,
     pub balance_residual_j: f64,
     pub balance_scale_j: f64,
 }
@@ -861,6 +949,88 @@ impl<'body, 'mesh> From<RawStep<dynamics::State<'body, 'mesh>>> for Step<'body, 
             boundary_exchange: raw.boundary_exchange,
             diagnostics: raw.diagnostics,
         }
+    }
+}
+
+/// A matching-interface step with a prescribed active finite-strain solid.
+pub struct ActiveHyperelasticStep<'body, 'mesh> {
+    raw: RawStep<ActiveSolid<'body, 'mesh>>,
+}
+impl<'body, 'mesh> ActiveHyperelasticStep<'body, 'mesh> {
+    pub fn endpoint_mesh(&self) -> &TetrahedralMesh {
+        &self.raw.endpoint
+    }
+    pub fn solid(&self) -> &finite_dynamics::active::State<'body, 'mesh> {
+        &self.raw.solid.state
+    }
+    pub fn pressure_pa(&self) -> &[f64] {
+        &self.raw.pressure
+    }
+    pub fn velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.velocity
+    }
+    pub fn stage_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.stage_velocity_m_s
+    }
+    pub fn stage_pressure_pa(&self) -> &[f64] {
+        &self.raw.stage_pressure_pa
+    }
+    pub fn stage_momentum_residual_n(&self) -> &[[f64; 3]] {
+        &self.raw.stage_momentum_residual_n
+    }
+    pub fn initial_mesh_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.initial_mesh_velocity_m_s
+    }
+    pub fn endpoint_mesh_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.endpoint_mesh_velocity_m_s
+    }
+    pub fn endpoint_port_pressure_pa(&self) -> &[f64] {
+        &self.raw.endpoint_port_pressure_pa
+    }
+    pub fn endpoint_port_traction_offsets_pa(&self) -> Option<&[[[f64; 3]; 6]]> {
+        self.raw.endpoint_port_traction_offsets_pa.as_deref()
+    }
+    pub fn boundary_exchange(&self) -> &[BoundaryExchange] {
+        &self.raw.boundary_exchange
+    }
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.raw.diagnostics
+    }
+    pub fn endpoint_model(&self, cancelled: impl Fn() -> bool) -> Result<Model<'_>> {
+        let raw = &self.raw;
+        let model = Model::new(&raw.endpoint, raw.gauge, raw.fluid_options, &cancelled)?;
+        let model = if raw.traction_faces.is_empty() {
+            model
+        } else {
+            model.with_traction_faces(&raw.traction_faces, &cancelled)?
+        };
+        model
+            .with_kinetic_pressure_faces(&raw.kinetic_pressure_faces, &cancelled)?
+            .with_backflow_stabilization(&raw.backflow_faces, raw.backflow_coefficient, cancelled)
+    }
+    pub fn bind_fluid<'a, 'm>(&self, model: &'a Model<'m>) -> Result<tetra_p2::State<'a, 'm>> {
+        let raw = &self.raw;
+        if !ptr::eq(model.mesh(), &raw.endpoint)
+            || model.traction_faces() != raw.traction_faces
+            || model.kinetic_pressure_faces() != raw.kinetic_pressure_faces
+            || model.backflow_faces() != raw.backflow_faces
+            || model.backflow_coefficient() != raw.backflow_coefficient
+            || model.gauge_vertex() != raw.gauge
+            || model.density_kg_m3() != raw.fluid_options.density_kg_m3
+            || model.dynamic_viscosity_pa_s() != raw.fluid_options.dynamic_viscosity_pa_s
+            || model.options().viscous_form != raw.fluid_options.viscous_form
+            || model.options().weak_continuity != raw.fluid_options.weak_continuity
+        {
+            return Err(Error::InvalidInput(
+                "FSI endpoint model identity or physics",
+            ));
+        }
+        model.initialize_with_momentum_residual(
+            &raw.velocity,
+            &raw.pressure,
+            &raw.momentum_residual_n,
+            raw.time_s,
+        )
     }
 }
 
@@ -1481,11 +1651,67 @@ pub fn trial_step<'body, 'mesh>(
     .map(|(step, _)| step)
 }
 
+/// Advance a matching-interface FSI trial with prescribed endpoint fiber stress.
+/// This path currently admits backward-Euler fluid time integration only.
+/// The old nodal force equals the old fluid load plus old external load.
+/// All fluid/solid iterates start from the supplied old states; `old_solid`
+/// remains unchanged if the trial or an acceptance check fails.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_active_hyperelastic_step<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::active::State<'body, 'mesh>,
+    next_tension_pa: &[f64],
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    cancelled: impl Fn() -> bool,
+) -> Result<ActiveHyperelasticStep<'body, 'mesh>> {
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    if options.time_scheme != tetra_p2::TimeScheme::BackwardEuler
+        || next_tension_pa.len() != old_solid.tension_pa().len()
+    {
+        return Err(Error::InvalidInput(
+            "active FSI time scheme or tension length",
+        ));
+    }
+    for (i, &tension) in next_tension_pa.iter().enumerate() {
+        if i % 1024 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        if !tension.is_finite() || tension < 0. {
+            return Err(Error::InvalidInput("active FSI tension"));
+        }
+    }
+    let solid = ActiveSolid {
+        state: old_solid.clone(),
+        next_tension_pa: next_tension_pa.to_vec(),
+        last_active_work_j: None,
+    };
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        &solid,
+        dt,
+        inputs,
+        options,
+        None,
+        None,
+        false,
+        50,
+        None,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching active FSI history"));
+    }
+    Ok(ActiveHyperelasticStep { raw })
+}
+
 /// Run the same bounded matching-interface FSI iteration with finite-strain
-/// structural dynamics. The old force must equal the old fluid interface load
-/// plus the supplied old external load. A separate matching-interface
-/// circulation path uses this step and supports run checkpoints; objective
-/// finite-strain coupling has a separate trial API.
+/// structural dynamics.
 pub fn trial_hyperelastic_step<'body, 'mesh>(
     interface: &SurfaceMotion<'_>,
     old_fluid: &tetra_p2::State<'_, '_>,
@@ -3764,6 +3990,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                         .sum::<f64>()
                 })
                 .sum();
+            let active_solid_work = candidate.active_work_j();
             let terms = [
                 fluid_energy.new_kinetic_j - old_fluid_kinetic,
                 new_solid_energy - old_solid_energy,
@@ -3776,6 +4003,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 -dt * other_reaction_power,
                 -mesh_transport,
                 -external_solid_work,
+                -active_solid_work.unwrap_or(0.),
                 temporal_work_mismatch,
             ];
             let balance_residual: f64 = terms.iter().sum();
@@ -3799,6 +4027,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 noninterface_constraint_power_w: noninterface_power,
                 free_momentum_residual_power_w: free_residual_power,
                 external_solid_work_j: external_solid_work,
+                active_solid_work_j: active_solid_work,
                 balance_residual_j: balance_residual,
                 balance_scale_j: balance_scale,
             };

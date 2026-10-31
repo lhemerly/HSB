@@ -164,6 +164,13 @@ impl<'body, 'mesh> State<'body, 'mesh> {
     pub fn body(&self) -> &'body DynamicBody<'mesh> {
         self.body
     }
+    /// Conservative per-trial cell applications, saturating on overflow.
+    pub fn maximum_step_cell_applications(&self) -> usize {
+        self.body
+            .maximum_step_cell_applications()
+            .saturating_mul(4)
+            .saturating_add(self.body.mesh.cells().len().saturating_mul(2))
+    }
     pub fn time_s(&self) -> f64 {
         self.time_s
     }

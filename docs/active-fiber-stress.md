@@ -29,7 +29,7 @@ equilibrium equation. They also cover input, work-budget and cancellation
 rejection. These are synthetic static checks, not biological calibration or
 an anatomical heart model.
 
-Dynamic FSI/circulation coupling, checkpoint binding of fibers and activation, fiber generation,
+Active circulation coupling, checkpoint binding of fibers and activation, fiber generation,
 electrophysiology and clinical validation remain open. The existing
 [synthetic activated-cycle run](hyperelastic-active-cycle-plan.md) still uses
 a passive 3D wall.
