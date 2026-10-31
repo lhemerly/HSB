@@ -5,6 +5,7 @@
 //! path. They are not clinically validated. Near-incompressible displacement
 //! elements may lock.
 //! Coordinates, displacements and forces use SI.
+pub mod active;
 pub mod dynamics;
 pub mod static_solve;
 use hemo_core::{Error, Result};

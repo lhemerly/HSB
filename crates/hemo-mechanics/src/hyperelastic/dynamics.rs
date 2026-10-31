@@ -377,6 +377,7 @@ impl<'body, 'mesh> State<'body, 'mesh> {
                     diagonal: &diagonal,
                     center: &predicted,
                 }),
+                active: None,
             },
             &cancelled,
         )?;

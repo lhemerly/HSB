@@ -3,7 +3,7 @@
 //! The tangent must have positive curvature on free degrees of freedom. This
 //! solver fails rather than silently regularizing an indefinite tangent; it is
 //! not a general post-buckling or near-incompressible solver.
-use super::{Evaluation, Limits, Material, evaluate, tangent_action};
+use super::{Evaluation, Limits, Material, active, evaluate, tangent_action};
 use crate::Constraint;
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;
@@ -74,6 +74,7 @@ pub(super) struct Problem<'a> {
     pub constraints: &'a [Constraint],
     pub options: Options,
     pub shift: Option<DiagonalShift<'a>>,
+    pub active: Option<active::Field<'a>>,
 }
 
 fn free_residual(
@@ -126,6 +127,35 @@ pub fn solve(
             constraints,
             options,
             shift: None,
+            active: None,
+        },
+        cancelled,
+    )
+}
+
+/// Solve equilibrium with a fixed prescribed active fiber stress in each cell.
+/// The returned strain energy is passive only; activation supplies active work.
+#[allow(clippy::too_many_arguments)]
+pub fn solve_active(
+    mesh: &TetrahedralMesh,
+    material: Material,
+    initial_displacement_m: &[[f64; 3]],
+    external_force_n: &[[f64; 3]],
+    constraints: &[Constraint],
+    field: active::Field<'_>,
+    options: Options,
+    cancelled: impl Fn() -> bool,
+) -> Result<Solution> {
+    solve_problem(
+        Problem {
+            mesh,
+            material,
+            initial_displacement_m,
+            external_force_n,
+            constraints,
+            options,
+            shift: None,
+            active: Some(field),
         },
         cancelled,
     )
@@ -143,6 +173,7 @@ pub(super) fn solve_problem(
         constraints,
         options,
         shift,
+        active,
     } = problem;
     crate::check_cancel(&cancelled)?;
     let n = mesh.vertices_m().len();
@@ -189,6 +220,11 @@ pub(super) fn solve_problem(
         .and_then(|v| v.checked_add(1))
         .and_then(|v| v.checked_mul(mesh.cells().len()))
         .ok_or(Error::ResourceLimit("hyperelastic static work"))?;
+    // Active evaluations include field validation, passive assembly, active
+    // assembly and a cell-stress finiteness pass; tangents require no more.
+    let visits = visits
+        .checked_mul(if active.is_some() { 4 } else { 1 })
+        .ok_or(Error::ResourceLimit("hyperelastic static work"))?;
     if visits > options.maximum_cell_applications {
         return Err(Error::ResourceLimit("hyperelastic static work"));
     }
@@ -211,7 +247,18 @@ pub(super) fn solve_problem(
     if !target.is_finite() {
         return Err(Error::Numerical("hyperelastic static tolerance overflow"));
     }
-    let mut state = evaluate(mesh, material, &displacement, options.limits, &cancelled)?;
+    let evaluate_state = |displacement: &[[f64; 3]]| match active {
+        Some(field) => active::evaluate(
+            mesh,
+            material,
+            displacement,
+            field,
+            options.limits,
+            &cancelled,
+        ),
+        None => evaluate(mesh, material, displacement, options.limits, &cancelled),
+    };
+    let mut state = evaluate_state(&displacement)?;
     let mut total_linear = 0usize;
     for iteration in 0..=options.maximum_newton_iterations {
         crate::check_cancel(&cancelled)?;
@@ -271,14 +318,25 @@ pub(super) fn solve_problem(
         let mut converged = false;
         for _ in 0..options.maximum_linear_iterations {
             crate::check_cancel(&cancelled)?;
-            let mut product = tangent_action(
-                mesh,
-                material,
-                &displacement,
-                &direction,
-                options.limits,
-                &cancelled,
-            )?;
+            let mut product = match active {
+                Some(field) => active::tangent_action(
+                    mesh,
+                    material,
+                    &displacement,
+                    &direction,
+                    field,
+                    options.limits,
+                    &cancelled,
+                )?,
+                None => tangent_action(
+                    mesh,
+                    material,
+                    &displacement,
+                    &direction,
+                    options.limits,
+                    &cancelled,
+                )?,
+            };
             for (vertex, (p, c)) in product.iter_mut().zip(&fixed).enumerate() {
                 for i in 0..3 {
                     if c[i] {
@@ -339,7 +397,7 @@ pub(super) fn solve_problem(
                 .zip(&step)
                 .map(|(u, d)| std::array::from_fn(|i| u[i] + alpha * d[i]))
                 .collect();
-            match evaluate(mesh, material, &candidate, options.limits, &cancelled) {
+            match evaluate_state(&candidate) {
                 Ok(trial) => {
                     let trial_norm = norm(&free_residual(
                         external_force_n,

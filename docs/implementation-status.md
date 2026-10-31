@@ -14,6 +14,9 @@ The subsequent [time-step comparison](hyperelastic-cycle-refinement-plan.md#obse
 passed the declared reduction checks while retaining visible solid and wall
 velocity sensitivity. Its 3D wall is passive; active myocardial mechanics,
 spatial accuracy and external-solver agreement remain open.
+An experimental [static prescribed-fiber stress](active-fiber-stress.md) now
+supports cellwise active loads and a consistent tangent. Time-varying active
+mechanics and its integration into FSI/circulation remain open.
 
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)
