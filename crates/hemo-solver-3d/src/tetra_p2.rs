@@ -1,5 +1,6 @@
 //! Experimental bounded quadratic-velocity / linear-pressure tetrahedral flow.
 pub mod checkpoint;
+pub mod pressure_estimate;
 use crate::tetra_sparse::{self, Csr};
 use crate::tetra_stokes::{NonlinearOptions, SparseOptions};
 use hemo_core::{Error, Result};

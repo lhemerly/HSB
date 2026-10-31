@@ -208,8 +208,17 @@ fn advance<'i, 'm, 'body, 'mesh>(
         phase: "trajectory",
         error,
     })?;
+    for ((&previous, &stage), &endpoint) in fluid
+        .pressure_pa()
+        .iter()
+        .zip(trial.physical.stage_pressure_pa())
+        .zip(trial.physical.pressure_pa())
+    {
+        assert!((2.0 * stage - previous - endpoint).abs() <= 1e-12);
+    }
     records.push(serde_json::json!({
         "time_start_s":t0,"dt_s":dt,"pressure":trial.physical.pressure_pa(),
+        "stage_pressure":trial.physical.stage_pressure_pa(),
         "observations":observations,"iterations":trial.physical.diagnostics.iterations,
         "power":trial.physical.diagnostics.interface_power_residual_w.abs(),
         "wall":trial.physical.diagnostics.endpoint_wall_velocity_mismatch_m_s,

@@ -1,0 +1,10 @@
+{
+  "cases": 3,
+  "input_sha256": "d5f74617bf301fa30dc1012cb29ccbeda7b653d0fed3c5b765a75f15aa4bcaa6",
+  "levels_per_case": 4,
+  "nodes": 64,
+  "result_sha256": "825476f9a539e9f20ff6257b9603b76cc4f73ba006117df620e3a4b9c21cbe5d",
+  "schema": "heart-midpoint-pressure-estimate-audit-v1",
+  "source_trace_sha256": "68ec67676621a6b7f79913f7a8c4f123cc32c43afda66dfcdd6134d4c878faab",
+  "verified": true
+}
