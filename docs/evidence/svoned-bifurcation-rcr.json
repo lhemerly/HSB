@@ -1,0 +1,543 @@
+{
+  "base_commit": "edb441a3ce63a1c6e483044dfbcb4a232f1b13e6",
+  "comparison": {
+    "checks": {
+      "20-0.125-balance": true,
+      "20-0.125-inlet": true,
+      "20-0.125-junction-flow": true,
+      "20-0.125-junction-pressure": true,
+      "20-0.125-native-flow_m3_s": true,
+      "20-0.125-native-pressure_pa": true,
+      "20-0.125-rest": true,
+      "20-0.125-symmetry-flow": true,
+      "20-0.125-symmetry-pressure": true,
+      "40-0.125-balance": true,
+      "40-0.125-inlet": true,
+      "40-0.125-junction-flow": true,
+      "40-0.125-junction-pressure": true,
+      "40-0.125-native-flow_m3_s": true,
+      "40-0.125-native-pressure_pa": true,
+      "40-0.125-rest": true,
+      "40-0.125-symmetry-flow": true,
+      "40-0.125-symmetry-pressure": true,
+      "80-0.125-balance": true,
+      "80-0.125-inlet": true,
+      "80-0.125-junction-flow": true,
+      "80-0.125-junction-pressure": true,
+      "80-0.125-native-flow_m3_s": true,
+      "80-0.125-native-pressure_pa": true,
+      "80-0.125-rest": true,
+      "80-0.125-symmetry-flow": true,
+      "80-0.125-symmetry-pressure": true,
+      "80-0.25-balance": true,
+      "80-0.25-inlet": true,
+      "80-0.25-junction-flow": true,
+      "80-0.25-junction-pressure": true,
+      "80-0.25-rest": true,
+      "80-0.25-symmetry-flow": true,
+      "80-0.25-symmetry-pressure": true,
+      "cfl-flow_m3_s": true,
+      "cfl-pressure_pa": true,
+      "mesh-20-40-flow_m3_s": true,
+      "mesh-20-40-pressure_pa": true,
+      "mesh-40-80-flow_m3_s": true,
+      "mesh-40-80-pressure_pa": true
+    },
+    "fixed_scales": {
+      "flow_m3_s": 9e-05,
+      "pressure_pa": 16800
+    },
+    "heart_checks": {
+      "20-0.125": {
+        "absolute_balance_m3": 1.6628315545785984e-18,
+        "inlet_error_m3_s": 6.386628422297425e-19,
+        "junction_flow_m3_s": 0.0,
+        "junction_pressure_pa": 8.731149137020111e-11,
+        "steps": 36969,
+        "symmetry_flow_m3_s": 5.996596219866421e-18,
+        "symmetry_pressure_pa": 3.3287506084889174e-10
+      },
+      "40-0.125": {
+        "absolute_balance_m3": 2.0080107154745266e-18,
+        "inlet_error_m3_s": 6.386628422297425e-19,
+        "junction_flow_m3_s": 0.0,
+        "junction_pressure_pa": 7.821654435247183e-11,
+        "steps": 73920,
+        "symmetry_flow_m3_s": 1.6971215162349838e-16,
+        "symmetry_pressure_pa": 1.2536474969238043e-08
+      },
+      "80-0.125": {
+        "absolute_balance_m3": 2.7500115772692937e-18,
+        "inlet_error_m3_s": 6.386628422297425e-19,
+        "junction_flow_m3_s": 0.0,
+        "junction_pressure_pa": 7.639755494892597e-11,
+        "steps": 147840,
+        "symmetry_flow_m3_s": 1.0066329747080156e-15,
+        "symmetry_pressure_pa": 7.183552952483296e-08
+      },
+      "80-0.25": {
+        "absolute_balance_m3": 2.455072058057386e-18,
+        "inlet_error_m3_s": 6.386628422297425e-19,
+        "junction_flow_m3_s": 0.0,
+        "junction_pressure_pa": 8.36735125631094e-11,
+        "steps": 73950,
+        "symmetry_flow_m3_s": 2.9346477752712136e-15,
+        "symmetry_pressure_pa": 2.1887535694986582e-07
+      }
+    },
+    "heart_sha256": {
+      "20-0.125": "06da14f81df4a32eaac43f907072ca6b47d50416f1bbc23e871c46e4bb9e8de6",
+      "40-0.125": "c7c44cd2c8b3206a842fe137263e03c988c0e7ba233c9d258650c37909b7201f",
+      "80-0.125": "e0522feadf6e26128d2e06f43ddfdce84c15f260155ea6f47a266d36b362f8b7",
+      "80-0.25": "9926eefda3caab0cbdf4b946b40005de1d32eec6e05c50b54b4cd4af7050f172"
+    },
+    "limitations": "Published-model-inspired research fixture, different wall/momentum models, no patient or clinical validation.",
+    "native_audit_sha256": "1c4029dc0749caab1de2fbf95cbd50fbb4593cc560e9e7f4523706bf996f8de4",
+    "native_profiles": {
+      "20": {
+        "flow_m3_s": {
+          "all": {
+            "max_abs": 5.338789953176487e-06,
+            "node": 7,
+            "segment": 0,
+            "signed_error": -5.338789953176487e-06,
+            "time_s": 0.02174
+          },
+          "final_cycle": {
+            "max_abs": 7.242757291843528e-07,
+            "node": 9,
+            "segment": 0,
+            "signed_error": 7.242757291843528e-07,
+            "time_s": 1.39136
+          }
+        },
+        "pressure_pa": {
+          "all": {
+            "max_abs": 521.7981141625933,
+            "node": 10,
+            "segment": 1,
+            "signed_error": 521.7981141625933,
+            "time_s": 0.34784
+          },
+          "final_cycle": {
+            "max_abs": 400.74773063809334,
+            "node": 10,
+            "segment": 2,
+            "signed_error": 400.74773063809334,
+            "time_s": 1.43484
+          }
+        }
+      },
+      "40": {
+        "flow_m3_s": {
+          "all": {
+            "max_abs": 5.3378767147710645e-06,
+            "node": 7,
+            "segment": 0,
+            "signed_error": -5.3378767147710645e-06,
+            "time_s": 0.02174
+          },
+          "final_cycle": {
+            "max_abs": 6.989691015975191e-07,
+            "node": 9,
+            "segment": 0,
+            "signed_error": 6.989691015975191e-07,
+            "time_s": 1.39136
+          }
+        },
+        "pressure_pa": {
+          "all": {
+            "max_abs": 521.8136985621568,
+            "node": 10,
+            "segment": 2,
+            "signed_error": 521.8136985621568,
+            "time_s": 0.34784
+          },
+          "final_cycle": {
+            "max_abs": 400.7589425633014,
+            "node": 10,
+            "segment": 2,
+            "signed_error": 400.7589425633014,
+            "time_s": 1.43484
+          }
+        }
+      },
+      "80": {
+        "flow_m3_s": {
+          "all": {
+            "max_abs": 5.337741840228117e-06,
+            "node": 7,
+            "segment": 0,
+            "signed_error": -5.337741840228117e-06,
+            "time_s": 0.02174
+          },
+          "final_cycle": {
+            "max_abs": 6.997229284915802e-07,
+            "node": 9,
+            "segment": 0,
+            "signed_error": 6.997229284915802e-07,
+            "time_s": 1.39136
+          }
+        },
+        "pressure_pa": {
+          "all": {
+            "max_abs": 521.8204739367757,
+            "node": 10,
+            "segment": 2,
+            "signed_error": 521.8204739367757,
+            "time_s": 0.34784
+          },
+          "final_cycle": {
+            "max_abs": 400.7645858094984,
+            "node": 10,
+            "segment": 1,
+            "signed_error": 400.7645858094984,
+            "time_s": 1.43484
+          }
+        }
+      }
+    },
+    "spatial": {
+      "20-40": {
+        "flow_m3_s": {
+          "cell": 19,
+          "max_abs": 3.546544435304354e-07,
+          "segment": 0,
+          "time_s": 0.01087
+        },
+        "pressure_pa": {
+          "cell": 19,
+          "max_abs": 12.959829985496981,
+          "segment": 1,
+          "time_s": 0.02174
+        }
+      },
+      "40-80": {
+        "flow_m3_s": {
+          "cell": 38,
+          "max_abs": 4.81330450944429e-07,
+          "segment": 0,
+          "time_s": 0.01087
+        },
+        "pressure_pa": {
+          "cell": 38,
+          "max_abs": 16.275116394894212,
+          "segment": 0,
+          "time_s": 0.01087
+        }
+      }
+    },
+    "status": "passed",
+    "temporal": {
+      "flow_m3_s": {
+        "cell": 70,
+        "max_abs": 1.1030696153842462e-08,
+        "segment": 2,
+        "time_s": 0.02174
+      },
+      "pressure_pa": {
+        "cell": 70,
+        "max_abs": 0.763076531857223,
+        "segment": 2,
+        "time_s": 0.02174
+      }
+    }
+  },
+  "external": {
+    "binary_sha256": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "paper": "https://doi.org/10.1002/cnm.2598",
+    "paper_table_verified": "lengths radii and RCR values; full setup not verified",
+    "source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8",
+    "upstream_case_sha256": "1474ef28a4932b2d243b150bb0411d264bc365447747c7406a27028fb6029048",
+    "upstream_test_sha256": "8276736eb99e81ec030ec4470f43882677aa9b0c0143a46f6a330b022e89e38c"
+  },
+  "limitations": [
+    "Exact full paper setup and waveform provenance not verified.",
+    "The Heart and upstream nonlinear wall laws, momentum equations and nodal/cell observables differ.",
+    "Final-cycle maximum pressure offset remains 400.765 Pa; static wall-law decomposition is not a causal intervention.",
+    "Grid differences satisfy bounds but do not decrease monotonically.",
+    "Only one idealized published-model-inspired network and two cycles are checked.",
+    "Independent patient or clinical validation is absent.",
+    "Raw output files remain local."
+  ],
+  "local_artifacts_sha256": {
+    "svoned-bifurcation-rcr-alignment-plan-prerun.sha256": "da74fcad70657cfd4cd9afc52cc31a001439558d412780084ce0d4f993a98292",
+    "svoned-bifurcation-rcr-audit-tests-v1.log": "ddd3572f64e8b0d8a29e8a7e95c1649840ed0975e28c3463282063fd5e9c50e4",
+    "svoned-bifurcation-rcr-audit-tests-v2.log": "a91f5d5945ae6e9042e3ca267a2bb5bdbb61570c3bf651f3bb28106bdd21ba85",
+    "svoned-bifurcation-rcr-build-v1.log": "385363c563c0f153984f4dd23173629d06db1e546c1f4704531a74e0ad87c0da",
+    "svoned-bifurcation-rcr-cargo-test.log": "29572137ac1f614dc5143e7883e2b4291cd3a97350e0e17486b53206117aed19",
+    "svoned-bifurcation-rcr-clippy.log": "560aac793a2aaf6c5e75b3d20d0d1df10205890903594f5fcd2bb0a19d4c6531",
+    "svoned-bifurcation-rcr-comparison-audit-prerun.sha256": "c22cf2d969045263364e12dafbd4a8d73a62128a0da3858bc5a5ac2595d014c8",
+    "svoned-bifurcation-rcr-comparison-audit-v1.py": "4d2654b68365c7e8d1d7e4539709837ebdf47e4d9241d63d25c2ac4123a46033",
+    "svoned-bifurcation-rcr-comparison-audit-v2-prerun.sha256": "aa948903f322030045f66f9bfd48055361fc9bb322958d4e1a87ab2782aa25c3",
+    "svoned-bifurcation-rcr-comparison-plan-prerun.sha256": "fec8dfeaaf877853d71983474ada1d234eff02c3c9fbd42e012947c64310f2a2",
+    "svoned-bifurcation-rcr-comparison-v1.json": "34bdf34df24d58518fae9cce297f6233fc83722755eeea0ffb42f850b68dd0ff",
+    "svoned-bifurcation-rcr-comparison-v1.log": "dd43d221d562eeba84bd3a39f69b3e20ef2f360cf5afe956a1a60b084409ab92",
+    "svoned-bifurcation-rcr-comparison-v2.json": "34bdf34df24d58518fae9cce297f6233fc83722755eeea0ffb42f850b68dd0ff",
+    "svoned-bifurcation-rcr-comparison-v2.log": "dd43d221d562eeba84bd3a39f69b3e20ef2f360cf5afe956a1a60b084409ab92",
+    "svoned-bifurcation-rcr-drag-plan-prerun.sha256": "494664b7ba2be6e6bd1f5b34b10a0997dce27df08612687eecaf2d95af7b7b0d",
+    "svoned-bifurcation-rcr-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-hardening-plan-prerun.sha256": "6bcfa9800cdf37f175cb7fe578af3c892876ba48621386dba20dfdc9f46fd1f0",
+    "svoned-bifurcation-rcr-heart-20-0.125-v1.json": "06da14f81df4a32eaac43f907072ca6b47d50416f1bbc23e871c46e4bb9e8de6",
+    "svoned-bifurcation-rcr-heart-20-0.125-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-heart-40-0.125-v1.json": "c7c44cd2c8b3206a842fe137263e03c988c0e7ba233c9d258650c37909b7201f",
+    "svoned-bifurcation-rcr-heart-40-0.125-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-heart-40-0.125-v2.json": "c7c44cd2c8b3206a842fe137263e03c988c0e7ba233c9d258650c37909b7201f",
+    "svoned-bifurcation-rcr-heart-40-0.125-v2.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-heart-80-0.125-v1.json": "e0522feadf6e26128d2e06f43ddfdce84c15f260155ea6f47a266d36b362f8b7",
+    "svoned-bifurcation-rcr-heart-80-0.125-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-heart-80-0.25-v1.json": "9926eefda3caab0cbdf4b946b40005de1d32eec6e05c50b54b4cd4af7050f172",
+    "svoned-bifurcation-rcr-heart-80-0.25-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-bifurcation-rcr-heart-inputs-prerun.sha256": "1c1aa3f87f16c7eafc74613378727d121258e87bf2d0869f0d532869c2e81315",
+    "svoned-bifurcation-rcr-native-audit-plan-prerun.sha256": "55686ae794e071d0ce75b9ab3b8539a05a6e597aeaea0713a6166263f0c14d3c",
+    "svoned-bifurcation-rcr-native-audit-prerun.sha256": "f942372fdba0e87017a7ba5dff6d432ff16b4b5d43ba777078b0911040849a25",
+    "svoned-bifurcation-rcr-native-audit-v1.json": "1c4029dc0749caab1de2fbf95cbd50fbb4593cc560e9e7f4523706bf996f8de4",
+    "svoned-bifurcation-rcr-native-audit-v1.log": "e2bc80e9034f009f1b57c7d51870321f40c301ec58e827d8ffcbbd888f818064",
+    "svoned-bifurcation-rcr-native-v1/echo.json": "d0c2d254f7bb52a336e7c7f6900549fd8247debfad1de7427064e1052e8bc345",
+    "svoned-bifurcation-rcr-native-v1/echo.out": "eae7c4265d119378170e86baec8169f2028855c7d4a012edac1380aa3e296a4e",
+    "svoned-bifurcation-rcr-native-v1/oned.log": "c9f22e5e036d85730122a1dc234c5ad3c69e933681f063bfd64e0331c9063785",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg0_Re.dat": "8d9fd6d44ace7253276ada73574024ddadd317ad403536eb8a755d087d729876",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg0_area.dat": "f3614da75168fe8035093475be36221a6d8c1cb364989fa98c3fed5c8b54f44e",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg0_flow.dat": "a13ad97af9cccbfb837ffc3dfe9c8448bb488d63f572a415d7df65ada4e1108d",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg0_pressure.dat": "dd92f07536ebc744bcd952702de2c6afad1a08c26ab682e442086441d40e9e10",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg0_wss.dat": "9435e33c7698bcf614bd90ba21e4277705728eb9df98e57c804e90c9c253fdf8",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg1_Re.dat": "52384c8a14f9749e9f527a26a3052e1d8bbc5e934b3896198ce9ac959b8f0fcb",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg1_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg1_flow.dat": "cbfa6d3c976e4f81f54cef8e132be98b57db3321fa9566738463bb16a658b1a0",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg1_pressure.dat": "324d9636b00ec1458a80ba0a4be75bc0123f0905c30891bec38a4fc7c1c167bb",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg1_wss.dat": "8dd6b243bb2750273abdb6790f00b8b967d6dc90389cef35c4e71ae85bbf6797",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg2_Re.dat": "9e350dc88f150f526cf9204e2ea7a1e45cab083645bb613986e1cc779fd32b3f",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg2_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg2_flow.dat": "d405f40d70aa14c6558a38705f0c9685f7b9576a8894347d4f756e19be7657e2",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg2_pressure.dat": "24973334c4435ac837e3f337c5aacc18bd7653cf5a9c4f52d077083ac0b5747d",
+    "svoned-bifurcation-rcr-native-v1/results_bifurcation_RCR_seg2_wss.dat": "6a41936f41dc98436fbad3bb749c7f43f2b2e77fcef79a3e57c80d3bc0b3fc11",
+    "svoned-bifurcation-rcr-native-v2/echo.json": "d0c2d254f7bb52a336e7c7f6900549fd8247debfad1de7427064e1052e8bc345",
+    "svoned-bifurcation-rcr-native-v2/echo.out": "eae7c4265d119378170e86baec8169f2028855c7d4a012edac1380aa3e296a4e",
+    "svoned-bifurcation-rcr-native-v2/oned.log": "343b2ed46baa339cc5206271f4220482873cb3eb1e6ffab69e20b8c672509b08",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg0_Re.dat": "8d9fd6d44ace7253276ada73574024ddadd317ad403536eb8a755d087d729876",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg0_area.dat": "f3614da75168fe8035093475be36221a6d8c1cb364989fa98c3fed5c8b54f44e",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg0_flow.dat": "a13ad97af9cccbfb837ffc3dfe9c8448bb488d63f572a415d7df65ada4e1108d",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg0_pressure.dat": "dd92f07536ebc744bcd952702de2c6afad1a08c26ab682e442086441d40e9e10",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg0_wss.dat": "9435e33c7698bcf614bd90ba21e4277705728eb9df98e57c804e90c9c253fdf8",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg1_Re.dat": "52384c8a14f9749e9f527a26a3052e1d8bbc5e934b3896198ce9ac959b8f0fcb",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg1_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg1_flow.dat": "cbfa6d3c976e4f81f54cef8e132be98b57db3321fa9566738463bb16a658b1a0",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg1_pressure.dat": "324d9636b00ec1458a80ba0a4be75bc0123f0905c30891bec38a4fc7c1c167bb",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg1_wss.dat": "8dd6b243bb2750273abdb6790f00b8b967d6dc90389cef35c4e71ae85bbf6797",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg2_Re.dat": "9e350dc88f150f526cf9204e2ea7a1e45cab083645bb613986e1cc779fd32b3f",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg2_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg2_flow.dat": "d405f40d70aa14c6558a38705f0c9685f7b9576a8894347d4f756e19be7657e2",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg2_pressure.dat": "24973334c4435ac837e3f337c5aacc18bd7653cf5a9c4f52d077083ac0b5747d",
+    "svoned-bifurcation-rcr-native-v2/results_bifurcation_RCR_seg2_wss.dat": "6a41936f41dc98436fbad3bb749c7f43f2b2e77fcef79a3e57c80d3bc0b3fc11",
+    "svoned-bifurcation-rcr-plan-prerun.sha256": "4689bf062dc76e2aa1c2a5c6e21917441bb927ca6d93bc223b318ce45a502640",
+    "svoned-bifurcation-rcr-rust188.log": "38bf2c810e38440e40a3292c32125aac9843f5c1a5112c01d065d272747e7897",
+    "svoned-bifurcation-rcr-upstream-inputs.sha256": "000afb8720826a5ee77748d33255ef19f0ba9347a6caf294667993b6101029c0",
+    "svoned-bifurcation-rcr-wall-audit-prerun.sha256": "63243e16373c45c57bbb13036fe4e533f6cb1313d8e5c0ab02d6c7d2bcad10a8",
+    "svoned-bifurcation-rcr-wall-audit-v1.json": "624af799a1622a64c4f9b17966bb6c68a7ced9dc448a8ad3beea93db4351fb9f",
+    "svoned-bifurcation-rcr-wall-audit-v1.log": "045f9f8e9eb2dca3ab882d418e876351879b7f3f70894053a6c66272d32637a6"
+  },
+  "native_audit": {
+    "checks": {
+      "complete": true,
+      "flow-0-0-mean": true,
+      "flow-1--1-max": true,
+      "flow-1--1-mean": true,
+      "flow-1--1-min": true,
+      "initial": true,
+      "inlet": true,
+      "junction_flow": true,
+      "no_warnings": true,
+      "pressure-0-0-max": true,
+      "pressure-0-0-mean": true,
+      "pressure-0-0-min": true,
+      "pressure-1--1-max": true,
+      "pressure-1--1-mean": true,
+      "pressure-1--1-min": true,
+      "pressure-2--1-max": true,
+      "pressure-2--1-mean": true,
+      "pressure-2--1-min": true,
+      "symmetric_flow": true,
+      "symmetric_pressure": true
+    },
+    "inlet_max_error_cm3_s": 5.567812877416145e-11,
+    "junction_max_error_cm3_s": 1.000017846308765e-10,
+    "limitations": "Upstream published-model-inspired example, not patient or clinical validation.",
+    "log_sha256": "c9f22e5e036d85730122a1dc234c5ad3c69e933681f063bfd64e0331c9063785",
+    "native_files_sha256": {
+      "results_bifurcation_RCR_seg0_area.dat": "f3614da75168fe8035093475be36221a6d8c1cb364989fa98c3fed5c8b54f44e",
+      "results_bifurcation_RCR_seg0_flow.dat": "a13ad97af9cccbfb837ffc3dfe9c8448bb488d63f572a415d7df65ada4e1108d",
+      "results_bifurcation_RCR_seg0_pressure.dat": "dd92f07536ebc744bcd952702de2c6afad1a08c26ab682e442086441d40e9e10",
+      "results_bifurcation_RCR_seg1_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+      "results_bifurcation_RCR_seg1_flow.dat": "cbfa6d3c976e4f81f54cef8e132be98b57db3321fa9566738463bb16a658b1a0",
+      "results_bifurcation_RCR_seg1_pressure.dat": "324d9636b00ec1458a80ba0a4be75bc0123f0905c30891bec38a4fc7c1c167bb",
+      "results_bifurcation_RCR_seg2_area.dat": "da6df22382a4730926b4e3fb8f91224a17bb9d4271833661fe8049242c6a1014",
+      "results_bifurcation_RCR_seg2_flow.dat": "d405f40d70aa14c6558a38705f0c9685f7b9576a8894347d4f756e19be7657e2",
+      "results_bifurcation_RCR_seg2_pressure.dat": "24973334c4435ac837e3f337c5aacc18bd7653cf5a9c4f52d077083ac0b5747d"
+    },
+    "source_sha256": "1474ef28a4932b2d243b150bb0411d264bc365447747c7406a27028fb6029048",
+    "status": "qualified",
+    "symmetry_flow_cm3_s": 1.000000082740371e-10,
+    "symmetry_pressure_dyn_cm2": 9.999930625781417e-07,
+    "time_steps": 2000,
+    "upstream_assertions": {
+      "flow-0-0-mean": {
+        "absolute_error": 8.881784197001252e-16,
+        "actual": 7.5571474875339995,
+        "expected": 7.557147487534
+      },
+      "flow-1--1-max": {
+        "absolute_error": 1.380000114181712e-08,
+        "actual": 24.055349062,
+        "expected": 24.0553490482
+      },
+      "flow-1--1-mean": {
+        "absolute_error": 4.113576812514452e-08,
+        "actual": 3.839024906276768,
+        "expected": 3.839024865141
+      },
+      "flow-1--1-min": {
+        "absolute_error": 0.0,
+        "actual": -3.35029015773,
+        "expected": -3.35029015773
+      },
+      "pressure-0-0-max": {
+        "absolute_error": 0.0017100000113714486,
+        "actual": 168182.370914,
+        "expected": 168182.372624
+      },
+      "pressure-0-0-mean": {
+        "absolute_error": 0.0029919560038251802,
+        "actual": 123878.019951044,
+        "expected": 123878.022943
+      },
+      "pressure-0-0-min": {
+        "absolute_error": 0.002099399993312545,
+        "actual": 89237.6420229,
+        "expected": 89237.6441223
+      },
+      "pressure-1--1-max": {
+        "absolute_error": 0.0016940000059548765,
+        "actual": 171598.371834,
+        "expected": 171598.373528
+      },
+      "pressure-1--1-mean": {
+        "absolute_error": 0.0029852520092390478,
+        "actual": 123855.674797748,
+        "expected": 123855.677783
+      },
+      "pressure-1--1-min": {
+        "absolute_error": 0.0020850000000791624,
+        "actual": 87624.0877079,
+        "expected": 87624.0897929
+      },
+      "pressure-2--1-max": {
+        "absolute_error": 0.0016940000059548765,
+        "actual": 171598.371834,
+        "expected": 171598.373528
+      },
+      "pressure-2--1-mean": {
+        "absolute_error": 0.0029852520092390478,
+        "actual": 123855.674797748,
+        "expected": 123855.677783
+      },
+      "pressure-2--1-min": {
+        "absolute_error": 0.0020850000000791624,
+        "actual": 87624.0877079,
+        "expected": 87624.0897929
+      }
+    },
+    "warnings": [],
+    "waveform_points": 256
+  },
+  "preregistered_plan_prefixes": {
+    "svoned-bifurcation-rcr-alignment-plan-prerun.sha256": "0f53f816ff38078e3e06444ae0ad599c21d71bfcfb502a19ed753cad88d7662d",
+    "svoned-bifurcation-rcr-comparison-plan-prerun.sha256": "95bc6e39a68090ac5b2d5de6c21c192cdfdec8a2d8dc195b9d7611d4c7d55b19",
+    "svoned-bifurcation-rcr-drag-plan-prerun.sha256": "7633f5a2bc6bf6f9a378e17a7845f1ad662ffe6db7ad6e451feb2ae2fa744299",
+    "svoned-bifurcation-rcr-hardening-plan-prerun.sha256": "4b37793ba39675e4b56c1a668fac229e0a4e3457d8fc2d94f34e784271592a89",
+    "svoned-bifurcation-rcr-native-audit-plan-prerun.sha256": "f2b93d2dc4001a71b2a4196dccf34b619af659a3a99b686e21b1d9021356f677",
+    "svoned-bifurcation-rcr-plan-prerun.sha256": "3c681ec26902a4436a877e6ed2dbcacef3b67d8857b0d4947c1bffe7e2fd0e0f"
+  },
+  "prior_coupled_regression": {
+    "command": "cargo test -p hemo-coupling --features p2-fsi-circulation --locked --offline",
+    "exit_code": 101,
+    "failure": "objective_midpoint_cubic_pressure_comparison requires unset HEART_OBJECTIVE_MIDPOINT_CUBIC_TRACE; subsequent tests not run",
+    "log_sha256": "26e3f32c742178bf0b2d7e1e57f2c0157bdeacc933b5054f3d6ae6eed1c817a6",
+    "targeted_rerun": "running with an explicit new trace path; final result not yet known",
+    "tested_base_commit": "9fab80595c48eb5687d09d46727be435d02e0775"
+  },
+  "scope": "Upstream published-model-inspired bifurcation research case; not complete paper reproduction or clinical validation",
+  "source_sha256": {
+    "README.md": "4f77fea469ea561f90bc017379586720935d5d0ff7e0503f22c5077851c0cc9f",
+    "crates/hemo-solver-1d/examples/svoned_bifurcation_rcr.rs": "2d9090cb140eac823584c3009c76f36b854d94a6984c6d0ed763980dfb770a96",
+    "crates/hemo-solver-1d/src/coupling.rs": "b86528c59ca58c1711f948cef4a47bc19e7ab93f45458c179fc6f4145652d178",
+    "crates/hemo-solver-1d/src/lib.rs": "443800ae1ea72e080d7fb79c3f7b4414ca2e4a257c42e6fb7971507f5888a9c6",
+    "crates/hemo-solver-1d/src/network.rs": "6fc982153e905ae6f2b6741c5cbd81c8bb2a07b2ac2e5f12e12b39dd5ac29d0d",
+    "crates/hemo-solver-1d/src/network/limited.rs": "f8c0e0a4580e47118b15bbd3aeb48a5bc80d17c8f8f3e733e93bd64e26d0b202",
+    "docs/implementation-status.md": "09b20de6a8bcd8d9810316366a6aaa95be95b6930e4d58d11a93a5d379ba9ac3",
+    "docs/svoned-bifurcation-rcr-plan.md": "e6edc3a2f6fdc82b09e19b552ffea718b3e0fb4da7464f1cdee360eeaef2984b",
+    "scripts/audit_svoned_bifurcation_native.py": "31eefbb47c87e812498c3ccb124d516d0e3c0258fd41c42af0f4b1d4bd93b0e4",
+    "scripts/audit_svoned_bifurcation_rcr.py": "3e4ea2a0f304dce9bcf9cb18c30216dd1bfa36072b7ff372f4d42619f8434f32",
+    "scripts/audit_svoned_bifurcation_wall_laws.py": "8b9dc83705031cbc784865a254972dee6ce161695167f6be0c0c856476573e8d",
+    "scripts/test_svoned_bifurcation_audits.py": "4e51554d18b2ae46bdfebad0d7c2fb0c5b4638ff6ed3467b1c19274524be44dc"
+  },
+  "verification": {
+    "audit_integrity_tests": "6 passed",
+    "cargo_clippy_all_targets_all_features": "passed with existing lint allowances",
+    "cargo_fmt_check": "passed",
+    "cargo_test_hemo_solver_1d_all_features": "passed",
+    "comparison_hardening_repeat": "byte-identical",
+    "heart_40_repeat": "byte-identical",
+    "native_repeat": "9 pressure/flow/area files byte-identical",
+    "rust_1_88_example_check": "passed"
+  },
+  "wall_law_decomposition": {
+    "all_times_max_same_area_law": {
+      "heart_pressure_pa": 17925.879192426946,
+      "native_area_m2": 0.000129153070775,
+      "native_pressure_pa": 17406.9229322,
+      "node": 10,
+      "observed_difference_pa": 518.956260226947,
+      "remaining_state_and_representation_pa": 10.64065627517266,
+      "same_area_law_difference_pa": 508.3156039517744,
+      "segment": 1,
+      "time_index": 33,
+      "time_s": 0.35871
+    },
+    "checks": {
+      "decomposition": true,
+      "prior_peak": true,
+      "upstream_wall_law": true
+    },
+    "comparison_sha256": "34bdf34df24d58518fae9cce297f6233fc83722755eeea0ffb42f850b68dd0ff",
+    "decomposition_max_error_pa": 0.0,
+    "final_cycle_max_same_area_law": {
+      "heart_pressure_pa": 17558.4299764539,
+      "native_area_m2": 0.00012856375122000002,
+      "native_pressure_pa": 17159.8371834,
+      "node": 10,
+      "observed_difference_pa": 398.5927930539001,
+      "remaining_state_and_representation_pa": -75.29004695236654,
+      "same_area_law_difference_pa": 473.88284000626663,
+      "segment": 1,
+      "time_index": 133,
+      "time_s": 1.4457099999999998
+    },
+    "final_cycle_peak": {
+      "heart_pressure_pa": 17515.0220806095,
+      "native_area_m2": 0.000128455480715,
+      "native_pressure_pa": 17114.2574948,
+      "node": 10,
+      "observed_difference_pa": 400.7645858094984,
+      "remaining_state_and_representation_pa": -66.90691039205558,
+      "same_area_law_difference_pa": 467.67149620155396,
+      "segment": 1,
+      "time_index": 132,
+      "time_s": 1.43484
+    },
+    "heart_sha256": "e0522feadf6e26128d2e06f43ddfdce84c15f260155ea6f47a266d36b362f8b7",
+    "limitations": "Algebraic decomposition at native areas, not a causal simulation intervention; cell/nodal representation differs; not clinical validation.",
+    "native_audit_sha256": "1c4029dc0749caab1de2fbf95cbd50fbb4593cc560e9e7f4523706bf996f8de4",
+    "status": "passed",
+    "upstream_wall_law_max_error_pa": 2.8776230465155095e-07
+  }
+}
