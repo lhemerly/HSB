@@ -24,7 +24,8 @@ comparison, mesh or timestep convergence study, or clinical validation.
 [Managed multistep runs](hyperelastic-objective-run.md) retain objective
 history and support bounded continuation, retry accounting and
 [checkpoints](hyperelastic-circulation-checkpoint.md). Finite-strain objective
-midpoint managed runs and checkpoints remain open.
+midpoint runs support bounded continuation and retries; midpoint checkpoints
+remain open.
 
 ```sh
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \

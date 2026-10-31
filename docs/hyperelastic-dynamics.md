@@ -56,6 +56,7 @@ accepts finite-strain states, and a separate matching-interface circulation
 link supports bounded runs and matching-interface checkpoints. A separate
 [objective-transfer circulation run](hyperelastic-objective-run.md) supports
 finite strain, bounded continuation, retries and checkpoints. Separate
-[finite-strain midpoint trials](hyperelastic-objective-midpoint.md) support
-pressure-matched circulation; managed midpoint runs and checkpoints remain open. Broader
+[finite-strain midpoint runs](hyperelastic-objective-midpoint.md) support
+pressure-matched circulation, continuation and retries; midpoint checkpoints
+remain open. Broader
 coupled validation and the upstream unit and pressure-gauge conventions remain open.

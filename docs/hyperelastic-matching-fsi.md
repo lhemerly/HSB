@@ -28,9 +28,9 @@ Separate [fixed-reference mortar runs](hyperelastic-mortar-circulation.md)
 handle nonmatching meshes and support run checkpoints. A separate
 [objective-transfer circulation run](hyperelastic-objective-run.md) retains
 interface history and supports bounded continuation, retries and checkpoints.
-A separate [finite-strain objective midpoint trial](hyperelastic-objective-midpoint.md)
-supports circulation pressure matching; managed midpoint runs and checkpoints
-remain open.
+Separate [finite-strain objective midpoint runs](hyperelastic-objective-midpoint.md)
+support circulation pressure matching, bounded continuation and retries;
+midpoint checkpoints remain open.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,

@@ -15,13 +15,20 @@ trial applies the existing pressure, volume, geometry, power and energy gates,
 and reserves objective mortar work across all allowed pressure probes. The work
 bounds exclude interface construction, allocations and vector operations.
 Callers can explicitly supply the accepted states and history to a subsequent
-trial. Managed multi-step finite-strain midpoint circulation runs, retry
-accounting and midpoint checkpoints are not yet implemented.
+trial. `run_hyperelastic_objective_midpoint` and its continuation variants
+retain the history, initial volume baseline and work limits across a bounded
+run. An owned retry reserves worst-case ordinary and mortar work and returns
+the prior physical endpoint on rejection; borrowed continuation failures leave
+the original run unchanged and do not charge a retry ledger. External observer
+side effects cannot be rolled back. Finite-strain midpoint run checkpoints
+remain open.
 
 The standalone synthetic fixture advances two steps on curved nonmatching
 interfaces, checks stage-load extrapolation, old-history rejection, work
 admission and cancellation. A separate pressure-matched fixture replays the
 accepted pressure through the standalone FSI path and advances a second step.
+A managed-run fixture compares individual steps, continuation and a two-step
+run, and checks a rejected observer followed by a charged retry.
 These checks do not establish accuracy across geometries or timesteps,
 agreement with another solver, a full cardiac cycle or clinical validity.
 
@@ -30,4 +37,6 @@ cargo test --locked -p hemo-coupling --features p2-fsi \
   --test tetra_p2_hyperelastic_objective_midpoint
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
   --test tetra_p2_hyperelastic_objective_midpoint_circulation
+cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
+  --test tetra_p2_hyperelastic_objective_midpoint_run
 ```
