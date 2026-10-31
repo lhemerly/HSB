@@ -20,7 +20,7 @@ run the probe with a new output path:
 
 ```sh
 cargo build --release -p hemo-coupling --features p2-fsi --example svmultiphysics_pipe_fsi_probe --locked
-target/release/examples/svmultiphysics_pipe_fsi_probe \
+timeout --signal=INT --kill-after=30s 7200s target/release/examples/svmultiphysics_pipe_fsi_probe \
   /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
   /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json \
   multisecant_warm_50 /tmp/heart-pipe-fsi-50.json \
