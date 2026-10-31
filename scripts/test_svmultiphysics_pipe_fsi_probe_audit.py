@@ -31,6 +31,7 @@ def strict_trace(data):
     data.update(coupling_method='multisecant_strict_80', maximum_iterations=80,
                 warm_start=True, multisecant_step_limit=0.5, fluid_sparse_relative_tolerance=1e-9,
                 absolute_displacement_tolerance_m=1e-9, relative_displacement_tolerance=0.)
+    data['final_coupling_guess'] = copy.deepcopy(data['solid_displacement'])
     return data
 
 
@@ -100,7 +101,7 @@ def main():
             if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
             print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80') else ' rejected'))
-        for name in ('valid', 'relative', 'absolute', 'boolean', 'warm', 'step_limit', 'residual'):
+        for name in ('valid', 'relative', 'absolute', 'boolean', 'warm', 'step_limit', 'residual', 'guess', 'missing_guess', 'reported_mismatch'):
             data = strict_trace(copy.deepcopy(trace))
             if name == 'relative': data['relative_displacement_tolerance'] = 1e-6
             if name == 'absolute': data['absolute_displacement_tolerance_m'] = 2e-9
@@ -108,6 +109,9 @@ def main():
             if name == 'warm': data['warm_start'] = False
             if name == 'step_limit': data['multisecant_step_limit'] = 0.1
             if name == 'residual': data['diagnostics']['displacement_residual'] = 1.3133308919555109e-9
+            if name == 'guess': data['final_coupling_guess'][0][0] += 2e-9
+            if name == 'missing_guess': del data['final_coupling_guess']
+            if name == 'reported_mismatch': data['diagnostics']['displacement_residual'] = 2e-10
             path = directory / ('strict-'+name+'.json')
             path.write_text(json.dumps(data))
             result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('strict-'+name+'-audit.json'))],

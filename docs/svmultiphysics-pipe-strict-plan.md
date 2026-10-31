@@ -10,12 +10,16 @@ earlier trace, audit result or declared acceptance criteria.
 
 The strict mode retains the Stokes fluid, warm start, multisecant update,
 80-iteration budget, time step, mesh, material and loads of that sequence.
-Its traces and completion manifest identify both displacement tolerances. The
-independent auditor checks the configuration, the same fixed residual gate,
-and state continuity. Existing legacy and nonlinear modes are unchanged.
+Its traces and completion manifest identify both displacement tolerances. Each
+accepted strict trace also records the final coupling guess; the independent
+auditor recomputes the maximum difference from the accepted structural
+displacement, checks it against `1e-9` and compares it with the solver-reported
+residual. It checks configuration and state continuity as well. Existing legacy
+and nonlinear modes are unchanged.
 The Python audit fixture covers strict valid and changed tolerances, altered
-warm start and step limit, the previously observed failing residual, and
-manifest mismatches. A bounded coupled Rust fixture checks the actual solver's
+warm start and step limit, missing or altered final guesses, inconsistent
+reported residuals, the previously observed failing residual, and manifest
+mismatches. A bounded coupled Rust fixture checks the actual solver's
 observed tolerance and accepted residual under zero relative tolerance.
 
 After preparing the meshes as in the [conversion guide](svmultiphysics-pipe-conversion.md),

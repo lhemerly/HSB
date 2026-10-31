@@ -1,6 +1,6 @@
 {
   "absolute_displacement_tolerance_m": 1e-09,
-  "acceptance": "all five independently audited with unchanged displacement, state continuity, interface, flux and momentum gates",
+  "acceptance": "all five independently audited; recompute each final displacement residual from recorded final coupling guess and accepted structural displacement, compare to solver report, and retain unchanged state continuity, interface, flux and momentum gates",
   "dt": 0.0001,
   "fluid_mode": "stokes",
   "inputs_sha256": {

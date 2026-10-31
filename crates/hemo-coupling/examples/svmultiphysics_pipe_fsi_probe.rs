@@ -17,6 +17,7 @@ use hemo_solver_3d::{
 };
 use serde_json::{Value, json};
 use std::{
+    cell::RefCell,
     collections::{BTreeMap, BTreeSet},
     fs,
     io::Read,
@@ -119,6 +120,19 @@ fn previous_update_ratio(
     ratio.is_finite().then_some(ratio)
 }
 
+fn final_guess_for_step(
+    saved: &Option<(usize, usize, Vec<[f64; 3]>)>,
+    step: usize,
+    iteration: usize,
+) -> Result<&[[f64; 3]], &'static str> {
+    let (observed_step, observed_iteration, guess) =
+        saved.as_ref().ok_or("missing final coupling guess")?;
+    if *observed_step != step || *observed_iteration != iteration {
+        return Err("final coupling guess does not match accepted step");
+    }
+    Ok(guess)
+}
+
 // Admit each possible fluid solve per coupling iteration, plus one initial
 // harmonic extension. The caller supplies the bounded nonlinear solve count.
 fn work_reservations(iterations: u64, fluid_solves: u64) -> (u64, u64, u64, u64) {
@@ -132,7 +146,18 @@ fn work_reservations(iterations: u64, fluid_solves: u64) -> (u64, u64, u64, u64)
 
 #[cfg(test)]
 mod observation_tests {
-    use super::{previous_update_ratio, work_reservations, write_json_new};
+    use super::{final_guess_for_step, previous_update_ratio, work_reservations, write_json_new};
+    #[test]
+    fn final_guess_is_bound_to_step_and_iteration() {
+        let saved = Some((2, 44, vec![[1., 2., 3.]]));
+        assert_eq!(
+            final_guess_for_step(&saved, 2, 44).unwrap(),
+            &[[1., 2., 3.]]
+        );
+        assert!(final_guess_for_step(&saved, 1, 44).is_err());
+        assert!(final_guess_for_step(&saved, 2, 43).is_err());
+        assert!(final_guess_for_step(&None, 2, 44).is_err());
+    }
     #[test]
     fn sequence_outputs_do_not_overwrite() {
         let unique = std::time::SystemTime::now()
@@ -472,6 +497,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             fluid.vertices_m().iter().map(|p| [p.x, p.y, p.z]).collect();
         let fixed_dofs: Vec<_> = fixed.iter().map(|d| [d.vertex, d.axis]).collect();
         let mut previous_guess: Option<(usize, Vec<[f64; 3]>, f64)> = None;
+        let final_guess = RefCell::new(None::<(usize, usize, Vec<[f64; 3]>)>);
         let mut output_error: Option<Box<dyn std::error::Error>> = None;
         eprintln!("preflight passed; beginning five-step coupled sequence");
         macro_rules! run_sequence {
@@ -485,6 +511,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     options,
                     5,
                     |index, observation| {
+                        if strict && observation.check == tetra_p2_fsi::IterationCheck::KinematicsPassed {
+                            *final_guess.borrow_mut() = Some((index, observation.iteration, observation.guess_displacement_m.to_vec()));
+                        }
                         let previous_ratio = previous_guess.as_ref().and_then(|(step, guess, residual)| {
                             (*step == index)
                                 .then(|| {
@@ -558,6 +587,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                                 .collect();
                             let d = step.diagnostics();
                             let mut record = result.clone();
+                            if strict {
+                                let saved = final_guess.borrow();
+                                let guess = final_guess_for_step(&saved, index, d.iterations)?;
+                                record["final_coupling_guess"] = json!(guess);
+                            }
                             record["completed"] = json!(true);
                             record["step_index"] = json!(index);
                             record["dt"] = json!(1e-4);

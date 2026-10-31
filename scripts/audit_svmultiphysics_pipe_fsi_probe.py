@@ -196,6 +196,15 @@ def main():
     v_max = float(np.max(np.abs(fluid)))
     force_max = float(np.max(np.abs(force)))
     diag = d['diagnostics']
+    reconstructed_displacement_residual = None
+    if strict:
+        guess = vector(d['final_coupling_guess'], (n, 3))
+        reconstructed_displacement_residual = float(np.max(np.abs(u - guess)))
+        reported = diag.get('displacement_residual')
+        if (type(reported) not in (int, float) or not np.isfinite(reported)
+                or reconstructed_displacement_residual > 1e-9
+                or abs(reconstructed_displacement_residual - reported) > 1e-15):
+            raise ValueError('independent displacement residual gate failed')
     if nonlinear:
         defect, scale, solves = diag.get('nonlinear_defect'), diag.get('nonlinear_scale'), diag.get('nonlinear_solves')
         if (type(solves) is not int or not 1 <= solves <= 10
@@ -238,6 +247,7 @@ def main():
     if strict:
         report['absolute_displacement_tolerance_m'] = 1e-9
         report['relative_displacement_tolerance'] = 0.
+        report['reconstructed_displacement_residual'] = reconstructed_displacement_residual
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')
