@@ -26,8 +26,10 @@ with a conservative reservation deducted from subsequent work limits. These
 reservations are bounds, not measurements. Borrowed continuation failures do
 not charge work, so callers using those APIs must bound retries separately.
 A separate [matching-interface checkpoint](hyperelastic-circulation-checkpoint.md)
-retains coupled state, run history and retry reservations. Finite-strain mortar
-and objective-interface history remain open. This research path is
+retains coupled state, run history and retry reservations. A separate
+[fixed-reference mortar trial](hyperelastic-mortar-circulation.md) supports
+nonmatching meshes; managed mortar runs, checkpoints and objective-interface
+history remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed

@@ -12,7 +12,9 @@ An experimental [matching-interface circulation link](hyperelastic-circulation.m
 adds transactional finite-strain pressure and volume exchange, bounded runs,
 continuation and conservatively budgeted owned retries. A [structural checkpoint](hyperelastic-dynamics-checkpoint.md)
 supports finite-strain state restart, and [matching-interface circulation checkpoints](hyperelastic-circulation-checkpoint.md)
-retain coupled state and retry reservations. Finite-strain mortar remains open.
+retain coupled state and retry reservations. A [fixed-reference mortar trial](hyperelastic-mortar-circulation.md)
+connects nonmatching finite-strain FSI meshes to circulation; managed mortar
+runs, checkpoints and objective transfer remain open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

@@ -14,7 +14,10 @@ use hemo_geom::volume::TetrahedralMesh;
 use hemo_mechanics::dynamics;
 use hemo_solver_1d::network::{AdvanceBudget, NetworkAdvance};
 use hemo_solver_3d::tetra_p2::{self, Mode};
-pub use hyperelastic::{HyperelasticOld, HyperelasticTrial, trial_hyperelastic};
+pub use hyperelastic::{
+    HyperelasticMortarOld, HyperelasticOld, HyperelasticTrial, trial_hyperelastic,
+    trial_hyperelastic_mortar,
+};
 pub use hyperelastic_run::{
     HyperelasticContinuationAttempt, HyperelasticRun, attempt_continue_hyperelastic,
     attempt_continue_hyperelastic_observed, continue_hyperelastic_run,

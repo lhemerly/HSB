@@ -179,7 +179,7 @@ impl CoupledSolid for finite_dynamics::State<'_, '_> {
 /// Additional limits for a mortar-backed standalone FSI trial. Geometry is
 /// checked at the old, candidate and accepted configurations. The work limit
 /// reserves a conservative per-call bound; overlap construction and vector
-/// operations are outside it. This path is not yet wired to circulation runs.
+/// operations are outside it. Circulation provides separate mortar APIs.
 #[derive(Debug, Clone, Copy)]
 pub struct MortarFsiOptions {
     pub maximum_gap_m: f64,
@@ -1976,6 +1976,36 @@ pub fn trial_mortar<'body, 'mesh>(
         cancelled,
     )
     .map(|(step, _)| step)
+}
+
+/// Run a finite-strain FSI trial on a fixed-reference coplanar mortar.
+/// The caller supplies a consistent old state and gap, normal and work limits.
+pub fn trial_hyperelastic_mortar<'body, 'mesh>(
+    interface: &CoplanarMortar<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: MortarTrialOptions,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Mortar(interface, options.mortar),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options.fsi,
+        None,
+        None,
+        false,
+        50,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected mortar FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
 }
 
 /// Limits and history tolerances for a backward-Euler objective FSI trial.
