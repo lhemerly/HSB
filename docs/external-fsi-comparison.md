@@ -56,6 +56,18 @@ the upstream boundary tags and passes native interface admission. Compatible
 solid and fluid discretization, matched boundary conditions and an external run remain open; do not silently treat
 the upstream reference as a tetrahedral Heart solution.
 
+[preCICE's acceleration guidance](https://precice.org/configuration-acceleration)
+describes IQN-ILS (Anderson-type acceleration) with filtering of nearly
+dependent history columns. It also discusses scaling multiple coupling fields,
+reusing history across time windows and solving the participants sufficiently
+accurately. Heart now has an optional [filtered-history experiment](filtered-multisecant.md),
+but its relative-column filter, bounded history, displacement-only data and
+per-step history reset differ from a configured preCICE IQN-ILS run. Heart's
+fluid algebraic residual and interface displacement tolerance measure
+different quantities, so their numeric tolerances cannot be compared directly.
+Neither the guidance nor the synthetic Heart tests establishes which change
+will make this pipe case converge.
+
 preCICE's FSI3 is a complementary, established added-mass benchmark using
 separate fluid and solid participants. Its documented configuration can take
 hours and does not by itself provide a cardiovascular or clinical validation.
