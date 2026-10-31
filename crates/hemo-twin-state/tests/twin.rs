@@ -1062,6 +1062,106 @@ fn comparison_runs_isolated_reset_scenarios_with_matched_terminals() {
 }
 
 #[test]
+fn comparison_can_vary_matched_assumptions_without_changing_source() {
+    let mut source = twin(Default::default());
+    let original_result = run(&mut source);
+    let original_generation = source.generation();
+    let original_config = format!("{:?}", source.configuration());
+    let ticket = source.prepare_simulation().unwrap();
+    let mut varied = source.configuration().clone();
+    let conditions = varied
+        .boundaries
+        .entries()
+        .iter()
+        .map(|(&port, condition)| {
+            let mut condition = condition.clone();
+            if let TerminalCondition::Rcr {
+                parameters,
+                initial_capacitor_pressure,
+            } = &mut condition
+            {
+                parameters.venous_pressure = Pressure::new::<pascal>(12_000.0);
+                *initial_capacitor_pressure = Pressure::new::<pascal>(12_000.0);
+            }
+            (port, condition)
+        })
+        .collect();
+    varied.boundaries = BoundaryConditions::new(conditions).unwrap();
+    let varied_debug = format!("{varied:?}");
+    assert_ne!(varied_debug, original_config);
+    let control = source
+        .prepare_comparison_with_configuration(&engine(), &[], varied.clone())
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(format!("{:?}", control.configuration), varied_debug);
+    assert_eq!(control.source_twin, source.id());
+    assert_eq!(control.source_generation, original_generation);
+    assert!(
+        control
+            .terminals
+            .iter()
+            .all(|t| t.pressure_change_pa == 0.0 && t.outward_flow_change_m3_s == 0.0)
+    );
+    let action = Intervention::Occlude {
+        branch_id: 0,
+        restriction: FlowRestriction::ResistanceMultiplier(10.0),
+    };
+    let baseline = source
+        .prepare_comparison(&engine(), std::slice::from_ref(&action))
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    let alternate = source
+        .prepare_comparison_with_configuration(&engine(), &[action], varied)
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(format!("{:?}", baseline.configuration), original_config);
+    assert!(
+        baseline
+            .terminals
+            .iter()
+            .zip(&alternate.terminals)
+            .any(|(a, b)| (a.baseline_mean_pressure_pa - b.baseline_mean_pressure_pa).abs() > 1.0)
+    );
+    assert!(
+        alternate
+            .terminals
+            .iter()
+            .any(|t| t.pressure_change_pa.abs() > 1e-6)
+    );
+    let closed_control = source
+        .prepare_comparison_with_configuration(&engine(), &[], closed_configuration())
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(closed_control.baseline.model_kind, ModelKind::Coupled0d1d);
+    assert_eq!(closed_control.candidate.model_kind, ModelKind::Coupled0d1d);
+    assert!(
+        closed_control
+            .terminals
+            .iter()
+            .all(|t| t.pressure_change_pa == 0.0 && t.outward_flow_change_m3_s == 0.0)
+    );
+    let mut invalid = source.configuration().clone();
+    invalid.boundaries = BoundaryConditions::new(vec![]).unwrap();
+    assert!(
+        source
+            .prepare_comparison_with_configuration(&engine(), &[], invalid)
+            .is_err()
+    );
+    assert_eq!(source.generation(), original_generation);
+    assert_eq!(format!("{:?}", source.configuration()), original_config);
+    assert!(Arc::ptr_eq(
+        source.latest_result().unwrap(),
+        &original_result
+    ));
+    assert!(!ticket.is_cancelled());
+    source.cancel_simulation();
+}
+
+#[test]
 fn comparison_rejects_changed_external_terminals_and_preserves_source_on_failure() {
     let source = twin(Default::default());
     assert!(matches!(

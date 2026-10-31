@@ -3,7 +3,7 @@
 //! These comparisons reset both scenarios to their configured initial states.
 //! They do not validate the model, compare interior branch locations, rank
 //! interventions, or establish clinical benefit.
-use crate::assembly::NetworkFrame;
+use crate::assembly::{NetworkConfiguration, NetworkFrame};
 use crate::twin::{
     CancellationHandle, DigitalTwin, Result, SimulationJob, SimulationRequest, SimulationResult,
     TwinId,
@@ -29,6 +29,7 @@ pub struct ComparisonJob {
     source_twin: TwinId,
     source_revision: RevisionId,
     source_generation: u64,
+    configuration: NetworkConfiguration,
     baseline_revision: AnatomyRevision,
     candidate_revision: AnatomyRevision,
     baseline: DigitalTwin,
@@ -78,6 +79,9 @@ pub struct ComparisonResult {
     pub source_twin: TwinId,
     pub source_revision: RevisionId,
     pub source_generation: u64,
+    /// The baseline-geometry configuration used for both scenarios before
+    /// terminal conditions are remapped to the candidate revision.
+    pub configuration: NetworkConfiguration,
     pub baseline_revision: AnatomyRevision,
     pub candidate_revision: AnatomyRevision,
     pub baseline: Arc<SimulationResult>,
@@ -110,11 +114,38 @@ impl DigitalTwin {
         actions: &[Intervention],
         validate: impl FnOnce(&AnatomyRevision, &AnatomyRevision) -> hemo_core::Result<()>,
     ) -> Result<ComparisonJob> {
+        self.prepare_comparison_inner(engine, actions, None, validate)
+    }
+
+    /// Prepare a pair using an explicit configuration on both scenarios.
+    /// The source twin and its current configuration are not changed. The
+    /// configuration is interpreted against the source's active anatomy.
+    pub fn prepare_comparison_with_configuration(
+        &self,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        configuration: NetworkConfiguration,
+    ) -> Result<ComparisonJob> {
+        self.prepare_comparison_inner(engine, actions, Some(configuration), |_, _| Ok(()))
+    }
+
+    fn prepare_comparison_inner(
+        &self,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        configuration: Option<NetworkConfiguration>,
+        validate: impl FnOnce(&AnatomyRevision, &AnatomyRevision) -> hemo_core::Result<()>,
+    ) -> Result<ComparisonJob> {
         let source_twin = self.id();
         let source_revision = self.active_revision().id();
         let source_generation = self.generation();
         let mut baseline = self.comparison_snapshot()?;
         let mut candidate = self.comparison_snapshot()?;
+        if let Some(configuration) = configuration {
+            baseline.reconfigure(configuration.clone())?;
+            candidate.reconfigure(configuration)?;
+        }
+        let configuration = baseline.configuration().clone();
         if !actions.is_empty() {
             candidate.apply_interventions(engine, actions)?;
         }
@@ -128,6 +159,7 @@ impl DigitalTwin {
             source_twin,
             source_revision,
             source_generation,
+            configuration,
             baseline_revision,
             candidate_revision,
             baseline,
@@ -227,6 +259,7 @@ impl ComparisonJob {
             source_twin: self.source_twin,
             source_revision: self.source_revision,
             source_generation: self.source_generation,
+            configuration: self.configuration,
             baseline_revision: self.baseline_revision,
             candidate_revision: self.candidate_revision,
             baseline,

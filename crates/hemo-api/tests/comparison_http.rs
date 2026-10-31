@@ -773,6 +773,7 @@ async fn closed_comparison_frame_pages_reconstruct_both_scenario_traces() {
         source_twin: result.source_twin,
         source_revision: result.source_revision,
         source_generation: result.source_generation,
+        configuration: result.configuration.clone(),
         baseline_revision: result.baseline_revision.clone(),
         candidate_revision: result.candidate_revision.clone(),
         baseline: Arc::new(copy_run(&result.baseline)),
