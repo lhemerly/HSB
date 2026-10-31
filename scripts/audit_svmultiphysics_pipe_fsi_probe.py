@@ -85,8 +85,11 @@ def main():
         'solid_energy_residual', 'interface_power_residual', 'energy_balance_residual', 'energy_balance_scale',
         'minimum_mesh_jacobian_ratio', 'fluid_algebraic_residual')]
     if (not np.isfinite(numeric).all() or not 1 <= diag['iterations'] <= expected_iterations
-            or diag['pressure_iteration_change'] > 5 or diag['wall_velocity_mismatch'] > 1e-4
-            or diag['minimum_mesh_jacobian_ratio'] <= 0 or diag['fluid_algebraic_residual'] > 1e-8
+            or not 0 <= diag['displacement_residual'] <= 1e-9
+            or not 0 <= diag['pressure_iteration_change'] <= 5
+            or not 0 <= diag['wall_velocity_mismatch'] <= 1e-4
+            or diag['minimum_mesh_jacobian_ratio'] <= 0
+            or not 0 <= diag['fluid_algebraic_residual'] <= 1e-8
             or abs(diag['energy_balance_residual']) > 1e-8 + 1e-3*diag['energy_balance_scale']
             or mass_error > 1e-10 or fixed_error != 0 or equilibrium >= 1e-4 or transfer_error >= 1e-7
             or displacement_error >= 1e-12 or velocity_error >= 1e-8

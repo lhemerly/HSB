@@ -39,7 +39,7 @@ def main():
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     with tempfile.TemporaryDirectory(prefix='heart-fsi-audit-test-') as temporary:
         directory = Path(temporary)
-        for name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80', 'bad_iteration_budget', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate'):
+        for name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80', 'bad_iteration_budget', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate', 'displacement_gate', 'negative_displacement', 'negative_pressure_change', 'negative_wall_mismatch', 'negative_fluid_residual'):
             data = copy.deepcopy(trace)
             if name == 'valid_aitken':
                 data['coupling_method'], data['maximum_iterations'] = 'aitken', 30
@@ -62,6 +62,11 @@ def main():
             if name == 'pressure_shape': data['fluid_pressure'].pop()
             if name == 'mass': data['lumped_mass'][0] *= 2
             if name == 'pressure_gate': data['diagnostics']['pressure_iteration_change'] = 6.0
+            if name == 'displacement_gate': data['diagnostics']['displacement_residual'] = 2e-9
+            if name == 'negative_displacement': data['diagnostics']['displacement_residual'] = -1e-9
+            if name == 'negative_pressure_change': data['diagnostics']['pressure_iteration_change'] = -1.0
+            if name == 'negative_wall_mismatch': data['diagnostics']['wall_velocity_mismatch'] = -1e-9
+            if name == 'negative_fluid_residual': data['diagnostics']['fluid_algebraic_residual'] = -1e-10
             path = directory / (name+'.json')
             path.write_text(json.dumps(data))
             result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/(name+'-audit.json'))],
