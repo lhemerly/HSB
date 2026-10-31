@@ -1,0 +1,65 @@
+{
+  "adapter_sha256": "c898f0fbd112a86309a5acccb043fd6f69bc9f8e0cf7458fedc541a66efb66d6",
+  "audit_log_sha256": "3c813cde4fd0e865cc2bcda96d6e38be1170b30b177791affb56cb3c23c8dcb2",
+  "audit_sha256": "e7462057916480d32c72252137456c846b07a24e50da31c71d934f4cfcad072c",
+  "base_commit": "8844465149262f22734e936ac8801219f2c89c5f",
+  "check_log_sha256": "7655d49a49bea62e0d49b2a058204637c8f505b11227a510ba72a11cee04e66b",
+  "checks": {
+    "failed_run_recorded": true,
+    "four_chamber_byte_identical": true,
+    "rcr_all_fields_and_times": true
+  },
+  "four_chamber_output_sha256": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+  "limitations": [
+    "Local research process is not a security sandbox and is not approved for identifiable patient data.",
+    "Unit declaration and source label are caller assertions and do not establish physical provenance.",
+    "Wheel was not independently built from source; output checks do not establish clinical validity.",
+    "No Heart REST/MCP, multiscale coupling or patient measurement integration is included."
+  ],
+  "module_sha256": "d95df5599ad50a3862a8b344524c006506b9eb5558d4f47814895cc305310eae",
+  "prior_receipt_sha256": "aa0c60fab06c01e45362fc61b1a4606cdcc8eb957890d291ad520c690ad2f85f",
+  "prior_trajectory_sha256": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+  "published_rcr_reference_sha256": "8a773da94f3e475b999746e6ac911bf52a25cca2a22c24f090c7009166cfba5b",
+  "rcr_counts": {
+    "flow:INFLOW:branch0_seg0": 2001,
+    "flow:branch0_seg0:OUT": 2001,
+    "pressure:INFLOW:branch0_seg0": 2001,
+    "pressure:branch0_seg0:OUT": 2001
+  },
+  "rcr_field_max_absolute_error": {
+    "flow:INFLOW:branch0_seg0": 4.913047746413213e-11,
+    "flow:branch0_seg0:OUT": 4.913047746413213e-11,
+    "pressure:INFLOW:branch0_seg0": 5.002220859751105e-11,
+    "pressure:branch0_seg0:OUT": 5.093170329928398e-11
+  },
+  "rcr_time_max_absolute_error": 1.7763568394002505e-15,
+  "repository_source_sha256": {
+    "docs/evidence/svzerod-four-chamber-30-cycle.json": "aa0c60fab06c01e45362fc61b1a4606cdcc8eb957890d291ad520c690ad2f85f",
+    "docs/svzerod-research-backend.md": "694396f2e95a49b712babf96d02005da1a2c5c1504212307328c1f25979468bc",
+    "scripts/audit_svzerod_research_backend.py": "e7462057916480d32c72252137456c846b07a24e50da31c71d934f4cfcad072c",
+    "scripts/check_svzerod_research_backend.py": "858f55975019731a9d99b39af5106d3ecde73f35337b9bd494f9b15c663d7d10",
+    "scripts/compare_svzerod_rcr.py": "0ac479e2d31c1ef2d0bdb1e03587312d37c51b26a62a57e95f073bc55208b26c",
+    "scripts/run_svzerod_four_chamber.py": "eb585bcf5f85cb109507d06072d4d557c525f81eabd95b8a0a32748ade48cb32",
+    "scripts/svzerod_research_backend.py": "c898f0fbd112a86309a5acccb043fd6f69bc9f8e0cf7458fedc541a66efb66d6",
+    "scripts/test_svzerod_research_backend.py": "34707f7410c9ca202695e587743506d2cf0b959a051ffdd98592158c0173e067"
+  },
+  "run_receipt_sha256": {
+    "failure": "b3d1b179c3b5cd9d8392e12a6f9a202bd5bdc5b851f3f5e868e9ad6dcf54d6cc",
+    "four_chamber": "e4dd5afb0be3cfa9302ea63c3cdeb461ab88c0d745d07ef9711b0964ad8bd157",
+    "rcr": "5039d27cfacec2deb0d20dfcf09b3eadc91d6987ae6aff6070518f76a0b018b5"
+  },
+  "schema": "heart-svzerod-research-backend-audit-v1",
+  "scope": "two synthetic external regression checks; not patient or clinical validation",
+  "source_case_sha256": {
+    "four_chamber": "4a22fb645ea503e18950f14e30004ac135386e365ec299c96134db99ca9ce2b8",
+    "rcr": "36d62747437da0a0f62d154dee44b755f86537ba484798a500039b6d8c7ac062"
+  },
+  "status": "passed",
+  "test_log_sha256": "9a36764a458cdf120c3d31af98d589c0877de7476fbec2448dfe26a4b183f360",
+  "verification": [
+    "real external RCR regression and full 30-cycle four-chamber replay",
+    "deliberately invalid native model produced failed receipt",
+    "unit tests exercise bounded admission, malformed output and timeout/failure behavior",
+    "Python compilation passed"
+  ]
+}

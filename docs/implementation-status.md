@@ -35,6 +35,11 @@ the [published default final-cycle comparison](svzerod-four-chamber-periodic-pla
 subsequently passed its finer-grid gates with a warm-started Heart run. The
 published grid differed by up to 2.10%, and Heart did not reproduce the
 external solver's original 30-cycle startup.
+An experimental [local svZeroDSolver research backend](svzerod-research-backend.md)
+runs caller-supplied standalone circuits in a resource-bounded subprocess and
+records input and output provenance. Two synthetic regression checks pass;
+it is not integrated with Heart's service, patient-data lifecycle or coupled
+solvers, and caller-declared units are not validated or converted.
 The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the
