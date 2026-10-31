@@ -34,8 +34,9 @@ its stated calcium concentration units. The test uses those units directly;
 no physiological tissue conductivity, human calibration, tissue propagation,
 patient data, or clinical safety is inferred. Explicit Euler requires a
 caller-chosen and checked time step and may reject unstable states. This
-first step concerns the isolated cell; native tissue integration and
-independent cardiac-suite and patient comparisons remain open.
+protocol concerns the isolated cell. A later [tissue integration](beeler-reuter-tissue-plan.md)
+has separate synthetic verification; independent cardiac-suite and patient
+comparisons remain open.
 
 ## First result and predeclared follow-up
 

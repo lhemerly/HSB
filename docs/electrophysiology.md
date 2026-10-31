@@ -1,12 +1,12 @@
 # Experimental electrical activation
 
-`hemo-electrophysiology` provides an initial CPU reaction–diffusion model on
-the existing immutable tetrahedral mesh and a separate experimental isolated
-[Beeler–Reuter mammalian cell](beeler-reuter-plan.md). These are **research
-models**, not validated patient-specific simulation or software for medical
-decisions. The reduced tissue voltage and recovery are dimensionless; the
-isolated Beeler–Reuter model explicitly uses millivolts and milliseconds. The
-isolated cell is not yet connected to tissue propagation.
+`hemo-electrophysiology` provides CPU reaction–diffusion models on the
+existing immutable tetrahedral mesh, including experimental
+[Beeler–Reuter mammalian tissue](beeler-reuter-tissue-plan.md). These are
+**research models**, not validated patient-specific simulation or software for
+medical decisions. The reduced FitzHugh–Nagumo tissue model uses dimensionless
+voltage and recovery; Beeler–Reuter voltage uses millivolts, with cell kinetics
+in milliseconds and the tissue clock in seconds.
 
 ## Equations and inputs
 

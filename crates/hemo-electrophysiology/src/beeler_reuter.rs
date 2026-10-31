@@ -49,7 +49,7 @@ impl State {
         ]
     }
 
-    fn validate(self) -> Result<()> {
+    pub(crate) fn validate(self) -> Result<()> {
         if !self.voltage_mv.is_finite()
             || !self.calcium.is_finite()
             || self.calcium <= 0.0
@@ -127,7 +127,17 @@ pub fn step(old: State, dt_ms: f64, stimulus_ua_mm2: f64) -> Result<State> {
     if !dt_ms.is_finite() || dt_ms <= 0.0 {
         return Err(Error::InvalidInput("Beeler–Reuter time step"));
     }
-    let derivative = rates(old, stimulus_ua_mm2)?.0;
+    let derivative = rates(old, stimulus_ua_mm2)?;
+    step_with_rates(old, dt_ms, derivative)
+}
+
+// Share the exact Euler cell update with the reaction–diffusion tissue path,
+// avoiding a second evaluation of the nonlinear ionic rates.
+pub(crate) fn step_with_rates(old: State, dt_ms: f64, derivative: Rates) -> Result<State> {
+    if !dt_ms.is_finite() || dt_ms <= 0.0 {
+        return Err(Error::InvalidInput("Beeler–Reuter time step"));
+    }
+    let derivative = derivative.0;
     let old = old.values();
     let next = std::array::from_fn::<_, 8, _>(|i| old[i] + dt_ms * derivative[i]);
     let state = State {

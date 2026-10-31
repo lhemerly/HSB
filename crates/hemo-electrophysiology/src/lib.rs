@@ -4,6 +4,7 @@
 //! medical device. The reduced tissue model uses normalized voltage; the
 //! isolated Beeler–Reuter module explicitly uses millivolts.
 pub mod beeler_reuter;
+pub mod beeler_reuter_tissue;
 
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;
