@@ -1,0 +1,20 @@
+{
+  "absolute_face_flux_sum": 63.6560464480415,
+  "checks_passed": true,
+  "cross_solver_comparison": false,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "flux_by_boundary": {
+    "end": -4.447510064415066e-06,
+    "interface": 31.82802321990304,
+    "start": -31.82801878062848
+  },
+  "net_flux": -8.235502241542895e-09,
+  "net_flux_tolerance": 6.37560464480415e-05,
+  "schema": "heart-svmultiphysics-pipe-fsi-flux-audit-v1",
+  "scientific_acceptance": false,
+  "scope": "P2 boundary flux on recorded endpoint mesh; fluid momentum equations not reassembled",
+  "step_index": 1,
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "trace_sha256": "d872d89bdfeecd5cca17103e69e30fb668aa251dffa7002e27d3a41f476869ac",
+  "velocity_nodes": 56377
+}

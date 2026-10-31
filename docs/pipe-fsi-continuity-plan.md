@@ -45,5 +45,18 @@ Full-mesh [preflight](evidence/pipe-fsi-continuity-preflight.json) passed in
 both debug and release builds with matching configuration records; an existing
 output was rejected unchanged. The [predeclared protocol](evidence/pipe-fsi-continuity-predeclared.json)
 and [run receipt](evidence/pipe-fsi-continuity-start.json) bind the frozen
-source, binary and inputs. The bounded sequence has started; no step has yet
-been accepted.
+source, binary and inputs. The bounded sequence is still running.
+
+## Observed first step
+
+The solver accepted the first step at iteration 42. The independent [solid
+and interface audit](evidence/pipe-fsi-continuity-step-001-solid-audit.json)
+reconstructed a displacement residual of `7.6840e-10`, below the declared
+`1e-9` limit. The [continuity audit](evidence/pipe-fsi-continuity-step-001-continuity-audit.json)
+passed all 8,509 pressure rows, with maximum row-to-limit ratio `0.02521`.
+The separate [flux](evidence/pipe-fsi-continuity-step-001-flux-audit.json) and
+[momentum](evidence/pipe-fsi-continuity-step-001-momentum-audit.json) checks
+passed; the momentum audit used the recorded mesh velocities. The [receipt](evidence/pipe-fsi-continuity-step-001-result.json)
+hashes the [compressed trace](evidence/pipe-fsi-continuity-step-001-trace.json.gz)
+and reports. This is one checked numerical step, not acceptance of the
+five-step sequence, matching upstream physics, refinement or clinical accuracy.

@@ -1,0 +1,21 @@
+{
+  "absolute_displacement_tolerance_m": 1e-09,
+  "checks_passed": true,
+  "clinical_validation": false,
+  "external_solver_comparison": false,
+  "free_solid_equilibrium_norm": 3.5030997474096388e-09,
+  "maximum_fluid_velocity": 29.653532987597472,
+  "maximum_mass_error": 8.673617379884035e-18,
+  "maximum_newmark_displacement_error": 5.421010862427522e-20,
+  "maximum_newmark_velocity_error": 0.0,
+  "maximum_solid_displacement": 0.000493353612222496,
+  "maximum_solid_force": 2035.1119306673322,
+  "maximum_transferred_force_error": 2.2737367544323206e-13,
+  "minimum_solid_jacobian": 0.9988142321692394,
+  "reconstructed_displacement_residual": 7.684039130895562e-10,
+  "relative_displacement_tolerance": 0.0,
+  "schema": "heart-svmultiphysics-pipe-fsi-probe-audit-v1",
+  "trace_sha256": "d872d89bdfeecd5cca17103e69e30fb668aa251dffa7002e27d3a41f476869ac",
+  "weak_continuity_absolute": 1e-10,
+  "weak_continuity_relative": 1e-07
+}

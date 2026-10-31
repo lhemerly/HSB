@@ -39,8 +39,10 @@ The P2 solver now supports an optional [row-wise continuity acceptance](p2-weak-
 that rejects nonconforming solves without committing state and preserves its
 configuration through FSI rebinding and checkpoints. It is disabled in the
 earlier pipe experiments and does not itself improve convergence. A separate
-[continuity-gated sequence](pipe-fsi-continuity-plan.md) has started, without
-an accepted step yet.
+[continuity-gated sequence](pipe-fsi-continuity-plan.md#observed-first-step)
+accepted its first step, which passed independent displacement, solid,
+interface, flux, row-wise continuity and momentum checks. The remaining steps
+are still in progress.
 [Tighter fixed-wall controls](pipe-continuity-control-plan.md) now pass
 continuity, flux and momentum audits with and without the gate, producing
 identical fields. This does not resolve the moving-wall FSI failures.

@@ -43,6 +43,7 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/compare_p2_weak_continuity.py \
 
 The earlier converted-pipe sequences were started before this option existed,
 so it is not enabled in those frozen runs. A separate
-[continuity-gated FSI sequence](pipe-fsi-continuity-plan.md) has started; no
-step has yet been accepted. No additional pipe convergence, refinement or
-upstream-agreement result is implied.
+[continuity-gated FSI sequence](pipe-fsi-continuity-plan.md#observed-first-step)
+accepted its first step, which passed the independent continuity, coupled,
+flux and momentum checks. The remaining steps, refinement and upstream
+agreement remain open.
