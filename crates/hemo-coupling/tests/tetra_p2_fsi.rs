@@ -527,6 +527,31 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                     .all(|(a, b)| (a - b).abs() < 1e-9)
             );
             assert!(extended.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            // A zero relative term keeps the solver's observed stopping limit
+            // aligned with an absolute audit gate at every iteration.
+            let mut strict_observations = 0;
+            let strict = tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                Options {
+                    absolute_displacement_tolerance_m: 1e-9,
+                    relative_displacement_tolerance: 0.,
+                    ..extended_options
+                },
+                |observation| {
+                    assert_eq!(observation.displacement_tolerance_m, 1e-9);
+                    strict_observations += 1;
+                    Ok(())
+                },
+                |_| Ok(()),
+                || false,
+            )
+            .unwrap();
+            assert!(strict_observations > 0);
+            assert!(strict.diagnostics().displacement_residual_m <= 1e-9);
             let mut observed_iteration = 0;
             let beyond_old_limit = tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
                 &interface,

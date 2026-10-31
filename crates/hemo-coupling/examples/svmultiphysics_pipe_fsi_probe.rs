@@ -193,12 +193,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_warm_tight"
             && args[4] != "multisecant_warm_80"
             && args[4] != "multisecant_warm_80_sequence"
+            && args[4] != "preflight_strict"
+            && args[4] != "multisecant_strict_80_sequence"
             && args[4] != "preflight_nonlinear"
             && args[4] != "multisecant_nonlinear_80_sequence"
             && args[4] != "preflight_backflow"
             && args[4] != "multisecant_backflow_80_sequence")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80|multisecant_warm_80_sequence|preflight_nonlinear|multisecant_nonlinear_80_sequence|preflight_backflow|multisecant_backflow_80_sequence NEW_OUTPUT".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80|multisecant_warm_80_sequence|preflight_strict|multisecant_strict_80_sequence|preflight_nonlinear|multisecant_nonlinear_80_sequence|preflight_backflow|multisecant_backflow_80_sequence NEW_OUTPUT".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -325,8 +327,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         || args[4] == "multisecant_backflow_80_sequence";
     let nonlinear =
         nonlinear_sequence || args[4] == "preflight_nonlinear" || args[4] == "preflight_backflow";
-    let sequence = args[4] == "multisecant_warm_80_sequence" || nonlinear_sequence;
-    let extended = args[4] == "multisecant_warm_80" || sequence || nonlinear;
+    let strict = args[4] == "preflight_strict" || args[4] == "multisecant_strict_80_sequence";
+    let sequence = args[4] == "multisecant_warm_80_sequence"
+        || args[4] == "multisecant_strict_80_sequence"
+        || nonlinear_sequence;
+    let extended = args[4] == "multisecant_warm_80" || sequence || nonlinear || strict;
     let long = args[4] == "multisecant_warm_50" || extended;
     let filtered = args[4] == "multisecant_filtered";
     let cap2 = args[4] == "multisecant_warm_cap2";
@@ -337,7 +342,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         maximum_iterations: 20,
         relaxation: 0.5,
         absolute_displacement_tolerance_m: 1e-9,
-        relative_displacement_tolerance: 1e-6,
+        relative_displacement_tolerance: if strict { 0. } else { 1e-6 },
         absolute_interface_velocity_tolerance_m_s: 1e-4,
         absolute_pressure_iteration_tolerance_pa: Some(5.),
         absolute_energy_balance_tolerance_j: 1e-8,
@@ -406,10 +411,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
-        "external_solver_comparison":false, "coupling_method":if backflow { "multisecant_backflow_80" } else if nonlinear { "multisecant_nonlinear_80" } else if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if extended { "multisecant_80" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
+        "external_solver_comparison":false, "coupling_method":if strict { "multisecant_strict_80" } else if backflow { "multisecant_backflow_80" } else if nonlinear { "multisecant_nonlinear_80" } else if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if extended { "multisecant_80" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
         "fluid_sparse_relative_tolerance":if tight { 1e-11 } else { 1e-9 },
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
+    if strict {
+        result["absolute_displacement_tolerance_m"] =
+            json!(options.absolute_displacement_tolerance_m);
+        result["relative_displacement_tolerance"] = json!(options.relative_displacement_tolerance);
+    }
     if nonlinear {
         result["fluid_mode"] = json!("nonlinear");
         result["nonlinear_maximum_solves"] = json!(10);
@@ -626,10 +636,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             manifest["backflow_coefficient"] = json!(0.2);
             manifest["backflow_boundary_tag"] = json!("start");
         }
+        if strict {
+            manifest["absolute_displacement_tolerance_m"] =
+                json!(options.absolute_displacement_tolerance_m);
+            manifest["relative_displacement_tolerance"] =
+                json!(options.relative_displacement_tolerance);
+        }
         write_json_new(&output_dir.join("manifest.json"), &manifest)?;
         return Ok(());
     }
-    if args[4] != "preflight_nonlinear"
+    if args[4] != "preflight_strict"
+        && args[4] != "preflight_nonlinear"
         && args[4] != "preflight_backflow"
         && (args[4] == "step" || aitken || multisecant)
     {

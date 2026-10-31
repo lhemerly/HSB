@@ -18,6 +18,14 @@ only synthetic guard tests; no upstream solver comparison has been performed.
 Physical units, matched solver physics, mesh and time refinement, full cardiac
 cycles and clinical validation remain open.
 
+The later five-step pipe experiment passed the first step's solid, interface,
+flux and momentum checks. Its solver accepted a second step, but the independent
+coupled audit rejected its displacement residual against the predeclared
+absolute limit. Flux and a conditional momentum audit using reconstructed mesh
+motion passed; see the [sequence evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-second-step).
+A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md)
+has passed full-mesh preflight; its full sequence is not yet run.
+
 Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 
 Local continuation: the [link-closure transverse localization](pressure-link-transverse-localization.md)

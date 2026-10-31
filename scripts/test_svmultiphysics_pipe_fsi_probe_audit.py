@@ -27,6 +27,13 @@ def backflow_trace(data):
     return data
 
 
+def strict_trace(data):
+    data.update(coupling_method='multisecant_strict_80', maximum_iterations=80,
+                warm_start=True, multisecant_step_limit=0.5, fluid_sparse_relative_tolerance=1e-9,
+                absolute_displacement_tolerance_m=1e-9, relative_displacement_tolerance=0.)
+    return data
+
+
 def main():
     edges = {(0, 1): 4, (0, 2): 5, (0, 3): 6, (1, 2): 7, (1, 3): 8, (2, 3): 9}
     faces = []
@@ -93,6 +100,21 @@ def main():
             if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
             print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80') else ' rejected'))
+        for name in ('valid', 'relative', 'absolute', 'boolean', 'warm', 'step_limit', 'residual'):
+            data = strict_trace(copy.deepcopy(trace))
+            if name == 'relative': data['relative_displacement_tolerance'] = 1e-6
+            if name == 'absolute': data['absolute_displacement_tolerance_m'] = 2e-9
+            if name == 'boolean': data['relative_displacement_tolerance'] = False
+            if name == 'warm': data['warm_start'] = False
+            if name == 'step_limit': data['multisecant_step_limit'] = 0.1
+            if name == 'residual': data['diagnostics']['displacement_residual'] = 1.3133308919555109e-9
+            path = directory / ('strict-'+name+'.json')
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('strict-'+name+'-audit.json'))],
+                                    capture_output=True, text=True, check=False)
+            if (result.returncode == 0) != (name == 'valid'):
+                raise RuntimeError('strict '+name+': '+result.stderr)
+            print('strict_'+name+(' accepted' if name == 'valid' else ' rejected'))
         for name in ('valid', 'wrong_mode', 'warm', 'bad_budget', 'too_many_solves', 'negative_defect',
                      'excess_defect', 'nonfinite_defect', 'bad_scale', 'changed_tolerance'):
             data = nonlinear_trace(copy.deepcopy(trace))
@@ -222,7 +244,30 @@ def main():
         print('five_step_sequence accepted')
         for index in range(1, 6):
             path = sequence_directory/f'step-{index:03}.json'
-            path.write_text(json.dumps(nonlinear_trace(json.loads(path.read_text()))))
+            path.write_text(json.dumps(strict_trace(json.loads(path.read_text()))))
+        manifest.update(absolute_displacement_tolerance_m=1e-9, relative_displacement_tolerance=0.)
+        manifest_path.write_text(json.dumps(manifest))
+        strict_dir = directory/'strict-sequence-audit-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(strict_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or json.loads((strict_dir/'summary.json').read_text()).get('relative_displacement_tolerance') != 0.:
+            raise RuntimeError('strict five-step sequence: '+result.stderr)
+        print('strict_five_step_sequence accepted')
+        del manifest['relative_displacement_tolerance']
+        manifest_path.write_text(json.dumps(manifest))
+        mismatch_dir = directory/'strict-sequence-audit-mismatch'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(mismatch_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (mismatch_dir/'summary.json').exists():
+            raise RuntimeError('manifest strict tolerance mismatch accepted')
+        print('strict_manifest_mismatch rejected')
+        del manifest['absolute_displacement_tolerance_m']
+        for index in range(1, 6):
+            path = sequence_directory/f'step-{index:03}.json'
+            data = json.loads(path.read_text())
+            del data['absolute_displacement_tolerance_m']
+            del data['relative_displacement_tolerance']
+            path.write_text(json.dumps(nonlinear_trace(data)))
         manifest['fluid_mode'] = 'nonlinear'
         manifest_path.write_text(json.dumps(manifest))
         nonlinear_dir = directory/'nonlinear-sequence-audit-valid'

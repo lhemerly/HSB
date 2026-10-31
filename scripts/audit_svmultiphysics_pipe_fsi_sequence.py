@@ -32,6 +32,13 @@ def main():
     if has_backflow and (fluid_mode != 'nonlinear' or manifest.get('backflow_coefficient') != 0.2
                          or manifest.get('backflow_boundary_tag') != 'start'):
         raise ValueError('invalid sequence backflow configuration')
+    strict = 'absolute_displacement_tolerance_m' in manifest or 'relative_displacement_tolerance' in manifest
+    if strict and (fluid_mode != 'stokes' or has_backflow
+                   or type(manifest.get('absolute_displacement_tolerance_m')) not in (int, float)
+                   or type(manifest.get('relative_displacement_tolerance')) not in (int, float)
+                   or manifest.get('absolute_displacement_tolerance_m') != 1e-9
+                   or manifest.get('relative_displacement_tolerance') != 0.):
+        raise ValueError('invalid sequence strict coupling configuration')
     args.new_audit_directory.mkdir(exist_ok=False)
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     previous = None
@@ -55,6 +62,11 @@ def main():
             raise ValueError('step and manifest backflow modes differ')
         if has_backflow and (record['backflow_coefficient'] != 0.2 or record.get('backflow_boundary_tag') != 'start'):
             raise ValueError('step and manifest backflow configuration differs')
+        if strict != ('absolute_displacement_tolerance_m' in record):
+            raise ValueError('step and manifest strict coupling modes differ')
+        if strict and (record['absolute_displacement_tolerance_m'] != 1e-9
+                       or record.get('relative_displacement_tolerance') != 0.):
+            raise ValueError('step and manifest strict coupling configuration differs')
         if previous is not None and record.get('previous_trace_sha256') != digest(previous):
             raise ValueError('previous trace digest mismatch')
         reports.append({'step':index, 'trace_sha256':trace_hash, 'audit_sha256':digest(audit)})
@@ -68,6 +80,9 @@ def main():
     if has_backflow:
         summary['backflow_coefficient'] = 0.2
         summary['backflow_boundary_tag'] = 'start'
+    if strict:
+        summary['absolute_displacement_tolerance_m'] = 1e-9
+        summary['relative_displacement_tolerance'] = 0.
     with (args.new_audit_directory / 'summary.json').open('x') as out:
         json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')
