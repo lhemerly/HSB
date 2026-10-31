@@ -12,7 +12,10 @@ use hemo_core::Error;
 use hemo_intervene::revision::{
     AnatomyRevision, Intervention, InterventionEngine, RevisionId, TerminalId,
 };
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 #[derive(Debug, Clone, Copy)]
 struct TerminalPair {
@@ -91,7 +94,103 @@ pub struct ComparisonResult {
     pub terminals: Vec<TerminalComparison>,
 }
 
+/// A caller-selected configuration, not a probability distribution.
+pub struct AssumptionScenario {
+    pub name: String,
+    pub configuration: NetworkConfiguration,
+}
+
+/// At most this many pairs (twice as many simulation runs) can be prepared.
+pub const MAX_ASSUMPTION_SCENARIOS: usize = 8;
+
+/// A study owns all pairs and returns no partial result on error or cancellation.
+pub struct ComparisonStudyJob {
+    scenarios: Vec<(String, ComparisonJob)>,
+}
+
+#[derive(Clone)]
+pub struct ComparisonStudyCancellation {
+    pairs: Vec<ComparisonCancellation>,
+}
+
+impl ComparisonStudyCancellation {
+    pub fn cancel(&self) {
+        for pair in &self.pairs {
+            pair.cancel();
+        }
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.pairs.iter().any(ComparisonCancellation::is_cancelled)
+    }
+}
+
+pub struct AssumptionScenarioResult {
+    pub name: String,
+    pub comparison: ComparisonResult,
+}
+
+/// Extrema over the caller's finite set, not confidence or prediction bounds.
+#[derive(Debug, Clone, Copy)]
+pub struct TerminalChangeRange {
+    pub terminal: TerminalId,
+    pub minimum_pressure_change_pa: f64,
+    pub maximum_pressure_change_pa: f64,
+    pub minimum_outward_flow_change_m3_s: f64,
+    pub maximum_outward_flow_change_m3_s: f64,
+}
+
+pub struct ComparisonStudyResult {
+    pub scenarios: Vec<AssumptionScenarioResult>,
+    pub terminal_ranges: Vec<TerminalChangeRange>,
+}
+
 impl DigitalTwin {
+    /// Prepare 1 to 8 named assumption scenarios against one intervention
+    /// revision. Each pair shares a configuration internally; all pairs share
+    /// the same source and candidate anatomy snapshots. Runs are sequential,
+    /// subject to each job's existing limits, and results are kept in memory.
+    pub fn prepare_comparison_study(
+        &self,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        scenarios: Vec<AssumptionScenario>,
+    ) -> Result<ComparisonStudyJob> {
+        if scenarios.is_empty() || scenarios.len() > MAX_ASSUMPTION_SCENARIOS {
+            return Err(Error::InvalidInput("comparison study scenario count").into());
+        }
+        let mut names = BTreeSet::new();
+        for scenario in &scenarios {
+            if scenario.name.is_empty()
+                || scenario.name.len() > 48
+                || !scenario
+                    .name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+                || !names.insert(&scenario.name)
+            {
+                return Err(Error::InvalidInput("comparison study scenario name").into());
+            }
+        }
+        let mut scenarios = scenarios.into_iter();
+        let first = scenarios
+            .next()
+            .ok_or(Error::InvalidInput("comparison study scenario count"))?;
+        let template =
+            self.prepare_comparison_with_configuration(engine, actions, first.configuration)?;
+        let mut prepared = Vec::with_capacity(scenarios.len() + 1);
+        for scenario in scenarios {
+            prepared.push((
+                scenario.name,
+                template.with_configuration(scenario.configuration)?,
+            ));
+        }
+        prepared.insert(0, (first.name, template));
+        Ok(ComparisonStudyJob {
+            scenarios: prepared,
+        })
+    }
+
     /// Prepare independent baseline and candidate scenarios from the current
     /// anatomy, configuration and configured initial conditions. Actions are
     /// applied only to the candidate. Every external terminal must retain its
@@ -200,6 +299,31 @@ fn match_terminals(
 }
 
 impl ComparisonJob {
+    fn with_configuration(&self, configuration: NetworkConfiguration) -> Result<Self> {
+        let mut baseline = self.baseline.comparison_snapshot()?;
+        baseline.reconfigure(configuration)?;
+        let configuration = baseline.configuration().clone();
+        let candidate_configuration =
+            configuration.for_revision(&self.baseline_revision, &self.candidate_revision)?;
+        let mut candidate = self.candidate.comparison_snapshot()?;
+        candidate.reconfigure(candidate_configuration)?;
+        let baseline_job = baseline.prepare_simulation()?;
+        let candidate_job = candidate.prepare_simulation()?;
+        Ok(Self {
+            source_twin: self.source_twin,
+            source_revision: self.source_revision,
+            source_generation: self.source_generation,
+            configuration,
+            baseline_revision: self.baseline_revision.clone(),
+            candidate_revision: self.candidate_revision.clone(),
+            baseline,
+            candidate,
+            baseline_job,
+            candidate_job,
+            terminals: self.terminals.clone(),
+        })
+    }
+
     pub fn cancellation_handle(&self) -> ComparisonCancellation {
         ComparisonCancellation {
             baseline: self.baseline_job.cancellation_handle(),
@@ -267,6 +391,102 @@ impl ComparisonJob {
             window_start_s: start,
             window_end_s: end,
             terminals,
+        })
+    }
+}
+
+impl ComparisonStudyJob {
+    pub fn cancellation_handle(&self) -> ComparisonStudyCancellation {
+        ComparisonStudyCancellation {
+            pairs: self
+                .scenarios
+                .iter()
+                .map(|(_, job)| job.cancellation_handle())
+                .collect(),
+        }
+    }
+
+    /// Execute all pairs in input order; no results are returned on failure.
+    pub fn execute(self, request: SimulationRequest) -> Result<ComparisonStudyResult> {
+        let cancellation = self.cancellation_handle();
+        let mut scenarios = Vec::with_capacity(self.scenarios.len());
+        for (name, job) in self.scenarios {
+            if cancellation.is_cancelled() {
+                return Err(Error::Cancelled.into());
+            }
+            scenarios.push(AssumptionScenarioResult {
+                name,
+                comparison: job.execute(request)?,
+            });
+        }
+        if cancellation.is_cancelled() {
+            return Err(Error::Cancelled.into());
+        }
+        let first = &scenarios[0].comparison;
+        let mut ranges = BTreeMap::new();
+        for (i, t) in first.terminals.iter().enumerate() {
+            if i % 4096 == 0 && cancellation.is_cancelled() {
+                return Err(Error::Cancelled.into());
+            }
+            if ranges
+                .insert(
+                    t.terminal,
+                    TerminalChangeRange {
+                        terminal: t.terminal,
+                        minimum_pressure_change_pa: t.pressure_change_pa,
+                        maximum_pressure_change_pa: t.pressure_change_pa,
+                        minimum_outward_flow_change_m3_s: t.outward_flow_change_m3_s,
+                        maximum_outward_flow_change_m3_s: t.outward_flow_change_m3_s,
+                    },
+                )
+                .is_some()
+            {
+                return Err(Error::InvalidInput("comparison study duplicate terminal").into());
+            }
+        }
+        for scenario in scenarios.iter().skip(1) {
+            if cancellation.is_cancelled() {
+                return Err(Error::Cancelled.into());
+            }
+            let result = &scenario.comparison;
+            if result.source_twin != first.source_twin
+                || result.source_revision != first.source_revision
+                || result.source_generation != first.source_generation
+                || result.candidate_revision.id() != first.candidate_revision.id()
+                || result.terminals.len() != ranges.len()
+            {
+                return Err(Error::InvalidInput("comparison study scenario mismatch").into());
+            }
+            matching_window(&first.baseline.frames, &result.baseline.frames)?;
+            let mut seen = BTreeSet::new();
+            for (i, t) in result.terminals.iter().enumerate() {
+                if i % 4096 == 0 && cancellation.is_cancelled() {
+                    return Err(Error::Cancelled.into());
+                }
+                if !seen.insert(t.terminal) {
+                    return Err(Error::InvalidInput("comparison study duplicate terminal").into());
+                }
+                let range = ranges
+                    .get_mut(&t.terminal)
+                    .ok_or(Error::InvalidInput("comparison study terminal mismatch"))?;
+                range.minimum_pressure_change_pa =
+                    range.minimum_pressure_change_pa.min(t.pressure_change_pa);
+                range.maximum_pressure_change_pa =
+                    range.maximum_pressure_change_pa.max(t.pressure_change_pa);
+                range.minimum_outward_flow_change_m3_s = range
+                    .minimum_outward_flow_change_m3_s
+                    .min(t.outward_flow_change_m3_s);
+                range.maximum_outward_flow_change_m3_s = range
+                    .maximum_outward_flow_change_m3_s
+                    .max(t.outward_flow_change_m3_s);
+            }
+        }
+        if cancellation.is_cancelled() {
+            return Err(Error::Cancelled.into());
+        }
+        Ok(ComparisonStudyResult {
+            scenarios,
+            terminal_ranges: ranges.into_values().collect(),
         })
     }
 }

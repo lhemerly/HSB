@@ -16,6 +16,7 @@ use hemo_geom::{
 };
 use hemo_intervene::{CpuDeformer, revision::*};
 use hemo_solver_1d::coupling::VesselEnd;
+use hemo_twin_state::comparison::{AssumptionScenario, MAX_ASSUMPTION_SCENARIOS};
 use hemo_twin_state::{assembly::*, twin::SimulationResult, *};
 use std::sync::Arc;
 
@@ -85,6 +86,31 @@ fn request() -> SimulationRequest {
     SimulationRequest {
         duration: Time::new::<second>(0.01),
         sample_interval: Time::new::<second>(0.002),
+    }
+}
+fn pressure_scenario(name: &str, venous_pa: f64) -> AssumptionScenario {
+    let mut config = configuration();
+    let conditions = config
+        .boundaries
+        .entries()
+        .iter()
+        .map(|(&port, condition)| {
+            let mut condition = condition.clone();
+            if let TerminalCondition::Rcr {
+                parameters,
+                initial_capacitor_pressure,
+            } = &mut condition
+            {
+                parameters.venous_pressure = Pressure::new::<pascal>(venous_pa);
+                *initial_capacitor_pressure = Pressure::new::<pascal>(venous_pa);
+            }
+            (port, condition)
+        })
+        .collect();
+    config.boundaries = BoundaryConditions::new(conditions).unwrap();
+    AssumptionScenario {
+        name: name.to_owned(),
+        configuration: config,
     }
 }
 fn run(twin: &mut DigitalTwin) -> Arc<SimulationResult> {
@@ -1059,6 +1085,285 @@ fn comparison_runs_isolated_reset_scenarios_with_matched_terminals() {
     assert!(source.simulation_in_progress());
     assert!(!old_ticket.is_cancelled());
     source.cancel_simulation();
+}
+
+#[test]
+fn comparison_study_preserves_one_revision_and_reports_observed_ranges() {
+    let mut source = twin(Default::default());
+    let previous = run(&mut source);
+    let generation = source.generation();
+    let pending = source.prepare_simulation().unwrap();
+    let action = Intervention::Occlude {
+        branch_id: 0,
+        restriction: FlowRestriction::ResistanceMultiplier(10.0),
+    };
+    let study = source
+        .prepare_comparison_study(
+            &engine(),
+            std::slice::from_ref(&action),
+            vec![
+                pressure_scenario("low", 9_000.0),
+                pressure_scenario("middle", 10_000.0),
+                pressure_scenario("high", 12_000.0),
+            ],
+        )
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(
+        study
+            .scenarios
+            .iter()
+            .map(|s| s.name.as_str())
+            .collect::<Vec<_>>(),
+        ["low", "middle", "high"]
+    );
+    let first = &study.scenarios[0].comparison;
+    assert_eq!(first.source_twin, source.id());
+    assert_eq!(first.source_generation, generation);
+    assert_ne!(first.candidate_revision.id(), first.baseline_revision.id());
+    for scenario in &study.scenarios {
+        assert_eq!(
+            scenario.comparison.candidate_revision.id(),
+            first.candidate_revision.id()
+        );
+        assert_eq!(scenario.comparison.source_revision, first.source_revision);
+        assert_eq!(scenario.comparison.window_start_s, first.window_start_s);
+        assert_eq!(scenario.comparison.window_end_s, first.window_end_s);
+        let separate = source
+            .prepare_comparison_with_configuration(
+                &engine(),
+                std::slice::from_ref(&action),
+                scenario.comparison.configuration.clone(),
+            )
+            .unwrap()
+            .execute(request())
+            .unwrap();
+        for terminal in &scenario.comparison.terminals {
+            let reference = separate
+                .terminals
+                .iter()
+                .find(|t| t.terminal == terminal.terminal)
+                .unwrap();
+            assert_eq!(
+                terminal.baseline_mean_pressure_pa,
+                reference.baseline_mean_pressure_pa
+            );
+            assert_eq!(
+                terminal.candidate_mean_pressure_pa,
+                reference.candidate_mean_pressure_pa
+            );
+            assert_eq!(
+                terminal.baseline_mean_outward_flow_m3_s,
+                reference.baseline_mean_outward_flow_m3_s
+            );
+            assert_eq!(
+                terminal.candidate_mean_outward_flow_m3_s,
+                reference.candidate_mean_outward_flow_m3_s
+            );
+        }
+    }
+    assert_eq!(study.terminal_ranges.len(), first.terminals.len());
+    for range in &study.terminal_ranges {
+        let values: Vec<_> = study
+            .scenarios
+            .iter()
+            .map(|s| {
+                s.comparison
+                    .terminals
+                    .iter()
+                    .find(|t| t.terminal == range.terminal)
+                    .unwrap()
+            })
+            .collect();
+        let pressure: Vec<_> = values.iter().map(|t| t.pressure_change_pa).collect();
+        let flow: Vec<_> = values.iter().map(|t| t.outward_flow_change_m3_s).collect();
+        assert_eq!(
+            range.minimum_pressure_change_pa,
+            pressure.iter().copied().reduce(f64::min).unwrap()
+        );
+        assert_eq!(
+            range.maximum_pressure_change_pa,
+            pressure.iter().copied().reduce(f64::max).unwrap()
+        );
+        assert_eq!(
+            range.minimum_outward_flow_change_m3_s,
+            flow.iter().copied().reduce(f64::min).unwrap()
+        );
+        assert_eq!(
+            range.maximum_outward_flow_change_m3_s,
+            flow.iter().copied().reduce(f64::max).unwrap()
+        );
+    }
+    assert!(
+        study.scenarios[0]
+            .comparison
+            .terminals
+            .iter()
+            .zip(&study.scenarios[2].comparison.terminals)
+            .any(|(a, b)| (a.baseline_mean_pressure_pa - b.baseline_mean_pressure_pa).abs() > 1.0)
+    );
+    assert_eq!(source.generation(), generation);
+    assert!(Arc::ptr_eq(source.latest_result().unwrap(), &previous));
+    assert!(!pending.is_cancelled());
+    source.cancel_simulation();
+}
+
+#[test]
+fn comparison_study_rejects_invalid_inputs_and_has_no_partial_result() {
+    let source = twin(Default::default());
+    assert!(
+        source
+            .prepare_comparison_study(&engine(), &[], vec![])
+            .is_err()
+    );
+    assert!(
+        source
+            .prepare_comparison_study(
+                &engine(),
+                &[],
+                (0..=MAX_ASSUMPTION_SCENARIOS)
+                    .map(|i| pressure_scenario(&format!("case{i}"), 10_000.0))
+                    .collect()
+            )
+            .is_err()
+    );
+    assert!(
+        source
+            .prepare_comparison_study(
+                &engine(),
+                &[],
+                vec![
+                    pressure_scenario("same", 9_000.0),
+                    pressure_scenario("same", 10_000.0)
+                ]
+            )
+            .is_err()
+    );
+    assert!(
+        source
+            .prepare_comparison_study(
+                &engine(),
+                &[],
+                vec![pressure_scenario("bad name", 10_000.0)]
+            )
+            .is_err()
+    );
+    let mut invalid = pressure_scenario("invalid", 10_000.0);
+    invalid.configuration.boundaries = BoundaryConditions::new(vec![]).unwrap();
+    assert!(
+        source
+            .prepare_comparison_study(
+                &engine(),
+                &[],
+                vec![pressure_scenario("valid", 10_000.0), invalid]
+            )
+            .is_err()
+    );
+    let job = source
+        .prepare_comparison_study(
+            &engine(),
+            &[],
+            vec![
+                pressure_scenario("one", 9_000.0),
+                pressure_scenario("two", 10_000.0),
+            ],
+        )
+        .unwrap();
+    let cancel = job.cancellation_handle();
+    cancel.cancel();
+    assert!(cancel.is_cancelled());
+    assert!(matches!(
+        job.execute(request()),
+        Err(TwinError::Model(Error::Cancelled))
+    ));
+    let control = source
+        .prepare_comparison_study(
+            &engine(),
+            &[],
+            vec![
+                pressure_scenario("open", 10_000.0),
+                AssumptionScenario {
+                    name: "closed".to_owned(),
+                    configuration: closed_configuration(),
+                },
+            ],
+        )
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(
+        control.scenarios[0].comparison.baseline.model_kind,
+        ModelKind::Wave1d
+    );
+    assert_eq!(
+        control.scenarios[1].comparison.baseline.model_kind,
+        ModelKind::Coupled0d1d
+    );
+    assert!(
+        control
+            .terminal_ranges
+            .iter()
+            .all(|range| range.minimum_pressure_change_pa == 0.0
+                && range.maximum_pressure_change_pa == 0.0
+                && range.minimum_outward_flow_change_m3_s == 0.0
+                && range.maximum_outward_flow_change_m3_s == 0.0)
+    );
+    let limited = twin(TwinLimits {
+        maximum_solver_steps: 2,
+        maximum_solver_attempts: 4,
+        ..Default::default()
+    });
+    let job = limited
+        .prepare_comparison_study(
+            &engine(),
+            &[],
+            vec![
+                pressure_scenario("one", 9_000.0),
+                pressure_scenario("two", 10_000.0),
+            ],
+        )
+        .unwrap();
+    assert!(matches!(
+        job.execute(request()),
+        Err(TwinError::Model(Error::ResourceLimit(_)))
+    ));
+    // Calibrate a budget that admits the ordinary scenario, then make the
+    // second scenario's mesh finer so it exceeds that same per-run budget.
+    let ordinary = source
+        .prepare_comparison_with_configuration(&engine(), &[], configuration())
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    let budget = ordinary
+        .baseline
+        .accepted_steps
+        .max(ordinary.candidate.accepted_steps)
+        + 1;
+    let bounded = twin(TwinLimits {
+        maximum_solver_steps: budget,
+        ..Default::default()
+    });
+    bounded
+        .prepare_comparison_with_configuration(&engine(), &[], configuration())
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    let mut finer = pressure_scenario("finer", 10_000.0);
+    finer.configuration.assembly.target_cell_length = Length::new::<meter>(0.0001);
+    let later_failure = bounded
+        .prepare_comparison_study(
+            &engine(),
+            &[],
+            vec![pressure_scenario("ordinary", 10_000.0), finer],
+        )
+        .unwrap();
+    assert!(matches!(
+        later_failure.execute(request()),
+        Err(TwinError::Model(Error::ResourceLimit(_)))
+    ));
+    assert_eq!(source.generation(), 0);
+    assert!(source.latest_result().is_none());
 }
 
 #[test]
