@@ -6,7 +6,10 @@ use hemo_dataset::{CaseDeidentifier, DeidentifiedCase, StructuredDeidentifier, r
 use hemo_intervene::revision::{AnatomyRevision, Intervention, InterventionEngine};
 use hemo_twin_state::{
     DigitalTwin,
-    comparison::{ComparisonJob, ComparisonResult},
+    comparison::{
+        AssumptionScenario, ComparisonJob, ComparisonResult, ComparisonStudyJob,
+        ComparisonStudyResult, MAX_ASSUMPTION_SCENARIOS,
+    },
     twin::SimulationResult,
 };
 use std::collections::BTreeMap;
@@ -125,11 +128,86 @@ pub fn prepare_comparison(
     })
 }
 
+/// Check both shared anatomies against retention admission before any study
+/// simulation is reserved. No scenario cases are stored or published.
+pub fn prepare_comparison_study(
+    twin: &DigitalTwin,
+    context: CaseContext,
+    engine: &InterventionEngine<'_>,
+    actions: &[Intervention],
+    scenarios: Vec<AssumptionScenario>,
+) -> hemo_twin_state::twin::Result<ComparisonStudyJob> {
+    twin.prepare_comparison_study_validated(engine, actions, scenarios, |baseline, candidate| {
+        validate_revision_retention(baseline, context)?;
+        validate_revision_retention(candidate, context)
+    })
+}
+
 /// Two separately de-identified schema-2 cases. No durable pair association is
 /// represented or published by this type.
 pub struct ComparisonCases {
     pub baseline: DeidentifiedCase,
     pub candidate: DeidentifiedCase,
+}
+
+/// De-identified cases in input scenario order. Scenario names and study
+/// summaries are intentionally excluded; neither this type nor its pairs are
+/// stored or linked by a durable study identity.
+pub struct ComparisonStudyCases {
+    pub scenarios: Vec<ComparisonCases>,
+}
+
+/// Project every scenario or return an error without returning partial cases.
+/// Structural checks do not authenticate a caller-supplied study or its ranges.
+pub fn project_comparison_study(
+    study: &ComparisonStudyResult,
+    context: CaseContext,
+) -> Result<ComparisonStudyCases> {
+    if study.scenarios.is_empty() || study.scenarios.len() > MAX_ASSUMPTION_SCENARIOS {
+        return Err(Error::InvalidInput("comparison study scenario count"));
+    }
+    let first = &study.scenarios[0].comparison;
+    let mut scenarios = Vec::with_capacity(study.scenarios.len());
+    let mut ids = std::collections::BTreeSet::new();
+    let mut twins = std::collections::HashSet::new();
+    let mut runs = std::collections::HashSet::new();
+    for scenario in &study.scenarios {
+        let comparison = &scenario.comparison;
+        if comparison.source_twin != first.source_twin
+            || comparison.source_revision != first.source_revision
+            || comparison.source_generation != first.source_generation
+            || comparison.candidate_revision.id() != first.candidate_revision.id()
+            || comparison.baseline.frames.len() != first.baseline.frames.len()
+            || comparison
+                .baseline
+                .frames
+                .iter()
+                .zip(&first.baseline.frames)
+                .any(|(a, b)| {
+                    let (a, b) = (a.time_seconds, b.time_seconds);
+                    !a.is_finite()
+                        || !b.is_finite()
+                        || (a - b).abs() > 1e-12 * a.abs().max(b.abs()).max(1.)
+                })
+        {
+            return Err(Error::InvalidInput("comparison study scenario mismatch"));
+        }
+        if !twins.insert(comparison.baseline.twin_id)
+            || !twins.insert(comparison.candidate.twin_id)
+            || !runs.insert(comparison.baseline.run_id)
+            || !runs.insert(comparison.candidate.run_id)
+        {
+            return Err(Error::InvalidInput(
+                "comparison study scenario identity reused",
+            ));
+        }
+        let cases = project_comparison(comparison, context)?;
+        if !ids.insert(cases.baseline.id()) || !ids.insert(cases.candidate.id()) {
+            return Err(Error::Numerical("comparison study case identity collision"));
+        }
+        scenarios.push(cases);
+    }
+    Ok(ComparisonStudyCases { scenarios })
 }
 impl ComparisonCases {
     /// Assign one fresh private pair identity to the two existing case IDs.

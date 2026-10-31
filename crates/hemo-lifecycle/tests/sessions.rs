@@ -517,6 +517,110 @@ fn projection_uses_only_current_revision_and_labels_sampled_window_means() {
 }
 
 #[test]
+fn comparison_study_admission_and_projection_are_all_or_nothing() {
+    use hemo_core::boundary::FlowRestriction;
+    use hemo_geom::extraction::{CenterlineOptions, VoronoiCenterlines};
+    use hemo_intervene::{
+        CpuDeformer,
+        revision::{Intervention, InterventionEngine, RevisionOptions},
+    };
+    use hemo_twin_state::comparison::AssumptionScenario;
+    let source = twin();
+    let engine = InterventionEngine::new(
+        &CpuDeformer,
+        &VoronoiCenterlines,
+        RevisionOptions {
+            centerlines: CenterlineOptions {
+                sample_spacing_m: 0.002,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let action = Intervention::Occlude {
+        branch_id: 0,
+        restriction: FlowRestriction::ResistanceMultiplier(10.0),
+    };
+    let scenarios = || {
+        let mut other = source.configuration().clone();
+        other.assembly.reference_pressure =
+            hemo_core::Pressure::new::<hemo_core::uom::si::pressure::pascal>(11_000.0);
+        vec![
+            AssumptionScenario {
+                name: "PrivateMarkerOne".into(),
+                configuration: source.configuration().clone(),
+            },
+            AssumptionScenario {
+                name: "PrivateMarkerTwo".into(),
+                configuration: other,
+            },
+        ]
+    };
+    let mut invalid = context();
+    invalid.cardiac_output =
+        hemo_core::VolumeRate::new::<hemo_core::uom::si::volume_rate::cubic_meter_per_second>(0.0);
+    assert!(
+        projection::prepare_comparison_study(
+            &source,
+            invalid,
+            &engine,
+            std::slice::from_ref(&action),
+            scenarios()
+        )
+        .is_err()
+    );
+    assert_eq!(source.generation(), 0);
+    assert!(!source.simulation_in_progress());
+    let mut study =
+        projection::prepare_comparison_study(&source, context(), &engine, &[action], scenarios())
+            .unwrap()
+            .execute(request())
+            .unwrap();
+    let cases = projection::project_comparison_study(&study, context()).unwrap();
+    assert_eq!(cases.scenarios.len(), 2);
+    let mut ids = std::collections::BTreeSet::new();
+    for pair in &cases.scenarios {
+        assert!(ids.insert(pair.baseline.id()));
+        assert!(ids.insert(pair.candidate.id()));
+        let a = serde_json::to_string(&pair.baseline).unwrap();
+        let b = serde_json::to_string(&pair.candidate).unwrap();
+        for text in [&a, &b] {
+            assert!(!text.contains("PrivateMarker"));
+            assert!(!text.contains(&source.id().as_uuid().to_string()));
+        }
+    }
+    let second = &mut study.scenarios[1].comparison;
+    second.source_generation += 1;
+    assert!(matches!(
+        projection::project_comparison_study(&study, context()),
+        Err(hemo_core::Error::InvalidInput(
+            "comparison study scenario mismatch"
+        ))
+    ));
+    study.scenarios[1].comparison.source_generation -= 1;
+    let original_baseline = study.scenarios[1].comparison.baseline.clone();
+    study.scenarios[1].comparison.baseline = study.scenarios[0].comparison.baseline.clone();
+    assert!(matches!(
+        projection::project_comparison_study(&study, context()),
+        Err(hemo_core::Error::InvalidInput(
+            "comparison study scenario identity reused"
+        ))
+    ));
+    study.scenarios[1].comparison.baseline = original_baseline;
+    study.scenarios[1].comparison.window_start_s = -1.0;
+    assert!(matches!(
+        projection::project_comparison_study(&study, context()),
+        Err(hemo_core::Error::InvalidInput(
+            "comparison observation window"
+        ))
+    ));
+    assert!(projection::project_comparison_study(&study, invalid).is_err());
+    assert_eq!(source.generation(), 0);
+    assert!(source.latest_result().is_none());
+}
+
+#[test]
 fn comparison_retention_admission_and_projection_keep_both_cases_separate() {
     use hemo_core::boundary::FlowRestriction;
     use hemo_dataset::comparison::PairJournal;

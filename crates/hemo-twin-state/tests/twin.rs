@@ -1212,6 +1212,43 @@ fn comparison_study_preserves_one_revision_and_reports_observed_ranges() {
 #[test]
 fn comparison_study_rejects_invalid_inputs_and_has_no_partial_result() {
     let source = twin(Default::default());
+    let validations = std::cell::Cell::new(0);
+    let denied = source.prepare_comparison_study_validated(
+        &engine(),
+        &[],
+        vec![
+            pressure_scenario("one", 9_000.0),
+            pressure_scenario("two", 10_000.0),
+        ],
+        |baseline, candidate| {
+            validations.set(validations.get() + 1);
+            assert_eq!(baseline.id(), candidate.id());
+            Err(Error::InvalidInput("study denied"))
+        },
+    );
+    assert!(matches!(
+        denied,
+        Err(TwinError::Model(Error::InvalidInput("study denied")))
+    ));
+    assert_eq!(validations.get(), 1);
+    assert!(!source.simulation_in_progress());
+    let accepted = source
+        .prepare_comparison_study_validated(
+            &engine(),
+            &[],
+            vec![
+                pressure_scenario("one", 9_000.0),
+                pressure_scenario("two", 10_000.0),
+            ],
+            |_, _| {
+                validations.set(validations.get() + 1);
+                Ok(())
+            },
+        )
+        .unwrap();
+    assert_eq!(validations.get(), 2);
+    accepted.cancellation_handle().cancel();
+    drop(accepted);
     assert!(
         source
             .prepare_comparison_study(&engine(), &[], vec![])

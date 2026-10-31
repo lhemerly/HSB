@@ -156,6 +156,18 @@ impl DigitalTwin {
         actions: &[Intervention],
         scenarios: Vec<AssumptionScenario>,
     ) -> Result<ComparisonStudyJob> {
+        self.prepare_comparison_study_validated(engine, actions, scenarios, |_, _| Ok(()))
+    }
+
+    /// Validate the shared baseline and candidate revisions once before any
+    /// scenario simulation is reserved. Validation has no persistence effect.
+    pub fn prepare_comparison_study_validated(
+        &self,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        scenarios: Vec<AssumptionScenario>,
+        validate: impl FnOnce(&AnatomyRevision, &AnatomyRevision) -> hemo_core::Result<()>,
+    ) -> Result<ComparisonStudyJob> {
         if scenarios.is_empty() || scenarios.len() > MAX_ASSUMPTION_SCENARIOS {
             return Err(Error::InvalidInput("comparison study scenario count").into());
         }
@@ -177,7 +189,7 @@ impl DigitalTwin {
             .next()
             .ok_or(Error::InvalidInput("comparison study scenario count"))?;
         let template =
-            self.prepare_comparison_with_configuration(engine, actions, first.configuration)?;
+            self.prepare_comparison_inner(engine, actions, Some(first.configuration), validate)?;
         let mut prepared = Vec::with_capacity(scenarios.len() + 1);
         for scenario in scenarios {
             prepared.push((
