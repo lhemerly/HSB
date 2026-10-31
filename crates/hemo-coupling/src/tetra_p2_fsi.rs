@@ -1485,7 +1485,7 @@ pub fn trial_step<'body, 'mesh>(
 /// structural dynamics. The old force must equal the old fluid interface load
 /// plus the supplied old external load. A separate matching-interface
 /// circulation path uses this step and supports run checkpoints; objective
-/// mortar remains unsupported for finite strain.
+/// finite-strain coupling has a separate trial API.
 pub fn trial_hyperelastic_step<'body, 'mesh>(
     interface: &SurfaceMotion<'_>,
     old_fluid: &tetra_p2::State<'_, '_>,
@@ -2028,6 +2028,12 @@ pub struct ObjectiveTrial<'i, 'm, 'body, 'mesh> {
     pub interface: ObjectiveStep<'i, 'm>,
 }
 
+/// Accepted finite-strain objective FSI state and its interface history.
+pub struct HyperelasticObjectiveTrial<'i, 'm, 'body, 'mesh> {
+    pub physical: HyperelasticStep<'body, 'mesh>,
+    pub interface: ObjectiveStep<'i, 'm>,
+}
+
 /// Limits for a standalone objective midpoint FSI step.
 #[derive(Debug, Clone, Copy)]
 pub struct ObjectiveMidpointTrialOptions {
@@ -2230,6 +2236,64 @@ pub fn trial_objective<'i, 'm, 'body, 'mesh>(
     trial_objective_inner(
         interface, previous, old_fluid, old_solid, dt, inputs, options, None, cancelled,
     )
+}
+
+/// Run one finite-strain objective FSI step, retaining the accepted transfer
+/// history for a subsequent step. This endpoint formulation uses backward Euler.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_objective<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&ObjectiveStep<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveTrialOptions,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveTrial<'i, 'm, 'body, 'mesh>> {
+    if options.fsi.time_scheme != tetra_p2::TimeScheme::BackwardEuler {
+        return Err(Error::Unsupported("objective FSI requires backward Euler"));
+    }
+    for value in [
+        options.history_displacement_tolerance_m,
+        options.history_velocity_tolerance_m_s,
+        options.old_fluid_geometry_tolerance_m,
+    ] {
+        if !value.is_finite() || value < 0. {
+            return Err(Error::InvalidInput("objective FSI history tolerance"));
+        }
+    }
+    if previous.is_some_and(|p| !p.belongs_to(interface)) {
+        return Err(Error::InvalidInput("objective step operator changed"));
+    }
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Objective(ObjectiveInterface {
+            mortar: interface,
+            limits: options.mortar,
+            step: options.step,
+            previous,
+            history_displacement_tolerance_m: options.history_displacement_tolerance_m,
+            history_velocity_tolerance_m_s: options.history_velocity_tolerance_m_s,
+            old_fluid_geometry_tolerance_m: options.old_fluid_geometry_tolerance_m,
+        }),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options.fsi,
+        None,
+        None,
+        false,
+        50,
+        cancelled,
+    )?;
+    match history {
+        Some(ObjectiveResult::Endpoint(interface)) => Ok(HyperelasticObjectiveTrial {
+            physical: HyperelasticStep { raw },
+            interface: *interface,
+        }),
+        _ => Err(Error::Numerical("missing objective interface step")),
+    }
 }
 
 /// Diagnose one objective FSI trial by observing its fixed-point iterations.

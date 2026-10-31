@@ -53,6 +53,7 @@ The output files must not already exist. This manufactured structural step
 is not the upstream pressure-driven problem, a cross-solver comparison, or
 clinical validation. The [matching-interface FSI path](hyperelastic-matching-fsi.md)
 accepts finite-strain states, and a separate matching-interface circulation
-link supports bounded runs and matching-interface checkpoints. Finite-strain
-objective mortar remains open. Broader
+link supports bounded runs and matching-interface checkpoints. A separate
+[objective-transfer trial](hyperelastic-objective-circulation.md) supports
+finite strain; managed objective runs remain open. Broader
 coupled validation and the upstream unit and pressure-gauge conventions remain open.

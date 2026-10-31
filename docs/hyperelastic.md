@@ -34,5 +34,6 @@ inputs and a nonlinear static solve. A separate
 and independent field reassembly checks. A separate [finite-strain dynamic
 state](hyperelastic-dynamics.md) supports bounded Newmark trials and a
 [standalone matching-interface FSI path](hyperelastic-matching-fsi.md).
-The objective-mortar, circulation and checkpoint paths still use the
-small-strain state. No patient-specific or clinical accuracy is claimed.
+Finite-strain matching and fixed-reference mortar circulation runs support
+checkpoints; a separate objective-interface circulation trial retains history
+between steps. Managed finite-strain objective runs remain open. No patient-specific or clinical accuracy is claimed.

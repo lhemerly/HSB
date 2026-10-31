@@ -1,13 +1,13 @@
 //! Transactional finite-strain FSI and circulation steps.
 use super::{
-    Inputs, MortarCirculationOptions, Options, SourceProfile, mesh_face_flux, mortar_work_bound,
-    pressure_jacobian_probe, pressure_line_search, validate_declared_domain,
-    validate_kinetic_port_conventions,
+    Inputs, MortarCirculationOptions, ObjectiveCirculationOptions, Options, SourceProfile,
+    mesh_face_flux, mortar_work_bound, objective_mortar_work_bound, pressure_jacobian_probe,
+    pressure_line_search, validate_declared_domain, validate_kinetic_port_conventions,
 };
 use crate::{
     Circulation,
     surface_motion::SurfaceMotion,
-    surface_overlap::CoplanarMortar,
+    surface_overlap::{CoplanarMortar, ObjectiveMortar, ObjectiveStep},
     tetra_multiscale::{Runner, validate_ports},
     tetra_p2_fsi,
 };
@@ -37,22 +37,44 @@ pub struct HyperelasticMortarOld<'s, 'body, 'mesh> {
     pub face_pressure_pa: &'s [f64],
 }
 
+/// Old finite-strain states and the accepted objective-interface history.
 #[derive(Clone, Copy)]
-enum Interface<'s> {
-    Matching(&'s SurfaceMotion<'s>),
-    Mortar(&'s CoplanarMortar<'s>, MortarCirculationOptions),
+pub struct HyperelasticObjectiveOld<'i, 's, 'body, 'mesh> {
+    pub interface: &'i ObjectiveMortar<'i>,
+    pub previous: Option<&'s ObjectiveStep<'i, 'i>>,
+    pub fluid: &'s tetra_p2::State<'s, 's>,
+    pub solid: &'s dynamics::State<'body, 'mesh>,
+    pub circulation: &'s Circulation,
+    pub face_pressure_pa: &'s [f64],
+}
+
+/// An accepted pressure-matched trial and its objective history.
+pub struct HyperelasticObjectiveTrial<'i, 'body, 'mesh> {
+    pub trial: HyperelasticTrial<'body, 'mesh>,
+    pub interface: ObjectiveStep<'i, 'i>,
 }
 
 #[derive(Clone, Copy)]
-struct OldState<'s, 'body, 'mesh> {
-    interface: Interface<'s>,
+enum Interface<'i, 's> {
+    Matching(&'s SurfaceMotion<'s>),
+    Mortar(&'s CoplanarMortar<'s>, MortarCirculationOptions),
+    Objective(
+        &'i ObjectiveMortar<'i>,
+        Option<&'s ObjectiveStep<'i, 'i>>,
+        ObjectiveCirculationOptions,
+    ),
+}
+
+#[derive(Clone, Copy)]
+struct OldState<'i, 's, 'body, 'mesh> {
+    interface: Interface<'i, 's>,
     fluid: &'s tetra_p2::State<'s, 's>,
     solid: &'s dynamics::State<'body, 'mesh>,
     circulation: &'s Circulation,
     face_pressure_pa: &'s [f64],
 }
 
-impl<'s, 'body, 'mesh> From<HyperelasticOld<'s, 'body, 'mesh>> for OldState<'s, 'body, 'mesh> {
+impl<'s, 'body, 'mesh> From<HyperelasticOld<'s, 'body, 'mesh>> for OldState<'s, 's, 'body, 'mesh> {
     fn from(old: HyperelasticOld<'s, 'body, 'mesh>) -> Self {
         Self {
             interface: Interface::Matching(old.interface),
@@ -64,7 +86,19 @@ impl<'s, 'body, 'mesh> From<HyperelasticOld<'s, 'body, 'mesh>> for OldState<'s, 
     }
 }
 
-impl<'s, 'body, 'mesh> OldState<'s, 'body, 'mesh> {
+impl<'i, 's, 'body, 'mesh> OldState<'i, 's, 'body, 'mesh> {
+    fn objective(
+        old: HyperelasticObjectiveOld<'i, 's, 'body, 'mesh>,
+        limits: ObjectiveCirculationOptions,
+    ) -> Self {
+        Self {
+            interface: Interface::Objective(old.interface, old.previous, limits),
+            fluid: old.fluid,
+            solid: old.solid,
+            circulation: old.circulation,
+            face_pressure_pa: old.face_pressure_pa,
+        }
+    }
     fn mortar(
         old: HyperelasticMortarOld<'s, 'body, 'mesh>,
         limits: MortarCirculationOptions,
@@ -110,7 +144,8 @@ impl<'body, 'mesh> HyperelasticTrial<'body, 'mesh> {
     }
 }
 
-struct Candidate<'body, 'mesh> {
+struct Candidate<'i, 'body, 'mesh> {
+    objective: Option<ObjectiveStep<'i, 'i>>,
     fsi: tetra_p2_fsi::HyperelasticStep<'body, 'mesh>,
     circulation: Circulation,
     network: NetworkAdvance,
@@ -120,8 +155,8 @@ struct Candidate<'body, 'mesh> {
     residual: Vec<f64>,
 }
 
-struct Matcher<'a, 's, 'body, 'mesh, F: Fn() -> bool> {
-    old: OldState<'s, 'body, 'mesh>,
+struct Matcher<'a, 'i, 's, 'body, 'mesh, F: Fn() -> bool> {
+    old: OldState<'i, 's, 'body, 'mesh>,
     inputs: Inputs<'s>,
     options: &'a Options,
     face_port: Vec<usize>,
@@ -129,8 +164,8 @@ struct Matcher<'a, 's, 'body, 'mesh, F: Fn() -> bool> {
     cancelled: &'a F,
     evaluations: usize,
 }
-impl<'a, 's, 'body, 'mesh, F: Fn() -> bool> Matcher<'a, 's, 'body, 'mesh, F> {
-    fn evaluate(&mut self, pressure: &[f64]) -> Result<Candidate<'body, 'mesh>> {
+impl<'a, 'i, 's, 'body, 'mesh, F: Fn() -> bool> Matcher<'a, 'i, 's, 'body, 'mesh, F> {
+    fn evaluate(&mut self, pressure: &[f64]) -> Result<Candidate<'i, 'body, 'mesh>> {
         if (self.cancelled)() {
             return Err(Error::Cancelled);
         }
@@ -152,28 +187,54 @@ impl<'a, 's, 'body, 'mesh, F: Fn() -> bool> Matcher<'a, 's, 'body, 'mesh, F> {
             old_external_solid_force_n: self.inputs.old_external_solid_force_n,
             new_external_solid_force_n: self.inputs.new_external_solid_force_n,
         };
-        let fsi = match self.old.interface {
-            Interface::Matching(interface) => tetra_p2_fsi::trial_hyperelastic_step(
-                interface,
-                self.old.fluid,
-                self.old.solid,
-                self.inputs.dt_s,
-                fsi_inputs,
-                self.options.fsi,
-                self.cancelled,
-            )?,
-            Interface::Mortar(interface, limits) => tetra_p2_fsi::trial_hyperelastic_mortar(
-                interface,
-                self.old.fluid,
-                self.old.solid,
-                self.inputs.dt_s,
-                fsi_inputs,
-                tetra_p2_fsi::MortarTrialOptions {
-                    fsi: self.options.fsi,
-                    mortar: limits.fsi,
-                },
-                self.cancelled,
-            )?,
+        let (fsi, objective) = match self.old.interface {
+            Interface::Matching(interface) => (
+                tetra_p2_fsi::trial_hyperelastic_step(
+                    interface,
+                    self.old.fluid,
+                    self.old.solid,
+                    self.inputs.dt_s,
+                    fsi_inputs,
+                    self.options.fsi,
+                    self.cancelled,
+                )?,
+                None,
+            ),
+            Interface::Mortar(interface, limits) => (
+                tetra_p2_fsi::trial_hyperelastic_mortar(
+                    interface,
+                    self.old.fluid,
+                    self.old.solid,
+                    self.inputs.dt_s,
+                    fsi_inputs,
+                    tetra_p2_fsi::MortarTrialOptions {
+                        fsi: self.options.fsi,
+                        mortar: limits.fsi,
+                    },
+                    self.cancelled,
+                )?,
+                None,
+            ),
+            Interface::Objective(interface, previous, limits) => {
+                let trial = tetra_p2_fsi::trial_hyperelastic_objective(
+                    interface,
+                    previous,
+                    self.old.fluid,
+                    self.old.solid,
+                    self.inputs.dt_s,
+                    fsi_inputs,
+                    tetra_p2_fsi::ObjectiveTrialOptions {
+                        fsi: self.options.fsi,
+                        mortar: limits.fsi,
+                        step: limits.step,
+                        history_displacement_tolerance_m: limits.history_displacement_tolerance_m,
+                        history_velocity_tolerance_m_s: limits.history_velocity_tolerance_m_s,
+                        old_fluid_geometry_tolerance_m: limits.old_fluid_geometry_tolerance_m,
+                    },
+                    self.cancelled,
+                )?;
+                (trial.physical, Some(trial.interface))
+            }
         };
         let mut port_volume = vec![0.; self.options.ports.len()];
         let mut change = vec![0.; self.options.ports.len()];
@@ -233,6 +294,7 @@ impl<'a, 's, 'body, 'mesh, F: Fn() -> bool> Matcher<'a, 's, 'body, 'mesh, F> {
             return Err(Error::Numerical("FSI circulation pressure residual"));
         }
         Ok(Candidate {
+            objective,
             fsi,
             circulation,
             network,
@@ -255,6 +317,7 @@ pub fn trial_hyperelastic<'s, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<HyperelasticTrial<'body, 'mesh>> {
     trial_hyperelastic_with_interface(old.into(), inputs, options, budget, cancelled)
+        .map(|(trial, _)| trial)
 }
 
 /// One transactional pressure-matched finite-strain trial on a fixed-reference mortar.
@@ -274,15 +337,41 @@ pub fn trial_hyperelastic_mortar<'s, 'body, 'mesh>(
         budget,
         cancelled,
     )
+    .map(|(trial, _)| trial)
 }
 
-fn trial_hyperelastic_with_interface<'s, 'body, 'mesh>(
-    old: OldState<'s, 'body, 'mesh>,
+/// One pressure-matched finite-strain trial with objective interface history.
+pub fn trial_hyperelastic_objective<'i, 's, 'body, 'mesh>(
+    old: HyperelasticObjectiveOld<'i, 's, 'body, 'mesh>,
+    inputs: Inputs<'s>,
+    options: &'s Options,
+    limits: ObjectiveCirculationOptions,
+    budget: AdvanceBudget,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveTrial<'i, 'body, 'mesh>> {
+    let (trial, interface) = trial_hyperelastic_with_interface(
+        OldState::objective(old, limits),
+        inputs,
+        options,
+        budget,
+        cancelled,
+    )?;
+    Ok(HyperelasticObjectiveTrial {
+        trial,
+        interface: interface.ok_or(Error::Numerical("missing objective circulation interface"))?,
+    })
+}
+
+fn trial_hyperelastic_with_interface<'i, 's, 'body, 'mesh>(
+    old: OldState<'i, 's, 'body, 'mesh>,
     inputs: Inputs<'s>,
     options: &'s Options,
     budget: AdvanceBudget,
     cancelled: impl Fn() -> bool,
-) -> Result<HyperelasticTrial<'body, 'mesh>> {
+) -> Result<(
+    HyperelasticTrial<'body, 'mesh>,
+    Option<ObjectiveStep<'i, 'i>>,
+)> {
     if cancelled() {
         return Err(Error::Cancelled);
     }
@@ -343,6 +432,28 @@ fn trial_hyperelastic_with_interface<'s, 'body, 'mesh>(
         let total = mortar_work_bound(
             interface,
             options.fsi.maximum_iterations,
+            options.maximum_fsi_evaluations,
+        )?;
+        if per > limits.fsi.maximum_total_mortar_work || total > limits.maximum_total_mortar_work {
+            return Err(Error::ResourceLimit("FSI circulation mortar work"));
+        }
+    }
+    if let Interface::Objective(interface, previous, limits) = old.interface {
+        if options.fsi.time_scheme != tetra_p2::TimeScheme::BackwardEuler {
+            return Err(Error::Unsupported("objective FSI requires backward Euler"));
+        }
+        if previous.is_some_and(|p| !p.belongs_to(interface)) {
+            return Err(Error::InvalidInput("objective step operator changed"));
+        }
+        let per = tetra_p2_fsi::objective_mortar_work_bound(
+            interface,
+            options.fsi.maximum_iterations,
+            limits.step.maximum_total_work,
+        )?;
+        let total = objective_mortar_work_bound(
+            interface,
+            options.fsi.maximum_iterations,
+            limits.step.maximum_total_work,
             options.maximum_fsi_evaluations,
         )?;
         if per > limits.fsi.maximum_total_mortar_work || total > limits.maximum_total_mortar_work {
@@ -480,22 +591,25 @@ fn trial_hyperelastic_with_interface<'s, 'body, 'mesh>(
     if cancelled() {
         return Err(Error::Cancelled);
     }
-    Ok(HyperelasticTrial {
-        fsi: current.fsi,
-        circulation: current.circulation,
-        network: current.network,
-        port_pressures_pa: p,
-        port_relative_volumes_m3: current.port_volume,
-        port_source_start_m3_s: current.source_start,
-        port_source_end_m3_s: current.source_end,
-        maximum_pressure_residual_pa: pressure_residual,
-        circuit_source_residual_m3: source_residual,
-        total_volume_change_m3: total_change,
-        pressure_updates: updates,
-        pressure_nonlinear_backtracks: nonlinear_backtracks,
-        fsi_evaluations: matcher.evaluations,
-        network_evaluations: matcher.runner.evaluations,
-        network_steps: matcher.runner.steps,
-        network_attempts: matcher.runner.attempts,
-    })
+    Ok((
+        HyperelasticTrial {
+            fsi: current.fsi,
+            circulation: current.circulation,
+            network: current.network,
+            port_pressures_pa: p,
+            port_relative_volumes_m3: current.port_volume,
+            port_source_start_m3_s: current.source_start,
+            port_source_end_m3_s: current.source_end,
+            maximum_pressure_residual_pa: pressure_residual,
+            circuit_source_residual_m3: source_residual,
+            total_volume_change_m3: total_change,
+            pressure_updates: updates,
+            pressure_nonlinear_backtracks: nonlinear_backtracks,
+            fsi_evaluations: matcher.evaluations,
+            network_evaluations: matcher.runner.evaluations,
+            network_steps: matcher.runner.steps,
+            network_attempts: matcher.runner.attempts,
+        },
+        current.objective,
+    ))
 }

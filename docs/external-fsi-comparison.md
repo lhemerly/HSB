@@ -12,9 +12,9 @@ mesh-motion equation and an svZeroDSolver interface. Heart's current
 It supports small-strain dynamics and a newer [finite-strain
 matching-interface path](hyperelastic-matching-fsi.md), including a
 [circulation link with bounded runs and owned retries](hyperelastic-circulation.md).
-Finite-strain objective-mortar remains open; matching-interface circulation
-runs support checkpoints, and fixed-reference nonmatching mortar runs are
-available.
+Finite-strain matching and fixed-reference mortar circulation runs support
+checkpoints; a separate objective-interface trial retains history. Managed
+finite-strain objective runs remain open.
 Those differences are design choices to evaluate, not proof that either
 implementation solves the other's problem.
 svMultiPhysics also has a

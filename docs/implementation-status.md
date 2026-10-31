@@ -14,7 +14,9 @@ continuation and conservatively budgeted owned retries. A [structural checkpoint
 supports finite-strain state restart, and [matching-interface circulation checkpoints](hyperelastic-circulation-checkpoint.md)
 retain coupled state and retry reservations. [Fixed-reference mortar runs](hyperelastic-mortar-circulation.md) connect
 nonmatching finite-strain FSI meshes to circulation, with aggregate work and
-retry accounting and checkpoints. Objective transfer remains open.
+retry accounting and checkpoints. A separate [objective-transfer trial](hyperelastic-objective-circulation.md)
+retains finite-strain interface history; managed objective runs, midpoint and
+checkpoints remain open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled
