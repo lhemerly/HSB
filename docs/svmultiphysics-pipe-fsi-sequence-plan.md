@@ -55,11 +55,29 @@ Independent [solid and interface](evidence/svmultiphysics-pipe-sequence-step-001
 and [fluid momentum](evidence/svmultiphysics-pipe-sequence-step-001-momentum-audit.json)
 checks passed. The complete [compressed first-step trace](evidence/svmultiphysics-pipe-sequence-step-001-trace.json.gz)
 and [receipt](evidence/svmultiphysics-pipe-sequence-step-001-result.json) are
-available for review. The sequence has not yet completed; no later step or
-cross-solver agreement is implied by this result. The independent momentum
+available for review. The independent momentum
 check reconstructs the first step's quadratic mesh velocity from its zero
 initial state. These frozen probe binaries did not record mesh velocities for
 later steps.
+
+## Observed second step
+
+The solver accepted the second step at iteration 44 with displacement residual
+`1.3133308919555109e-9`, below its relative-tolerance-based limit of about
+`2.015419179e-9`. The independent coupled auditor rejected the trace because
+the predeclared absolute limit is `1e-9`; this limit was not changed after the
+run. The independent [boundary flux check](evidence/svmultiphysics-pipe-sequence-step-002-flux-audit.json)
+passed. The [trace](evidence/svmultiphysics-pipe-sequence-step-002-trace.json.gz)
+and [result receipt](evidence/svmultiphysics-pipe-sequence-step-002-result.json)
+preserve the outcome. A successful solver step or flux check does not make the
+coupled audit pass; the full sequence remains independently unverified.
+
+The old probe did not record its mesh velocities. An experimental reconstruction
+script solves the old-mesh harmonic extension from the recorded structural
+velocity under this probe's boundary assumptions. Its small affine and dense
+reference tests pass, but the nonzero full-mesh reconstruction has not yet been
+compared with a recorded velocity from the solver. It is not currently used to
+certify the second step's fluid momentum.
 
 For each fully written step, an additional independent flux audit is available:
 
