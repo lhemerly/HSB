@@ -4,7 +4,9 @@ use dicom_pixeldata::PixelDecoder;
 use hemo_core::{Error, Result};
 use hemo_io::{
     Limits,
-    dicom::{DicomSeriesParser, Modality, NativeDicomParser, VoxelVolume},
+    dicom::{
+        DicomSeriesParser, Modality, NativeDicomParser, PhotometricInterpretation, VoxelVolume,
+    },
 };
 use serde::Serialize;
 use std::io::Cursor;
@@ -22,6 +24,7 @@ struct ViewerData {
     axes_m: Option<[[f64; 3]; 3]>,
     spatial_geometry_known: bool,
     modality: &'static str,
+    invert_grayscale: bool,
     value_min: f32,
     value_max: f32,
     pixel_encoding: &'static str,
@@ -54,6 +57,7 @@ fn render_volume(volume: &VoxelVolume) -> Result<Zeroizing<String>> {
         volume.dimensions(),
         Some(axes_m),
         volume.modality(),
+        volume.photometric_interpretation() == PhotometricInterpretation::Monochrome1,
         volume.voxels(),
     )
 }
@@ -93,9 +97,11 @@ fn render_unoriented_frames(input: &[u8], limits: Limits) -> Result<Zeroizing<St
         .map_err(|_| Error::InvalidInput("missing DICOM photometric interpretation"))?
         .to_str()
         .map_err(|_| Error::InvalidInput("invalid DICOM photometric interpretation"))?;
-    if !matches!(photometric.trim(), "MONOCHROME1" | "MONOCHROME2") {
-        return Err(Error::Unsupported("viewer accepts monochrome images"));
-    }
+    let invert_grayscale = match photometric.trim() {
+        "MONOCHROME1" => true,
+        "MONOCHROME2" => false,
+        _ => return Err(Error::Unsupported("viewer accepts monochrome images")),
+    };
     let dimensions = [
         number("Columns")? as usize,
         number("Rows")? as usize,
@@ -134,13 +140,14 @@ fn render_unoriented_frames(input: &[u8], limits: Limits) -> Result<Zeroizing<St
     if pixels.len() != count {
         return Err(Error::InvalidInput("invalid DICOM pixel count"));
     }
-    render_pixels(dimensions, None, modality, &pixels)
+    render_pixels(dimensions, None, modality, invert_grayscale, &pixels)
 }
 
 fn render_pixels(
     original_dimensions: [usize; 3],
     original_axes: Option<[[f64; 3]; 3]>,
     modality: Modality,
+    invert_grayscale: bool,
     voxels: &[f32],
 ) -> Result<Zeroizing<String>> {
     if original_dimensions.contains(&0)
@@ -225,6 +232,7 @@ fn render_pixels(
             Modality::Ct => "CT",
             Modality::Mr => "MR",
         },
+        invert_grayscale,
         value_min,
         value_max,
         pixel_encoding: if integer_pixels { "i16_le" } else { "f32_le" },
@@ -258,7 +266,7 @@ mod tests {
     fn full_resolution_integer_pixels_and_fractional_values_are_preserved() {
         let mut source = vec![42.0; 512 * 512 * 2];
         source[0] = -1024.0;
-        let result = render_pixels([512, 512, 2], None, Modality::Ct, &source).unwrap();
+        let result = render_pixels([512, 512, 2], None, Modality::Ct, false, &source).unwrap();
         let payload = data(&result);
         assert_eq!(payload["dimensions"], serde_json::json!([512, 512, 2]));
         assert_eq!(payload["stride"], serde_json::json!([1, 1, 1]));
@@ -270,7 +278,7 @@ mod tests {
         assert_eq!(bytes.len(), source.len() * 2);
 
         let fractional = [-0.0f32, 1.25, -32769.0];
-        let result = render_pixels([3, 1, 1], None, Modality::Mr, &fractional).unwrap();
+        let result = render_pixels([3, 1, 1], None, Modality::Mr, false, &fractional).unwrap();
         let payload = data(&result);
         assert_eq!(payload["pixel_encoding"], "f32_le");
         let bytes = STANDARD

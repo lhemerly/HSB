@@ -44,6 +44,7 @@
         <label>Slice <input id="slice-index" type="range" min="0" value="0"><span id="slice-label"></span></label>
         <label>Window low <input id="low" type="number" step="1"></label>
         <label>Window high <input id="high" type="number" step="1"></label>
+        <label>Invert grayscale <input id="invert" type="checkbox"></label>
       </div>
       <div class="viewport"><canvas id="slice"></canvas></div>
       <p class="hint">Planes follow the image voxel axes, not anatomical labels. Use the slider to move through the scan.</p>
@@ -76,6 +77,7 @@
     const status = text => $('status').textContent = text;
     $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')} · stride ${data.stride.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
     const low = $('low'), high = $('high');
+    $('invert').checked = data.invert_grayscale;
     low.value = data.modality === 'CT' ? Math.max(data.value_min, -200) : data.value_min;
     high.value = data.modality === 'CT' ? Math.min(data.value_max, 400) : data.value_max;
     if (+high.value <= +low.value) { low.value = data.value_min; high.value = data.value_max === data.value_min ? data.value_min + 1 : data.value_max; }
@@ -90,7 +92,8 @@
       if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status('Window high must be greater than window low.'); return; }
       for (let y = 0; y < slice.height; y++) for (let x = 0; x < slice.width; x++) {
         const p = [0,0,0]; p[axis] = idx; p[a] = x; p[b] = y;
-        const v = Math.max(0, Math.min(255, Math.round(255 * (at(...p) - lo) / (hi - lo))));
+        let v = Math.max(0, Math.min(255, Math.round(255 * (at(...p) - lo) / (hi - lo))));
+        if ($('invert').checked) v = 255 - v;
         const k = 4 * (x + slice.width * y); image.data[k] = image.data[k+1] = image.data[k+2] = v; image.data[k+3] = 255;
       }
       ctx.putImageData(image, 0, 0);
@@ -102,7 +105,7 @@
     }
     function setAxis() { const axis = +$('axis').value; $('slice-index').max = d[axis] - 1; $('slice-index').value = Math.floor((d[axis]-1)/2); drawSlice(); }
     $('axis').addEventListener('change', setAxis); $('slice-index').addEventListener('input', drawSlice);
-    low.addEventListener('change', drawSlice); high.addEventListener('change', drawSlice); setAxis();
+    low.addEventListener('change', drawSlice); high.addEventListener('change', drawSlice); $('invert').addEventListener('change', drawSlice); setAxis();
 
     if (!data.spatial_geometry_known) {
       $('axis').disabled = true; $('update').disabled = true; $('threshold').disabled = true;

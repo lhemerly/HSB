@@ -91,6 +91,51 @@ fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
 }
 
 #[test]
+fn monochrome_polarity_is_preserved_without_changing_voxels() {
+    use hemo_io::dicom::{DicomSeriesParser, NativeDicomParser, PhotometricInterpretation};
+    let normal = demo::demo_images();
+    let inverted: Vec<Vec<u8>> = normal
+        .iter()
+        .map(|image| {
+            let mut changed = image.clone();
+            let position = changed
+                .windows(11)
+                .position(|v| v == b"MONOCHROME2")
+                .unwrap();
+            changed[position + 10] = b'1';
+            changed
+        })
+        .collect();
+    let a: Vec<_> = normal.iter().map(Vec::as_slice).collect();
+    let b: Vec<_> = inverted.iter().map(Vec::as_slice).collect();
+    let normal_data = payload(&hemo_viewer::render(&a, Limits::default()).unwrap());
+    let inverse_data = payload(&hemo_viewer::render(&b, Limits::default()).unwrap());
+    assert_eq!(normal_data["invert_grayscale"], false);
+    assert_eq!(inverse_data["invert_grayscale"], true);
+    assert_eq!(normal_data["pixels_base64"], inverse_data["pixels_base64"]);
+    let volume = NativeDicomParser
+        .parse_series(&b, Limits::default())
+        .unwrap();
+    assert_eq!(
+        volume.photometric_interpretation(),
+        PhotometricInterpretation::Monochrome1
+    );
+
+    let mut mixed = b.clone();
+    mixed[0] = a[0];
+    assert!(hemo_viewer::render(&mixed, Limits::default()).is_err());
+
+    let mut fallback = inverted[0].clone();
+    let tag = [0x20, 0, 0x37, 0];
+    let offset = fallback.windows(4).position(|v| v == tag).unwrap();
+    let length = u16::from_le_bytes([fallback[offset + 6], fallback[offset + 7]]) as usize;
+    fallback.drain(offset..offset + 8 + length);
+    let fallback_data = payload(&hemo_viewer::render(&[&fallback], Limits::default()).unwrap());
+    assert_eq!(fallback_data["invert_grayscale"], true);
+    assert_eq!(fallback_data["spatial_geometry_known"], false);
+}
+
+#[test]
 fn cli_loads_directory_and_refuses_to_overwrite() {
     let dir = tempfile::tempdir().unwrap();
     let input = dir.path().join("series");

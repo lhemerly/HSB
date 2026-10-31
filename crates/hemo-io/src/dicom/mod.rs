@@ -24,6 +24,13 @@ pub enum Modality {
     Mr,
 }
 
+/// DICOM grayscale display polarity; voxel values remain modality-rescaled.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PhotometricInterpretation {
+    Monochrome1,
+    Monochrome2,
+}
+
 /// Raw images are intentionally not serializable. Axis vectors encode the
 /// full voxel-to-patient affine in metres, including regular gantry tilt.
 pub struct VoxelVolume {
@@ -32,6 +39,7 @@ pub struct VoxelVolume {
     voxel_axes_m: [Vector3<f64>; 3],
     voxels: Zeroizing<Vec<f32>>,
     modality: Modality,
+    photometric: PhotometricInterpretation,
 }
 impl VoxelVolume {
     pub fn dimensions(&self) -> [usize; 3] {
@@ -49,6 +57,9 @@ impl VoxelVolume {
     }
     pub fn modality(&self) -> Modality {
         self.modality
+    }
+    pub fn photometric_interpretation(&self) -> PhotometricInterpretation {
+        self.photometric
     }
     /// Borrow physical voxel intensities for geometry algorithms without copying
     /// image data or carrying DICOM metadata across the module boundary.
@@ -85,6 +96,7 @@ struct Identity {
     reference: Vec<u8>,
     modality: Modality,
     dimensions: [usize; 2],
+    photometric: PhotometricInterpretation,
 }
 
 impl DicomSeriesParser for NativeDicomParser {
@@ -189,17 +201,24 @@ impl DicomSeriesParser for NativeDicomParser {
             if rows == 0 || columns == 0 {
                 return Err(malformed());
             }
+            let photometric = match text(&elements, (0x0028, 0x0004))? {
+                "MONOCHROME1" => PhotometricInterpretation::Monochrome1,
+                "MONOCHROME2" => PhotometricInterpretation::Monochrome2,
+                _ => return Err(Error::Unsupported("DICOM color pixels")),
+            };
             let current = Identity {
                 series: uid(&elements, (0x0020, 0x000e))?,
                 reference: uid(&elements, (0x0020, 0x0052))?,
                 modality,
                 dimensions: [columns, rows],
+                photometric,
             };
             if let Some(expected) = &identity {
                 if expected.series != current.series
                     || expected.reference != current.reference
                     || expected.modality != current.modality
                     || expected.dimensions != current.dimensions
+                    || expected.photometric != current.photometric
                 {
                     return Err(Error::InvalidInput(
                         "DICOM instances do not form one spatial image series",
@@ -208,12 +227,7 @@ impl DicomSeriesParser for NativeDicomParser {
             } else {
                 identity = Some(current);
             }
-            if us(&elements, (0x0028, 0x0002), syntax.endian)? != 1
-                || !matches!(
-                    text(&elements, (0x0028, 0x0004))?,
-                    "MONOCHROME1" | "MONOCHROME2"
-                )
-            {
+            if us(&elements, (0x0028, 0x0002), syntax.endian)? != 1 {
                 return Err(Error::Unsupported("DICOM color pixels"));
             }
             if elements.contains_key(&(0x0028, 0x3000)) {
@@ -507,6 +521,7 @@ impl DicomSeriesParser for NativeDicomParser {
             voxel_axes_m: [x, y, z],
             voxels,
             modality: identity.modality,
+            photometric: identity.photometric,
         })
     }
 }
