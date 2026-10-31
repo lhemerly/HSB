@@ -1,0 +1,7 @@
+# Objective midpoint fluid algebraic-tolerance follow-up
+
+This separate sensitivity study repeats the `tight-100` coupling case from the [tolerance follow-up](objective-midpoint-tolerance-plan.md), using the same geometry, pressure ramp, timesteps, coupling limits, other solver options, and work caps. The only changed setting is the fluid sparse solver's relative true-residual target, tightened from 1e-11 to 1e-13. The P2 acceptance limit for relative algebraic residual remains 1e-10. All five 1, 2, 4, 8, and 16-step runs must finish and satisfy the existing power, wall and FSI limits; a rejected solve is a failed study, not a result to discard.
+
+For each of the four endpoint fields, apply the unchanged 0.8 adjacent-difference refinement gate. At each timestep compare the tighter-solver endpoint with the saved tight-100 endpoint. At 16 steps the algebraic sensitivity gate passes when that matched difference is no more than one quarter of the tighter-solver difference between 8 and 16 steps, provided the latter is nonzero. Report the solver residuals and iterations, all differences, ratios and gate outcomes regardless of whether they pass.
+
+The saved baseline source and data are frozen before this run. This is a diagnostic of one solver tolerance in one synthetic fixed-grid startup; it does not change earlier failures, prove a cause, establish exact temporal order or validate anatomy or clinical performance.

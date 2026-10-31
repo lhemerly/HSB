@@ -19,6 +19,7 @@ broader convergence and physical validation remain open.
 
 A [fixed-grid midpoint timestep study](objective-midpoint-temporal.md) completed all cases but failed its fluid velocity and pressure refinement gates; structural displacement and velocity passed. The cause remains under investigation.
 A [coupling-tolerance follow-up](objective-midpoint-tolerance.md) passes the fluid velocity gate at tighter limits, but pressure refinement and pressure sensitivity still fail.
+A [fluid algebraic-tolerance follow-up](objective-midpoint-algebraic.md) finds pressure refinement still fails after tightening the sparse residual target; the matched endpoint is nearly unchanged in this fixture.
 
 A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
 substantial accumulated collision and port contributions in the failed N=16
