@@ -8,6 +8,18 @@ import sys
 import tempfile
 
 
+def nonlinear_trace(data):
+    data.update(coupling_method='multisecant_nonlinear_80', maximum_iterations=80,
+                fluid_mode='nonlinear', warm_start=False, nonlinear_maximum_solves=10,
+                nonlinear_absolute_defect=1e-15, nonlinear_relative_defect=1e-6,
+                maximum_sparse_work=80_000_000_000_000,
+                maximum_structural_cell_applications=16_000_000_000,
+                maximum_harmonic_cell_applications=8_100_000_000,
+                maximum_total_jacobian_subintervals=80_000_000)
+    data['diagnostics'].update(nonlinear_solves=3, nonlinear_defect=1e-9, nonlinear_scale=0.01)
+    return data
+
+
 def main():
     edges = {(0, 1): 4, (0, 2): 5, (0, 3): 6, (1, 2): 7, (1, 3): 8, (2, 3): 9}
     faces = []
@@ -74,6 +86,25 @@ def main():
             if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
             print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80') else ' rejected'))
+        for name in ('valid', 'wrong_mode', 'warm', 'bad_budget', 'too_many_solves', 'negative_defect',
+                     'excess_defect', 'nonfinite_defect', 'bad_scale', 'changed_tolerance'):
+            data = nonlinear_trace(copy.deepcopy(trace))
+            if name == 'wrong_mode': data['fluid_mode'] = 'stokes'
+            if name == 'warm': data['warm_start'] = True
+            if name == 'bad_budget': data['nonlinear_maximum_solves'] = 9
+            if name == 'too_many_solves': data['diagnostics']['nonlinear_solves'] = 11
+            if name == 'negative_defect': data['diagnostics']['nonlinear_defect'] = -1e-9
+            if name == 'excess_defect': data['diagnostics']['nonlinear_defect'] = 1e-7
+            if name == 'nonfinite_defect': data['diagnostics']['nonlinear_defect'] = float('nan')
+            if name == 'bad_scale': data['diagnostics']['nonlinear_scale'] = -1
+            if name == 'changed_tolerance': data['nonlinear_relative_defect'] = 1e-4
+            path = directory / ('nonlinear-'+name+'.json')
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('nonlinear-'+name+'-audit.json'))],
+                                    capture_output=True, text=True, check=False)
+            if (result.returncode == 0) != (name == 'valid'):
+                raise RuntimeError('nonlinear '+name+': '+result.stderr)
+            print('nonlinear_'+name+(' accepted' if name == 'valid' else ' rejected'))
         previous_path = directory / 'sequence-previous.json'
         previous = copy.deepcopy(trace)
         previous['step_index'] = 1
@@ -163,6 +194,27 @@ def main():
         if summary['checks_passed'] is not True or len(summary['steps']) != 5:
             raise RuntimeError('five-step sequence summary mismatch')
         print('five_step_sequence accepted')
+        for index in range(1, 6):
+            path = sequence_directory/f'step-{index:03}.json'
+            path.write_text(json.dumps(nonlinear_trace(json.loads(path.read_text()))))
+        manifest['fluid_mode'] = 'nonlinear'
+        manifest_path.write_text(json.dumps(manifest))
+        nonlinear_dir = directory/'nonlinear-sequence-audit-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(nonlinear_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or json.loads((nonlinear_dir/'summary.json').read_text()).get('fluid_mode') != 'nonlinear':
+            raise RuntimeError('nonlinear five-step sequence: '+result.stderr)
+        print('nonlinear_five_step_sequence accepted')
+        manifest['fluid_mode'] = 'stokes'
+        manifest_path.write_text(json.dumps(manifest))
+        mismatch_dir = directory/'nonlinear-sequence-audit-mismatch'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(mismatch_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (mismatch_dir/'summary.json').exists():
+            raise RuntimeError('manifest fluid mode mismatch accepted')
+        print('nonlinear_manifest_mismatch rejected')
+        manifest['fluid_mode'] = 'nonlinear'
+        manifest_path.write_text(json.dumps(manifest))
         broken = sequence_directory/'step-004.json'
         data = json.loads(broken.read_text())
         data['old_fluid_momentum_residual'][0][0] += 1e-8

@@ -25,6 +25,9 @@ def main():
             or manifest.get('physical_units_verified') is not False
             or manifest.get('external_solver_comparison') is not False):
         raise ValueError('invalid or incomplete sequence manifest')
+    fluid_mode = manifest.get('fluid_mode', 'stokes')
+    if fluid_mode not in ('stokes', 'nonlinear'):
+        raise ValueError('invalid sequence fluid mode')
     args.new_audit_directory.mkdir(exist_ok=False)
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     previous = None
@@ -42,6 +45,8 @@ def main():
         trace_hash = digest(trace)
         if record.get('checks_passed') is not True or record.get('trace_sha256') != trace_hash:
             raise ValueError('step audit result mismatch')
+        if record.get('fluid_mode', 'stokes') != fluid_mode:
+            raise ValueError('step and manifest fluid modes differ')
         if previous is not None and record.get('previous_trace_sha256') != digest(previous):
             raise ValueError('previous trace digest mismatch')
         reports.append({'step':index, 'trace_sha256':trace_hash, 'audit_sha256':digest(audit)})
@@ -50,6 +55,8 @@ def main():
                'checks_passed':True, 'manifest_sha256':digest(manifest_path), 'steps':reports,
                'limitations':'Solid and interface reassembly and recorded state continuity only; fluid PDE, physical units and upstream equivalence are not independently established.',
                'physical_units_verified':False, 'external_solver_comparison':False, 'clinical_validation':False}
+    if fluid_mode == 'nonlinear':
+        summary['fluid_mode'] = fluid_mode
     with (args.new_audit_directory / 'summary.json').open('x') as out:
         json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')

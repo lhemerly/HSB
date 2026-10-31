@@ -24,9 +24,22 @@ def main():
             or d.get('dt') != 1e-4 or d.get('density') != 1.0
             or d.get('young_modulus') != 1e7 or d.get('poisson_ratio') != 0.3):
         raise ValueError('unexpected probe configuration or incomplete trace')
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80}.get(d.get('coupling_method'))
+    nonlinear = d.get('coupling_method') == 'multisecant_nonlinear_80'
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_nonlinear_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
+    if nonlinear:
+        if (d.get('fluid_mode') != 'nonlinear' or d.get('warm_start') is not False
+                or d.get('nonlinear_maximum_solves') != 10
+                or d.get('nonlinear_absolute_defect') != 1e-15
+                or d.get('nonlinear_relative_defect') != 1e-6
+                or d.get('maximum_sparse_work') != 80_000_000_000_000
+                or d.get('maximum_structural_cell_applications') != 16_000_000_000
+                or d.get('maximum_harmonic_cell_applications') != 8_100_000_000
+                or d.get('maximum_total_jacobian_subintervals') != 80_000_000):
+            raise ValueError('unexpected nonlinear fluid configuration')
+    elif d.get('fluid_mode', 'stokes') != 'stokes':
+        raise ValueError('unexpected fluid mode')
     step_index = d.get('step_index', 1)
     if type(step_index) is not int or not 1 <= step_index <= 5:
         raise ValueError('invalid sequence step')
@@ -82,7 +95,10 @@ def main():
                     'fluid_vertices', 'fluid_cells', 'fluid_nodes', 'solid_points', 'solid_cells', 'fixed_dofs',
                     'fixed_dof_count', 'lumped_mass', 'interface_faces', 'interface_faces_count',
                     'coupling_method', 'maximum_iterations', 'warm_start', 'fluid_sparse_relative_tolerance',
-                    'fluid_reference_points'):
+                    'fluid_reference_points', 'fluid_mode', 'nonlinear_maximum_solves',
+                    'nonlinear_absolute_defect', 'nonlinear_relative_defect', 'maximum_sparse_work',
+                    'maximum_structural_cell_applications', 'maximum_harmonic_cell_applications',
+                    'maximum_total_jacobian_subintervals'):
             if previous.get(key) != d.get(key):
                 raise ValueError('previous trace configuration mismatch')
         old = tuple(vector(d[name], (n, 3)) for name in old_names)
@@ -144,6 +160,13 @@ def main():
     v_max = float(np.max(np.abs(fluid)))
     force_max = float(np.max(np.abs(force)))
     diag = d['diagnostics']
+    if nonlinear:
+        defect, scale, solves = diag.get('nonlinear_defect'), diag.get('nonlinear_scale'), diag.get('nonlinear_solves')
+        if (type(solves) is not int or not 1 <= solves <= 10
+                or type(defect) not in (int, float) or type(scale) not in (int, float)
+                or not np.isfinite([defect, scale]).all() or scale < 0 or defect < 0
+                or defect > 1e-15 + 1e-6*scale):
+            raise ValueError('nonlinear fluid convergence gate failed')
     numeric = [diag[k] for k in ('displacement_residual', 'pressure_iteration_change', 'wall_velocity_mismatch',
         'solid_energy_residual', 'interface_power_residual', 'energy_balance_residual', 'energy_balance_scale',
         'minimum_mesh_jacobian_ratio', 'fluid_algebraic_residual')]
@@ -168,6 +191,11 @@ def main():
     if previous_sha is not None:
         report['step_index'] = step_index
         report['previous_trace_sha256'] = previous_sha
+    if nonlinear:
+        report['fluid_mode'] = 'nonlinear'
+        report['nonlinear_solve_count'] = solves
+        report['reported_nonlinear_defect'] = defect
+        report['reported_nonlinear_scale'] = scale
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')
