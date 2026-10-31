@@ -7,7 +7,9 @@ handles the fluid and solid domains separately: their reference meshes have
 one-to-one float32 coordinate matches and the complete unordered hexahedral
 cell connectivity in each domain. The [independent audit](evidence/svmultiphysics-pipe-reference-nodes-audit.json)
 also verifies every exported velocity, pressure and displacement value;
-five deliberately corrupted mappings or fields were rejected.
+seven deliberately corrupted mappings, fields or hashes were rejected. Preparation and
+audit share the same VTU decoder; the audit rechecks the domain mapping and
+connectivity separately. Both require the pinned source and converted mesh hashes.
 
 The [compressed mapping](evidence/svmultiphysics-pipe-reference-nodes.json.gz)
 contains the original node order, reference indices, coordinates and field

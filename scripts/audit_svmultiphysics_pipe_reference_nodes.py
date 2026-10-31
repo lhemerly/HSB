@@ -10,6 +10,11 @@ import numpy as np
 from audit_svmultiphysics_pipe_tetra import read_output
 from vtk_inline_reference import InlineVtk
 
+SOURCE_SHA = {'fluid':'bff21b54094fe528e6f7cd9b57dafc5863b530e112e08f8a62a04431ec14a7a3',
+              'solid':'2527472b08ece18c95175c0661ca838f90ac8b97406d0c1c77459e94df620fe7'}
+TETRA_SHA = {'fluid':'96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a',
+             'solid':'ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e'}
+
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -42,7 +47,8 @@ def main():
         block = data['domains'][name]
         original_path = args.source/'mesh'/name/'mesh-complete.mesh.vtu'
         converted_path = args.tetra/(name+'.vtu')
-        if sha(original_path) != block['source_mesh_sha256'] or sha(converted_path) != block['converted_mesh_sha256']:
+        if (sha(original_path) != SOURCE_SHA[name] or sha(converted_path) != TETRA_SHA[name]
+                or block['source_mesh_sha256'] != SOURCE_SHA[name] or block['converted_mesh_sha256'] != TETRA_SHA[name]):
             raise ValueError('source or converted mesh hash mismatch')
         original = InlineVtk(original_path.read_bytes())
         original_points = original.array('Points').astype(float)

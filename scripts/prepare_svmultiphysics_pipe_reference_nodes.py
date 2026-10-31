@@ -11,6 +11,10 @@ from audit_svmultiphysics_pipe_tetra import read_output
 from vtk_inline_reference import InlineVtk
 
 REFERENCE_SHA = 'b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266'
+SOURCE_SHA = {'fluid':'bff21b54094fe528e6f7cd9b57dafc5863b530e112e08f8a62a04431ec14a7a3',
+              'solid':'2527472b08ece18c95175c0661ca838f90ac8b97406d0c1c77459e94df620fe7'}
+TETRA_SHA = {'fluid':'96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a',
+             'solid':'ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e'}
 FIELDS = ('Velocity', 'Pressure', 'FS_Displacement', 'Displacement')
 
 
@@ -50,6 +54,8 @@ def main():
     for name, domain_id, mesh_id, expected_cells, expected_points in (
             ('fluid',1,0,1600,1869), ('solid',2,1,320,672)):
         source_path = args.source / 'mesh' / name / 'mesh-complete.mesh.vtu'
+        if digest(source_path) != SOURCE_SHA[name] or digest(args.tetra/(name+'.vtu')) != TETRA_SHA[name]:
+            raise ValueError('source or converted mesh does not match pinned geometry')
         source = InlineVtk(source_path.read_bytes())
         points = source.array('Points').astype(float)
         original_cells = source.array('Cells','connectivity').astype(np.int64).reshape(-1,8)

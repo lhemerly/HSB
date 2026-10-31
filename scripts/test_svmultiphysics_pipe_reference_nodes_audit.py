@@ -19,13 +19,15 @@ def main():
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_reference_nodes.py')
     with tempfile.TemporaryDirectory(prefix='heart-reference-nodes-') as temporary:
         root = Path(temporary)
-        for name in ('mapping', 'pressure', 'displacement', 'geometry', 'provenance'):
+        for name in ('mapping', 'pressure', 'displacement', 'geometry', 'provenance', 'source_mesh_hash', 'converted_mesh_hash'):
             data = copy.deepcopy(original)
             if name == 'mapping': data['domains']['fluid']['reference_indices'][0] = data['domains']['solid']['reference_indices'][0]
             if name == 'pressure': data['domains']['fluid']['fields']['Pressure'][0] += 1
             if name == 'displacement': data['domains']['solid']['fields']['FS_Displacement'][0][0] += 1
             if name == 'geometry': data['domains']['fluid']['points'][0][0] += 1
             if name == 'provenance': data['reference_sha256'] = '0'*64
+            if name == 'source_mesh_hash': data['domains']['fluid']['source_mesh_sha256'] = '0'*64
+            if name == 'converted_mesh_hash': data['domains']['solid']['converted_mesh_sha256'] = '0'*64
             path = root/(name+'.json')
             path.write_text(json.dumps(data))
             result = subprocess.run([sys.executable,str(auditor),str(args.source),str(args.tetra),
