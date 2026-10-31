@@ -10,7 +10,7 @@ use hemo_core::{
 };
 use hemo_solver_1d::{
     Boundary, CellState, Tube,
-    network::{Network, NetworkNode, NetworkSegment, SpatialScheme},
+    network::{Network, NetworkNode, NetworkOptions, NetworkSegment, SpatialScheme},
 };
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -26,6 +26,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("minmod") => SpatialScheme::LimitedFiniteVolume,
         Some("mc") => SpatialScheme::MonotonizedCentral,
         _ => return Err("scheme must be maccormack, minmod or mc".into()),
+    };
+    let cfl = match std::env::args().nth(3).as_deref() {
+        None | Some("0.5") => 0.5,
+        Some("0.25") => 0.25,
+        Some("0.125") => 0.125,
+        Some("0.0625") => 0.0625,
+        _ => return Err("CFL limit must be 0.5, 0.25, 0.125 or 0.0625".into()),
     };
     let tube = Tube::new(
         Length::new::<meter>(0.1),
@@ -54,7 +61,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 initial_capacitor_pressure: Pressure::new::<pascal>(0.),
             },
         ],
-        Default::default(),
+        NetworkOptions {
+            cfl,
+            ..Default::default()
+        },
     )?
     .with_spatial_scheme(scheme)?;
     let inlet = |_: usize, t: f64| {
@@ -84,6 +94,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         SpatialScheme::MacCormack => {}
         SpatialScheme::LimitedFiniteVolume => output["spatial_scheme"] = "minmod".into(),
         SpatialScheme::MonotonizedCentral => output["spatial_scheme"] = "mc".into(),
+    }
+    if cfl != 0.5 {
+        output["cfl_limit"] = cfl.into();
     }
     println!("{output}");
     Ok(())

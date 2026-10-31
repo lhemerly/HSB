@@ -38,3 +38,5 @@ python3 scripts/audit_svoned_pulse_space_400.py "$OUT/n200-12800" "$OUT/n200-256
 ```
 
 Both auditors write reports before returning nonzero for the observed pressure failures. The separate [alternative-scheme study](svoned-pulse-heart-scheme-plan.md) retains those failures while checking two existing opt-in methods.
+
+A separate [CFL sensitivity study](svoned-pulse-heart-cfl-plan.md) examines the effect of time-step limits at fixed meshes; its reduced-CFL spatial gates also fail.
