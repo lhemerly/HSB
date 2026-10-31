@@ -25,8 +25,9 @@ work and, when an admitted attempt fails, return the unchanged physical state
 with a conservative reservation deducted from subsequent work limits. These
 reservations are bounds, not measurements. Borrowed continuation failures do
 not charge work, so callers using those APIs must bound retries separately.
-Finite-strain mortar, objective-interface history and checkpoint integration
-remain open. This research path is
+A separate [matching-interface checkpoint](hyperelastic-circulation-checkpoint.md)
+retains coupled state, run history and retry reservations. Finite-strain mortar
+and objective-interface history remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed

@@ -865,9 +865,9 @@ impl<'body, 'mesh> From<RawStep<dynamics::State<'body, 'mesh>>> for Step<'body, 
 }
 
 /// A matching-interface FSI step with a finite-strain structural state.
-/// A separate matching-interface circulation path accepts this result.
-/// Checkpoint paths remain limited to the original small-strain state. Fluid
-/// endpoint model binding enforces the same identity checks as the original.
+/// A separate matching-interface circulation path accepts this result and
+/// checkpoints completed runs. Fluid endpoint binding enforces the same
+/// identity checks as the original small-strain result.
 pub struct HyperelasticStep<'body, 'mesh> {
     raw: RawStep<finite_dynamics::State<'body, 'mesh>>,
 }
@@ -947,6 +947,143 @@ impl<'body, 'mesh> HyperelasticStep<'body, 'mesh> {
             &raw.momentum_residual_n,
             raw.time_s,
         )
+    }
+
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) fn checkpoint_metadata(&self) -> StepCheckpointMetadata {
+        let raw = &self.raw;
+        StepCheckpointMetadata {
+            stage_velocity_m_s: raw.stage_velocity_m_s.clone(),
+            stage_pressure_pa: raw.stage_pressure_pa.clone(),
+            stage_momentum_residual_n: raw.stage_momentum_residual_n.clone(),
+            initial_mesh_velocity_m_s: raw.initial_mesh_velocity_m_s.clone(),
+            endpoint_mesh_velocity_m_s: raw.endpoint_mesh_velocity_m_s.clone(),
+            endpoint_port_pressure_pa: raw.endpoint_port_pressure_pa.clone(),
+            endpoint_port_traction_offsets_pa: raw.endpoint_port_traction_offsets_pa.clone(),
+            boundary_exchange: raw.boundary_exchange.clone(),
+            diagnostics: raw.diagnostics,
+        }
+    }
+
+    /// Rebuild an accepted step's owned endpoint after component verification.
+    /// The enclosing checkpoint validates the interface and run accounting.
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) fn restore_checkpoint(
+        endpoint: TetrahedralMesh,
+        solid: finite_dynamics::State<'body, 'mesh>,
+        template: &Model<'_>,
+        fluid_layout: &[u8],
+        fluid_state: &[u8],
+        metadata: StepCheckpointMetadata,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let (velocity, pressure, momentum_residual_n, time_s) = {
+            let model = Model::new(
+                &endpoint,
+                template.gauge_vertex(),
+                template.options(),
+                &cancelled,
+            )?;
+            let model = if template.traction_faces().is_empty() {
+                model
+            } else {
+                model.with_traction_faces(template.traction_faces(), &cancelled)?
+            }
+            .with_kinetic_pressure_faces(template.kinetic_pressure_faces(), &cancelled)?
+            .with_backflow_stabilization(
+                template.backflow_faces(),
+                template.backflow_coefficient(),
+                &cancelled,
+            )?;
+            let state = model.checkpoint_restore(fluid_layout, fluid_state, &cancelled)?;
+            let residual = state
+                .momentum_residual_n()
+                .ok_or(Error::InvalidInput("FSI checkpoint momentum residual"))?;
+            let nodes = model.nodes_m().len();
+            let vertices = endpoint.vertices_m().len();
+            let faces = endpoint.boundary_faces().len();
+            if metadata.stage_velocity_m_s.len() != nodes
+                || metadata.stage_pressure_pa.len() != vertices
+                || metadata.stage_momentum_residual_n.len() != nodes
+                || metadata.initial_mesh_velocity_m_s.len() != vertices
+                || metadata.endpoint_mesh_velocity_m_s.len() != vertices
+                || metadata.endpoint_port_pressure_pa.len() != template.traction_faces().len()
+                || metadata
+                    .endpoint_port_traction_offsets_pa
+                    .as_ref()
+                    .is_some_and(|v| v.len() != template.traction_faces().len())
+                || metadata.boundary_exchange.len() != faces
+                || metadata
+                    .diagnostics
+                    .pressure_iteration_change_pa
+                    .is_some_and(|v| !v.is_finite() || v < 0.)
+                || metadata
+                    .boundary_exchange
+                    .iter()
+                    .enumerate()
+                    .any(|(i, face)| face.face != i)
+                || metadata
+                    .stage_velocity_m_s
+                    .iter()
+                    .flatten()
+                    .chain(metadata.stage_momentum_residual_n.iter().flatten())
+                    .chain(metadata.initial_mesh_velocity_m_s.iter().flatten())
+                    .chain(metadata.endpoint_mesh_velocity_m_s.iter().flatten())
+                    .any(|v| !v.is_finite())
+                || metadata
+                    .stage_pressure_pa
+                    .iter()
+                    .chain(&metadata.endpoint_port_pressure_pa)
+                    .any(|v| !v.is_finite())
+                || metadata
+                    .endpoint_port_traction_offsets_pa
+                    .as_ref()
+                    .is_some_and(|v| v.iter().flatten().flatten().any(|x| !x.is_finite()))
+            {
+                return Err(Error::InvalidInput("FSI checkpoint endpoint metadata"));
+            }
+            let time = state.time_s();
+            if (time - solid.time_s()).abs() > 1e-14_f64.max(time.abs() * 1e-12) {
+                return Err(Error::InvalidInput("FSI checkpoint clocks"));
+            }
+            (
+                state.velocity_m_s().to_vec(),
+                state.pressure_pa().to_vec(),
+                residual.to_vec(),
+                time,
+            )
+        };
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(Self {
+            raw: RawStep {
+                endpoint,
+                solid,
+                velocity,
+                pressure,
+                momentum_residual_n,
+                stage_velocity_m_s: metadata.stage_velocity_m_s,
+                stage_pressure_pa: metadata.stage_pressure_pa,
+                stage_momentum_residual_n: metadata.stage_momentum_residual_n,
+                initial_mesh_velocity_m_s: metadata.initial_mesh_velocity_m_s,
+                endpoint_mesh_velocity_m_s: metadata.endpoint_mesh_velocity_m_s,
+                time_s,
+                fluid_options: template.options(),
+                gauge: template.gauge_vertex(),
+                traction_faces: template.traction_faces().to_vec(),
+                kinetic_pressure_faces: template.kinetic_pressure_faces().to_vec(),
+                backflow_faces: template.backflow_faces().to_vec(),
+                backflow_coefficient: template.backflow_coefficient(),
+                endpoint_port_pressure_pa: metadata.endpoint_port_pressure_pa,
+                endpoint_port_traction_offsets_pa: metadata.endpoint_port_traction_offsets_pa,
+                boundary_exchange: metadata.boundary_exchange,
+                diagnostics: metadata.diagnostics,
+            },
+        })
     }
 }
 
@@ -1347,8 +1484,8 @@ pub fn trial_step<'body, 'mesh>(
 /// Run the same bounded matching-interface FSI iteration with finite-strain
 /// structural dynamics. The old force must equal the old fluid interface load
 /// plus the supplied old external load. A separate matching-interface
-/// circulation path uses this step; objective mortar and checkpointing remain
-/// unsupported for finite strain.
+/// circulation path uses this step and supports run checkpoints; objective
+/// mortar remains unsupported for finite strain.
 pub fn trial_hyperelastic_step<'body, 'mesh>(
     interface: &SurfaceMotion<'_>,
     old_fluid: &tetra_p2::State<'_, '_>,

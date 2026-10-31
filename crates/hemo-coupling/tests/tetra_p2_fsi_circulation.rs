@@ -590,6 +590,167 @@ fn finite_strain_matching_fsi_circulation_advances_transactionally() {
         one.circulation().volumes_m3(),
         next_circulation.volumes_m3()
     );
+    use tetra_p2_fsi_circulation::checkpoint::{
+        CheckpointLimits, HyperelasticRestoreTemplate, RestorePolicy,
+        restore_hyperelastic_checkpoint,
+    };
+    let checkpoint_limits = CheckpointLimits {
+        maximum_bytes: 32 * 1024 * 1024,
+        maximum_json_bytes: 16 * 1024 * 1024,
+    };
+    let policy = RestorePolicy {
+        limits: checkpoint_limits,
+        maximum_budget: run_budget,
+        maximum_mortar_work: 0,
+        structural_tolerance: hemo_mechanics::dynamics::checkpoint::RestoreTolerance {
+            absolute_force_n: 1e-8,
+            relative_force: 1e-8,
+        },
+        geometry_limits: Default::default(),
+    };
+    let template = HyperelasticRestoreTemplate {
+        interface: &interface,
+        fluid_reference_model: &model,
+        body: &body,
+        circulation: &circulation,
+        options: &options,
+        policy,
+    };
+    let checkpoint = one
+        .to_hyperelastic_checkpoint_bytes(checkpoint_limits, || false)
+        .unwrap();
+    let restored = restore_hyperelastic_checkpoint(&checkpoint, template, || false).unwrap();
+    assert_eq!(
+        restored
+            .to_hyperelastic_checkpoint_bytes(checkpoint_limits, || false)
+            .unwrap(),
+        checkpoint
+    );
+    assert_eq!(restored.usage(), one_usage);
+    assert_eq!(restored.retry_reservations(), reserved);
+    assert_eq!(restored.initial_volumes_m3(), one.initial_volumes_m3());
+    assert_eq!(restored.fsi().velocity_m_s(), one.fsi().velocity_m_s());
+    assert_eq!(
+        restored.fsi().solid().displacement_m(),
+        one.fsi().solid().displacement_m()
+    );
+    assert_eq!(
+        restored.circulation().volumes_m3(),
+        one.circulation().volumes_m3()
+    );
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(&checkpoint[..checkpoint.len() - 1], template, || false),
+        Err(Error::InvalidInput("FSI checkpoint checksum"))
+    ));
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(&checkpoint, template, || true),
+        Err(Error::Cancelled)
+    ));
+    let mut corrupt = checkpoint.clone();
+    corrupt[120] ^= 1;
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(&corrupt, template, || false),
+        Err(Error::InvalidInput("FSI checkpoint checksum"))
+    ));
+    use sha2::{Digest, Sha256};
+    let rehash = |bytes: &mut Vec<u8>| {
+        let n = bytes.len();
+        let digest = Sha256::digest(&bytes[..n - 32]);
+        bytes[n - 32..].copy_from_slice(&digest);
+    };
+    let mut forged = checkpoint.clone();
+    let sizes: Vec<usize> = (0..7)
+        .map(|i| u64::from_le_bytes(forged[48 + i * 8..56 + i * 8].try_into().unwrap()) as usize)
+        .collect();
+    let solid_state = 104 + sizes[..4].iter().sum::<usize>();
+    forged[solid_state + 16..solid_state + 24].copy_from_slice(&(-1f64).to_le_bytes());
+    rehash(&mut forged);
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(&forged, template, || false),
+        Err(Error::InvalidInput(
+            "hyperelastic dynamic checkpoint scalar"
+        ))
+    ));
+    let mut forged = checkpoint.clone();
+    let needle = b"\"usage\":{\"fsi_evaluations\":";
+    let position = forged[..104 + sizes[0]]
+        .windows(needle.len())
+        .position(|v| v == needle)
+        .unwrap()
+        + needle.len();
+    assert!(forged[position].is_ascii_digit() && forged[position] != b'0');
+    forged[position] = b'0';
+    rehash(&mut forged);
+    assert!(restore_hyperelastic_checkpoint(&forged, template, || false).is_err());
+    let mut restrictive_policy = policy;
+    restrictive_policy.maximum_budget.maximum_steps = 1;
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(
+            &checkpoint,
+            HyperelasticRestoreTemplate {
+                policy: restrictive_policy,
+                ..template
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("FSI checkpoint run metadata"))
+    ));
+    let mismatched = Options {
+        source_profile: SourceProfile::Constant,
+        ..options.clone()
+    };
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(
+            &checkpoint,
+            HyperelasticRestoreTemplate {
+                options: &mismatched,
+                ..template
+            },
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI checkpoint continuation definition"
+        ))
+    ));
+    let changed_interface =
+        SurfaceMotion::new(&fluid, &solid, &mapping, 2e-12, 0.99, || false).unwrap();
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(
+            &checkpoint,
+            HyperelasticRestoreTemplate {
+                interface: &changed_interface,
+                ..template
+            },
+            || false,
+        ),
+        Err(Error::InvalidInput("FSI checkpoint interface"))
+    ));
+    let changed_body = FiniteBody::new(
+        &solid,
+        FiniteMaterial {
+            young_modulus_pa: 1.1e6,
+            poisson_ratio: 0.3,
+        },
+        1060.,
+        &fixed,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    assert!(matches!(
+        restore_hyperelastic_checkpoint(
+            &checkpoint,
+            HyperelasticRestoreTemplate {
+                body: &changed_body,
+                ..template
+            },
+            || false,
+        ),
+        Err(Error::InvalidInput(
+            "hyperelastic dynamic checkpoint layout"
+        ))
+    ));
+    let one = restored;
     let mut exhausted_options = options.clone();
     exhausted_options.fsi.maximum_sparse_work = run_budget.maximum_sparse_work;
     assert!(matches!(

@@ -12,9 +12,9 @@ cancellation. No trial can be encoded as an accepted state.
 These raw byte components do not authenticate their contents, prevent
 rollback or establish solver-build provenance. A caller must protect and bind
 them to the rest of its simulation state. A forged but internally consistent
-state, including a changed time, may pass. This is a **structural** restart;
-finite-strain FSI and circulation run checkpoints, including mesh, fluid,
-network, interface, work and retry histories, remain unimplemented.
+state, including a changed time, may pass. These raw components describe only
+the solid. The separate [matching-interface circulation checkpoint](hyperelastic-circulation-checkpoint.md)
+binds the coupled state and run history.
 
 Tests restore a nonlinear oscillator on a reconstructed body, compare
 uninterrupted and restarted endpoint bytes in separate processes, exercise

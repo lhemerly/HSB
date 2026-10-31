@@ -1,7 +1,7 @@
 //! Undamped finite-strain Newmark dynamics with stationary constraints.
 //!
-//! Matching-interface fluid–structure coupling and its circulation link use
-//! this state type; objective-mortar and coupled checkpoint paths do not yet do so.
+//! Matching-interface fluid–structure coupling, circulation and their coupled
+//! checkpoints use this state type; objective-mortar paths do not yet do so.
 pub mod checkpoint;
 use super::{
     Material, evaluate,

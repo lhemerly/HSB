@@ -3,17 +3,17 @@ use super::*;
 
 /// Accepted finite-strain run with its original conservation and work ledger.
 pub struct HyperelasticRun<'body, 'mesh> {
-    fsi: tetra_p2_fsi::HyperelasticStep<'body, 'mesh>,
-    circulation: Circulation,
-    steps: Vec<RunStep>,
-    usage: RunUsage,
-    retry_reservations: RunUsage,
-    initial_circuit: f64,
-    initial_fluid: f64,
-    budget: RunBudget,
-    interface_definition: MotionDefinition,
-    ports: Vec<Port>,
-    source_profile: SourceProfile,
+    pub(super) fsi: tetra_p2_fsi::HyperelasticStep<'body, 'mesh>,
+    pub(super) circulation: Circulation,
+    pub(super) steps: Vec<RunStep>,
+    pub(super) usage: RunUsage,
+    pub(super) retry_reservations: RunUsage,
+    pub(super) initial_circuit: f64,
+    pub(super) initial_fluid: f64,
+    pub(super) budget: RunBudget,
+    pub(super) interface_definition: MotionDefinition,
+    pub(super) ports: Vec<Port>,
+    pub(super) source_profile: SourceProfile,
 }
 
 impl<'body, 'mesh> HyperelasticRun<'body, 'mesh> {

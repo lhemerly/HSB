@@ -23,8 +23,8 @@ Stokes coupling and has bounded synthetic checks.
 The caller must provide valid initial loads, select appropriate tolerances, and
 account for the nonlinear Newmark energy residual. A separate
 [matching-interface circulation link](hyperelastic-circulation.md) supports
-bounded runs, continuation and budgeted owned retries. Finite-strain
-objective-mortar and checkpoint workflows remain open.
+bounded runs, continuation, budgeted owned retries and [run checkpoints](hyperelastic-circulation-checkpoint.md).
+Finite-strain objective-mortar remains open.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,
