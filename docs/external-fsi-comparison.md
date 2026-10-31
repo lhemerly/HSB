@@ -39,7 +39,9 @@ mesh has 1,869 points and 1,600 hexahedra; the solid mesh has 672 points and
 320 hexahedra. A [domain-aware reference node map](svmultiphysics-reference-node-map.md)
 preserves the separate coincident interface points for future comparisons.
 The files do not establish their units merely through their
-numeric ranges. The upstream solid's nonlinear material also differs from
+numeric ranges. A [CGS unit hypothesis](svmultiphysics-pipe-units.md) is
+consistent with examples in related SimVascular documentation, but is not
+proven for this pipe test. The upstream solid's nonlinear material also differs from
 Heart's small-strain model; the newer finite-strain law passes a [selected
 pointwise source-equation comparison](svmultiphysics-material-parity.md).
 Directly comparing the fields would still
