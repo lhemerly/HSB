@@ -18,6 +18,12 @@ Native callers can also use `prepare_comparison_study` with one to eight uniquel
 
 Each scenario uses two simulation runs and retains both results. The eight-scenario cap therefore permits up to 16 runs and 16 sets of output; the existing per-run limits apply independently, not as a shared total budget. All pairs and their snapshots are prepared in memory before execution, so callers must choose a scenario count and limits appropriate to their resources. The code does not select plausible ranges or quantify model-form, anatomy or discretization uncertainty. Managed REST and MCP workflows are available; persisted assumption manifests remain open. Synthetic tests compare the study's results with independently run pairs, verify its ranges, cancellation, failure handling, source isolation, and open- and closed-circulation controls. They do not establish physiological plausibility or clinical accuracy.
 
+Native callers can additionally assign an explicit discrete probability to each
+completed scenario and obtain weighted terminal-change summaries; see
+[discrete study uncertainty](discrete-study-uncertainty.md). This finite
+distribution is caller-supplied and does not establish broader model or clinical
+uncertainty. It is not yet exposed or retained by the hosts.
+
 The native `hemo-twin-state` interface does not itself persist comparison cases. An optional owner-scoped lifecycle path separately handles pair retention and is exposed through the [REST](api.md#managed-repair-comparisons) and [MCP](mcp.md#managed-repair-comparisons) managed comparison workflows. Both transports page saved scenario frames by branch and circuit compartment. Persisted run manifests, anatomical outcome correspondence, and 3D/FSI comparisons remain future work.
 
 ## Retention admission and projection

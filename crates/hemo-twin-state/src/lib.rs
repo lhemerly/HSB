@@ -3,5 +3,6 @@
 pub mod assembly;
 pub mod comparison;
 pub mod twin;
+pub mod uncertainty;
 
 pub use twin::{DigitalTwin, SimulationJob, SimulationRequest, TwinError, TwinLimits};

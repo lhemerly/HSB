@@ -503,7 +503,7 @@ impl ComparisonStudyJob {
     }
 }
 
-fn matching_window(a: &[NetworkFrame], b: &[NetworkFrame]) -> Result<(f64, f64)> {
+pub(crate) fn matching_window(a: &[NetworkFrame], b: &[NetworkFrame]) -> Result<(f64, f64)> {
     if a.len() < 2 || a.len() != b.len() {
         return Err(Error::InvalidInput("comparison frame counts differ").into());
     }

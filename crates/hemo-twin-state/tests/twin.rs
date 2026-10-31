@@ -1088,6 +1088,153 @@ fn comparison_runs_isolated_reset_scenarios_with_matched_terminals() {
 }
 
 #[test]
+fn discrete_uncertainty_uses_named_probabilities_and_validates_study() {
+    use hemo_twin_state::uncertainty::{ScenarioProbability, analyze_discrete_study};
+    let source = twin(Default::default());
+    let mut study = source
+        .prepare_comparison_study(
+            &engine(),
+            &[],
+            vec![
+                pressure_scenario("low", 9_000.0),
+                pressure_scenario("middle", 10_000.0),
+                pressure_scenario("high", 12_000.0),
+            ],
+        )
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    let real_weights = [
+        ScenarioProbability {
+            name: "high".into(),
+            probability: 0.5,
+        },
+        ScenarioProbability {
+            name: "low".into(),
+            probability: 0.2,
+        },
+        ScenarioProbability {
+            name: "middle".into(),
+            probability: 0.3,
+        },
+    ];
+    let real_analysis = analyze_discrete_study(&study, &real_weights).unwrap();
+    for summary in &real_analysis.terminals {
+        let expected: f64 = study
+            .scenarios
+            .iter()
+            .zip([0.2, 0.3, 0.5])
+            .map(|(scenario, probability)| {
+                probability
+                    * scenario
+                        .comparison
+                        .terminals
+                        .iter()
+                        .find(|terminal| terminal.terminal == summary.terminal)
+                        .unwrap()
+                        .pressure_change_pa
+            })
+            .sum();
+        assert!(
+            (summary.pressure_change_pa.mean - expected).abs() < 1e-10 * expected.abs().max(1.0)
+        );
+    }
+    // Use known values on real study results, independently of solver output.
+    for (scenario, value) in study.scenarios.iter_mut().zip([-2.0, 0.0, 4.0]) {
+        for terminal in &mut scenario.comparison.terminals {
+            terminal.pressure_change_pa = value;
+            terminal.outward_flow_change_m3_s = 2.0 * value;
+        }
+    }
+    let weight = |name: &str, probability| ScenarioProbability {
+        name: name.into(),
+        probability,
+    };
+    // Deliberately provide the weights in a different order from the study.
+    let probabilities = [
+        weight("high", 0.5),
+        weight("low", 0.2),
+        weight("middle", 0.3),
+    ];
+    let result = analyze_discrete_study(&study, &probabilities).unwrap();
+    assert!(!result.terminals.is_empty());
+    for terminal in result.terminals {
+        let p = terminal.pressure_change_pa;
+        assert!((p.mean - 1.6).abs() < 1e-14);
+        assert!((p.standard_deviation - 6.24_f64.sqrt()).abs() < 1e-14);
+        assert_eq!((p.quantile_05, p.median, p.quantile_95), (-2.0, 0.0, 4.0));
+        assert_eq!(p.probability_positive, 0.5);
+        assert!((terminal.outward_flow_change_m3_s.mean - 3.2).abs() < 1e-14);
+    }
+    assert!(
+        analyze_discrete_study(
+            &study,
+            &[weight("low", 1.0), weight("low", 0.0), weight("high", 0.0)]
+        )
+        .is_err()
+    );
+    assert!(
+        analyze_discrete_study(
+            &study,
+            &[
+                weight("low", 0.2),
+                weight("middle", 0.3),
+                weight("other", 0.5)
+            ]
+        )
+        .is_err()
+    );
+    assert!(
+        analyze_discrete_study(
+            &study,
+            &[
+                weight("low", f64::NAN),
+                weight("middle", 0.3),
+                weight("high", 0.7)
+            ]
+        )
+        .is_err()
+    );
+    assert!(
+        analyze_discrete_study(
+            &study,
+            &[
+                weight("low", 0.2),
+                weight("middle", 0.3),
+                weight("high", 0.4)
+            ]
+        )
+        .is_err()
+    );
+    let concentrated = analyze_discrete_study(
+        &study,
+        &[
+            weight("low", 0.0),
+            weight("middle", 1.0),
+            weight("high", 0.0),
+        ],
+    )
+    .unwrap();
+    let p = concentrated.terminals[0].pressure_change_pa;
+    assert_eq!(
+        (
+            p.mean,
+            p.standard_deviation,
+            p.quantile_05,
+            p.median,
+            p.quantile_95,
+            p.probability_positive
+        ),
+        (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+    );
+    study.scenarios[1].comparison.terminals[0].pressure_change_pa = f64::INFINITY;
+    assert!(analyze_discrete_study(&study, &probabilities).is_err());
+    study.scenarios[1].comparison.terminals[0].pressure_change_pa = 0.0;
+    study.scenarios[1].comparison.terminals.pop();
+    assert!(analyze_discrete_study(&study, &probabilities).is_err());
+}
+
+#[test]
 fn comparison_study_preserves_one_revision_and_reports_observed_ranges() {
     let mut source = twin(Default::default());
     let previous = run(&mut source);
