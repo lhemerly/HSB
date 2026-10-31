@@ -11,7 +11,7 @@ repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
-An experimental [repair comparison](repair-comparisons.md) runs isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions and retains their sampled terminal outcomes. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) are implemented; an optional owner-scoped session path retains the pair with explicit acknowledgment and retry, and the REST host exposes that path with bounded result pagination. The optional reaper retries pending pairs and startup recovery; both hosts can opt into startup pair recovery. MCP comparison tools and broader validation remain open.
+An experimental [repair comparison](repair-comparisons.md) runs isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions and retains their sampled terminal outcomes. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) are implemented; an optional owner-scoped session path retains the pair with explicit acknowledgment and retry, and both REST and MCP hosts expose that path with bounded result pagination. The optional reaper retries pending pairs and startup recovery; both hosts can opt into startup pair recovery. Complete scenario-frame transport and broader validation remain open.
 
 The experimental [objective midpoint FSI path](objective-midpoint-stage.md)
 now advances standalone and bounded multi-step circulation runs while retaining

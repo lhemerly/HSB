@@ -151,7 +151,7 @@ impl Protocol {
             self.phase = Phase::Negotiated;
             return Action::Reply(reply(
                 id,
-                json!({"protocolVersion":VERSION,"capabilities":{"tools":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false}},"serverInfo":{"name":"hemo-mcp","version":env!("CARGO_PKG_VERSION")},"instructions":format!("{}\nBefore create_twin_from_mesh, read hemo://data-policy and supply policy_ack={}. No trained 3D inference or clinical predictive accuracy is established. Status: hemo://twins/<UUID>/status. Cancellation is cooperative and can race with commit; reconcile status before retrying a mutation. Binary geometry exports appear in structuredContent and its text representation, not in the scientific dataset.",policy::DISCLOSURE,policy::POLICY_VERSION)}),
+                json!({"protocolVersion":VERSION,"capabilities":{"tools":{"listChanged":false},"resources":{"subscribe":false,"listChanged":false}},"serverInfo":{"name":"hemo-mcp","version":env!("CARGO_PKG_VERSION")},"instructions":format!("{}\nBefore create_twin_from_mesh, read hemo://data-policy and supply policy_ack={}. Before a managed repair comparison, read hemo://comparison-policy and supply its separate acknowledgment. No trained 3D inference or clinical predictive accuracy is established. Status: hemo://twins/<UUID>/status. Cancellation is cooperative and can race with commit; reconcile status before retrying a mutation. Binary geometry exports appear in structuredContent and its text representation, not in the scientific dataset.",policy::DISCLOSURE,policy::POLICY_VERSION)}),
             ));
         }
         if self.phase != Phase::Ready {
@@ -232,6 +232,9 @@ impl Protocol {
 pub fn read_resource(service: &Service, uri: &str) -> crate::service::Result<Value> {
     let value = match uri {
         "hemo://data-policy" => json!(policy::current_policy()),
+        "hemo://comparison-policy" => {
+            json!({"version":policy::COMPARISON_POLICY_VERSION,"disclosure":policy::COMPARISON_DISCLOSURE,"acknowledgment_required":true,"enabled":service.registry.comparisons_enabled()})
+        }
         "hemo://dataset/schema" => json!(hemo_dataset::json_schema()),
         "hemo://capabilities" => catalog::capabilities(),
         _ => {

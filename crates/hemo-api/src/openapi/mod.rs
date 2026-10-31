@@ -1,10 +1,9 @@
 //! OpenAPI 3.1 generated from the route inventory, request DTOs, response DTOs
 //! and the configured limits. This module has no network or storage side effects.
-use crate::comparison::{
-    ComparisonInput, ComparisonPage, ComparisonPolicy, ComparisonState, PairInput,
-};
+use crate::comparison::{ComparisonInput, ComparisonPolicy, PairInput};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
+use hemo_service::comparison::{ComparisonPage, ComparisonState};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
 

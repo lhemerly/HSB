@@ -5,7 +5,7 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 10] = [
+pub const NAMES: [&str; 16] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
@@ -16,6 +16,12 @@ pub const NAMES: [&str; 10] = [
     "analyze_synthetic_circuit_sensitivity",
     "compare_synthetic_circuit_actions",
     "analyze_synthetic_circuit_actions",
+    "start_repair_comparison",
+    "get_repair_comparison_status",
+    "cancel_repair_comparison",
+    "retry_repair_comparison",
+    "get_repair_comparison_result",
+    "release_repair_comparison_result",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -62,6 +68,30 @@ pub fn tools() -> Vec<Value> {
             input::<hemo_research::ServiceActionSensitivityRequest>(),
             output::<hemo_research::wire::ServiceActionSensitivityResponse>(),
         ),
+        (
+            input::<inputs::StartRepairComparison>(),
+            output::<hemo_service::comparison::ComparisonState>(),
+        ),
+        (
+            input::<inputs::ComparisonSession>(),
+            output::<hemo_service::comparison::ComparisonState>(),
+        ),
+        (
+            input::<inputs::ComparisonJob>(),
+            output::<ComparisonCancelData>(),
+        ),
+        (
+            input::<inputs::ComparisonPair>(),
+            output::<hemo_service::comparison::ComparisonState>(),
+        ),
+        (
+            input::<inputs::ComparisonPageQuery>(),
+            output::<hemo_service::comparison::ComparisonPage>(),
+        ),
+        (
+            input::<inputs::ComparisonPair>(),
+            output::<hemo_service::comparison::ComparisonState>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -74,12 +104,18 @@ pub fn tools() -> Vec<Value> {
         "Run a bounded synthetic circuit comparison and paired scenario sensitivity analysis in one stateless operation. The tolerance is caller-selected, incomplete comparisons do not yield an overall classification, and results do not establish clinical significance. Synthetic is a declaration, not a de-identification or consent test; do not submit patient data. Cancellation cannot preempt an already running solve.",
         "Run a bounded synthetic version-2 comparison of explicit connection and chamber-elastance actions. Numerical checks do not establish clinical validity; synthetic is a declaration, not a consent or de-identification test. No twin or retained case is created. Cancellation cannot preempt an already running solve.",
         "Run a bounded synthetic version-2 action comparison with paired sensitivity analysis. Chamber work uses the changed chamber law. Incomplete results suppress overall classification; tolerances are caller-selected, not clinical thresholds. No twin or retained case is created. Cancellation cannot preempt an already running solve.",
+        "Run isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions. Read hemo://comparison-policy and provide policy_ack=comparison-pairs-v1; two generalized cases and a private pair link are retained. Up to 64 interventions; each scenario has its own work budget. Returns published only after verified retention, otherwise pending with its pair ID. Cancellation can race with publication or suppress the reply; inspect comparison status before retrying. No clinical validation is claimed.",
+        "Read the owner's comparison state, including the running job ID or pending/published pair ID. Use this to reconcile a missing response; the status read does not refresh the session lease.",
+        "Request cooperative cancellation of the exact running comparison job ID returned by status. A stale ID cannot cancel a replacement job. Pending retention cannot be cancelled.",
+        "Retry retention of the exact pending pair ID. No new pair is created. Publication may finish in the background or while a reply is lost; reconcile status.",
+        "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Full frame traces are native-only. Results are sampled-window research outputs, not clinical predictions.",
+        "Release the exact completed in-memory result after receipt, permitting another comparison. The two retained cases and private pair association are not deleted.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9),"destructiveHint":matches!(i,1|5),"idempotentHint":matches!(i,3..=9),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14),"destructiveHint":matches!(i,1|5|15),"idempotentHint":matches!(i,3..=9|11|13|14),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {
@@ -102,6 +138,7 @@ pub fn tool_result(result: Result<Value>) -> Value {
 pub fn resources() -> Vec<Value> {
     vec![
         json!({"uri":"hemo://data-policy","name":"Individual-case retention policy","mimeType":"application/json"}),
+        json!({"uri":"hemo://comparison-policy","name":"Comparison-pair retention policy","mimeType":"application/json"}),
         json!({"uri":"hemo://dataset/schema","name":"Public scientific case schema","mimeType":"application/schema+json"}),
         json!({"uri":"hemo://capabilities","name":"Implemented scientific capabilities","mimeType":"application/json"}),
     ]

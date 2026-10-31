@@ -16,11 +16,13 @@ use hemo_intervene::{
 use hemo_io::{Limits, export::*};
 use hemo_lifecycle::{Clock, CloseReason, OwnerId, SessionError, SessionRegistry};
 use hemo_service::{
+    comparison::{ComparisonPage, ComparisonState},
     inputs::{CreateOptions, InterventionInput},
     records::*,
 };
 use hemo_twin_state::{
-    DigitalTwin, SimulationRequest, TwinError, TwinLimits, twin::CancellationHandle,
+    DigitalTwin, SimulationRequest, TwinError, TwinLimits, comparison::ComparisonCancellation,
+    twin::CancellationHandle,
 };
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -196,12 +198,24 @@ impl From<SessionError> for ToolError {
 #[derive(Default)]
 pub struct Cancellation {
     cancelled: AtomicBool,
-    simulation: Mutex<Option<CancellationHandle>>,
+    target: Mutex<Option<CancellationTarget>>,
+}
+enum CancellationTarget {
+    Simulation(CancellationHandle),
+    Comparison(ComparisonCancellation),
+}
+impl CancellationTarget {
+    fn cancel(&self) {
+        match self {
+            Self::Simulation(h) => h.cancel(),
+            Self::Comparison(h) => h.cancel(),
+        }
+    }
 }
 impl Cancellation {
     pub fn cancel(&self) {
         self.cancelled.store(true, Ordering::Release);
-        if let Ok(handle) = self.simulation.lock()
+        if let Ok(handle) = self.target.lock()
             && let Some(handle) = &*handle
         {
             handle.cancel();
@@ -218,7 +232,13 @@ impl Cancellation {
         }
     }
     fn attach(&self, handle: CancellationHandle) -> Result<()> {
-        let mut guard = self.simulation.lock().map_err(|_| ToolError {
+        self.attach_target(CancellationTarget::Simulation(handle))
+    }
+    fn attach_comparison(&self, handle: ComparisonCancellation) -> Result<()> {
+        self.attach_target(CancellationTarget::Comparison(handle))
+    }
+    fn attach_target(&self, handle: CancellationTarget) -> Result<()> {
+        let mut guard = self.target.lock().map_err(|_| ToolError {
             code: "internal",
             message: "operation failed",
         })?;
@@ -267,6 +287,11 @@ pub struct ExportData {
     pub payload_base64: String,
     pub included_fields: Vec<String>,
 }
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonCancelData {
+    pub cancel_requested: bool,
+}
 
 pub struct Service {
     pub registry: Arc<SessionRegistry>,
@@ -311,6 +336,61 @@ impl Service {
             }
             "compare_synthetic_circuit_actions" => self.action_synthetic(arguments, cancel, false),
             "analyze_synthetic_circuit_actions" => self.action_synthetic(arguments, cancel, true),
+            "start_repair_comparison" => {
+                if arguments.get("policy_ack").and_then(Value::as_str)
+                    != Some(policy::COMPARISON_POLICY_VERSION)
+                {
+                    return Err(ToolError {
+                        code: "comparison_policy_ack_required",
+                        message: policy::COMPARISON_DISCLOSURE,
+                    });
+                }
+                bounded_json(
+                    &arguments,
+                    self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+                    "comparison input bytes",
+                )?;
+                self.start_comparison(parse(arguments)?, cancel)
+                    .map(|v| json!(v))
+            }
+            "get_repair_comparison_status" => {
+                let input: ComparisonSession = parse(arguments)?;
+                let status = self.registry.comparison_status(input.twin_id, self.owner)?;
+                if !self.registry.comparisons_enabled() {
+                    return Err(SessionError::ComparisonsUnavailable.into());
+                }
+                Ok(json!(ComparisonState::from(status)))
+            }
+            "cancel_repair_comparison" => {
+                let input: ComparisonJob = parse(arguments)?;
+                Ok(json!(ComparisonCancelData {
+                    cancel_requested: self.registry.cancel_comparison_for_job(
+                        input.twin_id,
+                        self.owner,
+                        input.job_id
+                    )?
+                }))
+            }
+            "retry_repair_comparison" => {
+                let input: ComparisonPair = parse(arguments)?;
+                Ok(json!(ComparisonState::from(
+                    self.registry.retry_comparison_for_pair(
+                        input.twin_id,
+                        self.owner,
+                        input.pair_id
+                    )?
+                )))
+            }
+            "get_repair_comparison_result" => {
+                let input: ComparisonPageQuery = parse(arguments)?;
+                self.comparison_result(input)
+            }
+            "release_repair_comparison_result" => {
+                let input: ComparisonPair = parse(arguments)?;
+                self.registry
+                    .release_comparison(input.twin_id, self.owner, input.pair_id)?;
+                Ok(json!(ComparisonState::Idle))
+            }
             "destroy_twin" => {
                 let input: Destroy = parse(arguments)?;
                 let status =
@@ -323,6 +403,58 @@ impl Service {
                 message: "unknown tool",
             }),
         }
+    }
+    fn start_comparison(
+        &self,
+        input: StartRepairComparison,
+        cancel: &Cancellation,
+    ) -> Result<ComparisonState> {
+        if input.interventions.len() > 64 {
+            return Err(ToolError::invalid());
+        }
+        let actions = input
+            .interventions
+            .into_iter()
+            .map(InterventionInput::convert)
+            .collect::<hemo_core::Result<Vec<_>>>()?;
+        let engine = InterventionEngine::new(
+            &CpuDeformer,
+            &VoronoiCenterlines,
+            RevisionOptions {
+                centerlines: self.options.centerlines,
+                ..Default::default()
+            },
+        )?;
+        cancel.check()?;
+        let job = self.registry.prepare_comparison(
+            input.twin_id,
+            self.owner,
+            &engine,
+            &actions,
+            &input.policy_ack,
+        )?;
+        cancel.attach_comparison(job.cancellation_handle())?;
+        let completion = job.execute(SimulationRequest {
+            duration: Time::new::<second>(input.duration_seconds),
+            sample_interval: Time::new::<second>(input.sample_interval_seconds),
+        });
+        Ok(self.registry.commit_comparison(completion)?.into())
+    }
+    fn comparison_result(&self, input: ComparisonPageQuery) -> Result<Value> {
+        if !(1..=100).contains(&input.limit) {
+            return Err(ToolError::invalid());
+        }
+        let (result, receipt) =
+            self.registry
+                .read_comparison(input.twin_id, self.owner, input.pair_id)?;
+        let page = ComparisonPage::new(&result, &receipt, input.offset, input.limit)
+            .ok_or_else(ToolError::invalid)?;
+        let value = serde_json::to_value(page).map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        bounded_json(&value, self.options.export_bytes, "comparison output bytes")?;
+        Ok(value)
     }
     fn compare_synthetic(&self, arguments: Value, cancel: &Cancellation) -> Result<Value> {
         bounded_json(

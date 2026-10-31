@@ -8530,6 +8530,1604 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions. Read hemo://comparison-policy and provide policy_ack=comparison-pairs-v1; two generalized cases and a private pair link are retained. Up to 64 interventions; each scenario has its own work budget. Returns published only after verified retention, otherwise pending with its pair ID. Cancellation can race with publication or suppress the reply; inspect comparison status before retrying. No clinical validation is claimed.",
+      "inputSchema": {
+        "$defs": {
+          "BypassInput": {
+            "additionalProperties": false,
+            "description": "Shared REST/MCP bypass parameter contract. The final graft must create one\nloop and preserve the host's ports; schema-valid plans can fail geometry checks.",
+            "properties": {
+              "control_points_mm": {
+                "description": "Two inner cubic Bezier controls, each [x,y,z]. Absolute positions in the\nuploaded mesh's coordinate frame, always in millimetres regardless of\nthe mesh upload's geometry_units. Endpoints come from the selected branches.",
+                "items": {
+                  "items": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "distal": {
+                "$ref": "#/$defs/LandingInput"
+              },
+              "effective_wall": {
+                "$ref": "#/$defs/WallInput",
+                "description": "Effective graft wall, required; no vein/LIMA or stiffness inference."
+              },
+              "lumen_radius_mm": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "proximal": {
+                "$ref": "#/$defs/LandingInput"
+              }
+            },
+            "required": [
+              "proximal",
+              "distal",
+              "control_points_mm",
+              "lumen_radius_mm",
+              "effective_wall"
+            ],
+            "type": "object"
+          },
+          "CutPlaneInput": {
+            "additionalProperties": false,
+            "description": "One halfspace: retain normal dot (position - point) <= 0.",
+            "properties": {
+              "normal": {
+                "description": "Dimensionless direction, normalized during validation. Components must\nbe finite and within +/- 1e6; magnitude must exceed 1e-30.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "point_mm": {
+                "description": "Absolute [x,y,z] in the uploaded mesh frame, in millimetres regardless\nof geometry_units. Components must be finite and within +/- 1e9 mm.",
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "point_mm",
+              "normal"
+            ],
+            "type": "object"
+          },
+          "InterventionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resection",
+                    "type": "string"
+                  },
+                  "parameters": {
+                    "$ref": "#/$defs/ResectionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "parameters"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "blend_mm": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "branch_id": {
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "effective_wall": {
+                    "$ref": "#/$defs/WallInput"
+                  },
+                  "end_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "stent",
+                    "type": "string"
+                  },
+                  "start_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "target_radius_mm": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "branch_id",
+                  "start_s",
+                  "end_s",
+                  "target_radius_mm",
+                  "blend_mm",
+                  "effective_wall"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "balloon_length_mm": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "blend_mm": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "branch_id": {
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "center_s": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "kind": {
+                    "const": "angioplasty",
+                    "type": "string"
+                  },
+                  "nominal_radius_mm": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "retained_fraction": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "branch_id",
+                  "center_s",
+                  "balloon_length_mm",
+                  "nominal_radius_mm",
+                  "blend_mm",
+                  "retained_fraction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "branch_id": {
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "const": "occlude",
+                    "type": "string"
+                  },
+                  "restriction": {
+                    "$ref": "#/$defs/RestrictionInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "branch_id",
+                  "restriction"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "bypass_graft",
+                    "type": "string"
+                  },
+                  "parameters": {
+                    "$ref": "#/$defs/BypassInput"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "parameters"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "LandingInput": {
+            "additionalProperties": false,
+            "description": "A selected location in the current revision; no anatomical label inference.",
+            "properties": {
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "normalized_s": {
+                "format": "double",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "branch_id",
+              "normalized_s"
+            ],
+            "type": "object"
+          },
+          "ResectionInput": {
+            "additionalProperties": false,
+            "description": "Retain the intersection of all halfspaces and every surviving component.\nNew cut ends are sealed. Schema-valid planes may fail geometric checks;\nanatomy/contact ambiguity, empty results and work limits are not relaxed.",
+            "properties": {
+              "planes": {
+                "items": {
+                  "$ref": "#/$defs/CutPlaneInput"
+                },
+                "maxItems": 64,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "planes"
+            ],
+            "type": "object"
+          },
+          "RestrictionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "closed",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "resistance_multiplier",
+                    "type": "string"
+                  },
+                  "multiplier": {
+                    "format": "double",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "multiplier"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "WallInput": {
+            "additionalProperties": false,
+            "properties": {
+              "poisson_ratio": {
+                "format": "double",
+                "maximum": 0.5,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              "thickness_mm": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              },
+              "young_modulus_pa": {
+                "exclusiveMinimum": 0.0,
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "young_modulus_pa",
+              "thickness_mm",
+              "poisson_ratio"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "duration_seconds": {
+            "exclusiveMinimum": 0.0,
+            "format": "double",
+            "type": "number"
+          },
+          "interventions": {
+            "items": {
+              "$ref": "#/$defs/InterventionInput"
+            },
+            "maxItems": 64,
+            "type": "array"
+          },
+          "policy_ack": {
+            "description": "Exact additional comparison-pair disclosure version.",
+            "type": "string"
+          },
+          "sample_interval_seconds": {
+            "exclusiveMinimum": 0.0,
+            "format": "double",
+            "type": "number"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "policy_ack",
+          "interventions",
+          "duration_seconds",
+          "sample_interval_seconds"
+        ],
+        "title": "StartRepairComparison",
+        "type": "object"
+      },
+      "name": "start_repair_comparison",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonState": {
+            "oneOf": [
+              {
+                "properties": {
+                  "state": {
+                    "const": "idle",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "job_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "running",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "job_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "pending",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "published",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the owner's comparison state, including the running job ID or pending/published pair ID. Use this to reconcile a missing response; the status read does not refresh the session lease.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id"
+        ],
+        "title": "ComparisonSession",
+        "type": "object"
+      },
+      "name": "get_repair_comparison_status",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonState": {
+            "oneOf": [
+              {
+                "properties": {
+                  "state": {
+                    "const": "idle",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "job_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "running",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "job_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "pending",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "published",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Request cooperative cancellation of the exact running comparison job ID returned by status. A stale ID cannot cancel a replacement job. Pending retention cannot be cancelled.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "job_id"
+        ],
+        "title": "ComparisonJob",
+        "type": "object"
+      },
+      "name": "cancel_repair_comparison",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonCancelData": {
+            "additionalProperties": false,
+            "properties": {
+              "cancel_requested": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "cancel_requested"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonCancelData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Retry retention of the exact pending pair ID. No new pair is created. Publication may finish in the background or while a reply is lost; reconcile status.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "pair_id"
+        ],
+        "title": "ComparisonPair",
+        "type": "object"
+      },
+      "name": "retry_repair_comparison",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonState": {
+            "oneOf": [
+              {
+                "properties": {
+                  "state": {
+                    "const": "idle",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "job_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "running",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "job_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "pending",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "published",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Full frame traces are native-only. Results are sampled-window research outputs, not clinical predictions.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 50,
+            "format": "uint",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "pair_id"
+        ],
+        "title": "ComparisonPageQuery",
+        "type": "object"
+      },
+      "name": "get_repair_comparison_result",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonPage": {
+            "properties": {
+              "baseline_case_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "baseline_diagnostics": {
+                "$ref": "#/$defs/ScenarioDiagnostics"
+              },
+              "baseline_run_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "candidate_case_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "candidate_diagnostics": {
+                "$ref": "#/$defs/ScenarioDiagnostics"
+              },
+              "candidate_revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "candidate_run_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "model": {
+                "type": "string"
+              },
+              "next_offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pair_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "source_generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "source_revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "source_twin_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "terminals": {
+                "items": {
+                  "$ref": "#/$defs/TerminalResult"
+                },
+                "type": "array"
+              },
+              "total_terminals": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "window_end_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "window_start_seconds": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "pair_id",
+              "source_twin_id",
+              "source_revision_id",
+              "source_generation",
+              "baseline_run_id",
+              "candidate_run_id",
+              "candidate_revision_id",
+              "baseline_case_id",
+              "candidate_case_id",
+              "model",
+              "window_start_seconds",
+              "window_end_seconds",
+              "baseline_diagnostics",
+              "candidate_diagnostics",
+              "total_terminals",
+              "offset",
+              "next_offset",
+              "terminals"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ScenarioDiagnostics": {
+            "properties": {
+              "accepted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "attempted_steps": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "distal_volume_out_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "external_volume_in_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "summed_volume_balance_error_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "total_circulation_volume_change_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "frame_count",
+              "accepted_steps",
+              "attempted_steps",
+              "external_volume_in_m3",
+              "distal_volume_out_m3",
+              "summed_volume_balance_error_m3",
+              "total_circulation_volume_change_m3"
+            ],
+            "type": "object"
+          },
+          "TerminalResult": {
+            "properties": {
+              "baseline_at_end": {
+                "type": "boolean"
+              },
+              "baseline_branch": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "baseline_mean_outward_flow_m3_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "baseline_mean_pressure_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "candidate_at_end": {
+                "type": "boolean"
+              },
+              "candidate_branch": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "candidate_mean_outward_flow_m3_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "candidate_mean_pressure_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "outward_flow_change_m3_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "pressure_change_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "terminal_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "terminal_id",
+              "baseline_branch",
+              "baseline_at_end",
+              "candidate_branch",
+              "candidate_at_end",
+              "baseline_mean_pressure_pa",
+              "candidate_mean_pressure_pa",
+              "pressure_change_pa",
+              "baseline_mean_outward_flow_m3_s",
+              "candidate_mean_outward_flow_m3_s",
+              "outward_flow_change_m3_s"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonPage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Release the exact completed in-memory result after receipt, permitting another comparison. The two retained cases and private pair association are not deleted.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "pair_id"
+        ],
+        "title": "ComparisonPair",
+        "type": "object"
+      },
+      "name": "release_repair_comparison_result",
+      "outputSchema": {
+        "$defs": {
+          "ComparisonState": {
+            "oneOf": [
+              {
+                "properties": {
+                  "state": {
+                    "const": "idle",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "job_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "running",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "job_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "pending",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "pair_id": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "state": {
+                    "const": "published",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "state",
+                  "pair_id"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

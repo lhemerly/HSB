@@ -17,9 +17,10 @@ use hemo_dataset::policy::{COMPARISON_DISCLOSURE, COMPARISON_POLICY_VERSION};
 use hemo_geom::extraction::VoronoiCenterlines;
 use hemo_intervene::{
     CpuDeformer,
-    revision::{InterventionEngine, RevisionOptions, TerminalId},
+    revision::{InterventionEngine, RevisionOptions},
 };
-use hemo_lifecycle::{ManagedComparisonOutcome, ManagedComparisonStatus, OwnerId, SessionError};
+use hemo_lifecycle::{ManagedComparisonOutcome, OwnerId, SessionError};
+use hemo_service::comparison::{ComparisonPage, ComparisonState};
 use hemo_twin_state::SimulationRequest;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -57,24 +58,6 @@ pub(crate) struct PairInput {
     pair_id: Uuid,
 }
 
-#[derive(Serialize, JsonSchema)]
-#[serde(tag = "state", rename_all = "snake_case")]
-pub(crate) enum ComparisonState {
-    Idle,
-    Running { job_id: Uuid },
-    Pending { pair_id: Uuid },
-    Published { pair_id: Uuid },
-}
-impl From<ManagedComparisonStatus> for ComparisonState {
-    fn from(s: ManagedComparisonStatus) -> Self {
-        match s {
-            ManagedComparisonStatus::Idle => Self::Idle,
-            ManagedComparisonStatus::Running { job_id } => Self::Running { job_id },
-            ManagedComparisonStatus::Pending { pair_id } => Self::Pending { pair_id },
-            ManagedComparisonStatus::Published { pair_id } => Self::Published { pair_id },
-        }
-    }
-}
 fn outcome_response(outcome: ManagedComparisonOutcome) -> Response {
     let (status, body) = match outcome {
         ManagedComparisonOutcome::Pending { pair_id } => {
@@ -248,65 +231,6 @@ fn default_limit() -> usize {
     50
 }
 
-#[derive(Serialize, JsonSchema)]
-pub(crate) struct TerminalResult {
-    #[schemars(with = "Uuid")]
-    terminal_id: TerminalId,
-    baseline_branch: u32,
-    baseline_at_end: bool,
-    candidate_branch: u32,
-    candidate_at_end: bool,
-    baseline_mean_pressure_pa: f64,
-    candidate_mean_pressure_pa: f64,
-    pressure_change_pa: f64,
-    baseline_mean_outward_flow_m3_s: f64,
-    candidate_mean_outward_flow_m3_s: f64,
-    outward_flow_change_m3_s: f64,
-}
-#[derive(Serialize, JsonSchema)]
-pub(crate) struct ComparisonPage {
-    pair_id: Uuid,
-    source_twin_id: Uuid,
-    source_revision_id: Uuid,
-    source_generation: u64,
-    baseline_run_id: Uuid,
-    candidate_run_id: Uuid,
-    candidate_revision_id: Uuid,
-    baseline_case_id: Uuid,
-    candidate_case_id: Uuid,
-    model: &'static str,
-    window_start_seconds: f64,
-    window_end_seconds: f64,
-    baseline_diagnostics: ScenarioDiagnostics,
-    candidate_diagnostics: ScenarioDiagnostics,
-    total_terminals: usize,
-    offset: usize,
-    next_offset: Option<usize>,
-    terminals: Vec<TerminalResult>,
-}
-#[derive(Serialize, JsonSchema)]
-pub(crate) struct ScenarioDiagnostics {
-    frame_count: usize,
-    accepted_steps: usize,
-    attempted_steps: usize,
-    external_volume_in_m3: f64,
-    distal_volume_out_m3: f64,
-    summed_volume_balance_error_m3: f64,
-    total_circulation_volume_change_m3: Option<f64>,
-}
-impl From<&hemo_twin_state::twin::SimulationResult> for ScenarioDiagnostics {
-    fn from(run: &hemo_twin_state::twin::SimulationResult) -> Self {
-        Self {
-            frame_count: run.frames.len(),
-            accepted_steps: run.accepted_steps,
-            attempted_steps: run.attempted_steps,
-            external_volume_in_m3: run.external_volume_in_m3,
-            distal_volume_out_m3: run.distal_volume_out_m3,
-            summed_volume_balance_error_m3: run.summed_volume_balance_error_m3,
-            total_circulation_volume_change_m3: run.total_circulation_volume_change_m3,
-        }
-    }
-}
 pub(crate) async fn result(
     State(api): State<Api>,
     Extension(owner): Extension<OwnerId>,
@@ -320,47 +244,8 @@ pub(crate) async fn result(
     }
     blocking(api.control_permit()?, move || {
         let (result, receipt) = api.0.registry.read_comparison(id, owner, q.pair_id)?;
-        let total = result.terminals.len();
-        if q.offset > total {
-            return Err(ApiError::bad("offset exceeds terminal count"));
-        }
-        let end = q.offset.saturating_add(q.limit).min(total);
-        let terminals = result.terminals[q.offset..end]
-            .iter()
-            .map(|t| TerminalResult {
-                terminal_id: t.terminal,
-                baseline_branch: t.baseline_branch,
-                baseline_at_end: t.baseline_at_end,
-                candidate_branch: t.candidate_branch,
-                candidate_at_end: t.candidate_at_end,
-                baseline_mean_pressure_pa: t.baseline_mean_pressure_pa,
-                candidate_mean_pressure_pa: t.candidate_mean_pressure_pa,
-                pressure_change_pa: t.pressure_change_pa,
-                baseline_mean_outward_flow_m3_s: t.baseline_mean_outward_flow_m3_s,
-                candidate_mean_outward_flow_m3_s: t.candidate_mean_outward_flow_m3_s,
-                outward_flow_change_m3_s: t.outward_flow_change_m3_s,
-            })
-            .collect();
-        let page = ComparisonPage {
-            pair_id: q.pair_id,
-            source_twin_id: result.source_twin.as_uuid(),
-            source_revision_id: result.source_revision.as_uuid(),
-            source_generation: result.source_generation,
-            baseline_run_id: result.baseline.run_id,
-            candidate_run_id: result.candidate.run_id,
-            candidate_revision_id: result.candidate_revision.id().as_uuid(),
-            baseline_case_id: receipt.baseline.case_id,
-            candidate_case_id: receipt.candidate.case_id,
-            model: result.baseline.model_kind.as_str(),
-            window_start_seconds: result.window_start_s,
-            window_end_seconds: result.window_end_s,
-            baseline_diagnostics: result.baseline.as_ref().into(),
-            candidate_diagnostics: result.candidate.as_ref().into(),
-            total_terminals: total,
-            offset: q.offset,
-            next_offset: (end < total).then_some(end),
-            terminals,
-        };
+        let page = ComparisonPage::new(&result, &receipt, q.offset, q.limit)
+            .ok_or_else(|| ApiError::bad("offset exceeds terminal count"))?;
         let bytes = serde_json::to_vec(&page).map_err(|_| ApiError::internal())?;
         if bytes.len() > api.0.options.export_bytes {
             return Err(ApiError(

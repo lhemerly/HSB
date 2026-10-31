@@ -274,6 +274,12 @@ fn deadline(now: Duration, ttl: Duration) -> Result<Duration> {
         .ok_or_else(|| Error::InvalidInput("session clock overflow").into())
 }
 impl SessionRegistry {
+    /// Whether the host configured the optional comparison publisher.
+    /// Recovery may still be required before a new comparison can start.
+    pub fn comparisons_enabled(&self) -> bool {
+        self.comparison_publisher.is_some()
+    }
+
     pub fn new(
         repository: Arc<dyn DatasetRepository>,
         outbox: Arc<dyn PublicationOutbox>,

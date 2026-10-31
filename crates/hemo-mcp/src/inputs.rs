@@ -1,6 +1,8 @@
 use hemo_dataset::record::{DataOrigin, ValueOrigin};
 use hemo_io::{GeometryUnits, MeshFormat};
-use hemo_service::inputs::{BypassInput, InflowInput, ResectionInput, RestrictionInput, WallInput};
+use hemo_service::inputs::{
+    BypassInput, InflowInput, InterventionInput, ResectionInput, RestrictionInput, WallInput,
+};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use uuid::Uuid;
@@ -174,4 +176,49 @@ pub struct Export {
 #[serde(deny_unknown_fields)]
 pub struct Destroy {
     pub twin_id: Uuid,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StartRepairComparison {
+    pub twin_id: Uuid,
+    /// Exact additional comparison-pair disclosure version.
+    pub policy_ack: String,
+    #[schemars(length(max = 64))]
+    pub interventions: Vec<InterventionInput>,
+    #[schemars(extend("exclusiveMinimum" = 0.0))]
+    pub duration_seconds: f64,
+    #[schemars(extend("exclusiveMinimum" = 0.0))]
+    pub sample_interval_seconds: f64,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonSession {
+    pub twin_id: Uuid,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonJob {
+    pub twin_id: Uuid,
+    pub job_id: Uuid,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonPair {
+    pub twin_id: Uuid,
+    pub pair_id: Uuid,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonPageQuery {
+    pub twin_id: Uuid,
+    pub pair_id: Uuid,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}
+fn comparison_page_limit() -> usize {
+    50
 }
