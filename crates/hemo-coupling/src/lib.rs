@@ -357,6 +357,15 @@ impl CircuitBoundary {
                         step_limit.min(elastance.period.value * elastance.active_fraction / 128.0);
                     elastance.maximum_pa_per_m3
                 }
+                PressureLaw::AsymmetricChamber { elastance } => {
+                    step_limit = step_limit.min(
+                        elastance
+                            .contraction_seconds
+                            .min(elastance.relaxation_seconds)
+                            / 128.0,
+                    );
+                    elastance.maximum_pa_per_m3
+                }
             };
             let rate = elastance * conductance[i];
             if rate == 0. && external_endpoints.contains(&i) {

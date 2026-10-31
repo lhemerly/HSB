@@ -256,9 +256,12 @@ fn output_times(
             positive(v.value, "comparison initial volume")?;
         }
         for c in s.baseline.compartments() {
-            if let PressureLaw::Chamber { elastance } = c.pressure_law
-                && (elastance.period.value - plan.period_s).abs() > 1e-12 * plan.period_s
-            {
+            let period = match c.pressure_law {
+                PressureLaw::Chamber { elastance } => Some(elastance.period.value),
+                PressureLaw::AsymmetricChamber { elastance } => Some(elastance.period.value),
+                _ => None,
+            };
+            if period.is_some_and(|p| (p - plan.period_s).abs() > 1e-12 * plan.period_s) {
                 return Err(Error::InvalidInput("comparison chamber period"));
             }
         }

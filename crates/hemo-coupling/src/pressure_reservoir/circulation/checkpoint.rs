@@ -131,6 +131,19 @@ fn layout(state: &MultiscaleState) -> Result<[u8; 32]> {
                     f64out(&mut out, x);
                 }
             }
+            PressureLaw::AsymmetricChamber { elastance: e } => {
+                out.push(2);
+                for x in [
+                    e.minimum_pa_per_m3,
+                    e.maximum_pa_per_m3,
+                    e.period.value,
+                    e.start_seconds,
+                    e.contraction_seconds,
+                    e.relaxation_seconds,
+                ] {
+                    f64out(&mut out, x);
+                }
+            }
         }
     }
     u64out(&mut out, model.connections().len())?;

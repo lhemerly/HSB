@@ -193,6 +193,78 @@ fn circulation_state_resumes_exactly_and_rejects_invalid_templates() {
 }
 
 #[test]
+fn asymmetric_chamber_timing_is_bound_to_checkpoint_template() {
+    use hemo_coupling::{CirculationOptions, PortConnection};
+    use hemo_solver_0d::circuit::{
+        AsymmetricElastance, ClosedLoop, Compartment, Connection, PressureLaw,
+    };
+    let make = |relaxation_seconds| {
+        let chamber = Compartment {
+            unstressed_volume: common::volume(10.),
+            pressure_law: PressureLaw::AsymmetricChamber {
+                elastance: AsymmetricElastance {
+                    minimum_pa_per_m3: hemo_core::PA_PER_MMHG * 1e6,
+                    maximum_pa_per_m3: 2. * hemo_core::PA_PER_MMHG * 1e6,
+                    period: Time::new::<second>(0.8),
+                    start_seconds: 0.08,
+                    contraction_seconds: 0.12,
+                    relaxation_seconds,
+                },
+            },
+        };
+        let model = ClosedLoop::new(
+            vec![chamber, common::vascular(200., 4.)],
+            vec![Connection {
+                from: 0,
+                to: 1,
+                forward_resistance: common::resistance(0.5),
+                reverse_resistance: common::resistance(0.5),
+            }],
+        )
+        .unwrap();
+        Circulation::new(
+            common::network(16, false, Default::default()),
+            model,
+            &[common::volume(90.), common::volume(280.)],
+            vec![
+                PortConnection {
+                    network_node: 0,
+                    compartment: 0,
+                    vessel_to_compartment: common::resistance(0.2),
+                    compartment_to_vessel: common::resistance(0.01),
+                },
+                PortConnection {
+                    network_node: 1,
+                    compartment: 1,
+                    vessel_to_compartment: common::resistance(0.1),
+                    compartment_to_vessel: common::resistance(0.4),
+                },
+            ],
+            CirculationOptions {
+                maximum_step: Time::new::<second>(0.0001),
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    };
+    let original = make(0.28);
+    let layout = original.checkpoint_layout(|| false).unwrap();
+    let state = original.checkpoint_state(|| false).unwrap();
+    assert!(
+        original
+            .checkpoint_restore(&layout, &state, || false)
+            .is_ok()
+    );
+    let changed = make(0.30);
+    assert_ne!(layout, changed.checkpoint_layout(|| false).unwrap());
+    assert!(
+        changed
+            .checkpoint_restore(&layout, &state, || false)
+            .is_err()
+    );
+}
+
+#[test]
 fn pending_external_coupling_is_preserved_and_not_armed() {
     use hemo_coupling::{CirculationOptions, PortConnection};
     use hemo_solver_0d::circuit::ClosedLoop;

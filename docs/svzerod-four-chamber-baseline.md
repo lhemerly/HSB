@@ -25,9 +25,12 @@ at every fine-grid sample to `1e-6 * (1 + max absolute valve flow)`. Record
 individual errors and failed gates even if the run is not accepted. These
 limited indicators do not establish convergence to a correct solution.
 
-Heart's current closed-loop circuit does not directly represent this exact
-case: its chamber activation has equal contraction and relaxation durations,
-and its connections are algebraic resistors without inertance. Do not claim
+At the time this baseline was run, Heart's closed-loop circuit did not directly
+represent this exact case: its chamber activation had equal contraction and
+relaxation durations, and its connections were algebraic resistors without
+inertance. The subsequent [asymmetric chamber control](asymmetric-chamber-plan.md)
+adds separate activation durations, but vessel inertance and an exact full-case
+comparison remain open. Do not claim
 Heart reproduced this case or map it by silently removing those features.
 The experiment evaluates the feasibility of running an established solver as
 an external research component and provides a pinned case for subsequent
@@ -56,6 +59,8 @@ the checkout; they can be regenerated. The module was extracted from the
 published wheel with SHA-256
 `440a24d143efbfc71d540621bf4ad6b82721f3c985aa8aa87683f8d8193d5ab8`;
 it was not independently rebuilt from source.
+The receipt's plan hash records the earlier version of this document at the
+time of that run, before the later asymmetric-chamber update.
 
 On Linux x86-64 with CPython 3.14, the pinned source and extracted module,
 run the following from the repository root; the output directory must be new:
@@ -71,5 +76,5 @@ plausible near-term route. This script is an experiment, not a production
 adapter: units, configuration admission, lifecycle, resource limits, API
 contracts, uncertainty, provenance for patient inputs, and clinical validation
 would need explicit design and testing. A meaningful Heart comparison still
-requires matching the case's chamber waveforms, vessel inertance and initial
+requires matching the case's vessel inertance, all chamber waveforms and initial
 states, or comparing at a defined coupling interface with equivalent equations.

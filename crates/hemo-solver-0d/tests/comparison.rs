@@ -5,7 +5,7 @@ use hemo_core::{
 };
 use hemo_solver_0d::{
     IntegratorOptions,
-    circuit::{ClosedLoop, Compartment, Connection, Elastance, PressureLaw},
+    circuit::{AsymmetricElastance, ClosedLoop, Compartment, Connection, Elastance, PressureLaw},
     comparison::{
         ActionCandidate, ActionComparisonRequest, Candidate, CandidateAction, ComparisonPlan,
         ComparisonRequest, NumericalLimits, RunOutcome, Scenario, compare, compare_actions,
@@ -737,6 +737,24 @@ fn invalid_topology_period_and_budgets_reject_the_whole_request() {
             period: Time::new::<second>(0.8),
             active_fraction: 0.4,
             phase: 0.,
+        },
+    };
+    request.scenarios[0].baseline = ClosedLoop::new(
+        compartments,
+        request.scenarios[0].baseline.connections().to_vec(),
+    )
+    .unwrap();
+    assert!(compare(&request).is_err());
+    let mut request = fixture();
+    let mut compartments = request.scenarios[0].baseline.compartments().to_vec();
+    compartments[0].pressure_law = PressureLaw::AsymmetricChamber {
+        elastance: AsymmetricElastance {
+            minimum_pa_per_m3: 1e7,
+            maximum_pa_per_m3: 1e8,
+            period: Time::new::<second>(0.8),
+            start_seconds: 0.1,
+            contraction_seconds: 0.1,
+            relaxation_seconds: 0.3,
         },
     };
     request.scenarios[0].baseline = ClosedLoop::new(

@@ -111,6 +111,19 @@ fn topology(state: &MultiscaleState, cancel: &impl Fn() -> bool) -> Result<[u8; 
                     hash.update(x.to_le_bytes());
                 }
             }
+            PressureLaw::AsymmetricChamber { elastance: e } => {
+                hash.update([2]);
+                for x in [
+                    e.minimum_pa_per_m3,
+                    e.maximum_pa_per_m3,
+                    e.period.value,
+                    e.start_seconds,
+                    e.contraction_seconds,
+                    e.relaxation_seconds,
+                ] {
+                    hash.update(x.to_le_bytes());
+                }
+            }
         }
     }
     hash.update(number(model.connections().len())?);

@@ -68,9 +68,14 @@ impl OdeSystem for EnergySystem<'_> {
             derivative[n + m + i] = scaled;
         }
         for (i, c) in self.circuit.compartments().iter().enumerate() {
-            if let PressureLaw::Chamber { elastance } = c.pressure_law {
+            let rate = match c.pressure_law {
+                PressureLaw::Chamber { elastance } => Some(elastance_rate(&elastance, time)),
+                PressureLaw::AsymmetricChamber { elastance } => Some(elastance.rate(time)),
+                _ => None,
+            };
+            if let Some(rate) = rate {
                 let stressed = state[i] - c.unstressed_volume.value;
-                let power = 0.5 * elastance_rate(&elastance, time) * stressed * stressed;
+                let power = 0.5 * rate * stressed * stressed;
                 let scaled = power / self.pressure_scale_pa;
                 if !power.is_finite() || !scaled.is_finite() {
                     return Err(Error::Numerical("circuit activation power"));
@@ -103,6 +108,9 @@ impl ClosedLoop {
                         reference_pressure,
                     } => reference_pressure.value * s + 0.5 * s * s / compliance.si(),
                     PressureLaw::Chamber { elastance } => 0.5 * elastance.at(time) * s * s,
+                    PressureLaw::AsymmetricChamber { elastance } => {
+                        0.5 * elastance.at(time) * s * s
+                    }
                 };
                 if u.is_finite() {
                     Ok(u)

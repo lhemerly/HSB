@@ -25,8 +25,9 @@ are available and passed a scoped two-time-step comparison on two meshes.
 Clinical validation also remains open.
 The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline.md)
 reproduced its published regression and passed a scoped two-step comparison.
-Its unequal activation timing and vessel inertance are not yet represented by
-Heart's closed circuit, so this is not a Heart cross-solver comparison.
+Heart's [asymmetric chamber control](asymmetric-chamber-plan.md) now supports
+unequal activation durations and has a separate synthetic cross-solver check.
+Vessel inertance and a matched Heart run of the published case remain open.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or

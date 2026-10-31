@@ -67,6 +67,31 @@ fn exported_open_and_closed_configurations_round_trip_exactly() {
 }
 
 #[test]
+fn asymmetric_chamber_configuration_round_trips_and_rejects_bad_timing() {
+    let mut value = describe(&closed()).unwrap();
+    let compartments = value["circuit"]["compartments"].as_array_mut().unwrap();
+    let chamber = compartments
+        .iter_mut()
+        .find(|c| c["pressure_law"]["kind"] == "chamber")
+        .unwrap();
+    let old = &chamber["pressure_law"];
+    chamber["pressure_law"] = json!({"kind":"asymmetric_chamber",
+        "minimum_elastance_pa_per_m3":old["minimum_elastance_pa_per_m3"],
+        "maximum_elastance_pa_per_m3":old["maximum_elastance_pa_per_m3"],
+        "period_seconds":0.8,"start_seconds":0.08,"contraction_seconds":0.12,"relaxation_seconds":0.28});
+    let restored = parse_value(&value).unwrap();
+    assert_eq!(describe(&restored).unwrap(), value);
+    let mut invalid = value.clone();
+    let compartments = invalid["circuit"]["compartments"].as_array_mut().unwrap();
+    let chamber = compartments
+        .iter_mut()
+        .find(|c| c["pressure_law"]["kind"] == "asymmetric_chamber")
+        .unwrap();
+    chamber["pressure_law"]["relaxation_seconds"] = json!(0.7);
+    assert!(parse_value(&invalid).is_err());
+}
+
+#[test]
 fn restored_configuration_runs_the_same_open_and_closed_models() {
     for config in [common::twin().configuration().clone(), closed()] {
         let mut original = common::twin();

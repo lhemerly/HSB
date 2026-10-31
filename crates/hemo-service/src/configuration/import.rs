@@ -9,7 +9,9 @@ use hemo_core::{
     waveform::Waveform,
 };
 use hemo_coupling::CirculationOptions;
-use hemo_solver_0d::circuit::{ClosedLoop, Compartment, Connection, Elastance, PressureLaw};
+use hemo_solver_0d::circuit::{
+    AsymmetricElastance, ClosedLoop, Compartment, Connection, Elastance, PressureLaw,
+};
 use hemo_solver_1d::{
     coupling::{CouplingOptions, JunctionModel, VesselEnd},
     network::NetworkOptions,
@@ -134,6 +136,14 @@ enum Law {
         period_seconds: f64,
         active_fraction: f64,
         phase: f64,
+    },
+    AsymmetricChamber {
+        minimum_elastance_pa_per_m3: f64,
+        maximum_elastance_pa_per_m3: f64,
+        period_seconds: f64,
+        start_seconds: f64,
+        contraction_seconds: f64,
+        relaxation_seconds: f64,
     },
 }
 #[derive(Deserialize)]
@@ -340,6 +350,23 @@ pub fn parse(bytes: &[u8]) -> Result<NetworkConfiguration> {
                                 period: Time::new::<second>(period_seconds),
                                 active_fraction,
                                 phase,
+                            },
+                        },
+                        Law::AsymmetricChamber {
+                            minimum_elastance_pa_per_m3,
+                            maximum_elastance_pa_per_m3,
+                            period_seconds,
+                            start_seconds,
+                            contraction_seconds,
+                            relaxation_seconds,
+                        } => PressureLaw::AsymmetricChamber {
+                            elastance: AsymmetricElastance {
+                                minimum_pa_per_m3: minimum_elastance_pa_per_m3,
+                                maximum_pa_per_m3: maximum_elastance_pa_per_m3,
+                                period: Time::new::<second>(period_seconds),
+                                start_seconds,
+                                contraction_seconds,
+                                relaxation_seconds,
                             },
                         },
                     },

@@ -156,6 +156,12 @@ impl ScenarioSpec {
                         elastance.maximum_pa_per_m3 *= self.circuit_elastance_factor;
                         elastance.validate()?;
                     }
+                    PressureLaw::AsymmetricChamber { elastance } => {
+                        chamber_found = true;
+                        elastance.minimum_pa_per_m3 *= self.circuit_elastance_factor;
+                        elastance.maximum_pa_per_m3 *= self.circuit_elastance_factor;
+                        elastance.validate()?;
+                    }
                 }
             }
             let mut connections = circuit.model.connections().to_vec();

@@ -28,6 +28,59 @@ fn closed() -> NetworkConfiguration {
 }
 
 #[test]
+fn study_scales_asymmetric_chamber_without_changing_its_timing() {
+    let mut record = hemo_service::configuration::describe(&closed()).unwrap();
+    let compartments = record["circuit"]["compartments"].as_array_mut().unwrap();
+    let chamber = compartments
+        .iter_mut()
+        .find(|c| c["pressure_law"]["kind"] == "chamber")
+        .unwrap();
+    let old = &chamber["pressure_law"];
+    chamber["pressure_law"] = json!({"kind":"asymmetric_chamber",
+        "minimum_elastance_pa_per_m3":old["minimum_elastance_pa_per_m3"],
+        "maximum_elastance_pa_per_m3":old["maximum_elastance_pa_per_m3"],
+        "period_seconds":0.8,"start_seconds":0.08,"contraction_seconds":0.12,"relaxation_seconds":0.28});
+    let base = hemo_service::configuration::parse(&serde_json::to_vec(&record).unwrap()).unwrap();
+    let spec: ScenarioSpec =
+        serde_json::from_value(json!({"name":"changed", "circuit_elastance_factor":1.2})).unwrap();
+    let changed = build_scenarios(vec![spec], &base)
+        .unwrap()
+        .remove(0)
+        .configuration;
+    let changed = hemo_service::configuration::describe(&changed).unwrap();
+    let before = record["circuit"]["compartments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["pressure_law"]["kind"] == "asymmetric_chamber")
+        .unwrap();
+    let after = changed["circuit"]["compartments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["pressure_law"]["kind"] == "asymmetric_chamber")
+        .unwrap();
+    let before = &before["pressure_law"];
+    let after = &after["pressure_law"];
+    assert_eq!(
+        after["minimum_elastance_pa_per_m3"].as_f64().unwrap(),
+        before["minimum_elastance_pa_per_m3"].as_f64().unwrap() * 1.2
+    );
+    assert_eq!(
+        after["maximum_elastance_pa_per_m3"].as_f64().unwrap(),
+        before["maximum_elastance_pa_per_m3"].as_f64().unwrap() * 1.2
+    );
+    for key in [
+        "period_seconds",
+        "start_seconds",
+        "contraction_seconds",
+        "relaxation_seconds",
+    ] {
+        assert_eq!(after[key], before[key]);
+    }
+}
+
+#[test]
 fn closed_assumptions_scale_requested_quantities_without_mutating_source() {
     let base = closed();
     let original_volumes: Vec<_> = base

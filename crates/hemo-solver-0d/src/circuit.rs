@@ -52,6 +52,83 @@ impl Elastance {
     }
 }
 
+/// Piecewise-cosine chamber activation with independently timed contraction
+/// and relaxation. The complete pulse must fit within a single cycle.
+#[derive(Debug, Clone, Copy)]
+pub struct AsymmetricElastance {
+    pub minimum_pa_per_m3: f64,
+    pub maximum_pa_per_m3: f64,
+    pub period: Time,
+    pub start_seconds: f64,
+    pub contraction_seconds: f64,
+    pub relaxation_seconds: f64,
+}
+
+impl AsymmetricElastance {
+    pub fn validate(&self) -> Result<()> {
+        positive(self.minimum_pa_per_m3, "minimum elastance must be positive")?;
+        positive(self.maximum_pa_per_m3, "maximum elastance must be positive")?;
+        positive(self.period.value, "cardiac period must be positive")?;
+        positive(
+            self.contraction_seconds,
+            "contraction duration must be positive",
+        )?;
+        positive(
+            self.relaxation_seconds,
+            "relaxation duration must be positive",
+        )?;
+        let end = self.start_seconds + self.contraction_seconds + self.relaxation_seconds;
+        if self.maximum_pa_per_m3 < self.minimum_pa_per_m3
+            || !self.start_seconds.is_finite()
+            || self.start_seconds < 0.0
+            || !end.is_finite()
+            || end > self.period.value
+        {
+            return Err(Error::InvalidInput("invalid asymmetric activation timing"));
+        }
+        Ok(())
+    }
+
+    /// Elastance in Pa/m³ at the specified time in seconds.
+    pub fn at(&self, time_seconds: f64) -> f64 {
+        let phase = time_seconds.rem_euclid(self.period.value) - self.start_seconds;
+        let activation = if phase >= 0.0 && phase < self.contraction_seconds {
+            0.5 * (1.0 - (std::f64::consts::PI * phase / self.contraction_seconds).cos())
+        } else if phase >= self.contraction_seconds
+            && phase < self.contraction_seconds + self.relaxation_seconds
+        {
+            0.5 * (1.0
+                + (std::f64::consts::PI * (phase - self.contraction_seconds)
+                    / self.relaxation_seconds)
+                    .cos())
+        } else {
+            0.0
+        };
+        self.minimum_pa_per_m3 + (self.maximum_pa_per_m3 - self.minimum_pa_per_m3) * activation
+    }
+
+    /// Time derivative of the prescribed elastance in Pa/(m³ s).
+    pub fn rate(&self, time_seconds: f64) -> f64 {
+        let phase = time_seconds.rem_euclid(self.period.value) - self.start_seconds;
+        let (duration, local, sign) = if phase >= 0.0 && phase < self.contraction_seconds {
+            (self.contraction_seconds, phase, 1.0)
+        } else if phase >= self.contraction_seconds
+            && phase < self.contraction_seconds + self.relaxation_seconds
+        {
+            (
+                self.relaxation_seconds,
+                phase - self.contraction_seconds,
+                -1.0,
+            )
+        } else {
+            return 0.0;
+        };
+        sign * 0.5 * (self.maximum_pa_per_m3 - self.minimum_pa_per_m3) * std::f64::consts::PI
+            / duration
+            * (std::f64::consts::PI * local / duration).sin()
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum PressureLaw {
     Vascular {
@@ -60,6 +137,9 @@ pub enum PressureLaw {
     },
     Chamber {
         elastance: Elastance,
+    },
+    AsymmetricChamber {
+        elastance: AsymmetricElastance,
     },
 }
 
@@ -78,6 +158,7 @@ impl Compartment {
                 reference_pressure,
             } => reference_pressure.value + stressed / compliance.si(),
             PressureLaw::Chamber { elastance } => elastance.at(time_seconds) * stressed,
+            PressureLaw::AsymmetricChamber { elastance } => elastance.at(time_seconds) * stressed,
         }
     }
 }
@@ -226,6 +307,7 @@ impl ClosedLoop {
             )?;
             match compartment.pressure_law {
                 PressureLaw::Chamber { elastance } => elastance.validate()?,
+                PressureLaw::AsymmetricChamber { elastance } => elastance.validate()?,
                 PressureLaw::Vascular {
                     reference_pressure, ..
                 } if !reference_pressure.value.is_finite() => {
@@ -361,13 +443,19 @@ impl ClosedLoop {
         let compartment = compartments
             .get_mut(index)
             .ok_or(Error::InvalidInput("circuit compartment index"))?;
-        let PressureLaw::Chamber { mut elastance } = compartment.pressure_law else {
-            return Err(Error::InvalidInput("compartment is not a chamber"));
-        };
-        elastance.minimum_pa_per_m3 *= minimum_multiplier;
-        elastance.maximum_pa_per_m3 *= maximum_multiplier;
-        elastance.validate()?;
-        compartment.pressure_law = PressureLaw::Chamber { elastance };
+        match &mut compartment.pressure_law {
+            PressureLaw::Chamber { elastance } => {
+                elastance.minimum_pa_per_m3 *= minimum_multiplier;
+                elastance.maximum_pa_per_m3 *= maximum_multiplier;
+                elastance.validate()?;
+            }
+            PressureLaw::AsymmetricChamber { elastance } => {
+                elastance.minimum_pa_per_m3 *= minimum_multiplier;
+                elastance.maximum_pa_per_m3 *= maximum_multiplier;
+                elastance.validate()?;
+            }
+            _ => return Err(Error::InvalidInput("compartment is not a chamber")),
+        }
         Self::new_components(compartments, self.connections.clone())
     }
 

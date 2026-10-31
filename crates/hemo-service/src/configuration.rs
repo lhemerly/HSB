@@ -124,6 +124,7 @@ pub fn describe(config: &NetworkConfiguration) -> Result<Value> {
             let law = match comp.pressure_law {
                 PressureLaw::Vascular { compliance, reference_pressure } => json!({"kind":"vascular","compliance_m3_per_pa":compliance.si(),"reference_pressure_pa":reference_pressure.value}),
                 PressureLaw::Chamber { elastance } => json!({"kind":"chamber","minimum_elastance_pa_per_m3":elastance.minimum_pa_per_m3,"maximum_elastance_pa_per_m3":elastance.maximum_pa_per_m3,"period_seconds":elastance.period.value,"active_fraction":elastance.active_fraction,"phase":elastance.phase}),
+                PressureLaw::AsymmetricChamber { elastance } => json!({"kind":"asymmetric_chamber","minimum_elastance_pa_per_m3":elastance.minimum_pa_per_m3,"maximum_elastance_pa_per_m3":elastance.maximum_pa_per_m3,"period_seconds":elastance.period.value,"start_seconds":elastance.start_seconds,"contraction_seconds":elastance.contraction_seconds,"relaxation_seconds":elastance.relaxation_seconds}),
             };
             json!({"unstressed_volume_m3":comp.unstressed_volume.value,"pressure_law":law})
         }).collect();

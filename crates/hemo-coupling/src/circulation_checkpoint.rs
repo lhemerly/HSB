@@ -115,6 +115,20 @@ impl Circulation {
                         ],
                     );
                 }
+                PressureLaw::AsymmetricChamber { elastance: e } => {
+                    out.push(2);
+                    field(
+                        &mut out,
+                        &[
+                            e.minimum_pa_per_m3,
+                            e.maximum_pa_per_m3,
+                            e.period.value,
+                            e.start_seconds,
+                            e.contraction_seconds,
+                            e.relaxation_seconds,
+                        ],
+                    );
+                }
             }
         }
         usize_out(&mut out, model.connections().len())?;

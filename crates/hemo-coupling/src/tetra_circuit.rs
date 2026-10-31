@@ -278,6 +278,7 @@ impl<'a, 'm> Coupler<'a, 'm> {
             .map(|c| match c.pressure_law {
                 PressureLaw::Vascular { compliance, .. } => 1. / compliance.si(),
                 PressureLaw::Chamber { elastance } => elastance.at(time),
+                PressureLaw::AsymmetricChamber { elastance } => elastance.at(time),
             })
             .collect::<Vec<_>>();
         if slopes.iter().any(|s| !s.is_finite() || *s <= 0.) {
