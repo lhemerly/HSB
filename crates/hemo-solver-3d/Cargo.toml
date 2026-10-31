@@ -73,6 +73,10 @@ name = "tetra_harmonic_reconstruction_probe"
 required-features = ["tetra-stokes"]
 
 [[example]]
+name = "tetra_p2_continuity_probe"
+required-features = ["tetra-stokes"]
+
+[[example]]
 name = "periodic_pressure_fixture"
 required-features = ["spectral-pressure"]
 

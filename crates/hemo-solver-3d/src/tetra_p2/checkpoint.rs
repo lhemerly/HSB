@@ -2,7 +2,7 @@
 //!
 //! The raw components are not authenticated and do not prevent rollback.
 //! Callers must bind them to trusted configuration, build and coupled history.
-use super::{Model, State, ViscousForm, cancel};
+use super::{Model, State, ViscousForm, WeakContinuityLimits, cancel};
 use hemo_core::{Error, Result};
 use hemo_geom::{
     Point3,
@@ -11,6 +11,7 @@ use hemo_geom::{
 
 const LAYOUT_MAGIC: &[u8; 8] = b"HEMOP2L1";
 const BACKFLOW_LAYOUT_MAGIC: &[u8; 8] = b"HEMOP2L2";
+const CONTINUITY_LAYOUT_MAGIC: &[u8; 8] = b"HEMOP2L3";
 const STATE_MAGIC: &[u8; 8] = b"HEMOP2S1";
 const LAYOUT_HEADER: usize = 177;
 const STATE_HEADER: usize = 40;
@@ -80,6 +81,7 @@ struct LayoutCounts {
     backflow: usize,
     backflow_coefficient: f64,
     extended: bool,
+    weak_continuity: Option<WeakContinuityLimits>,
 }
 impl LayoutCounts {
     fn length(self) -> Result<usize> {
@@ -94,7 +96,13 @@ impl LayoutCounts {
                 (self.kinetic, 8),
                 (self.backflow, 8),
             ],
-            LAYOUT_HEADER + if self.extended { 16 } else { 0 },
+            LAYOUT_HEADER
+                + if self.extended { 16 } else { 0 }
+                + if self.weak_continuity.is_some() {
+                    16
+                } else {
+                    0
+                },
         )
     }
 }
@@ -107,10 +115,12 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         position: 0,
     };
     let magic = r.take(8)?;
-    let extended = if magic == LAYOUT_MAGIC {
-        false
+    let (extended, continuity) = if magic == LAYOUT_MAGIC {
+        (false, false)
     } else if magic == BACKFLOW_LAYOUT_MAGIC {
-        true
+        (true, false)
+    } else if magic == CONTINUITY_LAYOUT_MAGIC {
+        (true, true)
     } else {
         return Err(Error::InvalidInput("P2 checkpoint layout header"));
     };
@@ -125,10 +135,17 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         backflow: 0,
         backflow_coefficient: 0.,
         extended,
+        weak_continuity: None,
     };
     if extended {
         c.backflow = r.usize()?;
         c.backflow_coefficient = r.f64()?;
+    }
+    if continuity {
+        c.weak_continuity = Some(WeakContinuityLimits {
+            absolute_m3_s: r.f64()?,
+            relative: r.f64()?,
+        });
     }
     if c.vertices == 0
         || c.vertices > 40_000
@@ -140,10 +157,17 @@ fn read_layout<'a>(layout: &'a [u8]) -> Result<(LayoutCounts, Reader<'a>)> {
         || c.traction > c.cells.saturating_mul(4)
         || c.kinetic > c.traction
         || c.backflow > c.traction
-        || (extended
-            && (c.backflow == 0
-                || !c.backflow_coefficient.is_finite()
-                || c.backflow_coefficient <= 0.))
+        || (extended && !continuity && c.backflow == 0)
+        || !c.backflow_coefficient.is_finite()
+        || (c.backflow == 0 && c.backflow_coefficient != 0.)
+        || (c.backflow > 0 && c.backflow_coefficient <= 0.)
+        || c.weak_continuity.is_some_and(|limits| {
+            !limits.absolute_m3_s.is_finite()
+                || !limits.relative.is_finite()
+                || limits.absolute_m3_s < 0.
+                || limits.relative < 0.
+                || (limits.absolute_m3_s == 0. && limits.relative == 0.)
+        })
         || c.gauge >= c.vertices
     {
         return Err(Error::InvalidInput("P2 checkpoint layout counts"));
@@ -200,11 +224,14 @@ impl<'m> Model<'m> {
             gauge: self.gauge,
             backflow: self.backflow_faces.len(),
             backflow_coefficient: self.backflow_coefficient,
-            extended: !self.backflow_faces.is_empty(),
+            extended: !self.backflow_faces.is_empty() || self.options.weak_continuity.is_some(),
+            weak_continuity: self.options.weak_continuity,
         };
         let expected = c.length()?;
         let mut out = Vec::with_capacity(expected);
-        out.extend_from_slice(if c.extended {
+        out.extend_from_slice(if c.weak_continuity.is_some() {
+            CONTINUITY_LAYOUT_MAGIC
+        } else if c.extended {
             BACKFLOW_LAYOUT_MAGIC
         } else {
             LAYOUT_MAGIC
@@ -217,6 +244,10 @@ impl<'m> Model<'m> {
         if c.extended {
             put_usize(&mut out, c.backflow)?;
             put_f64(&mut out, c.backflow_coefficient);
+        }
+        if let Some(limits) = c.weak_continuity {
+            put_f64(&mut out, limits.absolute_m3_s);
+            put_f64(&mut out, limits.relative);
         }
         let o = self.options;
         for x in [o.density_kg_m3, o.dynamic_viscosity_pa_s] {

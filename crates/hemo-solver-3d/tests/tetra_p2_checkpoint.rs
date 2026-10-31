@@ -5,7 +5,8 @@ use hemo_geom::{
     volume::{TetrahedralMesh, VolumeLimits},
 };
 use hemo_solver_3d::tetra_p2::{
-    self, Inputs, Mode, Model, Options, ViscousForm, checkpoint::mesh_from_checkpoint_layout,
+    self, Inputs, Mode, Model, Options, ViscousForm, WeakContinuityLimits,
+    checkpoint::mesh_from_checkpoint_layout,
 };
 use hemo_solver_3d::tetra_stokes::NonlinearOptions;
 use std::cell::Cell;
@@ -74,7 +75,25 @@ fn model(mesh: &TetrahedralMesh) -> Model<'_> {
         .unwrap()
 }
 fn child_model(mesh: &TetrahedralMesh) -> Model<'_> {
-    let base = model(mesh);
+    let base = if std::env::var_os("HEART_P2_CONTINUITY").is_some() {
+        Model::new(
+            mesh,
+            0,
+            Options {
+                weak_continuity: Some(WeakContinuityLimits {
+                    absolute_m3_s: 1e-8,
+                    relative: 1e-7,
+                }),
+                ..options()
+            },
+            || false,
+        )
+        .unwrap()
+        .with_traction_faces(&faces(mesh), || false)
+        .unwrap()
+    } else {
+        model(mesh)
+    };
     if std::env::var_os("HEART_P2_BACKFLOW").is_some() {
         let inlet: Vec<_> = faces(mesh)
             .into_iter()
@@ -126,6 +145,154 @@ fn advance<'a, 'm>(model: &'a Model<'m>, old: &tetra_p2::State<'a, 'm>) -> tetra
 }
 fn set_f64(bytes: &mut [u8], offset: usize, value: f64) {
     bytes[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+}
+
+#[test]
+fn continuity_layout_preserves_limits_with_and_without_backflow() {
+    fn make(mesh: &TetrahedralMesh, limits: WeakContinuityLimits, backflow: bool) -> Model<'_> {
+        let base = Model::new(
+            mesh,
+            0,
+            Options {
+                weak_continuity: Some(limits),
+                ..options()
+            },
+            || false,
+        )
+        .unwrap()
+        .with_traction_faces(&faces(mesh), || false)
+        .unwrap();
+        if backflow {
+            let inlet: Vec<_> = faces(mesh)
+                .into_iter()
+                .filter(|&i| mesh.boundary_faces()[i].outward_normal()[0] < 0.)
+                .collect();
+            base.with_backflow_stabilization(&inlet, 0.2, || false)
+                .unwrap()
+        } else {
+            base
+        }
+    }
+    let mesh = mesh();
+    let limits = WeakContinuityLimits {
+        absolute_m3_s: 1e-8,
+        relative: 1e-7,
+    };
+    for backflow in [false, true] {
+        let configured = make(&mesh, limits, backflow);
+        let zero = vec![[0.; 3]; configured.nodes_m().len()];
+        let state = configured.initialize(&zero, 0.).unwrap();
+        let state_bytes = state.checkpoint_state(|| false).unwrap();
+        let layout = configured.checkpoint_layout(|| false).unwrap();
+        assert_eq!(&layout[..8], b"HEMOP2L3");
+        let rebuilt =
+            mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || false).unwrap();
+        let rebound = make(&rebuilt, limits, backflow);
+        assert_eq!(rebound.options().weak_continuity, Some(limits));
+        assert!(
+            rebound
+                .checkpoint_restore(&layout, &state_bytes, || false)
+                .is_ok()
+        );
+        let mismatch = model(&rebuilt);
+        assert!(matches!(
+            mismatch.checkpoint_restore(&layout, &state_bytes, || false),
+            Err(Error::InvalidInput("P2 checkpoint layout"))
+        ));
+        let mut invalid = layout.clone();
+        set_f64(&mut invalid, 80, f64::NAN);
+        assert!(mesh_from_checkpoint_layout(&invalid, VolumeLimits::default(), || false).is_err());
+        assert!(
+            rebound
+                .checkpoint_restore(&invalid, &state_bytes, || false)
+                .is_err()
+        );
+        for (absolute, relative) in [(0., 0.), (1e-8, -1.), (1e-8, f64::INFINITY)] {
+            let mut invalid = layout.clone();
+            set_f64(&mut invalid, 80, absolute);
+            set_f64(&mut invalid, 88, relative);
+            assert!(
+                mesh_from_checkpoint_layout(&invalid, VolumeLimits::default(), || false).is_err()
+            );
+        }
+        assert!(
+            mesh_from_checkpoint_layout(
+                &layout[..layout.len() - 1],
+                VolumeLimits::default(),
+                || false
+            )
+            .is_err()
+        );
+    }
+    assert_eq!(
+        &model(&mesh).checkpoint_layout(|| false).unwrap()[..8],
+        b"HEMOP2L1"
+    );
+}
+
+#[test]
+fn continuity_gate_rejects_a_solve_without_changing_the_old_state() {
+    let mesh = mesh();
+    let strict = Model::new(
+        &mesh,
+        0,
+        Options {
+            weak_continuity: Some(WeakContinuityLimits {
+                absolute_m3_s: 1e-100,
+                relative: 0.,
+            }),
+            ..options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces(&mesh), || false)
+    .unwrap();
+    let zero = vec![[0.; 3]; strict.nodes_m().len()];
+    let initial = strict.initialize(&zero, 0.).unwrap();
+    let old = initial.checkpoint_state(|| false).unwrap();
+    let wall = vec![[0.; 3]; strict.boundary_nodes().len()];
+    let traction: Vec<_> = strict
+        .traction_faces()
+        .iter()
+        .map(|&face| {
+            let normal = mesh.boundary_faces()[face].outward_normal();
+            normal.map(|n| -if normal[0] < 0. { 0.2 } else { 0.1 } * n)
+        })
+        .collect();
+    let result = strict.trial_with_traction(
+        &initial,
+        0.01,
+        Inputs {
+            boundary_velocity: &wall,
+            body_force: &zero,
+        },
+        &traction,
+        Mode::Stokes,
+        || false,
+    );
+    assert!(matches!(
+        result,
+        Err(Error::Numerical("P2 weak continuity acceptance"))
+    ));
+    assert_eq!(initial.checkpoint_state(|| false).unwrap(), old);
+    let permitted = Model::new(
+        &mesh,
+        0,
+        Options {
+            weak_continuity: Some(WeakContinuityLimits {
+                absolute_m3_s: 1e-8,
+                relative: 1e-7,
+            }),
+            ..options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces(&mesh), || false)
+    .unwrap();
+    let initial = permitted.initialize(&zero, 0.).unwrap();
+    let _accepted = advance(&permitted, &initial);
 }
 
 #[test]
@@ -529,6 +696,47 @@ fn p2_separate_process_restart_matches_uninterrupted_bytes() {
     assert_eq!(full, resumed);
     eprintln!("p2_separate_process_final_bytes={}", resumed.len());
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn p2_continuity_separate_process_restart_matches_uninterrupted_bytes() {
+    for backflow in [false, true] {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "heart-p2-continuity-{}-{unique}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        for role in ["writer", "reader"] {
+            let mut command = std::process::Command::new(std::env::current_exe().unwrap());
+            command
+                .args(["--exact", "p2_checkpoint_process_fixture", "--nocapture"])
+                .env("HEART_P2_RESTART_CHILD", role)
+                .env("HEART_P2_RESTART_DIR", &dir)
+                .env("HEART_P2_CONTINUITY", "1");
+            if backflow {
+                command.env("HEART_P2_BACKFLOW", "1");
+            }
+            let result = command.output().unwrap();
+            assert!(
+                result.status.success(),
+                "{role}: {}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+        }
+        assert_eq!(
+            std::fs::read(dir.join("uninterrupted.bin")).unwrap(),
+            std::fs::read(dir.join("resumed.bin")).unwrap()
+        );
+        assert_eq!(
+            &std::fs::read(dir.join("layout.bin")).unwrap()[..8],
+            b"HEMOP2L3"
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }
 
 #[test]

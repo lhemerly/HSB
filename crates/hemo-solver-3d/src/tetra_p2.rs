@@ -103,7 +103,19 @@ pub struct Options {
     pub absolute_boundary_flux_tolerance_m3_s: f64,
     pub relative_boundary_flux_tolerance: f64,
     pub maximum_relative_algebraic_residual: f64,
+    /// Optional row-wise endpoint weak-continuity acceptance. The pressure
+    /// gauge row is excluded only when no natural traction faces are present.
+    pub weak_continuity: Option<WeakContinuityLimits>,
     pub sparse: SparseOptions,
+}
+
+/// Per-pressure-row limit `absolute_m3_s + relative * contribution_scale`.
+/// The scale is the sum of absolute analytic P2 element contributions before
+/// assembly. These numerical limits do not establish physical accuracy.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WeakContinuityLimits {
+    pub absolute_m3_s: f64,
+    pub relative: f64,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -116,6 +128,7 @@ impl Default for Options {
             absolute_boundary_flux_tolerance_m3_s: 1e-15,
             relative_boundary_flux_tolerance: 1e-10,
             maximum_relative_algebraic_residual: 1e-10,
+            weak_continuity: None,
             sparse: SparseOptions::default(),
         }
     }
@@ -539,6 +552,76 @@ fn key(a: u32, b: u32) -> (u32, u32) {
 fn cancel(f: &impl Fn() -> bool) -> Result<()> {
     if f() { Err(Error::Cancelled) } else { Ok(()) }
 }
+
+// Exact P1-test/P2-velocity divergence integrals. Each scale is the sum of
+// absolute individual element/basis contributions before global assembly.
+fn weak_continuity_rows(
+    mesh: &TetrahedralMesh,
+    elements: &[Element],
+    velocity: &[[f64; 3]],
+    cancelled: &impl Fn() -> bool,
+) -> Result<(Vec<f64>, Vec<f64>)> {
+    let mut rows = vec![0.; mesh.vertices_m().len()];
+    let mut scales = vec![0.; rows.len()];
+    for (ci, (element, geom)) in elements.iter().zip(mesh.cell_geometry()).enumerate() {
+        if ci % 128 == 0 {
+            cancel(cancelled)?;
+        }
+        let gradients = geom.basis_gradients_per_meter();
+        let volume = geom.volume_m3();
+        let dot = |node: usize, gradient: usize| -> f64 {
+            velocity[element.nodes[node]]
+                .iter()
+                .zip(gradients[gradient])
+                .map(|(u, g)| u * g)
+                .sum()
+        };
+        for row in 0..4 {
+            let mut value = 0.;
+            let mut scale = 0.;
+            let mut add = |term: f64| {
+                value += term;
+                scale += term.abs();
+            };
+            for vertex in 0..4 {
+                let moment = if row == vertex { 0.4 } else { 0.2 };
+                add(volume * (moment - 0.25) * dot(vertex, vertex));
+            }
+            for (edge, (a, b)) in EDGES.into_iter().enumerate() {
+                let ma = if row == a { 0.4 } else { 0.2 };
+                let mb = if row == b { 0.4 } else { 0.2 };
+                add(volume * ma * dot(4 + edge, b));
+                add(volume * mb * dot(4 + edge, a));
+            }
+            let global = element.vertices[row] as usize;
+            rows[global] += value;
+            scales[global] += scale;
+        }
+    }
+    if rows.iter().chain(&scales).any(|v| !v.is_finite()) {
+        return Err(Error::Numerical("P2 weak continuity"));
+    }
+    Ok((rows, scales))
+}
+
+fn check_weak_continuity(
+    rows: &[f64],
+    scales: &[f64],
+    limits: WeakContinuityLimits,
+    gauge_row: Option<usize>,
+) -> Result<()> {
+    for (index, (&row, &scale)) in rows.iter().zip(scales).enumerate() {
+        if gauge_row == Some(index) {
+            continue;
+        }
+        let tolerance = limits.absolute_m3_s + limits.relative * scale;
+        if !tolerance.is_finite() || row.abs() > tolerance {
+            return Err(Error::Numerical("P2 weak continuity acceptance"));
+        }
+    }
+    Ok(())
+}
+
 impl<'m> Model<'m> {
     pub fn new(
         mesh: &'m TetrahedralMesh,
@@ -572,6 +655,13 @@ impl<'m> Model<'m> {
             ]
             .iter()
             .any(|v| !v.is_finite() || *v < 0.)
+            || options.weak_continuity.is_some_and(|limits| {
+                !limits.absolute_m3_s.is_finite()
+                    || !limits.relative.is_finite()
+                    || limits.absolute_m3_s < 0.
+                    || limits.relative < 0.
+                    || (limits.absolute_m3_s == 0. && limits.relative == 0.)
+            })
         {
             return Err(Error::InvalidInput("P2 parameters"));
         }
@@ -864,6 +954,19 @@ impl<'m> Model<'m> {
     }
     pub fn options(&self) -> Options {
         self.options
+    }
+    /// Analytic weak-continuity residual and absolute contribution scale in
+    /// pressure-vertex order. All rows are returned, including any gauge row.
+    pub fn weak_continuity_rows(
+        &self,
+        velocity: &[[f64; 3]],
+        cancelled: impl Fn() -> bool,
+    ) -> Result<(Vec<f64>, Vec<f64>)> {
+        cancel(&cancelled)?;
+        if velocity.len() != self.nodes.len() || velocity.iter().flatten().any(|v| !v.is_finite()) {
+            return Err(Error::InvalidInput("P2 continuity velocity"));
+        }
+        weak_continuity_rows(self.mesh, &self.elements, velocity, &cancelled)
     }
     pub fn gauge_vertex(&self) -> usize {
         self.gauge
@@ -2259,6 +2362,13 @@ impl<'m> Model<'m> {
         {
             return Err(Error::Numerical("P2 solution"));
         }
+        if let Some(limits) = self.options.weak_continuity {
+            let (rows, scales) = self.weak_continuity_rows(&velocity, cancelled)?;
+            // Without natural traction, the gauge replaces this row in the
+            // mixed linear system; every other pressure row remains.
+            let gauge_row = self.traction_faces.is_empty().then_some(self.gauge);
+            check_weak_continuity(&rows, &scales, limits, gauge_row)?;
+        }
         cancel(cancelled)?;
         let state = State {
             model: self,
@@ -2416,10 +2526,125 @@ impl<'m> Model<'m> {
 #[cfg(test)]
 mod traction_tests {
     use super::{
-        BoundaryTraction, backflow_linearization, convection_newton_extra, kinetic_face_quadrature,
-        kinetic_pressure_linearization, newton_line_search,
+        BoundaryTraction, Model, Options, WeakContinuityLimits, backflow_linearization,
+        check_weak_continuity, convection_newton_extra, kinetic_face_quadrature,
+        kinetic_pressure_linearization, newton_line_search, quadrature, weak_continuity_rows,
     };
     use hemo_core::Error;
+    use hemo_geom::{Point3, volume::TetrahedralMesh};
+
+    #[test]
+    fn analytic_weak_continuity_integrates_p2_and_checks_all_active_rows() {
+        let mesh = TetrahedralMesh::new(
+            vec![
+                Point3::new(0., 0., 0.),
+                Point3::new(1., 0., 0.),
+                Point3::new(0., 1., 0.),
+                Point3::new(0., 0., 1.),
+            ],
+            vec![[0, 1, 2, 3]],
+            Default::default(),
+            || false,
+        )
+        .unwrap();
+        let model = Model::new(&mesh, 0, Options::default(), || false).unwrap();
+        let linear: Vec<_> = model.nodes_m().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let (rows, scale) =
+            weak_continuity_rows(&mesh, &model.elements, &linear, &|| false).unwrap();
+        assert!(rows.iter().all(|r| (r - 0.125).abs() < 1e-15));
+        assert_eq!(
+            model.weak_continuity_rows(&linear, || false).unwrap(),
+            (rows.clone(), scale.clone())
+        );
+        assert!(matches!(
+            model.weak_continuity_rows(&linear[..linear.len() - 1], || false),
+            Err(Error::InvalidInput("P2 continuity velocity"))
+        ));
+        let mut invalid_velocity = linear.clone();
+        invalid_velocity[0][0] = f64::NAN;
+        assert!(matches!(
+            model.weak_continuity_rows(&invalid_velocity, || false),
+            Err(Error::InvalidInput("P2 continuity velocity"))
+        ));
+        let limits = WeakContinuityLimits {
+            absolute_m3_s: 1e-10,
+            relative: 1e-7,
+        };
+        assert!(matches!(
+            check_weak_continuity(&rows, &scale, limits, None),
+            Err(Error::Numerical("P2 weak continuity acceptance"))
+        ));
+        let divergence_free: Vec<_> = model.nodes_m().iter().map(|p| [p.x, -p.y, 2.]).collect();
+        let (rows, scale) =
+            weak_continuity_rows(&mesh, &model.elements, &divergence_free, &|| false).unwrap();
+        check_weak_continuity(&rows, &scale, limits, None).unwrap();
+        let arbitrary: Vec<_> = (0..model.nodes_m().len())
+            .map(|i| {
+                let x = i as f64 + 1.;
+                [x.sin(), (2. * x).cos(), x / 7.]
+            })
+            .collect();
+        let (analytic, _) =
+            weak_continuity_rows(&mesh, &model.elements, &arbitrary, &|| false).unwrap();
+        let mut integrated = [0.; 4];
+        let geometry = &mesh.cell_geometry()[0];
+        for q in quadrature() {
+            let mut divergence = 0.;
+            for (i, &node) in model.elements[0].nodes.iter().enumerate() {
+                for a in 0..4 {
+                    divergence += q.derivative[i][a]
+                        * arbitrary[node]
+                            .iter()
+                            .zip(geometry.basis_gradients_per_meter()[a])
+                            .map(|(u, g)| u * g)
+                            .sum::<f64>();
+                }
+            }
+            for (row, value) in integrated.iter_mut().enumerate() {
+                *value += q.weight * 6. * geometry.volume_m3() * q.lambda[row] * divergence;
+            }
+        }
+        assert!(
+            analytic
+                .iter()
+                .zip(integrated)
+                .all(|(a, b)| (a - b).abs() < 1e-14)
+        );
+        let one_bad = [1e-4, 0., 0., 0.];
+        assert!(check_weak_continuity(&one_bad, &[0.; 4], limits, None).is_err());
+        check_weak_continuity(&one_bad, &[0.; 4], limits, Some(0)).unwrap();
+        assert!(matches!(
+            weak_continuity_rows(&mesh, &model.elements, &linear, &|| true),
+            Err(Error::Cancelled)
+        ));
+        for bad in [
+            WeakContinuityLimits {
+                absolute_m3_s: 0.,
+                relative: 0.,
+            },
+            WeakContinuityLimits {
+                absolute_m3_s: f64::NAN,
+                relative: 1.,
+            },
+            WeakContinuityLimits {
+                absolute_m3_s: 1.,
+                relative: -1.,
+            },
+        ] {
+            assert!(matches!(
+                Model::new(
+                    &mesh,
+                    0,
+                    Options {
+                        weak_continuity: Some(bad),
+                        ..Default::default()
+                    },
+                    || false
+                ),
+                Err(Error::InvalidInput("P2 parameters"))
+            ));
+        }
+    }
 
     #[test]
     fn backflow_tangent_and_picard_offset_match_ale_residual() {

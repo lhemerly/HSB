@@ -934,6 +934,7 @@ impl<'body, 'mesh> HyperelasticStep<'body, 'mesh> {
             || model.density_kg_m3() != raw.fluid_options.density_kg_m3
             || model.dynamic_viscosity_pa_s() != raw.fluid_options.dynamic_viscosity_pa_s
             || model.options().viscous_form != raw.fluid_options.viscous_form
+            || model.options().weak_continuity != raw.fluid_options.weak_continuity
         {
             return Err(Error::InvalidInput(
                 "FSI endpoint model identity or physics",
@@ -1023,6 +1024,7 @@ impl<'body, 'mesh> Step<'body, 'mesh> {
             || model.density_kg_m3() != self.fluid_options.density_kg_m3
             || model.dynamic_viscosity_pa_s() != self.fluid_options.dynamic_viscosity_pa_s
             || model.options().viscous_form != self.fluid_options.viscous_form
+            || model.options().weak_continuity != self.fluid_options.weak_continuity
         {
             return Err(Error::InvalidInput(
                 "FSI endpoint model identity or physics",

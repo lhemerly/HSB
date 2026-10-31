@@ -10,7 +10,7 @@ use hemo_mechanics::{
     dynamics::{DynamicBody, FixedDof},
 };
 use hemo_solver_3d::tetra_p2::{
-    Inputs as FluidInputs, Mode, Model, Options as FluidOptions, TimeScheme,
+    Inputs as FluidInputs, Mode, Model, Options as FluidOptions, TimeScheme, WeakContinuityLimits,
 };
 
 fn grid(n: usize, z0: f64, dz: f64) -> TetrahedralMesh {
@@ -879,12 +879,24 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         .copied()
         .filter(|&i| fluid.boundary_faces()[i].outward_normal()[0] < -0.99)
         .collect();
-    let backflow_model = Model::new(&fluid, 0, model.options(), || false)
-        .unwrap()
-        .with_traction_faces(&ports, || false)
-        .unwrap()
-        .with_backflow_stabilization(&inlet_faces, 0.2, || false)
-        .unwrap();
+    let continuity_limits = WeakContinuityLimits {
+        absolute_m3_s: 1e-8,
+        relative: 1e-7,
+    };
+    let backflow_model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            weak_continuity: Some(continuity_limits),
+            ..model.options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap()
+    .with_backflow_stabilization(&inlet_faces, 0.2, || false)
+    .unwrap();
     let backflow_old = backflow_model
         .initialize_with_momentum_residual(
             &old_velocity,
@@ -907,6 +919,17 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
         |index, _, _, step, endpoint| {
             assert_eq!(endpoint.model().backflow_faces(), inlet_faces);
             assert_eq!(endpoint.model().backflow_coefficient(), 0.2);
+            assert_eq!(
+                endpoint.model().options().weak_continuity,
+                Some(continuity_limits)
+            );
+            let without_gate = Model::new(endpoint.model().mesh(), 0, model.options(), || false)
+                .unwrap()
+                .with_traction_faces(&ports, || false)
+                .unwrap()
+                .with_backflow_stabilization(&inlet_faces, 0.2, || false)
+                .unwrap();
+            assert!(step.bind_fluid(&without_gate).is_err());
             let unconfigured = Model::new(endpoint.model().mesh(), 0, model.options(), || false)
                 .unwrap()
                 .with_traction_faces(&ports, || false)
