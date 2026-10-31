@@ -65,6 +65,9 @@ cycles and clinical validation remain open. A separate [svZeroDSolver R–RCR co
 The separate [svMultiPhysics pipe runner](svmultiphysics-upstream-reproduction.md)
 pins the upstream 3D input, container and field checks; it has not produced an
 external solver result in this environment.
+A custom [two-chamber valve comparison](svzerod-chamber-valve-plan.md#observed-comparison)
+against svZeroDSolver failed its external flow-error gate, although Heart and
+the independently refined one-state reference agreed on this synthetic case.
 
 The later five-step pipe experiment passed the first step's solid, interface,
 flux and momentum checks. Its solver accepted a second step, but the independent

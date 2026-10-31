@@ -1,0 +1,81 @@
+{
+  "simulation_parameters": {
+    "number_of_cardiac_cycles": 3,
+    "number_of_time_pts_per_cardiac_cycle": 401,
+    "output_variable_based": true,
+    "output_all_cycles": true,
+    "cardiac_period": 1.0,
+    "steady_initial": false,
+    "absolute_tolerance": 1e-11
+  },
+  "chambers": [
+    {
+      "type": "LinearElastanceChamber",
+      "name": "A",
+      "values": {
+        "Epass": 1.0,
+        "Emax": 3.0,
+        "Vrest": 0.5
+      },
+      "activation_function": {
+        "type": "piecewise_cosine",
+        "contract_start": 0.0,
+        "relax_start": 0.2,
+        "contract_duration": 0.2,
+        "relax_duration": 0.2
+      }
+    },
+    {
+      "type": "LinearElastanceChamber",
+      "name": "B",
+      "values": {
+        "Epass": 2.0,
+        "Emax": 0.0,
+        "Vrest": 0.5
+      },
+      "activation_function": {
+        "type": "piecewise_cosine",
+        "contract_start": 0.5,
+        "relax_start": 0.7,
+        "contract_duration": 0.2,
+        "relax_duration": 0.2
+      }
+    }
+  ],
+  "valves": [
+    {
+      "type": "PiecewiseValve",
+      "name": "AB",
+      "params": {
+        "Rmin": 0.5,
+        "Rmax": 5.0,
+        "upstream_block": "A",
+        "downstream_block": "B"
+      }
+    },
+    {
+      "type": "PiecewiseValve",
+      "name": "BA",
+      "params": {
+        "Rmin": 1.0,
+        "Rmax": 10.0,
+        "upstream_block": "B",
+        "downstream_block": "A"
+      }
+    }
+  ],
+  "initial_condition": {
+    "Vc:A": 1.2,
+    "Vc:B": 1.0,
+    "pressure:BA:A": 0.7,
+    "pressure:A:AB": 0.7,
+    "pressure:AB:B": 1.0,
+    "pressure:B:BA": 1.0,
+    "flow:BA:A": 0.3,
+    "flow:A:AB": -0.06,
+    "flow:AB:B": -0.06,
+    "flow:B:BA": 0.3
+  },
+  "boundary_conditions": [],
+  "vessels": []
+}
