@@ -52,5 +52,11 @@ passed, and an existing output was rejected without modification. The archived
 fixed-wall [baseline continuity audit](evidence/pipe-continuity-baseline-audit.json)
 passed all 8,509 rows, with maximum row-to-limit ratio `0.787`. This differs
 from the observed moving-wall FSI failures; the cause is not yet established.
-The tight control has started ([run receipt](evidence/pipe-continuity-control-start.json)),
-and the gated control has not yet run.
+The tight control completed after 600 sparse iterations. Its [continuity](evidence/pipe-continuity-tight-audit.json)
+and [flux](evidence/pipe-continuity-tight-flux.json) audits passed, as did the
+[momentum audit](evidence/pipe-continuity-tight-momentum.json); the
+independent maximum weak divergence was `8.18e-12` and the maximum row-to-limit
+ratio was `0.00567`. Its [trace](evidence/pipe-continuity-tight-trace.json.gz)
+and [receipt](evidence/pipe-continuity-tight-result.json) are retained. The
+matching gated control has started. This
+fixed-wall reduction does not establish what happens on the moving FSI mesh.

@@ -1,0 +1,19 @@
+{
+  "binary_sha256": "124b090776a9a21bf64457359d53acdffe918236408e81a0fc1fcbe7a3755f51",
+  "compressed_trace_sha256": "81c55d95ee2ba0ee62437a0ff76da2f9b2892477ff41a27709d8ad8012e5c0c1",
+  "continuity_audit_sha256": "d9eed161fca3e77983656f522111f292746d9c5ddd60e80f7a3e4e08eb97f405",
+  "flux_audit_sha256": "9ec3687ec273237542765f4cfe372e5c27ae4c9ac442c832a6292eb6af7c464b",
+  "limitations": [
+    "fixed-wall numerical control only",
+    "matching gated solve in progress",
+    "no FSI, source unit, upstream or clinical validation"
+  ],
+  "maximum_weak_divergence": 8.17864008492416e-12,
+  "momentum_audit_sha256": "1ba5b7b1eac1d11429dc992a22068d353a5b984d6c58ba61663ee5fa2cae62b1",
+  "relative_algebraic_residual": 4.767846637233577e-12,
+  "schema": "heart-pipe-continuity-tight-result-v1",
+  "source_commit": "1096160938b758b8e9ccb307e9ea3c104eff5e5d",
+  "sparse_iterations": 600,
+  "status": "solver completed; continuity, flux and momentum audits passed",
+  "trace_sha256": "8cd9598d1b0fb04d6deb39c2633d1b3d550a2c053b00ab74ec5043c2668e661f"
+}
