@@ -29,6 +29,8 @@ Creation and scientific mutations verify a durable de-identified checkpoint befo
 
 Optional managed repair comparisons and private pair recovery use `HEMO_COMPARISON_RECOVERY=1`; see [comparison journal startup](comparison-journal.md#optional-host-startup). They are disabled by default.
 
+Recovering a previously staged private study additionally requires `HEMO_STUDY_RECOVERY=1`. Recovery finishes before protocol requests are served, and does not enable a study submission tool. See [study startup recovery](study-journal.md).
+
 ## Managed repair comparisons
 
 Read `hemo://comparison-policy` before calling `start_repair_comparison`. It presents the separate `comparison-pairs-v1` disclosure and a host-configuration `enabled` flag; the flag does not guarantee that recovery is complete. A managed comparison retains two independently visible generalized cases and a private durable association, which adds linkability risk. The ordinary individual-case acknowledgment is still required when creating the twin. MCP receives and parses the JSON-RPC message before checking `policy_ack`; the check occurs before converting the supplied interventions or reserving work.

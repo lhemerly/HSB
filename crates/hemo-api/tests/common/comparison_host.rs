@@ -10,8 +10,8 @@ use hemo_dataset::{
 };
 use std::path::Path;
 
-pub fn stage(root: &Path) -> (uuid::Uuid, uuid::Uuid) {
-    let source = ScientificCase {
+fn fixture() -> ScientificCase {
+    ScientificCase {
         origin: DataOrigin::SyntheticFixture,
         cuff: CuffMeasurements::from_clinical(120., 80., 70.).unwrap(),
         cardiac_output: VolumeRate::new::<cubic_meter_per_second>(5. / 60000.),
@@ -24,7 +24,10 @@ pub fn stage(root: &Path) -> (uuid::Uuid, uuid::Uuid) {
         }],
         interventions: vec![],
         simulations: vec![],
-    };
+    }
+}
+pub fn stage(root: &Path) -> (uuid::Uuid, uuid::Uuid) {
+    let source = fixture();
     let pair = DeidentifiedPair::new(
         StructuredDeidentifier.deidentify(&source).unwrap(),
         StructuredDeidentifier.deidentify(&source).unwrap(),
@@ -35,4 +38,31 @@ pub fn stage(root: &Path) -> (uuid::Uuid, uuid::Uuid) {
     stage_pair_verified(&journal, &pair).unwrap();
     hemo_dataset::publish_verified(&public, pair.baseline()).unwrap();
     (pair.baseline().id(), pair.candidate().id())
+}
+
+#[allow(dead_code)]
+pub fn stage_study(root: &Path) -> Vec<uuid::Uuid> {
+    use hemo_dataset::{
+        comparison::publish_pair,
+        study::{DeidentifiedStudy, FileStudyJournal, stage_study_verified},
+    };
+    let source = fixture();
+    let pair = || {
+        DeidentifiedPair::new(
+            StructuredDeidentifier.deidentify(&source).unwrap(),
+            StructuredDeidentifier.deidentify(&source).unwrap(),
+        )
+        .unwrap()
+    };
+    let study = DeidentifiedStudy::new(vec![pair(), pair()]).unwrap();
+    let public = FileDataset::open(root.join("dataset")).unwrap();
+    let pairs = FilePairJournal::open(root.join("comparison-pairs")).unwrap();
+    let studies = FileStudyJournal::open(root.join("comparison-studies")).unwrap();
+    stage_study_verified(&studies, &study).unwrap();
+    publish_pair(&pairs, &public, &study.pairs()[0]).unwrap();
+    study
+        .pairs()
+        .iter()
+        .flat_map(|p| [p.baseline().id(), p.candidate().id()])
+        .collect()
 }

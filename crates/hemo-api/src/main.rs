@@ -31,6 +31,12 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         repository.clone(),
         hemo_lifecycle::comparison_host::enabled(flag.as_deref())?,
     )?;
+    let study_flag = std::env::var_os("HEMO_STUDY_RECOVERY");
+    let studies = hemo_lifecycle::study_host::configure(
+        &root,
+        comparisons.clone(),
+        hemo_lifecycle::comparison_host::enabled(study_flag.as_deref())?,
+    )?;
     let clock = Arc::new(MonotonicClock::default());
     let api = match &comparisons {
         Some(publisher) => Api::new_with_comparisons(
@@ -52,6 +58,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         )?,
     };
     let recovery_api = api.clone();
+    let startup_studies = studies.clone();
     tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {
         let mut after = None;
         loop {
@@ -72,6 +79,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         if let Some(publisher) = comparisons {
             hemo_lifecycle::comparison_host::recover_before_serving(&publisher, 100)
+                .map_err(|_| hemo_lifecycle::SessionError::Lock)?;
+        }
+        if let Some(publisher) = startup_studies {
+            hemo_lifecycle::study_host::recover_before_serving(&publisher, 100)
                 .map_err(|_| hemo_lifecycle::SessionError::Lock)?;
         }
         Ok(())
@@ -121,6 +132,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     reaper
         .stop()
         .map_err(|_| std::io::Error::other("reaper failed"))?;
+    drop(studies);
     result?;
     Ok(())
 }

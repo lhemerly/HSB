@@ -12,6 +12,8 @@ Startup holds an exclusive checkpoint-store lease and recovers de-identified che
 
 Optional managed repair comparisons and private pair recovery use `HEMO_COMPARISON_RECOVERY=1`; see [comparison journal startup](comparison-journal.md#optional-host-startup). They are disabled by default.
 
+Recovering a previously staged private study additionally requires `HEMO_STUDY_RECOVERY=1`. Recovery finishes before the listener starts, and does not enable a study submission endpoint. See [study startup recovery](study-journal.md).
+
 See the [OpenAPI contract](openapi.md) for generation, schema checks and host-specific limits.
 
 ## Managed repair comparisons

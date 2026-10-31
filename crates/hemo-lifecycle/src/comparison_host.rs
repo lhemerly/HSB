@@ -44,6 +44,19 @@ pub fn configure(
             return Err(StoreError::Conflict);
         }
     }
+    // The study directory may already exist when pair recovery starts. Reject
+    // an alias before opening the pair journal, whose open performs cleanup.
+    let study_path = root.join("comparison-studies");
+    match fs::symlink_metadata(&study_path) {
+        Ok(_) => {
+            let other = fs::canonicalize(&study_path)?;
+            if private.starts_with(&other) || other.starts_with(&private) {
+                return Err(StoreError::Conflict);
+            }
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(e.into()),
+    }
     let journal = Arc::new(FilePairJournal::open(&path)?);
     if fs::canonicalize(&path)? != private {
         return Err(StoreError::Conflict);
