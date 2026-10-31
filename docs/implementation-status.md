@@ -20,7 +20,8 @@ Euler step failed the prespecified voltage gate. Its [tissue diffusion path](bee
 passes uniform-cell and synthetic wave checks; a separate [spatial study](beeler-reuter-spatial-plan.md)
 and its volume-preserving projection follow-up failed their far-face point gates;
 a separate finer projected-source study passed its declared checks. An [independent CEPS comparison](ceps-br77-comparison.md)
-is a candidate but has not been run; clinical validation also remains open.
+is a candidate but has not been run; [Heart-side comparison traces](br77-slab-traces-plan.md)
+are available, and clinical validation also remains open.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or

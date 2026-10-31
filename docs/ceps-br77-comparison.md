@@ -23,7 +23,7 @@ for Heart's existing slab, not yet an executed CEPS configuration:
 | Membrane area/volume | folded into effective diffusion | 1000 cm⁻¹, selected for this mapping |
 | Intra/extra conductivity ratio | effective tensor specified directly | `lambda = 1`; equal intra/extra tensors |
 | Intracellular tensor | effective `diag(1.15e-4, 1.5e-5, 1.5e-5)` m²/s | `diag(2.3, 0.3, 0.3)` mS/cm |
-| Stimulus | inward +0.5 µA/mm² on the selected nodes | mathematical `I_app = -50` µA/cm² while active, according to the sign in the documented PDE; confirm actual input convention before executing |
+| Stimulus | inward +0.5 µA/mm² per cell in the x <= 1.5 mm region, projected to nodes using lumped volumes | mathematical `I_app = -50` µA/cm² in that region while active, according to the sign in the documented PDE; confirm actual input convention and load assembly before executing |
 | Geometry | 0.006 x 0.001 x 0.001 m | 0.6 x 0.1 x 0.1 cm, with stimulus region x <= 0.15 cm |
 | Activation | first upward crossing of -40 mV | matching -40 mV crossing; verify CEPS tracking semantics |
 
@@ -67,6 +67,15 @@ The [receipt](evidence/ceps-br77-slab-export-v2.json) records source, artifacts
 and checksums; the earlier [VTU-only receipt](evidence/ceps-br77-slab-export.json)
 is historical. This establishes Heart-side mesh export and import only; no CEPS
 configuration, simulator run or cross-solver agreement is claimed.
+
+## Heart-side traces
+
+The [Heart trace fixture](br77-slab-traces-plan.md#observed-heart-side-results)
+records 27 common-point voltage and cell-state trajectories, all-node
+activation and the projected stimulus for two mesh resolutions. A strict
+numeric comparison utility accepts an externally normalized CSV, but does not
+verify the other solver's provenance or physical setup. No CEPS traces have
+been obtained or compared.
 
 ## Work required for a meaningful comparison
 
