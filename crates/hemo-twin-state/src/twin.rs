@@ -161,6 +161,26 @@ impl DigitalTwin {
     pub fn network(&self) -> &AssembledNetwork {
         &self.network
     }
+    /// Construct an independent, resting scenario from the current revision and
+    /// configuration. The returned twin has its own identity and no live jobs.
+    pub(crate) fn comparison_snapshot(&self) -> Result<Self> {
+        let network = assemble(self.active_revision(), &self.configuration)?;
+        Ok(Self {
+            id: TwinId(Uuid::new_v4()),
+            root_revision: self.root_revision,
+            active_revision: self.active_revision,
+            revisions: self.revisions.clone(),
+            configuration: self.configuration.clone(),
+            terminal_archive: self.terminal_archive.clone(),
+            network,
+            generation: 0,
+            regions: HashMap::new(),
+            latest_result: None,
+            in_flight: None,
+            run_sequence: 0,
+            limits: self.limits,
+        })
+    }
     pub fn latest_result(&self) -> Option<&Arc<SimulationResult>> {
         self.latest_result.as_ref()
     }
@@ -442,6 +462,9 @@ pub struct CancellationHandle(Arc<AtomicBool>);
 impl CancellationHandle {
     pub fn cancel(&self) {
         self.0.store(true, Ordering::Release);
+    }
+    pub fn is_cancelled(&self) -> bool {
+        self.0.load(Ordering::Acquire)
     }
 }
 pub struct SimulationCompletion {

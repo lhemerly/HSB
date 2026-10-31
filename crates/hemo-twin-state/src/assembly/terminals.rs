@@ -3,6 +3,7 @@ use hemo_intervene::revision::{RevisionId, TerminalId};
 
 /// Keeps removed original-port conditions private to the owning twin. Sealed
 /// cut terminals always use Closed and need no archive entries.
+#[derive(Clone)]
 pub(crate) struct TerminalArchive {
     root: RevisionId,
     circuit: bool,

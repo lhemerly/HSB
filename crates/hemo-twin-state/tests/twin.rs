@@ -960,3 +960,195 @@ fn bypass_assembly_and_owner_validation_failures_preserve_results_regions_and_wo
     );
     twin.commit_simulation(job.execute(request())).unwrap();
 }
+
+#[test]
+fn comparison_runs_isolated_reset_scenarios_with_matched_terminals() {
+    let mut source = twin(Default::default());
+    let old_result = run(&mut source);
+    let old_generation = source.generation();
+    let old_revision = source.active_revision().id();
+    let old_time = source.network().network().time_seconds();
+    let old_ticket = source.prepare_simulation().unwrap();
+    let baseline_control = source
+        .prepare_comparison(&engine(), &[])
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(baseline_control.source_twin, source.id());
+    assert_eq!(baseline_control.source_revision, old_revision);
+    assert_eq!(baseline_control.source_generation, old_generation);
+    assert_eq!(baseline_control.window_start_s, 0.0);
+    assert_eq!(baseline_control.window_end_s, 0.01);
+    assert_eq!(baseline_control.candidate_revision.id(), old_revision);
+    assert_eq!(baseline_control.terminals.len(), 2);
+    for terminal in &baseline_control.terminals {
+        assert_eq!(terminal.pressure_change_pa, 0.0);
+        assert_eq!(terminal.outward_flow_change_m3_s, 0.0);
+    }
+    let change = Intervention::Occlude {
+        branch_id: 0,
+        restriction: FlowRestriction::ResistanceMultiplier(10.0),
+    };
+    let comparison = source
+        .prepare_comparison(&engine(), &[change])
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_ne!(comparison.candidate_revision.id(), old_revision);
+    assert_eq!(
+        comparison.candidate_revision.parent_id(),
+        Some(old_revision)
+    );
+    assert_eq!(
+        comparison.candidate_revision.history().len(),
+        source.active_revision().history().len() + 1
+    );
+    assert_eq!(
+        comparison.baseline.frames.len(),
+        comparison.candidate.frames.len()
+    );
+    assert!(
+        comparison
+            .terminals
+            .iter()
+            .any(|t| t.pressure_change_pa.abs() > 1e-6)
+    );
+    // Independently integrate endpoint observations with an outward-flow convention.
+    for terminal in &comparison.terminals {
+        let mean = |frames: &[NetworkFrame], branch_id, at_end| {
+            let mut sum = [0.0, 0.0];
+            for pair in frames.windows(2) {
+                let value = |frame: &NetworkFrame| {
+                    let branch = frame
+                        .branches
+                        .iter()
+                        .find(|b| b.branch_id == branch_id)
+                        .unwrap();
+                    if at_end {
+                        [branch.outlet_pressure.value, branch.outlet_flow.value]
+                    } else {
+                        [branch.inlet_pressure.value, -branch.inlet_flow.value]
+                    }
+                };
+                let a = value(&pair[0]);
+                let b = value(&pair[1]);
+                let dt = pair[1].time_seconds - pair[0].time_seconds;
+                for k in 0..2 {
+                    sum[k] += 0.5 * dt * (a[k] + b[k]);
+                }
+            }
+            sum.map(|x| x / 0.01)
+        };
+        let a = mean(
+            &comparison.baseline.frames,
+            terminal.baseline_branch,
+            terminal.baseline_at_end,
+        );
+        let b = mean(
+            &comparison.candidate.frames,
+            terminal.candidate_branch,
+            terminal.candidate_at_end,
+        );
+        assert!((terminal.pressure_change_pa - (b[0] - a[0])).abs() < 1e-9);
+        assert!((terminal.outward_flow_change_m3_s - (b[1] - a[1])).abs() < 1e-18);
+    }
+    assert_eq!(source.generation(), old_generation);
+    assert_eq!(source.active_revision().id(), old_revision);
+    assert_eq!(source.network().network().time_seconds(), old_time);
+    assert!(Arc::ptr_eq(source.latest_result().unwrap(), &old_result));
+    assert!(source.simulation_in_progress());
+    assert!(!old_ticket.is_cancelled());
+    source.cancel_simulation();
+}
+
+#[test]
+fn comparison_rejects_changed_external_terminals_and_preserves_source_on_failure() {
+    let source = twin(Default::default());
+    assert!(matches!(
+        source.prepare_comparison(&engine(), &[resection(0.02513, 1.0)]),
+        Err(TwinError::Model(Error::InvalidInput(
+            "comparison terminal identities changed"
+        )))
+    ));
+    assert_eq!(source.generation(), 0);
+    assert_eq!(source.network().network().time_seconds(), 0.0);
+    let comparison = source.prepare_comparison(&engine(), &[]).unwrap();
+    comparison.cancellation_handle().cancel();
+    assert!(matches!(
+        comparison.execute(request()),
+        Err(TwinError::Model(Error::Cancelled))
+    ));
+    let limited = twin(TwinLimits {
+        maximum_solver_steps: 2,
+        maximum_solver_attempts: 4,
+        ..Default::default()
+    });
+    let comparison = limited.prepare_comparison(&engine(), &[]).unwrap();
+    assert!(matches!(
+        comparison.execute(request()),
+        Err(TwinError::Model(Error::ResourceLimit(_)))
+    ));
+    assert_eq!(limited.generation(), 0);
+    assert_eq!(limited.network().network().time_seconds(), 0.0);
+    assert!(limited.latest_result().is_none());
+}
+
+#[test]
+fn comparison_uses_the_same_closed_circuit_initial_state_and_keeps_both_ledgers() {
+    let source = DigitalTwin::new(
+        root(),
+        closed_configuration(),
+        POLICY_VERSION,
+        TwinLimits::default(),
+    )
+    .unwrap();
+    let comparison = source
+        .prepare_comparison(
+            &engine(),
+            &[Intervention::Occlude {
+                branch_id: 0,
+                restriction: FlowRestriction::ResistanceMultiplier(2.0),
+            }],
+        )
+        .unwrap()
+        .execute(request())
+        .unwrap();
+    assert_eq!(comparison.baseline.model_kind, ModelKind::Coupled0d1d);
+    assert_eq!(comparison.candidate.model_kind, ModelKind::Coupled0d1d);
+    assert!(
+        comparison
+            .terminals
+            .iter()
+            .any(|t| t.pressure_change_pa.abs() > 1e-8)
+    );
+    let baseline_initial = comparison.baseline.frames[0].circuit.as_ref().unwrap();
+    let candidate_initial = comparison.candidate.frames[0].circuit.as_ref().unwrap();
+    assert_eq!(baseline_initial.volumes, candidate_initial.volumes);
+    assert_eq!(baseline_initial.pressures, candidate_initial.pressures);
+    assert!(
+        comparison
+            .baseline
+            .total_circulation_volume_change_m3
+            .unwrap()
+            .abs()
+            < 1e-16
+    );
+    assert!(
+        comparison
+            .candidate
+            .total_circulation_volume_change_m3
+            .unwrap()
+            .abs()
+            < 1e-16
+    );
+    assert_eq!(
+        comparison.baseline.frames.last().unwrap().time_seconds,
+        0.01
+    );
+    assert_eq!(
+        comparison.candidate.frames.last().unwrap().time_seconds,
+        0.01
+    );
+    assert_eq!(source.generation(), 0);
+    assert!(source.latest_result().is_none());
+}
