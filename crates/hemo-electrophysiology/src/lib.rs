@@ -1,7 +1,10 @@
 //! Experimental tetrahedral reaction–diffusion and activation-to-tension tools.
 //!
 //! This is a reduced research model, not a validated human ionic model or a
-//! medical device. Normalized voltage is not measured in millivolts.
+//! medical device. The reduced tissue model uses normalized voltage; the
+//! isolated Beeler–Reuter module explicitly uses millivolts.
+pub mod beeler_reuter;
+
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;
 use std::ptr;

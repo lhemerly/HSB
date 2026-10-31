@@ -1,10 +1,12 @@
 # Experimental electrical activation
 
 `hemo-electrophysiology` provides an initial CPU reaction–diffusion model on
-the existing immutable tetrahedral mesh. It is a **reduced research model**:
-it is not a validated human ionic model, a patient-specific electrophysiology
-simulation or software for medical decisions. Normalized voltage and recovery
-are dimensionless; they are not millivolts or calibrated cellular variables.
+the existing immutable tetrahedral mesh and a separate experimental isolated
+[Beeler–Reuter mammalian cell](beeler-reuter-plan.md). These are **research
+models**, not validated patient-specific simulation or software for medical
+decisions. The reduced tissue voltage and recovery are dimensionless; the
+isolated Beeler–Reuter model explicitly uses millivolts and milliseconds. The
+isolated cell is not yet connected to tissue propagation.
 
 ## Equations and inputs
 
@@ -126,8 +128,8 @@ passes its declared combined space/time refinement gates using a test-harness
 cell model. A [separated refinement study](fda-monodomain-refinement-plan.md#observed-results)
 passed its predeclared voltage spatial-rate and temporal-difference checks; the
 fixed time step and limited meshes do not establish a limiting asymptotic
-order. No clinical ionic model has been implemented. The Niederer multi-solver benchmark has not been
-reproduced. Further work includes verified ionic kinetics, separate space/time
+order. The isolated historical Beeler–Reuter cell is not a clinically validated human
+ionic model. The Niederer multi-solver benchmark has not been reproduced. Further work includes verified ionic kinetics, separate space/time
 studies of propagation, physiological
 repolarization, realistic tissue and fibers, coupled electromechanics,
 reference-solver agreement and patient-specific/clinical validation.
