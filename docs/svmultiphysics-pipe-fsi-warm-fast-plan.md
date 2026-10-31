@@ -14,3 +14,12 @@ report any energy, geometry, algebraic or convergence failure. Record every
 iteration and the fluid sparse iteration count. An accepted step requires the
 same independent audit as the other experiments; it would still not establish
 matched physical units, external solver agreement or clinical validity.
+
+## Observed result
+
+The run exited without convergence after 30 iterations. All 30 structural
+trials passed their energy gate. The final pressure change was `0.4754 Pa`,
+under the `5 Pa` limit, but displacement residual was `6.952220299e-8 m`
+against the `1e-9 m` absolute tolerance. No step was accepted; see the
+[receipt](evidence/svmultiphysics-pipe-fsi-warm-fast-result.json) for the log
+digest and limitations.

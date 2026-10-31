@@ -15,3 +15,12 @@ reassembly as the original pipe plan. If it fails or times out, record that
 outcome without changing tolerances or claiming a completed simulation. The
 experiment was selected after observing earlier failures and the small
 synthetic warm-start test; it is not blinded or an upstream comparison.
+
+## Observed result
+
+The run exited without convergence after 30 iterations. All 30 structural
+trials passed their energy gate, but displacement residual was `1.445391107e-5 m`
+against `1e-9 m` and pressure change was `43.428 Pa` against `5 Pa`. No step
+was accepted. Fluid sparse iterations varied by iteration; this trial alone
+does not establish a full-pipe speedup. See the
+[receipt](evidence/svmultiphysics-pipe-fsi-warm-result.json) for the log digest.

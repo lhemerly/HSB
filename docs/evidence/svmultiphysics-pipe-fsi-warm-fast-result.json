@@ -1,0 +1,20 @@
+{
+  "absolute_displacement_tolerance_m": 1e-09,
+  "completed": false,
+  "exit_code": 1,
+  "failure": "FSI coupling did not converge",
+  "final_displacement_residual_m": 6.952220299e-08,
+  "final_pressure_change_pa": 0.475417497778442,
+  "iterations": 30,
+  "limitations": [
+    "no accepted coupled step",
+    "physical units not verified",
+    "no external solver comparison"
+  ],
+  "pressure_change_tolerance_pa": 5.0,
+  "schema": "heart-svmultiphysics-pipe-fsi-warm-fast-result-v1",
+  "solid_trial_energy_checks_passed": 30,
+  "step_log_sha256": "8aed250826410c4136155662b042a4afd465665da259f368f9cb721d4588acc7",
+  "update_cap": 0.5,
+  "warm_start": true
+}
