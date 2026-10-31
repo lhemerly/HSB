@@ -1,0 +1,19 @@
+{
+  "binary_sha256": "124b090776a9a21bf64457359d53acdffe918236408e81a0fc1fcbe7a3755f51",
+  "comparison_sha256": "fd7b149cee79d5f59463775aaec438525c049c73f1711599e30844d2801ca0e1",
+  "compressed_trace_sha256": "93d80d5ab1dddfbddbb8c6991ee4265093faef8d8430920fc6f0151c89c2bba6",
+  "continuity_audit_sha256": "fff9e8da7f4680f9fd17ed2157f67427a39b9b88ceffeeb02730ab2e11b89dd2",
+  "flux_audit_sha256": "8f948814ce5e08377e340379e6b3ec532c03ca8ddf8c8a82abe3703e43191dbb",
+  "limitations": [
+    "fixed-wall numerical control only",
+    "no FSI, source unit, upstream or clinical validation"
+  ],
+  "maximum_weak_divergence": 8.17864008492416e-12,
+  "momentum_audit_sha256": "d4456cd30a6f15b77624bd3fe0cb2f09c78a0ff41f13de9b632ffb309750f8f1",
+  "relative_algebraic_residual": 4.767846637233577e-12,
+  "schema": "heart-pipe-continuity-gated-result-v1",
+  "source_commit": "1096160938b758b8e9ccb307e9ea3c104eff5e5d",
+  "sparse_iterations": 600,
+  "status": "solver completed; continuity, flux and momentum audits passed; fields exactly match tight control",
+  "trace_sha256": "e51a505c920c8166eb2e81e92bb9179b2b4c0b30887e6581bc21d8893321f9e3"
+}

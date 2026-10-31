@@ -5,7 +5,6 @@
   "flux_audit_sha256": "9ec3687ec273237542765f4cfe372e5c27ae4c9ac442c832a6292eb6af7c464b",
   "limitations": [
     "fixed-wall numerical control only",
-    "matching gated solve in progress",
     "no FSI, source unit, upstream or clinical validation"
   ],
   "maximum_weak_divergence": 8.17864008492416e-12,

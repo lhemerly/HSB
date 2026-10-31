@@ -58,5 +58,11 @@ and [flux](evidence/pipe-continuity-tight-flux.json) audits passed, as did the
 independent maximum weak divergence was `8.18e-12` and the maximum row-to-limit
 ratio was `0.00567`. Its [trace](evidence/pipe-continuity-tight-trace.json.gz)
 and [receipt](evidence/pipe-continuity-tight-result.json) are retained. The
-matching gated control has started. This
-fixed-wall reduction does not establish what happens on the moving FSI mesh.
+matching gated control completed and passed its [continuity](evidence/pipe-continuity-gated-audit.json)
+and [flux](evidence/pipe-continuity-gated-flux.json) checks, as well as its
+[momentum audit](evidence/pipe-continuity-gated-momentum.json). Its velocity and
+pressure arrays [match the ungated control exactly](evidence/pipe-continuity-controls-comparison.json).
+Its [trace](evidence/pipe-continuity-gated-trace.json.gz) and
+[receipt](evidence/pipe-continuity-gated-result.json) are retained. Both
+controls therefore satisfy the declared fixed-wall checks. This reduction does
+not establish what happens on the moving FSI mesh.
