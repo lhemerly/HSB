@@ -9,10 +9,12 @@ at commit `100b5ac4ea54e501e7750efb669339c63963fc14` and the
 svMultiPhysics documents a monolithic ALE fluid–structure solve, a separate
 mesh-motion equation and an svZeroDSolver interface. Heart's current
 `tetra_p2_fsi` implementation instead uses partitioned fixed-point coupling.
-It supports small-strain dynamics and a newer [standalone finite-strain
-matching-interface path](hyperelastic-matching-fsi.md); the objective-mortar,
-circulation and checkpoint workflows use the small-strain model. Those differences are design choices to
-evaluate, not proof that either implementation solves the other's problem.
+It supports small-strain dynamics and a newer [finite-strain
+matching-interface path](hyperelastic-matching-fsi.md), including a
+[single-step circulation link](hyperelastic-circulation.md). Managed
+finite-strain circulation, objective-mortar and checkpoint workflows remain
+open. Those differences are design choices to evaluate, not proof that either
+implementation solves the other's problem.
 svMultiPhysics also has a
 [test guide](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/tests/README.md)
 that recommends independent references, refinement and testing sensitivity to
@@ -98,5 +100,8 @@ licensing, model equivalence and accuracy of a Heart integration.
 
 A subsequent [Heart pipe trial](svmultiphysics-pipe-fsi-warm-80-plan.md#observed-result)
 accepted one coupled step and passed the independent solid and interface
-audit. This is not an svMultiPhysics or preCICE execution, a matched-field
-comparison, or evidence that the source units and model formulations match.
+audit. A later [strict-coupling step](svmultiphysics-pipe-strict-plan.md#observed-first-step)
+passed solid, interface, flux and momentum checks but failed the independent
+row-wise continuity check. These are not svMultiPhysics or preCICE executions,
+matched-field comparisons, or evidence that the source units and model
+formulations match.
