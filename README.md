@@ -7,7 +7,7 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 | Module | Current delivery | What is still missing |
 | --- | --- | --- |
 | Imaging | A local CT/MR [DICOM viewer](docs/dicom-viewer.md) produces slice views and a sampled 3D preview. | Browser interaction, broader scan compatibility, segmentation and clinical validation. |
-| Circulation | A local Rust [simulation runner](docs/svzerod-cli.md) uses the established svZeroDSolver for caller-supplied 0D circuits. A synthetic four-chamber example runs for 30 cycles and writes traces, an offline plot and a receipt. | Visual verification of plots, case editing, verified units and model parameters, patient-specific calibration and independent clinical validation. |
+| Circulation | A local Rust [simulation runner](docs/svzerod-cli.md) uses the established svZeroDSolver for caller-supplied 0D circuits. It can record explicit numeric input changes and writes traces, an offline plot and a receipt. A synthetic four-chamber example runs for 30 cycles. | Visual verification of plots, a full case editor, verified units and model parameters, patient-specific calibration and independent clinical validation. |
 | 1D and 3D physics | Research solvers and bounded comparisons exist, including experimental external-solver coupling. | Robust general coupling, complete heart mechanics and electrical interaction, convergence across anatomy, and validation for medical applications. |
 
 The imaging and circulation modules are research previews. They do not yet form an end-to-end patient-data workflow and must not be used for diagnosis or treatment. Prefer mature solvers where they meet a module's needs; custom numerical components and integrations remain subject to comparison and validation.

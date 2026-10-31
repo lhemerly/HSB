@@ -20,6 +20,7 @@ const MAX_ARTIFACT: u64 = 64 * 1024 * 1024;
 const MAX_SAMPLES: u64 = 30_000;
 const MAX_ROWS: usize = 1_500_000;
 const MAX_FIELDS: usize = 512;
+const MAX_CHANGES: usize = 32;
 const WALL_SECS: u64 = 120;
 const PLOT_TEMPLATE: &str = include_str!("plot.html");
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -150,6 +151,66 @@ fn validate_case(raw: &[u8]) -> Result<u64> {
         return Err("output_interval must be 1".into());
     }
     Ok(samples)
+}
+
+#[derive(Serialize)]
+struct ParameterChange {
+    pointer: String,
+    original: Value,
+    replacement: Value,
+}
+
+fn edit_case(source: &[u8], specifications: &[String]) -> Result<(Vec<u8>, Vec<ParameterChange>)> {
+    if specifications.len() > MAX_CHANGES {
+        return Err("too many parameter changes".into());
+    }
+    let mut case = serde_json::from_slice::<Unique>(source)?.0;
+    let mut seen = HashSet::new();
+    let mut changes = Vec::new();
+    for spec in specifications {
+        let (pointer, text) = spec
+            .split_once('=')
+            .ok_or("expected --set /json/pointer=NUMBER")?;
+        if !pointer.starts_with('/') || pointer.len() > 512 || pointer.chars().any(char::is_control)
+        {
+            return Err("invalid parameter JSON pointer".into());
+        }
+        let bytes = pointer.as_bytes();
+        for (i, &byte) in bytes.iter().enumerate() {
+            if byte == b'~' && !matches!(bytes.get(i + 1), Some(b'0' | b'1')) {
+                return Err("invalid JSON pointer escape".into());
+            }
+        }
+        if !seen.insert(pointer.to_owned()) {
+            return Err("duplicate parameter pointer".into());
+        }
+        let replacement: Value = serde_json::from_str(text)?;
+        if !replacement.is_number() || replacement.as_f64().is_none_or(|n| !n.is_finite()) {
+            return Err("parameter value must be a finite JSON number".into());
+        }
+        let target = case
+            .pointer_mut(pointer)
+            .ok_or("parameter pointer does not exist")?;
+        if !target.is_number() {
+            return Err("parameter pointer must refer to an existing number".into());
+        }
+        let original = std::mem::replace(target, replacement.clone());
+        changes.push(ParameterChange {
+            pointer: pointer.to_owned(),
+            original,
+            replacement,
+        });
+    }
+    let edited = if changes.is_empty() {
+        source.to_vec()
+    } else {
+        serde_json::to_vec(&case)?
+    };
+    if edited.len() as u64 > MAX_INPUT {
+        return Err("edited case exceeds input size limit".into());
+    }
+    validate_case(&edited)?;
+    Ok((edited, changes))
 }
 
 #[derive(Serialize)]
@@ -307,7 +368,7 @@ fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage: hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL\nRuns a trusted native svZeroDSolver circuit locally. Research use only."
+            "Usage: hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\nRuns a trusted native svZeroDSolver circuit locally. Research use only."
         );
         return Ok(());
     }
@@ -320,9 +381,21 @@ fn run() -> Result<()> {
     }
     let mut args = arguments.into_iter();
     let mut options = HashMap::new();
+    let mut specifications = Vec::new();
     while let Some(k) = args.next() {
         let key = k.into_string().map_err(|_| "invalid option")?;
         let value = args.next().ok_or("missing option value")?;
+        if key == "--set" {
+            if specifications.len() >= MAX_CHANGES {
+                return Err("too many parameter changes".into());
+            }
+            specifications.push(
+                value
+                    .into_string()
+                    .map_err(|_| "invalid parameter change")?,
+            );
+            continue;
+        }
         if options.insert(key, value).is_some() {
             return Err("duplicate option".into());
         }
@@ -347,7 +420,8 @@ fn run() -> Result<()> {
     if provenance.is_empty() || provenance.len() > 256 || provenance.chars().any(char::is_control) {
         return Err("provenance must be 1 to 256 non-control characters".into());
     }
-    let case = bounded_file(Path::new(&options["--case"]), MAX_INPUT)?;
+    let source = bounded_file(Path::new(&options["--case"]), MAX_INPUT)?;
+    let (case, changes) = edit_case(&source, &specifications)?;
     let samples = validate_case(&case)? as usize;
     let solver = PathBuf::from(&options["--solver"]).canonicalize()?;
     let solver_hash = digest(&bounded_file(&solver, MAX_ARTIFACT)?);
@@ -363,10 +437,11 @@ fn run() -> Result<()> {
     let output = PathBuf::from(&options["--output"]);
     private_dir(&output)?;
     let output = output.canonicalize()?;
+    private_file(&output.join("source.json"))?.write_all(&source)?;
     private_file(&output.join("case.json"))?.write_all(&case)?;
     let log = private_file(&output.join("solver.log"))?;
     let errlog = log.try_clone()?;
-    let mut receipt = json!({"schema":"heart-svzerod-cli-v1","status":"failed","scope":"local research only; not patient or clinical validation","case_sha256":digest(&case),"solver_sha256":solver_hash,"sidecar_sha256":library_hash,"units":"unverified","provenance":provenance,"expected_samples":samples,"limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":3221225472u64,"file_bytes":MAX_OUTPUT}});
+    let mut receipt = json!({"schema":"heart-svzerod-cli-v1","status":"failed","scope":"local research only; not patient or clinical validation","source_sha256":digest(&source),"case_sha256":digest(&case),"changes":changes,"solver_sha256":solver_hash,"sidecar_sha256":library_hash,"units":"unverified","provenance":provenance,"expected_samples":samples,"limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":3221225472u64,"file_bytes":MAX_OUTPUT}});
     let result = (|| -> Result<Value> {
         let mut child = Command::new("prlimit")
             .args([
@@ -451,6 +526,29 @@ mod tests {
         assert!(validate_case(too_many).is_err());
         let mean_only = br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true,"output_mean_only":true}}"#;
         assert!(validate_case(mean_only).is_err());
+    }
+
+    #[test]
+    fn case_changes_are_explicit_bounded_and_preserve_source() {
+        let source = br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true},"vessels":[{"R/a":10.0}]}"#;
+        let (edited, changes) = edit_case(source, &["/vessels/0/R~1a=12.5".into()]).unwrap();
+        let result: Value = serde_json::from_slice(&edited).unwrap();
+        assert_eq!(result.pointer("/vessels/0/R~1a"), Some(&json!(12.5)));
+        assert_eq!(changes[0].original, json!(10.0));
+        assert_eq!(changes[0].replacement, json!(12.5));
+        assert_ne!(source.as_slice(), edited);
+        assert_eq!(edit_case(source, &[]).unwrap().0, source);
+        for bad in [
+            vec!["/vessels/0/R~1a=3".into(), "/vessels/0/R~1a=4".into()],
+            vec!["/vessels/0/nope=3".into()],
+            vec!["/vessels/0/R~2a=3".into()],
+            vec!["/vessels/0/R~1a=NaN".into()],
+            vec!["/vessels/0/R~1a=true".into()],
+            vec!["/simulation_parameters/output_all_cycles=2".into()],
+            vec!["/simulation_parameters/number_of_cardiac_cycles=31".into()],
+        ] {
+            assert!(edit_case(source, &bad).is_err());
+        }
     }
     #[test]
     fn output_admission_requires_complete_matching_time_series() {

@@ -5,7 +5,7 @@ use std::{fs, os::unix::fs::PermissionsExt, process::Command};
 fn runs_trusted_solver_and_records_success_and_failure() {
     let dir = tempfile::tempdir().unwrap();
     let case = dir.path().join("case.json");
-    fs::write(&case, br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true}}"#).unwrap();
+    fs::write(&case, br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true},"vessels":[{"R":10.0}]}"#).unwrap();
     let solver = dir.path().join("solver");
     fs::write(
         &solver,
@@ -22,7 +22,14 @@ fn runs_trusted_solver_and_records_success_and_failure() {
             .arg(&case)
             .arg("--output")
             .arg(&output)
-            .args(["--units", "unverified", "--provenance", "synthetic test"])
+            .args([
+                "--units",
+                "unverified",
+                "--provenance",
+                "synthetic test",
+                "--set",
+                "/vessels/0/R=12.5",
+            ])
             .output()
             .unwrap()
     };
@@ -35,6 +42,15 @@ fn runs_trusted_solver_and_records_success_and_failure() {
     let receipt: serde_json::Value =
         serde_json::from_slice(&fs::read(output.join("execution.json")).unwrap()).unwrap();
     assert_eq!(receipt["status"], "passed");
+    assert_eq!(receipt["changes"][0]["pointer"], "/vessels/0/R");
+    assert_eq!(receipt["changes"][0]["original"], 10.0);
+    assert_eq!(receipt["changes"][0]["replacement"], 12.5);
+    let original: serde_json::Value =
+        serde_json::from_slice(&fs::read(output.join("source.json")).unwrap()).unwrap();
+    let modified: serde_json::Value =
+        serde_json::from_slice(&fs::read(output.join("case.json")).unwrap()).unwrap();
+    assert_eq!(original["vessels"][0]["R"], 10.0);
+    assert_eq!(modified["vessels"][0]["R"], 12.5);
     assert_eq!(receipt["result"]["summary"]["samples_per_field"], 3);
     let plot = fs::read(output.join("plot.html")).unwrap();
     assert!(
@@ -61,7 +77,36 @@ fn runs_trusted_solver_and_records_success_and_failure() {
             & 0o777,
         0o600
     );
+    assert_eq!(
+        fs::metadata(output.join("source.json"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
     assert!(!run().status.success());
+
+    let invalid = dir.path().join("invalid-change");
+    let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&case)
+        .arg("--output")
+        .arg(&invalid)
+        .args([
+            "--units",
+            "unverified",
+            "--provenance",
+            "synthetic test",
+            "--set",
+            "/vessels/0/R=NaN",
+        ])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(!invalid.exists());
 
     fs::write(&solver, "#!/bin/sh\nexit 7\n").unwrap();
     let failed = dir.path().join("failed");
