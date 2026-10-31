@@ -306,6 +306,25 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     assert_eq!(rejected_energy.len(), 1);
     assert_ne!(rejected_energy[0].energy_residual_j, 0.0);
     assert_eq!(old_solid.time_s(), 0.0);
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step_warm_inspected(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            Options {
+                time_scheme: TimeScheme::Midpoint,
+                ..options
+            },
+            |_| Ok(()),
+            |_| Ok(()),
+            || false,
+        ),
+        Err(Error::Unsupported(
+            "FSI warm start requires backward-Euler Stokes"
+        ))
+    ));
     let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
     let mut trace_runs = Vec::new();
     for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
@@ -335,7 +354,11 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                 ..options
             },
             |observation| {
-                observations.push((observation.iteration, observation.check));
+                observations.push((
+                    observation.iteration,
+                    observation.check,
+                    observation.fluid_sparse_iterations,
+                ));
                 Ok(())
             },
             |observation| {
@@ -365,6 +388,54 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                 .any(|v| v.abs() > 1e-12)
         );
         assert!(step.diagnostics().energy.balance_residual_j.is_finite());
+        if scheme == TimeScheme::BackwardEuler {
+            let mut warm_iterations = Vec::new();
+            let warm = tetra_p2_fsi::trial_hyperelastic_step_warm_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                Options {
+                    time_scheme: scheme,
+                    relaxation_strategy: strategy,
+                    ..options
+                },
+                |o| {
+                    warm_iterations.push(o.fluid_sparse_iterations);
+                    Ok(())
+                },
+                |_| Ok(()),
+                || false,
+            )
+            .unwrap();
+            assert!(
+                warm.velocity_m_s()
+                    .iter()
+                    .flatten()
+                    .zip(step.velocity_m_s().iter().flatten())
+                    .all(|(a, b)| (a - b).abs() < 1e-6)
+            );
+            assert!(
+                warm.pressure_pa()
+                    .iter()
+                    .zip(step.pressure_pa())
+                    .all(|(a, b)| (a - b).abs() < 1e-6)
+            );
+            assert!(
+                warm.solid()
+                    .displacement_m()
+                    .iter()
+                    .flatten()
+                    .zip(step.solid().displacement_m().iter().flatten())
+                    .all(|(a, b)| (a - b).abs() < 1e-9)
+            );
+            assert!(warm.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            println!(
+                "fsi_cold_iterations={:?} fsi_warm_iterations={warm_iterations:?}",
+                observations.iter().map(|x| x.2).collect::<Vec<_>>()
+            );
+        }
         assert!(step.bind_fluid(&model).is_err());
         let next_model = step.endpoint_model(|| false).unwrap();
         let next_fluid = step.bind_fluid(&next_model).unwrap();

@@ -1,0 +1,20 @@
+{
+  "ale_cold_iterations": 15,
+  "ale_exact_state_iterations": 0,
+  "ale_log_sha256": "0e644eea4b0c067888a633179a0834a63f4edeaa418f63bd0a2c6b91baf02f81",
+  "ale_previous_state_iterations": 13,
+  "clinical_validation": false,
+  "fsi_cold_iterations": [
+    28,
+    28,
+    28
+  ],
+  "fsi_log_sha256": "d382f70b4d9c28cc7682aefb8dab24c6a420efc1e940291b6d150984b54b9bed",
+  "fsi_warm_iterations": [
+    28,
+    14,
+    14
+  ],
+  "general_speedup_established": false,
+  "schema": "heart-p2-warm-start-fixture-v1"
+}

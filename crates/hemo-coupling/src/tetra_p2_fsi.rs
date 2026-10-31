@@ -1325,6 +1325,7 @@ pub fn trial_hyperelastic_step<'body, 'mesh>(
         options,
         None,
         None,
+        false,
         cancelled,
     )?;
     if history.is_some() {
@@ -1355,6 +1356,7 @@ pub fn trial_hyperelastic_step_diagnostic<'body, 'mesh>(
         options,
         Some(&mut observe),
         None,
+        false,
         cancelled,
     )?;
     if history.is_some() {
@@ -1387,6 +1389,40 @@ pub fn trial_hyperelastic_step_inspected<'body, 'mesh>(
         options,
         Some(&mut observe),
         Some(&mut observe_solid),
+        false,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
+/// Opt-in backward-Euler Stokes FSI trial that uses the preceding fluid
+/// coupling iterate as the next linear-solver hint. This does not alter the
+/// accepted old state or bypass any acceptance or work limits.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_step_warm_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    mut observe_solid: impl FnMut(SolidTrialObservation) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        Some(&mut observe_solid),
+        true,
         cancelled,
     )?;
     if history.is_some() {
@@ -1609,6 +1645,8 @@ pub struct IterationObservation<'a> {
     pub pressure_pa: &'a [f64],
     /// Maximum difference from the preceding iterate if the check is enabled.
     pub pressure_iteration_change_pa: Option<f64>,
+    /// Iterations in this coupling iterate's fluid sparse solve.
+    pub fluid_sparse_iterations: usize,
     pub displacement_residual_m: f64,
     pub displacement_tolerance_m: f64,
     pub wall_velocity_mismatch_m_s: Option<f64>,
@@ -1737,7 +1775,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<(Step<'body, 'mesh>, Option<ObjectiveResult<'i, 'm>>)> {
     let (raw, history) = trial_with_interface_core(
-        interface, old_fluid, old_solid, dt, inputs, options, observe, None, cancelled,
+        interface, old_fluid, old_solid, dt, inputs, options, observe, None, false, cancelled,
     )?;
     Ok((raw.into(), history))
 }
@@ -1752,10 +1790,19 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     options: Options,
     mut observe: Option<&mut IterationObserver<'_>>,
     mut observe_solid: Option<&mut SolidTrialObserver<'_>>,
+    reuse_fluid_guess: bool,
     cancelled: impl Fn() -> bool,
 ) -> Result<(RawStep<S>, Option<ObjectiveResult<'i, 'm>>)> {
     if cancelled() {
         return Err(Error::Cancelled);
+    }
+    if reuse_fluid_guess
+        && (options.time_scheme != tetra_p2::TimeScheme::BackwardEuler
+            || !matches!(inputs.fluid_mode, Mode::Stokes))
+    {
+        return Err(Error::Unsupported(
+            "FSI warm start requires backward-Euler Stokes",
+        ));
     }
     if !ptr::eq(old_solid.mesh(), interface.structural_reference()) {
         return Err(Error::InvalidInput("FSI structural reference identity"));
@@ -2235,6 +2282,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     }
     let mut relaxation = RelaxationState::new(options.relaxation);
     let mut previous_pressure: Option<Vec<f64>> = None;
+    let mut previous_fluid_guess: Option<(Vec<[f64; 3]>, Vec<f64>)> = None;
     let mut dense_fallback_solves = 0usize;
     let mut newton_line_search_backtracks = 0usize;
     let mut newton_picard_fallbacks = 0usize;
@@ -2450,6 +2498,18 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 inputs.fluid_mode,
                 &cancelled,
             )?
+        } else if let Some((velocity, pressure)) = &previous_fluid_guess {
+            motion.trial_p2_stokes_with_initial_guess(
+                &model,
+                old_fluid,
+                fluid_inputs,
+                boundary_traction,
+                tetra_p2::LinearGuess {
+                    velocity_m_s: velocity,
+                    pressure_pa: pressure,
+                },
+                &cancelled,
+            )?
         } else {
             motion.trial_p2_with_boundary_traction(
                 &model,
@@ -2460,6 +2520,12 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 &cancelled,
             )?
         };
+        if reuse_fluid_guess {
+            previous_fluid_guess = Some((
+                fluid_trial.state().velocity_m_s().to_vec(),
+                fluid_trial.state().pressure_pa().to_vec(),
+            ));
+        }
         let pressure_iteration_change =
             if options.absolute_pressure_iteration_tolerance_pa.is_some() {
                 let current = fluid_trial.state().pressure_pa();
@@ -2603,6 +2669,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                             candidate_displacement_m: candidate.displacement_m(),
                             pressure_pa: fluid_trial.state().pressure_pa(),
                             pressure_iteration_change_pa: pressure_iteration_change,
+                            fluid_sparse_iterations: fluid_trial.diagnostics().sparse_iterations,
                             displacement_residual_m: residual,
                             displacement_tolerance_m: tolerance,
                             wall_velocity_mismatch_m_s: None,
@@ -2672,6 +2739,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                         candidate_displacement_m: candidate.displacement_m(),
                         pressure_pa: fluid_trial.state().pressure_pa(),
                         pressure_iteration_change_pa: pressure_iteration_change,
+                        fluid_sparse_iterations: fluid_trial.diagnostics().sparse_iterations,
                         displacement_residual_m: residual,
                         displacement_tolerance_m: tolerance,
                         wall_velocity_mismatch_m_s: Some(wall_mismatch),
@@ -2707,6 +2775,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                         candidate_displacement_m: candidate.displacement_m(),
                         pressure_pa: fluid_trial.state().pressure_pa(),
                         pressure_iteration_change_pa: pressure_iteration_change,
+                        fluid_sparse_iterations: fluid_trial.diagnostics().sparse_iterations,
                         displacement_residual_m: residual,
                         displacement_tolerance_m: tolerance,
                         wall_velocity_mismatch_m_s: Some(wall_mismatch),
@@ -2738,6 +2807,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                     candidate_displacement_m: candidate.displacement_m(),
                     pressure_pa: fluid_trial.state().pressure_pa(),
                     pressure_iteration_change_pa: pressure_iteration_change,
+                    fluid_sparse_iterations: fluid_trial.diagnostics().sparse_iterations,
                     displacement_residual_m: residual,
                     displacement_tolerance_m: tolerance,
                     wall_velocity_mismatch_m_s: Some(wall_mismatch),
@@ -3048,6 +3118,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 candidate_displacement_m: candidate.displacement_m(),
                 pressure_pa: fluid_trial.state().pressure_pa(),
                 pressure_iteration_change_pa: pressure_iteration_change,
+                fluid_sparse_iterations: fluid_trial.diagnostics().sparse_iterations,
                 displacement_residual_m: residual,
                 displacement_tolerance_m: tolerance,
                 wall_velocity_mismatch_m_s: None,

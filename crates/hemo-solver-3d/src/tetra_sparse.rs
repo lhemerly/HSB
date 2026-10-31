@@ -524,8 +524,23 @@ pub(crate) fn solve(
     opts: SparseOptions,
     cancelled: &impl Fn() -> bool,
 ) -> Result<SparseSolution> {
+    solve_with_initial(a, b, opts, None, cancelled)
+}
+
+/// Solve the same scaled system with an optional initial vector. The accepted
+/// result must satisfy the same true-residual and work limits as a cold solve.
+pub(crate) fn solve_with_initial(
+    a: &Csr,
+    b: &[f64],
+    opts: SparseOptions,
+    initial: Option<&[f64]>,
+    cancelled: &impl Fn() -> bool,
+) -> Result<SparseSolution> {
     opts.validate()?;
     let n = b.len();
+    if initial.is_some_and(|x| x.len() != n || x.iter().any(|v| !v.is_finite())) {
+        return Err(Error::InvalidInput("tetra sparse initial guess"));
+    }
     let mut work = Work {
         remaining: opts.maximum_work,
     };
@@ -536,14 +551,14 @@ pub(crate) fn solve(
         }
         Err(e) => return Err(e),
     };
-    let mut x = vec![0.; n];
+    let mut x = initial.map_or_else(|| vec![0.; n], <[f64]>::to_vec);
     let bnorm = norm(b);
     if !bnorm.is_finite() {
         return Err(Error::Numerical("tetra GMRES rhs norm"));
     }
     if bnorm == 0. {
         return Ok(SparseSolution {
-            values: x,
+            values: vec![0.; n],
             iterations: 0,
             coefficient_visits: opts.maximum_work - work.remaining,
             dense_fallback: false,
@@ -664,6 +679,42 @@ pub(crate) fn solve(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn initial_guess_is_checked_and_keeps_true_residual_gate() {
+        let a = Csr {
+            offsets: vec![0, 2, 4],
+            columns: vec![0, 1, 0, 1],
+            values: vec![4., 1., 1., 3.],
+        };
+        let b = [6., 7.];
+        let options = SparseOptions::default();
+        let cold = solve(&a, &b, options, &|| false).unwrap();
+        let warm = solve_with_initial(&a, &b, options, Some(&[1., 2.]), &|| false).unwrap();
+        assert_eq!(warm.iterations, 0);
+        assert!(cold.iterations > 0);
+        assert!(a.residual(&warm.values, &b, &|| false).unwrap() < 1e-12);
+        assert!(
+            warm.values
+                .iter()
+                .zip(&cold.values)
+                .all(|(a, b)| (a - b).abs() < 1e-10)
+        );
+        assert!(matches!(
+            solve_with_initial(&a, &b, options, Some(&[1.]), &|| false),
+            Err(Error::InvalidInput("tetra sparse initial guess"))
+        ));
+        assert!(matches!(
+            solve_with_initial(&a, &b, options, Some(&[f64::NAN, 0.]), &|| false),
+            Err(Error::InvalidInput("tetra sparse initial guess"))
+        ));
+        assert!(matches!(
+            solve_with_initial(&a, &b, options, Some(&[1., 2.]), &|| true),
+            Err(Error::Cancelled)
+        ));
+        let zero = solve_with_initial(&a, &[0., 0.], options, Some(&[9., 9.]), &|| false).unwrap();
+        assert_eq!(zero.values, vec![0., 0.]);
+    }
 
     #[test]
     fn bounded_dense_fallback_solves_stagnated_and_pivoted_systems() {

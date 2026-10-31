@@ -693,6 +693,34 @@ impl<'m> Kinematics<'m> {
             cancelled,
         )
     }
+    /// Apply a certified backward-Euler ALE Stokes trial with a linear-solver
+    /// hint in the endpoint model's P2/P1 ordering. The hint does not replace
+    /// the old state or any acceptance checks.
+    #[allow(clippy::too_many_arguments)]
+    pub fn trial_p2_stokes_with_initial_guess<'a, 'e>(
+        &'a self,
+        endpoint_model: &'a tetra_p2::Model<'e>,
+        old_state: &tetra_p2::State<'_, '_>,
+        inputs: tetra_p2::Inputs<'_>,
+        traction: tetra_p2::BoundaryTraction<'_>,
+        guess: tetra_p2::LinearGuess<'_>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<tetra_p2::Trial<'a, 'e>> {
+        let mapped = self.map_old_p2_velocity(old_state, endpoint_model, &cancelled)?;
+        let mesh_velocity = self.p2_mesh_velocity(endpoint_model, &cancelled)?;
+        let rebound = endpoint_model.initialize(&mapped, old_state.time_s())?;
+        endpoint_model.trial_ale_stokes_with_initial_guess(
+            &rebound,
+            self.dt,
+            inputs,
+            tetra_p2::AleBoundaryInputs {
+                traction,
+                mesh_velocity: &mesh_velocity,
+            },
+            guess,
+            cancelled,
+        )
+    }
     /// Midpoint momentum, using trajectory midpoint mesh velocity and
     /// mapped endpoint pressure and momentum-reaction history.
     pub fn trial_p2_midpoint<'a, 'e>(

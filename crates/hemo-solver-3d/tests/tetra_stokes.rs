@@ -1900,6 +1900,216 @@ fn ale_translating_and_moving_shear_no_slip_fields() {
 }
 
 #[test]
+fn p2_ale_stokes_warm_start_preserves_solution_and_rejects_bad_hints() {
+    use hemo_solver_3d::{
+        tetra_ale::{Kinematics, Limits},
+        tetra_p2::{
+            BoundaryTraction, Inputs, LinearGuess, Mode, Model as P2, Options as P2Options,
+        },
+    };
+    let mesh = grid(2);
+    let ports: Vec<_> = mesh
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| mesh.vertices_m()[v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect();
+    let options = P2Options {
+        density_kg_m3: 1.,
+        dynamic_viscosity_pa_s: 0.1,
+        absolute_boundary_flux_tolerance_m3_s: 1e-9,
+        ..Default::default()
+    };
+    let old_model = P2::new(&mesh, 0, options, || false)
+        .unwrap()
+        .with_traction_faces(&ports, || false)
+        .unwrap();
+    let zero = vec![[0.; 3]; old_model.nodes_m().len()];
+    let old = old_model.initialize(&zero, 0.).unwrap();
+    let make_motion = |amplitude: f64| {
+        let displacement: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .map(|p| [amplitude * p.y, 0., 0.])
+            .collect();
+        Kinematics::new(&mesh, &displacement, 0.1, Limits::default(), || false).unwrap()
+    };
+    let first_motion = make_motion(0.01);
+    let first_model = P2::new(first_motion.endpoint_mesh(), 0, options, || false)
+        .unwrap()
+        .with_traction_faces(&ports, || false)
+        .unwrap();
+    let first_mesh_velocity = first_motion
+        .p2_mesh_velocity(&first_model, || false)
+        .unwrap();
+    let first_boundary: Vec<_> = first_model
+        .boundary_nodes()
+        .iter()
+        .map(|&i| first_mesh_velocity[i])
+        .collect();
+    let first_traction: Vec<_> = ports
+        .iter()
+        .map(|&i| {
+            let f = &first_motion.endpoint_mesh().boundary_faces()[i];
+            let p = if f.outward_normal()[0] < 0. { 0.2 } else { 0. };
+            f.outward_normal().map(|n| -p * n)
+        })
+        .collect();
+    let first = first_motion
+        .trial_p2(
+            &first_model,
+            &old,
+            Inputs {
+                boundary_velocity: &first_boundary,
+                body_force: &zero,
+            },
+            &first_traction,
+            Mode::Stokes,
+            || false,
+        )
+        .unwrap();
+    let second_motion = make_motion(0.011);
+    let second_model = P2::new(second_motion.endpoint_mesh(), 0, options, || false)
+        .unwrap()
+        .with_traction_faces(&ports, || false)
+        .unwrap();
+    let second_mesh_velocity = second_motion
+        .p2_mesh_velocity(&second_model, || false)
+        .unwrap();
+    let second_boundary: Vec<_> = second_model
+        .boundary_nodes()
+        .iter()
+        .map(|&i| second_mesh_velocity[i])
+        .collect();
+    let second_traction: Vec<_> = ports
+        .iter()
+        .map(|&i| {
+            let f = &second_motion.endpoint_mesh().boundary_faces()[i];
+            let p = if f.outward_normal()[0] < 0. { 0.2 } else { 0. };
+            f.outward_normal().map(|n| -p * n)
+        })
+        .collect();
+    let inputs = Inputs {
+        boundary_velocity: &second_boundary,
+        body_force: &zero,
+    };
+    let cold = second_motion
+        .trial_p2(
+            &second_model,
+            &old,
+            inputs,
+            &second_traction,
+            Mode::Stokes,
+            || false,
+        )
+        .unwrap();
+    let warm = second_motion
+        .trial_p2_stokes_with_initial_guess(
+            &second_model,
+            &old,
+            inputs,
+            BoundaryTraction::Constant(&second_traction),
+            LinearGuess {
+                velocity_m_s: first.state().velocity_m_s(),
+                pressure_pa: first.state().pressure_pa(),
+            },
+            || false,
+        )
+        .unwrap();
+    let exact = second_motion
+        .trial_p2_stokes_with_initial_guess(
+            &second_model,
+            &old,
+            inputs,
+            BoundaryTraction::Constant(&second_traction),
+            LinearGuess {
+                velocity_m_s: cold.state().velocity_m_s(),
+                pressure_pa: cold.state().pressure_pa(),
+            },
+            || false,
+        )
+        .unwrap();
+    assert!(
+        warm.state()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(cold.state().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-7)
+    );
+    assert!(
+        warm.state()
+            .pressure_pa()
+            .iter()
+            .zip(cold.state().pressure_pa())
+            .all(|(a, b)| (a - b).abs() < 1e-7)
+    );
+    assert!(warm.diagnostics().relative_algebraic_residual < 1e-10);
+    assert_eq!(exact.diagnostics().sparse_iterations, 0);
+    println!(
+        "cold_iterations={} warm_iterations={} exact_iterations={}",
+        cold.diagnostics().sparse_iterations,
+        warm.diagnostics().sparse_iterations,
+        exact.diagnostics().sparse_iterations
+    );
+    assert!(matches!(
+        second_motion.trial_p2_stokes_with_initial_guess(
+            &second_model,
+            &old,
+            inputs,
+            BoundaryTraction::Constant(&second_traction),
+            LinearGuess {
+                velocity_m_s: &zero[..1],
+                pressure_pa: cold.state().pressure_pa()
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("P2 trial inputs"))
+    ));
+    let mut invalid_pressure = cold.state().pressure_pa().to_vec();
+    invalid_pressure[0] = f64::NAN;
+    assert!(matches!(
+        second_motion.trial_p2_stokes_with_initial_guess(
+            &second_model,
+            &old,
+            inputs,
+            BoundaryTraction::Constant(&second_traction),
+            LinearGuess {
+                velocity_m_s: &zero,
+                pressure_pa: &invalid_pressure
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("P2 trial inputs"))
+    ));
+    assert!(matches!(
+        second_motion.trial_p2_stokes_with_initial_guess(
+            &second_model,
+            &old,
+            inputs,
+            BoundaryTraction::Constant(&second_traction),
+            LinearGuess {
+                velocity_m_s: &zero,
+                pressure_pa: cold.state().pressure_pa()
+            },
+            || true
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(old.time_s(), 0.);
+    assert!(old.velocity_m_s().iter().flatten().all(|v| *v == 0.));
+}
+
+#[test]
 fn ale_expanding_open_domain_matches_affine_nonlinear_solution() {
     use hemo_solver_3d::tetra_ale::{Kinematics, Limits};
     use hemo_solver_3d::tetra_p2::{AleInputs, Inputs, Mode, Model as P2, Options as P2Options};

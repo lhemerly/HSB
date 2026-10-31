@@ -183,6 +183,13 @@ pub struct AleBoundaryInputs<'a> {
     pub traction: BoundaryTraction<'a>,
     pub mesh_velocity: &'a [[f64; 3]],
 }
+/// Optional P2/P1 linear-solver initial iterate, in the endpoint model's node
+/// ordering. It is a numerical hint, not an accepted state or a boundary value.
+#[derive(Clone, Copy)]
+pub struct LinearGuess<'a> {
+    pub velocity_m_s: &'a [[f64; 3]],
+    pub pressure_pa: &'a [f64],
+}
 #[derive(Debug, Clone)]
 struct Element {
     nodes: [usize; 10],
@@ -209,6 +216,7 @@ struct Assembly<'s, 'a, 'm> {
     theta: f64,
     steady: bool,
     newton: bool,
+    linear_guess: Option<LinearGuess<'s>>,
 }
 
 fn convection_newton_extra(scale: f64, stage_gradient: &[[f64; 3]; 3]) -> [[f64; 3]; 3] {
@@ -1162,6 +1170,34 @@ impl<'m> Model<'m> {
             cancelled,
         )
     }
+    /// ALE backward-Euler Stokes trial with an optional linear-solver hint.
+    /// The hint uses this endpoint model's P2/P1 node order. The same
+    /// residual, work, boundary and energy checks apply as for a cold solve.
+    #[allow(clippy::too_many_arguments)]
+    pub fn trial_ale_stokes_with_initial_guess<'a>(
+        &'a self,
+        old: &State<'a, 'm>,
+        dt: f64,
+        inputs: Inputs<'_>,
+        motion: AleBoundaryInputs<'_>,
+        guess: LinearGuess<'_>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Trial<'a, 'm>> {
+        self.trial_impl_with_guess(
+            old,
+            dt,
+            inputs,
+            (
+                motion.traction,
+                Some(motion.mesh_velocity),
+                TimeScheme::BackwardEuler,
+                false,
+            ),
+            Mode::Stokes,
+            Some(guess),
+            cancelled,
+        )
+    }
     /// ALE midpoint step with constant or quadratic midpoint face traction.
     pub fn trial_ale_midpoint_with_boundary_traction<'a>(
         &'a self,
@@ -1195,6 +1231,27 @@ impl<'m> Model<'m> {
         mode: Mode,
         cancelled: impl Fn() -> bool,
     ) -> Result<Trial<'a, 'm>> {
+        self.trial_impl_with_guess(
+            old,
+            dt,
+            inputs,
+            (traction, mesh_velocity, scheme, steady),
+            mode,
+            None,
+            cancelled,
+        )
+    }
+    #[allow(clippy::too_many_arguments)]
+    fn trial_impl_with_guess<'a>(
+        &'a self,
+        old: &State<'a, 'm>,
+        dt: f64,
+        inputs: Inputs<'_>,
+        (traction, mesh_velocity, scheme, steady): MotionSetup<'_>,
+        mode: Mode,
+        linear_guess: Option<LinearGuess<'_>>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Trial<'a, 'm>> {
         cancel(&cancelled)?;
         if !ptr::eq(old.model, self)
             || (scheme == TimeScheme::Midpoint && old.momentum_residual_n.is_none())
@@ -1204,6 +1261,15 @@ impl<'m> Model<'m> {
             || old.time_s + dt <= old.time_s
             || inputs.boundary_velocity.len() != self.boundary.len()
             || inputs.body_force.len() != self.nodes.len()
+            || linear_guess.is_some_and(|g| {
+                g.velocity_m_s.len() != self.nodes.len()
+                    || g.pressure_pa.len() != self.mesh.vertices_m().len()
+                    || g.velocity_m_s
+                        .iter()
+                        .flatten()
+                        .chain(g.pressure_pa)
+                        .any(|v| !v.is_finite())
+            })
             || !traction.valid(self.traction_faces.len())
             || mesh_velocity.is_some_and(|w| {
                 w.len() != self.nodes.len() || w.iter().flatten().any(|v| !v.is_finite())
@@ -1321,6 +1387,7 @@ impl<'m> Model<'m> {
                 steady,
                 newton: matches!(mode, Mode::Newton(_) | Mode::NewtonLineSearch(_))
                     && !picard_fallback,
+                linear_guess,
             };
             let (state, mut diag) = self.linear_step(data, &cancelled)?;
             dense_fallback_solves += diag.dense_fallback_solves;
@@ -1920,7 +1987,20 @@ impl<'m> Model<'m> {
         }
         matrix.apply_constraints(&mut rhs, &constraints, cancelled)?;
         matrix.scale_rows(&mut rhs, cancelled)?;
-        let solution = tetra_sparse::solve(&matrix, &rhs, self.options.sparse, cancelled)?;
+        let solution = if let Some(guess) = data.linear_guess {
+            let mut initial = Vec::with_capacity(dim);
+            initial.extend(guess.velocity_m_s.iter().flatten().copied());
+            initial.extend_from_slice(guess.pressure_pa);
+            tetra_sparse::solve_with_initial(
+                &matrix,
+                &rhs,
+                self.options.sparse,
+                Some(&initial),
+                cancelled,
+            )?
+        } else {
+            tetra_sparse::solve(&matrix, &rhs, self.options.sparse, cancelled)?
+        };
         let residual = matrix.residual(&solution.values, &rhs, cancelled)?;
         if residual > self.options.maximum_relative_algebraic_residual {
             return Err(Error::Numerical("P2 algebraic residual"));
