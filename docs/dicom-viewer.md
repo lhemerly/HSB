@@ -11,7 +11,16 @@ cargo build --release -p hemo-viewer --locked
 ./target/release/hemo-viewer --demo --output /tmp/heart-viewer-demo.html
 ```
 
-Open `/tmp/heart-viewer-demo.html` in a browser with WebGL enabled. The demo contains generated synthetic images, not patient data. The destination must not already exist. The compiled executable does not need Rust or Python at runtime; it still needs the operating system libraries it was linked against. Run `./target/release/hemo-viewer --help` to see the commands. Prebuilt cross-platform downloads are not yet available.
+Open `/tmp/heart-viewer-demo.html` in a browser with WebGL enabled. The demo contains generated synthetic images, not patient data. The destination must not already exist. The compiled executable does not need Rust or Python at runtime; it still needs the operating system libraries it was linked against. Run `./target/release/hemo-viewer --help` to see the commands. Verified cross-platform downloads have not yet been published.
+
+For a Windows x86-64 build, the equivalent PowerShell commands from the repository root are:
+
+```powershell
+cargo build --release -p hemo-viewer --locked
+.\target\release\hemo-viewer.exe --demo --output "$env:TEMP\heart-viewer-demo.html"
+```
+
+The Windows executable cross-compiled locally, but it has not been run or visually verified on Windows. The attempted Wine smoke test was blocked because its server could not bind a local socket in the build environment. Use a new output filename if the demo file already exists.
 
 ## View a DICOM series
 

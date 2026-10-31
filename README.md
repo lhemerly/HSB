@@ -19,6 +19,7 @@ First-module status:
 - [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.
 - [x] Build a standalone executable with a synthetic demo and command-line help; it does not need Rust at runtime.
 - [ ] Provide verified, downloadable binaries for supported platforms.
+- [ ] Run and visually check the Windows build on Windows. A local x86-64 cross-build succeeded; Wine could not start in the build sandbox.
 - [x] Discover and select CT or MR series from nested DICOM exports using the [command-line workflow](docs/dicom-viewer.md#view-a-dicom-series).
 - [x] Carry MONOCHROME1/2 polarity into slice display; windowing remains a simple manual research preview.
 - [ ] Visually verify browser rendering and interaction, including on representative user-provided scans.
@@ -116,7 +117,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo fmt --all -- --check
 ```
 
-The default tests do not require an external service, model download or GPU; hardware GPU tests are ignored unless explicitly selected. WebSocket integration tests bind a loopback socket and require an environment that permits it. Optional features and hardware experiments are described in the relevant component documentation. Hosted CI results are available in [GitHub Actions](https://github.com/lhemerly/heart/actions); local results do not imply a hosted run has completed.
+The default tests do not require an external service, model download or GPU; hardware GPU tests are ignored unless explicitly selected. WebSocket integration tests bind a loopback socket and require an environment that permits it. Optional features and hardware experiments are described in the relevant component documentation. The existing [GitHub Actions](https://github.com/lhemerly/heart/actions) workflow was disabled when checked on October 31, 2026; local results do not imply a hosted run has completed.
 
 ## Workspace modules
 
