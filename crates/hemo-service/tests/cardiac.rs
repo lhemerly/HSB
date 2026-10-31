@@ -9,6 +9,20 @@ use serde_json::{Value, json};
 fn circuit() -> Value {
     serde_json::from_str(include_str!("fixtures/closed-circuit.json")).unwrap()
 }
+#[test]
+fn study_closed_circuit_rejects_prescribed_boundary_changes() {
+    use hemo_service::study::{ScenarioSpec, build_scenarios};
+    let (twin, _) = create(options(), 5.0, None).unwrap();
+    let baseline: ScenarioSpec =
+        serde_json::from_value(json!({"name":"baseline", "density_factor":1.1})).unwrap();
+    assert!(build_scenarios(vec![baseline], twin.configuration()).is_ok());
+    let changed: ScenarioSpec =
+        serde_json::from_value(json!({"name":"unsupported", "flow_factor":1.1})).unwrap();
+    assert!(matches!(
+        build_scenarios(vec![changed], twin.configuration()),
+        Err(hemo_core::Error::Unsupported(_))
+    ));
+}
 fn options() -> Value {
     json!({"mesh_format":"stl","geometry_units":"metres","inlet_boundary":0,"data_origin":"synthetic_fixture","wall":{"young_modulus_pa":300000,"thickness_mm":0.2,"poisson_ratio":0.5},"inflow":{"kind":"closed_circulation","circuit":circuit()}})
 }

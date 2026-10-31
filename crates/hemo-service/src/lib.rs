@@ -4,6 +4,7 @@ pub mod comparison;
 pub mod inputs;
 pub mod records;
 pub mod schema;
+pub mod study;
 
 pub mod capabilities;
 pub mod cardiac;

@@ -8,6 +8,7 @@ pub mod openapi;
 mod outputs;
 mod routes;
 pub mod stream;
+mod study;
 mod transport;
 
 use hemo_core::Error;

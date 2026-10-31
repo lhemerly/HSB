@@ -434,6 +434,63 @@ fn registry_rejects_a_mismatched_pair_publisher() {
 }
 
 #[test]
+fn mapped_assumptions_are_derived_under_the_session_lock() {
+    let root = tempfile::tempdir().unwrap();
+    let (registry, _, _, _) = setup(root.path(), false, false);
+    let registry = Arc::new(registry);
+    let owner = OwnerId::default();
+    let id = registry.insert(owner, twin(), context()).unwrap();
+    let (entered_tx, entered_rx) = std::sync::mpsc::channel();
+    let (release_tx, release_rx) = std::sync::mpsc::channel();
+    let preparing = registry.clone();
+    let worker = std::thread::spawn(move || {
+        preparing.prepare_study_mapped(
+            id,
+            owner,
+            &engine(),
+            &[],
+            |source| {
+                let configuration = source.configuration().clone();
+                entered_tx.send(()).unwrap();
+                release_rx.recv().unwrap();
+                Ok(vec![AssumptionScenario {
+                    name: "mapped".into(),
+                    configuration,
+                }])
+            },
+            STUDY_POLICY_VERSION,
+        )
+    });
+    entered_rx.recv_timeout(Duration::from_secs(2)).unwrap();
+    let mut config = twin().configuration().clone();
+    config.assembly.reference_pressure = Pressure::new::<pascal>(12_000.0);
+    let changing = registry.clone();
+    let (done_tx, done_rx) = std::sync::mpsc::channel();
+    let mutation = std::thread::spawn(move || {
+        let result = changing.reconfigure(id, owner, config);
+        done_tx.send(result).unwrap();
+    });
+    assert!(matches!(
+        done_rx.recv_timeout(Duration::from_millis(50)),
+        Err(std::sync::mpsc::RecvTimeoutError::Timeout)
+    ));
+    release_tx.send(()).unwrap();
+    let job = worker.join().unwrap().unwrap();
+    done_rx
+        .recv_timeout(Duration::from_secs(2))
+        .unwrap()
+        .unwrap();
+    mutation.join().unwrap();
+    assert!(job.cancellation_handle().is_cancelled());
+    assert!(matches!(
+        registry.commit_study(job.execute(request())),
+        Err(SessionError::Twin(
+            hemo_twin_state::TwinError::StaleSimulation
+        ))
+    ));
+}
+
+#[test]
 fn published_study_is_repeatable_until_identity_pinned_release() {
     let root = tempfile::tempdir().unwrap();
     let (registry, repo, _, _) = setup(root.path(), false, false);

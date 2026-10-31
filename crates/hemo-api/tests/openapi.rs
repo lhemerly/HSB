@@ -62,7 +62,7 @@ fn generated_contract_validates_against_pinned_openapi_and_json_schema_standards
             assert!(ids.insert(operation["operationId"].as_str().unwrap()));
         }
     }
-    assert_eq!(ids.len(), 28);
+    assert_eq!(ids.len(), 37);
     assert_eq!(doc["x-hemo-data-policy"], json!(policy::current_policy()));
     assert_eq!(
         doc["paths"]["/v1/twins"]["post"]["parameters"][0]["schema"]["const"],
@@ -95,6 +95,29 @@ fn checked_in_contract_matches_generator() {
         *contract::document(),
         "Regenerate with cargo run -p hemo-api --example export_openapi --locked > docs/openapi.json"
     );
+}
+
+#[test]
+fn study_request_schema_covers_bounds_and_strict_fields() {
+    let schema = &contract::document()["components"]["schemas"]["StudyInput"];
+    let validator = contract::validator(schema);
+    let valid = json!({"interventions":[],"scenarios":[{"name":"base"},{"name":"higher","flow_factor":1.2,"venous_pressure_offset_pa":50.0}],"duration_seconds":0.01,"sample_interval_seconds":0.002});
+    assert!(validator.is_valid(&valid));
+    for scenarios in [
+        json!([]),
+        json!([{"name":"bad name"}]),
+        json!([{"name":"x","flow_factor":0.0}]),
+        json!([{"name":"x","unexpected":1}]),
+        json!(
+            (0..9)
+                .map(|i| json!({"name":format!("s{i}")}))
+                .collect::<Vec<_>>()
+        ),
+    ] {
+        let mut value = valid.clone();
+        value["scenarios"] = scenarios;
+        assert!(!validator.is_valid(&value));
+    }
 }
 
 #[test]

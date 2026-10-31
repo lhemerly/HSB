@@ -1,6 +1,6 @@
 # Owner-scoped native comparison studies
 
-`SessionRegistry::new_with_studies` enables native managed studies using the registry's comparison publisher and its associated study publisher. The constructor rejects mismatched pair publishers. The REST and MCP hosts construct this registry when both recovery flags are enabled, but do not yet expose study submission, status, or result operations.
+`SessionRegistry::new_with_studies` enables native managed studies using the registry's comparison publisher and its associated study publisher. The constructor rejects mismatched pair publishers. The REST and MCP hosts construct this registry when both recovery flags are enabled. REST exposes [managed study operations](api.md#managed-sensitivity-studies); MCP study operations remain open.
 
 Before `prepare_study`, the owner must separately acknowledge `comparison-studies-v1` from `hemo_dataset::policy::STUDY_DISCLOSURE`. A study can publish two to sixteen separately visible generalized cases and stores private pair and study relationships. It uses the same active source revision and one candidate revision across the supplied configurations, and runs each matched pair under the same configuration. The session allows one comparison or study reservation/result at a time. Retention admission checks the shared anatomies before any study simulation is reserved.
 

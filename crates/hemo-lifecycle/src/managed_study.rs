@@ -108,6 +108,27 @@ impl SessionRegistry {
         scenarios: Vec<AssumptionScenario>,
         acknowledgment: &str,
     ) -> Result<ManagedStudyJob> {
+        self.prepare_study_mapped(
+            id,
+            owner,
+            engine,
+            actions,
+            |_| Ok(scenarios),
+            acknowledgment,
+        )
+    }
+
+    /// Derive assumptions while holding the source session lock, so they
+    /// cannot be applied to a different source generation.
+    pub fn prepare_study_mapped(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        engine: &InterventionEngine<'_>,
+        actions: &[Intervention],
+        map: impl FnOnce(&DigitalTwin) -> std::result::Result<Vec<AssumptionScenario>, TwinError>,
+        acknowledgment: &str,
+    ) -> Result<ManagedStudyJob> {
         let entry = self.entry(id, owner)?;
         hemo_dataset::policy::check_study_acknowledgment(acknowledgment)?;
         let publisher = self
@@ -139,6 +160,7 @@ impl SessionRegistry {
             return Err(TwinError::Busy.into());
         }
         self.persist_active(active)?;
+        let scenarios = map(&active.twin)?;
         let job = crate::projection::prepare_comparison_study(
             &active.twin,
             active.context,

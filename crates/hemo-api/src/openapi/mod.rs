@@ -1,9 +1,11 @@
 //! OpenAPI 3.1 generated from the route inventory, request DTOs, response DTOs
 //! and the configured limits. This module has no network or storage side effects.
 use crate::comparison::{ComparisonInput, ComparisonPolicy, PairInput};
+use crate::study::{StudyIdInput, StudyInput, StudyPolicy};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
 use hemo_service::comparison::{ComparisonFramePage, ComparisonPage, ComparisonState};
+use hemo_service::study::{StudyFramePage, StudyPage, StudyScenarioPage, StudyState};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
 
@@ -48,6 +50,8 @@ fn schemas() -> Map<String, Value> {
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
     register::<PairInput>(&mut input);
+    register::<StudyInput>(&mut input);
+    register::<StudyIdInput>(&mut input);
     register::<hemo_research::Manifest>(&mut input);
     register::<hemo_research::ServiceSensitivityRequest>(&mut input);
     register::<hemo_research::ActionManifest>(&mut input);
@@ -67,6 +71,11 @@ fn schemas() -> Map<String, Value> {
     register::<ComparisonState>(&mut output);
     register::<ComparisonPage>(&mut output);
     register::<ComparisonFramePage>(&mut output);
+    register::<StudyPolicy>(&mut output);
+    register::<StudyState>(&mut output);
+    register::<StudyPage>(&mut output);
+    register::<StudyScenarioPage>(&mut output);
+    register::<StudyFramePage>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
     register::<hemo_research::wire::ServiceSensitivityResponse>(&mut output);
@@ -224,6 +233,62 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("ComparisonState"),
         ),
+        Endpoint::StudyStart => (
+            "startStudy",
+            "Run a managed sensitivity study",
+            "Requires the separate study acknowledgment before consuming the body. One to eight named configurations are derived from the current source while locked. All pairs share a candidate revision. 200 means verified retention; 202 means pending. A disconnected request can continue; inspect status before retrying. Synthetic research only.",
+            "200",
+            reference("StudyState"),
+        ),
+        Endpoint::StudyStatus => (
+            "getStudyStatus",
+            "Read study status",
+            "Owner-scoped state with the exact running job ID or retained study ID.",
+            "200",
+            reference("StudyState"),
+        ),
+        Endpoint::StudyCancel => (
+            "cancelStudy",
+            "Cancel a running study",
+            "Requests cooperative cancellation of the exact job ID. Pending retention cannot be cancelled.",
+            "200",
+            reference("CancelInfo"),
+        ),
+        Endpoint::StudyResult => (
+            "getStudyResult",
+            "Page study terminal ranges",
+            "Pages observed extrema over the selected scenarios, not probability or confidence bounds. Includes per-scenario pair IDs and limited assumption summaries.",
+            "200",
+            reference("StudyPage"),
+        ),
+        Endpoint::StudyScenario => (
+            "getStudyScenario",
+            "Page one study comparison",
+            "Pages terminal means and diagnostics for a selected indexed pair in the exact published study.",
+            "200",
+            reference("StudyScenarioPage"),
+        ),
+        Endpoint::StudyFrames => (
+            "getStudyFrames",
+            "Page a study scenario frame",
+            "Pages saved 0D/1D branch or circuit records of one indexed comparison; no 3D or clinical validation is implied.",
+            "200",
+            reference("StudyFramePage"),
+        ),
+        Endpoint::StudyRetry => (
+            "retryStudy",
+            "Retry study retention",
+            "Retries the exact study ID without creating new identities. 202 remains pending; 200 is verified.",
+            "200",
+            reference("StudyState"),
+        ),
+        Endpoint::StudyRelease => (
+            "releaseStudy",
+            "Release a study result",
+            "Releases the exact completed in-memory result; public cases and private associations remain durable.",
+            "200",
+            reference("StudyState"),
+        ),
         Endpoint::Cancel => (
             "cancelSimulation",
             "Request cooperative simulation cancellation",
@@ -301,6 +366,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("ComparisonPolicy"),
         ),
+        Endpoint::StudyPolicy => (
+            "getStudyPolicy",
+            "Read the study retention disclosure",
+            "Public disclosure for up to sixteen cases and private associations, separate from the pair and individual policies.",
+            "200",
+            reference("StudyPolicy"),
+        ),
         Endpoint::DatasetSchema => (
             "getDatasetSchema",
             "Read the public case JSON Schema",
@@ -370,15 +442,22 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
         Endpoint::ComparisonStart => &[400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 503, 500],
-        Endpoint::ComparisonRetry | Endpoint::ComparisonRelease => {
-            &[400, 401, 404, 408, 409, 410, 413, 415, 422, 503, 500]
-        }
-        Endpoint::ComparisonStatus | Endpoint::ComparisonCancel => {
-            &[400, 401, 404, 409, 410, 422, 503, 500]
-        }
-        Endpoint::ComparisonResult | Endpoint::ComparisonFrames => {
-            &[400, 401, 404, 409, 410, 413, 422, 503, 500]
-        }
+        Endpoint::StudyStart => &[
+            400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 501, 503, 500,
+        ],
+        Endpoint::ComparisonRetry
+        | Endpoint::ComparisonRelease
+        | Endpoint::StudyRetry
+        | Endpoint::StudyRelease => &[400, 401, 404, 408, 409, 410, 413, 415, 422, 503, 500],
+        Endpoint::ComparisonStatus
+        | Endpoint::ComparisonCancel
+        | Endpoint::StudyStatus
+        | Endpoint::StudyCancel => &[400, 401, 404, 409, 410, 422, 503, 500],
+        Endpoint::ComparisonResult
+        | Endpoint::ComparisonFrames
+        | Endpoint::StudyResult
+        | Endpoint::StudyScenario
+        | Endpoint::StudyFrames => &[400, 401, 404, 409, 410, 413, 422, 503, 500],
         Endpoint::Status
         | Endpoint::Close
         | Endpoint::Cancel
@@ -389,6 +468,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::Cases | Endpoint::Case => &[400, 404, 503, 500],
         Endpoint::Policy
         | Endpoint::ComparisonPolicy
+        | Endpoint::StudyPolicy
         | Endpoint::DatasetSchema
         | Endpoint::Capabilities
         | Endpoint::OpenApi => &[503],
@@ -468,6 +548,88 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             );
         }
         Endpoint::ComparisonRelease => operation["requestBody"] = body(reference("PairInput")),
+        Endpoint::StudyStart => {
+            parameters.push(parameter(
+                "X-Hemo-Study-Policy-Ack",
+                "header",
+                true,
+                json!({"type":"string","const":policy::STUDY_POLICY_VERSION}),
+                policy::STUDY_DISCLOSURE,
+            ));
+            operation["requestBody"] = body(reference("StudyInput"));
+            operation["responses"]["202"] = response(
+                "Study retention pending; inspect status or retry the same study.",
+                reference("StudyState"),
+            );
+        }
+        Endpoint::StudyRetry => {
+            operation["requestBody"] = body(reference("StudyIdInput"));
+            operation["responses"]["202"] =
+                response("Study retention remains pending.", reference("StudyState"));
+        }
+        Endpoint::StudyRelease => operation["requestBody"] = body(reference("StudyIdInput")),
+        Endpoint::StudyCancel => parameters.push(parameter(
+            "job_id",
+            "query",
+            true,
+            uuid(),
+            "Exact running study job ID.",
+        )),
+        Endpoint::StudyResult | Endpoint::StudyScenario | Endpoint::StudyFrames => {
+            parameters.push(parameter(
+                "study_id",
+                "query",
+                true,
+                uuid(),
+                "Exact published study ID.",
+            ));
+            if matches!(endpoint, Endpoint::StudyScenario | Endpoint::StudyFrames) {
+                parameters.push(parameter(
+                    "scenario_index",
+                    "query",
+                    true,
+                    json!({"type":"integer","minimum":0}),
+                    "Zero-based study scenario index.",
+                ));
+            }
+            if matches!(endpoint, Endpoint::StudyFrames) {
+                parameters.push(parameter(
+                    "scenario",
+                    "query",
+                    true,
+                    json!({"type":"string","enum":["baseline","candidate"]}),
+                    "Select the paired run.",
+                ));
+                parameters.push(parameter(
+                    "frame_index",
+                    "query",
+                    true,
+                    json!({"type":"integer","minimum":0}),
+                    "Zero-based saved frame index.",
+                ));
+                parameters.push(parameter(
+                    "section",
+                    "query",
+                    true,
+                    json!({"type":"string","enum":["branches","compartments"]}),
+                    "Select the frame section.",
+                ));
+            }
+            parameters.push(parameter(
+                "offset",
+                "query",
+                false,
+                json!({"type":"integer","minimum":0,"default":0}),
+                "Zero-based record offset.",
+            ));
+            parameters.push(parameter(
+                "limit",
+                "query",
+                false,
+                json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
+                "Maximum records returned.",
+            ));
+        }
         Endpoint::ComparisonCancel => {
             parameters.push(parameter(
                 "job_id",
