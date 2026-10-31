@@ -21,10 +21,16 @@ def main():
     tags = json.loads(args.tags.read_text())
     raw = args.result.read_bytes()
     result = json.loads(raw)
+    mode = result.get('mode')
     if (result.get('schema') != 'heart-svmultiphysics-pipe-fluid-probe-v1'
-            or result.get('mode') != 'step' or result.get('coupled_fsi') is not False
+            or mode not in ('step', 'step_tight', 'step_continuity') or result.get('coupled_fsi') is not False
             or result.get('physical_units_verified') is not False):
         raise ValueError('unexpected probe scope')
+    if mode != 'step' and (result.get('fluid_sparse_relative_tolerance') != 1e-11
+            or result.get('weak_continuity_enabled') is not (mode == 'step_continuity')
+            or result.get('weak_continuity_absolute') != 1e-10
+            or result.get('weak_continuity_relative') != 1e-7):
+        raise ValueError('unexpected probe continuity configuration')
     # Model::new assigns each edge node when its first incident cell is read.
     edges = {}
     for cell in cells:

@@ -69,6 +69,27 @@ class ContinuityAuditTest(unittest.TestCase):
             check(np.array([1e-5, 0., 0., 0.]), np.zeros(4))
         self.assertEqual(failure.exception.diagnostics['failed_row_count'], 1)
 
+    def test_fixed_wall_modes_and_configuration_guards(self):
+        tags = {'start': [[0, 1, 2]], 'end': [[0, 1, 3]],
+                'interface': [[0, 2, 3], [1, 2, 3]]}
+        velocity = np.column_stack((self.node_points[:, 0], -self.node_points[:, 1],
+                                    np.full(self.count, 2.))).tolist()
+        base = {'schema':'heart-svmultiphysics-pipe-fluid-probe-v1', 'mode':'step',
+                'physical_units_verified':False, 'external_solver_comparison':False, 'coupled_fsi':False,
+                'fluid_vertices':4, 'fluid_tetrahedra':1, 'velocity_nodes':10,
+                'source_coordinate_scale_for_probe':1., 'port_start_pressure':50_000.,
+                'port_end_pressure':0., 'step':{'dt':1e-4, 'velocity':velocity}}
+        self.assertTrue(audit(self.points, self.cells, tags, base)['checks_passed'])
+        for mode, enabled in (('step_tight', False), ('step_continuity', True)):
+            data = {**base, 'mode':mode, 'fluid_sparse_relative_tolerance':1e-11,
+                    'weak_continuity_enabled':enabled, 'weak_continuity_absolute':1e-10,
+                    'weak_continuity_relative':1e-7}
+            report = audit(self.points, self.cells, tags, data)
+            self.assertTrue(report['checks_passed'] and report['fixed_wall'])
+            data['weak_continuity_enabled'] = not enabled
+            with self.assertRaisesRegex(ValueError, 'continuity configuration'):
+                audit(self.points, self.cells, tags, data)
+
 
 if __name__ == '__main__':
     unittest.main()

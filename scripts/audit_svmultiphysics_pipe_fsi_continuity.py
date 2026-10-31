@@ -79,23 +79,43 @@ def check(weak, scale):
 
 
 def audit(reference, cells, tags, trace):
-    if (trace.get('schema') != 'heart-svmultiphysics-pipe-fsi-probe-v1'
-            or trace.get('completed') is not True or trace.get('physical_units_verified') is not False
-            or trace.get('external_solver_comparison') is not False
-            or trace.get('fluid_vertices') != len(reference) or trace.get('fluid_cells') != len(cells)
-            or not np.array_equal(np.asarray(trace['fluid_reference_points']), reference)):
-        raise ValueError('unexpected trace or mesh')
+    fixed = trace.get('schema') == 'heart-svmultiphysics-pipe-fluid-probe-v1'
+    if trace.get('physical_units_verified') is not False or trace.get('external_solver_comparison') is not False:
+        raise ValueError('unexpected trace scope')
+    if fixed:
+        mode = trace.get('mode')
+        if (mode not in ('step', 'step_tight', 'step_continuity') or trace.get('coupled_fsi') is not False
+                or trace.get('fluid_vertices') != len(reference) or trace.get('fluid_tetrahedra') != len(cells)
+                or trace.get('source_coordinate_scale_for_probe') != 1.
+                or trace.get('port_start_pressure') != 50_000. or trace.get('port_end_pressure') != 0.
+                or trace.get('step', {}).get('dt') != 1e-4):
+            raise ValueError('unexpected fixed-wall trace or mesh')
+        if mode != 'step' and (trace.get('fluid_sparse_relative_tolerance') != 1e-11
+                or trace.get('weak_continuity_enabled') is not (mode == 'step_continuity')
+                or trace.get('weak_continuity_absolute') != 1e-10
+                or trace.get('weak_continuity_relative') != 1e-7):
+            raise ValueError('unexpected fixed-wall continuity configuration')
+        points, velocity = reference, np.asarray(trace['step']['velocity'], dtype=float)
+        recorded_count = trace.get('velocity_nodes')
+    else:
+        if (trace.get('schema') != 'heart-svmultiphysics-pipe-fsi-probe-v1'
+                or trace.get('completed') is not True or trace.get('fluid_vertices') != len(reference)
+                or trace.get('fluid_cells') != len(cells)
+                or not np.array_equal(np.asarray(trace['fluid_reference_points']), reference)):
+            raise ValueError('unexpected trace or mesh')
+        points = np.asarray(trace['endpoint_fluid_points'], dtype=float)
+        velocity = np.asarray(trace['fluid_velocity'], dtype=float)
+        recorded_count = trace.get('fluid_nodes')
     boundary_vertices(cells, tags)
     nodes, count = numbering(cells, len(reference))
-    points = np.asarray(trace['endpoint_fluid_points'], dtype=float)
-    velocity = np.asarray(trace['fluid_velocity'], dtype=float)
-    if (trace.get('fluid_nodes') != count or points.shape != reference.shape
+    if (recorded_count != count or points.shape != reference.shape
             or velocity.shape != (count, 3) or not np.isfinite(points).all()
             or not np.isfinite(velocity).all()):
         raise ValueError('invalid endpoint mesh or velocity')
     weak, scale = integrate(points, cells, nodes, velocity)
     report = {'pressure_rows_checked':len(weak), 'absolute_tolerance':ABSOLUTE_TOLERANCE,
               'relative_tolerance':RELATIVE_TOLERANCE,
+              'fixed_wall':fixed,
               'scope':'Analytic P2/P1 weak continuity on every pressure row with a termwise assembled scale; not momentum, coupled convergence, cross-solver or clinical validation.'}
     try:
         report.update(checks_passed=True, **check(weak, scale))

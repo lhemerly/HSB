@@ -3,7 +3,7 @@
 use hemo_geom::volume::VolumeLimits;
 use hemo_io::vtu::{VtuLimits, read_tetrahedral};
 use hemo_solver_3d::{
-    tetra_p2::{Inputs, Mode, Model, Options, ViscousForm},
+    tetra_p2::{Inputs, Mode, Model, Options, ViscousForm, WeakContinuityLimits},
     tetra_stokes::SparseOptions,
 };
 use serde_json::{Value, json};
@@ -27,9 +27,15 @@ fn key(mut face: [u32; 3]) -> [u32; 3] {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.len() != 4 || (args[2] != "admit" && args[2] != "step") {
+    if args.len() != 4
+        || (args[2] != "admit"
+            && args[2] != "step"
+            && args[2] != "admit_continuity"
+            && args[2] != "step_tight"
+            && args[2] != "step_continuity")
+    {
         return Err(
-            "usage: svmultiphysics_pipe_fluid_probe FLUID.vtu TAGS.json admit|step NEW_REPORT.json"
+            "usage: svmultiphysics_pipe_fluid_probe FLUID.vtu TAGS.json admit|step|admit_continuity|step_tight|step_continuity NEW_REPORT.json"
                 .into(),
         );
     }
@@ -72,6 +78,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             inlet_face_count = faces.len();
         }
     }
+    let tight =
+        args[2] == "admit_continuity" || args[2] == "step_tight" || args[2] == "step_continuity";
+    let enforce = args[2] == "admit_continuity" || args[2] == "step_continuity";
     let options = Options {
         density_kg_m3: 1.,
         dynamic_viscosity_pa_s: 0.04,
@@ -80,10 +89,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         maximum_relative_algebraic_residual: 1e-8,
         absolute_boundary_flux_tolerance_m3_s: 1e-7,
         relative_boundary_flux_tolerance: 1e-6,
+        weak_continuity: enforce.then_some(WeakContinuityLimits {
+            absolute_m3_s: 1e-10,
+            relative: 1e-7,
+        }),
         sparse: SparseOptions {
             maximum_nonzeros: 18_000_000,
             maximum_work: 100_000_000_000,
-            relative_residual_tolerance: 1e-9,
+            relative_residual_tolerance: if tight { 1e-11 } else { 1e-9 },
             ..Default::default()
         },
         ..Default::default()
@@ -95,7 +108,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "port_faces":faces.len(), "port_start_pressure":50_000., "port_end_pressure":0.,
         "source_coordinate_scale_for_probe":1., "physical_units_verified":false,
         "coupled_fsi":false, "external_solver_comparison":false});
-    if args[2] == "step" {
+    if tight {
+        result["fluid_sparse_relative_tolerance"] =
+            json!(options.sparse.relative_residual_tolerance);
+        result["weak_continuity_enabled"] = json!(enforce);
+        result["weak_continuity_absolute"] = json!(1e-10);
+        result["weak_continuity_relative"] = json!(1e-7);
+    }
+    if args[2] == "step" || args[2] == "step_tight" || args[2] == "step_continuity" {
         let old_velocity = vec![[0.; 3]; model.nodes_m().len()];
         let old = model.initialize(&old_velocity, 0.)?;
         let wall = vec![[0.; 3]; model.boundary_nodes().len()];

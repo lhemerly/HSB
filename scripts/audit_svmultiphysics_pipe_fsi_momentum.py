@@ -168,11 +168,17 @@ def audit(reference, cells, tags, data):
     n, nv = len(reference), len(reference)+len(edges)
     fixed_wall = data.get('schema') == 'heart-svmultiphysics-pipe-fluid-probe-v1'
     if fixed_wall:
-        if (data.get('mode') != 'step' or data.get('coupled_fsi') is not False
+        fixed_mode = data.get('mode')
+        if (fixed_mode not in ('step', 'step_tight', 'step_continuity') or data.get('coupled_fsi') is not False
                 or data.get('fluid_vertices') != n or data.get('fluid_tetrahedra') != len(cells)
                 or data.get('velocity_nodes') != nv or data.get('port_start_pressure') != 50_000.
                 or data.get('port_end_pressure') != 0. or data.get('source_coordinate_scale_for_probe') != 1.):
             raise ValueError('unexpected fixed-wall configuration')
+        if fixed_mode != 'step' and (data.get('fluid_sparse_relative_tolerance') != 1e-11
+                or data.get('weak_continuity_enabled') is not (fixed_mode == 'step_continuity')
+                or data.get('weak_continuity_absolute') != 1e-10
+                or data.get('weak_continuity_relative') != 1e-7):
+            raise ValueError('unexpected fixed-wall continuity configuration')
         step = data['step']
         points, old_points = reference, reference
         velocity = field(step['velocity'], (nv, 3))
