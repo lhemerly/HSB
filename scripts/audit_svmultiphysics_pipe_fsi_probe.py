@@ -23,7 +23,7 @@ def main():
             or d.get('dt') != 1e-4 or d.get('density') != 1.0
             or d.get('young_modulus') != 1e7 or d.get('poisson_ratio') != 0.3):
         raise ValueError('unexpected probe configuration or incomplete trace')
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30}.get(d.get('coupling_method'))
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
     points = vector(d['solid_points'], (d['solid_vertices'], 3))

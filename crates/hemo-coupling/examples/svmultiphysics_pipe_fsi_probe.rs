@@ -137,9 +137,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_warm"
             && args[4] != "multisecant_warm_fast"
             && args[4] != "multisecant_filtered"
-            && args[4] != "multisecant_warm_cap2")
+            && args[4] != "multisecant_warm_cap2"
+            && args[4] != "multisecant_warm_50")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2 NEW_OUTPUT.json".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50 NEW_OUTPUT.json".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -255,9 +256,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         0.,
     )?;
     let aitken = args[4] == "aitken";
+    let long = args[4] == "multisecant_warm_50";
     let filtered = args[4] == "multisecant_filtered";
     let cap2 = args[4] == "multisecant_warm_cap2";
-    let fast = args[4] == "multisecant_warm_fast" || filtered || cap2;
+    let fast = args[4] == "multisecant_warm_fast" || filtered || cap2 || long;
     let warm = args[4] == "multisecant_warm" || fast;
     let multisecant = args[4] == "multisecant" || warm;
     let options = Options {
@@ -284,7 +286,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let options = if aitken || multisecant {
         Options {
-            maximum_iterations: 30,
+            maximum_iterations: if long { 50 } else { 30 },
             relaxation: 0.02,
             relaxation_strategy: if aitken {
                 RelaxationStrategy::Aitken {
@@ -310,9 +312,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     },
                 }
             },
-            maximum_sparse_work: 3_000_000_000_000,
-            maximum_structural_cell_applications: 6_000_000_000,
-            maximum_harmonic_cell_applications: 3_100_000_000,
+            maximum_sparse_work: if long {
+                5_000_000_000_000
+            } else {
+                3_000_000_000_000
+            },
+            maximum_structural_cell_applications: if long { 10_000_000_000 } else { 6_000_000_000 },
+            maximum_harmonic_cell_applications: if long { 5_100_000_000 } else { 3_100_000_000 },
+            maximum_total_jacobian_subintervals: if long {
+                50_000_000
+            } else {
+                options.maximum_total_jacobian_subintervals
+            },
             ..options
         }
     } else {
@@ -323,7 +334,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
-        "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if multisecant { "multisecant" } else { "fixed" },
+        "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
     if args[4] == "step" || aitken || multisecant {
