@@ -62,6 +62,9 @@ audit. [Reference comparison tooling](svmultiphysics-pipe-comparison.md) has
 only synthetic guard tests; no upstream solver comparison has been performed.
 Physical units, matched solver physics, mesh and time refinement, full cardiac
 cycles and clinical validation remain open. A separate [svZeroDSolver R–RCR comparison](svzerod-rcr-comparison.md) reproduced an upstream regression and compared both solvers against an exact solution; it covers a synthetic 0D case only.
+The separate [svMultiPhysics pipe runner](svmultiphysics-upstream-reproduction.md)
+pins the upstream 3D input, container and field checks; it has not produced an
+external solver result in this environment.
 
 The later five-step pipe experiment passed the first step's solid, interface,
 flux and momentum checks. Its solver accepted a second step, but the independent

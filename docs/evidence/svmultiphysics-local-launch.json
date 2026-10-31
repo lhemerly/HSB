@@ -1,0 +1,10 @@
+{
+  "scope": "Local launch attempt of OCI PETSc build; no upstream case executed",
+  "image_manifest_sha256": "742942593acf33f6b91f3cd6f6c9db6714ee1e0dd4ae7d0d5b558ff7f3bd811f",
+  "image_config_sha256": "9754b44a178c9a105573f6ff8874fa7dbce98190f7ab08f6d6405a6dbd10ee2c",
+  "binary_sha256": "a0bd0e3a9857cc7f4f378b766a0afa3edb22910e87e6f8c18ae6cc49127219ff",
+  "local_process_exit_code": 14,
+  "observation": "MPI initialization failed after socket() returned errno 1 in the restricted execution environment; no input file was read.",
+  "raw_diagnostic_sha256": "c4d9b415efce510dcbf5af659ff0db416b2670cbb8951ca79e6d1ba33d89983d",
+  "reference_case_executed": false
+}

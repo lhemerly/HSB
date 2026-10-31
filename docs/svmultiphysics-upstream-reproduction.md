@@ -1,0 +1,63 @@
+# Reproducing the upstream 3D FSI pipe
+
+This protocol runs svMultiPhysics itself on its published pipe regression;
+it is a prerequisite for an external comparison, not yet a comparison with
+Heart or medical validation. The input and reference are from
+[svMultiPhysics commit `100b5ac`](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/fsi/pipe_3d).
+The executable is the official x86-64 container image pinned by manifest
+digest `sha256:742942593acf33f6b91f3cd6f6c9db6714ee1e0dd4ae7d0d5b558ff7f3bd811f`.
+The image's source commit has not been established, so its version may differ
+from the pinned test and reference. The original `solver.xml`, input meshes,
+faces and reference result are downloaded and hash-verified before use.
+
+## Run on a Docker-capable Linux host
+
+Install Docker and Python 3 with NumPy, ensure Docker is running and the
+current user can use it, then run from this checkout:
+
+```sh
+bash scripts/run_svmultiphysics_upstream_pipe.sh /tmp/heart-svmp-reference-run
+```
+
+The output directory must not already exist. The script downloads the
+verified public case, pulls the image by digest, records its image metadata,
+and runs the image's Trilinos-build binary with one MPI rank and a 45-minute
+solver limit. Network access is disabled for the actual solve. It retains
+the input, solver log, solver exit code and `1-procs/result_005.vtu`; it then
+writes `comparison.json` using the tolerances in the pinned upstream test:
+absolute plus relative `1e-10` for displacement, `1e-6` for pressure and
+`1e-7` for velocity. An output mismatch returns a nonzero exit and leaves the
+report for inspection. Download and image-pull failures can leave a partial
+directory; use a fresh directory for a retry.
+
+The comparator requires exactly matching coordinates, cell connectivity,
+cell types and domain/mesh labels before comparing corresponding points. It
+will reject a different ordering instead of silently aligning coincident
+interface points. It reports whether `TimeValue` is present but does not
+independently decode or validate its value, so the output time must be checked
+separately in the solver log. A passing comparison is a regression check for
+one five-step case, not proof of general numerical accuracy.
+
+## Current evidence and limitations
+
+The [comparator](../scripts/compare_svmultiphysics_upstream_run.py) produced
+zero field differences when run against the pinned reference itself, and
+its controlled guards rejected altered pressure, geometry, input hash,
+nonfinite values and mismatched shapes. A self-comparison tests only the
+plumbing; it is not an svMultiPhysics simulation.
+
+We independently verified the image manifest and selected PETSc executable
+and library layers, then attempted a local launch. MPI initialization failed
+when the execution sandbox rejected its socket calls; [the receipt](evidence/svmultiphysics-local-launch.json)
+records the result. No input case was executed locally. The repository's
+GitHub Actions page showed its existing workflow disabled; the last displayed
+[run](https://github.com/lhemerly/heart/actions/runs/40370102438) failed to
+start on 2026-10-26 because GitHub reported an account payment or spending
+limit problem. This historical error does not establish the account's current
+billing status.
+
+The local backflow experiment is a separate Heart run. Even if this upstream
+reproduction passes, the two use different meshes, fluid and mesh-motion
+formulations and time integrators, and the source units are not verified.
+Those differences must be matched or independently quantified before using a
+field difference as a Heart accuracy gate.
