@@ -56,6 +56,7 @@ units. Eleven corrupted-input mutations were rejected. A two-step synthetic
 finite-strain FSI test checked rebinding and a nonzero effect relative to the
 same case without backflow. The complete [compressed trace](evidence/p2-backflow-trace.json.gz)
 and [receipt](evidence/p2-backflow-result.json) retain the evidence.
+The broader 3D fluid regression passed all 41 tests.
 
 The current pipe sequences were started from earlier binaries with backflow
 disabled. No backflow-enabled pipe or circulation run has been validated.

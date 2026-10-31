@@ -1,8 +1,9 @@
 {
   "audit_sha256": "b2d675d7d47e5f7fb9753fe2fecc2cfde190d2eed143aebb0909e92a811973af",
   "base_commit": "b74c38cc582bb95d8b338b8859514e955a2a47f8",
+  "broader_3d_regression_log_sha256": "cbb2031ffd1fa8948d2a1e2cb92888f33bf24ecd34a565baf7a11fdb1ed6b60e",
   "checks": {
-    "broader_3d_regression": "running when recorded; 40 of 41 tests reported passed",
+    "broader_3d_regression": "41 passed",
     "circulation_feature": "build passed; backflow circulation execution not tested",
     "corrupted_fixture_mutations": "11 rejected",
     "fixed_moving_midpoint_audit": "passed for Picard, Newton and line-search Newton",
