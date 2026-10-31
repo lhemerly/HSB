@@ -41,6 +41,12 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Close => on(method, close),
             Endpoint::Intervene => on(method, intervene),
             Endpoint::Simulate => on(method, simulate),
+            Endpoint::ComparisonStart => on(method, crate::comparison::start),
+            Endpoint::ComparisonStatus => on(method, crate::comparison::status),
+            Endpoint::ComparisonCancel => on(method, crate::comparison::cancel),
+            Endpoint::ComparisonResult => on(method, crate::comparison::result),
+            Endpoint::ComparisonRetry => on(method, crate::comparison::retry),
+            Endpoint::ComparisonRelease => on(method, crate::comparison::release),
             Endpoint::Cancel => on(method, cancel),
             Endpoint::Result => on(method, result),
             Endpoint::Geometry => on(method, geometry),
@@ -51,6 +57,7 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::ResearchActionComparison => on(method, research_action_comparison),
             Endpoint::ResearchActionSensitivity => on(method, research_action_sensitivity),
             Endpoint::Policy => on(method, || async { Json(policy::current_policy()) }),
+            Endpoint::ComparisonPolicy => on(method, crate::comparison::policy),
             Endpoint::DatasetSchema => on(method, || async { Json(hemo_dataset::json_schema()) }),
             Endpoint::Cases => on(method, list_cases),
             Endpoint::Case => on(method, case),
@@ -154,7 +161,7 @@ impl http_body::Body for ResponseLease {
         self.body.size_hint()
     }
 }
-fn single_header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
+pub(crate) fn single_header<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
     let mut values = headers.get_all(name).iter();
     let value = values.next()?.to_str().ok()?;
     if values.next().is_some() {
@@ -203,10 +210,10 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
     request.extensions_mut().insert(owner);
     next.run(request).await
 }
-fn id(value: &str) -> Result<Uuid> {
+pub(crate) fn id(value: &str) -> Result<Uuid> {
     Uuid::parse_str(value).map_err(|_| ApiError::bad("invalid UUID"))
 }
-async fn json_body<T: DeserializeOwned>(
+pub(crate) async fn json_body<T: DeserializeOwned>(
     request: Request,
     limit: usize,
     timeout: std::time::Duration,

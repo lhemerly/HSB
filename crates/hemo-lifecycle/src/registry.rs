@@ -228,8 +228,8 @@ impl Entry {
                         Some(managed_comparison::ComparisonSlot::Running {
                             cancellation, ..
                         }) if cancellation.is_cancelled() => ManagedComparisonStatus::Idle,
-                        Some(managed_comparison::ComparisonSlot::Running { .. }) => {
-                            ManagedComparisonStatus::Running
+                        Some(managed_comparison::ComparisonSlot::Running { token, .. }) => {
+                            ManagedComparisonStatus::Running { job_id: *token }
                         }
                         Some(managed_comparison::ComparisonSlot::Pending { pair, .. }) => {
                             ManagedComparisonStatus::Pending { pair_id: pair.id() }

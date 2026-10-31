@@ -1,5 +1,8 @@
 //! OpenAPI 3.1 generated from the route inventory, request DTOs, response DTOs
 //! and the configured limits. This module has no network or storage side effects.
+use crate::comparison::{
+    ComparisonInput, ComparisonPage, ComparisonPolicy, ComparisonState, PairInput,
+};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
@@ -44,6 +47,8 @@ fn schemas() -> Map<String, Value> {
     register::<CreateOptions>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
+    register::<ComparisonInput>(&mut input);
+    register::<PairInput>(&mut input);
     register::<hemo_research::Manifest>(&mut input);
     register::<hemo_research::ServiceSensitivityRequest>(&mut input);
     register::<hemo_research::ActionManifest>(&mut input);
@@ -59,6 +64,9 @@ fn schemas() -> Map<String, Value> {
     register::<CasePage>(&mut output);
     register::<StreamTicket>(&mut output);
     register::<ErrorBody>(&mut output);
+    register::<ComparisonPolicy>(&mut output);
+    register::<ComparisonState>(&mut output);
+    register::<ComparisonPage>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
     register::<hemo_research::wire::ServiceSensitivityResponse>(&mut output);
@@ -167,6 +175,48 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("RunInfo"),
         ),
+        Endpoint::ComparisonStart => (
+            "startRepairComparison",
+            "Run a managed repair comparison",
+            "Requires the separate comparison disclosure acknowledgment before body consumption. Runs both scenarios from the same configured initial conditions. A disconnected request may still finish; inspect comparison status before retrying. 200 means verified pair retention; 202 means retention is pending. A completed result remains available until release, expiry, closure or process restart. This research result is not clinically validated.",
+            "200",
+            reference("ComparisonState"),
+        ),
+        Endpoint::ComparisonStatus => (
+            "getRepairComparisonStatus",
+            "Read managed comparison status",
+            "Owner-scoped state with running job ID or retained pair ID. A lost start response must be reconciled here rather than starting another comparison.",
+            "200",
+            reference("ComparisonState"),
+        ),
+        Endpoint::ComparisonCancel => (
+            "cancelRepairComparison",
+            "Cancel running comparison",
+            "Requests cooperative cancellation of the exact running job ID from status. A stale ID cannot cancel a replacement; pending retention cannot be cancelled.",
+            "200",
+            reference("CancelInfo"),
+        ),
+        Endpoint::ComparisonResult => (
+            "getRepairComparisonResult",
+            "Page a retained comparison result",
+            "Read-only access to terminal means and per-scenario volume diagnostics for the exact published pair; no storage retry occurs. Full scenario frame traces are native-only. offset may equal total_terminals. Each page is capped by the host export limit. Terminal means use the sampled time window, not necessarily a cardiac cycle.",
+            "200",
+            reference("ComparisonPage"),
+        ),
+        Endpoint::ComparisonRetry => (
+            "retryRepairComparisonRetention",
+            "Retry a specific pending pair",
+            "Retries the exact pair ID and never creates another pair. A 202 response remains pending; 200 is verified. Recovery can also occur in the background.",
+            "200",
+            reference("ComparisonState"),
+        ),
+        Endpoint::ComparisonRelease => (
+            "releaseRepairComparisonResult",
+            "Release a specific in-memory result",
+            "Releases only the matching completed in-memory result. Retained individual cases and their private association remain durable.",
+            "200",
+            reference("ComparisonState"),
+        ),
         Endpoint::Cancel => (
             "cancelSimulation",
             "Request cooperative simulation cancellation",
@@ -237,6 +287,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("DataPolicy"),
         ),
+        Endpoint::ComparisonPolicy => (
+            "getComparisonPolicy",
+            "Read the comparison retention disclosure",
+            "Public disclosure of the private pair association and current host availability. This is separate from the individual-case policy.",
+            "200",
+            reference("ComparisonPolicy"),
+        ),
         Endpoint::DatasetSchema => (
             "getDatasetSchema",
             "Read the public case JSON Schema",
@@ -305,6 +362,14 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::Intervene | Endpoint::Simulate => {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
+        Endpoint::ComparisonStart => &[400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 503, 500],
+        Endpoint::ComparisonRetry | Endpoint::ComparisonRelease => {
+            &[400, 401, 404, 408, 409, 410, 413, 415, 422, 503, 500]
+        }
+        Endpoint::ComparisonStatus | Endpoint::ComparisonCancel => {
+            &[400, 401, 404, 409, 410, 422, 503, 500]
+        }
+        Endpoint::ComparisonResult => &[400, 401, 404, 409, 410, 413, 422, 503, 500],
         Endpoint::Status
         | Endpoint::Close
         | Endpoint::Cancel
@@ -313,9 +378,11 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         | Endpoint::Stream
         | Endpoint::Ticket => &[400, 401, 404, 409, 410, 422, 503, 500],
         Endpoint::Cases | Endpoint::Case => &[400, 404, 503, 500],
-        Endpoint::Policy | Endpoint::DatasetSchema | Endpoint::Capabilities | Endpoint::OpenApi => {
-            &[503]
-        }
+        Endpoint::Policy
+        | Endpoint::ComparisonPolicy
+        | Endpoint::DatasetSchema
+        | Endpoint::Capabilities
+        | Endpoint::OpenApi => &[503],
     };
     for code in errors {
         let mut error = response(
@@ -370,6 +437,60 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         }
         Endpoint::Intervene => operation["requestBody"] = body(reference("InterventionBatch")),
         Endpoint::Simulate => operation["requestBody"] = body(reference("RunInput")),
+        Endpoint::ComparisonStart => {
+            parameters.push(parameter(
+                "X-Hemo-Comparison-Policy-Ack",
+                "header",
+                true,
+                json!({"type":"string","const":policy::COMPARISON_POLICY_VERSION}),
+                policy::COMPARISON_DISCLOSURE,
+            ));
+            operation["requestBody"] = body(reference("ComparisonInput"));
+            operation["responses"]["202"] = response(
+                "Pair retention pending; inspect status or retry the same pair.",
+                reference("ComparisonState"),
+            );
+        }
+        Endpoint::ComparisonRetry => {
+            operation["requestBody"] = body(reference("PairInput"));
+            operation["responses"]["202"] = response(
+                "Pair retention remains pending.",
+                reference("ComparisonState"),
+            );
+        }
+        Endpoint::ComparisonRelease => operation["requestBody"] = body(reference("PairInput")),
+        Endpoint::ComparisonCancel => {
+            parameters.push(parameter(
+                "job_id",
+                "query",
+                true,
+                uuid(),
+                "Exact running job ID from comparison status.",
+            ));
+        }
+        Endpoint::ComparisonResult => {
+            parameters.push(parameter(
+                "pair_id",
+                "query",
+                true,
+                uuid(),
+                "Exact published pair ID.",
+            ));
+            parameters.push(parameter(
+                "offset",
+                "query",
+                false,
+                json!({"type":"integer","minimum":0,"default":0}),
+                "Zero-based terminal offset.",
+            ));
+            parameters.push(parameter(
+                "limit",
+                "query",
+                false,
+                json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
+                "Maximum terminal results.",
+            ));
+        }
         Endpoint::ResearchComparison => {
             operation["requestBody"] = body(reference("SyntheticCircuitManifest"))
         }

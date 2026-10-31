@@ -23,7 +23,7 @@ pub(super) enum ComparisonSlot {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ManagedComparisonStatus {
     Idle,
-    Running,
+    Running { job_id: Uuid },
     Pending { pair_id: Uuid },
     Published { pair_id: Uuid },
 }
@@ -162,7 +162,9 @@ impl SessionRegistry {
             Some(ComparisonSlot::Running { cancellation, .. }) if cancellation.is_cancelled() => {
                 ManagedComparisonStatus::Idle
             }
-            Some(ComparisonSlot::Running { .. }) => ManagedComparisonStatus::Running,
+            Some(ComparisonSlot::Running { token, .. }) => {
+                ManagedComparisonStatus::Running { job_id: *token }
+            }
             Some(ComparisonSlot::Pending { pair, .. }) => {
                 ManagedComparisonStatus::Pending { pair_id: pair.id() }
             }
@@ -249,12 +251,44 @@ impl SessionRegistry {
     /// Retry the same pending pair or read an already verified result. Reads
     /// do not consume the result or create new case or pair IDs.
     pub fn retry_comparison(&self, id: Uuid, owner: OwnerId) -> Result<ManagedComparisonOutcome> {
+        self.retry_comparison_inner(id, owner, None)
+    }
+
+    /// Retry only if the current pair is the one the owner intended to retry.
+    pub fn retry_comparison_for_pair(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        pair_id: Uuid,
+    ) -> Result<ManagedComparisonOutcome> {
+        self.retry_comparison_inner(id, owner, Some(pair_id))
+    }
+
+    fn retry_comparison_inner(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        expected_pair: Option<Uuid>,
+    ) -> Result<ManagedComparisonOutcome> {
         let entry = self.entry(id, owner)?;
         let publisher = self
             .comparison_publisher
             .as_ref()
             .ok_or(SessionError::ComparisonsUnavailable)?;
         let mut guard = lock(&entry)?;
+        if let Some(expected) = expected_pair {
+            let current = match &guard.state {
+                State::Active(active) => match &active.comparison {
+                    Some(ComparisonSlot::Pending { pair, .. }) => Some(pair.id()),
+                    Some(ComparisonSlot::Completed { receipt, .. }) => Some(receipt.pair.pair_id),
+                    _ => None,
+                },
+                _ => return Err(SessionError::Closed),
+            };
+            if current != Some(expected) {
+                return Err(SessionError::NotFound);
+            }
+        }
         if self.clock.now() >= guard.expires
             && matches!(&guard.state, State::Active(active) if matches!(active.comparison, Some(ComparisonSlot::Completed { .. })))
         {
@@ -288,6 +322,38 @@ impl SessionRegistry {
             self.extend_comparison_grace(&mut guard);
         }
         Ok(outcome)
+    }
+
+    /// Read a specific completed pair without retrying storage or consuming it.
+    pub fn read_comparison(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        pair_id: Uuid,
+    ) -> Result<(Arc<ComparisonResult>, PublishedPairReceipt)> {
+        let entry = self.entry(id, owner)?;
+        let mut guard = lock(&entry)?;
+        let State::Active(active) = &guard.state else {
+            return Err(SessionError::Closed);
+        };
+        let (result, receipt) = match &active.comparison {
+            Some(ComparisonSlot::Pending { pair, .. }) if pair.id() == pair_id => {
+                return Err(SessionError::ComparisonRetentionPending);
+            }
+            Some(ComparisonSlot::Completed { result, receipt })
+                if receipt.pair.pair_id == pair_id =>
+            {
+                (Arc::clone(result), receipt.clone())
+            }
+            _ => return Err(SessionError::NotFound),
+        };
+        if self.clock.now() >= guard.expires {
+            return Err(SessionError::Expired);
+        }
+        guard.expires = guard
+            .expires
+            .max(deadline(self.clock.now(), self.options.idle_ttl)?);
+        Ok((result, receipt))
     }
 
     /// Release a verified in-memory result after the owner has received it.
@@ -343,11 +409,36 @@ impl SessionRegistry {
     }
 
     pub fn cancel_comparison(&self, id: Uuid, owner: OwnerId) -> Result<bool> {
+        self.cancel_comparison_inner(id, owner, None)
+    }
+
+    /// A delayed cancellation cannot target a replacement reservation.
+    pub fn cancel_comparison_for_job(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        job_id: Uuid,
+    ) -> Result<bool> {
+        self.cancel_comparison_inner(id, owner, Some(job_id))
+    }
+
+    fn cancel_comparison_inner(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        expected_job: Option<Uuid>,
+    ) -> Result<bool> {
         let entry = self.entry(id, owner)?;
         let mut guard = lock(&entry)?;
         let State::Active(active) = &mut guard.state else {
             return Err(SessionError::Closed);
         };
+        if let Some(expected) = expected_job {
+            if !matches!(&active.comparison, Some(ComparisonSlot::Running { token, .. }) if *token == expected)
+            {
+                return Err(SessionError::NotFound);
+            }
+        }
         if matches!(active.comparison, Some(ComparisonSlot::Pending { .. })) {
             return Err(SessionError::ComparisonRetentionPending);
         }

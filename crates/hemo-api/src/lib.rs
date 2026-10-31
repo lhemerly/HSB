@@ -1,6 +1,7 @@
 //! HTTP adapter for the isolated numerical, lifecycle and scientific-storage
 //! modules. Authentication, storage and monotonic time are injected interfaces.
 pub mod auth;
+mod comparison;
 mod error;
 pub mod inputs;
 pub mod openapi;
@@ -71,6 +72,7 @@ struct Inner {
     hub: Arc<stream::Hub>,
     tickets: stream::Tickets,
     openapi: axum::body::Bytes,
+    comparisons_enabled: bool,
     closing: AtomicBool,
 }
 #[derive(Clone)]
@@ -138,6 +140,7 @@ impl Api {
         {
             return Err(Error::InvalidInput("invalid API limits").into());
         }
+        let comparisons_enabled = publisher.is_some();
         let registry = Arc::new(match publisher {
             Some(publisher) => SessionRegistry::new_with_comparisons(
                 repository.clone(),
@@ -173,6 +176,7 @@ impl Api {
             hub: Arc::new(stream::Hub::new(options.stream.buffered_frames)),
             tickets: stream::Tickets::new(options.stream.maximum_connections * 4),
             openapi,
+            comparisons_enabled,
         })))
     }
     pub fn router(&self) -> axum::Router {

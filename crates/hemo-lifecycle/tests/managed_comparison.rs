@@ -120,10 +120,10 @@ fn managed_comparison_retains_exact_pending_pair_and_retries_after_expiry() {
     let job = registry
         .prepare_comparison(id, owner, &engine(), &[action()], COMPARISON_POLICY_VERSION)
         .unwrap();
-    assert_eq!(
+    assert!(matches!(
         registry.comparison_status(id, owner).unwrap(),
-        ManagedComparisonStatus::Running
-    );
+        ManagedComparisonStatus::Running { .. }
+    ));
     assert!(matches!(
         registry.prepare_comparison(id, owner, &engine(), &[], COMPARISON_POLICY_VERSION),
         Err(SessionError::Twin(hemo_twin_state::TwinError::Busy))
