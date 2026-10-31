@@ -21,6 +21,7 @@ A [fixed-grid midpoint timestep study](objective-midpoint-temporal.md) completed
 A [coupling-tolerance follow-up](objective-midpoint-tolerance.md) passes the fluid velocity gate at tighter limits, but pressure refinement and pressure sensitivity still fail.
 A [fluid algebraic-tolerance follow-up](objective-midpoint-algebraic.md) finds pressure refinement still fails after tightening the sparse residual target; the matched endpoint is nearly unchanged in this fixture.
 A [tighter coupling follow-up](objective-midpoint-tight-coupling.md) passes all refinement gates at both profiles but fails its pressure sensitivity gate, so the study remains failed overall.
+An optional FSI pressure-iterate check and [follow-up study](objective-midpoint-pressure-iteration.md) add a convergence guard, but the study still fails its pressure sensitivity gate.
 
 A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
 substantial accumulated collision and port contributions in the failed N=16

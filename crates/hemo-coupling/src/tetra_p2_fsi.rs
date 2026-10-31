@@ -447,6 +447,10 @@ pub struct Options {
     pub absolute_old_force_tolerance_n: f64,
     pub relative_old_force_tolerance: f64,
     pub absolute_interface_velocity_tolerance_m_s: f64,
+    /// Optional maximum nodal endpoint-pressure change between successive FSI
+    /// iterations, in pascals. This is an iterate-change check, not an error
+    /// bound; it requires at least two fluid solves when enabled.
+    pub absolute_pressure_iteration_tolerance_pa: Option<f64>,
     pub absolute_energy_balance_tolerance_j: f64,
     pub relative_energy_balance_tolerance: f64,
     pub time_scheme: tetra_p2::TimeScheme,
@@ -471,6 +475,7 @@ impl Default for Options {
             absolute_old_force_tolerance_n: 1e-9,
             relative_old_force_tolerance: 1e-6,
             absolute_interface_velocity_tolerance_m_s: 1e-8,
+            absolute_pressure_iteration_tolerance_pa: None,
             absolute_energy_balance_tolerance_j: 1e-12,
             relative_energy_balance_tolerance: 1e-8,
             time_scheme: tetra_p2::TimeScheme::BackwardEuler,
@@ -527,6 +532,13 @@ pub struct Inputs<'a> {
 pub struct Diagnostics {
     pub iterations: usize,
     pub displacement_residual_m: f64,
+    /// Maximum endpoint-pressure change from the preceding coupling iterate,
+    /// when the optional pressure check is enabled.
+    #[cfg_attr(
+        feature = "p2-fsi-circulation",
+        serde(default, skip_serializing_if = "Option::is_none")
+    )]
+    pub pressure_iteration_change_pa: Option<f64>,
     /// Number of fixed-point updates, and the factor used for the last one.
     pub relaxation_updates: usize,
     pub last_relaxation_factor: Option<f64>,
@@ -778,6 +790,10 @@ impl<'body, 'mesh> Step<'body, 'mesh> {
                     .as_ref()
                     .is_some_and(|v| v.len() != template.traction_faces().len())
                 || metadata.boundary_exchange.len() != faces
+                || metadata
+                    .diagnostics
+                    .pressure_iteration_change_pa
+                    .is_some_and(|v| !v.is_finite() || v < 0.)
                 || metadata
                     .boundary_exchange
                     .iter()
@@ -1089,6 +1105,49 @@ pub fn trial_objective_midpoint<'i, 'm, 'body, 'mesh>(
     options: ObjectiveMidpointTrialOptions,
     cancelled: impl Fn() -> bool,
 ) -> Result<ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
+    trial_objective_midpoint_inner(
+        interface, previous, old_fluid, old_solid, dt, inputs, options, None, cancelled,
+    )
+}
+
+/// Observe tentative midpoint FSI iterates; callback side effects are not rolled back.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_objective_midpoint_diagnostic<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&ObjectiveMidpointFsiHistory<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveMidpointTrialOptions,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
+    trial_objective_midpoint_inner(
+        interface,
+        previous,
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        cancelled,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn trial_objective_midpoint_inner<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&ObjectiveMidpointFsiHistory<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveMidpointTrialOptions,
+    observe: Option<&mut IterationObserver<'_>>,
+    cancelled: impl Fn() -> bool,
+) -> Result<ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
     if options.fsi.time_scheme != tetra_p2::TimeScheme::Midpoint {
         return Err(Error::Unsupported(
             "objective midpoint FSI requires midpoint",
@@ -1114,7 +1173,7 @@ pub fn trial_objective_midpoint<'i, 'm, 'body, 'mesh>(
         dt,
         inputs,
         options.fsi,
-        None,
+        observe,
         cancelled,
     )?;
     match result {
@@ -1135,6 +1194,7 @@ pub enum IterationCheck {
     Displacement,
     Geometry,
     WallVelocity,
+    PressureIteration,
     KinematicsPassed,
 }
 
@@ -1144,6 +1204,10 @@ pub struct IterationObservation<'a> {
     pub iteration: usize,
     pub guess_displacement_m: &'a [[f64; 3]],
     pub candidate_displacement_m: &'a [[f64; 3]],
+    /// Endpoint nodal pressures at this tentative coupling iterate.
+    pub pressure_pa: &'a [f64],
+    /// Maximum difference from the preceding iterate if the check is enabled.
+    pub pressure_iteration_change_pa: Option<f64>,
     pub displacement_residual_m: f64,
     pub displacement_tolerance_m: f64,
     pub wall_velocity_mismatch_m_s: Option<f64>,
@@ -1307,6 +1371,9 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
             .absolute_interface_velocity_tolerance_m_s
             .is_finite()
         || options.absolute_interface_velocity_tolerance_m_s <= 0.
+        || options
+            .absolute_pressure_iteration_tolerance_pa
+            .is_some_and(|v| !v.is_finite() || v <= 0.)
         || !options.absolute_energy_balance_tolerance_j.is_finite()
         || options.absolute_energy_balance_tolerance_j < 0.
         || !options.relative_energy_balance_tolerance.is_finite()
@@ -1736,6 +1803,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
         return Err(Error::Numerical("FSI displacement predictor"));
     }
     let mut relaxation = RelaxationState::new(options.relaxation);
+    let mut previous_pressure: Option<Vec<f64>> = None;
     let mut dense_fallback_solves = 0usize;
     let mut newton_line_search_backtracks = 0usize;
     let mut newton_picard_fallbacks = 0usize;
@@ -1961,6 +2029,32 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                 &cancelled,
             )?
         };
+        let pressure_iteration_change =
+            if options.absolute_pressure_iteration_tolerance_pa.is_some() {
+                let current = fluid_trial.state().pressure_pa();
+                let mut change = None;
+                if let Some(previous) = &previous_pressure {
+                    if previous.len() != current.len() {
+                        return Err(Error::InvalidInput("FSI pressure node identity changed"));
+                    }
+                    let mut max_change = 0f64;
+                    for (i, (&a, &b)) in current.iter().zip(previous).enumerate() {
+                        if i % 4096 == 0 && cancelled() {
+                            return Err(Error::Cancelled);
+                        }
+                        let delta = (a - b).abs();
+                        if !delta.is_finite() {
+                            return Err(Error::Numerical("FSI pressure iterate change"));
+                        }
+                        max_change = max_change.max(delta);
+                    }
+                    change = Some(max_change);
+                }
+                previous_pressure = Some(current.to_vec());
+                change
+            } else {
+                None
+            };
         dense_fallback_solves = dense_fallback_solves
             .checked_add(fluid_trial.diagnostics().dense_fallback_solves)
             .ok_or(Error::ResourceLimit("FSI dense fallback count"))?;
@@ -2067,6 +2161,8 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                             iteration,
                             guess_displacement_m: &guess,
                             candidate_displacement_m: candidate.displacement_m(),
+                            pressure_pa: fluid_trial.state().pressure_pa(),
+                            pressure_iteration_change_pa: pressure_iteration_change,
                             displacement_residual_m: residual,
                             displacement_tolerance_m: tolerance,
                             wall_velocity_mismatch_m_s: None,
@@ -2134,6 +2230,8 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                         iteration,
                         guess_displacement_m: &guess,
                         candidate_displacement_m: candidate.displacement_m(),
+                        pressure_pa: fluid_trial.state().pressure_pa(),
+                        pressure_iteration_change_pa: pressure_iteration_change,
                         displacement_residual_m: residual,
                         displacement_tolerance_m: tolerance,
                         wall_velocity_mismatch_m_s: Some(wall_mismatch),
@@ -2158,11 +2256,48 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                 )?;
                 continue;
             }
+            if options
+                .absolute_pressure_iteration_tolerance_pa
+                .is_some_and(|limit| pressure_iteration_change.is_none_or(|change| change > limit))
+            {
+                if let Some(observe) = observe.as_deref_mut() {
+                    observe(IterationObservation {
+                        iteration,
+                        guess_displacement_m: &guess,
+                        candidate_displacement_m: candidate.displacement_m(),
+                        pressure_pa: fluid_trial.state().pressure_pa(),
+                        pressure_iteration_change_pa: pressure_iteration_change,
+                        displacement_residual_m: residual,
+                        displacement_tolerance_m: tolerance,
+                        wall_velocity_mismatch_m_s: Some(wall_mismatch),
+                        objective_corrected: objective_step
+                            .as_ref()
+                            .map(|s| s.diagnostics().corrected),
+                        objective_correction_gain: objective_step
+                            .as_ref()
+                            .map(|s| s.diagnostics().correction_gain),
+                        objective_mismatch_before_m_s: objective_step
+                            .as_ref()
+                            .map(|s| s.diagnostics().mismatch_before_m_s),
+                        relaxation_factor: relaxation.factor,
+                        check: IterationCheck::PressureIteration,
+                    })?;
+                }
+                relaxation.advance(
+                    &mut guess,
+                    candidate.displacement_m(),
+                    options.relaxation_strategy,
+                    &cancelled,
+                )?;
+                continue;
+            }
             if let Some(observe) = observe.as_deref_mut() {
                 observe(IterationObservation {
                     iteration,
                     guess_displacement_m: &guess,
                     candidate_displacement_m: candidate.displacement_m(),
+                    pressure_pa: fluid_trial.state().pressure_pa(),
+                    pressure_iteration_change_pa: pressure_iteration_change,
                     displacement_residual_m: residual,
                     displacement_tolerance_m: tolerance,
                     wall_velocity_mismatch_m_s: Some(wall_mismatch),
@@ -2372,6 +2507,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
             let diagnostics = Diagnostics {
                 iterations: iteration,
                 displacement_residual_m: residual,
+                pressure_iteration_change_pa: pressure_iteration_change,
                 relaxation_updates: relaxation.updates,
                 last_relaxation_factor: (relaxation.updates > 0).then_some(relaxation.factor),
                 aitken_updates: relaxation.aitken_updates,
@@ -2470,6 +2606,8 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                 iteration,
                 guess_displacement_m: &guess,
                 candidate_displacement_m: candidate.displacement_m(),
+                pressure_pa: fluid_trial.state().pressure_pa(),
+                pressure_iteration_change_pa: pressure_iteration_change,
                 displacement_residual_m: residual,
                 displacement_tolerance_m: tolerance,
                 wall_velocity_mismatch_m_s: None,
