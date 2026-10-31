@@ -19,8 +19,8 @@ def matrix(path, nodes):
 def audit(native_dir, heart_file, cells=50, steps=200):
     if steps not in (200, 400, 800, 1600, 3200, 6400, 12800, 25600):
         raise ValueError("step count is not a declared control")
-    if cells not in (50, 100, 200, 400):
-        raise ValueError("cell count must be 50, 100, 200 or 400")
+    if cells not in (50, 100, 200, 400, 800):
+        raise ValueError("cell count must be 50, 100, 200, 400 or 800")
     log = (native_dir / 'oned.log').read_text()
     times = [float(x) for x in re.findall(r'^\s*Time = ([0-9.eE+-]+), Mass =', log, re.MULTILINE)]
     bad = re.search(r'newton not converged|\berror\s*:|\bnan\b|terminated\.', log, re.IGNORECASE)

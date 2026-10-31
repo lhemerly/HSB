@@ -926,3 +926,5 @@ continuous cell Jacobians and swept volume, maps P2 fields by mesh identity,
 and passes synthetic moving-field and independent expanding-domain equation
 checks. Two-way mechanics, moving-domain multiscale integration and clinical
 validation remain open.
+
+The informed [800-cell synthetic pulse refinement](svoned-pulse-800-refinement-plan.md#observed-results) qualified an extended linear reference and passed its time-step, balance, cross-solver, and reference controls. The Heart 400→800 pressure difference was 0.10519 Pa against a 0.1 Pa limit, so the new study fails and the earlier mesh failures remain open. This is one synthetic case and does not establish anatomical or clinical validity.

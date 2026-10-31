@@ -19,7 +19,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some("100") => 100,
         Some("200") => 200,
         Some("400") => 400,
-        _ => return Err("cell count must be 50, 100, 200 or 400".into()),
+        Some("800") => 800,
+        _ => return Err("cell count must be 50, 100, 200, 400 or 800".into()),
     };
     let scheme = match std::env::args().nth(2).as_deref() {
         None | Some("maccormack") => SpatialScheme::MacCormack,

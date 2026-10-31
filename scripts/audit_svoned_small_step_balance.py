@@ -8,7 +8,7 @@ import audit_svoned_pulse
 
 
 def balance(directory, heart, steps, cells=200, require_profile=True):
-    if cells not in (50, 100, 200, 400): raise ValueError("unsupported cell count")
+    if cells not in (50, 100, 200, 400, 800): raise ValueError("unsupported cell count")
     pre=audit_svoned_pulse.audit(directory,heart,cells,steps)
     required = {k:v for k,v in pre['checks'].items() if require_profile or k not in ('pressure_profile', 'flow_profile')}
     if not all(required.values()):

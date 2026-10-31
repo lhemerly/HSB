@@ -1,0 +1,2300 @@
+{
+  "base_commit": "61cb6b9ca5411a0b848e5a5da9ce9b2f6c3b0b10",
+  "comparison": {
+    "balance": {
+      "400-12800": {
+        "checks": {
+          "cumulative": true,
+          "input_volume": true,
+          "window": true
+        },
+        "inlet_volume_cm3": 0.02500000000000083,
+        "max_cumulative_residual_cm3": 1.2286761581079444e-05,
+        "max_interval_residual_cm3": 4.3056139674084015e-06,
+        "steps": 12800,
+        "windows": [
+          {
+            "capacitor_pressure_dyn_cm2": -4.2322696958733824e-06,
+            "cumulative_residual_cm3": 1.9086655225432254e-07,
+            "distal_flow_cm3_s": -8.464539391746765e-08,
+            "interval_distal_cm3": -2.1160608330683828e-10,
+            "interval_inlet_cm3": 0.000125,
+            "interval_residual_cm3": 1.9086655225432254e-07,
+            "time_s": 0.005,
+            "vessel_volume_cm3": 10.000125195310575
+          },
+          {
+            "capacitor_pressure_dyn_cm2": -1.93661214475e-06,
+            "cumulative_residual_cm3": 3.881644661198542e-07,
+            "distal_flow_cm3_s": -3.8732242895e-08,
+            "interval_distal_cm3": -3.084440920311692e-10,
+            "interval_inlet_cm3": 0.00037500000000000006,
+            "interval_residual_cm3": 1.9729791386553164e-07,
+            "time_s": 0.01,
+            "vessel_volume_cm3": 10.000500390621276
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.053441935725,
+            "cumulative_residual_cm3": 2.01843335889296e-06,
+            "distal_flow_cm3_s": 0.0010688387145,
+            "interval_distal_cm3": 2.671999955642763e-06,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": 1.6302688927731057e-06,
+            "time_s": 0.015,
+            "vessel_volume_cm3": 10.001070905017876
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.48715250619000017,
+            "cumulative_residual_cm3": 4.978585669090199e-06,
+            "distal_flow_cm3_s": 0.009743050123800003,
+            "interval_distal_cm3": 2.7029722095750007e-05,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": 2.9601523101972393e-06,
+            "time_s": 0.02,
+            "vessel_volume_cm3": 10.001488124877625
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 1.3226655229500004,
+            "cumulative_residual_cm3": 7.557526010893716e-06,
+            "distal_flow_cm3_s": 0.02645331045900001,
+            "interval_distal_cm3": 9.049090145700004e-05,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": 2.5789403418035163e-06,
+            "time_s": 0.025,
+            "vessel_volume_cm3": 10.00168969989975
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 2.51973807265,
+            "cumulative_residual_cm3": 9.79293686667758e-06,
+            "distal_flow_cm3_s": 0.050394761453,
+            "interval_distal_cm3": 0.00019212017978000002,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": 2.2354108557838645e-06,
+            "time_s": 0.03,
+            "vessel_volume_cm3": 10.001677742581126
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 4.042166033000001,
+            "cumulative_residual_cm3": 1.1719708499422715e-05,
+            "distal_flow_cm3_s": 0.08084332066000002,
+            "interval_distal_cm3": 0.0003280952052825001,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": 1.9267716327451352e-06,
+            "time_s": 0.035,
+            "vessel_volume_cm3": 10.001454146187125
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 5.816921799100001,
+            "cumulative_residual_cm3": 1.2286761581079444e-05,
+            "distal_flow_cm3_s": 0.11633843598200003,
+            "interval_distal_cm3": 0.0004929543916050001,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": 5.670530816567288e-07,
+            "time_s": 0.04,
+            "vessel_volume_cm3": 10.001062003082502
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 7.533793606450001,
+            "cumulative_residual_cm3": 1.12747067064902e-05,
+            "distal_flow_cm3_s": 0.15067587212900002,
+            "interval_distal_cm3": 0.0006675357702775,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.012054874589244e-06,
+            "time_s": 0.045,
+            "vessel_volume_cm3": 10.00080158345
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.1398968411,
+            "cumulative_residual_cm3": 1.039600173435685e-05,
+            "distal_flow_cm3_s": 0.18279793682200002,
+            "interval_distal_cm3": 0.0008336845223775001,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -8.787049721333505e-07,
+            "time_s": 0.05,
+            "vessel_volume_cm3": 10.000735916988
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.650117685399998,
+            "cumulative_residual_cm3": 9.25252185894238e-06,
+            "distal_flow_cm3_s": 0.21300235370799997,
+            "interval_distal_cm3": 0.000989500726325,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -1.1434798754144694e-06,
+            "time_s": 0.055,
+            "vessel_volume_cm3": 10.000610051937501
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 12.077430419950002,
+            "cumulative_residual_cm3": 8.197754927514612e-06,
+            "distal_flow_cm3_s": 0.24154860839900003,
+            "interval_distal_cm3": 0.0011363774052675,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.0547669314277686e-06,
+            "time_s": 0.06,
+            "vessel_volume_cm3": 10.000170307030752
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.355888670600002,
+            "cumulative_residual_cm3": 5.1573658790150886e-06,
+            "distal_flow_cm3_s": 0.26711777341200005,
+            "interval_distal_cm3": 0.0012716659545275002,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": -3.040389048499523e-06,
+            "time_s": 0.065,
+            "vessel_volume_cm3": 9.999492142436525
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.082355233800001,
+            "cumulative_residual_cm3": 8.517519116066871e-07,
+            "distal_flow_cm3_s": 0.281647104676,
+            "interval_distal_cm3": 0.0013719121952200004,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": -4.3056139674084015e-06,
+            "time_s": 0.07,
+            "vessel_volume_cm3": 9.999014458064138
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.254221561249999,
+            "cumulative_residual_cm3": -2.960529747925555e-06,
+            "distal_flow_cm3_s": 0.285084431225,
+            "interval_distal_cm3": 0.0014168288397525001,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": -3.812281659532242e-06,
+            "time_s": 0.075,
+            "vessel_volume_cm3": 9.998796950615276
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.922571988700001,
+            "cumulative_residual_cm3": -6.3245156265154084e-06,
+            "distal_flow_cm3_s": 0.27845143977400005,
+            "interval_distal_cm3": 0.0014088396774975002,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": -3.3639858785898535e-06,
+            "time_s": 0.08,
+            "vessel_volume_cm3": 9.99884139652445
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.133844548715,
+            "cumulative_residual_cm3": -9.281746103684272e-06,
+            "distal_flow_cm3_s": 0.2626768909743,
+            "interval_distal_cm3": 0.0013528208268707503,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": -2.9572304771688634e-06,
+            "time_s": 0.085,
+            "vessel_volume_cm3": 9.999149345907087
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 11.988481875264,
+            "cumulative_residual_cm3": -1.0308143116615374e-05,
+            "distal_flow_cm3_s": 0.23976963750528,
+            "interval_distal_cm3": 0.00125611632119895,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": -1.0263970129311024e-06,
+            "time_s": 0.09,
+            "vessel_volume_cm3": 9.999662565862327
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.882174682228,
+            "cumulative_residual_cm3": -9.577666666417285e-06,
+            "distal_flow_cm3_s": 0.21764349364455998,
+            "interval_distal_cm3": 0.0011435328278745999,
+            "interval_inlet_cm3": 0.00037500000000025,
+            "interval_residual_cm3": 7.304764501980896e-07,
+            "time_s": 0.095,
+            "vessel_volume_cm3": 10.000001070703938
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.8682349703365,
+            "cumulative_residual_cm3": -8.946360869037393e-06,
+            "distal_flow_cm3_s": 0.19736469940673002,
+            "interval_distal_cm3": 0.001037520482628225,
+            "interval_inlet_cm3": 0.00012500000000057336,
+            "interval_residual_cm3": 6.313057973798917e-07,
+            "time_s": 0.1,
+            "vessel_volume_cm3": 10.000103121239
+          }
+        ]
+      },
+      "400-25600": {
+        "checks": {
+          "cumulative": true,
+          "input_volume": true,
+          "window": true
+        },
+        "inlet_volume_cm3": 0.02499999999999832,
+        "max_cumulative_residual_cm3": 1.3582122105945865e-05,
+        "max_interval_residual_cm3": 4.576800304330027e-06,
+        "steps": 25600,
+        "windows": [
+          {
+            "capacitor_pressure_dyn_cm2": -4.2763509750335704e-06,
+            "cumulative_residual_cm3": 9.31665907507458e-08,
+            "distal_flow_cm3_s": -8.55270195006714e-08,
+            "interval_distal_cm3": -2.1381014726484767e-10,
+            "interval_inlet_cm3": 0.000125,
+            "interval_residual_cm3": 9.31665907507458e-08,
+            "time_s": 0.005,
+            "vessel_volume_cm3": 10.0001250976569
+          },
+          {
+            "capacitor_pressure_dyn_cm2": -1.9356421503383833e-06,
+            "cumulative_residual_cm3": 1.928539015052358e-07,
+            "distal_flow_cm3_s": -3.8712843006767664e-08,
+            "interval_distal_cm3": -3.105996562685977e-10,
+            "interval_inlet_cm3": 0.00037500000000000006,
+            "interval_residual_cm3": 9.968731075449e-08,
+            "time_s": 0.01,
+            "vessel_volume_cm3": 10.000500195314102
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.05308979301499983,
+            "cumulative_residual_cm3": 1.9043415774320265e-06,
+            "distal_flow_cm3_s": 0.0010617958602999965,
+            "interval_distal_cm3": 2.6543928686424744e-06,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": 1.7114876759267908e-06,
+            "time_s": 0.015,
+            "vessel_volume_cm3": 10.001071160680251
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.4870247976700002,
+            "cumulative_residual_cm3": 5.1483651405708476e-06,
+            "distal_flow_cm3_s": 0.009740495953400003,
+            "interval_distal_cm3": 2.700572953425e-05,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": 3.244023563138821e-06,
+            "time_s": 0.02,
+            "vessel_volume_cm3": 10.001488463969626
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 1.322753822350002,
+            "cumulative_residual_cm3": 8.025164199419373e-06,
+            "distal_flow_cm3_s": 0.02645507644700004,
+            "interval_distal_cm3": 9.048893100100011e-05,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": 2.8767990588485253e-06,
+            "time_s": 0.025,
+            "vessel_volume_cm3": 10.001690122813002
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 2.5200333473000036,
+            "cumulative_residual_cm3": 1.0570979880032172e-05,
+            "distal_flow_cm3_s": 0.050400666946000074,
+            "interval_distal_cm3": 0.00019213935848250027,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": 2.545815680612799e-06,
+            "time_s": 0.03,
+            "vessel_volume_cm3": 10.00167824974525
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 4.042658900000003,
+            "cumulative_residual_cm3": 1.281945881936345e-05,
+            "distal_flow_cm3_s": 0.08085317800000005,
+            "interval_distal_cm3": 0.0003281346123650003,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": 2.2484789393312785e-06,
+            "time_s": 0.035,
+            "vessel_volume_cm3": 10.001454738059126
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 5.818688225750002,
+            "cumulative_residual_cm3": 1.3582122105945865e-05,
+            "distal_flow_cm3_s": 0.11637376451500003,
+            "interval_distal_cm3": 0.0004930673562875002,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": 7.626632865824143e-07,
+            "time_s": 0.04,
+            "vessel_volume_cm3": 10.001061404040374
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 7.5354557649,
+            "cumulative_residual_cm3": 1.2580837791120453e-05,
+            "distal_flow_cm3_s": 0.150709115298,
+            "interval_distal_cm3": 0.0006677071995325001,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.0012843148254121e-06,
+            "time_s": 0.045,
+            "vessel_volume_cm3": 10.000800928017377
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.141465905050001,
+            "cumulative_residual_cm3": 1.1712292686563143e-05,
+            "distal_flow_cm3_s": 0.18282931810100003,
+            "interval_distal_cm3": 0.0008338460834975001,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -8.685451045573099e-07,
+            "time_s": 0.05,
+            "vessel_volume_cm3": 10.000735203248626
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.651604056300005,
+            "cumulative_residual_cm3": 1.0774014505584432e-05,
+            "distal_flow_cm3_s": 0.2130320811260001,
+            "interval_distal_cm3": 0.0009896534980675003,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -9.382781809787102e-07,
+            "time_s": 0.055,
+            "vessel_volume_cm3": 10.000609473321127
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 12.078843323200005,
+            "cumulative_residual_cm3": 9.92403391739129e-06,
+            "distal_flow_cm3_s": 0.2415768664640001,
+            "interval_distal_cm3": 0.0011365223689750006,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -8.499805881931419e-07,
+            "time_s": 0.06,
+            "vessel_volume_cm3": 10.000169861704663
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.356307445100004,
+            "cumulative_residual_cm3": 6.823752934284262e-06,
+            "distal_flow_cm3_s": 0.2671261489020001,
+            "interval_distal_cm3": 0.0012717575384150004,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": -3.1002809831070285e-06,
+            "time_s": 0.065,
+            "vessel_volume_cm3": 9.999492539763365
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.08260502485,
+            "cumulative_residual_cm3": 2.246952629954235e-06,
+            "distal_flow_cm3_s": 0.281652100497,
+            "interval_distal_cm3": 0.0013719456234975002,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": -4.576800304330027e-06,
+            "time_s": 0.07,
+            "vessel_volume_cm3": 9.999014719759813
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.254294311799999,
+            "cumulative_residual_cm3": -1.8603248636764251e-06,
+            "distal_flow_cm3_s": 0.28508588623599995,
+            "interval_distal_cm3": 0.0014168449668325001,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": -4.10727749363066e-06,
+            "time_s": 0.075,
+            "vessel_volume_cm3": 9.998797078228538
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.922461818400002,
+            "cumulative_residual_cm3": -5.540258590285833e-06,
+            "distal_flow_cm3_s": 0.27844923636800006,
+            "interval_distal_cm3": 0.0014088378065099999,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": -3.679933726609408e-06,
+            "time_s": 0.08,
+            "vessel_volume_cm3": 9.998841392981701
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.133548374129997,
+            "cumulative_residual_cm3": -8.832361633938879e-06,
+            "distal_flow_cm3_s": 0.26267096748259994,
+            "interval_distal_cm3": 0.0013528005096265,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": -3.292103043653046e-06,
+            "time_s": 0.085,
+            "vessel_volume_cm3": 9.9991492138133
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 11.9878429133885,
+            "cumulative_residual_cm3": -9.993687049654477e-06,
+            "distal_flow_cm3_s": 0.23975685826777,
+            "interval_distal_cm3": 0.0012560695643759247,
+            "interval_inlet_cm3": 0.0006249999999995,
+            "interval_residual_cm3": -1.1613254157155986e-06,
+            "time_s": 0.09,
+            "vessel_volume_cm3": 9.99966268838425
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.8815446467205,
+            "cumulative_residual_cm3": -9.221172622868574e-06,
+            "distal_flow_cm3_s": 0.21763089293441,
+            "interval_distal_cm3": 0.0011434693780054501,
+            "interval_inlet_cm3": 0.00037499999999875003,
+            "interval_residual_cm3": 7.725144267859037e-07,
+            "time_s": 0.095,
+            "vessel_volume_cm3": 10.000001289787338
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.8676016911365,
+            "cumulative_residual_cm3": -8.54303865125911e-06,
+            "distal_flow_cm3_s": 0.19735203382273,
+            "interval_distal_cm3": 0.00103745731689285,
+            "interval_inlet_cm3": 0.0001250000000000608,
+            "interval_residual_cm3": 6.781339716094639e-07,
+            "time_s": 0.1,
+            "vessel_volume_cm3": 10.000103453560001
+          }
+        ]
+      },
+      "800-12800": {
+        "checks": {
+          "cumulative": true,
+          "input_volume": true,
+          "window": true
+        },
+        "inlet_volume_cm3": 0.02500000000000083,
+        "max_cumulative_residual_cm3": 1.228647835539925e-05,
+        "max_interval_residual_cm3": 4.3044602881169795e-06,
+        "steps": 12800,
+        "windows": [
+          {
+            "capacitor_pressure_dyn_cm2": -3.013803428335e-07,
+            "cumulative_residual_cm3": 1.9499586017020789e-07,
+            "distal_flow_cm3_s": -6.02760685667e-09,
+            "interval_distal_cm3": -1.506161565484415e-11,
+            "interval_inlet_cm3": 0.000125,
+            "interval_residual_cm3": 1.9499586017020789e-07,
+            "time_s": 0.005,
+            "vessel_volume_cm3": 10.00012519531245
+          },
+          {
+            "capacitor_pressure_dyn_cm2": -3.895652955165e-07,
+            "cumulative_residual_cm3": 3.9018449097018857e-07,
+            "distal_flow_cm3_s": -7.79130591033e-09,
+            "interval_distal_cm3": -3.45472819175e-11,
+            "interval_inlet_cm3": 0.00037500000000000006,
+            "interval_residual_cm3": 1.951886307999807e-07,
+            "time_s": 0.01,
+            "vessel_volume_cm3": 10.000500390623813
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.05344260360999975,
+            "cumulative_residual_cm3": 2.0196814302005356e-06,
+            "distal_flow_cm3_s": 0.001068852072199995,
+            "interval_distal_cm3": 2.6721107022352116e-06,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": 1.629496939230347e-06,
+            "time_s": 0.015,
+            "vessel_volume_cm3": 10.001070905016874
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.4871527823899999,
+            "cumulative_residual_cm3": 4.979489886794985e-06,
+            "distal_flow_cm3_s": 0.009743055647799998,
+            "interval_distal_cm3": 2.7029769299999983e-05,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": 2.9598084565944488e-06,
+            "time_s": 0.02,
+            "vessel_volume_cm3": 10.00148812487725
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 1.32266526045,
+            "cumulative_residual_cm3": 7.557893087814569e-06,
+            "distal_flow_cm3_s": 0.026453305209,
+            "interval_distal_cm3": 9.049090214200002e-05,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": 2.578403201019584e-06,
+            "time_s": 0.025,
+            "vessel_volume_cm3": 10.00168969990025
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 2.519737805000002,
+            "cumulative_residual_cm3": 9.793272472957507e-06,
+            "distal_flow_cm3_s": 0.050394756100000035,
+            "interval_distal_cm3": 0.0001921201532725001,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": 2.2353793851429384e-06,
+            "time_s": 0.03,
+            "vessel_volume_cm3": 10.001677742581812
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 4.042165785349997,
+            "cumulative_residual_cm3": 1.1720036154008923e-05,
+            "distal_flow_cm3_s": 0.08084331570699994,
+            "interval_distal_cm3": 0.00032809517951749997,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": 1.9267636810514155e-06,
+            "time_s": 0.035,
+            "vessel_volume_cm3": 10.001454146185626
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 5.816920991700002,
+            "cumulative_residual_cm3": 1.228647835539925e-05,
+            "distal_flow_cm3_s": 0.11633841983400003,
+            "interval_distal_cm3": 0.0004929543388525,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": 5.664422013903266e-07,
+            "time_s": 0.04,
+            "vessel_volume_cm3": 10.001062003082625
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 7.533792950999999,
+            "cumulative_residual_cm3": 1.1274503291515576e-05,
+            "distal_flow_cm3_s": 0.15067585901999997,
+            "interval_distal_cm3": 0.0006675356971349999,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.0119750638836736e-06,
+            "time_s": 0.045,
+            "vessel_volume_cm3": 10.000801583451127
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.13989670115,
+            "cumulative_residual_cm3": 1.0396270797403776e-05,
+            "distal_flow_cm3_s": 0.182797934023,
+            "interval_distal_cm3": 0.0008336844826074999,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -8.782324941117997e-07,
+            "time_s": 0.05,
+            "vessel_volume_cm3": 10.000735916985874
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.650109745249996,
+            "cumulative_residual_cm3": 9.244590154642206e-06,
+            "distal_flow_cm3_s": 0.21300219490499991,
+            "interval_distal_cm3": 0.0009895003223199998,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -1.15168064276157e-06,
+            "time_s": 0.055,
+            "vessel_volume_cm3": 10.000610051938812
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 12.077427290749998,
+            "cumulative_residual_cm3": 8.194079312911258e-06,
+            "distal_flow_cm3_s": 0.24154854581499996,
+            "interval_distal_cm3": 0.0011363768517999998,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.0505108417309481e-06,
+            "time_s": 0.06,
+            "vessel_volume_cm3": 10.00017030703067
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.355887376550005,
+            "cumulative_residual_cm3": 5.1553037445715436e-06,
+            "distal_flow_cm3_s": 0.2671177475310001,
+            "interval_distal_cm3": 0.001271665733365,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": -3.0387755683397143e-06,
+            "time_s": 0.065,
+            "vessel_volume_cm3": 9.999492142435937
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.082355161749998,
+            "cumulative_residual_cm3": 8.508434564545641e-07,
+            "distal_flow_cm3_s": 0.281647103235,
+            "interval_distal_cm3": 0.0013719121269150003,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": -4.3044602881169795e-06,
+            "time_s": 0.07,
+            "vessel_volume_cm3": 9.999014458063533
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.2542221356,
+            "cumulative_residual_cm3": -2.960765781869337e-06,
+            "distal_flow_cm3_s": 0.285084442712,
+            "interval_distal_cm3": 0.0014168288648674999,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": -3.811609238323901e-06,
+            "time_s": 0.075,
+            "vessel_volume_cm3": 9.998796950615578
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.92257252385,
+            "cumulative_residual_cm3": -6.324736599353833e-06,
+            "distal_flow_cm3_s": 0.278451450477,
+            "interval_distal_cm3": 0.0014088397329725,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": -3.363970817484496e-06,
+            "time_s": 0.08,
+            "vessel_volume_cm3": 9.998841396523538
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.13384503557,
+            "cumulative_residual_cm3": -9.281963358815348e-06,
+            "distal_flow_cm3_s": 0.2626769007114,
+            "interval_distal_cm3": 0.001352820877971,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": -2.957226759461515e-06,
+            "time_s": 0.085,
+            "vessel_volume_cm3": 9.999149345907087
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 11.98848493118,
+            "cumulative_residual_cm3": -1.0305612803993709e-05,
+            "distal_flow_cm3_s": 0.2397696986236,
+            "interval_distal_cm3": 0.0012561164983375,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": -1.023649445178361e-06,
+            "time_s": 0.09,
+            "vessel_volume_cm3": 9.999662565863694
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.8821754581085,
+            "cumulative_residual_cm3": -9.577224305859034e-06,
+            "distal_flow_cm3_s": 0.21764350916217,
+            "interval_distal_cm3": 0.001143533019464425,
+            "interval_inlet_cm3": 0.00037500000000025,
+            "interval_residual_cm3": 7.283884981346741e-07,
+            "time_s": 0.095,
+            "vessel_volume_cm3": 10.0000010707058
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.868235110904001,
+            "cumulative_residual_cm3": -8.94650954730965e-06,
+            "distal_flow_cm3_s": 0.19736470221808003,
+            "interval_distal_cm3": 0.001037520528450625,
+            "interval_inlet_cm3": 0.00012500000000057336,
+            "interval_residual_cm3": 6.30714758549384e-07,
+            "time_s": 0.1,
+            "vessel_volume_cm3": 10.000103121239313
+          }
+        ]
+      },
+      "800-25600": {
+        "checks": {
+          "cumulative": true,
+          "input_volume": true,
+          "window": true
+        },
+        "inlet_volume_cm3": 0.02499999999999832,
+        "max_cumulative_residual_cm3": 1.3581826203671858e-05,
+        "max_interval_residual_cm3": 4.576151978035684e-06,
+        "steps": 25600,
+        "windows": [
+          {
+            "capacitor_pressure_dyn_cm2": -3.01976061019e-07,
+            "cumulative_residual_cm3": 9.73391600783752e-08,
+            "distal_flow_cm3_s": -6.03952122038e-09,
+            "interval_distal_cm3": -1.5091401564119152e-11,
+            "interval_inlet_cm3": 0.000125,
+            "interval_residual_cm3": 9.73391600783752e-08,
+            "time_s": 0.005,
+            "vessel_volume_cm3": 10.000125097656374
+          },
+          {
+            "capacitor_pressure_dyn_cm2": -3.896125122045e-07,
+            "cumulative_residual_cm3": 1.948726835941306e-07,
+            "distal_flow_cm3_s": -7.79225024409e-09,
+            "interval_distal_cm3": -3.4579428661175006e-11,
+            "interval_inlet_cm3": 0.00037500000000000006,
+            "interval_residual_cm3": 9.75335235157554e-08,
+            "time_s": 0.01,
+            "vessel_volume_cm3": 10.000500195312114
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.05309046120000005,
+            "cumulative_residual_cm3": 1.905593775571494e-06,
+            "distal_flow_cm3_s": 0.001061809224000001,
+            "interval_distal_cm3": 2.654503579374392e-06,
+            "interval_inlet_cm3": 0.000625,
+            "interval_residual_cm3": 1.7107210919773633e-06,
+            "time_s": 0.015,
+            "vessel_volume_cm3": 10.001071160678814
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 0.48702509107000047,
+            "cumulative_residual_cm3": 5.1492914433312995e-06,
+            "distal_flow_cm3_s": 0.00974050182140001,
+            "interval_distal_cm3": 2.7005777613500026e-05,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": 3.2436976677598056e-06,
+            "time_s": 0.02,
+            "vessel_volume_cm3": 10.001488463968998
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 1.3227535594499997,
+            "cumulative_residual_cm3": 8.025536601252244e-06,
+            "distal_flow_cm3_s": 0.026455071188999993,
+            "interval_distal_cm3": 9.0488932526e-05,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": 2.8762451579209458e-06,
+            "time_s": 0.025,
+            "vessel_volume_cm3": 10.001690122813251
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 2.520033076399997,
+            "cumulative_residual_cm3": 1.0571317532533647e-05,
+            "distal_flow_cm3_s": 0.05040066152799994,
+            "interval_distal_cm3": 0.00019213933179249986,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": 2.5457809312814028e-06,
+            "time_s": 0.03,
+            "vessel_volume_cm3": 10.001678249745439
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 4.042658652450001,
+            "cumulative_residual_cm3": 1.2819792647243642e-05,
+            "distal_flow_cm3_s": 0.08085317304900003,
+            "interval_distal_cm3": 0.0003281345864424999,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": 2.2484751147099948e-06,
+            "time_s": 0.035,
+            "vessel_volume_cm3": 10.001454738058062
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 5.818687399649999,
+            "cumulative_residual_cm3": 1.3581826203671858e-05,
+            "distal_flow_cm3_s": 0.11637374799299999,
+            "interval_distal_cm3": 0.000493067302605,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": 7.620335564282156e-07,
+            "time_s": 0.04,
+            "vessel_volume_cm3": 10.001061404041813
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 7.535455079000002,
+            "cumulative_residual_cm3": 1.2580606734723486e-05,
+            "distal_flow_cm3_s": 0.15070910158000003,
+            "interval_distal_cm3": 0.0006677071239325,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -1.0012194689483717e-06,
+            "time_s": 0.045,
+            "vessel_volume_cm3": 10.000800928019062
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.141465765549999,
+            "cumulative_residual_cm3": 1.1712565763888249e-05,
+            "distal_flow_cm3_s": 0.18282931531099997,
+            "interval_distal_cm3": 0.0008338460422275,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -8.680409708352373e-07,
+            "time_s": 0.05,
+            "vessel_volume_cm3": 10.000735203249313
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.651596035599997,
+            "cumulative_residual_cm3": 1.0765995872105896e-05,
+            "distal_flow_cm3_s": 0.21303192071199994,
+            "interval_distal_cm3": 0.0009896530900575,
+            "interval_inlet_cm3": 0.002375,
+            "interval_residual_cm3": -9.465698917823524e-07,
+            "time_s": 0.055,
+            "vessel_volume_cm3": 10.000609473319313
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 12.078840197800005,
+            "cumulative_residual_cm3": 9.920354103307233e-06,
+            "distal_flow_cm3_s": 0.24157680395600012,
+            "interval_distal_cm3": 0.0011365218116700002,
+            "interval_inlet_cm3": 0.002125,
+            "interval_residual_cm3": -8.45641768798663e-07,
+            "time_s": 0.06,
+            "vessel_volume_cm3": 10.000169861703675
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.356306674450003,
+            "cumulative_residual_cm3": 6.822233516403066e-06,
+            "distal_flow_cm3_s": 0.26712613348900005,
+            "interval_distal_cm3": 0.0012717573436125005,
+            "interval_inlet_cm3": 0.001875,
+            "interval_residual_cm3": -3.098120586904167e-06,
+            "time_s": 0.065,
+            "vessel_volume_cm3": 9.999492539762826
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.082604944349999,
+            "cumulative_residual_cm3": 2.246081538367382e-06,
+            "distal_flow_cm3_s": 0.281652098887,
+            "interval_distal_cm3": 0.00137194558094,
+            "interval_inlet_cm3": 0.0016249999999999997,
+            "interval_residual_cm3": -4.576151978035684e-06,
+            "time_s": 0.07,
+            "vessel_volume_cm3": 9.999014719760007
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 14.254294886149998,
+            "cumulative_residual_cm3": -1.8605172241626583e-06,
+            "distal_flow_cm3_s": 0.28508589772299997,
+            "interval_distal_cm3": 0.0014168449915249997,
+            "interval_inlet_cm3": 0.0013750000000000001,
+            "interval_residual_cm3": -4.10659876253004e-06,
+            "time_s": 0.075,
+            "vessel_volume_cm3": 9.99879707822792
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.922462367400001,
+            "cumulative_residual_cm3": -5.540419478184726e-06,
+            "distal_flow_cm3_s": 0.27844924734800003,
+            "interval_distal_cm3": 0.0014088378626775,
+            "interval_inlet_cm3": 0.0011250000000000001,
+            "interval_residual_cm3": -3.679902254022068e-06,
+            "time_s": 0.08,
+            "vessel_volume_cm3": 9.998841392981738
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 13.133548853774998,
+            "cumulative_residual_cm3": -8.832540820475334e-06,
+            "distal_flow_cm3_s": 0.26267097707549997,
+            "interval_distal_cm3": 0.0013528005610587502,
+            "interval_inlet_cm3": 0.0008749999999999999,
+            "interval_residual_cm3": -3.2921213422906076e-06,
+            "time_s": 0.085,
+            "vessel_volume_cm3": 9.999149213812963
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 11.9878442576995,
+            "cumulative_residual_cm3": -9.99290867896211e-06,
+            "distal_flow_cm3_s": 0.23975688515399,
+            "interval_distal_cm3": 0.001256069655573725,
+            "interval_inlet_cm3": 0.0006249999999995,
+            "interval_residual_cm3": -1.1603678584867771e-06,
+            "time_s": 0.09,
+            "vessel_volume_cm3": 9.999662688385605
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 10.8815454629595,
+            "cumulative_residual_cm3": -9.220814838273624e-06,
+            "distal_flow_cm3_s": 0.21763090925919,
+            "interval_distal_cm3": 0.00114346948603295,
+            "interval_inlet_cm3": 0.00037499999999875003,
+            "interval_residual_cm3": 7.720938406884873e-07,
+            "time_s": 0.095,
+            "vessel_volume_cm3": 10.000001289788152
+          },
+          {
+            "capacitor_pressure_dyn_cm2": 9.867601831301,
+            "cumulative_residual_cm3": -8.543311559734628e-06,
+            "distal_flow_cm3_s": 0.19735203662602,
+            "interval_distal_cm3": 0.001037457364713025,
+            "interval_inlet_cm3": 0.0001250000000000608,
+            "interval_residual_cm3": 6.775032785389951e-07,
+            "time_s": 0.1,
+            "vessel_volume_cm3": 10.000103453558376
+          }
+        ]
+      }
+    },
+    "checks": {
+      "balance-400-12800-cumulative": true,
+      "balance-400-12800-input_volume": true,
+      "balance-400-12800-window": true,
+      "balance-400-25600-cumulative": true,
+      "balance-400-25600-input_volume": true,
+      "balance-400-25600-window": true,
+      "balance-800-12800-cumulative": true,
+      "balance-800-12800-input_volume": true,
+      "balance-800-12800-window": true,
+      "balance-800-25600-cumulative": true,
+      "balance-800-25600-input_volume": true,
+      "balance-800-25600-window": true,
+      "heart-time-flow": true,
+      "heart-time-pressure": true,
+      "native-time-pressure": true,
+      "pulse-400-12800-flow_profile": true,
+      "pulse-400-12800-heart_balance": true,
+      "pulse-400-12800-native_inlet": true,
+      "pulse-400-12800-native_solver": true,
+      "pulse-400-12800-positive_areas": true,
+      "pulse-400-12800-pressure_profile": true,
+      "pulse-400-12800-rest_initial": true,
+      "pulse-400-12800-sample_times": true,
+      "pulse-400-25600-flow_profile": true,
+      "pulse-400-25600-heart_balance": true,
+      "pulse-400-25600-native_inlet": true,
+      "pulse-400-25600-native_solver": true,
+      "pulse-400-25600-positive_areas": true,
+      "pulse-400-25600-pressure_profile": true,
+      "pulse-400-25600-rest_initial": true,
+      "pulse-400-25600-sample_times": true,
+      "pulse-800-0.125-flow_profile": true,
+      "pulse-800-0.125-heart_balance": true,
+      "pulse-800-0.125-native_inlet": true,
+      "pulse-800-0.125-native_solver": true,
+      "pulse-800-0.125-positive_areas": true,
+      "pulse-800-0.125-pressure_profile": true,
+      "pulse-800-0.125-rest_initial": true,
+      "pulse-800-0.125-sample_times": true,
+      "pulse-800-12800-flow_profile": true,
+      "pulse-800-12800-heart_balance": true,
+      "pulse-800-12800-native_inlet": true,
+      "pulse-800-12800-native_solver": true,
+      "pulse-800-12800-positive_areas": true,
+      "pulse-800-12800-pressure_profile": true,
+      "pulse-800-12800-rest_initial": true,
+      "pulse-800-12800-sample_times": true,
+      "pulse-800-25600-flow_profile": true,
+      "pulse-800-25600-heart_balance": true,
+      "pulse-800-25600-native_inlet": true,
+      "pulse-800-25600-native_solver": true,
+      "pulse-800-25600-positive_areas": true,
+      "pulse-800-25600-pressure_profile": true,
+      "pulse-800-25600-rest_initial": true,
+      "pulse-800-25600-sample_times": true,
+      "reference-heart_flow": true,
+      "reference-heart_pressure": true,
+      "reference-native_flow": true,
+      "reference-native_pressure": true,
+      "spatial-heart-flow": true,
+      "spatial-heart-pressure": false,
+      "spatial-native-flow": true,
+      "spatial-native-pressure": true
+    },
+    "heart_cfl_sensitivity": {
+      "flow_max_m3_s": 2.6046955658316353e-11,
+      "flow_time_s": 0.08,
+      "flow_x_m": 0.0010625,
+      "pressure_max_pa": 0.002132119221916584,
+      "pressure_time_s": 0.09,
+      "pressure_x_m": 0.0946875
+    },
+    "limitations": "Informed synthetic 800-cell control, linearized reference, sampled times; no clinical validation.",
+    "native_time_sensitivity": {
+      "pressure_max_pa": 0.082773638314,
+      "time_s": 0.1,
+      "x_m": 0.0
+    },
+    "new_control_status": "failed",
+    "prior_reference_accuracy_400": {
+      "heart_flow": {
+        "cell": 27,
+        "max_abs": 1.514379879954587e-09,
+        "signed_error": -1.514379879954587e-09,
+        "time_s": 0.1,
+        "x_m": 0.006875
+      },
+      "heart_pressure": {
+        "cell": 297,
+        "max_abs": 0.12362950733994138,
+        "signed_error": -0.12362950733994138,
+        "time_s": 0.085,
+        "x_m": 0.074375
+      },
+      "native_flow": {
+        "cell": 13,
+        "max_abs": 2.105647270597512e-09,
+        "signed_error": 2.105647270597512e-09,
+        "time_s": 0.1,
+        "x_m": 0.0033750000000000004
+      },
+      "native_pressure": {
+        "cell": 13,
+        "max_abs": 0.18651828072193605,
+        "signed_error": -0.18651828072193605,
+        "time_s": 0.1,
+        "x_m": 0.0033750000000000004
+      }
+    },
+    "prior_sensitivity_checks": {
+      "original-sensitivity-100-200-flow": true,
+      "original-sensitivity-100-200-pressure": false,
+      "original-sensitivity-200-400-flow": true,
+      "original-sensitivity-200-400-pressure": false
+    },
+    "pulse": {
+      "400-12800": {
+        "checks": {
+          "flow_profile": true,
+          "heart_balance": true,
+          "native_inlet": true,
+          "native_solver": true,
+          "positive_areas": true,
+          "pressure_profile": true,
+          "rest_initial": true,
+          "sample_times": true
+        },
+        "fixed_scales": {
+          "flow_m3_s": 5e-07,
+          "pressure_pa": 10.0
+        },
+        "flow_max_fixed_scale": 0.0038836827398982827,
+        "heart_accepted_steps": 82199,
+        "heart_sum_absolute_volume_balance_m3": 2.369684171340804e-19,
+        "native_inlet_error_peak_scale": 2.58681964738e-13,
+        "native_wall_max_residual_pa": 3.332785141196837e-07,
+        "per_time": [
+          {
+            "flow_max_fixed_scale": 0.0,
+            "pressure_max_fixed_scale": 1.48029736617e-12,
+            "time_s": 0.0
+          },
+          {
+            "flow_max_fixed_scale": 0.0010896300687651711,
+            "pressure_max_fixed_scale": 0.004578630344495243,
+            "time_s": 0.005
+          },
+          {
+            "flow_max_fixed_scale": 0.001589434370324155,
+            "pressure_max_fixed_scale": 0.00667992145302308,
+            "time_s": 0.01
+          },
+          {
+            "flow_max_fixed_scale": 0.0017468043483013502,
+            "pressure_max_fixed_scale": 0.007461349850892152,
+            "time_s": 0.015
+          },
+          {
+            "flow_max_fixed_scale": 0.0020421798598594617,
+            "pressure_max_fixed_scale": 0.008705811613740977,
+            "time_s": 0.02
+          },
+          {
+            "flow_max_fixed_scale": 0.0020177822238205837,
+            "pressure_max_fixed_scale": 0.01147260054089969,
+            "time_s": 0.025
+          },
+          {
+            "flow_max_fixed_scale": 0.0025577868878864647,
+            "pressure_max_fixed_scale": 0.010684151033607137,
+            "time_s": 0.030000000000000002
+          },
+          {
+            "flow_max_fixed_scale": 0.002783898671297362,
+            "pressure_max_fixed_scale": 0.011566056521236856,
+            "time_s": 0.035
+          },
+          {
+            "flow_max_fixed_scale": 0.0026275019783518583,
+            "pressure_max_fixed_scale": 0.01123771893782557,
+            "time_s": 0.04
+          },
+          {
+            "flow_max_fixed_scale": 0.002776040988791651,
+            "pressure_max_fixed_scale": 0.011906571146596079,
+            "time_s": 0.045
+          },
+          {
+            "flow_max_fixed_scale": 0.002811074086235513,
+            "pressure_max_fixed_scale": 0.013932373624442019,
+            "time_s": 0.049999999999999996
+          },
+          {
+            "flow_max_fixed_scale": 0.0034677000298348154,
+            "pressure_max_fixed_scale": 0.014301716501660256,
+            "time_s": 0.05499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0038836827398982827,
+            "pressure_max_fixed_scale": 0.015930433393889977,
+            "time_s": 0.05999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0036587519324060764,
+            "pressure_max_fixed_scale": 0.014733701019218526,
+            "time_s": 0.06499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0036426957832573293,
+            "pressure_max_fixed_scale": 0.015593682235850803,
+            "time_s": 0.06999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0036429355408059243,
+            "pressure_max_fixed_scale": 0.015963372432851487,
+            "time_s": 0.075
+          },
+          {
+            "flow_max_fixed_scale": 0.003735155477648291,
+            "pressure_max_fixed_scale": 0.01535776917686782,
+            "time_s": 0.08
+          },
+          {
+            "flow_max_fixed_scale": 0.003717387215338414,
+            "pressure_max_fixed_scale": 0.01535058154955462,
+            "time_s": 0.085
+          },
+          {
+            "flow_max_fixed_scale": 0.0031822954804304206,
+            "pressure_max_fixed_scale": 0.014762269984822263,
+            "time_s": 0.09000000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.003407933286260719,
+            "pressure_max_fixed_scale": 0.014028441253820523,
+            "time_s": 0.09500000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.0034189605280419756,
+            "pressure_max_fixed_scale": 0.016479025312479578,
+            "time_s": 0.10000000000000002
+          }
+        ],
+        "pressure_max_fixed_scale": 0.016479025312479578
+      },
+      "400-25600": {
+        "checks": {
+          "flow_profile": true,
+          "heart_balance": true,
+          "native_inlet": true,
+          "native_solver": true,
+          "positive_areas": true,
+          "pressure_profile": true,
+          "rest_initial": true,
+          "sample_times": true
+        },
+        "fixed_scales": {
+          "flow_m3_s": 5e-07,
+          "pressure_pa": 10.0
+        },
+        "flow_max_fixed_scale": 0.0029926459021384112,
+        "heart_accepted_steps": 82199,
+        "heart_sum_absolute_volume_balance_m3": 2.369684171340804e-19,
+        "native_inlet_error_peak_scale": 6.48647802138e-13,
+        "native_wall_max_residual_pa": 3.3325599280153995e-07,
+        "per_time": [
+          {
+            "flow_max_fixed_scale": 0.0,
+            "pressure_max_fixed_scale": 1.48029736617e-12,
+            "time_s": 0.0
+          },
+          {
+            "flow_max_fixed_scale": 0.0007579347895993875,
+            "pressure_max_fixed_scale": 0.003183789422488295,
+            "time_s": 0.005
+          },
+          {
+            "flow_max_fixed_scale": 0.0010680850974218814,
+            "pressure_max_fixed_scale": 0.004487797381088706,
+            "time_s": 0.01
+          },
+          {
+            "flow_max_fixed_scale": 0.0011745572627370239,
+            "pressure_max_fixed_scale": 0.004893987905023822,
+            "time_s": 0.015
+          },
+          {
+            "flow_max_fixed_scale": 0.001338578468451956,
+            "pressure_max_fixed_scale": 0.005748876814653414,
+            "time_s": 0.02
+          },
+          {
+            "flow_max_fixed_scale": 0.0014611978108206632,
+            "pressure_max_fixed_scale": 0.006690757903873035,
+            "time_s": 0.025
+          },
+          {
+            "flow_max_fixed_scale": 0.0016666146922312576,
+            "pressure_max_fixed_scale": 0.00700012942364463,
+            "time_s": 0.030000000000000002
+          },
+          {
+            "flow_max_fixed_scale": 0.0018265620031050439,
+            "pressure_max_fixed_scale": 0.007537915907247239,
+            "time_s": 0.035
+          },
+          {
+            "flow_max_fixed_scale": 0.0017607936109609492,
+            "pressure_max_fixed_scale": 0.007266141618690769,
+            "time_s": 0.04
+          },
+          {
+            "flow_max_fixed_scale": 0.00180690263669304,
+            "pressure_max_fixed_scale": 0.007814799648516857,
+            "time_s": 0.045
+          },
+          {
+            "flow_max_fixed_scale": 0.001938887715235536,
+            "pressure_max_fixed_scale": 0.008786753747453257,
+            "time_s": 0.049999999999999996
+          },
+          {
+            "flow_max_fixed_scale": 0.0023165694938346395,
+            "pressure_max_fixed_scale": 0.009515519320660281,
+            "time_s": 0.05499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0027665108088983166,
+            "pressure_max_fixed_scale": 0.01127112696639001,
+            "time_s": 0.05999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.002730304090406172,
+            "pressure_max_fixed_scale": 0.010761680799118512,
+            "time_s": 0.06499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0027622701652574334,
+            "pressure_max_fixed_scale": 0.011843265085350918,
+            "time_s": 0.06999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.002857451156982871,
+            "pressure_max_fixed_scale": 0.012291626023364088,
+            "time_s": 0.075
+          },
+          {
+            "flow_max_fixed_scale": 0.002962695526648297,
+            "pressure_max_fixed_scale": 0.012160206606867697,
+            "time_s": 0.08
+          },
+          {
+            "flow_max_fixed_scale": 0.0029926459021384112,
+            "pressure_max_fixed_scale": 0.012347893758054607,
+            "time_s": 0.085
+          },
+          {
+            "flow_max_fixed_scale": 0.0024519165964214753,
+            "pressure_max_fixed_scale": 0.012290201281705193,
+            "time_s": 0.09000000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.002655875131476777,
+            "pressure_max_fixed_scale": 0.011389212403560256,
+            "time_s": 0.09500000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.0026724909560627954,
+            "pressure_max_fixed_scale": 0.01147558387130097,
+            "time_s": 0.10000000000000002
+          }
+        ],
+        "pressure_max_fixed_scale": 0.012347893758054607
+      },
+      "800-12800": {
+        "checks": {
+          "flow_profile": true,
+          "heart_balance": true,
+          "native_inlet": true,
+          "native_solver": true,
+          "positive_areas": true,
+          "pressure_profile": true,
+          "rest_initial": true,
+          "sample_times": true
+        },
+        "fixed_scales": {
+          "flow_m3_s": 5e-07,
+          "pressure_pa": 10.0
+        },
+        "flow_max_fixed_scale": 0.00400547177247535,
+        "heart_accepted_steps": 164659,
+        "heart_sum_absolute_volume_balance_m3": 4.831740268183496e-19,
+        "native_inlet_error_peak_scale": 2.58681964738e-13,
+        "native_wall_max_residual_pa": 3.3323032688770127e-07,
+        "per_time": [
+          {
+            "flow_max_fixed_scale": 0.0,
+            "pressure_max_fixed_scale": 1.48029736617e-12,
+            "time_s": 0.0
+          },
+          {
+            "flow_max_fixed_scale": 0.0012293355988232863,
+            "pressure_max_fixed_scale": 0.0051660472262964035,
+            "time_s": 0.005
+          },
+          {
+            "flow_max_fixed_scale": 0.0017853370205812384,
+            "pressure_max_fixed_scale": 0.007503516176561966,
+            "time_s": 0.01
+          },
+          {
+            "flow_max_fixed_scale": 0.0019578672170796857,
+            "pressure_max_fixed_scale": 0.008281677865013437,
+            "time_s": 0.015
+          },
+          {
+            "flow_max_fixed_scale": 0.0022742700255403837,
+            "pressure_max_fixed_scale": 0.009682686785580508,
+            "time_s": 0.02
+          },
+          {
+            "flow_max_fixed_scale": 0.0021263811304734954,
+            "pressure_max_fixed_scale": 0.013241589069613369,
+            "time_s": 0.025
+          },
+          {
+            "flow_max_fixed_scale": 0.0028371232426106546,
+            "pressure_max_fixed_scale": 0.011878386764149873,
+            "time_s": 0.030000000000000002
+          },
+          {
+            "flow_max_fixed_scale": 0.0030843260190739326,
+            "pressure_max_fixed_scale": 0.012827708890437961,
+            "time_s": 0.035
+          },
+          {
+            "flow_max_fixed_scale": 0.0029225299724657066,
+            "pressure_max_fixed_scale": 0.01222358611007852,
+            "time_s": 0.04
+          },
+          {
+            "flow_max_fixed_scale": 0.003069498905316986,
+            "pressure_max_fixed_scale": 0.013129936600655511,
+            "time_s": 0.045
+          },
+          {
+            "flow_max_fixed_scale": 0.002986130247050175,
+            "pressure_max_fixed_scale": 0.015221976256651181,
+            "time_s": 0.049999999999999996
+          },
+          {
+            "flow_max_fixed_scale": 0.00359242294823506,
+            "pressure_max_fixed_scale": 0.01494475756057998,
+            "time_s": 0.05499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.003591165509594382,
+            "pressure_max_fixed_scale": 0.014709595931673158,
+            "time_s": 0.05999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.003009969411308365,
+            "pressure_max_fixed_scale": 0.01276722983853303,
+            "time_s": 0.06499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.003055465308984956,
+            "pressure_max_fixed_scale": 0.013129117162393556,
+            "time_s": 0.06999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.003023513572819022,
+            "pressure_max_fixed_scale": 0.015934696238523928,
+            "time_s": 0.075
+          },
+          {
+            "flow_max_fixed_scale": 0.0034661911179370733,
+            "pressure_max_fixed_scale": 0.014881461751411251,
+            "time_s": 0.08
+          },
+          {
+            "flow_max_fixed_scale": 0.003826259148627545,
+            "pressure_max_fixed_scale": 0.016357904272618472,
+            "time_s": 0.085
+          },
+          {
+            "flow_max_fixed_scale": 0.0037799810209761327,
+            "pressure_max_fixed_scale": 0.015268632181756869,
+            "time_s": 0.09000000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.00400547177247535,
+            "pressure_max_fixed_scale": 0.016513445057290476,
+            "time_s": 0.09500000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.003906545142008347,
+            "pressure_max_fixed_scale": 0.019230642736740772,
+            "time_s": 0.10000000000000002
+          }
+        ],
+        "pressure_max_fixed_scale": 0.019230642736740772
+      },
+      "800-25600": {
+        "checks": {
+          "flow_profile": true,
+          "heart_balance": true,
+          "native_inlet": true,
+          "native_solver": true,
+          "positive_areas": true,
+          "pressure_profile": true,
+          "rest_initial": true,
+          "sample_times": true
+        },
+        "fixed_scales": {
+          "flow_m3_s": 5e-07,
+          "pressure_pa": 10.0
+        },
+        "flow_max_fixed_scale": 0.0030297232228783458,
+        "heart_accepted_steps": 164659,
+        "heart_sum_absolute_volume_balance_m3": 4.831740268183496e-19,
+        "native_inlet_error_peak_scale": 6.48647802138e-13,
+        "native_wall_max_residual_pa": 3.332906199915442e-07,
+        "per_time": [
+          {
+            "flow_max_fixed_scale": 0.0,
+            "pressure_max_fixed_scale": 1.48029736617e-12,
+            "time_s": 0.0
+          },
+          {
+            "flow_max_fixed_scale": 0.0008004734109202865,
+            "pressure_max_fixed_scale": 0.0033631009288564036,
+            "time_s": 0.005
+          },
+          {
+            "flow_max_fixed_scale": 0.0011677588159686781,
+            "pressure_max_fixed_scale": 0.0049071350597861925,
+            "time_s": 0.01
+          },
+          {
+            "flow_max_fixed_scale": 0.0012845932694393878,
+            "pressure_max_fixed_scale": 0.005440993747006262,
+            "time_s": 0.015
+          },
+          {
+            "flow_max_fixed_scale": 0.0014931662177522578,
+            "pressure_max_fixed_scale": 0.006400024464004872,
+            "time_s": 0.02
+          },
+          {
+            "flow_max_fixed_scale": 0.0015772701082950036,
+            "pressure_max_fixed_scale": 0.0077838208614938505,
+            "time_s": 0.025
+          },
+          {
+            "flow_max_fixed_scale": 0.0018779930625766102,
+            "pressure_max_fixed_scale": 0.007854020869149991,
+            "time_s": 0.030000000000000002
+          },
+          {
+            "flow_max_fixed_scale": 0.0020505014587282283,
+            "pressure_max_fixed_scale": 0.008478555019567225,
+            "time_s": 0.035
+          },
+          {
+            "flow_max_fixed_scale": 0.0019520992865739357,
+            "pressure_max_fixed_scale": 0.008079199321528386,
+            "time_s": 0.04
+          },
+          {
+            "flow_max_fixed_scale": 0.0020351231408859056,
+            "pressure_max_fixed_scale": 0.008773189986885654,
+            "time_s": 0.045
+          },
+          {
+            "flow_max_fixed_scale": 0.002102089622050203,
+            "pressure_max_fixed_scale": 0.009634766106928438,
+            "time_s": 0.049999999999999996
+          },
+          {
+            "flow_max_fixed_scale": 0.002445520755235037,
+            "pressure_max_fixed_scale": 0.010176250782579999,
+            "time_s": 0.05499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.002479292334594352,
+            "pressure_max_fixed_scale": 0.010072640483373085,
+            "time_s": 0.05999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.00231021606194814,
+            "pressure_max_fixed_scale": 0.009778470670946966,
+            "time_s": 0.06499999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.002450596038975179,
+            "pressure_max_fixed_scale": 0.010540537092003355,
+            "time_s": 0.06999999999999999
+          },
+          {
+            "flow_max_fixed_scale": 0.0025515521890241886,
+            "pressure_max_fixed_scale": 0.011053133257411574,
+            "time_s": 0.075
+          },
+          {
+            "flow_max_fixed_scale": 0.0026692832707772194,
+            "pressure_max_fixed_scale": 0.011004035381887434,
+            "time_s": 0.08
+          },
+          {
+            "flow_max_fixed_scale": 0.0028062835143840767,
+            "pressure_max_fixed_scale": 0.012027829453805206,
+            "time_s": 0.085
+          },
+          {
+            "flow_max_fixed_scale": 0.0027893567467644135,
+            "pressure_max_fixed_scale": 0.011064957739719139,
+            "time_s": 0.09000000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.0029211058469122,
+            "pressure_max_fixed_scale": 0.011994861043650995,
+            "time_s": 0.09500000000000001
+          },
+          {
+            "flow_max_fixed_scale": 0.0030297232228783458,
+            "pressure_max_fixed_scale": 0.012962663744606296,
+            "time_s": 0.10000000000000002
+          }
+        ],
+        "pressure_max_fixed_scale": 0.012962663744606296
+      }
+    },
+    "reference_accuracy_800": {
+      "heart_flow": {
+        "cell": 620,
+        "max_abs": 7.518046266745362e-10,
+        "signed_error": 7.518046266745362e-10,
+        "time_s": 0.085,
+        "x_m": 0.0775625
+      },
+      "heart_pressure": {
+        "cell": 27,
+        "max_abs": 0.062340320646952385,
+        "signed_error": -0.062340320646952385,
+        "time_s": 0.1,
+        "x_m": 0.0034375
+      },
+      "native_flow": {
+        "cell": 27,
+        "max_abs": 2.1500682170280055e-09,
+        "signed_error": 2.1500682170280055e-09,
+        "time_s": 0.1,
+        "x_m": 0.0034375
+      },
+      "native_pressure": {
+        "cell": 27,
+        "max_abs": 0.18984504113236012,
+        "signed_error": -0.18984504113236012,
+        "time_s": 0.1,
+        "x_m": 0.0034375
+      }
+    },
+    "reference_sha256": "07d23bcb2375b31476260c54f900ee6099b1c319db817036764d11540e98443b",
+    "spatial_400_800": {
+      "heart": {
+        "flow_max_m3_s": 1.2522081079315358e-09,
+        "flow_time_s": 0.085,
+        "flow_x_m": 0.073875,
+        "pressure_max_pa": 0.10518646564872114,
+        "pressure_time_s": 0.085,
+        "pressure_x_m": 0.073875
+      },
+      "native": {
+        "flow_max_m3_s": 3.611341999998352e-12,
+        "flow_time_s": 0.055,
+        "flow_x_m": 0.03925,
+        "pressure_max_pa": 0.00030371638000019634,
+        "pressure_time_s": 0.055,
+        "pressure_x_m": 0.0395
+      }
+    },
+    "status": "failed"
+  },
+  "external_solver": {
+    "binary_sha256": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "native_runs": "12800 and 25600 steps completed without stabilization, tight 1e-10 Newton tolerance",
+    "source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8"
+  },
+  "independent_audit": {
+    "cases": [
+      {
+        "cell": 0,
+        "flow_error_m3_s": 1.996767676588706e-18,
+        "pressure_error_pa": 1.6760104415425303e-10,
+        "time_s": 0.005
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.629904952326594e-19,
+        "pressure_error_pa": 2.913580487984291e-11,
+        "time_s": 0.01
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 3.789360708219723e-18,
+        "pressure_error_pa": 3.34757999098656e-10,
+        "time_s": 0.015
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 6.449970604884285e-18,
+        "pressure_error_pa": 6.501643667888857e-10,
+        "time_s": 0.02
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 3.81583048782142e-18,
+        "pressure_error_pa": 5.81543702082854e-11,
+        "time_s": 0.025
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 7.864171519664145e-19,
+        "pressure_error_pa": 3.07903036400603e-10,
+        "time_s": 0.03
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 1.1632409343761713e-18,
+        "pressure_error_pa": 7.551648195658345e-11,
+        "time_s": 0.035
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 1.1314930807218961e-17,
+        "pressure_error_pa": 8.213554281155666e-10,
+        "time_s": 0.04
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 1.6480137719575684e-17,
+        "pressure_error_pa": 1.2012755234991346e-09,
+        "time_s": 0.045
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.0177171836544688e-17,
+        "pressure_error_pa": 1.3098713225190295e-09,
+        "time_s": 0.05
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 8.465088456181867e-18,
+        "pressure_error_pa": 4.110944917812276e-10,
+        "time_s": 0.055
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 5.78677027696377e-18,
+        "pressure_error_pa": 4.917177776064818e-11,
+        "time_s": 0.06
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 6.215580706511259e-18,
+        "pressure_error_pa": 1.3370424767344957e-09,
+        "time_s": 0.065
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.3043796027849258e-17,
+        "pressure_error_pa": 3.7215741599538887e-10,
+        "time_s": 0.07
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 1.7718129311547048e-17,
+        "pressure_error_pa": 2.3695250206401397e-09,
+        "time_s": 0.075
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.3522819629301166e-17,
+        "pressure_error_pa": 1.3363621320650054e-09,
+        "time_s": 0.08
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 5.432538451444061e-17,
+        "pressure_error_pa": 2.346439487155294e-09,
+        "time_s": 0.085
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.5654828027319842e-17,
+        "pressure_error_pa": 1.71380420965761e-09,
+        "time_s": 0.09
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 3.320804581111305e-17,
+        "pressure_error_pa": 2.526329367924518e-09,
+        "time_s": 0.095
+      },
+      {
+        "cell": 0,
+        "flow_error_m3_s": 2.937850439104826e-18,
+        "pressure_error_pa": 1.926091119930362e-09,
+        "time_s": 0.1
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.4856163801452377e-21,
+        "pressure_error_pa": 1.2101430968414206e-13,
+        "time_s": 0.005
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 4.1253151509244596e-20,
+        "pressure_error_pa": 2.375877272697835e-12,
+        "time_s": 0.01
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.5482174089032508e-19,
+        "pressure_error_pa": 1.0512479775570682e-11,
+        "time_s": 0.015
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 5.86305618177586e-19,
+        "pressure_error_pa": 3.5772274031842244e-11,
+        "time_s": 0.02
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 9.162778906923394e-19,
+        "pressure_error_pa": 7.865708084864309e-11,
+        "time_s": 0.025
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 6.109754527663675e-19,
+        "pressure_error_pa": 4.934541664169956e-11,
+        "time_s": 0.03
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 2.137911158869854e-18,
+        "pressure_error_pa": 1.1072742722717521e-10,
+        "time_s": 0.035
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.7159299324596023e-18,
+        "pressure_error_pa": 3.4790126335337845e-10,
+        "time_s": 0.04
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 3.284317313419346e-18,
+        "pressure_error_pa": 1.7683365882703583e-10,
+        "time_s": 0.045
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.142816852435502e-17,
+        "pressure_error_pa": 7.255236411651822e-10,
+        "time_s": 0.05
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 3.2255014631443757e-18,
+        "pressure_error_pa": 1.6579226880253373e-10,
+        "time_s": 0.055
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 2.6426369163150103e-18,
+        "pressure_error_pa": 1.4373391366007127e-11,
+        "time_s": 0.06
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.6983539988040756e-18,
+        "pressure_error_pa": 2.256328457406198e-11,
+        "time_s": 0.065
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 2.2291260193773015e-18,
+        "pressure_error_pa": 2.886668681867377e-10,
+        "time_s": 0.07
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 5.9784644208392586e-18,
+        "pressure_error_pa": 6.673808172763529e-10,
+        "time_s": 0.075
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 7.555428010389952e-18,
+        "pressure_error_pa": 2.0246382348432235e-10,
+        "time_s": 0.08
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 2.4009784164633584e-17,
+        "pressure_error_pa": 7.501750332039592e-10,
+        "time_s": 0.085
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.7495677283774387e-17,
+        "pressure_error_pa": 2.7994939699738097e-10,
+        "time_s": 0.09
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 1.8829836893761165e-17,
+        "pressure_error_pa": 1.744240307743894e-10,
+        "time_s": 0.095
+      },
+      {
+        "cell": 200,
+        "flow_error_m3_s": 2.5820225711781358e-17,
+        "pressure_error_pa": 2.9885592889300483e-09,
+        "time_s": 0.1
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 8.715480110813556e-27,
+        "pressure_error_pa": 3.015202372931344e-18,
+        "time_s": 0.005
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 4.963083675318166e-22,
+        "pressure_error_pa": 2.3092638912203256e-14,
+        "time_s": 0.01
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 2.1387581918171084e-20,
+        "pressure_error_pa": 2.7258195700596843e-12,
+        "time_s": 0.015
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 6.233633096199617e-20,
+        "pressure_error_pa": 4.023448241241567e-12,
+        "time_s": 0.02
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 1.6210093028079173e-19,
+        "pressure_error_pa": 7.780442956573097e-12,
+        "time_s": 0.025
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 1.9397054492123478e-19,
+        "pressure_error_pa": 2.7501556587594678e-11,
+        "time_s": 0.03
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 4.817499887508833e-19,
+        "pressure_error_pa": 6.110667527536862e-12,
+        "time_s": 0.035
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 1.4380501862009884e-18,
+        "pressure_error_pa": 1.2705747565178171e-10,
+        "time_s": 0.04
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 5.516302068993631e-20,
+        "pressure_error_pa": 1.1967671298407367e-10,
+        "time_s": 0.045
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 3.239901023247699e-20,
+        "pressure_error_pa": 1.3176659763303178e-10,
+        "time_s": 0.05
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 4.760219284450761e-18,
+        "pressure_error_pa": 3.3860914072647574e-10,
+        "time_s": 0.055
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 4.386571875593208e-19,
+        "pressure_error_pa": 1.5317280777082942e-10,
+        "time_s": 0.06
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 1.947275806178433e-18,
+        "pressure_error_pa": 2.2353230377802902e-11,
+        "time_s": 0.065
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 2.3411461266516827e-18,
+        "pressure_error_pa": 8.003020468549948e-11,
+        "time_s": 0.07
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 5.0807683154273104e-18,
+        "pressure_error_pa": 8.979812449183555e-10,
+        "time_s": 0.075
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 7.967456599669966e-18,
+        "pressure_error_pa": 8.713545440741655e-10,
+        "time_s": 0.08
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 9.670654568141152e-18,
+        "pressure_error_pa": 4.325597657839353e-10,
+        "time_s": 0.085
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 8.630716484594585e-18,
+        "pressure_error_pa": 1.0432632535639641e-10,
+        "time_s": 0.09
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 1.9501469500846046e-18,
+        "pressure_error_pa": 1.4196778197472781e-09,
+        "time_s": 0.095
+      },
+      {
+        "cell": 400,
+        "flow_error_m3_s": 2.6582259621391846e-18,
+        "pressure_error_pa": 1.3214174199305262e-10,
+        "time_s": 0.1
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 1.7464332735703455e-28,
+        "pressure_error_pa": 1.2017073144017248e-20,
+        "time_s": 0.005
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 4.963083675318166e-24,
+        "pressure_error_pa": 8.881784197001252e-16,
+        "time_s": 0.01
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 5.029258124322408e-22,
+        "pressure_error_pa": 6.217248937900877e-15,
+        "time_s": 0.015
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 4.5263323118901674e-21,
+        "pressure_error_pa": 5.488942633746774e-13,
+        "time_s": 0.02
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 6.646561657986088e-20,
+        "pressure_error_pa": 4.0536463075113716e-12,
+        "time_s": 0.025
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 1.0587911840678754e-21,
+        "pressure_error_pa": 1.120703529977618e-11,
+        "time_s": 0.03
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 1.5490115022913017e-19,
+        "pressure_error_pa": 1.532374227508626e-11,
+        "time_s": 0.035
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 3.757120516664856e-19,
+        "pressure_error_pa": 3.646416502078864e-11,
+        "time_s": 0.04
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 6.502036661360823e-19,
+        "pressure_error_pa": 4.9825032988337625e-11,
+        "time_s": 0.045
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 7.648707513706332e-19,
+        "pressure_error_pa": 4.5148773608616466e-11,
+        "time_s": 0.05
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 3.2600180557449884e-19,
+        "pressure_error_pa": 1.6934009750002588e-11,
+        "time_s": 0.055
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 2.3599396701688875e-18,
+        "pressure_error_pa": 1.0128253791208408e-10,
+        "time_s": 0.06
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 1.5901455397923387e-18,
+        "pressure_error_pa": 2.78335132719576e-10,
+        "time_s": 0.065
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 3.202843331805323e-20,
+        "pressure_error_pa": 3.168163509315036e-10,
+        "time_s": 0.07
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 3.2534535504037676e-18,
+        "pressure_error_pa": 7.584435302021575e-10,
+        "time_s": 0.075
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 9.67391035103216e-19,
+        "pressure_error_pa": 3.44049233547139e-11,
+        "time_s": 0.08
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 8.24533634592858e-19,
+        "pressure_error_pa": 6.592735246613302e-10,
+        "time_s": 0.085
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 6.622490702160795e-19,
+        "pressure_error_pa": 2.405817767225926e-10,
+        "time_s": 0.09
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 6.179633918631542e-18,
+        "pressure_error_pa": 1.1449514669692462e-09,
+        "time_s": 0.095
+      },
+      {
+        "cell": 600,
+        "flow_error_m3_s": 7.523125780289144e-18,
+        "pressure_error_pa": 1.6439228867071165e-09,
+        "time_s": 0.1
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 6.162975822039155e-32,
+        "pressure_error_pa": 1.7577588016751838e-23,
+        "time_s": 0.005
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 1.8469367413453476e-25,
+        "pressure_error_pa": 1.8844096970533697e-17,
+        "time_s": 0.01
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 2.6469779601696886e-23,
+        "pressure_error_pa": 1.1324274851176597e-14,
+        "time_s": 0.015
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 1.3234889800848443e-22,
+        "pressure_error_pa": 4.3076653355456074e-14,
+        "time_s": 0.02
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 6.617444900424221e-22,
+        "pressure_error_pa": 9.849898674474389e-13,
+        "time_s": 0.025
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 4.235164736271502e-22,
+        "pressure_error_pa": 2.497335671591827e-12,
+        "time_s": 0.03
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 1.641126335305207e-21,
+        "pressure_error_pa": 3.8120617773529375e-12,
+        "time_s": 0.035
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.494010907423989e-21,
+        "pressure_error_pa": 1.318944953254686e-13,
+        "time_s": 0.04
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.536362554786704e-20,
+        "pressure_error_pa": 4.6072035075894746e-11,
+        "time_s": 0.045
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.578714202149419e-20,
+        "pressure_error_pa": 5.673639336123415e-11,
+        "time_s": 0.05
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 8.787966827763366e-21,
+        "pressure_error_pa": 1.2029932605628346e-11,
+        "time_s": 0.055
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 1.8634724839594607e-19,
+        "pressure_error_pa": 1.790740888907294e-10,
+        "time_s": 0.06
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.8471177673106254e-19,
+        "pressure_error_pa": 5.08119768483084e-10,
+        "time_s": 0.065
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.716357056078243e-20,
+        "pressure_error_pa": 1.8989698702398528e-11,
+        "time_s": 0.07
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 6.659796547786936e-20,
+        "pressure_error_pa": 7.65947305580994e-11,
+        "time_s": 0.075
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 1.2430208500956857e-19,
+        "pressure_error_pa": 1.7533707818984112e-10,
+        "time_s": 0.08
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 7.622899478594678e-19,
+        "pressure_error_pa": 9.833232006428716e-10,
+        "time_s": 0.085
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 3.426496425827411e-19,
+        "pressure_error_pa": 6.217495407412343e-10,
+        "time_s": 0.09
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 2.25741725068784e-19,
+        "pressure_error_pa": 2.552058564475601e-10,
+        "time_s": 0.095
+      },
+      {
+        "cell": 799,
+        "flow_error_m3_s": 7.351183055080196e-19,
+        "pressure_error_pa": 8.951712704430292e-10,
+        "time_s": 0.1
+      }
+    ],
+    "checks": {
+      "count": true,
+      "flow": true,
+      "pressure": true
+    },
+    "flow_max_m3_s": 5.432538451444061e-17,
+    "limitations": "Same linearized model and inversion family; no clinical validation.",
+    "pressure_max_pa": 2.9885592889300483e-09,
+    "reference_sha256": "07d23bcb2375b31476260c54f900ee6099b1c319db817036764d11540e98443b",
+    "status": "qualified"
+  },
+  "limitations": [
+    "Original and new pressure mesh gates failed.",
+    "Linearized reference and one synthetic waveform do not establish nonlinear, patient or clinical accuracy.",
+    "Native solver state and general stability are not validated.",
+    "Raw outputs remain local; SHA256 digests permit checking retained files."
+  ],
+  "local_artifacts_sha256": {
+    "svoned-pulse-800-balance-prior.py": "019eb5c1607c8b1aa85321ffc9f4a6ce6539cf58739256a2a07df198a6f57b8c",
+    "svoned-pulse-800-cargo-test.log": "1fe58d748288813cebddca3ddc614e192a07591ddd0778ec6215ae923fdc8e11",
+    "svoned-pulse-800-clippy.log": "94acb92f191742fb33a41fa24fd2dc398c1c96722dcca98b9ad24fd1af9a0c3a",
+    "svoned-pulse-800-comparison-source-prerun.sha256": "e85131aaae6ba35c3efeeea47f3fb75e390ebe167eb92ad82e8fa485217f1d5e",
+    "svoned-pulse-800-comparison-v1.json": "937382466e9ddce091b6cb0acba653d281f7a5e6bf45e7d252515d46a1cbf831",
+    "svoned-pulse-800-comparison-v1.log": "80aa029a033cbc2299d60695b5261159551f3ed4f2683591a3842c850bac3ba5",
+    "svoned-pulse-800-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-pulse-800-heart-0.0625-v1.json": "922bf0a2c4ff538456cadb036c828b5a93d57ec1e9e20ad26f7e74708ef7c31e",
+    "svoned-pulse-800-heart-0.0625-v1.log": "44a3c72950bb84f3a25223d075573a227379fbb629a938f153cc97d7ed06f484",
+    "svoned-pulse-800-heart-0.0625-v2.json": "922bf0a2c4ff538456cadb036c828b5a93d57ec1e9e20ad26f7e74708ef7c31e",
+    "svoned-pulse-800-heart-0.0625-v2.log": "38190eedfe42f0d27b12a2019d15e438ba8c6ab2b08de0f3cca124b2206b94c6",
+    "svoned-pulse-800-heart-0.125-v1.json": "e819d9f6c97824d70956f853facaad8d6c2af1e89689178a35011d7ad4690380",
+    "svoned-pulse-800-heart-0.125-v1.log": "efeb22268c4cb94ea85d7b4d43e96cadfd612c6fbc67bb311f3b4ea987b735d3",
+    "svoned-pulse-800-heart-prior.rs": "57e755ca1c51d9b1ec95d6be6872cc79a808c9c6695fcfa75b12e8c006cab821",
+    "svoned-pulse-800-inputs-prerun.sha256": "1c71692206ff30f7ecf451e42acb05e5f8106e73aef63db488b882837a1560df",
+    "svoned-pulse-800-native-12800-v1/echo.json": "ce09e25fbbf87c042b65a2401861b77a4972f0a730c0f9fa5c411d2becb3e1fb",
+    "svoned-pulse-800-native-12800-v1/echo.out": "c8144e22d06225d9f2ab18068ed1f3a6f7987319ce4707e6cc9955428ca0f9e4",
+    "svoned-pulse-800-native-12800-v1/oned.log": "866fe828c76518efbef1441d44a24be11217ebcf02c6df878c7fb8f6237ca399",
+    "svoned-pulse-800-native-12800-v1/results_pulse_seg0_Re.dat": "d63c1ea3ada30c4050690b110d39e65bb6f2430d52839f21b5e627b8c22b8134",
+    "svoned-pulse-800-native-12800-v1/results_pulse_seg0_area.dat": "f9e2103252bf55fef0ad6c6274c21698e1dd07cc302fb94ea1777703c4f40472",
+    "svoned-pulse-800-native-12800-v1/results_pulse_seg0_flow.dat": "04858a4b48c097cf586e8321847e75ac9892c5c82a6dd7d4cf3078eec9a81068",
+    "svoned-pulse-800-native-12800-v1/results_pulse_seg0_pressure.dat": "5198cc2ede2e6894ca9ea3d9d83eb2d926420a5967300592bd711385f3c37f3c",
+    "svoned-pulse-800-native-12800-v1/results_pulse_seg0_wss.dat": "c2451cd4b055c903873f5edac1e95ddba37e530f02f7bdfc376346c7dc86ff6d",
+    "svoned-pulse-800-native-25600-v1/echo.json": "9f0a776c7aea7303b40d41473f92833550f97bc45e9d30dfdadc7cc447eb93db",
+    "svoned-pulse-800-native-25600-v1/echo.out": "d76abe73c9c372d6ec5fb86798ce5cbcaad36f4cf9c1b44ded9f9c1bfca0d957",
+    "svoned-pulse-800-native-25600-v1/oned.log": "04b2fb982278f72dcef8956a83807695ba24f9631fa56ae41360362a05855ba1",
+    "svoned-pulse-800-native-25600-v1/results_pulse_seg0_Re.dat": "471d8cd4c02ea093c318a30f8fdbee0d2e322ab66e2e9dc330fba43a6d757f55",
+    "svoned-pulse-800-native-25600-v1/results_pulse_seg0_area.dat": "2e797448b95fb3685a9478f15e78c40eaacf27b31c60a1ec45e90968fcb7f750",
+    "svoned-pulse-800-native-25600-v1/results_pulse_seg0_flow.dat": "7853683aa36f17ff6f8be12ca5c54c069229c5445b27afb1c80f3cef162bf3a3",
+    "svoned-pulse-800-native-25600-v1/results_pulse_seg0_pressure.dat": "6b08adfa6db2170598f00288f60142ac6db6e2ef8000e841d4da536b90991386",
+    "svoned-pulse-800-native-25600-v1/results_pulse_seg0_wss.dat": "a271ba687e3f4d359e144e6313309c96694e98cc2a578874f08db851fb18c1ac",
+    "svoned-pulse-800-plan-prerun.sha256": "a468439100818956760a61c6270c7e9a4fe5cee84b456b0cfb461d76bdf63802",
+    "svoned-pulse-800-prior-tests-v1.log": "9e6e54fba44f4a389a45ff105c72035ed15486b3f23a0ed76d610b0fb64cfd3a",
+    "svoned-pulse-800-pulse-audit-prior.py": "11f24a1a1088b3aef3edbfb5325fd9364a54b83a7bf2c9b2a64e1d71b03c1f70",
+    "svoned-pulse-800-reference-audit-source-prerun.sha256": "1ff35dac75f0bd06ed6062f66fbd01958e07506a4eb78b60989118a619dc9dee",
+    "svoned-pulse-800-reference-independent-v1.json": "292afc0df9cab03c1c07430ed15f685b5e39e98284918ccd0845c227c1d24926",
+    "svoned-pulse-800-reference-independent-v1.log": "79279e7e98ef7c6c1012002174e55b2057a83b15001d650d1a55e3f6e0fe11a5",
+    "svoned-pulse-800-reference-source-prerun.sha256": "b6b895ef3173ccd147b0ed135f82127905381b89f82bf9b3ac3a1c6c40c2b476",
+    "svoned-pulse-800-reference-v1.json": "07d23bcb2375b31476260c54f900ee6099b1c319db817036764d11540e98443b",
+    "svoned-pulse-800-reference-v1.log": "9b735ae869f8415f1d88357e354f80dba2b9cabeb2d93dd645630b88c24c9196",
+    "svoned-pulse-800-reference-v2.json": "07d23bcb2375b31476260c54f900ee6099b1c319db817036764d11540e98443b",
+    "svoned-pulse-800-reference-v2.log": "9b735ae869f8415f1d88357e354f80dba2b9cabeb2d93dd645630b88c24c9196",
+    "svoned-pulse-800-rust188.log": "a75adbf8837b1cdc06de5c3bdae1f83296ad591d7cdb5b9d883c2991a48c32c7",
+    "svoned-pulse-800-tests-v1.log": "80e1d2b4ec51fac0b514b95fc9966c885a537ff057c36ec0d5f24313cde1d62e"
+  },
+  "preregistered_plan_sha256": "55fb3c873dad1c40bb1869f267e30820b301f356f120cfe2fde95506d2f362a0",
+  "reference_summary": {
+    "cells": 800,
+    "checks": {
+      "finite": true,
+      "flow_inversion": true,
+      "pressure_inversion": true,
+      "prior_flow_replay": true,
+      "prior_pressure_replay": true
+    },
+    "inversion_flow_difference_m3_s": 2.387286744789015e-11,
+    "inversion_pressure_difference_pa": 0.0020068652770568463,
+    "layout": "For each time: 800 pressures followed by 800 flows in ascending cell order.",
+    "limitations": "Linearized, informed numerical control; not a nonlinear or clinical reference.",
+    "prior_audit_sha256": "bc12930e65df69afdab2023793fa52f1d786368dd9461d90fe727bb765bd807d",
+    "prior_reference_sha256": "2ef2f4c42b6a802132207918b9e6ae8973092a8f58c25e505f13ae8d96af5fd9",
+    "prior_replay_flow_m3_s": 0.0,
+    "prior_replay_pressure_pa": 0.0,
+    "settings": {
+      "deeper": [
+        22.0,
+        2048,
+        1024
+      ],
+      "deepest": [
+        22.0,
+        4096,
+        2048
+      ]
+    },
+    "status": "qualified",
+    "times_s": [
+      0.005,
+      0.01,
+      0.015,
+      0.02,
+      0.025,
+      0.03,
+      0.035,
+      0.04,
+      0.045,
+      0.05,
+      0.055,
+      0.06,
+      0.065,
+      0.07,
+      0.075,
+      0.08,
+      0.085,
+      0.09,
+      0.095,
+      0.1
+    ]
+  },
+  "scope": "Informed synthetic one-dimensional pulse only; research, not clinical validation.",
+  "software_verification": {
+    "cargo_clippy_hemo_solver_1d": "passed with documented existing lint allowances",
+    "cargo_fmt_check": "passed",
+    "cargo_test_hemo_solver_1d": "passed",
+    "five_mutation_and_audit_tests": "passed",
+    "repeat_reference_and_heart_800_00625": "byte identical",
+    "rust_1_88_example_check": "passed",
+    "six_prior_small_step_tests": "passed"
+  },
+  "source_sha256": {
+    "README.md": "47eb005545c96906dfa963cd6c708c417b5eeba608fbb0895f6cd96afb4fac28",
+    "crates/hemo-solver-1d/examples/svoned_pulse_tube.rs": "592855a443eb45006a43d2ff3cda85d3d53b2aeb0751195910166d1f0bb99b9e",
+    "docs/evidence/svoned-pulse-heart-cfl.json": "8b6532037ee242d8071b19aa8cb154a9b7ae4f1186a01bdc5271711d2025a3a9",
+    "docs/evidence/svoned-pulse-linear-full-profile.json": "dbfe2160525b56daacb904598edb2f843e5f970e03dab02e598f81835b3fba9c",
+    "docs/evidence/svoned-pulse-space-refinement.json": "7f6b35b022f549f2cb0ee0dba4b71b4429502d5d4573e4d589d7759919e10c33",
+    "docs/implementation-status.md": "80d7799b4840c0969adc411a99f2286028305da2ddf0b5176d8b33fa49e69dd0",
+    "docs/svoned-pulse-800-refinement-plan.md": "6d999efeb1313815f44dc2fd9e591ea86c410c5936f6fe530b85bba8c3706268",
+    "examples/svoned-pulse-800-nostab-12800-tight10.in": "740ff6b24522db4ef0492e64a3556f576f9f1df34d2a8afaa061386dec0150c7",
+    "examples/svoned-pulse-800-nostab-25600-tight10.in": "90a13ccffe088c4341123f3d77122c865d5449fdcd8f224fea224cda17f8a33e",
+    "scripts/audit_svoned_pulse.py": "0b24e3aac96c95a33e14c7f9fd515ea4bf1428a241d05cda50864342e9e866cf",
+    "scripts/audit_svoned_pulse_800.py": "be18245fa351054fe5f4a73d0500086d54bdb108f81d92451cc6d48040b5cee1",
+    "scripts/audit_svoned_pulse_heart_cfl.py": "8027c84de9f0956cb72b901ae22544978a26b62973fac8770e8f005c3d756a13",
+    "scripts/audit_svoned_pulse_linear_800.py": "2ffcd693d710a1ebbbc48f8b450c258a7029f8f75190551d4f4f76290c960623",
+    "scripts/audit_svoned_pulse_linear_cells.py": "db3522c98f476df27b3b4d0707136aeee9c952d1afa4531d14d35128fa1c1931",
+    "scripts/audit_svoned_pulse_space.py": "d476a709bafc35afd28733a830f9b6b6b24f929616c718d17e39394b6f410be5",
+    "scripts/audit_svoned_small_step_balance.py": "519fd55be9e307e225881ba228afbd038e92a77a109824914ed3372cba394003",
+    "scripts/reference_svoned_pulse_linear.py": "d2261de3e57fbfa05f72298c0e15599246a4e76b36b4d90c31133c1aa60b13e7",
+    "scripts/reference_svoned_pulse_linear_800.py": "fa514d9c9d78807a2397fcc31147b269b5e2c5358566155a2d3e2e1cdfa9a8d2",
+    "scripts/reference_svoned_pulse_linear_cells_deep.py": "98b8aec143af0d780b7f4b1c0627161800c4b8000ff44b2f18fd505e199fc914",
+    "scripts/test_svoned_pulse_800.py": "5d8700ad9e0484515167e178e6cb80b0a03bdb0a742274a524ba22a40a3177f7"
+  }
+}
