@@ -210,3 +210,122 @@ pub fn calibrate_outlets(
         })
         .collect()
 }
+
+/// Closed caller-specified interval. It carries no probability interpretation.
+#[derive(Debug, Clone, Copy)]
+pub struct ClosedRange<T> {
+    pub minimum: T,
+    pub maximum: T,
+}
+
+/// Independent ranges for the inputs of the cuff-based RCR heuristic.
+#[derive(Debug, Clone, Copy)]
+pub struct CuffMeasurementRanges {
+    pub systolic: ClosedRange<Pressure>,
+    pub diastolic: ClosedRange<Pressure>,
+    pub heart_rate: ClosedRange<Frequency>,
+}
+
+/// Marginal bounds for one outlet; extrema need not occur in one scenario.
+#[derive(Debug, Clone, Copy)]
+pub struct WindkesselRcrBounds {
+    pub proximal: ClosedRange<Resistance>,
+    pub distal: ClosedRange<Resistance>,
+    pub compliance: ClosedRange<Compliance>,
+    pub venous_pressure: ClosedRange<Pressure>,
+}
+
+fn validate_range(lo: f64, hi: f64, strictly_positive: bool) -> Result<()> {
+    if !lo.is_finite() || !hi.is_finite() || lo > hi || (strictly_positive && lo <= 0.0) {
+        return Err(Error::InvalidInput("invalid calibration input range"));
+    }
+    Ok(())
+}
+
+/// Propagate independent closed input ranges through [`calibrate_outlets`].
+///
+/// Bounds are marginal, floating-point results for this heuristic only. They
+/// are not joint bounds, probabilities, confidence intervals, or validation.
+/// Every combination in the input box must be valid; no filtering is applied.
+pub fn calibrate_outlet_ranges(
+    cuff: CuffMeasurementRanges,
+    cardiac_output: ClosedRange<VolumeRate>,
+    venous_pressure: ClosedRange<Pressure>,
+    outlet_radii: &[ClosedRange<Length>],
+    proximal_fraction: ClosedRange<f64>,
+) -> Result<Vec<WindkesselRcrBounds>> {
+    let (s0, s1) = (cuff.systolic.minimum.value, cuff.systolic.maximum.value);
+    let (d0, d1) = (cuff.diastolic.minimum.value, cuff.diastolic.maximum.value);
+    let (h0, h1) = (cuff.heart_rate.minimum.value, cuff.heart_rate.maximum.value);
+    let (q0, q1) = (cardiac_output.minimum.value, cardiac_output.maximum.value);
+    let (v0, v1) = (venous_pressure.minimum.value, venous_pressure.maximum.value);
+    let (a0, a1) = (proximal_fraction.minimum, proximal_fraction.maximum);
+    for (lo, hi) in [(s0, s1), (d0, d1), (h0, h1), (q0, q1), (a0, a1)] {
+        validate_range(lo, hi, true)?;
+    }
+    validate_range(v0, v1, false)?;
+    if s0 <= d1 || a1 >= 1.0 || outlet_radii.is_empty() {
+        return Err(Error::InvalidInput("invalid RCR calibration input box"));
+    }
+    if outlet_radii.len() > 100_000 {
+        return Err(Error::ResourceLimit("RCR calibration outlet count"));
+    }
+    let drop_min = d0 + (s0 - d0) / 3.0 - v1;
+    let drop_max = d1 + (s1 - d1) / 3.0 - v0;
+    positive(drop_min, "minimum MAP must exceed maximum venous pressure")?;
+    positive(drop_max, "invalid maximum pressure drop")?;
+    let r_min = drop_min / q1;
+    let r_max = drop_max / q0;
+    let c_min = (q0 / h1) / (s1 - d0);
+    let c_max = (q1 / h0) / (s0 - d1);
+    for value in [r_min, r_max, c_min, c_max] {
+        positive(value, "RCR calibration range overflow or underflow")?;
+    }
+
+    let mut max_radius = 0.0_f64;
+    for radius in outlet_radii {
+        validate_range(radius.minimum.value, radius.maximum.value, true)?;
+        max_radius = max_radius.max(radius.maximum.value);
+    }
+    let mut weights = Vec::with_capacity(outlet_radii.len());
+    let mut prefix_min = vec![0.0];
+    let mut prefix_max = vec![0.0];
+    for radius in outlet_radii {
+        let lo = (radius.minimum.value / max_radius).powi(3);
+        let hi = (radius.maximum.value / max_radius).powi(3);
+        positive(lo, "RCR radius range underflow")?;
+        positive(hi, "RCR radius range underflow")?;
+        weights.push((lo, hi));
+        prefix_min.push(prefix_min.last().copied().unwrap() + lo);
+        prefix_max.push(prefix_max.last().copied().unwrap() + hi);
+    }
+    let mut suffix_min = 0.0;
+    let mut suffix_max = 0.0;
+    let mut result = Vec::with_capacity(outlet_radii.len());
+    for i in (0..weights.len()).rev() {
+        let (own_min, own_max) = weights[i];
+        let f_min = own_min / (own_min + prefix_max[i] + suffix_max);
+        let f_max = own_max / (own_max + prefix_min[i] + suffix_min);
+        positive(f_min, "RCR fraction range underflow")?;
+        positive(f_max, "RCR fraction range underflow")?;
+        result.push(WindkesselRcrBounds {
+            proximal: ClosedRange {
+                minimum: Resistance::from_si(r_min * a0 / f_max)?,
+                maximum: Resistance::from_si(r_max * a1 / f_min)?,
+            },
+            distal: ClosedRange {
+                minimum: Resistance::from_si(r_min * (1.0 - a1) / f_max)?,
+                maximum: Resistance::from_si(r_max * (1.0 - a0) / f_min)?,
+            },
+            compliance: ClosedRange {
+                minimum: Compliance::from_si(c_min * f_min)?,
+                maximum: Compliance::from_si(c_max * f_max)?,
+            },
+            venous_pressure,
+        });
+        suffix_min += own_min;
+        suffix_max += own_max;
+    }
+    result.reverse();
+    Ok(result)
+}

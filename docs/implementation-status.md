@@ -30,6 +30,8 @@ have fabricated-data tests, but have not been exercised with CEPS.
 Clinical validation also remains open.
 The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline.md)
 reproduced its published regression and passed a scoped two-step comparison.
+The native cuff-based outlet estimator now has a bounded [input-range analysis](rcr-input-ranges-plan.md);
+it is not integrated with patient cases or the REST/MCP interfaces and is not a clinical confidence interval.
 Heart's [asymmetric chamber control](asymmetric-chamber-plan.md) now supports
 unequal activation durations and has a separate synthetic cross-solver check.
 An experimental [0D inertial-flow circuit](inertial-circuit-plan.md) and
