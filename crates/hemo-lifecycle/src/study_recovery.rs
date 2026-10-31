@@ -72,6 +72,9 @@ pub struct StudyPublisher {
     state: Mutex<RecoveryStatus>,
 }
 impl StudyPublisher {
+    pub fn uses_pair_publisher(&self, publisher: &Arc<ComparisonPublisher>) -> bool {
+        Arc::ptr_eq(&self.pairs, publisher)
+    }
     pub fn new(
         journal: Arc<dyn StudyJournal>,
         pairs: Arc<ComparisonPublisher>,

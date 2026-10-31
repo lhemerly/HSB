@@ -38,8 +38,17 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         hemo_lifecycle::comparison_host::enabled(study_flag.as_deref())?,
     )?;
     let clock = Arc::new(MonotonicClock::default());
-    let api = match &comparisons {
-        Some(publisher) => Api::new_with_comparisons(
+    let api = match (&comparisons, &studies) {
+        (Some(pairs), Some(studies)) => Api::new_with_studies(
+            repository,
+            outbox,
+            checkpoints,
+            auth,
+            clock,
+            ApiOptions::default(),
+            (pairs.clone(), studies.clone()),
+        )?,
+        (Some(publisher), None) => Api::new_with_comparisons(
             repository,
             outbox,
             checkpoints,
@@ -48,7 +57,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             ApiOptions::default(),
             publisher.clone(),
         )?,
-        None => Api::new(
+        (None, None) => Api::new(
             repository,
             outbox,
             checkpoints,
@@ -56,6 +65,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             clock,
             ApiOptions::default(),
         )?,
+        (None, Some(_)) => return Err(std::io::Error::other("study pair publisher missing").into()),
     };
     let recovery_api = api.clone();
     let startup_studies = studies.clone();

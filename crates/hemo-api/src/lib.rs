@@ -93,7 +93,7 @@ impl Api {
             authenticator,
             clock,
             options,
-            None,
+            (None, None),
         )
     }
 
@@ -114,7 +114,31 @@ impl Api {
             authenticator,
             clock,
             options,
-            Some(publisher),
+            (Some(publisher), None),
+        )
+    }
+
+    /// Trusted host configuration for shared pair and study recovery.
+    pub fn new_with_studies(
+        repository: Arc<dyn DatasetRepository>,
+        outbox: Arc<dyn PublicationOutbox>,
+        checkpoints: Arc<dyn CheckpointStore>,
+        authenticator: Arc<dyn auth::Authenticator>,
+        clock: Arc<dyn Clock>,
+        options: ApiOptions,
+        publishers: (
+            Arc<hemo_lifecycle::comparison_recovery::ComparisonPublisher>,
+            Arc<hemo_lifecycle::study_recovery::StudyPublisher>,
+        ),
+    ) -> hemo_lifecycle::Result<Self> {
+        Self::new_inner(
+            repository,
+            outbox,
+            checkpoints,
+            authenticator,
+            clock,
+            options,
+            (Some(publishers.0), Some(publishers.1)),
         )
     }
 
@@ -125,7 +149,10 @@ impl Api {
         authenticator: Arc<dyn auth::Authenticator>,
         clock: Arc<dyn Clock>,
         options: ApiOptions,
-        publisher: Option<Arc<hemo_lifecycle::comparison_recovery::ComparisonPublisher>>,
+        publishers: (
+            Option<Arc<hemo_lifecycle::comparison_recovery::ComparisonPublisher>>,
+            Option<Arc<hemo_lifecycle::study_recovery::StudyPublisher>>,
+        ),
     ) -> hemo_lifecycle::Result<Self> {
         options.stream.validate()?;
         if !(1..=500_000_000).contains(&options.upload_bytes)
@@ -140,9 +167,18 @@ impl Api {
         {
             return Err(Error::InvalidInput("invalid API limits").into());
         }
-        let comparisons_enabled = publisher.is_some();
-        let registry = Arc::new(match publisher {
-            Some(publisher) => SessionRegistry::new_with_comparisons(
+        let comparisons_enabled = publishers.0.is_some();
+        let registry = Arc::new(match publishers {
+            (Some(pairs), Some(studies)) => SessionRegistry::new_with_studies(
+                repository.clone(),
+                outbox,
+                checkpoints,
+                clock.clone(),
+                options.sessions,
+                pairs,
+                studies,
+            )?,
+            (Some(publisher), None) => SessionRegistry::new_with_comparisons(
                 repository.clone(),
                 outbox,
                 checkpoints,
@@ -150,13 +186,16 @@ impl Api {
                 options.sessions,
                 publisher,
             )?,
-            None => SessionRegistry::new(
+            (None, None) => SessionRegistry::new(
                 repository.clone(),
                 outbox,
                 checkpoints,
                 clock.clone(),
                 options.sessions,
             )?,
+            (None, Some(_)) => {
+                return Err(Error::InvalidInput("study pair publisher missing").into());
+            }
         });
         let openapi = serde_json::to_vec(&openapi::document(options))
             .map_err(|_| Error::InvalidInput("OpenAPI contract serialization failed"))?

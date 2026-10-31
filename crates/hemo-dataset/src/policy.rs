@@ -51,3 +51,15 @@ pub fn check_comparison_acknowledgment(version: &str) -> hemo_core::Result<()> {
     }
     Ok(())
 }
+
+/// Separate opt-in for publishing all pairs in a sensitivity study.
+pub const STUDY_POLICY_VERSION: &str = "comparison-studies-v1";
+pub const STUDY_DISCLOSURE: &str = "A comparison study retains between two and sixteen de-identified individual cases in the public scientific dataset and stores private durable associations among their pairs. Cases can appear separately, including after interruption; deleting a session does not retract them. Linking generalized cases can increase re-identification risk. The study journal excludes raw images, original anatomy, scenario labels and configurations.";
+pub fn check_study_acknowledgment(version: &str) -> hemo_core::Result<()> {
+    if version != STUDY_POLICY_VERSION {
+        return Err(hemo_core::Error::InvalidInput(
+            "study retention policy must be acknowledged",
+        ));
+    }
+    Ok(())
+}

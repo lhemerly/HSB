@@ -1,5 +1,7 @@
 #[path = "managed_comparison.rs"]
 mod managed_comparison;
+#[path = "managed_study.rs"]
+mod managed_study;
 use crate::projection::{CaseContext, project};
 use hemo_core::Error;
 use hemo_dataset::{
@@ -18,6 +20,9 @@ use hemo_twin_state::{
 pub use managed_comparison::{
     ManagedComparisonCompletion, ManagedComparisonJob, ManagedComparisonOutcome,
     ManagedComparisonStatus,
+};
+pub use managed_study::{
+    ManagedStudyCompletion, ManagedStudyJob, ManagedStudyOutcome, ManagedStudyStatus,
 };
 use std::{
     collections::HashMap,
@@ -87,6 +92,12 @@ pub enum SessionError {
     ComparisonRetentionPending,
     #[error("comparison journal recovery must finish before starting a comparison")]
     ComparisonRecoveryRequired,
+    #[error("managed studies are not configured")]
+    StudiesUnavailable,
+    #[error("study journal recovery must finish before starting a study")]
+    StudyRecoveryRequired,
+    #[error("study retention is pending")]
+    StudyRetentionPending,
     #[error("scientific storage initialization failed")]
     Storage(#[from] StoreError),
 }
@@ -147,6 +158,7 @@ pub struct SessionStatus {
     pub state: SessionState,
     pub checkpoint: Option<CheckpointStatus>,
     pub comparison: Option<ManagedComparisonStatus>,
+    pub study: Option<ManagedStudyStatus>,
 }
 #[derive(Debug, Clone)]
 pub struct CheckpointStatus {
@@ -170,6 +182,7 @@ struct Active {
     checkpoint_pending: bool,
     projection_pending: bool,
     comparison: Option<managed_comparison::ComparisonSlot>,
+    study: Option<managed_study::StudySlot>,
 }
 struct Closing {
     raw: Option<Box<Active>>,
@@ -243,6 +256,10 @@ impl Entry {
                 }
                 _ => None,
             },
+            study: match &self.state {
+                State::Active(active) => Some(managed_study::status(active)),
+                _ => None,
+            },
             checkpoint: match &self.state {
                 State::Active(a) => Some(CheckpointStatus {
                     case_id: a.checkpoint.case().id(),
@@ -265,6 +282,7 @@ pub struct SessionRegistry {
     options: SessionOptions,
     maintenance_cursor: Mutex<Option<Uuid>>,
     comparison_publisher: Option<Arc<crate::comparison_recovery::ComparisonPublisher>>,
+    study_publisher: Option<Arc<crate::study_recovery::StudyPublisher>>,
 }
 fn lock<T>(m: &Mutex<T>) -> Result<MutexGuard<'_, T>> {
     m.lock().map_err(|_| SessionError::Lock)
@@ -308,6 +326,7 @@ impl SessionRegistry {
             options,
             maintenance_cursor: Mutex::new(None),
             comparison_publisher: None,
+            study_publisher: None,
         })
     }
     /// Enable the optional native managed-comparison path using the same
@@ -326,6 +345,28 @@ impl SessionRegistry {
         let mut registry = Self::new(repository, outbox, checkpoints, clock, options)?;
         registry.comparison_publisher = Some(publisher);
         Ok(registry)
+    }
+    /// Enable managed studies only when both publishers share the same pair
+    /// coordinator and repository used by this registry.
+    pub fn new_with_studies(
+        repository: Arc<dyn DatasetRepository>,
+        outbox: Arc<dyn PublicationOutbox>,
+        checkpoints: Arc<dyn CheckpointStore>,
+        clock: Arc<dyn Clock>,
+        options: SessionOptions,
+        pairs: Arc<crate::comparison_recovery::ComparisonPublisher>,
+        studies: Arc<crate::study_recovery::StudyPublisher>,
+    ) -> Result<Self> {
+        if !studies.uses_pair_publisher(&pairs) {
+            return Err(Error::InvalidInput("study pair publisher mismatch").into());
+        }
+        let mut registry =
+            Self::new_with_comparisons(repository, outbox, checkpoints, clock, options, pairs)?;
+        registry.study_publisher = Some(studies);
+        Ok(registry)
+    }
+    pub fn studies_enabled(&self) -> bool {
+        self.study_publisher.is_some()
     }
     pub fn insert(&self, owner: OwnerId, twin: DigitalTwin, context: CaseContext) -> Result<Uuid> {
         let checkpoint = Checkpoint::new(project(&twin, context)?);
@@ -355,6 +396,7 @@ impl SessionRegistry {
                 checkpoint_pending: true,
                 projection_pending: false,
                 comparison: None,
+                study: None,
             })),
         }));
         let mut guard = lock(&entry)?;
@@ -455,6 +497,9 @@ impl SessionRegistry {
             return Err(SessionError::Closed);
         };
         if durable {
+            if matches!(active.study, Some(managed_study::StudySlot::Pending { .. })) {
+                return Err(SessionError::StudyRetentionPending);
+            }
             if matches!(
                 active.comparison,
                 Some(managed_comparison::ComparisonSlot::Pending { .. })
@@ -469,6 +514,13 @@ impl SessionRegistry {
         let generation = active.twin.generation();
         let result = operation(&mut active.twin, active.context)?;
         if active.twin.generation() != generation {
+            if matches!(active.study, Some(managed_study::StudySlot::Running { .. })) {
+                if let Some(managed_study::StudySlot::Running { cancellation, .. }) =
+                    active.study.take()
+                {
+                    cancellation.cancel();
+                }
+            }
             if matches!(
                 active.comparison,
                 Some(managed_comparison::ComparisonSlot::Running { .. })
@@ -690,6 +742,14 @@ impl SessionRegistry {
                 return Ok(guard.status());
             }
             if let State::Active(active) = &mut guard.state {
+                if matches!(active.study, Some(managed_study::StudySlot::Pending { .. })) {
+                    return Err(SessionError::StudyRetentionPending);
+                }
+                if let Some(managed_study::StudySlot::Running { cancellation, .. }) =
+                    active.study.take()
+                {
+                    cancellation.cancel();
+                }
                 if matches!(
                     active.comparison,
                     Some(managed_comparison::ComparisonSlot::Pending { .. })
@@ -817,6 +877,7 @@ impl SessionRegistry {
             Close(CloseReason),
             Checkpoint,
             Comparison,
+            Study,
         }
         let mut due = Vec::new();
         let mut remove = Vec::new();
@@ -827,6 +888,11 @@ impl SessionRegistry {
                         cleanup_pending: false,
                         ..
                     } if now >= guard.expires => remove.push(guard.id),
+                    State::Active(a)
+                        if matches!(a.study, Some(managed_study::StudySlot::Pending { .. })) =>
+                    {
+                        due.push((guard.id, guard.owner, Maintenance::Study));
+                    }
                     State::Active(a)
                         if matches!(
                             a.comparison,
@@ -884,6 +950,7 @@ impl SessionRegistry {
                 Maintenance::Close(reason) => self.close(id, owner, reason),
                 Maintenance::Checkpoint => self.retry_checkpoint(id, owner),
                 Maintenance::Comparison => self.maintain_comparison(id, owner),
+                Maintenance::Study => self.maintain_study(id, owner),
             })
             .collect::<Result<Vec<_>>>()?;
         // Startup scans also progress when no active comparison/session exists.
@@ -893,6 +960,11 @@ impl SessionRegistry {
                 publisher.status(),
                 Ok(crate::comparison_recovery::RecoveryStatus::Recovering { .. })
             ) {
+                let _ = publisher.recover_next(self.options.maintenance_batch);
+            }
+        }
+        if let Some(publisher) = &self.study_publisher {
+            if publisher.status().is_ok_and(|s| !s.is_ready()) {
                 let _ = publisher.recover_next(self.options.maintenance_batch);
             }
         }
@@ -1011,6 +1083,7 @@ impl SessionRegistry {
                             .iter()
                             .filter(|s| {
                                 s.checkpoint.as_ref().is_some_and(|c| c.pending)
+                                    || matches!(s.study, Some(ManagedStudyStatus::Pending { .. }))
                                     || matches!(
                                         s.comparison,
                                         Some(ManagedComparisonStatus::Pending { .. })
@@ -1034,8 +1107,14 @@ impl SessionRegistry {
                                     Ok(crate::comparison_recovery::RecoveryStatus::Ready)
                                 )
                             });
+                        let study_recovery_pending = registry
+                            .study_publisher
+                            .as_ref()
+                            .is_some_and(|p| !p.status().is_ok_and(|s| s.is_ready()));
                         counters.pending_failures.fetch_add(
-                            pending as u64 + u64::from(recovery_pending),
+                            pending as u64
+                                + u64::from(recovery_pending)
+                                + u64::from(study_recovery_pending),
                             Ordering::Relaxed,
                         );
                     }

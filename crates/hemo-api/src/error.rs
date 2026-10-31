@@ -136,6 +136,21 @@ impl From<SessionError> for ApiError {
                 "comparison_retention_pending",
                 "comparison retention is pending; retry the existing comparison",
             ),
+            SessionError::StudiesUnavailable => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "study_unavailable",
+                "managed studies are not configured",
+            ),
+            SessionError::StudyRecoveryRequired => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "study_recovery_required",
+                "study journal recovery must finish before starting a study",
+            ),
+            SessionError::StudyRetentionPending => Self(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "study_retention_pending",
+                "study retention is pending; retry the existing study",
+            ),
             SessionError::RetentionPending => Self(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "retention_pending",

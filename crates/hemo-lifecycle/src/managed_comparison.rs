@@ -90,6 +90,11 @@ impl Drop for Active {
         if let Some(ComparisonSlot::Running { cancellation, .. }) = self.comparison.take() {
             cancellation.cancel();
         }
+        if let Some(super::managed_study::StudySlot::Running { cancellation, .. }) =
+            self.study.take()
+        {
+            cancellation.cancel();
+        }
     }
 }
 
@@ -126,6 +131,13 @@ impl SessionRegistry {
         if matches!(&active.comparison, Some(ComparisonSlot::Running { cancellation, .. }) if cancellation.is_cancelled())
         {
             active.comparison = None;
+        }
+        if matches!(&active.study, Some(super::managed_study::StudySlot::Running { cancellation, .. }) if cancellation.is_cancelled())
+        {
+            active.study = None;
+        }
+        if active.study.is_some() {
+            return Err(TwinError::Busy.into());
         }
         if active.comparison.is_some() {
             return Err(TwinError::Busy.into());

@@ -188,6 +188,18 @@ impl From<SessionError> for ToolError {
                 code: "comparison_retention_pending",
                 message: "comparison retention is pending; retry the existing comparison",
             },
+            SessionError::StudiesUnavailable => Self {
+                code: "study_unavailable",
+                message: "managed studies are not configured",
+            },
+            SessionError::StudyRecoveryRequired => Self {
+                code: "study_recovery_required",
+                message: "study journal recovery must finish before starting a study",
+            },
+            SessionError::StudyRetentionPending => Self {
+                code: "study_retention_pending",
+                message: "study retention is pending; retry the existing study",
+            },
             SessionError::RetentionPending => Self {
                 code: "retention_pending",
                 message: "scientific checkpoint pending; operation may have taken effect; inspect session status before retrying",

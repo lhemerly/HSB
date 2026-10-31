@@ -43,8 +43,17 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         comparisons.clone(),
         hemo_lifecycle::comparison_host::enabled(study_flag.as_deref())?,
     )?;
-    let registry = Arc::new(match &comparisons {
-        Some(publisher) => SessionRegistry::new_with_comparisons(
+    let registry = Arc::new(match (&comparisons, &studies) {
+        (Some(pairs), Some(studies)) => SessionRegistry::new_with_studies(
+            repository,
+            outbox,
+            checkpoints,
+            clock.clone(),
+            SessionOptions::default(),
+            pairs.clone(),
+            studies.clone(),
+        )?,
+        (Some(publisher), None) => SessionRegistry::new_with_comparisons(
             repository,
             outbox,
             checkpoints,
@@ -52,13 +61,14 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
             SessionOptions::default(),
             publisher.clone(),
         )?,
-        None => SessionRegistry::new(
+        (None, None) => SessionRegistry::new(
             repository,
             outbox,
             checkpoints,
             clock.clone(),
             SessionOptions::default(),
         )?,
+        (None, Some(_)) => return Err(std::io::Error::other("study pair publisher missing").into()),
     });
     let recovering = registry.clone();
     let startup_studies = studies.clone();
