@@ -1,0 +1,18 @@
+# Experimental filtered multisecant coupling
+
+The opt-in `RelaxationStrategy::FilteredMultisecant` forms a small least-squares
+problem from recent interface residual differences. It uses two passes of
+modified Gram–Schmidt, removes a column when its remaining norm falls below a
+chosen fraction of its original norm, and limits the resulting displacement
+update relative to the current residual. It falls back to the base
+under-relaxed step when there is no usable history. It does not alter any
+structural energy, fluid, geometry or coupled acceptance check.
+
+Focused tests cover dependent and independent columns, cancellation, update
+limits, a stiff linear fixed point and a finite-strain matching-interface
+fixture. The [plan](filtered-multisecant-plan.md) describes the scope and the
+inspiration from preCICE's filtering guidance. Heart uses only a single field
+and current-step history here; it is not an implementation of preCICE or a
+claim of parity with its algorithms. The method has not yet been tested on
+the converted full-pipe case, and no general FSI convergence or accuracy is
+established.

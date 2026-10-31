@@ -431,6 +431,33 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                     .all(|(a, b)| (a - b).abs() < 1e-9)
             );
             assert!(warm.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            let filtered = tetra_p2_fsi::trial_hyperelastic_step(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                Options {
+                    relaxation_strategy: tetra_p2_fsi::RelaxationStrategy::FilteredMultisecant {
+                        depth: 4,
+                        filter: 1e-3,
+                        step_limit: 5.0,
+                    },
+                    ..options
+                },
+                || false,
+            )
+            .unwrap();
+            assert!(
+                filtered
+                    .solid()
+                    .displacement_m()
+                    .iter()
+                    .flatten()
+                    .zip(step.solid().displacement_m().iter().flatten())
+                    .all(|(a, b)| (a - b).abs() < 1e-9)
+            );
+            assert!(filtered.diagnostics().energy.balance_residual_j.abs() < 1e-10);
             println!(
                 "fsi_cold_iterations={:?} fsi_warm_iterations={warm_iterations:?}",
                 observations.iter().map(|x| x.2).collect::<Vec<_>>()
@@ -619,6 +646,16 @@ fn pressure_driven_two_way_steps_restart_and_reject_inconsistent_history() {
         tetra_p2_fsi::RelaxationStrategy::Aitken {
             minimum: 0.8,
             maximum: 0.9,
+        },
+        tetra_p2_fsi::RelaxationStrategy::FilteredMultisecant {
+            depth: 4,
+            filter: f64::NAN,
+            step_limit: 1.0,
+        },
+        tetra_p2_fsi::RelaxationStrategy::FilteredMultisecant {
+            depth: 0,
+            filter: 1e-3,
+            step_limit: 1.0,
         },
         tetra_p2_fsi::RelaxationStrategy::Multisecant {
             depth: 0,

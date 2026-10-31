@@ -592,6 +592,12 @@ pub enum RelaxationStrategy {
         regularization: f64,
         step_limit: f64,
     },
+    /// Experimental QR-filtered history, with no reuse across time steps.
+    FilteredMultisecant {
+        depth: usize,
+        filter: f64,
+        step_limit: f64,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -1204,23 +1210,34 @@ impl RelaxationState {
         if guess.len() != candidate.len() {
             return Err(Error::InvalidInput("FSI relaxation dimension"));
         }
-        if let RelaxationStrategy::Multisecant {
-            depth,
-            regularization,
-            step_limit,
-        } = strategy
-        {
-            self.multisecant.advance(
-                guess,
-                candidate,
-                multisecant::Settings {
-                    beta: self.factor,
-                    depth,
-                    regularization,
-                    step_limit,
-                },
-                cancelled,
-            )?;
+        let multisecant_settings = match strategy {
+            RelaxationStrategy::Multisecant {
+                depth,
+                regularization,
+                step_limit,
+            } => Some(multisecant::Settings {
+                beta: self.factor,
+                depth,
+                regularization,
+                step_limit,
+                filter: None,
+            }),
+            RelaxationStrategy::FilteredMultisecant {
+                depth,
+                filter,
+                step_limit,
+            } => Some(multisecant::Settings {
+                beta: self.factor,
+                depth,
+                regularization: 1e-10,
+                step_limit,
+                filter: Some(filter),
+            }),
+            _ => None,
+        };
+        if let Some(settings) = multisecant_settings {
+            self.multisecant
+                .advance(guess, candidate, settings, cancelled)?;
             self.updates += 1;
             return Ok(());
         }
@@ -1833,6 +1850,17 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                 !(1..=8).contains(&depth)
                     || !regularization.is_finite()
                     || !(1e-14..=0.1).contains(&regularization)
+                    || !step_limit.is_finite()
+                    || !(0.1..=100.0).contains(&step_limit)
+            }
+            RelaxationStrategy::FilteredMultisecant {
+                depth,
+                filter,
+                step_limit,
+            } => {
+                !(1..=8).contains(&depth)
+                    || !filter.is_finite()
+                    || !(1e-12..=0.5).contains(&filter)
                     || !step_limit.is_finite()
                     || !(0.1..=100.0).contains(&step_limit)
             }

@@ -10,6 +10,7 @@ pub(super) struct Settings {
     pub depth: usize,
     pub regularization: f64,
     pub step_limit: f64,
+    pub filter: Option<f64>,
 }
 
 #[derive(Default)]
@@ -36,6 +37,7 @@ impl MultiSecant {
             depth,
             regularization,
             step_limit,
+            filter,
         } = settings;
         if cancelled() {
             return Err(Error::Cancelled);
@@ -50,6 +52,7 @@ impl MultiSecant {
             || !(1e-14..=0.1).contains(&regularization)
             || !step_limit.is_finite()
             || !(0.1..=100.0).contains(&step_limit)
+            || filter.is_some_and(|f| !f.is_finite() || !(1e-12..=0.5).contains(&f))
             || guess
                 .iter()
                 .chain(candidate)
@@ -99,32 +102,39 @@ impl MultiSecant {
             .iter()
             .fold(max_abs(&residual), |s, (_, dr)| s.max(max_abs(dr)));
         if n > 0 && scale > 0.0 && scale.is_finite() {
-            let mut gram = [[0.0; 8]; 8];
-            let mut rhs = [0.0; 8];
-            for (i, (_, di)) in self.differences.iter().enumerate() {
-                for (vertex, (d, r)) in di.iter().zip(&residual).enumerate() {
-                    if vertex % 4096 == 0 && cancelled() {
-                        return Err(Error::Cancelled);
+            let coefficients = if let Some(tolerance) = filter {
+                solve_filtered(&self.differences, &residual, scale, tolerance, cancelled)?
+            } else {
+                let mut gram = [[0.0; 8]; 8];
+                let mut rhs = [0.0; 8];
+                for (i, (_, di)) in self.differences.iter().enumerate() {
+                    for (vertex, (d, r)) in di.iter().zip(&residual).enumerate() {
+                        if vertex % 4096 == 0 && cancelled() {
+                            return Err(Error::Cancelled);
+                        }
+                        for k in 0..3 {
+                            rhs[i] += (d[k] / scale) * (r[k] / scale);
+                        }
                     }
-                    for k in 0..3 {
-                        rhs[i] += (d[k] / scale) * (r[k] / scale);
+                    for (j, (_, dj)) in self.differences.iter().enumerate().take(i + 1) {
+                        let value: f64 = di
+                            .iter()
+                            .zip(dj)
+                            .map(|(a, b)| {
+                                (0..3).map(|k| (a[k] / scale) * (b[k] / scale)).sum::<f64>()
+                            })
+                            .sum();
+                        gram[i][j] = value;
+                        gram[j][i] = value;
                     }
                 }
-                for (j, (_, dj)) in self.differences.iter().enumerate().take(i + 1) {
-                    let value: f64 = di
-                        .iter()
-                        .zip(dj)
-                        .map(|(a, b)| (0..3).map(|k| (a[k] / scale) * (b[k] / scale)).sum::<f64>())
-                        .sum();
-                    gram[i][j] = value;
-                    gram[j][i] = value;
+                let diagonal = (0..n).map(|i| gram[i][i]).fold(0_f64, f64::max).max(1.0);
+                for (i, row) in gram.iter_mut().enumerate().take(n) {
+                    row[i] += regularization * diagonal;
                 }
-            }
-            let diagonal = (0..n).map(|i| gram[i][i]).fold(0_f64, f64::max).max(1.0);
-            for (i, row) in gram.iter_mut().enumerate().take(n) {
-                row[i] += regularization * diagonal;
-            }
-            if let Some(coefficients) = solve_spd(gram, rhs, n) {
+                solve_spd(gram, rhs, n)
+            };
+            if let Some(coefficients) = coefficients {
                 let mut correction_ok = true;
                 for (coefficient, (dx, dr)) in coefficients.iter().zip(&self.differences) {
                     for ((s, x), r) in step.iter_mut().zip(dx).zip(dr) {
@@ -165,6 +175,86 @@ impl MultiSecant {
         }
         Ok(())
     }
+}
+
+// Solve the unregularized history least squares with two-pass modified
+// Gram-Schmidt and relative column filtering. No basis is reused across steps.
+fn solve_filtered(
+    differences: &VecDeque<(Field, Field)>,
+    residual: &[[f64; 3]],
+    scale: f64,
+    tolerance: f64,
+    cancelled: &impl Fn() -> bool,
+) -> Result<Option<Vec<f64>>> {
+    let mut q: Vec<Field> = Vec::new();
+    let mut selected = Vec::new();
+    let mut upper = [[0.0; 8]; 8];
+    let mut rhs = [0.0; 8];
+    for (index, (_, dr)) in differences.iter().enumerate() {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let mut column: Field = dr.iter().map(|v| v.map(|x| x / scale)).collect();
+        let original = column.iter().flatten().fold(0.0_f64, |a, &x| a.hypot(x));
+        if !original.is_finite() || original == 0.0 {
+            continue;
+        }
+        let mut projections = [0.0; 8];
+        for _ in 0..2 {
+            for (j, basis) in q.iter().enumerate() {
+                let mut dot = 0.0;
+                for (i, (a, b)) in basis.iter().zip(&column).enumerate() {
+                    if i % 4096 == 0 && cancelled() {
+                        return Err(Error::Cancelled);
+                    }
+                    for k in 0..3 {
+                        dot += a[k] * b[k];
+                    }
+                }
+                projections[j] += dot;
+                for (a, b) in column.iter_mut().zip(basis) {
+                    for k in 0..3 {
+                        a[k] -= dot * b[k];
+                    }
+                }
+            }
+        }
+        let norm = column.iter().flatten().fold(0.0_f64, |a, &x| a.hypot(x));
+        if !norm.is_finite() || norm <= tolerance * original {
+            continue;
+        }
+        let j = q.len();
+        for i in 0..j {
+            upper[i][j] = projections[i];
+        }
+        upper[j][j] = norm;
+        let mut value = 0.0;
+        for (a, r) in column.iter_mut().zip(residual) {
+            for k in 0..3 {
+                a[k] /= norm;
+                value += a[k] * (r[k] / scale);
+            }
+        }
+        rhs[j] = value;
+        q.push(column);
+        selected.push(index);
+    }
+    if selected.is_empty() {
+        return Ok(None);
+    }
+    let mut coefficients = vec![0.0; differences.len()];
+    for i in (0..selected.len()).rev() {
+        let mut value = rhs[i];
+        for j in i + 1..selected.len() {
+            value -= upper[i][j] * coefficients[selected[j]];
+        }
+        value /= upper[i][i];
+        if !value.is_finite() {
+            return Ok(None);
+        }
+        coefficients[selected[i]] = value;
+    }
+    Ok(Some(coefficients))
 }
 
 // Cholesky on the bounded, positively regularized normal equations. A failed
@@ -225,6 +315,7 @@ mod tests {
             depth: 4,
             regularization: 1e-12,
             step_limit: 100.0,
+            filter: None,
         };
         for _ in 0..8 {
             let candidate = [map(accelerated[0])];
@@ -248,6 +339,88 @@ mod tests {
         );
     }
     #[test]
+    fn filtered_history_rejects_dependent_columns_and_solves_independent_ones() {
+        let mut history = VecDeque::new();
+        for v in [[1.0, 0.0, 0.0], [1.0, 1e-8, 0.0], [0.0, 1.0, 0.0]] {
+            history.push_back((vec![[0.0; 3]], vec![v]));
+        }
+        let c = solve_filtered(&history, &[[2.0, 3.0, 0.0]], 1.0, 1e-3, &|| false)
+            .unwrap()
+            .unwrap();
+        assert!((c[0] - 2.0).abs() < 1e-12);
+        assert_eq!(c[1], 0.0);
+        assert!((c[2] - 3.0).abs() < 1e-12);
+        let skew = VecDeque::from([
+            (vec![[0.0; 3]], vec![[1.0, 1.0, 0.0]]),
+            (vec![[0.0; 3]], vec![[1.0, 0.0, 0.0]]),
+        ]);
+        let skew_c = solve_filtered(&skew, &[[3.0, 2.0, 0.0]], 1.0, 1e-3, &|| false)
+            .unwrap()
+            .unwrap();
+        assert!((skew_c[0] - 2.0).abs() < 1e-12);
+        assert!((skew_c[1] - 1.0).abs() < 1e-12);
+        assert!(matches!(
+            solve_filtered(&history, &[[2.0, 3.0, 0.0]], 1.0, 1e-3, &|| true),
+            Err(Error::Cancelled)
+        ));
+        let zero = VecDeque::from([(vec![[0.0; 3]], vec![[0.0; 3]])]);
+        assert!(
+            solve_filtered(&zero, &[[2.0, 3.0, 0.0]], 1.0, 1e-3, &|| false)
+                .unwrap()
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn filtered_multisecant_reduces_stiff_residual_and_respects_update_limit() {
+        let settings = Settings {
+            beta: 0.02,
+            depth: 4,
+            regularization: 1e-10,
+            step_limit: 100.0,
+            filter: Some(1e-3),
+        };
+        let mut state = MultiSecant::default();
+        let mut x = [[0.0; 3]];
+        for _ in 0..8 {
+            let y = [map(x[0])];
+            state.advance(&mut x, &y, settings, &|| false).unwrap();
+        }
+        assert!(state.updates > 0);
+        assert!(error(x[0]) < 1e-6, "filtered residual {}", error(x[0]));
+        let mut bounded = MultiSecant::default();
+        let mut x = [[0.0; 3]];
+        for _ in 0..4 {
+            let before = x[0][0];
+            let y = [[before + 1.0, 0.0, 0.0]];
+            bounded
+                .advance(
+                    &mut x,
+                    &y,
+                    Settings {
+                        step_limit: 0.1,
+                        ..settings
+                    },
+                    &|| false,
+                )
+                .unwrap();
+            assert!((x[0][0] - before).abs() <= 0.100000000001);
+        }
+        assert!(matches!(
+            bounded.advance(
+                &mut x,
+                &[[0.0; 3]],
+                Settings {
+                    filter: Some(f64::NAN),
+                    ..settings
+                },
+                &|| false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+    }
+
+    #[test]
     fn degenerate_history_step_limit_and_cancellation_are_bounded() {
         let mut state = MultiSecant::default();
         let mut x = [[0.0; 3]];
@@ -256,6 +429,7 @@ mod tests {
             depth: 3,
             regularization: 1e-12,
             step_limit: 0.1,
+            filter: None,
         };
         for _ in 0..4 {
             let before = x[0];
