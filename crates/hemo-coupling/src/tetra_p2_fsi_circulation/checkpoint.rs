@@ -1455,6 +1455,311 @@ pub fn restore_objective_checkpoint<'i, 'body, 'mesh>(
     })
 }
 
+const HYPERELASTIC_OBJECTIVE_MAGIC: &[u8; 8] = b"HEMOOH01";
+
+/// Trusted templates and limits for restoring a finite-strain objective-interface run.
+/// The objective step limits must match the last accepted step's options.
+pub struct HyperelasticObjectiveRestoreTemplate<'i, 'body, 'mesh> {
+    pub interface: &'i crate::surface_overlap::ObjectiveMortar<'i>,
+    pub fluid_reference_model: &'i Model<'i>,
+    pub body: &'body hemo_mechanics::hyperelastic::dynamics::DynamicBody<'mesh>,
+    pub circulation: &'i Circulation,
+    pub options: &'i Options,
+    pub objective: super::ObjectiveCirculationOptions,
+    pub policy: RestorePolicy,
+}
+
+impl super::hyperelastic_objective_run::HyperelasticObjectiveRun<'_, '_, '_> {
+    /// Save the accepted objective transfer and physical run. The caller must
+    /// authenticate storage, prevent rollback, and bind it to a solver build.
+    pub fn to_hyperelastic_objective_checkpoint_bytes(
+        &self,
+        interface: &crate::surface_overlap::ObjectiveMortar<'_>,
+        limits: CheckpointLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Vec<u8>> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        limits.validate()?;
+        if !self.interface.belongs_to(interface) {
+            return Err(Error::InvalidInput("objective checkpoint operator"));
+        }
+        let options = json_bytes(
+            &interface.checkpoint_options(),
+            limits.maximum_json_bytes,
+            &cancelled,
+        )?;
+        let fingerprint = Sha256::digest(&options);
+        let history = json_bytes(
+            self.interface.checkpoint_history(),
+            limits.maximum_json_bytes,
+            &cancelled,
+        )?;
+        let _: crate::surface_overlap::ObjectiveStepHistory = serde_json::from_slice(&history)
+            .map_err(|_| Error::InvalidInput("objective checkpoint history"))?;
+        let meta = Metadata {
+            step: self.fsi.checkpoint_metadata(),
+            steps: self.steps.clone(),
+            usage: self.usage,
+            retry_reservations: self.retry_reservations,
+            initial_circuit_volume_m3: self.initial_circuit,
+            initial_fluid_volume_m3: self.initial_fluid,
+            budget: self.budget,
+            mortar_usage: Some(self.mortar_usage),
+            ports: self.ports.clone(),
+            source_profile: self.source_profile,
+        };
+        let definition = RunDefinition::Mortar(interface.base().definition());
+        let inner = encode_hyperelastic_run(
+            &self.fsi,
+            &self.circulation,
+            &definition,
+            meta,
+            limits,
+            HYPERELASTIC_MORTAR_MAGIC,
+            &cancelled,
+        )?;
+        let total = OBJECTIVE_HEADER
+            .checked_add(DIGEST)
+            .and_then(|v| v.checked_add(history.len()))
+            .and_then(|v| v.checked_add(inner.len()))
+            .filter(|v| *v <= limits.maximum_bytes)
+            .ok_or(Error::ResourceLimit("objective checkpoint size"))?;
+        let mut out = Vec::with_capacity(total);
+        out.extend_from_slice(HYPERELASTIC_OBJECTIVE_MAGIC);
+        out.extend_from_slice(&1u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&fingerprint);
+        put_usize(&mut out, history.len())?;
+        put_usize(&mut out, inner.len())?;
+        out.extend_from_slice(&history);
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        out.extend_from_slice(&inner);
+        out.extend_from_slice(&Sha256::digest(&out));
+        if out.len() != total {
+            return Err(Error::Numerical("objective checkpoint length"));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(out)
+    }
+}
+
+/// Restore a bounded objective run against a trusted operator and templates.
+/// SHA-256 detects corruption only; authentication and rollback protection are
+/// the caller's responsibility. Reconstructing the operator consumes work.
+pub fn restore_hyperelastic_objective_checkpoint<'i, 'body, 'mesh>(
+    bytes: &[u8],
+    template: HyperelasticObjectiveRestoreTemplate<'i, 'body, 'mesh>,
+    cancelled: impl Fn() -> bool,
+) -> Result<super::hyperelastic_objective_run::HyperelasticObjectiveRun<'i, 'body, 'mesh>> {
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    let limits = template.policy.limits;
+    limits.validate()?;
+    if template.options.fsi.time_scheme != hemo_solver_3d::tetra_p2::TimeScheme::BackwardEuler {
+        return Err(Error::Unsupported("objective FSI requires backward Euler"));
+    }
+    if bytes.len() > limits.maximum_bytes {
+        return Err(Error::ResourceLimit("objective checkpoint size"));
+    }
+    if bytes.len() < OBJECTIVE_HEADER + DIGEST {
+        return Err(Error::InvalidInput("objective checkpoint truncated"));
+    }
+    let (payload, digest) = bytes.split_at(bytes.len() - DIGEST);
+    if Sha256::digest(payload).as_slice() != digest {
+        return Err(Error::InvalidInput("objective checkpoint checksum"));
+    }
+    let mut r = Reader {
+        bytes: payload,
+        position: 0,
+    };
+    if r.take(8)? != HYPERELASTIC_OBJECTIVE_MAGIC {
+        return Err(Error::InvalidInput("objective checkpoint header"));
+    }
+    if r.u32()? != 1 {
+        return Err(Error::Unsupported("objective checkpoint version"));
+    }
+    if r.u32()? != 0 {
+        return Err(Error::InvalidInput("objective checkpoint flags"));
+    }
+    let fingerprint = r.take(32)?;
+    let options = json_bytes(
+        &template.interface.checkpoint_options(),
+        limits.maximum_json_bytes,
+        &cancelled,
+    )?;
+    if fingerprint != Sha256::digest(&options).as_slice() {
+        return Err(Error::InvalidInput("objective checkpoint operator"));
+    }
+    let history_len = r.usize()?;
+    let inner_len = r.usize()?;
+    if history_len > limits.maximum_json_bytes
+        || OBJECTIVE_HEADER
+            .checked_add(DIGEST)
+            .and_then(|v| v.checked_add(history_len))
+            .and_then(|v| v.checked_add(inner_len))
+            != Some(bytes.len())
+    {
+        return Err(Error::InvalidInput("objective checkpoint lengths"));
+    }
+    let history: crate::surface_overlap::ObjectiveStepHistory =
+        serde_json::from_slice(r.take(history_len)?)
+            .map_err(|_| Error::InvalidInput("objective checkpoint history"))?;
+    let inner = r.take(inner_len)?;
+    if r.position != payload.len() {
+        return Err(Error::InvalidInput("objective checkpoint trailing bytes"));
+    }
+    if history.options != template.objective.step {
+        return Err(Error::InvalidInput("objective checkpoint step options"));
+    }
+    let physical = restore_hyperelastic_mortar_checkpoint(
+        inner,
+        HyperelasticMortarRestoreTemplate {
+            interface: template.interface.base(),
+            mortar: template.objective.fsi,
+            fluid_reference_model: template.fluid_reference_model,
+            body: template.body,
+            circulation: template.circulation,
+            options: template.options,
+            policy: template.policy,
+        },
+        &cancelled,
+    )?;
+    let last = physical
+        .steps
+        .last()
+        .ok_or(Error::InvalidInput("objective checkpoint empty history"))?;
+    if history.dt_s.to_bits() != last.dt_s.to_bits() {
+        return Err(Error::InvalidInput("objective checkpoint step time"));
+    }
+    let interface = template.interface.restore_step_history(
+        history,
+        template.objective.step.maximum_total_work,
+        &cancelled,
+    )?;
+    for tolerance in [
+        template.objective.history_displacement_tolerance_m,
+        template.objective.history_velocity_tolerance_m_s,
+        template.objective.old_fluid_geometry_tolerance_m,
+        template
+            .options
+            .fsi
+            .absolute_interface_velocity_tolerance_m_s,
+    ] {
+        if !tolerance.is_finite() || tolerance < 0. {
+            return Err(Error::InvalidInput("objective checkpoint tolerance"));
+        }
+    }
+    let solid = physical.fsi.solid();
+    if interface.structural_displacement_m().len() != solid.displacement_m().len()
+        || interface.structural_velocity_m_s().len() != solid.velocity_m_s().len()
+    {
+        return Err(Error::InvalidInput("objective checkpoint state size"));
+    }
+    for (i, ((u, actual_u), (v, actual_v))) in interface
+        .structural_displacement_m()
+        .iter()
+        .zip(solid.displacement_m())
+        .zip(
+            interface
+                .structural_velocity_m_s()
+                .iter()
+                .zip(solid.velocity_m_s()),
+        )
+        .enumerate()
+    {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        for k in 0..3 {
+            if (u[k] - actual_u[k]).abs() > template.objective.history_displacement_tolerance_m
+                || (v[k] - actual_v[k]).abs() > template.objective.history_velocity_tolerance_m_s
+            {
+                return Err(Error::InvalidInput(
+                    "objective checkpoint structural history",
+                ));
+            }
+        }
+    }
+    let state = template
+        .interface
+        .state(solid.displacement_m(), &cancelled)?;
+    let reference = template.interface.base().overlap().transfer.fluid_mesh();
+    let endpoint = physical.fsi.endpoint_mesh();
+    if endpoint.vertices_m().len() != reference.vertices_m().len()
+        || endpoint.cells() != reference.cells()
+    {
+        return Err(Error::InvalidInput("objective checkpoint topology"));
+    }
+    for (i, (&vertex, displacement)) in template
+        .interface
+        .fluid_vertices()
+        .iter()
+        .zip(state.displacement_m())
+        .enumerate()
+    {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let actual = endpoint.vertices_m()[vertex];
+        let original = reference.vertices_m()[vertex];
+        let gap = std::array::from_fn::<_, 3, _>(|k| actual[k] - original[k] - displacement[k]);
+        if gap[0].hypot(gap[1]).hypot(gap[2]) > template.objective.old_fluid_geometry_tolerance_m {
+            return Err(Error::InvalidInput("objective checkpoint fluid geometry"));
+        }
+    }
+    if interface.wall_velocity_m_s().len() != template.interface.fluid_vertices().len() {
+        return Err(Error::InvalidInput("objective checkpoint wall size"));
+    }
+    for (i, (&vertex, wall)) in template
+        .interface
+        .fluid_vertices()
+        .iter()
+        .zip(interface.wall_velocity_m_s())
+        .enumerate()
+    {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let mesh = physical.fsi.endpoint_mesh_velocity_m_s()[vertex];
+        for k in 0..3 {
+            if (wall[k] - mesh[k]).abs()
+                > template
+                    .options
+                    .fsi
+                    .absolute_interface_velocity_tolerance_m_s
+            {
+                return Err(Error::InvalidInput("objective checkpoint wall velocity"));
+            }
+        }
+    }
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    Ok(
+        super::hyperelastic_objective_run::HyperelasticObjectiveRun {
+            fsi: physical.fsi,
+            circulation: physical.circulation,
+            interface,
+            steps: physical.steps,
+            usage: physical.usage,
+            retry_reservations: physical.retry_reservations,
+            mortar_usage: physical.mortar_usage,
+            initial_circuit: physical.initial_circuit,
+            initial_fluid: physical.initial_fluid,
+            budget: physical.budget,
+            ports: physical.ports,
+            source_profile: physical.source_profile,
+        },
+    )
+}
+
 const MIDPOINT_MAGIC: &[u8; 8] = b"HEMOMC01";
 
 /// Trusted templates and limits for restoring a midpoint objective run.

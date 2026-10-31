@@ -14,8 +14,8 @@ matching-interface path](hyperelastic-matching-fsi.md), including a
 [circulation link with bounded runs and owned retries](hyperelastic-circulation.md).
 Finite-strain matching and fixed-reference mortar circulation runs support
 checkpoints; [objective-interface runs](hyperelastic-objective-run.md) retain
-history and support bounded continuation and retries. Objective checkpoints
-and finite-strain objective midpoint remain open.
+history and support bounded continuation, retries and checkpoints.
+Finite-strain objective midpoint remains open.
 Those differences are design choices to evaluate, not proof that either
 implementation solves the other's problem.
 svMultiPhysics also has a

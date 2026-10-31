@@ -27,8 +27,8 @@ bounded runs, continuation, budgeted owned retries and [run checkpoints](hyperel
 Separate [fixed-reference mortar runs](hyperelastic-mortar-circulation.md)
 handle nonmatching meshes and support run checkpoints. A separate
 [objective-transfer circulation run](hyperelastic-objective-run.md) retains
-interface history and supports bounded continuation and retries. Objective
-checkpoints and finite-strain objective midpoint remain open.
+interface history and supports bounded continuation, retries and checkpoints.
+Finite-strain objective midpoint remains open.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,

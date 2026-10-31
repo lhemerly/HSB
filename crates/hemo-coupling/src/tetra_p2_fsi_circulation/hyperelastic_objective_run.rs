@@ -66,7 +66,7 @@ struct Context {
 }
 
 /// Advance an objective-interface run with a whole-run mortar work cap.
-/// Initial states are unchanged on error. Objective run checkpoints are not yet supported.
+/// Initial states are unchanged on error. Accepted runs support separate objective checkpoints.
 #[allow(clippy::too_many_arguments)]
 pub fn run_hyperelastic_objective<'i, 'body, 'mesh>(
     initial: HyperelasticObjectiveOld<'i, '_, 'body, 'mesh>,

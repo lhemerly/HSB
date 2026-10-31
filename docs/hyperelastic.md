@@ -36,5 +36,5 @@ state](hyperelastic-dynamics.md) supports bounded Newmark trials and a
 [standalone matching-interface FSI path](hyperelastic-matching-fsi.md).
 Finite-strain matching and fixed-reference mortar circulation runs support
 checkpoints; [objective-interface circulation runs](hyperelastic-objective-run.md)
-retain history between steps and support bounded continuation and retries.
-Finite-strain objective checkpoints and midpoint remain open. No patient-specific or clinical accuracy is claimed.
+retain history between steps and support bounded continuation, retries and
+checkpoints. Finite-strain objective midpoint remains open. No patient-specific or clinical accuracy is claimed.

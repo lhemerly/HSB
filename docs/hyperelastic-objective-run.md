@@ -5,8 +5,9 @@ bounded multi-step runs and continuation. Each accepted endpoint retains the
 objective transfer history associated with the original interface operator.
 Continuation preserves the original combined circuit/fluid volume baseline,
 run work limits, port definitions and source profile; it rejects incompatible
-interface or traction history. Finite-strain objective midpoint integration and
-checkpoint/restart are not implemented.
+interface or traction history. [Checkpoints](hyperelastic-circulation-checkpoint.md)
+retain the accepted transfer history and run ledgers. Finite-strain objective
+midpoint integration is not implemented.
 
 The run accounts for fluid, structure, mesh, network and conservative objective
 mortar work across pressure probes and steps. An owned one-step continuation

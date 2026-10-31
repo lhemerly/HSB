@@ -15,8 +15,9 @@ supports finite-strain state restart, and [matching-interface circulation checkp
 retain coupled state and retry reservations. [Fixed-reference mortar runs](hyperelastic-mortar-circulation.md) connect
 nonmatching finite-strain FSI meshes to circulation, with aggregate work and
 retry accounting and checkpoints. [Objective-transfer circulation runs](hyperelastic-objective-run.md) retain
-finite-strain interface history and support bounded continuation and retries;
-finite-strain objective midpoint and checkpoints remain open.
+finite-strain interface history and support bounded continuation, retries and
+[checkpoints](hyperelastic-circulation-checkpoint.md); finite-strain objective
+midpoint remains open.
 An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
 passes a shifted fixed-point check and a bounded matching-interface sequence.
 Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#observed-start)

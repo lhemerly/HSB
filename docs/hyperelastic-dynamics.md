@@ -55,6 +55,6 @@ clinical validation. The [matching-interface FSI path](hyperelastic-matching-fsi
 accepts finite-strain states, and a separate matching-interface circulation
 link supports bounded runs and matching-interface checkpoints. A separate
 [objective-transfer circulation run](hyperelastic-objective-run.md) supports
-finite strain, bounded continuation and retries; objective checkpoints and
-midpoint remain open. Broader
+finite strain, bounded continuation, retries and checkpoints; finite-strain
+objective midpoint remains open. Broader
 coupled validation and the upstream unit and pressure-gauge conventions remain open.
