@@ -11,6 +11,20 @@ repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
+The current finite-strain work includes a [standalone matching-interface FSI
+path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)
+and [filtered-history](filtered-multisecant.md) updates, and a P2 fluid
+[warm start](p2-warm-start.md), all checked on bounded synthetic fixtures.
+An [external-suite review](external-fsi-comparison.md) and converted
+svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
+and 30-iteration multisecant full-pipe trials have not accepted a coupled
+step; [reference comparison tooling](svmultiphysics-pipe-comparison.md) has
+only synthetic guard tests. [Longer](svmultiphysics-pipe-fsi-warm-50-plan.md)
+and [higher-update](svmultiphysics-pipe-fsi-warm-cap2-plan.md) trials have
+been started; their plans record their scope and any subsequent outcomes.
+Physical units, matched solver physics, mesh and time refinement, full cardiac
+cycles and clinical validation remain open.
+
 An experimental [repair comparison](repair-comparisons.md) runs isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions and retains their sampled terminal outcomes. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) are implemented; an optional owner-scoped session path retains the pair with explicit acknowledgment and retry, and both REST and MCP hosts expose bounded terminal and scenario-frame pages. The optional reaper retries pending pairs and startup recovery; both hosts can opt into startup pair recovery. Broader numerical and clinical validation remain open.
 
 The experimental [objective midpoint FSI path](objective-midpoint-stage.md)
