@@ -85,3 +85,7 @@ initialization solve in svZeroDSolver. Matching the final values of the
 user-supplied initial-condition fields alone would not match the actual
 dynamic starting state. Exact topology, vessel compliance placement and
 the resulting initialized state need independent checks before comparison.
+The later [startup preflight](svzerod-four-chamber-startup.md) measured a
+reported pressure/volume endpoint mismatch that prevents exact direct mapping
+under the same chamber laws. The receipt for this junction study records the
+earlier version of this plan before that preflight link was added.

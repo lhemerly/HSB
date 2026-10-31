@@ -34,6 +34,9 @@ adds a separate experimental 0D model; a later [resistive-branch control](inerti
 adds bounded junctions. Exact compliant vessel placement, initialization and
 the full-case comparison remain open. Do not claim
 Heart reproduced this case or map it by silently removing those features.
+An exploratory [startup preflight](svzerod-four-chamber-startup.md) found that
+the reported initialized pressures and volumes do not satisfy the chamber
+endpoint laws simultaneously in the one- and two-cycle probes.
 The experiment evaluates the feasibility of running an established solver as
 an external research component and provides a pinned case for subsequent
 equation-level integration; it is not clinical validation.
