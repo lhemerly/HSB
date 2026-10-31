@@ -45,9 +45,10 @@ On this machine `svmultiphysics`, `svMultiPhysics`, `precice-config`,
 reference outputs use Git LFS. The next useful comparison must establish units
 and pressure gauge, choose compatible material and initial/boundary conditions,
 and compare matched observables over the same times and spatial locations.
-Either add a justified hexahedron-to-tetrahedron mapping and compatible solid
-model or construct a shared tetrahedral case supported by both solvers; do not
-silently treat the upstream reference as a tetrahedral Heart solution.
+A [tetrahedral preparation](svmultiphysics-pipe-conversion.md) now preserves
+the upstream boundary tags and passes native interface admission. Compatible
+solid physics and a matching external run remain open; do not silently treat
+the upstream reference as a tetrahedral Heart solution.
 
 preCICE's FSI3 is a complementary, established added-mass benchmark using
 separate fluid and solid participants. Its documented configuration can take

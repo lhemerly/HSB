@@ -1,0 +1,22 @@
+{
+  "boundary_area_m2": 68.55183796300437,
+  "boundary_faces": 1920,
+  "cells": 38400,
+  "field_arrays_decoded": false,
+  "limits": {
+    "cells": 5000000,
+    "decoded_bytes": 500000000,
+    "face_records": 20000000,
+    "input_bytes": 500000000,
+    "minimum_relative_determinant": 1e-12,
+    "vertices": 1000000
+  },
+  "metres_per_source_unit": 1.0,
+  "nonadjacent_cell_nonintersection_certified": false,
+  "physical_units_verified": false,
+  "point_arrays": [],
+  "points": 8509,
+  "schema": "hemo-volume-admission-reference-v1",
+  "scientific_acceptance": false,
+  "volume_m3": 30.61467458921407
+}

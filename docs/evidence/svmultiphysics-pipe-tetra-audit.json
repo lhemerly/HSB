@@ -1,0 +1,21 @@
+{
+  "fluid": {
+    "boundary_triangles": 1920,
+    "minimum_six_volume": 0.002631370723486806,
+    "points": 8509,
+    "tetrahedra": 38400,
+    "volume_source_cubed": 30.61467458920718
+  },
+  "matched_interface_triangles": 1280,
+  "nonadjacent_overlap_certified": false,
+  "physical_units_verified": false,
+  "schema": "heart-svmultiphysics-pipe-tetra-audit-v1",
+  "scientific_acceptance": false,
+  "solid": {
+    "boundary_triangles": 2688,
+    "minimum_six_volume": 0.00956708580912718,
+    "points": 2288,
+    "tetrahedra": 7680,
+    "volume_source_cubed": 13.470456819251154
+  }
+}
