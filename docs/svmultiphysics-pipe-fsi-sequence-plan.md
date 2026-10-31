@@ -46,3 +46,21 @@ Run the audit only after the probe exits successfully. The sequence output
 directory may contain partial or incomplete files on failure and has no
 completion manifest unless all five steps finish. The audit output directory
 must also be new; it has no summary unless every step and state link passes.
+
+For each fully written step, an additional independent flux audit is available:
+
+```sh
+python3 scripts/audit_svmultiphysics_pipe_fsi_flux.py \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-pipe-fsi-sequence/step-001.json /tmp/heart-pipe-fsi-step-001-flux.json
+```
+
+It rebuilds the P2 edge numbering from the input tetrahedra and integrates
+velocity over all tagged boundary triangles on the recorded endpoint mesh.
+It checks the same absolute and relative net-flux limits as this probe, as
+well as boundary completeness, orientation and endpoint cell orientation.
+Its synthetic constant-flow, divergent-flow and mutation tests run with
+`python3 scripts/test_svmultiphysics_pipe_fsi_flux.py`. The auditor was also
+cross-checked against the archived fixed-wall fluid field, repackaged solely
+as test input; that check is not an FSI result. This flux check does not
+reassemble fluid momentum or establish physical or cross-solver accuracy.
