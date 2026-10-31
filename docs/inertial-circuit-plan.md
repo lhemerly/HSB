@@ -48,8 +48,10 @@ The native `InertialCircuit` is an experimental 0D-only API with pressure-law
 compartments, algebraic resistors and dynamic series R-L edges. Its explicit
 flow-state scaling controls the adaptive error norm. Only output-time volume
 positivity is checked; intermediate positivity is not guaranteed. It does
-not yet support zero-volume junctions, compliant vessel elements, inertial
-valves, 0D/1D or FSI coupling, service access or restart checkpoints.
+subsequently gained [resistive star junctions](inertial-junction-plan.md), but
+does not yet support arbitrary junction networks, compliant vessel elements,
+inertial valves, 0D/1D or FSI coupling, service access or restart checkpoints.
+The receipt hashes describe the earlier source before this later API extension.
 
 To reproduce with the pinned v3.2 CPython 3.14 module, from the repository
 root and using a new output path:
@@ -63,5 +65,5 @@ python3 scripts/compare_svzerod_inertial.py /path/to/svzerod.cpython-314-x86_64-
 The comparator pins the module and starting fixture hashes and uses an
 endpoint-stage external method. The independently distributed module was not
 rebuilt from source. Reproducing the full published four-chamber case still
-requires matching compliant vessel placement, branched massless junctions,
+requires matching compliant vessel placement and the case's exact junctions,
 initial state, topology and time refinement, among other checks.

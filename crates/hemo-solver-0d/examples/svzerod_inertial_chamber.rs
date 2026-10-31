@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         vec![InertialEdge {
             from: 0,
             to: 1,
-            resistance: Resistance::from_si(0.5)?,
+            resistance: Some(Resistance::from_si(0.5)?),
             inertance_pa_s2_per_m3: 0.2,
         }],
         1.,
