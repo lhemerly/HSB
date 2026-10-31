@@ -6,6 +6,13 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use hemo_io::Limits;
 use std::{fs, process::Command};
 
+fn payload(html: &str) -> serde_json::Value {
+    let marker = "<script type=\"application/json\" id=\"volume-data\">";
+    let start = html.find(marker).unwrap() + marker.len();
+    let end = start + html[start..].find("</script>").unwrap();
+    serde_json::from_str(&html[start..end]).unwrap()
+}
+
 #[test]
 fn synthetic_series_generates_offline_viewer_without_source_tags() {
     let images = demo::demo_images();
@@ -19,12 +26,7 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     assert!(!html.contains("ViewerCanary"));
     assert!(!html.contains("__HEART_VIEWER_DATA__"));
     assert!(html.contains("not for diagnosis or treatment"));
-    let start = html
-        .find("<script type=\"application/json\" id=\"volume-data\">")
-        .unwrap()
-        + "<script type=\"application/json\" id=\"volume-data\">".len();
-    let end = start + html[start..].find("</script>").unwrap();
-    let data: serde_json::Value = serde_json::from_str(&html[start..end]).unwrap();
+    let data = payload(&html);
     assert_eq!(data["dimensions"], serde_json::json!([32, 32, 24]));
     assert_eq!(data["modality"], "CT");
     let pixels = STANDARD
@@ -42,6 +44,42 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     assert!(
         hemo_viewer::render(
             &forward,
+            Limits {
+                voxels: 10,
+                ..Limits::default()
+            }
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
+    let original = demo::demo_images().remove(12);
+    let tag = [0x20, 0x00, 0x37, 0x00];
+    let matches: Vec<_> = original
+        .windows(4)
+        .enumerate()
+        .filter_map(|(i, v)| (v == tag).then_some(i))
+        .collect();
+    assert_eq!(matches.len(), 1);
+    let offset = matches[0];
+    let length = u16::from_le_bytes([original[offset + 6], original[offset + 7]]) as usize;
+    let mut missing = original.clone();
+    missing.drain(offset..offset + 8 + length);
+    let normal = hemo_viewer::render(&[&original], Limits::default()).unwrap();
+    let fallback = hemo_viewer::render(&[&missing], Limits::default()).unwrap();
+    let a = payload(&normal);
+    let b = payload(&fallback);
+    assert_eq!(a["spatial_geometry_known"], true);
+    assert_eq!(b["spatial_geometry_known"], false);
+    assert!(b["axes_m"].is_null());
+    assert_eq!(a["pixels_f32_le_base64"], b["pixels_f32_le_base64"]);
+    assert!(fallback.contains("3D is unavailable because this DICOM file lacks spatial geometry"));
+    assert!(hemo_viewer::render(&[&missing, &missing], Limits::default()).is_err());
+    assert!(
+        hemo_viewer::render(
+            &[&missing],
             Limits {
                 voxels: 10,
                 ..Limits::default()

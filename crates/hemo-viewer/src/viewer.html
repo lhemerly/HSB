@@ -24,6 +24,7 @@
     button { cursor: pointer; background: #236e66; border-color: #408e84; padding: 8px 14px; }
     button:hover { background: #2d887d; }
     .viewport { display: grid; place-items: center; background: #090e12; height: min(55vh, 550px); min-height: 300px; position: relative; overflow: hidden; }
+    .overlay { position: absolute; max-width: 28em; text-align: center; padding: 20px; color: #a9bbc7; line-height: 1.5; }
     canvas { max-width: 100%; max-height: 100%; }
     #slice { image-rendering: pixelated; }
     #view3d { width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -53,7 +54,7 @@
         <label>Show values at or above <input id="threshold" type="number" step="1"></label>
         <button id="update" type="button">Update 3D view</button>
       </div>
-      <div class="viewport"><canvas id="view3d"></canvas></div>
+      <div class="viewport"><canvas id="view3d"></canvas><div id="no3d" class="overlay" hidden></div></div>
       <p class="hint">Drag to rotate; scroll to zoom. This sampled intensity surface can miss small structures and is not an automatic heart segmentation.</p>
     </section>
   </main>
@@ -63,7 +64,7 @@
   'use strict';
   (() => {
     const data = JSON.parse(document.getElementById('volume-data').textContent);
-    const d = data.dimensions, axes = data.axes_m;
+    const d = data.dimensions, axes = data.axes_m || [[1,0,0],[0,1,0],[0,0,1]];
     const raw = atob(data.pixels_f32_le_base64), bytes = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
     const view = new DataView(bytes.buffer), values = new Float32Array(raw.length / 4);
@@ -71,7 +72,7 @@
     data.pixels_f32_le_base64 = '';
     const $ = id => document.getElementById(id);
     const status = text => $('status').textContent = text;
-    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')}`;
+    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
     const low = $('low'), high = $('high');
     low.value = data.modality === 'CT' ? Math.max(data.value_min, -200) : data.value_min;
     high.value = data.modality === 'CT' ? Math.min(data.value_max, 400) : data.value_max;
@@ -101,6 +102,13 @@
     $('axis').addEventListener('change', setAxis); $('slice-index').addEventListener('input', drawSlice);
     low.addEventListener('change', drawSlice); high.addEventListener('change', drawSlice); setAxis();
 
+    if (!data.spatial_geometry_known) {
+      $('axis').disabled = true; $('update').disabled = true; $('threshold').disabled = true;
+      $('no3d').hidden = false;
+      $('no3d').textContent = '3D is unavailable because this DICOM file lacks spatial geometry. Frames can be viewed in their stored order.';
+      status('Frame sequence only: position, spacing and anatomical orientation are unknown.');
+      return;
+    }
     const canvas = $('view3d'), gl = canvas.getContext('webgl', {antialias: true});
     if (!gl) { status('3D rendering requires WebGL. Slices remain available.'); return; }
     function shader(type, source) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
@@ -136,7 +144,8 @@
         for (let k=0;k<3;k++) positions[used++] = scale * ((x-center[0])*axes[0][k] + (y-center[1])*axes[1][k] + (z-center[2])*axes[2][k]);
       }
       count = used/3; gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,positions.subarray(0,used),gl.STATIC_DRAW); draw3d();
-      status(`3D view: ${count.toLocaleString()} sampled surface points. Display stride: ${data.stride.join(' × ')}; 3D sampling step: ${step}.`);
+      const singleSlice = d.some(n => n === 1) ? ' This series contains a single slice along one axis; the 3D view is flat.' : '';
+      status(`3D view: ${count.toLocaleString()} sampled surface points. Display stride: ${data.stride.join(' × ')}; 3D sampling step: ${step}.${singleSlice}`);
     }
     $('update').addEventListener('click', build3d);
     let previous = null;
