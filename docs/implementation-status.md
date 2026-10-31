@@ -56,6 +56,7 @@ external flow profile. It passed 800 synthetic windows and an independent
 RCR/volume audit after the original linear and adaptive-midpoint configurations
 failed. A subsequent [full-pulse study](svzerod-multiport-refinement-plan.md) passed declared common-time difference gates across three coupling time steps and three combined mesh/1D-time levels; each run also passed an independent RCR and volume audit. Isolated spatial accuracy, interior-field convergence and periodic steady state remain open.
 A separate [upstream svOneDSolver tube–RCR comparison](svoned-rcr-steady-comparison-plan.md) passed full-profile quasi-steady pressure and flow gates after an initial wall-stiffness mapping error was corrected and retained. Its nonlinear wall law, momentum correction and startup differ; transient and patient-specific agreement remain unproven.
+A separate [native rollback probe](svoned-native-rollback-plan.md) found that vector-only restoration does not reproduce a two-substep RCR baseline, while a resistance control passed. A one-substep RCR control logged Newton nonconvergence despite a successful return. Full-state recovery and reliable convergence reporting are required before general iterative integration.
 The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the

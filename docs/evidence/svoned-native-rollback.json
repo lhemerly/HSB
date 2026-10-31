@@ -1,0 +1,138 @@
+{
+  "artifact_sha256": {
+    "svoned-interface-probe-v1.cpp": "cbb099c6806f819ae12cce599e73124eec011609d5f8da4bb5b5e9a5d68e9a93",
+    "svoned-native-baseline-v1.log": "8a12d36f6c6d8a60bd6a81e38c2f7497e73855acd7514fa759fcc026c2cd7e0b",
+    "svoned-native-control-one-substep-baseline-v1.log": "3535c6c028d23d55b5ff435c6f7cb16d65273b52633bf92fe6e6b1f9074976cb",
+    "svoned-native-control-one-substep-perturbed-v1.log": "95fcd3cc5bd695d9e5ff010501051e37e229e97cd1a7f678b61c7d5d081cfd35",
+    "svoned-native-control-one-substep-same-v1.log": "a34b4dd0325aa514d3cc03b6ddab8e0c2d89c29e1aabb3d2403f29e66a71a2f4",
+    "svoned-native-control-one-substep-v1.in": "583b5ec9dec9ba24d6add76a847b73b12f4d9c06cd417c7538cce402d6c1f185",
+    "svoned-native-control-resistance-baseline-v1.log": "2c59d49625933f1c60b9ed8d41c8c72625e794ae81bf2d8b3dd199c91a5737cc",
+    "svoned-native-control-resistance-perturbed-v1.log": "e333a58d0d0cd2097d7e972620c878f2f2dc38f0cff9163d94cc89a2c9c26a7c",
+    "svoned-native-control-resistance-same-v1.log": "aa67e9eac8ed7b9d7f3a8ff2ca55ff61d9d7bea5f74ebe478d3972c0b9b70a4e",
+    "svoned-native-control-resistance-v1.in": "49ec0ee6f00b7c3d42005c60b778081a1b47d93e5a3326e186afbe2148e1e31b",
+    "svoned-native-controls-input-prerun.sha256": "f11ec046d47892b918b572869a11ea8e5c0861c0488720eff298719c764c1cdb",
+    "svoned-native-controls-plan-prerun.sha256": "884b59e22c8c08897c5eb749c9bab45d3e5f890f23725913cd0854e2c9123c3f",
+    "svoned-native-perturbed-v1.log": "a8e8bdc4b00cc44af939c1361904793a61898ded9971307c792d8560ed22d8b7",
+    "svoned-native-readback-artifacts-prerun.sha256": "5dd72449bd1e50ac76aec57688f6fe729d15cec717cfa9f41daf358868bb2932",
+    "svoned-native-readback-audit-tests-v1.log": "46df4f0edcf4a6f9a32504da3478dd3a1a7db82b7890d0c616cbb1a0a9b16b2a",
+    "svoned-native-readback-audit-v1.json": "8752dd45e26a0b0eb98fbfe2bbcea1d9e7c3a554436149973bb84f2384fc80dd",
+    "svoned-native-readback-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-native-readback-one-substep-baseline-v1.log": "1e945efe4dc283d45a6161de27cf007b0c3269291e52f9ccca9e4dcfda082673",
+    "svoned-native-readback-one-substep-perturbed-v1.log": "42ef9da22ac4e92f1a1faafc89aeaf2293ce362e416dac6ec139b77c71b6f6de",
+    "svoned-native-readback-one-substep-same-v1.log": "4a3c20014898a9c8887094cd6839ab20d6e26d6cabd7f258c93430902691aea3",
+    "svoned-native-readback-plan-prerun.sha256": "dac6b80f67c7a297c3f1efb0812e31447295de2b0a8ac3913195d7dac526e502",
+    "svoned-native-readback-rcr-two-baseline-v1.log": "fdef5f64f4226a385f595b8acfbbd84b11df56c3b60d77d21b6b4b40ef046d28",
+    "svoned-native-readback-rcr-two-perturbed-v1.log": "1d89a5881f39a04bb2fb71b2160f7b132e26e89ba46350740dfa6a5c66442cb1",
+    "svoned-native-readback-rcr-two-same-v1.log": "f86c8f45918ae09713e7e6cd953412862d3fceac4233afd4671476b655b8422a",
+    "svoned-native-readback-resistance-baseline-v1.log": "0137bd69156828ce6ee38e1601db9f876257d1bc4fec91be1d3dbedf2cec34fe",
+    "svoned-native-readback-resistance-perturbed-v1.log": "35f4bab566e24ec82117019a5dd8c113a277ea569d389e69f7efa95bd3c8e676",
+    "svoned-native-readback-resistance-same-v1.log": "4a90ce98c424953eb18f32fdb52e08db5355313bf0bdaad008db66f4893ba3d7",
+    "svoned-native-rollback-artifacts-prerun.sha256": "ff557ba66be54f124703c602f378186e4f6b149a385e14961a7154c0ecef1416",
+    "svoned-native-rollback-input-v1.in": "1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3",
+    "svoned-native-rollback-plan-prerun.sha256": "c864d06b41dc12c375193a3ca7de0d60d2a219f6a2f63ad3eb719dd152c18f24",
+    "svoned-native-same-v1.log": "f45ade88e7f8322ccce213dacee6324dcb5f50d2bd6757dd23961df7c7e97b28"
+  },
+  "base_commit": "31c2b00417333c1207de8cc73cdef7cb3ba80a0a",
+  "library_sha256": "61fd368149a226d0efa74444eed7a615654c02d10c589511a9b5a9790e6d00c3",
+  "limitations": [
+    "One synthetic test and two controls do not prove the root cause or generalize to all upstream models.",
+    "The RCR convolution state exists outside the restored vector, but the test does not inspect or restore it directly.",
+    "Newton nonconvergence was detected from logs, not an independent residual check.",
+    "The experimental probe has no production memory-safety, process-isolation or clinical-use guarantee.",
+    "Raw inputs and logs remain in local validation and are identified by hashes."
+  ],
+  "probe_v1_sha256": "2e11394684ad59aa28930865625e95af965c83c446e5cc9229003d0520ebfc10",
+  "probe_v2_sha256": "0a14ef2ac2fab3ec0bacc0bf816a2d4a42239cb14b77d4aa64b08710c5707de4",
+  "repository_source_sha256": {
+    "README.md": "2b740172e1394cd37cb934fd9174c6f5d9f4eb7a286d1e901f4c267833dde20d",
+    "crates/hemo-coupling/native/svoned_interface_probe.cpp": "525481a3a31f25f184f2438854f786d8ce029b092c7de499ee902a7348de60eb",
+    "docs/implementation-status.md": "e61ad38e167494b1f370c2f5e1a30725028c05d5d7ea0bca9fbcd112b4856a4b",
+    "docs/svoned-native-rollback-plan.md": "3fef68e46cf9ca63497c42729f4f7ce5df10f39b7982906e8b3e92631aaf9317",
+    "scripts/audit_svoned_native_rollback.py": "906a170968e71737a2698f3db023f38b07de45e4ed4ce498af1b395f52806b0c",
+    "scripts/test_audit_svoned_native_rollback.py": "e67943b47c21d76f48bef2da5b8b1f0d5af7c1b3169d8845c0f113b3286f4f8f"
+  },
+  "results": {
+    "one-substep": {
+      "baseline_boundary_dyn_cm2": 53742.73502581565,
+      "comparisons": {
+        "perturbed": {
+          "boundary_dyn_cm2": 0.0,
+          "max_area_cm2": 0.0,
+          "max_flow_cm3_s": 0,
+          "passes": false
+        },
+        "same": {
+          "boundary_dyn_cm2": 0.0,
+          "max_area_cm2": 0.0,
+          "max_flow_cm3_s": 0,
+          "passes": false
+        }
+      },
+      "nonconvergence_counts": {
+        "baseline": 2,
+        "perturbed": 3,
+        "same": 3
+      },
+      "reset_readback_exact": true,
+      "saved_first_window_identical": true
+    },
+    "rcr-two": {
+      "baseline_boundary_dyn_cm2": 53700.49082738192,
+      "comparisons": {
+        "perturbed": {
+          "boundary_dyn_cm2": 55.18093241529277,
+          "max_area_cm2": 6.097348848044248e-09,
+          "max_flow_cm3_s": 8.439590963860155e-07,
+          "passes": false
+        },
+        "same": {
+          "boundary_dyn_cm2": 22.860783184434695,
+          "max_area_cm2": 2.526056919194275e-09,
+          "max_flow_cm3_s": 3.496434466399023e-07,
+          "passes": false
+        }
+      },
+      "nonconvergence_counts": {
+        "baseline": 0,
+        "perturbed": 0,
+        "same": 0
+      },
+      "reset_readback_exact": true,
+      "saved_first_window_identical": true
+    },
+    "resistance": {
+      "baseline_boundary_dyn_cm2": 54671.7126796488,
+      "comparisons": {
+        "perturbed": {
+          "boundary_dyn_cm2": 0.0,
+          "max_area_cm2": 0.0,
+          "max_flow_cm3_s": 0,
+          "passes": true
+        },
+        "same": {
+          "boundary_dyn_cm2": 0.0,
+          "max_area_cm2": 0.0,
+          "max_flow_cm3_s": 0,
+          "passes": true
+        }
+      },
+      "nonconvergence_counts": {
+        "baseline": 0,
+        "perturbed": 0,
+        "same": 0
+      },
+      "reset_readback_exact": true,
+      "saved_first_window_identical": true
+    }
+  },
+  "schema": "heart-svoned-native-rollback-v1",
+  "status": "rcr_rollback_failed_and_one_substep_nonconverged",
+  "upstream_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8",
+  "verification": {
+    "all_probe_processes_returned_zero": true,
+    "audit_exit_code": 1,
+    "audit_mutation_tests_passed": true,
+    "compiled_with_warnings_as_errors": true,
+    "format_check_passed": true
+  }
+}
