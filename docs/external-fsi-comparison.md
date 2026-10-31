@@ -1,5 +1,45 @@
 # Comparison with external FSI suites
 
+## Additional cardiac-suite reference: Ambit
+
+On 2026-10-31 we inspected [Ambit at commit
+`40dd344953ef2d546bd9b52f142f9f2de70dd47b`](https://github.com/marchirschvogel/ambit/tree/40dd344953ef2d546bd9b52f142f9f2de70dd47b).
+Ambit documents monolithic ALE FSI and monolithic coupling to 0D circulation;
+Heart's present FSI uses partitioned fixed-point iterations. This distinction
+is a reason to investigate solver architecture, not evidence that either
+approach is automatically correct or that a monolithic implementation alone
+will fix Heart's observed convergence or pressure-refinement failures.
+
+The pinned [arterial FSI–0D test](https://github.com/marchirschvogel/ambit/blob/40dd344953ef2d546bd9b52f142f9f2de70dd47b/tests/test_fsi_flow0d_p1p1_artseg_fluidgov_neumann_neumann.py)
+is a concrete comparison candidate: it uses a tetrahedral arterial segment,
+finite-strain solid, ALE fluid, a resistive 0D load, five executed time steps,
+and published point checks for displacement, velocity and pressure. Its
+stabilized equal-order P1/P1 fluid differs from Heart's P2/P1 fluid; its
+Sussman–Bathe volumetric energy differs from Heart's Miehe material. Its ALE
+boundary conditions, units, geometry, load and time integration must also be
+matched or their effects separated before interpreting differences. The
+published point values are regression checks, not continuum-accuracy or
+clinical validation.
+
+Ambit's separate [3D solid–0D chamber test](https://github.com/marchirschvogel/ambit/blob/40dd344953ef2d546bd9b52f142f9f2de70dd47b/tests/test_solid_flow0d_monodir_4elwindkesselLsZ_chamber.py)
+uses a volume-coupled hollow chamber and checks 0D outputs, providing a
+smaller next comparison once material and circuit equations are matched. Its
+[four-chamber 0D test](https://github.com/marchirschvogel/ambit/blob/40dd344953ef2d546bd9b52f142f9f2de70dd47b/tests/test_flow0d_0dheart_syspul.py)
+also specifies activation, valve laws, time stepping and a periodicity check;
+Heart's current closed-circulation service does not promise periodic
+convergence. These tests have not been run or reproduced in Heart. This host
+does not currently expose Docker, MPI, dolfinx or petsc4py on the checked
+paths; obtaining a runnable reference remains open.
+
+Priorities are to finish the in-progress independently audited pipe sequence,
+establish an apples-to-apples external case with documented units and matching
+initial/boundary conditions, then compare fields and conservation under mesh
+and time refinement. In parallel, evaluate a small monolithic coupled
+prototype against the existing partitioned method on the *same* case and
+acceptance gates. A synthetic activated cycle is useful for integration
+coverage, but does not replace either external comparison or cycle-to-cycle
+convergence checks.
+
 This is a feasibility review, not a cross-solver validation or a completed
 simulation. On 2026-10-31 we inspected
 [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14)
