@@ -309,6 +309,15 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
     let mut trace_runs = Vec::new();
     for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
+        let strategy = if scheme == TimeScheme::BackwardEuler {
+            tetra_p2_fsi::RelaxationStrategy::Multisecant {
+                depth: 4,
+                regularization: 1e-10,
+                step_limit: 5.0,
+            }
+        } else {
+            tetra_p2_fsi::RelaxationStrategy::Fixed
+        };
         let mut first_input = inputs();
         first_input.old_port_pressure_pa =
             (scheme == TimeScheme::Midpoint).then_some(zero_pressure.as_slice());
@@ -322,6 +331,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             first_input,
             Options {
                 time_scheme: scheme,
+                relaxation_strategy: strategy,
                 ..options
             },
             |observation| {
@@ -369,6 +379,7 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             next_input,
             Options {
                 time_scheme: scheme,
+                relaxation_strategy: strategy,
                 ..options
             },
             || false,
@@ -537,6 +548,21 @@ fn pressure_driven_two_way_steps_restart_and_reject_inconsistent_history() {
         tetra_p2_fsi::RelaxationStrategy::Aitken {
             minimum: 0.8,
             maximum: 0.9,
+        },
+        tetra_p2_fsi::RelaxationStrategy::Multisecant {
+            depth: 0,
+            regularization: 1e-10,
+            step_limit: 1.0,
+        },
+        tetra_p2_fsi::RelaxationStrategy::Multisecant {
+            depth: 4,
+            regularization: f64::NAN,
+            step_limit: 1.0,
+        },
+        tetra_p2_fsi::RelaxationStrategy::Multisecant {
+            depth: 4,
+            regularization: 1e-10,
+            step_limit: 0.0,
         },
     ] {
         assert!(matches!(
@@ -888,6 +914,43 @@ fn pressure_driven_two_way_steps_restart_and_reject_inconsistent_history() {
     );
     assert!(accelerated.diagnostics.endpoint_wall_velocity_mismatch_m_s < 1e-8);
     assert!(accelerated.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    let multisecant = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        input(),
+        Options {
+            relaxation_strategy: tetra_p2_fsi::RelaxationStrategy::Multisecant {
+                depth: 4,
+                regularization: 1e-10,
+                step_limit: 5.0,
+            },
+            ..options
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(multisecant.diagnostics.relaxation_updates > 0);
+    assert!(
+        multisecant
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(first.velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-6)
+    );
+    assert!(
+        multisecant
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .zip(first.solid().displacement_m().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-9)
+    );
+    assert!(multisecant.diagnostics.endpoint_wall_velocity_mismatch_m_s < 1e-8);
+    assert!(multisecant.diagnostics.energy.balance_residual_j.abs() < 1e-12);
     let sum_swept: f64 = first
         .boundary_exchange()
         .iter()

@@ -6,6 +6,8 @@
 //! momentum reaction, with selected shared nodes owned by the interface.
 //! Exact temporal energy conservation is not claimed. Failed steps leave
 //! both old states untouched.
+mod multisecant;
+
 use std::ptr;
 
 use hemo_core::{Error, Result};
@@ -579,7 +581,17 @@ pub(crate) fn check_midpoint_solver_moment(
 #[derive(Debug, Clone, Copy)]
 pub enum RelaxationStrategy {
     Fixed,
-    Aitken { minimum: f64, maximum: f64 },
+    Aitken {
+        minimum: f64,
+        maximum: f64,
+    },
+    /// Experimental regularized multisecant update with bounded history and
+    /// a componentwise step limit relative to the current residual.
+    Multisecant {
+        depth: usize,
+        regularization: f64,
+        step_limit: f64,
+    },
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -684,7 +696,8 @@ pub struct Diagnostics {
         serde(default, skip_serializing_if = "Option::is_none")
     )]
     pub pressure_iteration_change_pa: Option<f64>,
-    /// Number of fixed-point updates, and the factor used for the last one.
+    /// Number of fixed-point updates. For multisecant updates the factor is
+    /// the base under-relaxation, not the effective coefficient of the step.
     pub relaxation_updates: usize,
     pub last_relaxation_factor: Option<f64>,
     /// Number of updates using a finite, resolved Aitken estimate.
@@ -1163,6 +1176,7 @@ fn max_norm(v: &[[f64; 3]]) -> f64 {
 
 struct RelaxationState {
     previous: Option<Vec<[f64; 3]>>,
+    multisecant: multisecant::MultiSecant,
     factor: f64,
     updates: usize,
     aitken_updates: usize,
@@ -1171,6 +1185,7 @@ impl RelaxationState {
     fn new(factor: f64) -> Self {
         Self {
             previous: None,
+            multisecant: multisecant::MultiSecant::default(),
             factor,
             updates: 0,
             aitken_updates: 0,
@@ -1188,6 +1203,26 @@ impl RelaxationState {
         }
         if guess.len() != candidate.len() {
             return Err(Error::InvalidInput("FSI relaxation dimension"));
+        }
+        if let RelaxationStrategy::Multisecant {
+            depth,
+            regularization,
+            step_limit,
+        } = strategy
+        {
+            self.multisecant.advance(
+                guess,
+                candidate,
+                multisecant::Settings {
+                    beta: self.factor,
+                    depth,
+                    regularization,
+                    step_limit,
+                },
+                cancelled,
+            )?;
+            self.updates += 1;
+            return Ok(());
         }
         if let RelaxationStrategy::Aitken { minimum, maximum } = strategy {
             let mut current = Vec::with_capacity(guess.len());
@@ -1580,7 +1615,8 @@ pub struct IterationObservation<'a> {
     pub objective_corrected: Option<bool>,
     pub objective_correction_gain: Option<f64>,
     pub objective_mismatch_before_m_s: Option<f64>,
-    /// Factor before this iteration's relaxation update.
+    /// Factor before this iteration's relaxation update; for multisecant it
+    /// is the base under-relaxation, not the effective step coefficient.
     pub relaxation_factor: f64,
     pub check: IterationCheck,
 }
@@ -1741,6 +1777,17 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
                     || minimum > maximum
                     || options.relaxation < minimum
                     || options.relaxation > maximum
+            }
+            RelaxationStrategy::Multisecant {
+                depth,
+                regularization,
+                step_limit,
+            } => {
+                !(1..=8).contains(&depth)
+                    || !regularization.is_finite()
+                    || !(1e-14..=0.1).contains(&regularization)
+                    || !step_limit.is_finite()
+                    || !(0.1..=100.0).contains(&step_limit)
             }
         }
         || !options.absolute_displacement_tolerance_m.is_finite()

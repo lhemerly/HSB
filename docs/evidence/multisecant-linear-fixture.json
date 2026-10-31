@@ -1,0 +1,13 @@
+{
+  "base_relaxation": 0.02,
+  "clinical_validation": false,
+  "fixed_residual": 0.0496013972035,
+  "fsi_accuracy_validated": false,
+  "history_depth": 4,
+  "iterations": 8,
+  "multisecant_residual": 6.938893903907e-17,
+  "regularization": 1e-12,
+  "schema": "heart-multisecant-linear-fixture-v1",
+  "step_limit": 100.0,
+  "unit_log_sha256": "65ab5ba5958d1ad36c8c6205b2cea3a30b189b8d4dfe1b321078e2e30d1b0aea"
+}

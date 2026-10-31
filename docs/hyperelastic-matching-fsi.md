@@ -16,6 +16,8 @@ fixed-point iterates; callback side effects are not rolled back, and passing a
 kinematic check does not guarantee that the later acceptance checks pass.
 `trial_hyperelastic_step_inspected` also reports structural trial energy terms
 before their acceptance decision, without exposing or committing the candidate.
+The experimental [multisecant update](multisecant-fsi.md) is available for the
+same coupling loop; the finite-strain fixture tests its backward-Euler path.
 The caller must provide valid initial loads, select appropriate tolerances, and
 account for the nonlinear Newmark energy residual. This path does not yet
 support the objective-mortar, circulation or checkpoint workflows.
