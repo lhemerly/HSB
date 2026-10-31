@@ -48,5 +48,9 @@ guards. Source units, mesh/time refinement, upstream agreement and clinical
 accuracy remain unverified regardless of the outcome.
 
 The full-mesh [preflight](evidence/pipe-continuity-control-preflight.json)
-passed, and an existing output was rejected without modification. The new
-controls have not yet run.
+passed, and an existing output was rejected without modification. The archived
+fixed-wall [baseline continuity audit](evidence/pipe-continuity-baseline-audit.json)
+passed all 8,509 rows, with maximum row-to-limit ratio `0.787`. This differs
+from the observed moving-wall FSI failures; the cause is not yet established.
+The tight control has started ([run receipt](evidence/pipe-continuity-control-start.json)),
+and the gated control has not yet run.

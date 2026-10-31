@@ -1,0 +1,17 @@
+{
+  "baseline_continuity_sha256": "58008569eedb911bd555d2ebe6e75e1461e24e4d7fd7edd031d3e4adbe70040c",
+  "baseline_trace_sha256": "fd44ca9d99117dedbc8ed80812b12e4cadc8a2634c0f397dcaeeb6b3c7f9c3d6",
+  "binary_sha256": "124b090776a9a21bf64457359d53acdffe918236408e81a0fc1fcbe7a3755f51",
+  "frozen_manifest_sha256": "9e8000e8b3b03ae1e46a091ef87c686d89185b822a6f51b6486a87d2ef2013c4",
+  "inputs_sha256": {
+    "fluid-boundary-tags.json": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+    "fluid.vtu": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+    "solid-boundary-tags.json": "c91c96728ab572d667a03e4f4d2b9b9d869d21a8b96fea4a9488ce2aac399e07",
+    "solid.vtu": "ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e"
+  },
+  "schema": "heart-pipe-continuity-control-start-v1",
+  "scope": "fixed-wall controls only; physical units and external/clinical validation unverified",
+  "source_commit": "1096160938b758b8e9ccb307e9ea3c104eff5e5d",
+  "source_tree": "0433b51fa69b54b0c1c3407277917808a8b03627",
+  "status": "tight control running when recorded; gated control not started"
+}
