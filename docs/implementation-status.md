@@ -8,6 +8,9 @@ The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)
 and [filtered-history](filtered-multisecant.md) updates, and a P2 fluid
 [warm start](p2-warm-start.md), all checked on bounded synthetic fixtures.
+An experimental [single-step matching-interface circulation link](hyperelastic-circulation.md)
+adds transactional finite-strain pressure and volume exchange; managed
+finite-strain circulation runs, mortar and checkpoints remain open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

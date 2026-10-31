@@ -5,6 +5,7 @@
 //! circuit with a volume-preserving linear endpoint-flux approximation, or
 //! optionally as a constant average. Neither determines the true waveform.
 pub mod checkpoint;
+mod hyperelastic;
 mod midpoint_run;
 mod objective_run;
 use hemo_core::{Error, Result};
@@ -12,6 +13,7 @@ use hemo_geom::volume::TetrahedralMesh;
 use hemo_mechanics::dynamics;
 use hemo_solver_1d::network::{AdvanceBudget, NetworkAdvance};
 use hemo_solver_3d::tetra_p2::{self, Mode};
+pub use hyperelastic::{HyperelasticOld, HyperelasticTrial, trial_hyperelastic};
 pub use midpoint_run::{
     ObjectiveMidpointContinuationAttempt, ObjectiveMidpointContinuationObserved,
     ObjectiveMidpointRun, attempt_continue_objective_midpoint,

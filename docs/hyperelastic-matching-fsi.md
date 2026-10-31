@@ -21,8 +21,10 @@ same coupling loop; the finite-strain fixture tests its backward-Euler path.
 An opt-in [fluid warm start](p2-warm-start.md) is available for backward-Euler
 Stokes coupling and has bounded synthetic checks.
 The caller must provide valid initial loads, select appropriate tolerances, and
-account for the nonlinear Newmark energy residual. This path does not yet
-support the objective-mortar, circulation or checkpoint workflows.
+account for the nonlinear Newmark energy residual. A separate
+[single-step matching-interface circulation link](hyperelastic-circulation.md)
+is available. Finite-strain objective-mortar, managed circulation runs and
+checkpoint workflows remain open.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,

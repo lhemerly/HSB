@@ -16,6 +16,370 @@ use hemo_solver_1d::network::AdvanceBudget;
 use hemo_solver_3d::tetra_p2::{Mode, Model, Options as FluidOptions, TimeScheme};
 use std::cell::Cell;
 
+#[test]
+fn finite_strain_matching_fsi_circulation_advances_transactionally() {
+    use hemo_mechanics::hyperelastic::{
+        Material as FiniteMaterial, dynamics::DynamicBody as FiniteBody,
+    };
+    use tetra_p2_fsi_circulation::{HyperelasticOld, trial_hyperelastic};
+    let unit_fluid = grid(2, 0., 1.);
+    let unit_solid = grid(1, 1., 0.5);
+    let mapping = mappings(&unit_fluid, &unit_solid);
+    let fluid = scaled(&unit_fluid, 0.001);
+    let solid = scaled(&unit_solid, 0.001);
+    let interface = SurfaceMotion::new(&fluid, &solid, &mapping, 1e-12, 0.99, || false).unwrap();
+    let fixed: Vec<_> = solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 0.0015)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let body = FiniteBody::new(
+        &solid,
+        FiniteMaterial {
+            young_modulus_pa: 1e6,
+            poisson_ratio: 0.3,
+        },
+        1060.,
+        &fixed,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let solid_zero = vec![[0.; 3]; solid.vertices_m().len()];
+    let old_solid = body
+        .initial_state(&solid_zero, &solid_zero, &solid_zero, || false)
+        .unwrap();
+    let groups: Vec<Vec<usize>> = [0., 0.001]
+        .into_iter()
+        .map(|x| {
+            fluid
+                .boundary_faces()
+                .iter()
+                .enumerate()
+                .filter_map(|(i, f)| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| (fluid.vertices_m()[v as usize].x - x).abs() < 1e-15)
+                        .then_some(i)
+                })
+                .collect()
+        })
+        .collect();
+    let selected: Vec<_> = groups.iter().flatten().copied().collect();
+    let model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1060.,
+            dynamic_viscosity_pa_s: 0.004,
+            absolute_boundary_flux_tolerance_m3_s: 1e-18,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&selected, || false)
+    .unwrap();
+    let zero = vec![[0.; 3]; model.nodes_m().len()];
+    let old_fluid = model
+        .initialize_with_momentum_residual(&zero, &vec![0.; fluid.vertices_m().len()], &zero, 0.)
+        .unwrap();
+    let circulation = common::passive([0., 0.], 0.0001, false);
+    let initial_volumes = circulation.volumes_m3().to_vec();
+    let face_pressure = vec![0.; selected.len()];
+    let fluid_delta = vec![[0.; 3]; fluid.vertices_m().len()];
+    let inputs = Inputs {
+        dt_s: 0.0001,
+        fluid_mode: Mode::Stokes,
+        other_fluid_increment_m: &fluid_delta,
+        fluid_body_force_n_m3: &zero,
+        port_traction_offsets: None,
+        old_external_solid_force_n: &solid_zero,
+        new_external_solid_force_n: &solid_zero,
+    };
+    let options = Options {
+        ports: groups
+            .iter()
+            .enumerate()
+            .map(|(i, f)| Port {
+                faces: f.clone(),
+                compartment: i,
+            })
+            .collect(),
+        coupling: Limits {
+            probe_pressure_pa: 0.1,
+            pressure_tolerance_pa: 1e-5,
+            volume_tolerance_m3: 1e-18,
+            ..Default::default()
+        },
+        fsi: tetra_p2_fsi::Options {
+            maximum_iterations: 25,
+            absolute_displacement_tolerance_m: 1e-14,
+            absolute_interface_velocity_tolerance_m_s: 1e-9,
+            ..Default::default()
+        },
+        maximum_fsi_evaluations: 16,
+        ..Default::default()
+    };
+    let budget = AdvanceBudget {
+        maximum_steps: 10000,
+        maximum_attempts: 20000,
+    };
+    let old = HyperelasticOld {
+        interface: &interface,
+        fluid: &old_fluid,
+        solid: &old_solid,
+        circulation: &circulation,
+        face_pressure_pa: &face_pressure,
+    };
+    assert!(matches!(
+        trial_hyperelastic(old, inputs, &options, budget, || true),
+        Err(Error::Cancelled)
+    ));
+    let mut bad_pressures = face_pressure.clone();
+    bad_pressures[0] = 1.;
+    assert!(matches!(
+        trial_hyperelastic(
+            HyperelasticOld {
+                face_pressure_pa: &bad_pressures,
+                ..old
+            },
+            inputs,
+            &options,
+            budget,
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI circulation prior pressure mismatch"
+        ))
+    ));
+    let mut bad_work = options.clone();
+    bad_work.maximum_total_sparse_work = 1;
+    assert!(matches!(
+        trial_hyperelastic(old, inputs, &bad_work, budget, || false),
+        Err(Error::ResourceLimit("FSI circulation admitted work"))
+    ));
+    let trial = trial_hyperelastic(old, inputs, &options, budget, || false).unwrap();
+    assert!(trial.maximum_pressure_residual_pa <= options.coupling.pressure_tolerance_pa);
+    assert!(trial.total_volume_change_m3.abs() <= options.coupling.volume_tolerance_m3);
+    assert!(trial.circuit_source_residual_m3.abs() <= options.coupling.volume_tolerance_m3);
+    assert_eq!(trial.fsi_evaluations, trial.network_evaluations);
+    assert!(trial.network.steps > 0 && trial.fsi_evaluations > 1);
+    assert!(
+        trial
+            .port_relative_volumes_m3
+            .iter()
+            .any(|v| v.abs() > 1e-18)
+    );
+    for (port, group) in groups.iter().enumerate() {
+        let volume: f64 = group
+            .iter()
+            .map(|&f| trial.fsi().boundary_exchange()[f].relative_volume_m3)
+            .sum();
+        assert!((volume - trial.port_relative_volumes_m3[port]).abs() < 1e-23);
+        let mean = 0.5 * (trial.port_source_start_m3_s[port] + trial.port_source_end_m3_s[port]);
+        assert!((mean * inputs.dt_s - volume).abs() < 1e-27);
+        let mut change = 0.;
+        for &face in group {
+            let exchange = trial.fsi().boundary_exchange()[face];
+            let face_flux = |mesh: &TetrahedralMesh, velocity: &[[f64; 3]]| {
+                let f = &mesh.boundary_faces()[face];
+                f.vertices()
+                    .iter()
+                    .map(|&v| {
+                        velocity[v as usize]
+                            .iter()
+                            .zip(f.outward_normal())
+                            .map(|(u, n)| u * n)
+                            .sum::<f64>()
+                    })
+                    .sum::<f64>()
+                    * f.area_m2()
+                    / 3.
+            };
+            change += exchange.endpoint_fluid_flux_m3_s
+                - face_flux(
+                    trial.fsi().endpoint_mesh(),
+                    trial.fsi().endpoint_mesh_velocity_m_s(),
+                )
+                - exchange.initial_fluid_flux_m3_s
+                + face_flux(&fluid, trial.fsi().initial_mesh_velocity_m_s());
+        }
+        assert!(
+            (trial.port_source_end_m3_s[port] - trial.port_source_start_m3_s[port] - change).abs()
+                < 1e-22
+        );
+        assert!(
+            (trial.circulation().pressures().unwrap()[port].value - trial.port_pressures_pa[port])
+                .abs()
+                <= options.coupling.pressure_tolerance_pa
+        );
+    }
+    let matched_pressures: Vec<_> = model
+        .traction_faces()
+        .iter()
+        .map(|face| {
+            let port = groups.iter().position(|g| g.contains(face)).unwrap();
+            trial.port_pressures_pa[port]
+        })
+        .collect();
+    let replay = tetra_p2_fsi::trial_hyperelastic_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        inputs.dt_s,
+        tetra_p2_fsi::Inputs {
+            fluid_mode: inputs.fluid_mode,
+            other_fluid_increment_m: &fluid_delta,
+            fluid_body_force_n_m3: &zero,
+            port_pressure_pa: &matched_pressures,
+            old_port_pressure_pa: Some(&face_pressure),
+            port_traction_offsets: None,
+            old_external_solid_force_n: &solid_zero,
+            new_external_solid_force_n: &solid_zero,
+        },
+        options.fsi,
+        || false,
+    )
+    .unwrap();
+    assert!(
+        replay
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(trial.fsi().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-12)
+    );
+    assert!(
+        replay
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .zip(trial.fsi().solid().displacement_m().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-15)
+    );
+    {
+        use hemo_core::{
+            Time, Volume,
+            uom::si::{time::second, volume::cubic_meter},
+        };
+        use hemo_solver_1d::dynamics::BoundaryDynamics;
+        let mut network = common::network(16, false, Default::default());
+        let circuit = hemo_coupling::CircuitBoundary::new(
+            &network,
+            circulation.circuit().clone(),
+            &circulation
+                .volumes_m3()
+                .iter()
+                .map(|v| Volume::new::<cubic_meter>(*v))
+                .collect::<Vec<_>>(),
+            vec![
+                hemo_coupling::PortConnection {
+                    network_node: 0,
+                    compartment: 0,
+                    vessel_to_compartment: common::resistance(0.2),
+                    compartment_to_vessel: common::resistance(0.01),
+                },
+                hemo_coupling::PortConnection {
+                    network_node: 1,
+                    compartment: 1,
+                    vessel_to_compartment: common::resistance(0.1),
+                    compartment_to_vessel: common::resistance(0.4),
+                },
+            ],
+            Time::new::<second>(inputs.dt_s),
+        )
+        .unwrap();
+        let mut independent = IndependentSources {
+            circuit,
+            sources: [
+                trial.port_relative_volumes_m3[0] / inputs.dt_s,
+                trial.port_relative_volumes_m3[1] / inputs.dt_s,
+            ],
+            changes: [
+                trial.port_source_end_m3_s[0] - trial.port_source_start_m3_s[0],
+                trial.port_source_end_m3_s[1] - trial.port_source_start_m3_s[1],
+            ],
+            start: circulation.time_seconds(),
+            dt: inputs.dt_s,
+        };
+        network
+            .advance_coupled_bounded(
+                Time::new::<second>(inputs.dt_s),
+                &mut independent,
+                || Ok(()),
+                budget,
+            )
+            .unwrap();
+        assert!(
+            independent
+                .state()
+                .iter()
+                .zip(trial.circulation().volumes_m3())
+                .all(|(a, b)| (a - b).abs() < 1e-16)
+        );
+        for (a, b) in network.segments()[0]
+            .vessel()
+            .cells()
+            .zip(trial.circulation().network().segments()[0].vessel().cells())
+        {
+            assert!(
+                (a.area.value - b.area.value).abs() < 1e-16
+                    && (a.flow.value - b.flow.value).abs() < 1e-16
+            );
+        }
+    }
+    let alternate = Options {
+        source_profile: SourceProfile::Constant,
+        fsi: tetra_p2_fsi::Options {
+            time_scheme: TimeScheme::Midpoint,
+            ..options.fsi
+        },
+        ..options.clone()
+    };
+    let midpoint = trial_hyperelastic(old, inputs, &alternate, budget, || false).unwrap();
+    for i in 0..groups.len() {
+        assert_eq!(
+            midpoint.port_source_start_m3_s[i],
+            midpoint.port_source_end_m3_s[i]
+        );
+        assert!(
+            (midpoint.port_source_start_m3_s[i] * inputs.dt_s
+                - midpoint.port_relative_volumes_m3[i])
+                .abs()
+                < 1e-27
+        );
+    }
+    assert_eq!(circulation.volumes_m3(), initial_volumes);
+    assert_eq!(old_fluid.time_s(), 0.);
+    assert_eq!(old_solid.time_s(), 0.);
+    assert_eq!(old_fluid.velocity_m_s(), zero);
+    assert_eq!(old_solid.displacement_m(), solid_zero);
+    let (first, next_circulation) = trial.commit();
+    let next_model = first.endpoint_model(|| false).unwrap();
+    let next_fluid = first.bind_fluid(&next_model).unwrap();
+    let next = trial_hyperelastic(
+        HyperelasticOld {
+            interface: &interface,
+            fluid: &next_fluid,
+            solid: first.solid(),
+            circulation: &next_circulation,
+            face_pressure_pa: &matched_pressures,
+        },
+        inputs,
+        &options,
+        budget,
+        || false,
+    )
+    .unwrap();
+    assert!((next.fsi().solid().time_s() - 2. * inputs.dt_s).abs() < 1e-15);
+    assert!((next.circulation().time_seconds() - 2. * inputs.dt_s).abs() < 1e-15);
+    assert!(next.total_volume_change_m3.abs() <= options.coupling.volume_tolerance_m3);
+}
+
 #[derive(Clone)]
 struct IndependentSources {
     circuit: hemo_coupling::CircuitBoundary,
