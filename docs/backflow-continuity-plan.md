@@ -46,6 +46,17 @@ The reference run will use this release binary SHA-256:
 The source-file hashes and input-mesh hashes are recorded in the
 [predeclared receipt](evidence/backflow-continuity-predeclared.json).
 
+## Observed timeout
+
+The 7,200-second run ended with timeout exit code `124` before accepting its
+first step. Its final completed coupling iteration was 29, with displacement
+change `2.8893e-8` against the declared `1e-9` limit. The output directory
+contains no saved step or sequence manifest, so there is no accepted state to
+audit independently. The [timeout record](evidence/backflow-continuity-timeout.json)
+pins the binary, log, exit code and predeclared protocol. The 80-iteration
+limit was not reached; this result does not show that the configuration can
+never converge, and it does not establish an FSI solution or accuracy.
+
 ## Reproduction
 
 After preparing the inputs using the [conversion guide](svmultiphysics-pipe-conversion.md):

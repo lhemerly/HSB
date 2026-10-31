@@ -1,0 +1,23 @@
+{
+  "binary_sha256": "6288a4e1f6f20e225654fd0f5c019eb3556f256b5b73ffb1c9c716fa80d54219",
+  "displacement_tolerance": 1e-09,
+  "exit_code": 124,
+  "exit_code_sha256": "ca2ebdf97d7469496b1f4b78958f9dc8447efdcb623953fee7b6996b762f6fff",
+  "last_completed_iteration": 29,
+  "last_displacement": 2.889291956e-08,
+  "last_logged_step": 1,
+  "launch_receipt_sha256": "097eabfa592ca5861a4b27cbe396e26d0108e6fc85db7b2fca84e4537a4416aa",
+  "log_sha256": "1e9bde595e348abe3b5270c3ab1b7edb6b444a0c2eeeef946a9ebc68c5853b83",
+  "observations": [
+    "The timeout interrupted the first step before acceptance.",
+    "No saved step or sequence manifest exists; independent physics audit is unavailable.",
+    "The iteration limit was not reached; this observation does not prove that the configuration can never converge."
+  ],
+  "predeclared_receipt_sha256": "ddf75eead964dae2e9aac5b47c26c99cbda5d5b0a150b7918f2d8c17748303d4",
+  "saved_step_files": 0,
+  "schema": "heart-backflow-continuity-timeout-v1",
+  "scope": "bounded nonlinear backflow FSI experiment; no accepted step or clinical result",
+  "status": "timeout",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "timeout_seconds": 7200
+}

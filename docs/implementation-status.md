@@ -40,6 +40,10 @@ runs caller-supplied standalone circuits in a resource-bounded subprocess and
 records input and output provenance. Two synthetic regression checks pass;
 it is not integrated with Heart's service, patient-data lifecycle or coupled
 solvers, and caller-declared units are not validated or converted.
+The separate [native interface experiment](svzerod-native-interface-plan.md)
+built upstream source and reproduced one RCR trial after restoring state,
+derivative and input parameters. Two committed windows agree with an analytic
+RCR reference. ABI, lifecycle, broader rollback and Heart coupling remain open.
 The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle-plan.md)
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the
