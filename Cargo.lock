@@ -1972,6 +1972,8 @@ dependencies = [
  "gltf",
  "hemo-core",
  "hemo-geom",
+ "hemo-solver-1d",
+ "hemo-twin-state",
  "jpeg-decoder",
  "jpeg-encoder",
  "nalgebra",

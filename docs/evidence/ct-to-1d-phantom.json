@@ -1,0 +1,77 @@
+{
+  "base_commit": "f1a0a8bdfa15712d08d358f83d6efda0759581dc",
+  "checks": {
+    "clippy": "passed with collapsible_if, needless_range_loop, manual_is_multiple_of allowed",
+    "explicit_gate_rerun": "failed as expected; not a pass",
+    "first_numerical_run": "failed prospective refinement gate; subsequent diagnostic run retained identical failure",
+    "fmt": "passed",
+    "full_io": "passed with 1 documented known-failure test ignored",
+    "initial_attempt": "compile failed for missing traits; fixed before numerical run",
+    "minimum_rust_1_88": "targeted functional integration passed"
+  },
+  "limitations": [
+    "The phantom uses integer intensities, fixed slice spacing, simple geometry and a manually specified centerline and section plane.",
+    "Three in-plane resolutions do not establish convergence or identify the cause of nonmonotonic error.",
+    "Threshold sensitivity here is not a patient-level uncertainty distribution or accuracy evaluation.",
+    "Wall properties, reference pressure and boundary conditions are invented; the service defaults remain unchanged.",
+    "Data provenance, acquisition phase, patient data, independent anatomical/physiological measurements and medical validation remain open."
+  ],
+  "local_log_sha256": {
+    "ct-to-1d-clippy-v1.log": "5a817e26e439ed7faaf2ae9a20e693ddf7c4ccfbd13ec328a89c9bcd4f158446",
+    "ct-to-1d-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ct-to-1d-io-full-v1.log": "8aab6b04e524450919f795ccbffedb9c1b0e05197cbc84866885688df78c445c",
+    "ct-to-1d-msrv-v1.log": "1bd9ef4a42da847143951661ebab434686feb7bd6190a97ed4c537a2134fafa8",
+    "ct-to-1d-phantom-plan-prerun.sha256": "412da68ce7dd6138318499b628e6986327e0a6db0d6690202f93b446891ec210",
+    "ct-to-1d-phantom-v1.log": "08534a95f129ef3dcd86df2e6c3c773c1921910edba6994dae16d53912aeada2",
+    "ct-to-1d-phantom-v2.log": "d38e95b81b40300c3b020cac4295c3b8f68239ab1df3f97d91c87449ad1eb363",
+    "ct-to-1d-phantom-v3.log": "a4364571afb93c8dffecaf570184f7aa1a4f220dee3b120e19a78ce988503d8d",
+    "ct-to-1d-refinement-gate-v1.log": "7d80501de300c44ea0aef49f1298825c53e381e1b74eb3499091d5a80c3b305e"
+  },
+  "plan_prerun_sha256": "10818e0aabf07b2712d9a532222e34051451a5fdc4ba62ed49c7ce29dd8c1a16",
+  "plan_reconstruction": "Content preceding observed-results heading, excluding its preceding newline.",
+  "scope": "Synthetic CT-to-1D integration and segmentation sensitivity; not an independent anatomical, physiological or clinical validation.",
+  "source_sha256": {
+    "Cargo.lock": "2d26d334381750a0a3348e47e0a090cbc6d2e5b1aa82ae0130fe748ad3a5c758",
+    "README.md": "a1a1e96bbeed50b7c38648eb608bc47288552066b4c5d125fa4dfece64e9cccd",
+    "crates/hemo-io/Cargo.toml": "cf0f1863b6af2dbfaf2b2558f85f06884eca547b70af0ddd5f88338a18e74a60",
+    "crates/hemo-io/tests/dicom.rs": "c2095c3cca77efe6f0469d895b05b4bde24f7c70cb3ec2d8433aab2020e1ff62",
+    "docs/ct-to-1d-phantom-plan.md": "a197fe8f75b3a19208908eb321464cbf9659be25bd4ab1afda2dacb4984beb45",
+    "docs/implementation-status.md": "f1afbd8f03ed251f5fb7a385388eebc6bb63ab442c95af6bd25958f6c6b41c7d"
+  },
+  "synthetic_results": {
+    "continuous_ideal_m2": [
+      1.4137166941154069e-05,
+      1.0602875205865552e-05
+    ],
+    "fine_inlet_pressures_pa": [
+      10059.794326901056,
+      10073.745863883563
+    ],
+    "functional_path": "passed, including tube reference-area equality, source/plane record, fixed pulse and conservation",
+    "gate_handling": "explicitly retained ignored-by-default test, rerun independently with --ignored",
+    "refinement_gate": "failed: threshold 225 fine absolute error exceeds coarse absolute error",
+    "section_areas_m2": [
+      [
+        1.368749999999999e-05,
+        1.0687499999999989e-05
+      ],
+      [
+        1.3796875000000015e-05,
+        1.0671875000000002e-05
+      ],
+      [
+        1.4011718749999991e-05,
+        1.0699218749999992e-05
+      ]
+    ],
+    "spacing_mm": [
+      0.5,
+      0.25,
+      0.125
+    ],
+    "thresholds": [
+      200,
+      225
+    ]
+  }
+}

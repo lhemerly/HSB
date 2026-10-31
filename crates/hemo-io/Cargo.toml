@@ -18,6 +18,8 @@ roxmltree = "0.21"
 jpeg-decoder = { version = "0.3", default-features = false }
 
 [dev-dependencies]
+hemo-twin-state.workspace = true
+hemo-solver-1d.workspace = true
 gltf = { version = "1.4", default-features = false, features = ["utils", "extras"] }
 vtkio = "0.6.3"
 dicom-object = "0.10"
