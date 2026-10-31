@@ -42,8 +42,8 @@ endpoint L2 errors were:
 
 Voltage error reduction factors are approximately 2.60 and 3.08. The observed
 rates for this combined sequence are below two, so the result does not yet
-establish the expected asymptotic convergence order. Separate spatial and
-temporal studies and finer meshes remain open. A separate Python check
+establish the expected asymptotic convergence order. A [follow-up separated study](fda-monodomain-refinement-plan.md#observed-results)
+examines fixed-time-step spatial and fixed-mesh temporal refinements. A separate Python check
 substitutes the exact solution and its analytic derivatives into the PDE and
 cell equations at four points; its largest absolute residual was 8.882e-16.
 That algebraic check is not a numerical convergence test. Run the expensive
@@ -54,8 +54,8 @@ cargo test -p hemo-electrophysiology --release fda_three_dimensional_monodomain_
 python3 scripts/check_fda_monodomain_3d_exact.py
 ```
 
-The [verification receipt](evidence/fda-monodomain-3d.json) records source,
-commands and test-log hashes. The PDE solver is Heart's existing mass-lumped P1 diffusion path; ionic
+The [verification receipt](evidence/fda-monodomain-3d.json) records the
+historical source, commands and test-log hashes for the original run. The PDE solver is Heart's existing mass-lumped P1 diffusion path; ionic
 variables and reaction coupling are supplied by the test harness, not a
 production ionic-model interface. This single artificial verification case
 is not a cardiac propagation benchmark, external solver comparison, patient

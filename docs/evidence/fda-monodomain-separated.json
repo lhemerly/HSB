@@ -1,0 +1,50 @@
+{
+  "base_commit": "76640888ced1b2a8866307210f1156bc4dc40bfc",
+  "commands": {
+    "clippy": "cargo clippy -p hemo-electrophysiology --all-targets --locked -- -D warnings -A clippy::needless_range_loop -A clippy::collapsible_if (passed with existing dependency lint categories suppressed)",
+    "default_tests": "cargo test -p hemo-electrophysiology --locked (12 passed, 2 explicitly ignored)",
+    "format": "cargo fmt --all -- --check (passed)",
+    "original": "cargo test -p hemo-electrophysiology --release fda_three_dimensional_monodomain_exact_solution --locked -- --ignored --nocapture (passed)",
+    "separated": "cargo test -p hemo-electrophysiology --release fda_three_dimensional_separate_refinement --locked -- --ignored --nocapture (passed on rustc 1.95.0 and +1.88.0)"
+  },
+  "gates": {
+    "temporal_difference_ratios_finest_two": {
+      "V": [
+        2.006741613,
+        2.00336003
+      ],
+      "u1": [
+        1.991726156,
+        1.995847995
+      ],
+      "u2": [
+        2.001940978,
+        2.000969793
+      ]
+    },
+    "temporal_range": "all ratios between 1.8 and 2.2 (passed)",
+    "voltage_observed_order_finest": "1.8994155621768132 >= 1.8 (passed)"
+  },
+  "limits": [
+    "fixed nonzero time step may contaminate spatial errors",
+    "rates are finite-resolution nodal mass-lumped metrics, not proof of limiting asymptotic order",
+    "ionic variables implemented in harness, not a physiological or native production cell model",
+    "not an independent solver comparison or clinical validation"
+  ],
+  "log_sha256": {
+    "clippy_all_targets": "db190d0b237d9fcb06dddbd4167a4c9cd23b8f1d641cf10847f21d97ea259f79",
+    "ordinary_ep_tests": "35f4461f59838c5b2eba548aeecf9f6a86b67269c726de9b7724d6a29f93f9c9",
+    "original_refinement_regression": "e88b416b0b6ac508fd3c44616f725e4e4dc85977a2f6e36159ea2da49902e78c",
+    "separated_1_88": "5f5bcda61b05d62cd102cda28934a3271f0308b6cb3b5d3d2f6880016ac1e26f",
+    "separated_1_95": "f618ec0db38be4714ff011ba88b253765fac2577f123873362f39aef34781668"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "scope": "FDA non-physiological 3D monodomain with a test-harness cell model; fixed-step space and fixed-mesh time refinement; no clinical or independent solver validation",
+  "source_sha256": {
+    "Cargo.lock": "018e1081fc979a28f1067e14d098179841651f1fcd952f1538e82b9c6c6df68c",
+    "crates/hemo-electrophysiology/src/lib.rs": "a6d1138880398a5e9ef7fb21223fc1cb66f013922399136ad3852ff02041c546",
+    "crates/hemo-electrophysiology/tests/research.rs": "bed7998e21f10bab8d7ae0cf7cca8123061c642a122eda711430977c9e71912f",
+    "docs/fda-monodomain-refinement-plan.md": "40cc7d3144b34d628950d77c7bb9aaa6d649aac1b2788f7e37983b75fdc4f974",
+    "scripts/check_fda_monodomain_3d_exact.py": "7402001a3eb674e215f6255ca5d3aac32e5e9c4e1d0c955a5800d0ead04d8906"
+  }
+}

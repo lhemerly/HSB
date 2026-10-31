@@ -451,81 +451,94 @@ fn cube(n: usize) -> TetrahedralMesh {
     TetrahedralMesh::new(points, cells, Default::default(), || false).unwrap()
 }
 
+// Shared experimental harness. The cell variables are advanced externally to
+// the electrical model and are not a production ionic-model implementation.
+fn solve_fda_3d(n: usize, steps: usize) -> ([f64; 3], Vec<[f64; 3]>, Vec<f64>) {
+    use std::f64::consts::PI;
+    let mesh = cube(n);
+    let scale = 1. / (6. * PI * PI);
+    let tensor = DiffusionTensor {
+        tensor_m2_s: [
+            [1.1 * scale, 0., 0.],
+            [0., 1.2 * scale, 0.],
+            [0., 0., 0.3 * scale],
+        ],
+    };
+    let model = Model::new_with_tensors(
+        &mesh,
+        &vec![tensor; mesh.cells().len()],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let f: Vec<_> = mesh
+        .vertices_m()
+        .iter()
+        .map(|p| (PI * p.x).cos() * (2. * PI * p.y).cos() * (3. * PI * p.z).cos())
+        .collect();
+    let g: Vec<_> = mesh
+        .vertices_m()
+        .iter()
+        .map(|p| 1. + p.x * p.y.powi(2) * p.z.powi(3))
+        .collect();
+    let mut u1: Vec<_> = f.iter().zip(&g).map(|(f, g)| f + g).collect();
+    let mut u2: Vec<_> = g.iter().map(|g| 1. / g.sqrt()).collect();
+    let zeros = vec![0.; f.len()];
+    let mut state = model.initial_state(&f, &zeros, 2.).unwrap();
+    let final_time = 0.05;
+    let dt = final_time / steps as f64;
+    assert!(dt <= model.diffusion_step_limit_s());
+    let mut ionic_rate = vec![0.; f.len()];
+    let mut next_u1 = u1.clone();
+    let mut next_u2 = u2.clone();
+    for _ in 0..steps {
+        for i in 0..f.len() {
+            let v = state.voltage()[i];
+            let gap = u1[i] - v;
+            let u2_squared = u2[i] * u2[i];
+            // -I_ion/Cm with u3 = 0 and beta/(chi*Cm) = -8.6/6.
+            ionic_rate[i] = 0.5 * gap * u2_squared * v + (8.6 / 6.) * v;
+            next_u1[i] = u1[i] + dt * (gap * gap * u2_squared + 0.5 * gap * u2_squared * v);
+            next_u2[i] = u2[i] - dt * gap * u2_squared * u2[i];
+        }
+        let next = model.step(&state, dt, &ionic_rate, || false).unwrap();
+        std::mem::swap(&mut u1, &mut next_u1);
+        std::mem::swap(&mut u2, &mut next_u2);
+        state = next;
+    }
+    let root_t = (1. + final_time).sqrt();
+    let mut error = [0.; 3];
+    for i in 0..f.len() {
+        let exact = [
+            root_t * f[i],
+            (1. + final_time) * g[i] + root_t * f[i],
+            1. / ((1. + final_time) * g[i].sqrt()),
+        ];
+        let actual = [state.voltage()[i], u1[i], u2[i]];
+        for j in 0..3 {
+            error[j] += model.lumped_volumes_m3()[i] * (actual[j] - exact[j]).powi(2);
+        }
+    }
+    let fields = (0..f.len())
+        .map(|i| [state.voltage()[i], u1[i], u2[i]])
+        .collect();
+    (
+        error.map(f64::sqrt),
+        fields,
+        model.lumped_volumes_m3().to_vec(),
+    )
+}
+
 // Run explicitly in release mode: see docs/fda-monodomain-3d-plan.md.
 #[test]
 #[ignore = "3D convergence study; run explicitly in release mode"]
 fn fda_three_dimensional_monodomain_exact_solution() {
-    use std::f64::consts::PI;
-    let solve = |n: usize| {
-        let mesh = cube(n);
-        let scale = 1. / (6. * PI * PI);
-        let tensor = DiffusionTensor {
-            tensor_m2_s: [
-                [1.1 * scale, 0., 0.],
-                [0., 1.2 * scale, 0.],
-                [0., 0., 0.3 * scale],
-            ],
-        };
-        let model = Model::new_with_tensors(
-            &mesh,
-            &vec![tensor; mesh.cells().len()],
-            None,
-            Default::default(),
-            || false,
-        )
-        .unwrap();
-        let f: Vec<_> = mesh
-            .vertices_m()
-            .iter()
-            .map(|p| (PI * p.x).cos() * (2. * PI * p.y).cos() * (3. * PI * p.z).cos())
-            .collect();
-        let g: Vec<_> = mesh
-            .vertices_m()
-            .iter()
-            .map(|p| 1. + p.x * p.y.powi(2) * p.z.powi(3))
-            .collect();
-        let mut u1: Vec<_> = f.iter().zip(&g).map(|(f, g)| f + g).collect();
-        let mut u2: Vec<_> = g.iter().map(|g| 1. / g.sqrt()).collect();
-        let zeros = vec![0.; f.len()];
-        let mut state = model.initial_state(&f, &zeros, 2.).unwrap();
-        let final_time = 0.05;
-        let steps = n * n;
-        let dt = final_time / steps as f64;
-        assert!(dt <= model.diffusion_step_limit_s());
-        let mut ionic_rate = vec![0.; f.len()];
-        let mut next_u1 = u1.clone();
-        let mut next_u2 = u2.clone();
-        for _ in 0..steps {
-            for i in 0..f.len() {
-                let v = state.voltage()[i];
-                let gap = u1[i] - v;
-                let u2_squared = u2[i] * u2[i];
-                // -I_ion/Cm with u3 = 0 and beta/(chi*Cm) = -8.6/6.
-                ionic_rate[i] = 0.5 * gap * u2_squared * v + (8.6 / 6.) * v;
-                next_u1[i] = u1[i] + dt * (gap * gap * u2_squared + 0.5 * gap * u2_squared * v);
-                next_u2[i] = u2[i] - dt * gap * u2_squared * u2[i];
-            }
-            let next = model.step(&state, dt, &ionic_rate, || false).unwrap();
-            std::mem::swap(&mut u1, &mut next_u1);
-            std::mem::swap(&mut u2, &mut next_u2);
-            state = next;
-        }
-        let root_t = (1. + final_time).sqrt();
-        let mut error = [0.; 3];
-        for i in 0..f.len() {
-            let exact = [
-                root_t * f[i],
-                (1. + final_time) * g[i] + root_t * f[i],
-                1. / ((1. + final_time) * g[i].sqrt()),
-            ];
-            let actual = [state.voltage()[i], u1[i], u2[i]];
-            for j in 0..3 {
-                error[j] += model.lumped_volumes_m3()[i] * (actual[j] - exact[j]).powi(2);
-            }
-        }
-        error.map(f64::sqrt)
-    };
-    let errors = [solve(6), solve(12), solve(24)];
+    let errors = [
+        solve_fda_3d(6, 36).0,
+        solve_fda_3d(12, 144).0,
+        solve_fda_3d(24, 576).0,
+    ];
     for (n, error) in [6, 12, 24].iter().zip(errors) {
         eprintln!(
             "FDA 3D n={n} V={:.12e} u1={:.12e} u2={:.12e}",
@@ -542,6 +555,77 @@ fn fda_three_dimensional_monodomain_exact_solution() {
             errors[2][i] < 0.6 * errors[1][i],
             "component={i} errors={errors:?}"
         );
+    }
+}
+
+// See docs/fda-monodomain-refinement-plan.md for prespecified gates.
+#[test]
+#[ignore = "separate 3D space/time convergence study; run in release mode"]
+fn fda_three_dimensional_separate_refinement() {
+    fn difference(a: &[[f64; 3]], b: &[[f64; 3]], mass: &[f64]) -> [f64; 3] {
+        assert_eq!(a.len(), b.len());
+        assert_eq!(a.len(), mass.len());
+        let mut result = [0.; 3];
+        for ((a, b), m) in a.iter().zip(b).zip(mass) {
+            for j in 0..3 {
+                result[j] += m * (a[j] - b[j]).powi(2);
+            }
+        }
+        result.map(f64::sqrt)
+    }
+    let times: Vec<_> = [36, 72, 144, 288, 576]
+        .iter()
+        .map(|&steps| solve_fda_3d(12, steps))
+        .collect();
+    let delta: Vec<_> = times
+        .windows(2)
+        .map(|w| difference(&w[0].1, &w[1].1, &w[0].2))
+        .collect();
+    for (label, d) in ["36-72", "72-144", "144-288", "288-576"].iter().zip(&delta) {
+        eprintln!(
+            "FDA temporal {label}: V={:.12e} u1={:.12e} u2={:.12e}",
+            d[0], d[1], d[2]
+        );
+    }
+    let ratios: Vec<[f64; 3]> = delta
+        .windows(2)
+        .map(|w| std::array::from_fn(|i| w[0][i] / w[1][i]))
+        .collect();
+    for (i, r) in ratios.iter().enumerate() {
+        eprintln!(
+            "FDA temporal ratio {i}: V={:.9} u1={:.9} u2={:.9}",
+            r[0], r[1], r[2]
+        );
+    }
+    let grids = [6, 12, 24, 48];
+    let mut errors = Vec::new();
+    for n in grids {
+        let e = solve_fda_3d(n, 2304).0;
+        eprintln!(
+            "FDA fixed-time-step spatial n={n}: V={:.12e} u1={:.12e} u2={:.12e}",
+            e[0], e[1], e[2]
+        );
+        errors.push(e);
+    }
+    for i in 0..3 {
+        let orders: Vec<_> = errors
+            .windows(2)
+            .map(|e| (e[0][i] / e[1][i]).log2())
+            .collect();
+        eprintln!("FDA spatial component {i} adjacent observed orders: {orders:?}");
+    }
+    assert!(errors.iter().flatten().all(|e| e.is_finite() && *e > 0.));
+    assert!(
+        (errors[2][0] / errors[3][0]).log2() >= 1.8,
+        "prespecified voltage spatial rate < 1.8: {errors:?}"
+    );
+    for ratio in &ratios[1..] {
+        for value in ratio {
+            assert!(
+                (1.8..=2.2).contains(value),
+                "prespecified first-order temporal ratio failed: {ratios:?}"
+            );
+        }
     }
 }
 

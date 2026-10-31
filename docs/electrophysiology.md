@@ -123,8 +123,10 @@ the [Niederer et al. benchmark](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263775
 provides an independently developed multi-solver comparison. A
 [3D FDA exact-solution test](fda-monodomain-3d-plan.md#observed-result)
 passes its declared combined space/time refinement gates using a test-harness
-cell model. It has not yet established the asymptotic order or implemented a
-clinical ionic model. The Niederer multi-solver benchmark has not been
+cell model. A [separated refinement study](fda-monodomain-refinement-plan.md#observed-results)
+passed its predeclared voltage spatial-rate and temporal-difference checks; the
+fixed time step and limited meshes do not establish a limiting asymptotic
+order. No clinical ionic model has been implemented. The Niederer multi-solver benchmark has not been
 reproduced. Further work includes verified ionic kinetics, separate space/time
 studies of propagation, physiological
 repolarization, realistic tissue and fibers, coupled electromechanics,

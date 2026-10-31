@@ -11,8 +11,9 @@ physiological repolarization, independent cardiac benchmarks and patient-specifi
 electromechanical validation remain open.
 The [FDA 3D monodomain exact-solution case](fda-monodomain-3d-plan.md#observed-result)
 passes combined-refinement gates using full diffusion tensors and an external
-test-harness cell model. Asymptotic convergence order and a physiological
-ionic model remain open.
+test-harness cell model. A [separated study](fda-monodomain-refinement-plan.md#observed-results)
+also passed its selected voltage-rate and temporal-difference gates; limiting
+asymptotic convergence order and a physiological ionic model remain open.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or
