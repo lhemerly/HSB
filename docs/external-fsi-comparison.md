@@ -113,7 +113,7 @@ solutions equivalent.
 
 | Aspect | Pinned svMultiPhysics case | Current Heart probe |
 | --- | --- | --- |
-| Fluid and coupling | Coupled FSI equation with a backflow-stabilization coefficient of `0.2`. | Partitioned FSI; the original and strict pipe sequences use backward-Euler Stokes flow. Separate nonlinear and nonlinear-with-backflow experiments are running, without an accepted coupled step yet. |
+| Fluid and coupling | Coupled FSI equation with a backflow-stabilization coefficient of `0.2`. | Partitioned FSI; the original and strict pipe sequences use backward-Euler Stokes flow. Separate nonlinear and nonlinear-with-backflow experiments were interrupted after one solver-accepted step each; neither step has been independently audited. |
 | Mesh motion | Separate coupled mesh equation with Poisson ratio `0.3`. | Harmonic extension of interface motion. |
 | Time control | Five `1e-4` steps, with spectral radius `0.50` specified in the input. | Backward Euler for the fluid and Newmark dynamics for the solid; the bounded sequence also uses five `1e-4` steps. |
 | Domains | Original hexahedral fluid and solid meshes. | Converted tetrahedral domains with a quadratic fluid velocity field. |
@@ -160,7 +160,7 @@ inspired by preCICE's IQN-ILS configuration now passes a shifted fixed-point
 check with a known solution and a bounded coupled fixture. It is scoped to a
 single matching-interface sequence, so history cannot be supplied across a
 changed interface. A [comparison](filtered-history-pipe-plan.md#observed-start) with the current-step
-filtered method has started on the same continuity-gated pipe configuration,
+filtered method ran on the same continuity-gated pipe configuration and was interrupted after one solver-accepted step per arm,
 with identical initial states, fluid tolerances, coupling limits and work budgets. Record coupling
 iterations, participant work and all independent checks for every accepted
 step; preserve any failures. A smaller iteration count alone would not establish

@@ -58,7 +58,7 @@ failed for 3,372 of 8,509 pressure rows, with a maximum row limit ratio of
 `5.5863`. The solver accepted the step, but it did not pass all independent
 checks. The [result receipt](evidence/pipe-strict-step-001-result.json) hashes
 the [compressed trace](evidence/pipe-strict-step-001-trace.json.gz) and audit
-reports. The sequence remains in progress; the separate
+reports. The solver later accepted step four, which remains unaudited; the sequence was interrupted. The separate
 [continuity-gated sequence](pipe-fsi-continuity-plan.md) tests a tighter fluid
 solve on moving geometry.
 

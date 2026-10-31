@@ -35,3 +35,11 @@ records hashes, limits and the eight-hour timeout for each arm. Both arms were
 commit `bfc614f5fb1d3fc17b908936685128521741f1df`; no accepted step had been
 recorded at that point. They run under shared load, so elapsed time is not a
 controlled speed comparison.
+
+## Interrupted partial results
+
+Both runs were interrupted during step two. Each saved one solver-accepted
+step; neither saved step has undergone the independent audits in this
+protocol. The [partial-run receipt](evidence/interrupted-pipe-sequences.json)
+records log and trace hashes. There is no completed comparison or conclusion
+about the relative performance of the two methods.

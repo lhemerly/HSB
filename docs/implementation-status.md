@@ -48,8 +48,8 @@ objective midpoint run](hyperelastic-objective-midpoint.md) supports pressure
 matching, bounded continuation, retries and checkpoints.
 An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
 passes a shifted fixed-point check and a bounded matching-interface sequence.
-Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#observed-start)
-have started; no accepted step has been recorded yet.
+Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#interrupted-partial-results)
+were interrupted after one solver-accepted step each; those steps remain unaudited.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled
@@ -58,7 +58,7 @@ accepted one step at iteration 51 and passed an independent solid and interface
 audit. [Reference comparison tooling](svmultiphysics-pipe-comparison.md) has
 only synthetic guard tests; no upstream solver comparison has been performed.
 Physical units, matched solver physics, mesh and time refinement, full cardiac
-cycles and clinical validation remain open.
+cycles and clinical validation remain open. A separate [svZeroDSolver R–RCR comparison](svzerod-rcr-comparison.md) reproduced an upstream regression and compared both solvers against an exact solution; it covers a synthetic 0D case only.
 
 The later five-step pipe experiment passed the first step's solid, interface,
 flux and momentum checks. Its solver accepted a second step, but the independent
@@ -79,15 +79,14 @@ configuration through FSI rebinding and checkpoints. It is disabled in the
 earlier pipe experiments and does not itself improve convergence. A separate
 [continuity-gated sequence](pipe-fsi-continuity-plan.md#observed-third-step)
 accepted its first three steps, which passed independent displacement, solid,
-interface, flux, row-wise continuity and momentum checks. The remaining steps
-are still in progress.
+interface, flux, row-wise continuity and momentum checks. The sequence was interrupted during step four.
 [Tighter fixed-wall controls](pipe-continuity-control-plan.md) now pass
 continuity, flux and momentum audits with and without the gate, producing
 identical fields. This does not resolve the moving-wall FSI failures.
 A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md#observed-first-step)
 accepted its first three steps, which passed independent displacement, solid,
 interface, flux and momentum checks but each failed the separately declared
-row-wise continuity check. Its bounded sequence remains in progress.
+row-wise continuity check. The solver subsequently accepted step four, which remains unaudited; the sequence was interrupted.
 
 Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 

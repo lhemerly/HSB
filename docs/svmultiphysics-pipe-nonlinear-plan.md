@@ -20,6 +20,10 @@ match. A separate momentum auditor can independently reassemble nonlinear
 fluid equations, and has synthetic tests; it has not yet audited an accepted
 nonlinear pipe step.
 
+The run was later interrupted during its second step, after saving one
+solver-accepted step. That step has not yet been independently audited; see
+the [partial-run receipt](evidence/interrupted-pipe-sequences.json).
+
 After preparing meshes using the [conversion guide](svmultiphysics-pipe-conversion.md),
 run this potentially long experiment with a new output directory and a
 four-hour wall-clock limit:

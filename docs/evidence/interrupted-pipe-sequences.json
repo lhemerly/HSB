@@ -1,0 +1,113 @@
+{
+  "scope": "Partial solver output on interruption; solver acceptance is not an independent audit",
+  "runs": {
+    "continuity": {
+      "log_sha256": "2f3790e034195394ec0009d80c2f405dc14ce57672e4cdee8ef0515fb38aea37",
+      "solver_accepted_steps": [
+        1,
+        2,
+        3
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 16720226,
+          "sha256": "d872d89bdfeecd5cca17103e69e30fb668aa251dffa7002e27d3a41f476869ac"
+        },
+        {
+          "step": 2,
+          "bytes": 23917280,
+          "sha256": "d5c1e4141a35e7031d004f528e2dfac49be6b6798f6f4aa6c17cc6b71139c6f6"
+        },
+        {
+          "step": 3,
+          "bytes": 23883998,
+          "sha256": "71d42ad9fe9227aa45a1808af4446eb96f376f6433936e499e4941c6f5f6198a"
+        }
+      ]
+    },
+    "strict": {
+      "log_sha256": "fe8744982aceb68cf94c6e9d6756b633831e8717c547aad7241571af15592860",
+      "solver_accepted_steps": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 16509776,
+          "sha256": "5f5a48fe0ab3c09ec9a060d91b057b7ef8964412019a3f79eb60c319cfd43c91"
+        },
+        {
+          "step": 2,
+          "bytes": 23631138,
+          "sha256": "93e9dc6370de2c7be2d82ea91c3329bc5b60c0db03ccd11a9f34259983ff9ec3"
+        },
+        {
+          "step": 3,
+          "bytes": 23596842,
+          "sha256": "a11bc9a0f85cce60653dbc74effe5acd9adefb4a1903418bb690a82aac43d3e0"
+        },
+        {
+          "step": 4,
+          "bytes": 23515215,
+          "sha256": "652048882514cef48824a2e274d4fbf153f5b957f0d9d7680f62f368df5e4432"
+        }
+      ]
+    },
+    "nonlinear": {
+      "log_sha256": "f7e26b706c8575ecc65996388546ed6f45983b38f7b30d8134ef769bb74bc1d9",
+      "solver_accepted_steps": [
+        1
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 15752744,
+          "sha256": "06aec5b1abd6a506bc7f2438165292f39a815f65b7261d4e039552fc70d708a8"
+        }
+      ]
+    },
+    "backflow": {
+      "log_sha256": "9bceccbc4cedf890c5c7712a8dd8cc83ab7eb9151e3dd6202f03163eed157e02",
+      "solver_accepted_steps": [
+        1
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 16452438,
+          "sha256": "17914f3acfe23b4be259745a82086dc2123ea6b91cf18b32f896421b82527e74"
+        }
+      ]
+    },
+    "filtered_fresh": {
+      "log_sha256": "48d627e747a46f0f1d453736a12391234466742861b315d0519da06db93aa21f",
+      "solver_accepted_steps": [
+        1
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 16723897,
+          "sha256": "9460f0862fdd1fbaf51662f06acbbe4a1ad799a408a414267cb1451119ae2070"
+        }
+      ]
+    },
+    "filtered_reuse": {
+      "log_sha256": "0452143bf0a8a8b3450a9a5fa63d35437034dfa36b49d4419e715d43a7cd7efa",
+      "solver_accepted_steps": [
+        1
+      ],
+      "traces": [
+        {
+          "step": 1,
+          "bytes": 16723903,
+          "sha256": "fa14eeb4c97b062ca76b710f7d538f8f6feb983d56e3b817ef96ab74f1630a59"
+        }
+      ]
+    }
+  }
+}

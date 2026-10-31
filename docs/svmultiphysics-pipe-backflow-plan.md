@@ -17,9 +17,9 @@ matched their native face indices. Output no-overwrite checks and synthetic
 auditor tests passed. Preflight does not perform a coupled solve or prove
 runtime convergence.
 
-The bounded backflow-enabled sequence has started; no coupled step has yet
-been accepted. The result and any partial data must be checked against the
-declared gates below before updating this status.
+The bounded backflow-enabled sequence was interrupted after one solver-accepted
+step. Its saved trace has not been independently audited against the declared
+gates below; see the [partial-run receipt](evidence/interrupted-pipe-sequences.json).
 
 The per-step auditor checks the recorded coefficient, face metadata,
 nonlinear convergence, solid and interface consistency, mesh kinematics and

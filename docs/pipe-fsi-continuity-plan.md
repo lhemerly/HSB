@@ -45,7 +45,7 @@ Full-mesh [preflight](evidence/pipe-fsi-continuity-preflight.json) passed in
 both debug and release builds with matching configuration records; an existing
 output was rejected unchanged. The [predeclared protocol](evidence/pipe-fsi-continuity-predeclared.json)
 and [run receipt](evidence/pipe-fsi-continuity-start.json) bind the frozen
-source, binary and inputs. The bounded sequence is still running.
+source, binary and inputs. The bounded sequence was interrupted during step four; see the [partial-run receipt](evidence/interrupted-pipe-sequences.json).
 
 ## Observed first step
 
