@@ -12,6 +12,13 @@ cargo run -p hemo-viewer --example demo -- /tmp/heart-viewer-demo.html
 
 Open the generated file in a browser. To use a DICOM series, see the [viewer instructions](docs/dicom-viewer.md#view-a-dicom-series). The viewer is a research preview and is not for clinical use; exported HTML contains image data.
 
+First-module status:
+
+- [x] Load a public 107-slice cardiac CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
+- [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.
+- [ ] Visually verify browser rendering and interaction, including on representative user-provided scans.
+- [ ] Broaden DICOM compatibility and validation before considering clinical use.
+
 ## Implementation status
 
 A checked item means that the described, bounded implementation and focused evidence exist; it does **not** mean that the full specification, general physical accuracy, or clinical use has been validated. Unchecked items identify work that remains open. The REST and MCP hosts are research interfaces, not a clinically validated or production-ready patient-specific system.

@@ -77,7 +77,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             decoded.rows() as usize,
             decoded.number_of_frames() as usize,
         ];
-        let stride = original.map(|n| n.div_ceil(256));
+        let stride: [usize; 3] = serde_json::from_value(data["stride"].clone())?;
+        if stride.contains(&0) {
+            return Err("invalid stride".into());
+        }
         let dimensions = std::array::from_fn::<_, 3, _>(|i| (original[i] - 1) / stride[i] + 1);
         if data["original_dimensions"] != serde_json::json!(original)
             || data["dimensions"] != serde_json::json!(dimensions)
@@ -85,13 +88,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         {
             return Err("viewer dimension mismatch".into());
         }
-        let bytes = STANDARD.decode(
-            data["pixels_f32_le_base64"]
-                .as_str()
-                .ok_or("missing pixels")?,
-        )?;
+        let bytes = STANDARD.decode(data["pixels_base64"].as_str().ok_or("missing pixels")?)?;
+        let width = match data["pixel_encoding"].as_str() {
+            Some("i16_le") => 2,
+            Some("f32_le") => 4,
+            _ => return Err("unknown pixel encoding".into()),
+        };
         if expected.len() != original.iter().product::<usize>()
-            || bytes.len() != dimensions.iter().product::<usize>() * 4
+            || bytes.len() != dimensions.iter().product::<usize>() * width
         {
             return Err("viewer pixel count mismatch".into());
         }
@@ -102,7 +106,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     let output = x + dimensions[0] * (y + dimensions[1] * z);
                     let input = x * stride[0]
                         + original[0] * (y * stride[1] + original[1] * frame_order[z * stride[2]]);
-                    let actual = f32::from_le_bytes(bytes[4 * output..4 * output + 4].try_into()?);
+                    let actual = if width == 2 {
+                        i16::from_le_bytes(bytes[2 * output..2 * output + 2].try_into()?) as f32
+                    } else {
+                        f32::from_le_bytes(bytes[4 * output..4 * output + 4].try_into()?)
+                    };
                     mismatch += usize::from(actual != expected[input]);
                 }
             }

@@ -65,14 +65,16 @@
   (() => {
     const data = JSON.parse(document.getElementById('volume-data').textContent);
     const d = data.dimensions, axes = data.axes_m || [[1,0,0],[0,1,0],[0,0,1]];
-    const raw = atob(data.pixels_f32_le_base64), bytes = new Uint8Array(raw.length);
+    const raw = atob(data.pixels_base64), bytes = new Uint8Array(raw.length);
     for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    const view = new DataView(bytes.buffer), values = new Float32Array(raw.length / 4);
-    for (let i = 0; i < values.length; i++) values[i] = view.getFloat32(i * 4, true);
-    data.pixels_f32_le_base64 = '';
+    const integer = data.pixel_encoding === 'i16_le';
+    if ((!integer && data.pixel_encoding !== 'f32_le') || raw.length !== d[0]*d[1]*d[2]*(integer ? 2 : 4)) throw new Error('Invalid pixel data');
+    const view = new DataView(bytes.buffer), values = integer ? new Int16Array(raw.length / 2) : new Float32Array(raw.length / 4);
+    for (let i = 0; i < values.length; i++) values[i] = integer ? view.getInt16(i * 2, true) : view.getFloat32(i * 4, true);
+    data.pixels_base64 = '';
     const $ = id => document.getElementById(id);
     const status = text => $('status').textContent = text;
-    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
+    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')} · stride ${data.stride.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
     const low = $('low'), high = $('high');
     low.value = data.modality === 'CT' ? Math.max(data.value_min, -200) : data.value_min;
     high.value = data.modality === 'CT' ? Math.min(data.value_max, 400) : data.value_max;

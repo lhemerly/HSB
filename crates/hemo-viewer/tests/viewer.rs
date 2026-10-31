@@ -30,12 +30,13 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     assert_eq!(data["dimensions"], serde_json::json!([32, 32, 24]));
     assert_eq!(data["modality"], "CT");
     let pixels = STANDARD
-        .decode(data["pixels_f32_le_base64"].as_str().unwrap())
+        .decode(data["pixels_base64"].as_str().unwrap())
         .unwrap();
-    assert_eq!(pixels.len(), 32 * 32 * 24 * 4);
+    assert_eq!(data["pixel_encoding"], "i16_le");
+    assert_eq!(pixels.len(), 32 * 32 * 24 * 2);
     let voxel = |x: usize, y: usize, z: usize| {
-        let i = 4 * (x + 32 * (y + 32 * z));
-        f32::from_le_bytes(pixels[i..i + 4].try_into().unwrap())
+        let i = 2 * (x + 32 * (y + 32 * z));
+        i16::from_le_bytes(pixels[i..i + 2].try_into().unwrap()) as f32
     };
     assert_eq!(voxel(0, 0, 0), -900.);
     assert_eq!(voxel(16, 16, 12), 250.);
@@ -74,7 +75,7 @@ fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
     assert_eq!(a["spatial_geometry_known"], true);
     assert_eq!(b["spatial_geometry_known"], false);
     assert!(b["axes_m"].is_null());
-    assert_eq!(a["pixels_f32_le_base64"], b["pixels_f32_le_base64"]);
+    assert_eq!(a["pixels_base64"], b["pixels_base64"]);
     assert!(fallback.contains("3D is unavailable because this DICOM file lacks spatial geometry"));
     assert!(hemo_viewer::render(&[&missing, &missing], Limits::default()).is_err());
     assert!(

@@ -10,7 +10,8 @@ use serde::Serialize;
 use std::io::Cursor;
 use zeroize::{Zeroize, Zeroizing};
 
-const MAX_AXIS: usize = 256;
+const MAX_AXIS: usize = 512;
+const MAX_PIXEL_BYTES: usize = 66_000_000;
 const TEMPLATE: &str = include_str!("viewer.html");
 
 #[derive(Serialize)]
@@ -23,11 +24,12 @@ struct ViewerData {
     modality: &'static str,
     value_min: f32,
     value_max: f32,
-    pixels_f32_le_base64: String,
+    pixel_encoding: &'static str,
+    pixels_base64: String,
 }
 impl Drop for ViewerData {
     fn drop(&mut self) {
-        self.pixels_f32_le_base64.zeroize();
+        self.pixels_base64.zeroize();
     }
 }
 
@@ -141,15 +143,53 @@ fn render_pixels(
     modality: Modality,
     voxels: &[f32],
 ) -> Result<Zeroizing<String>> {
-    let stride = original_dimensions.map(|n| n.div_ceil(MAX_AXIS));
-    let dimensions = std::array::from_fn(|i| (original_dimensions[i] - 1) / stride[i] + 1);
-    let count = dimensions
-        .into_iter()
-        .try_fold(1usize, |a, b| a.checked_mul(b))
-        .ok_or(Error::ResourceLimit("viewer volume size"))?;
+    if original_dimensions.contains(&0)
+        || original_dimensions
+            .iter()
+            .try_fold(1usize, |a, &b| a.checked_mul(b))
+            != Some(voxels.len())
+    {
+        return Err(Error::InvalidInput("invalid viewer volume dimensions"));
+    }
+    if voxels.iter().any(|v| !v.is_finite()) {
+        return Err(Error::InvalidInput("viewer voxel must be finite"));
+    }
+    let integer_pixels = voxels.iter().all(|&v| {
+        v >= i16::MIN as f32
+            && v <= i16::MAX as f32
+            && v.fract() == 0.0
+            && v.to_bits() != (-0.0f32).to_bits()
+    });
+    let bytes_per_pixel = if integer_pixels { 2 } else { 4 };
+    let mut stride = original_dimensions.map(|n| n.div_ceil(MAX_AXIS));
+    let (dimensions, count) = loop {
+        let dimensions: [usize; 3] =
+            std::array::from_fn(|i| (original_dimensions[i] - 1) / stride[i] + 1);
+        let count = dimensions
+            .into_iter()
+            .try_fold(1usize, |a, b| a.checked_mul(b))
+            .ok_or(Error::ResourceLimit("viewer volume size"))?;
+        let size = count
+            .checked_mul(bytes_per_pixel)
+            .ok_or(Error::ResourceLimit("viewer volume size"))?;
+        if size <= MAX_PIXEL_BYTES {
+            break (dimensions, count);
+        }
+        let axis = if dimensions[2] > 1 {
+            2
+        } else if dimensions[0] >= dimensions[1] && dimensions[0] > 1 {
+            0
+        } else {
+            1
+        };
+        let factor = size.div_ceil(MAX_PIXEL_BYTES);
+        stride[axis] = stride[axis]
+            .saturating_mul(factor)
+            .min(original_dimensions[axis]);
+    };
     let mut pixels = Zeroizing::new(Vec::new());
     pixels
-        .try_reserve_exact(count * 4)
+        .try_reserve_exact(count * bytes_per_pixel)
         .map_err(|_| Error::ResourceLimit("viewer allocation"))?;
     let mut value_min = f32::INFINITY;
     let mut value_max = f32::NEG_INFINITY;
@@ -165,7 +205,11 @@ fn render_pixels(
                 }
                 value_min = value_min.min(value);
                 value_max = value_max.max(value);
-                pixels.extend_from_slice(&value.to_le_bytes());
+                if integer_pixels {
+                    pixels.extend_from_slice(&(value as i16).to_le_bytes());
+                } else {
+                    pixels.extend_from_slice(&value.to_le_bytes());
+                }
             }
         }
     }
@@ -183,7 +227,8 @@ fn render_pixels(
         },
         value_min,
         value_max,
-        pixels_f32_le_base64: STANDARD.encode(&*pixels),
+        pixel_encoding: if integer_pixels { "i16_le" } else { "f32_le" },
+        pixels_base64: STANDARD.encode(&*pixels),
     };
     let mut encoded = Zeroizing::new(
         serde_json::to_string(&data).map_err(|_| Error::Numerical("viewer serialization"))?,
@@ -196,4 +241,46 @@ fn render_pixels(
         return Err(Error::ResourceLimit("viewer HTML size"));
     }
     Ok(html)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn data(html: &str) -> serde_json::Value {
+        let marker = "<script type=\"application/json\" id=\"volume-data\">";
+        let start = html.find(marker).unwrap() + marker.len();
+        let end = start + html[start..].find("</script>").unwrap();
+        serde_json::from_str(&html[start..end]).unwrap()
+    }
+
+    #[test]
+    fn full_resolution_integer_pixels_and_fractional_values_are_preserved() {
+        let mut source = vec![42.0; 512 * 512 * 2];
+        source[0] = -1024.0;
+        let result = render_pixels([512, 512, 2], None, Modality::Ct, &source).unwrap();
+        let payload = data(&result);
+        assert_eq!(payload["dimensions"], serde_json::json!([512, 512, 2]));
+        assert_eq!(payload["stride"], serde_json::json!([1, 1, 1]));
+        assert_eq!(payload["pixel_encoding"], "i16_le");
+        let bytes = STANDARD
+            .decode(payload["pixels_base64"].as_str().unwrap())
+            .unwrap();
+        assert_eq!(i16::from_le_bytes(bytes[..2].try_into().unwrap()), -1024);
+        assert_eq!(bytes.len(), source.len() * 2);
+
+        let fractional = [-0.0f32, 1.25, -32769.0];
+        let result = render_pixels([3, 1, 1], None, Modality::Mr, &fractional).unwrap();
+        let payload = data(&result);
+        assert_eq!(payload["pixel_encoding"], "f32_le");
+        let bytes = STANDARD
+            .decode(payload["pixels_base64"].as_str().unwrap())
+            .unwrap();
+        for (bytes, expected) in bytes.chunks_exact(4).zip(fractional) {
+            assert_eq!(
+                f32::from_le_bytes(bytes.try_into().unwrap()).to_bits(),
+                expected.to_bits()
+            );
+        }
+    }
 }
