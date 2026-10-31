@@ -44,7 +44,24 @@ The [preflight receipt](evidence/svmultiphysics-pipe-strict-preflight.json)
 confirms the strict configuration on the full converted mesh; an existing
 output was rejected without modification. The [predeclared protocol](evidence/svmultiphysics-pipe-strict-predeclared.json)
 pins the input hashes and full-sequence acceptance checks. The bounded strict
-sequence has started using frozen source, inputs and binary ([run receipt](evidence/svmultiphysics-pipe-strict-run-start.json)); no step has yet
-been accepted. Even a completed and audited
-sequence would not establish physical units, matching upstream physics,
-refinement, cross-solver agreement or clinical accuracy.
+sequence started using frozen source, inputs and binary ([run receipt](evidence/svmultiphysics-pipe-strict-run-start.json)).
+
+## Observed first step
+
+The solver accepted step one at iteration 51. The independent [solid and
+interface audit](evidence/pipe-strict-step-001-solid-audit.json) reconstructed
+a displacement residual of `6.9185e-10`, below the declared `1e-9` limit.
+The separate [flux](evidence/pipe-strict-step-001-flux.json) and
+[momentum](evidence/pipe-strict-step-001-momentum.json) checks passed. The
+separately declared [row-wise continuity check](evidence/pipe-strict-step-001-continuity.json)
+failed for 3,372 of 8,509 pressure rows, with a maximum row limit ratio of
+`5.5863`. The solver accepted the step, but it did not pass all independent
+checks. The [result receipt](evidence/pipe-strict-step-001-result.json) hashes
+the [compressed trace](evidence/pipe-strict-step-001-trace.json.gz) and audit
+reports. The sequence remains in progress; the separate
+[continuity-gated sequence](pipe-fsi-continuity-plan.md) tests a tighter fluid
+solve on moving geometry.
+
+Even a completed and audited sequence would not establish physical units,
+matching upstream physics, refinement, cross-solver agreement or clinical
+accuracy.

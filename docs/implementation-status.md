@@ -39,9 +39,10 @@ an accepted step yet.
 [Tighter fixed-wall controls](pipe-continuity-control-plan.md) now pass
 continuity, flux and momentum audits with and without the gate, producing
 identical fields. This does not resolve the moving-wall FSI failures.
-A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md)
-has passed full-mesh preflight and started its bounded sequence; no strict
-step has yet been accepted.
+A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md#observed-first-step)
+accepted its first step and passed independent displacement, solid, interface,
+flux and momentum checks, but failed the separately declared row-wise continuity
+check. Its bounded sequence remains in progress.
 
 Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 

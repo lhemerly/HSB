@@ -1,0 +1,21 @@
+{
+  "artifacts": {
+    "pipe-strict-step-001-continuity.json": "9342a433aa6d596f7a3eded6488a09872ec316cd34fbcbcd66441e4745472e5e",
+    "pipe-strict-step-001-flux.json": "28ac4b16d8a7768b238f9ad015c555b90bc2d7844be55cb80f85b7fbe7d4a911",
+    "pipe-strict-step-001-momentum.json": "270efe0ae2362b0bfd8287719b0f78cfdebbf1a199d9c31ba78a532b6a2fe93e",
+    "pipe-strict-step-001-solid-audit.json": "7b9911d831c708f1427ca7da33be2c53a2484acbace3dec41704ba83a3ae9074",
+    "pipe-strict-step-001-trace.json.gz": "9b3748f2a285270a81db41ef24fe3a0c0bd9c8af93e6bb328d6d26bef2bf8971"
+  },
+  "checks": {
+    "flux": "passed",
+    "momentum": "passed",
+    "solid_interface_and_displacement": "passed",
+    "weak_continuity": "failed: 3372 of 8509 rows; maximum row limit ratio 5.586329767623705"
+  },
+  "raw_trace_sha256": "5f5a48fe0ab3c09ec9a060d91b057b7ef8964412019a3f79eb60c319cfd43c91",
+  "schema": "heart-pipe-strict-step-result-v1",
+  "scope": "One solver-accepted strict-coupling step, not full independent acceptance, upstream solver agreement, refinement, verified physical units or clinical validation.",
+  "solver": "accepted at iteration 51",
+  "source_commit": "9ccd956aeb57f95dabf609aaf949202d6fac7fb4",
+  "step": 1
+}
