@@ -42,6 +42,13 @@ def continuity_trace(data):
     return data
 
 
+def backflow_continuity_trace(data):
+    continuity_trace(data)
+    backflow_trace(data)
+    data['coupling_method'] = 'multisecant_backflow_continuity_80'
+    return data
+
+
 def main():
     edges = {(0, 1): 4, (0, 2): 5, (0, 3): 6, (1, 2): 7, (1, 3): 8, (2, 3): 9}
     faces = []
@@ -189,6 +196,20 @@ def main():
             if (result.returncode == 0) != (name == 'valid'):
                 raise RuntimeError('backflow '+name+': '+result.stderr)
             print('backflow_'+name+(' accepted' if name == 'valid' else ' rejected'))
+        for name in ('valid', 'missing_continuity', 'loose_sparse', 'warm_start', 'wrong_backflow', 'bad_displacement'):
+            data = backflow_continuity_trace(copy.deepcopy(trace))
+            if name == 'missing_continuity': del data['weak_continuity_absolute']
+            if name == 'loose_sparse': data['fluid_sparse_relative_tolerance'] = 1e-9
+            if name == 'warm_start': data['warm_start'] = True
+            if name == 'wrong_backflow': data['backflow_coefficient'] = 0.3
+            if name == 'bad_displacement': data['final_coupling_guess'][0][0] += 2e-9
+            path = directory/('backflow-continuity-'+name+'.json')
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('backflow-continuity-'+name+'-audit.json'))],
+                                    capture_output=True, text=True, check=False)
+            if (result.returncode == 0) != (name == 'valid'):
+                raise RuntimeError('backflow continuity '+name+': '+result.stderr)
+            print('backflow_continuity_'+name+(' accepted' if name == 'valid' else ' rejected'))
         previous_path = directory / 'sequence-previous.json'
         previous = copy.deepcopy(trace)
         previous['step_index'] = 1
@@ -372,6 +393,27 @@ def main():
             raise RuntimeError('manifest backflow mismatch accepted')
         print('backflow_manifest_mismatch rejected')
         manifest.update(backflow_coefficient=0.2, backflow_boundary_tag='start')
+        manifest.update(absolute_displacement_tolerance_m=1e-9, relative_displacement_tolerance=0.,
+                        weak_continuity_absolute=1e-10, weak_continuity_relative=1e-7)
+        for index in range(1, 6):
+            path = sequence_directory/f'step-{index:03}.json'
+            path.write_text(json.dumps(backflow_continuity_trace(json.loads(path.read_text()))))
+        manifest_path.write_text(json.dumps(manifest))
+        guarded_dir = directory/'backflow-continuity-sequence-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(guarded_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or json.loads((guarded_dir/'summary.json').read_text()).get('weak_continuity_absolute') != 1e-10:
+            raise RuntimeError('backflow continuity sequence: '+result.stderr)
+        print('backflow_continuity_five_step_sequence accepted')
+        manifest['weak_continuity_absolute'] = 1e-9
+        manifest_path.write_text(json.dumps(manifest))
+        guarded_mismatch_dir = directory/'backflow-continuity-sequence-mismatch'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(guarded_mismatch_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (guarded_mismatch_dir/'summary.json').exists():
+            raise RuntimeError('backflow continuity manifest mismatch accepted')
+        print('backflow_continuity_manifest_mismatch rejected')
+        manifest['weak_continuity_absolute'] = 1e-10
         manifest_path.write_text(json.dumps(manifest))
         broken = sequence_directory/'step-004.json'
         data = json.loads(broken.read_text())

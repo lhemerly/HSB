@@ -24,10 +24,11 @@ def main():
             or d.get('dt') != 1e-4 or d.get('density') != 1.0
             or d.get('young_modulus') != 1e7 or d.get('poisson_ratio') != 0.3):
         raise ValueError('unexpected probe configuration or incomplete trace')
-    backflow = d.get('coupling_method') == 'multisecant_backflow_80'
-    nonlinear = d.get('coupling_method') in ('multisecant_nonlinear_80', 'multisecant_backflow_80')
+    backflow_methods = ('multisecant_backflow_80', 'multisecant_backflow_continuity_80')
+    backflow = d.get('coupling_method') in backflow_methods
+    nonlinear = d.get('coupling_method') in ('multisecant_nonlinear_80', *backflow_methods)
     filtered_methods = ('filtered_continuity_80', 'reused_filtered_continuity_80')
-    continuity = d.get('coupling_method') in ('multisecant_continuity_80', *filtered_methods)
+    continuity = d.get('coupling_method') in ('multisecant_continuity_80', 'multisecant_backflow_continuity_80', *filtered_methods)
     strict = d.get('coupling_method') == 'multisecant_strict_80' or continuity
     if d.get('coupling_method') in filtered_methods:
         if (type(d.get('filtered_history_reused')) is not bool
@@ -36,7 +37,7 @@ def main():
                 or type(d.get('filtered_history_tolerance')) not in (int, float)
                 or d['filtered_history_tolerance'] != 1e-3):
             raise ValueError('unexpected filtered history configuration')
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_continuity_80': 80, 'filtered_continuity_80': 80, 'reused_filtered_continuity_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_continuity_80': 80, 'filtered_continuity_80': 80, 'reused_filtered_continuity_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80, 'multisecant_backflow_continuity_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
     if strict:
@@ -44,7 +45,7 @@ def main():
                 or type(d.get('relative_displacement_tolerance')) not in (int, float)
                 or d.get('absolute_displacement_tolerance_m') != 1e-9
                 or d.get('relative_displacement_tolerance') != 0.
-                or d.get('warm_start') is not True or d.get('multisecant_step_limit') != 0.5
+                or d.get('warm_start') is not (not nonlinear) or d.get('multisecant_step_limit') != 0.5
                 or d.get('fluid_sparse_relative_tolerance') != (1e-11 if continuity else 1e-9)):
             raise ValueError('unexpected strict coupling configuration')
     elif any(key in d for key in ('absolute_displacement_tolerance_m', 'relative_displacement_tolerance')):

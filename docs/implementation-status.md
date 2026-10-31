@@ -50,6 +50,9 @@ An experimental [cross-step filtered coupling history](filtered-history-reuse.md
 passes a shifted fixed-point check and a bounded matching-interface sequence.
 Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#interrupted-partial-results)
 were interrupted after one step each; independent solid, flux, continuity and momentum checks passed for each saved step.
+The [continuity-gated nonlinear backflow protocol](backflow-continuity-plan.md)
+has passed combined full-mesh preflight and synthetic audit guards, but no
+coupled result has been recorded.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

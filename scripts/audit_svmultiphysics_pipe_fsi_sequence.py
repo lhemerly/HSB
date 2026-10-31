@@ -33,8 +33,7 @@ def main():
                          or manifest.get('backflow_boundary_tag') != 'start'):
         raise ValueError('invalid sequence backflow configuration')
     strict = 'absolute_displacement_tolerance_m' in manifest or 'relative_displacement_tolerance' in manifest
-    if strict and (fluid_mode != 'stokes' or has_backflow
-                   or type(manifest.get('absolute_displacement_tolerance_m')) not in (int, float)
+    if strict and (type(manifest.get('absolute_displacement_tolerance_m')) not in (int, float)
                    or type(manifest.get('relative_displacement_tolerance')) not in (int, float)
                    or manifest.get('absolute_displacement_tolerance_m') != 1e-9
                    or manifest.get('relative_displacement_tolerance') != 0.):
@@ -45,6 +44,8 @@ def main():
                        or manifest.get('weak_continuity_absolute') != 1e-10
                        or manifest.get('weak_continuity_relative') != 1e-7):
         raise ValueError('invalid sequence continuity configuration')
+    if strict and fluid_mode != 'stokes' and not (has_backflow and continuity):
+        raise ValueError('unsupported strict nonlinear sequence configuration')
     args.new_audit_directory.mkdir(exist_ok=False)
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     previous = None
