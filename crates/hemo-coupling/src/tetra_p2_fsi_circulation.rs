@@ -17,8 +17,10 @@ use hemo_mechanics::dynamics;
 use hemo_solver_1d::network::{AdvanceBudget, NetworkAdvance};
 use hemo_solver_3d::tetra_p2::{self, Mode};
 pub use hyperelastic::{
-    HyperelasticMortarOld, HyperelasticObjectiveOld, HyperelasticObjectiveTrial, HyperelasticOld,
-    HyperelasticTrial, trial_hyperelastic, trial_hyperelastic_mortar, trial_hyperelastic_objective,
+    HyperelasticMortarOld, HyperelasticObjectiveMidpointOld, HyperelasticObjectiveMidpointTrial,
+    HyperelasticObjectiveOld, HyperelasticObjectiveTrial, HyperelasticOld, HyperelasticTrial,
+    trial_hyperelastic, trial_hyperelastic_mortar, trial_hyperelastic_objective,
+    trial_hyperelastic_objective_midpoint,
 };
 pub use hyperelastic_mortar_run::{
     HyperelasticMortarContinuationAttempt, HyperelasticMortarRun,

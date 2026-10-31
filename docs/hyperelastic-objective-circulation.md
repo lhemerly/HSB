@@ -4,7 +4,8 @@
 interface transfer to finite-strain structural dynamics. Its returned
 `ObjectiveStep` records the accepted transfer and must be supplied as history
 for a subsequent step. The endpoint formulation uses backward Euler;
-finite-strain objective midpoint is not implemented.
+a separate [finite-strain objective midpoint path](hyperelastic-objective-midpoint.md)
+supports pressure-matched circulation trials.
 
 `tetra_p2_fsi_circulation::trial_hyperelastic_objective` adds pressure matching
 to a closed 0D–1D circulation. Each pressure probe replays the old fluid,
@@ -23,7 +24,7 @@ comparison, mesh or timestep convergence study, or clinical validation.
 [Managed multistep runs](hyperelastic-objective-run.md) retain objective
 history and support bounded continuation, retry accounting and
 [checkpoints](hyperelastic-circulation-checkpoint.md). Finite-strain objective
-midpoint remains open.
+midpoint managed runs and checkpoints remain open.
 
 ```sh
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \

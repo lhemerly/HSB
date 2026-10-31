@@ -31,7 +31,8 @@ retains coupled state, run history and retry reservations. A separate
 nonmatching meshes, bounded runs, owned retries and checkpoints. A separate
 [objective-interface run](hyperelastic-objective-run.md) retains history
 across steps and supports bounded continuation, retries and checkpoints;
-finite-strain objective midpoint remains open. This research path is
+a separate [finite-strain objective midpoint trial](hyperelastic-objective-midpoint.md)
+supports pressure matching, while managed midpoint runs and checkpoints remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed

@@ -21,8 +21,9 @@ The [mortar checkpoint](hyperelastic-circulation-checkpoint.md) retains the
 physical state, step history, interface identity and mortar and retry ledgers.
 This is limited to a fixed-reference coplanar mortar. A separate
 [objective-transfer run](hyperelastic-objective-run.md) supports finite-strain
-steps, bounded continuation, retries and checkpoints. Finite-strain objective
-midpoint remains open. Mortar construction and vector
+steps, bounded continuation, retries and checkpoints. Separate [finite-strain
+objective midpoint trials](hyperelastic-objective-midpoint.md) support pressure
+matching; managed midpoint runs and checkpoints remain open. Mortar construction and vector
 operations are outside the work reservation. No cross-solver or clinical
 accuracy is implied.
 

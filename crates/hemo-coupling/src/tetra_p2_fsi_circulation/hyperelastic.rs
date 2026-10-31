@@ -1,7 +1,8 @@
 //! Transactional finite-strain FSI and circulation steps.
 use super::{
-    Inputs, MortarCirculationOptions, ObjectiveCirculationOptions, Options, SourceProfile,
-    mesh_face_flux, mortar_work_bound, objective_mortar_work_bound, pressure_jacobian_probe,
+    Inputs, MortarCirculationOptions, ObjectiveCirculationOptions,
+    ObjectiveMidpointCirculationOptions, Options, SourceProfile, mesh_face_flux, mortar_work_bound,
+    objective_midpoint_mortar_work_bound, objective_mortar_work_bound, pressure_jacobian_probe,
     pressure_line_search, validate_declared_domain, validate_kinetic_port_conventions,
 };
 use crate::{
@@ -48,6 +49,23 @@ pub struct HyperelasticObjectiveOld<'i, 's, 'body, 'mesh> {
     pub face_pressure_pa: &'s [f64],
 }
 
+/// Old finite-strain states and accepted objective midpoint history.
+#[derive(Clone, Copy)]
+pub struct HyperelasticObjectiveMidpointOld<'i, 's, 'body, 'mesh> {
+    pub interface: &'i ObjectiveMortar<'i>,
+    pub previous: Option<&'s tetra_p2_fsi::HyperelasticObjectiveMidpointHistory<'i, 'i>>,
+    pub fluid: &'s tetra_p2::State<'s, 's>,
+    pub solid: &'s dynamics::State<'body, 'mesh>,
+    pub circulation: &'s Circulation,
+    pub face_pressure_pa: &'s [f64],
+}
+
+/// An accepted pressure-matched finite-strain midpoint trial and history.
+pub struct HyperelasticObjectiveMidpointTrial<'i, 'body, 'mesh> {
+    pub trial: HyperelasticTrial<'body, 'mesh>,
+    pub history: tetra_p2_fsi::HyperelasticObjectiveMidpointHistory<'i, 'i>,
+}
+
 /// An accepted pressure-matched trial and its objective history.
 pub struct HyperelasticObjectiveTrial<'i, 'body, 'mesh> {
     pub trial: HyperelasticTrial<'body, 'mesh>,
@@ -62,6 +80,11 @@ enum Interface<'i, 's> {
         &'i ObjectiveMortar<'i>,
         Option<&'s ObjectiveStep<'i, 'i>>,
         ObjectiveCirculationOptions,
+    ),
+    ObjectiveMidpoint(
+        &'i ObjectiveMortar<'i>,
+        Option<&'s tetra_p2_fsi::HyperelasticObjectiveMidpointHistory<'i, 'i>>,
+        ObjectiveMidpointCirculationOptions,
     ),
 }
 
@@ -93,6 +116,18 @@ impl<'i, 's, 'body, 'mesh> OldState<'i, 's, 'body, 'mesh> {
     ) -> Self {
         Self {
             interface: Interface::Objective(old.interface, old.previous, limits),
+            fluid: old.fluid,
+            solid: old.solid,
+            circulation: old.circulation,
+            face_pressure_pa: old.face_pressure_pa,
+        }
+    }
+    fn objective_midpoint(
+        old: HyperelasticObjectiveMidpointOld<'i, 's, 'body, 'mesh>,
+        limits: ObjectiveMidpointCirculationOptions,
+    ) -> Self {
+        Self {
+            interface: Interface::ObjectiveMidpoint(old.interface, old.previous, limits),
             fluid: old.fluid,
             solid: old.solid,
             circulation: old.circulation,
@@ -144,8 +179,13 @@ impl<'body, 'mesh> HyperelasticTrial<'body, 'mesh> {
     }
 }
 
+enum InterfaceHistory<'i> {
+    Objective(Box<ObjectiveStep<'i, 'i>>),
+    Midpoint(Box<tetra_p2_fsi::HyperelasticObjectiveMidpointHistory<'i, 'i>>),
+}
+
 struct Candidate<'i, 'body, 'mesh> {
-    objective: Option<ObjectiveStep<'i, 'i>>,
+    objective: Option<InterfaceHistory<'i>>,
     fsi: tetra_p2_fsi::HyperelasticStep<'body, 'mesh>,
     circulation: Circulation,
     network: NetworkAdvance,
@@ -233,7 +273,34 @@ impl<'a, 'i, 's, 'body, 'mesh, F: Fn() -> bool> Matcher<'a, 'i, 's, 'body, 'mesh
                     },
                     self.cancelled,
                 )?;
-                (trial.physical, Some(trial.interface))
+                (
+                    trial.physical,
+                    Some(InterfaceHistory::Objective(Box::new(trial.interface))),
+                )
+            }
+            Interface::ObjectiveMidpoint(interface, previous, limits) => {
+                let trial = tetra_p2_fsi::trial_hyperelastic_objective_midpoint(
+                    interface,
+                    previous,
+                    self.old.fluid,
+                    self.old.solid,
+                    self.inputs.dt_s,
+                    fsi_inputs,
+                    tetra_p2_fsi::ObjectiveMidpointTrialOptions {
+                        fsi: self.options.fsi,
+                        mortar: limits.fsi,
+                        step: limits.step,
+                        force: limits.force,
+                        history_displacement_tolerance_m: limits.history_displacement_tolerance_m,
+                        history_velocity_tolerance_m_s: limits.history_velocity_tolerance_m_s,
+                        old_fluid_geometry_tolerance_m: limits.old_fluid_geometry_tolerance_m,
+                    },
+                    self.cancelled,
+                )?;
+                (
+                    trial.physical,
+                    Some(InterfaceHistory::Midpoint(Box::new(trial.history))),
+                )
             }
         };
         let mut port_volume = vec![0.; self.options.ports.len()];
@@ -356,10 +423,41 @@ pub fn trial_hyperelastic_objective<'i, 's, 'body, 'mesh>(
         budget,
         cancelled,
     )?;
-    Ok(HyperelasticObjectiveTrial {
-        trial,
-        interface: interface.ok_or(Error::Numerical("missing objective circulation interface"))?,
-    })
+    match interface {
+        Some(InterfaceHistory::Objective(interface)) => Ok(HyperelasticObjectiveTrial {
+            trial,
+            interface: *interface,
+        }),
+        _ => Err(Error::Numerical("missing objective circulation interface")),
+    }
+}
+
+/// One transactional pressure-matched finite-strain objective midpoint step.
+/// Rejected pressure probes leave all prior physical and interface states unchanged.
+pub fn trial_hyperelastic_objective_midpoint<'i, 's, 'body, 'mesh>(
+    old: HyperelasticObjectiveMidpointOld<'i, 's, 'body, 'mesh>,
+    inputs: Inputs<'s>,
+    options: &'s Options,
+    limits: ObjectiveMidpointCirculationOptions,
+    budget: AdvanceBudget,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveMidpointTrial<'i, 'body, 'mesh>> {
+    let (trial, history) = trial_hyperelastic_with_interface(
+        OldState::objective_midpoint(old, limits),
+        inputs,
+        options,
+        budget,
+        cancelled,
+    )?;
+    match history {
+        Some(InterfaceHistory::Midpoint(history)) => Ok(HyperelasticObjectiveMidpointTrial {
+            trial,
+            history: *history,
+        }),
+        _ => Err(Error::Numerical(
+            "missing objective midpoint circulation history",
+        )),
+    }
 }
 
 fn trial_hyperelastic_with_interface<'i, 's, 'body, 'mesh>(
@@ -370,7 +468,7 @@ fn trial_hyperelastic_with_interface<'i, 's, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<(
     HyperelasticTrial<'body, 'mesh>,
-    Option<ObjectiveStep<'i, 'i>>,
+    Option<InterfaceHistory<'i>>,
 )> {
     if cancelled() {
         return Err(Error::Cancelled);
@@ -454,6 +552,34 @@ fn trial_hyperelastic_with_interface<'i, 's, 'body, 'mesh>(
             interface,
             options.fsi.maximum_iterations,
             limits.step.maximum_total_work,
+            options.maximum_fsi_evaluations,
+        )?;
+        if per > limits.fsi.maximum_total_mortar_work || total > limits.maximum_total_mortar_work {
+            return Err(Error::ResourceLimit("FSI circulation mortar work"));
+        }
+    }
+    if let Interface::ObjectiveMidpoint(interface, previous, limits) = old.interface {
+        if options.fsi.time_scheme != tetra_p2::TimeScheme::Midpoint {
+            return Err(Error::Unsupported(
+                "objective midpoint FSI requires midpoint",
+            ));
+        }
+        if previous.is_some_and(|p| !p.step().belongs_to(interface)) {
+            return Err(Error::InvalidInput(
+                "objective midpoint step operator changed",
+            ));
+        }
+        let per = tetra_p2_fsi::objective_midpoint_mortar_work_bound(
+            interface,
+            options.fsi.maximum_iterations,
+            limits.step,
+            limits.force,
+        )?;
+        let total = objective_midpoint_mortar_work_bound(
+            interface,
+            options.fsi.maximum_iterations,
+            limits.step,
+            limits.force,
             options.maximum_fsi_evaluations,
         )?;
         if per > limits.fsi.maximum_total_mortar_work || total > limits.maximum_total_mortar_work {

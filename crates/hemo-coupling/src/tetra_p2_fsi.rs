@@ -2167,6 +2167,31 @@ pub struct ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh> {
     pub history: ObjectiveMidpointFsiHistory<'i, 'm>,
 }
 
+/// Finite-strain midpoint history, kept separate from small-strain history.
+pub struct HyperelasticObjectiveMidpointHistory<'i, 'm> {
+    inner: ObjectiveMidpointFsiHistory<'i, 'm>,
+}
+impl HyperelasticObjectiveMidpointHistory<'_, '_> {
+    pub fn step(&self) -> &ObjectiveMidpointStep<'_, '_> {
+        self.inner.step()
+    }
+    pub fn endpoint_structural_force_n(&self) -> &[[f64; 3]] {
+        self.inner.endpoint_structural_force_n()
+    }
+    pub fn endpoint_fluid_residual_n(&self) -> &[[f64; 3]] {
+        self.inner.endpoint_fluid_residual_n()
+    }
+    pub fn endpoint_time_s(&self) -> f64 {
+        self.inner.endpoint_time_s()
+    }
+}
+
+/// Accepted finite-strain midpoint FSI state and interface history.
+pub struct HyperelasticObjectiveMidpointTrial<'i, 'm, 'body, 'mesh> {
+    pub physical: HyperelasticStep<'body, 'mesh>,
+    pub history: HyperelasticObjectiveMidpointHistory<'i, 'm>,
+}
+
 enum ObjectiveResult<'i, 'm> {
     Endpoint(Box<ObjectiveStep<'i, 'm>>),
     Midpoint(Box<ObjectiveMidpointFsiHistory<'i, 'm>>),
@@ -2227,20 +2252,7 @@ fn trial_objective_midpoint_inner<'i, 'm, 'body, 'mesh>(
     observe: Option<&mut IterationObserver<'_>>,
     cancelled: impl Fn() -> bool,
 ) -> Result<ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
-    if options.fsi.time_scheme != tetra_p2::TimeScheme::Midpoint {
-        return Err(Error::Unsupported(
-            "objective midpoint FSI requires midpoint",
-        ));
-    }
-    for value in [
-        options.history_displacement_tolerance_m,
-        options.history_velocity_tolerance_m_s,
-        options.old_fluid_geometry_tolerance_m,
-    ] {
-        if !value.is_finite() || value < 0. {
-            return Err(Error::InvalidInput("objective FSI history tolerance"));
-        }
-    }
+    validate_objective_midpoint_options(options)?;
     let (physical, result) = trial_with_interface(
         FsiInterface::ObjectiveMidpoint(Box::new(ObjectiveMidpointInterface {
             mortar: interface,
@@ -2259,6 +2271,111 @@ fn trial_objective_midpoint_inner<'i, 'm, 'body, 'mesh>(
         Some(ObjectiveResult::Midpoint(history)) => Ok(ObjectiveMidpointTrial {
             physical,
             history: *history,
+        }),
+        _ => Err(Error::Numerical(
+            "missing objective midpoint interface step",
+        )),
+    }
+}
+
+fn validate_objective_midpoint_options(options: ObjectiveMidpointTrialOptions) -> Result<()> {
+    if options.fsi.time_scheme != tetra_p2::TimeScheme::Midpoint {
+        return Err(Error::Unsupported(
+            "objective midpoint FSI requires midpoint",
+        ));
+    }
+    for value in [
+        options.history_displacement_tolerance_m,
+        options.history_velocity_tolerance_m_s,
+        options.old_fluid_geometry_tolerance_m,
+    ] {
+        if !value.is_finite() || value < 0. {
+            return Err(Error::InvalidInput("objective FSI history tolerance"));
+        }
+    }
+    Ok(())
+}
+
+/// Advance one finite-strain objective midpoint FSI trial. The preceding
+/// accepted finite-strain history is required on continuation.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_objective_midpoint<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&HyperelasticObjectiveMidpointHistory<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveMidpointTrialOptions,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
+    trial_hyperelastic_objective_midpoint_inner(
+        interface, previous, old_fluid, old_solid, dt, inputs, options, None, cancelled,
+    )
+}
+
+/// Observe tentative finite-strain midpoint iterates. Observer effects cannot
+/// be rolled back when a trial fails.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_objective_midpoint_diagnostic<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&HyperelasticObjectiveMidpointHistory<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveMidpointTrialOptions,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
+    trial_hyperelastic_objective_midpoint_inner(
+        interface,
+        previous,
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        cancelled,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn trial_hyperelastic_objective_midpoint_inner<'i, 'm, 'body, 'mesh>(
+    interface: &'i ObjectiveMortar<'m>,
+    previous: Option<&HyperelasticObjectiveMidpointHistory<'i, 'm>>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: ObjectiveMidpointTrialOptions,
+    observe: Option<&mut IterationObserver<'_>>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticObjectiveMidpointTrial<'i, 'm, 'body, 'mesh>> {
+    validate_objective_midpoint_options(options)?;
+    let (raw, result) = trial_with_interface_core(
+        FsiInterface::ObjectiveMidpoint(Box::new(ObjectiveMidpointInterface {
+            mortar: interface,
+            options,
+            previous: previous.map(|history| &history.inner),
+        })),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options.fsi,
+        observe,
+        None,
+        false,
+        50,
+        None,
+        cancelled,
+    )?;
+    match result {
+        Some(ObjectiveResult::Midpoint(history)) => Ok(HyperelasticObjectiveMidpointTrial {
+            physical: HyperelasticStep { raw },
+            history: HyperelasticObjectiveMidpointHistory { inner: *history },
         }),
         _ => Err(Error::Numerical(
             "missing objective midpoint interface step",
