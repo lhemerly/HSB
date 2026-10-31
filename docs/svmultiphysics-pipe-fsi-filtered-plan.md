@@ -1,0 +1,14 @@
+# Filtered multisecant converted-pipe experiment
+
+The [filtered-history strategy](filtered-multisecant.md) passed its synthetic
+linear and finite-strain coupling fixtures. This separate full-pipe trial
+compares it with the larger-cap warm-started multisecant experiment: use the
+same inputs, warm fluid guess, base relaxation `0.02`, depth `6`, displacement
+update cap `0.5`, work reservations, 30-iteration limit and physics acceptance
+gates. Replace the regularized normal-equation history solve with the filtered
+least-squares solve, using a relative column filter of `1e-3`.
+
+Record each tentative iterate, sparse iteration count and solid energy trial.
+If the step is accepted, apply the unchanged independent audit; otherwise
+record its failure or timeout. This is a post-observation experiment; acceptance
+would not establish verified units, upstream agreement or clinical validity.
