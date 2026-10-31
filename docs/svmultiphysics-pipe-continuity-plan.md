@@ -43,6 +43,10 @@ and [step two](evidence/svmultiphysics-pipe-sequence-step-002-continuity-audit.j
 reports with the same failing counts and ratios. Existing reports are not
 overwritten.
 
+The solver subsequently accepted a third Stokes step. Its [continuity audit](evidence/svmultiphysics-pipe-sequence-step-003-continuity-audit.json)
+also failed: 3,459 of 8,509 rows exceeded the same limits, with a maximum
+row-to-limit ratio of 4.71.
+
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 scripts/test_svmultiphysics_pipe_fsi_continuity.py
 OPENBLAS_NUM_THREADS=1 python3 scripts/audit_svmultiphysics_pipe_fsi_continuity.py \

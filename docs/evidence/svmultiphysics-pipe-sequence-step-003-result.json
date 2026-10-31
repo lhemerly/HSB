@@ -1,0 +1,27 @@
+{
+  "boundary_flux_audit": "passed",
+  "compressed_trace_sha256": "56fe72537a02f6f9729441d38ce1edfe352170affed811280f96da1d1edf28b3",
+  "continuity_audit_sha256": "3b265db37a099bee17a82bee964be4f2c1d7059342b5e22a56edd9d94c6e145b",
+  "fluid_momentum_audit": "passed using reconstructed mesh velocity under frozen probe boundary assumptions; actual initial mesh velocity was not recorded",
+  "flux_audit_sha256": "70355e48730000ee4b6a17b5a8c9e464eadea5f02bdabcbe735dfa19cb3c766d",
+  "independent_coupled_audit": "failed: predeclared displacement residual limit exceeded",
+  "independent_displacement_residual_limit": 1e-09,
+  "limitations": [
+    "not an independently accepted coupled step",
+    "mesh velocity reconstructed, not recorded",
+    "physical units unverified",
+    "no upstream solver comparison",
+    "no mesh or timestep refinement",
+    "no clinical validation"
+  ],
+  "reconstructed_momentum_audit_sha256": "9f7858d10c4f4b1224c47a6c48161021c468cd456d6bbd1ecc7ff71a7e6136ef",
+  "reported_displacement_residual": 4.386859173813903e-09,
+  "schema": "heart-svmultiphysics-pipe-sequence-step-result-v1",
+  "solver_iterations": 42,
+  "solver_reported_displacement_tolerance": 4.458194947e-09,
+  "solver_source_commit": "df9220d193c698d812bb264de590440e12d750e2",
+  "solver_status": "accepted",
+  "step": 3,
+  "trace_sha256": "75e2b399b106482dae74cb1e1289ba18de50db3666dd37b8f32f130923a82cea",
+  "weak_continuity_audit": "failed: 3459 of 8509 pressure rows exceed declared limits"
+}

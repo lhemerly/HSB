@@ -1,0 +1,45 @@
+{
+  "checks_passed": true,
+  "coupled_fsi": true,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "maximum_boundary_velocity_error": 5.623697063583677e-10,
+  "maximum_weak_divergence": 8.585091526569499e-10,
+  "mesh_velocity_source": "independent harmonic reconstruction under frozen probe boundary assumptions",
+  "mode": "stokes",
+  "reconstruction": {
+    "cell_applications": 11212800,
+    "checks_passed": true,
+    "components": [
+      {
+        "iterations": 80,
+        "rhs_norm": 0.003920199026980659,
+        "tolerance": 3.9201990269806593e-13,
+        "true_residual_norm": 3.360984225035861e-13
+      },
+      {
+        "iterations": 80,
+        "rhs_norm": 0.0039201990270234,
+        "tolerance": 3.9201990270234e-13,
+        "true_residual_norm": 3.360984736547006e-13
+      },
+      {
+        "iterations": 126,
+        "rhs_norm": 0.0007891231655438898,
+        "tolerance": 7.891231655438898e-14,
+        "true_residual_norm": 6.386085984240839e-14
+      }
+    ],
+    "maximum_recorded_difference": null,
+    "maximum_velocity": 20.574211616775308,
+    "scope": "Independent P1 harmonic reconstruction under the frozen probe boundary assumptions; not cross-solver validation.",
+    "step_index": 3
+  },
+  "relative_free_momentum_residual": 2.439036556928979e-10,
+  "relative_quadrature_difference": 9.621904660649229e-16,
+  "relative_recorded_reaction_difference": 1.0676678479995442e-15,
+  "schema": "heart-pipe-reconstructed-momentum-audit-v1",
+  "scope": "Independent P2 momentum and P1 continuity integration with fixed numerical pipe parameters; not cross-solver or clinical validation. Mesh velocity is reconstructed, not recorded; no coupled convergence claim.",
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "trace_sha256": "75e2b399b106482dae74cb1e1289ba18de50db3666dd37b8f32f130923a82cea",
+  "weak_quadrature_difference": 5.412337245047638e-16
+}
