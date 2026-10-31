@@ -8,14 +8,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 mod objective;
 mod rigid;
-#[cfg(feature = "p2-fsi-circulation")]
-pub(crate) use objective::ObjectiveStepHistory;
 pub use objective::{
     ObjectiveMidpointDiagnostics, ObjectiveMidpointForce, ObjectiveMidpointForceLimits,
     ObjectiveMidpointOptions, ObjectiveMidpointStep, ObjectiveMortar, ObjectiveOptions,
     ObjectiveSecant, ObjectiveSecantDiagnostics, ObjectiveSecantOptions, ObjectiveState,
     ObjectiveStep, ObjectiveStepOptions,
 };
+#[cfg(feature = "p2-fsi-circulation")]
+pub(crate) use objective::{ObjectiveMidpointStepHistory, ObjectiveStepHistory};
 use rigid::RigidCorrection;
 pub use rigid::RigidCorrectionOptions;
 

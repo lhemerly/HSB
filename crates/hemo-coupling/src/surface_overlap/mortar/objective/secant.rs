@@ -4,7 +4,12 @@ use crate::surface_overlap::{MortarDiagnostics, MortarTransfer};
 use hemo_core::{Error, Result};
 
 /// Admission and work limits for one straight displacement path.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "p2-fsi-circulation",
+    derive(serde::Serialize, serde::Deserialize)
+)]
+#[cfg_attr(feature = "p2-fsi-circulation", serde(deny_unknown_fields))]
 pub struct ObjectiveSecantOptions {
     /// Number of equal path panels; each uses four Gauss-Legendre points.
     pub quadrature_panels: usize,

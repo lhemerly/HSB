@@ -6,6 +6,8 @@ use std::collections::BTreeSet;
 mod midpoint;
 mod secant;
 mod step;
+#[cfg(feature = "p2-fsi-circulation")]
+pub(crate) use midpoint::ObjectiveMidpointStepHistory;
 pub use midpoint::{
     ObjectiveMidpointDiagnostics, ObjectiveMidpointForce, ObjectiveMidpointForceLimits,
     ObjectiveMidpointOptions, ObjectiveMidpointStep,

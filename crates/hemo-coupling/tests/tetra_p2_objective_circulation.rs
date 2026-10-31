@@ -1818,8 +1818,163 @@ fn objective_midpoint_circulation_matches_pressure_and_retains_history() {
         opts.maximum_fsi_evaluations
     );
     assert_eq!(retry.mortar_usage().retry_reserved_work, total);
+    use coupled::checkpoint::{
+        CheckpointLimits, ObjectiveMidpointRestoreTemplate, RestorePolicy,
+        restore_objective_midpoint_checkpoint,
+    };
+    let cap = CheckpointLimits {
+        maximum_bytes: 32 * 1024 * 1024,
+        maximum_json_bytes: 16 * 1024 * 1024,
+    };
+    let policy = RestorePolicy {
+        limits: cap,
+        maximum_budget: run_budget,
+        maximum_mortar_work: total * 8,
+        structural_tolerance: hemo_mechanics::dynamics::checkpoint::RestoreTolerance {
+            absolute_force_n: 1e-9,
+            relative_force: 1e-9,
+        },
+        geometry_limits: Default::default(),
+    };
+    let template = |objective| ObjectiveMidpointRestoreTemplate {
+        interface: &mortar,
+        fluid_reference_model: &model,
+        body: &body,
+        circulation: &circuit,
+        options: &opts,
+        objective,
+        policy,
+    };
+    let local_split_bytes = retry
+        .to_midpoint_checkpoint_bytes(&mortar, cap, || false)
+        .unwrap();
+    let restart = std::env::var("HEART_OBJECTIVE_MIDPOINT_RESTART_DIR").ok();
+    let role = std::env::var("HEART_OBJECTIVE_MIDPOINT_RESTART_ROLE").ok();
+    let split_bytes = if let Some(dir) = &restart {
+        match role.as_deref() {
+            Some("writer") => {
+                std::fs::write(
+                    std::path::Path::new(dir).join("split.bin"),
+                    &local_split_bytes,
+                )
+                .unwrap();
+                local_split_bytes
+            }
+            Some("reader") => {
+                let saved = std::fs::read(std::path::Path::new(dir).join("split.bin")).unwrap();
+                assert_eq!(saved, local_split_bytes);
+                saved
+            }
+            _ => panic!("checkpoint restart role must be writer or reader"),
+        }
+    } else {
+        local_split_bytes
+    };
+    let restored =
+        restore_objective_midpoint_checkpoint(&split_bytes, template(limits), || false).unwrap();
+    assert_eq!(
+        split_bytes,
+        restored
+            .to_midpoint_checkpoint_bytes(&mortar, cap, || false)
+            .unwrap()
+    );
+    assert_eq!(restored.usage(), retry.usage());
+    assert_eq!(restored.retry_reservations(), retry.retry_reservations());
+    assert_eq!(restored.mortar_usage(), retry.mortar_usage());
+    assert_eq!(
+        restored.interface().step().wall_endpoint_velocity_m_s(),
+        retry.interface().step().wall_endpoint_velocity_m_s()
+    );
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&split_bytes, template(limits), || true),
+        Err(Error::Cancelled)
+    ));
+    let mut corrupted = split_bytes.clone();
+    corrupted[64] ^= 1;
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&corrupted, template(limits), || false),
+        Err(Error::InvalidInput(
+            "objective midpoint checkpoint checksum"
+        ))
+    ));
+    let mut different = limits;
+    different.force.absolute_moment_tolerance_nm *= 0.5;
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&split_bytes, template(different), || false),
+        Err(Error::InvalidInput("objective midpoint checkpoint options"))
+    ));
+    let mut insufficient = limits;
+    insufficient.fsi.maximum_total_mortar_work = 1;
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&split_bytes, template(insufficient), || false),
+        Err(Error::ResourceLimit("objective midpoint checkpoint work"))
+    ));
+    use sha2::{Digest, Sha256};
+    let history_len = u64::from_le_bytes(split_bytes[48..56].try_into().unwrap()) as usize;
+    let inner_offset = 64 + history_len;
+    let inner_end = split_bytes.len() - 32;
+    let original_history: serde_json::Value =
+        serde_json::from_slice(&split_bytes[64..inner_offset]).unwrap();
+    let rebuild = |history: &serde_json::Value| {
+        let history = serde_json::to_vec(history).unwrap();
+        let mut forged = split_bytes[..48].to_vec();
+        forged.extend_from_slice(&(history.len() as u64).to_le_bytes());
+        forged.extend_from_slice(&((inner_end - inner_offset) as u64).to_le_bytes());
+        forged.extend_from_slice(&history);
+        forged.extend_from_slice(&split_bytes[inner_offset..inner_end]);
+        forged.extend_from_slice(&Sha256::digest(&forged));
+        forged
+    };
+    let mut altered = original_history.clone();
+    altered["step"]["dt_s"] = serde_json::json!(0.0002);
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&rebuild(&altered), template(limits), || false),
+        Err(Error::InvalidInput(
+            "objective midpoint checkpoint step time"
+        ))
+    ));
+    let mut altered = original_history.clone();
+    altered["old_fluid_residual_n"][0][0] = serde_json::json!(0.01);
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&rebuild(&altered), template(limits), || false),
+        Err(Error::InvalidInput(
+            "objective midpoint checkpoint fluid residual"
+        ))
+    ));
+    let mut altered = original_history.clone();
+    altered["endpoint_structural_force_n"][0][0] = serde_json::json!(0.01);
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&rebuild(&altered), template(limits), || false),
+        Err(Error::InvalidInput(
+            "objective midpoint checkpoint structural load"
+        ))
+    ));
+    let mut forged_inner = split_bytes[inner_offset..inner_end].to_vec();
+    let meta_len = u64::from_le_bytes(forged_inner[48..56].try_into().unwrap()) as usize;
+    let fluid_layout_len = u64::from_le_bytes(forged_inner[56..64].try_into().unwrap()) as usize;
+    let vertex = mortar.fluid_vertices()[0];
+    let velocity_offset = 104 + meta_len + fluid_layout_len + 40 + 24 * vertex;
+    let original_velocity = f64::from_le_bytes(
+        forged_inner[velocity_offset..velocity_offset + 8]
+            .try_into()
+            .unwrap(),
+    );
+    forged_inner[velocity_offset..velocity_offset + 8]
+        .copy_from_slice(&(original_velocity + 0.01).to_le_bytes());
+    let inner_payload_len = forged_inner.len() - 32;
+    let inner_digest = Sha256::digest(&forged_inner[..inner_payload_len]);
+    forged_inner[inner_payload_len..].copy_from_slice(&inner_digest);
+    let mut forged = split_bytes[..inner_offset].to_vec();
+    forged.extend_from_slice(&forged_inner);
+    forged.extend_from_slice(&Sha256::digest(&forged));
+    assert!(matches!(
+        restore_objective_midpoint_checkpoint(&forged, template(limits), || false),
+        Err(Error::InvalidInput(
+            "objective midpoint checkpoint fluid velocity"
+        ))
+    ));
     let resumed = coupled::continue_objective_midpoint_run(
-        &retry,
+        &restored,
         &mortar,
         &[inputs],
         &opts,
@@ -1859,6 +2014,17 @@ fn objective_midpoint_circulation_matches_pressure_and_retains_history() {
         direct.circulation().checkpoint_state(|| false).unwrap()
     );
     assert_eq!(resumed.usage(), direct.usage());
+    if let Some(dir) = &restart {
+        let checkpoint = resumed
+            .to_midpoint_checkpoint_bytes(&mortar, cap, || false)
+            .unwrap();
+        let name = match role.as_deref() {
+            Some("writer") => "resumed-expected.bin",
+            Some("reader") => "resumed.bin",
+            _ => unreachable!(),
+        };
+        std::fs::write(std::path::Path::new(dir).join(name), checkpoint).unwrap();
+    }
     assert_eq!(original, circuit.checkpoint_state(|| false).unwrap());
 
     if let Ok(dir) = std::env::var("HEART_OBJECTIVE_MIDPOINT_CIRC_DIR") {
@@ -1971,7 +2137,31 @@ fn objective_midpoint_circulation_matches_pressure_and_retains_history() {
                 "new_faces":mesh_faces(new_model.mesh()),"old_face_nodes":face_nodes(old_model),"new_face_nodes":face_nodes(new_model),
             })
         };
-        let trace = serde_json::json!({"dt_s":inputs.dt_s,"groups":groups,
+        let xyz = |mesh: &TetrahedralMesh| {
+            mesh.vertices_m()
+                .iter()
+                .map(|p| [p.x, p.y, p.z])
+                .collect::<Vec<_>>()
+        };
+        let fluid_faces: Vec<_> = ff
+            .iter()
+            .map(|&i| (i, fluid.boundary_faces()[i].vertices()))
+            .collect();
+        let solid_faces: Vec<_> = sf
+            .iter()
+            .map(|&i| (i, solid.boundary_faces()[i].vertices()))
+            .collect();
+        let samples: Vec<_> = mortar.base().overlap().transfer.samples().iter().map(|s| serde_json::json!({
+            "face":s.face,"position":s.position_m,"bary":s.barycentric,"area":s.area_weight_m2,
+        })).collect();
+        let interface_nodes = |model: &Model<'_>| {
+            ff.iter()
+                .map(|&i| model.boundary_face_velocity_nodes(i).unwrap())
+                .collect::<Vec<_>>()
+        };
+        let trace = serde_json::json!({"dt_s":inputs.dt_s,"groups":groups,"fluid_nodes":mortar.fluid_vertices(),
+            "fluid_points":xyz(&fluid),"solid_points":xyz(&solid),"fluid_faces":fluid_faces,"solid_faces":solid_faces,
+            "samples":samples,"anchors":mortar.anchors(),"first_interface_nodes":interface_nodes(&model1),"next_interface_nodes":interface_nodes(&last_model),
             "first":row(&first.trial,&model,&model1),"next":row(&next.trial,&model1,&last_model),
             "per_probe_work":per,"max_probe_work":total,
             "direct_steps":direct.steps(),"direct_usage":direct.usage(),"direct_mortar":direct.mortar_usage(),

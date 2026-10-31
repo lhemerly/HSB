@@ -353,7 +353,7 @@ fn check_mortar_power(options: MortarFsiOptions, fluid: f64, solid: f64) -> Resu
 
 // The midpoint flow solve currently assembles on the endpoint mesh. Check the
 // stage force moment on that geometry as well as on the adapter's midpoint.
-fn check_midpoint_solver_moment(
+pub(crate) fn check_midpoint_solver_moment(
     mortar: &ObjectiveMortar<'_>,
     model: &Model<'_>,
     displacement: &[[f64; 3]],
@@ -1038,10 +1038,18 @@ pub struct ObjectiveMidpointTrialOptions {
 
 /// Accepted midpoint interface and endpoint loads required for continuation.
 pub struct ObjectiveMidpointFsiHistory<'i, 'm> {
-    step: ObjectiveMidpointStep<'i, 'm>,
-    endpoint_structural_force_n: Vec<[f64; 3]>,
-    endpoint_fluid_residual_n: Vec<[f64; 3]>,
-    endpoint_time_s: f64,
+    pub(crate) step: ObjectiveMidpointStep<'i, 'm>,
+    pub(crate) endpoint_structural_force_n: Vec<[f64; 3]>,
+    pub(crate) endpoint_fluid_residual_n: Vec<[f64; 3]>,
+    pub(crate) endpoint_time_s: f64,
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) old_structural_force_n: Vec<[f64; 3]>,
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) old_fluid_residual_n: Vec<[f64; 3]>,
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) endpoint_external_force_n: Vec<[f64; 3]>,
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) force_limits: ObjectiveMidpointForceLimits,
 }
 
 impl ObjectiveMidpointFsiHistory<'_, '_> {
@@ -1065,8 +1073,8 @@ pub struct ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh> {
 }
 
 enum ObjectiveResult<'i, 'm> {
-    Endpoint(ObjectiveStep<'i, 'm>),
-    Midpoint(ObjectiveMidpointFsiHistory<'i, 'm>),
+    Endpoint(Box<ObjectiveStep<'i, 'm>>),
+    Midpoint(Box<ObjectiveMidpointFsiHistory<'i, 'm>>),
 }
 
 /// Run a standalone objective midpoint FSI step; pass the accepted history on continuation.
@@ -1110,9 +1118,10 @@ pub fn trial_objective_midpoint<'i, 'm, 'body, 'mesh>(
         cancelled,
     )?;
     match result {
-        Some(ObjectiveResult::Midpoint(history)) => {
-            Ok(ObjectiveMidpointTrial { physical, history })
-        }
+        Some(ObjectiveResult::Midpoint(history)) => Ok(ObjectiveMidpointTrial {
+            physical,
+            history: *history,
+        }),
         _ => Err(Error::Numerical(
             "missing objective midpoint interface step",
         )),
@@ -1244,7 +1253,7 @@ fn trial_objective_inner<'i, 'm, 'body, 'mesh>(
     match step {
         Some(ObjectiveResult::Endpoint(interface)) => Ok(ObjectiveTrial {
             physical,
-            interface,
+            interface: *interface,
         }),
         _ => Err(Error::Numerical("missing objective interface step")),
     }
@@ -2431,16 +2440,27 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                     diagnostics,
                 },
                 if let Some(step) = objective_step {
-                    Some(ObjectiveResult::Endpoint(step))
+                    Some(ObjectiveResult::Endpoint(Box::new(step)))
                 } else {
                     midpoint_step.map(|step| {
-                        ObjectiveResult::Midpoint(ObjectiveMidpointFsiHistory {
+                        ObjectiveResult::Midpoint(Box::new(ObjectiveMidpointFsiHistory {
                             step,
                             endpoint_structural_force_n: endpoint_load,
                             endpoint_fluid_residual_n: midpoint_endpoint_fluid
                                 .expect("midpoint endpoint fluid residual"),
                             endpoint_time_s: time_s,
-                        })
+                            #[cfg(feature = "p2-fsi-circulation")]
+                            old_structural_force_n: old_load.to_vec(),
+                            #[cfg(feature = "p2-fsi-circulation")]
+                            old_fluid_residual_n: old_momentum.to_vec(),
+                            #[cfg(feature = "p2-fsi-circulation")]
+                            endpoint_external_force_n: inputs.new_external_solid_force_n.to_vec(),
+                            #[cfg(feature = "p2-fsi-circulation")]
+                            force_limits: match &interface {
+                                FsiInterface::ObjectiveMidpoint(config) => config.options.force,
+                                _ => unreachable!("midpoint interface"),
+                            },
+                        }))
                     })
                 },
             ));

@@ -66,7 +66,7 @@ struct Context {
 }
 
 /// Advance an objective-interface run with a whole-run mortar work cap.
-/// Initial states are unchanged on error. This run type does not yet have a checkpoint format.
+/// Initial states are unchanged on error. The separate midpoint checkpoint format retains the accepted transfer and load histories.
 #[allow(clippy::too_many_arguments)]
 pub fn run_objective_midpoint<'i, 'body, 'mesh>(
     initial: ObjectiveMidpointOld<'i, '_, 'body, 'mesh>,

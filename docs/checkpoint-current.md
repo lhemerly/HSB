@@ -14,8 +14,8 @@ requirement-level evidence and experiment history; the original
 The experimental [objective midpoint FSI path](objective-midpoint-stage.md)
 now advances standalone and bounded multi-step circulation runs while retaining
 wall velocity and interface load history. Two-step fixtures and independent
-audits exercise these paths. Checkpoint integration and broader convergence
-and physical validation remain open.
+audits exercise these paths. A separate midpoint checkpoint supports restart;
+broader convergence and physical validation remain open.
 
 A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
 substantial accumulated collision and port contributions in the failed N=16

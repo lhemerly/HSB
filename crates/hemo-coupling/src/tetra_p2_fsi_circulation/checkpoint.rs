@@ -910,3 +910,471 @@ pub fn restore_objective_checkpoint<'i, 'body, 'mesh>(
         source_profile: physical.source_profile,
     })
 }
+
+const MIDPOINT_MAGIC: &[u8; 8] = b"HEMOMC01";
+
+/// Trusted templates and limits for restoring a midpoint objective run.
+pub struct ObjectiveMidpointRestoreTemplate<'i, 'body, 'mesh> {
+    pub interface: &'i crate::surface_overlap::ObjectiveMortar<'i>,
+    pub fluid_reference_model: &'i Model<'i>,
+    pub body: &'body DynamicBody<'mesh>,
+    pub circulation: &'i Circulation,
+    pub options: &'i Options,
+    pub objective: super::ObjectiveMidpointCirculationOptions,
+    pub policy: RestorePolicy,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MidpointHistory {
+    step: crate::surface_overlap::ObjectiveMidpointStepHistory,
+    old_structural_force_n: Vec<[f64; 3]>,
+    endpoint_structural_force_n: Vec<[f64; 3]>,
+    old_fluid_residual_n: Vec<[f64; 3]>,
+    endpoint_external_force_n: Vec<[f64; 3]>,
+    force_limits: crate::surface_overlap::ObjectiveMidpointForceLimits,
+}
+
+impl super::midpoint_run::ObjectiveMidpointRun<'_, '_, '_> {
+    /// Encode an accepted run. Storage authentication, rollback protection and
+    /// binding to a solver build are the caller's responsibility.
+    pub fn to_midpoint_checkpoint_bytes(
+        &self,
+        interface: &crate::surface_overlap::ObjectiveMortar<'_>,
+        limits: CheckpointLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Vec<u8>> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        limits.validate()?;
+        if !self.interface.step.belongs_to(interface) {
+            return Err(Error::InvalidInput(
+                "objective midpoint checkpoint operator",
+            ));
+        }
+        let options = json_bytes(
+            &interface.checkpoint_options(),
+            limits.maximum_json_bytes,
+            &cancelled,
+        )?;
+        let history = MidpointHistory {
+            step: self.interface.step.checkpoint_history().clone(),
+            old_structural_force_n: self.interface.old_structural_force_n.clone(),
+            endpoint_structural_force_n: self.interface.endpoint_structural_force_n.clone(),
+            old_fluid_residual_n: self.interface.old_fluid_residual_n.clone(),
+            endpoint_external_force_n: self.interface.endpoint_external_force_n.clone(),
+            force_limits: self.interface.force_limits,
+        };
+        let history = json_bytes(&history, limits.maximum_json_bytes, &cancelled)?;
+        let _: MidpointHistory = serde_json::from_slice(&history)
+            .map_err(|_| Error::InvalidInput("objective midpoint checkpoint history"))?;
+        let meta = Metadata {
+            step: self.fsi.checkpoint_metadata(),
+            steps: self.steps.clone(),
+            usage: self.usage,
+            retry_reservations: self.retry_reservations,
+            initial_circuit_volume_m3: self.initial_circuit,
+            initial_fluid_volume_m3: self.initial_fluid,
+            budget: self.budget,
+            mortar_usage: Some(self.mortar_usage),
+            ports: self.ports.clone(),
+            source_profile: self.source_profile,
+        };
+        let inner = encode_run(
+            &self.fsi,
+            &self.circulation,
+            &RunDefinition::Mortar(interface.base().definition()),
+            meta,
+            limits,
+            &cancelled,
+        )?;
+        let total = OBJECTIVE_HEADER
+            .checked_add(DIGEST)
+            .and_then(|v| v.checked_add(history.len()))
+            .and_then(|v| v.checked_add(inner.len()))
+            .filter(|v| *v <= limits.maximum_bytes)
+            .ok_or(Error::ResourceLimit("objective midpoint checkpoint size"))?;
+        let mut out = Vec::with_capacity(total);
+        out.extend_from_slice(MIDPOINT_MAGIC);
+        out.extend_from_slice(&1u32.to_le_bytes());
+        out.extend_from_slice(&0u32.to_le_bytes());
+        out.extend_from_slice(&Sha256::digest(&options));
+        put_usize(&mut out, history.len())?;
+        put_usize(&mut out, inner.len())?;
+        out.extend_from_slice(&history);
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        out.extend_from_slice(&inner);
+        out.extend_from_slice(&Sha256::digest(&out));
+        if out.len() != total {
+            return Err(Error::Numerical("objective midpoint checkpoint length"));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(out)
+    }
+}
+
+/// Restore a midpoint run against trusted templates and caller-selected work
+/// and geometry bounds. The checksum detects corruption, not malicious edits.
+pub fn restore_objective_midpoint_checkpoint<'i, 'body, 'mesh>(
+    bytes: &[u8],
+    template: ObjectiveMidpointRestoreTemplate<'i, 'body, 'mesh>,
+    cancelled: impl Fn() -> bool,
+) -> Result<super::midpoint_run::ObjectiveMidpointRun<'i, 'body, 'mesh>> {
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    let limits = template.policy.limits;
+    limits.validate()?;
+    if template.options.fsi.time_scheme != hemo_solver_3d::tetra_p2::TimeScheme::Midpoint {
+        return Err(Error::Unsupported(
+            "objective midpoint FSI requires midpoint",
+        ));
+    }
+    if bytes.len() > limits.maximum_bytes {
+        return Err(Error::ResourceLimit("objective midpoint checkpoint size"));
+    }
+    if bytes.len() < OBJECTIVE_HEADER + DIGEST {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint truncated",
+        ));
+    }
+    let (payload, digest) = bytes.split_at(bytes.len() - DIGEST);
+    if Sha256::digest(payload).as_slice() != digest {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint checksum",
+        ));
+    }
+    let mut r = Reader {
+        bytes: payload,
+        position: 0,
+    };
+    if r.take(8)? != MIDPOINT_MAGIC {
+        return Err(Error::InvalidInput("objective midpoint checkpoint header"));
+    }
+    if r.u32()? != 1 {
+        return Err(Error::Unsupported("objective midpoint checkpoint version"));
+    }
+    if r.u32()? != 0 {
+        return Err(Error::InvalidInput("objective midpoint checkpoint flags"));
+    }
+    let fingerprint = r.take(32)?;
+    let options = json_bytes(
+        &template.interface.checkpoint_options(),
+        limits.maximum_json_bytes,
+        &cancelled,
+    )?;
+    if fingerprint != Sha256::digest(&options).as_slice() {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint operator",
+        ));
+    }
+    let history_len = r.usize()?;
+    let inner_len = r.usize()?;
+    if history_len > limits.maximum_json_bytes
+        || OBJECTIVE_HEADER
+            .checked_add(DIGEST)
+            .and_then(|v| v.checked_add(history_len))
+            .and_then(|v| v.checked_add(inner_len))
+            != Some(bytes.len())
+    {
+        return Err(Error::InvalidInput("objective midpoint checkpoint lengths"));
+    }
+    let history: MidpointHistory = serde_json::from_slice(r.take(history_len)?)
+        .map_err(|_| Error::InvalidInput("objective midpoint checkpoint history"))?;
+    let inner = r.take(inner_len)?;
+    if r.position != payload.len() {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint trailing bytes",
+        ));
+    }
+    if history.step.options != template.objective.step
+        || history.force_limits != template.objective.force
+    {
+        return Err(Error::InvalidInput("objective midpoint checkpoint options"));
+    }
+    let work = template
+        .objective
+        .step
+        .maximum_total_work
+        .checked_add(template.objective.force.maximum_total_work)
+        .and_then(|v| {
+            template
+                .interface
+                .base()
+                .options()
+                .maximum_work
+                .checked_mul(2)
+                .and_then(|base| v.checked_add(base))
+        })
+        .and_then(|v| u64::try_from(v).ok())
+        .ok_or(Error::ResourceLimit("objective midpoint checkpoint work"))?;
+    if work > template.objective.fsi.maximum_total_mortar_work
+        || work > template.objective.maximum_total_mortar_work
+        || work > template.policy.maximum_mortar_work
+    {
+        return Err(Error::ResourceLimit("objective midpoint checkpoint work"));
+    }
+    let physical = restore_checkpoint(
+        inner,
+        RestoreTemplate {
+            interface: CheckpointInterface::Mortar(
+                template.interface.base(),
+                template.objective.fsi,
+            ),
+            fluid_reference_model: template.fluid_reference_model,
+            body: template.body,
+            circulation: template.circulation,
+            options: template.options,
+            policy: template.policy,
+        },
+        &cancelled,
+    )?;
+    let last = physical.steps.last().ok_or(Error::InvalidInput(
+        "objective midpoint checkpoint empty history",
+    ))?;
+    if history.step.dt_s.to_bits() != last.dt_s.to_bits() {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint step time",
+        ));
+    }
+    let step = template.interface.restore_midpoint_step_history(
+        history.step,
+        template.objective.step.maximum_total_work,
+        &cancelled,
+    )?;
+    for value in [
+        template.objective.history_displacement_tolerance_m,
+        template.objective.history_velocity_tolerance_m_s,
+        template.objective.old_fluid_geometry_tolerance_m,
+        template
+            .options
+            .fsi
+            .absolute_interface_velocity_tolerance_m_s,
+    ] {
+        if !value.is_finite() || value < 0. {
+            return Err(Error::InvalidInput(
+                "objective midpoint checkpoint tolerance",
+            ));
+        }
+    }
+    let solid = physical.fsi.solid();
+    let ns = solid.displacement_m().len();
+    if step.structural_displacement_m().len() != ns
+        || step.structural_endpoint_velocity_m_s().len() != ns
+        || history.old_structural_force_n.len() != ns
+        || history.endpoint_structural_force_n.len() != ns
+        || history.endpoint_external_force_n.len() != ns
+    {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint structural size",
+        ));
+    }
+    for i in 0..ns {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        for k in 0..3 {
+            if (step.structural_displacement_m()[i][k] - solid.displacement_m()[i][k]).abs()
+                > template.objective.history_displacement_tolerance_m
+                || (step.structural_endpoint_velocity_m_s()[i][k] - solid.velocity_m_s()[i][k])
+                    .abs()
+                    > template.objective.history_velocity_tolerance_m_s
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint checkpoint structural history",
+                ));
+            }
+            let load = history.endpoint_structural_force_n[i][k];
+            let external = history.endpoint_external_force_n[i][k];
+            if !history.old_structural_force_n[i][k].is_finite()
+                || !load.is_finite()
+                || !external.is_finite()
+                || (load + external).to_bits() != solid.force_n()[i][k].to_bits()
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint checkpoint structural load",
+                ));
+            }
+        }
+    }
+    let state = template
+        .interface
+        .state(solid.displacement_m(), &cancelled)?;
+    let reference = template.interface.base().overlap().transfer.fluid_mesh();
+    let endpoint = physical.fsi.endpoint_mesh();
+    if endpoint.vertices_m().len() != reference.vertices_m().len()
+        || endpoint.cells() != reference.cells()
+    {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint topology",
+        ));
+    }
+    if step.wall_endpoint_velocity_m_s().len() != template.interface.fluid_vertices().len() {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint wall size",
+        ));
+    }
+    for (i, (&vertex, displacement)) in template
+        .interface
+        .fluid_vertices()
+        .iter()
+        .zip(state.displacement_m())
+        .enumerate()
+    {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let actual = endpoint.vertices_m()[vertex];
+        let original = reference.vertices_m()[vertex];
+        let gap = std::array::from_fn::<_, 3, _>(|k| actual[k] - original[k] - displacement[k]);
+        if !gap.iter().all(|v| v.is_finite())
+            || gap[0].hypot(gap[1]).hypot(gap[2])
+                > template.objective.old_fluid_geometry_tolerance_m
+        {
+            return Err(Error::InvalidInput(
+                "objective midpoint checkpoint fluid geometry",
+            ));
+        }
+        for k in 0..3 {
+            if (step.wall_endpoint_velocity_m_s()[i][k]
+                - physical.fsi.endpoint_mesh_velocity_m_s()[vertex][k])
+                .abs()
+                > template
+                    .options
+                    .fsi
+                    .absolute_interface_velocity_tolerance_m_s
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint checkpoint wall velocity",
+                ));
+            }
+        }
+    }
+    let model = physical.fsi.endpoint_model(&cancelled)?;
+    let fluid = physical.fsi.bind_fluid(&model)?;
+    for (i, face) in template.interface.base().fluid_faces().enumerate() {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let nodes = model.boundary_face_velocity_nodes(face)?;
+        let vertex_velocity = [
+            physical.fsi.endpoint_mesh_velocity_m_s()[nodes[0]],
+            physical.fsi.endpoint_mesh_velocity_m_s()[nodes[1]],
+            physical.fsi.endpoint_mesh_velocity_m_s()[nodes[2]],
+        ];
+        for local in 0..6 {
+            let expected = if local < 3 {
+                vertex_velocity[local]
+            } else {
+                let (a, b) = [(0, 1), (0, 2), (1, 2)][local - 3];
+                std::array::from_fn(|k| 0.5 * vertex_velocity[a][k] + 0.5 * vertex_velocity[b][k])
+            };
+            for (actual, expected) in fluid.velocity_m_s()[nodes[local]].iter().zip(expected) {
+                if (actual - expected).abs()
+                    > template
+                        .options
+                        .fsi
+                        .absolute_interface_velocity_tolerance_m_s
+                {
+                    return Err(Error::InvalidInput(
+                        "objective midpoint checkpoint fluid velocity",
+                    ));
+                }
+            }
+        }
+    }
+    let endpoint_residual = fluid.momentum_residual_n().ok_or(Error::InvalidInput(
+        "objective midpoint checkpoint fluid residual",
+    ))?;
+    let stage_residual = physical.fsi.stage_momentum_residual_n();
+    if history.old_fluid_residual_n.len() != endpoint_residual.len()
+        || stage_residual.len() != endpoint_residual.len()
+    {
+        return Err(Error::InvalidInput(
+            "objective midpoint checkpoint fluid residual size",
+        ));
+    }
+    for i in 0..endpoint_residual.len() {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        for k in 0..3 {
+            let old = history.old_fluid_residual_n[i][k];
+            if !old.is_finite()
+                || (2. * stage_residual[i][k] - old).to_bits() != endpoint_residual[i][k].to_bits()
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint checkpoint fluid residual",
+                ));
+            }
+        }
+    }
+    let condensed =
+        template
+            .interface
+            .base()
+            .condense_p2_reactions(&model, stage_residual, &cancelled)?;
+    let transferred =
+        step.distribute_forces(&condensed.vertex_forces_n, history.force_limits, &cancelled)?;
+    tetra_p2_fsi::check_midpoint_solver_moment(
+        template.interface,
+        &model,
+        step.structural_displacement_m(),
+        &condensed.vertex_forces_n,
+        &transferred.structural.values,
+        history.force_limits,
+        &cancelled,
+    )?;
+    for i in 0..ns {
+        if i % 4096 == 0 && cancelled() {
+            return Err(Error::Cancelled);
+        }
+        for k in 0..3 {
+            if (2. * transferred.structural.values[i][k] - history.old_structural_force_n[i][k])
+                .to_bits()
+                != history.endpoint_structural_force_n[i][k].to_bits()
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint checkpoint transferred load",
+                ));
+            }
+        }
+    }
+    let endpoint_fluid_residual_n = endpoint_residual.to_vec();
+    drop(fluid);
+    drop(model);
+    let interface = tetra_p2_fsi::ObjectiveMidpointFsiHistory {
+        step,
+        endpoint_structural_force_n: history.endpoint_structural_force_n,
+        endpoint_fluid_residual_n,
+        endpoint_time_s: physical.fsi.solid().time_s(),
+        old_structural_force_n: history.old_structural_force_n,
+        old_fluid_residual_n: history.old_fluid_residual_n,
+        endpoint_external_force_n: history.endpoint_external_force_n,
+        force_limits: history.force_limits,
+    };
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    Ok(super::midpoint_run::ObjectiveMidpointRun {
+        fsi: physical.fsi,
+        circulation: physical.circulation,
+        interface,
+        steps: physical.steps,
+        usage: physical.usage,
+        retry_reservations: physical.retry_reservations,
+        mortar_usage: physical.mortar_usage.ok_or(Error::InvalidInput(
+            "objective midpoint checkpoint mortar ledger",
+        ))?,
+        initial_circuit: physical.initial_circuit_volume_m3,
+        initial_fluid: physical.initial_fluid_volume_m3,
+        budget: physical.budget,
+        ports: physical.ports,
+        source_profile: physical.source_profile,
+    })
+}

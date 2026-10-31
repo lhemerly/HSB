@@ -4,7 +4,12 @@ use crate::surface_overlap::MortarTransfer;
 use hemo_core::{Error, Result};
 
 /// Explicit admission limits for midpoint and endpoint wall kinematics.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "p2-fsi-circulation",
+    derive(serde::Serialize, serde::Deserialize)
+)]
+#[cfg_attr(feature = "p2-fsi-circulation", serde(deny_unknown_fields))]
 pub struct ObjectiveMidpointOptions {
     pub secant: ObjectiveSecantOptions,
     pub absolute_stage_velocity_tolerance_m_s: f64,
@@ -26,7 +31,12 @@ pub struct ObjectiveMidpointDiagnostics {
 }
 
 /// Limits for a stage force and moment check about a common fixed origin.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[cfg_attr(
+    feature = "p2-fsi-circulation",
+    derive(serde::Serialize, serde::Deserialize)
+)]
+#[cfg_attr(feature = "p2-fsi-circulation", serde(deny_unknown_fields))]
 pub struct ObjectiveMidpointForceLimits {
     pub absolute_power_tolerance_w: f64,
     pub relative_power_tolerance: f64,
@@ -63,6 +73,21 @@ pub struct ObjectiveMidpointStep<'a, 'm> {
     wall_endpoint_velocity: Vec<[f64; 3]>,
     transfer_work_limit: usize,
     diagnostics: ObjectiveMidpointDiagnostics,
+    #[cfg(feature = "p2-fsi-circulation")]
+    history: ObjectiveMidpointStepHistory,
+}
+
+/// Exact inputs for reconstructing one accepted midpoint transfer.
+#[cfg(feature = "p2-fsi-circulation")]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ObjectiveMidpointStepHistory {
+    pub(crate) old_displacement: Vec<[f64; 3]>,
+    pub(crate) new_displacement: Vec<[f64; 3]>,
+    pub(crate) old_velocity: Vec<[f64; 3]>,
+    pub(crate) old_wall_velocity: Vec<[f64; 3]>,
+    pub(crate) dt_s: f64,
+    pub(crate) options: ObjectiveMidpointOptions,
 }
 
 fn valid_tolerances(abs: f64, rel: f64) -> bool {
@@ -105,6 +130,7 @@ impl<'m> ObjectiveMortar<'m> {
             dt_s,
             0.,
             0.,
+            None,
             options,
             &cancelled,
         )
@@ -127,6 +153,7 @@ impl<'m> ObjectiveMortar<'m> {
             dt_s,
             0.,
             0.,
+            None,
             options,
             &cancelled,
         )
@@ -154,6 +181,7 @@ impl<'m> ObjectiveMortar<'m> {
             dt_s,
             history_displacement_tolerance_m,
             history_velocity_tolerance_m_s,
+            None,
             options,
             &cancelled,
         )
@@ -169,6 +197,7 @@ impl<'m> ObjectiveMortar<'m> {
         dt: f64,
         history_u: f64,
         history_v: f64,
+        restored_wall: Option<&[[f64; 3]]>,
         options: ObjectiveMidpointOptions,
         cancelled: &impl Fn() -> bool,
     ) -> Result<ObjectiveMidpointStep<'a, 'm>> {
@@ -253,7 +282,17 @@ impl<'m> ObjectiveMortar<'m> {
             }
         }
         let secant = self.secant(old, new, options.secant, cancelled)?;
-        let old_wall = if let Some(p) = previous {
+        let old_wall = if let Some(values) = restored_wall {
+            if previous.is_some()
+                || values.len() != nf
+                || values.iter().flatten().any(|v| !v.is_finite())
+            {
+                return Err(Error::InvalidInput(
+                    "objective midpoint restored wall history",
+                ));
+            }
+            values.to_vec()
+        } else if let Some(p) = previous {
             p.wall_endpoint_velocity.clone()
         } else {
             secant.start().velocity(old_velocity, cancelled)?.values
@@ -345,11 +384,49 @@ impl<'m> ObjectiveMortar<'m> {
                 endpoint_velocity_tolerance_m_s: endpoint_tolerance,
                 construction_work_bound: bound,
             },
+            #[cfg(feature = "p2-fsi-circulation")]
+            history: ObjectiveMidpointStepHistory {
+                old_displacement: old.to_vec(),
+                new_displacement: new.to_vec(),
+                old_velocity: old_velocity.to_vec(),
+                old_wall_velocity: old_wall,
+                dt_s: dt,
+                options,
+            },
         })
+    }
+
+    /// Reconstruct a transfer from bounded, previously accepted inputs.
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) fn restore_midpoint_step_history<'a>(
+        &'a self,
+        history: ObjectiveMidpointStepHistory,
+        maximum_work: usize,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<ObjectiveMidpointStep<'a, 'm>> {
+        if history.options.maximum_total_work > maximum_work {
+            return Err(Error::ResourceLimit("objective midpoint checkpoint work"));
+        }
+        self.midpoint_step_impl(
+            None,
+            &history.old_displacement,
+            &history.new_displacement,
+            &history.old_velocity,
+            history.dt_s,
+            0.,
+            0.,
+            Some(&history.old_wall_velocity),
+            history.options,
+            &cancelled,
+        )
     }
 }
 
 impl ObjectiveMidpointStep<'_, '_> {
+    #[cfg(feature = "p2-fsi-circulation")]
+    pub(crate) fn checkpoint_history(&self) -> &ObjectiveMidpointStepHistory {
+        &self.history
+    }
     pub fn belongs_to(&self, mortar: &ObjectiveMortar<'_>) -> bool {
         std::ptr::eq(self.secant.end().mortar, mortar)
     }

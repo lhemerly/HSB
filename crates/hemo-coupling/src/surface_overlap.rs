@@ -21,7 +21,7 @@ pub use mortar::{
     ObjectiveStep, ObjectiveStepOptions, RigidCorrectionOptions,
 };
 #[cfg(feature = "p2-fsi-circulation")]
-pub(crate) use mortar::{MortarDefinition, ObjectiveStepHistory};
+pub(crate) use mortar::{MortarDefinition, ObjectiveMidpointStepHistory, ObjectiveStepHistory};
 
 const MAX_PAIRS: usize = 2_000_000;
 const MAX_SAMPLES: usize = 1_000_000;
