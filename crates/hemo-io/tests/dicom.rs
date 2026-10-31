@@ -844,6 +844,8 @@ fn run_synthetic_ct_segmentation_to_1d() -> [[f64; 2]; 3] {
     };
     use hemo_solver_1d::coupling::VesselEnd;
     use hemo_twin_state::assembly::*;
+    use hemo_twin_state::reference_area_manifest::{MeasurementContext, ReferenceAreaManifest};
+    use sha2::{Digest, Sha256};
 
     struct PhantomAnatomy(CenterlineGraph);
     impl NetworkAnatomy for PhantomAnatomy {
@@ -928,6 +930,14 @@ fn run_synthetic_ct_segmentation_to_1d() -> [[f64; 2]; 3] {
             put(&mut e, (0x7fe0, 0x0010), "OW", pixels, encoding);
             files.push(part10(e, encoding));
         }
+        let mut digest = Sha256::new();
+        digest.update((files.len() as u64).to_le_bytes());
+        for file in &files {
+            digest.update((file.len() as u64).to_le_bytes());
+            digest.update(file);
+        }
+        let source_sha256 = format!("{:x}", digest.finalize());
+        let mut contexts = Vec::new();
         let ordered: Vec<_> = files.iter().map(Vec::as_slice).collect();
         let reverse: Vec<_> = files.iter().rev().map(Vec::as_slice).collect();
         let volume = NativeDicomParser
@@ -994,6 +1004,47 @@ fn run_synthetic_ct_segmentation_to_1d() -> [[f64; 2]; 3] {
             })
             .unwrap();
             assert_eq!(assembled.reference_areas().len(), 1);
+            let manifest = ReferenceAreaManifest::capture(
+                &anatomy,
+                &assembled,
+                MeasurementContext {
+                    source_sha256: source_sha256.clone(),
+                    segmentation_method: format!(
+                        "synthetic threshold {threshold} to 1000, 6-connected"
+                    ),
+                    coordinate_frame: "synthetic DICOM patient coordinates".into(),
+                    acquisition_phase: Some("synthetic fixed phase".into()),
+                },
+            )
+            .unwrap();
+            let json = serde_json::to_vec(&manifest).unwrap();
+            let restored: ReferenceAreaManifest = serde_json::from_slice(&json).unwrap();
+            contexts.push(restored.context.clone());
+            let mut replay = restored.assemble(&anatomy, &config).unwrap();
+            let saved = &assembled.reference_areas()[0];
+            let replayed = &replay.reference_areas()[0];
+            assert_eq!(saved.area.value.to_bits(), replayed.area.value.to_bits());
+            match (&saved.source, &replayed.source) {
+                (
+                    ReferenceAreaSource::CallerSupplied {
+                        provenance: a,
+                        plane: Some(a_plane),
+                    },
+                    ReferenceAreaSource::CallerSupplied {
+                        provenance: b,
+                        plane: Some(b_plane),
+                    },
+                ) => {
+                    assert_eq!(a, b);
+                    for (a, b) in a_plane.origin_m.iter().zip(b_plane.origin_m.iter()) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                    for (a, b) in a_plane.unit_normal.iter().zip(b_plane.unit_normal.iter()) {
+                        assert_eq!(a.to_bits(), b.to_bits());
+                    }
+                }
+                _ => panic!("missing saved area source plane"),
+            }
             let record = &assembled.reference_areas()[0];
             assert!((record.area.value - section.area_m2).abs() < 1e-17);
             assert!(
@@ -1015,11 +1066,26 @@ fn run_synthetic_ct_segmentation_to_1d() -> [[f64; 2]; 3] {
                 let report = assembled.advance(Time::new::<second>(0.005)).unwrap();
                 assert!(report.volume_balance_error.value.abs() < 1e-13);
                 let frame = assembled.frame().unwrap();
+                replay.advance(Time::new::<second>(0.005)).unwrap();
+                let replay_frame = replay.frame().unwrap();
+                assert_eq!(
+                    frame.branches[0].inlet_pressure.value.to_bits(),
+                    replay_frame.branches[0].inlet_pressure.value.to_bits()
+                );
+                assert_eq!(
+                    frame.branches[0].inlet_flow.value.to_bits(),
+                    replay_frame.branches[0].inlet_flow.value.to_bits()
+                );
                 assert!(frame.branches[0].inlet_flow.value > 0.);
                 pressures[i] = frame.branches[0].inlet_pressure.value;
                 assert!(pressures[i].is_finite());
             }
         }
+        assert_eq!(contexts[0].source_sha256, contexts[1].source_sha256);
+        assert_ne!(
+            contexts[0].segmentation_method,
+            contexts[1].segmentation_method
+        );
         let invalid = ThresholdOptions {
             lower: 200.,
             upper: 1000.,
