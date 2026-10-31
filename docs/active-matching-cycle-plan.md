@@ -40,3 +40,14 @@ it is not an independent continuum solution. If the solver stops after one or
 more accepted steps, retain and audit the `.partial.jsonl` prefix with the
 physics auditor, but do not report a completed cycle. Failure of any declared
 gate remains a failure; do not loosen its threshold after seeing results.
+
+## Observed first attempt
+
+The [predeclared attempt](evidence/active-matching-cycle-v1-predeclared.json)
+used source commit `7bd073f759d23655c5962fbd9c43f653480c39d3` and the
+recorded release binary. It stopped before the first accepted step with
+`tetra GMRES iterations`; its [partial event stream](evidence/active-matching-cycle-v1-partial.jsonl)
+contains an initial state and the failure. The [receipt](evidence/active-matching-cycle-v1-result.json)
+records the exit and trace hash. With no accepted step, neither the cycle
+physics audit nor the network replay can validate an endpoint. This attempt
+failed; no completed cycle or accuracy claim follows from it.

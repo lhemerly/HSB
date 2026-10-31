@@ -21,7 +21,8 @@ tensions and reports approximate active work. A bounded [matching-interface
 active FSI step](active-fiber-fsi.md) now supports continuation. A separate
 [active circulation trial](active-fiber-circulation.md) passes a two-step
 synthetic test, and a bounded multi-step runner matches that manual sequence.
-A [synthetic active-wall cycle](active-matching-cycle-plan.md) is planned;
+A [synthetic active-wall cycle](active-matching-cycle-plan.md#observed-first-attempt)
+failed before its first accepted step at the fluid GMRES iteration limit;
 objective interfaces, full active cycles, restart and physiological validation
 remain open.
 

@@ -1,0 +1,14 @@
+{
+  "binary_sha256": "9e9273a137af03ae905abc94c08d9a65dfa132e54e1cada1bc3c5c98a8ad8814",
+  "fsi_displacement_tolerance_m": 1e-15,
+  "peak_active_tension_pa": 0.5,
+  "period_s": 0.008,
+  "protocol": "docs/active-matching-cycle-plan.md",
+  "source_commit": "7bd073f759d23655c5962fbd9c43f653480c39d3",
+  "source_tree": "40fa95dc9448bfa7c97a954733e4c948bdac10a7",
+  "source_verification": "1012 Rust, Cargo and audit files match committed blobs",
+  "steps": 16,
+  "timeout_seconds": 7200,
+  "vessel_cells": 8,
+  "vessel_scheme": "maccormack"
+}
