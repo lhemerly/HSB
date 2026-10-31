@@ -84,3 +84,8 @@ both meshes, 1,280 interface faces and 96 axial solid constraints; this does
 not establish that the coupled step converges. The [first coupled trial](evidence/svmultiphysics-pipe-fsi-first-attempt.json) did
 not converge: after its first fixed-point update, the second structural trial
 failed the declared energy acceptance check. No FSI step was accepted.
+An [instrumented repeat](evidence/svmultiphysics-pipe-fsi-energy-diagnostic.json)
+reproduced that failure: the second energy residual was about `1,288` against
+an allowed `279` in the probe's numerical energy unit. Kinetic energy rose
+from about `317` to `211,244` between the two structural trials. These two
+trials suggest sensitivity to the fixed-point update but do not prove its cause.
