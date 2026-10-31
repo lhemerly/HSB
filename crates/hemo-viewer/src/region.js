@@ -1,5 +1,15 @@
-// Pure 3D preview math: no browser or WebGL calls.
+// Pure preview math: no browser or WebGL calls.
 const HeartRegion = (() => {
+  // DICOM BIPED coordinates: +X left, +Y posterior, +Z superior.
+  function direction(vector) {
+    if (!Array.isArray(vector) || vector.length !== 3 || vector.some(n => !Number.isFinite(n))) return '?';
+    const norm = Math.hypot(...vector);
+    if (!(norm > 0)) return '?';
+    const positive = ['L','P','S'], negative = ['R','A','I'];
+    return vector.map((value,i) => ({value,i})).filter(v => Math.abs(v.value)/norm >= 0.2)
+      .sort((a,b) => Math.abs(b.value)-Math.abs(a.value) || a.i-b.i)
+      .map(v => v.value > 0 ? positive[v.i] : negative[v.i]).join('') || '?';
+  }
   function validate(dimensions, bounds) {
     if (dimensions.length !== 3 || bounds.length !== 3 || dimensions.some(n => !Number.isInteger(n) || n < 1)) throw new Error('Invalid volume dimensions');
     for (let i = 0; i < 3; i++) {
@@ -29,6 +39,6 @@ const HeartRegion = (() => {
     }
     return {positions: positions.subarray(0,used), step};
   }
-  return {validate, surface};
+  return {direction, validate, surface};
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = HeartRegion;

@@ -50,7 +50,8 @@
         <label>Invert grayscale <input id="invert" type="checkbox"></label>
       </div>
       <div class="viewport"><canvas id="slice"></canvas></div>
-      <p class="hint">Planes follow the image voxel axes, not anatomical labels. Use the slider to move through the scan.</p>
+      <p class="hint" id="directions">Patient directions unavailable.</p>
+      <p class="hint">Planes follow the image voxel axes; the image is not resliced to anatomical planes. Use the slider to move through the scan.</p>
     </section>
     <section>
       <h2>3D intensity surface</h2>
@@ -111,6 +112,12 @@
     function drawSlice() {
       const axis = +$('axis').value, idx = +$('slice-index').value;
       const a = axis === 0 ? 1 : 0, b = axis === 2 ? 1 : 2;
+      if (data.spatial_geometry_known && data.biped_patient_coordinates) {
+        const label = (vector, sign) => HeartRegion.direction(vector.map(v => sign*v));
+        $('directions').textContent = `Patient directions (approximate): left ${label(axes[a],-1)} · right ${label(axes[a],1)} · top ${label(axes[b],-1)} · bottom ${label(axes[b],1)} (L/R, A/P, S/I)`;
+      } else {
+        $('directions').textContent = 'Patient directions unavailable.';
+      }
       slice.width = d[a]; slice.height = d[b];
       const image = ctx.createImageData(slice.width, slice.height), lo = +low.value, hi = +high.value;
       if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status('Window high must be greater than window low.'); return; }

@@ -1,9 +1,21 @@
 // Numeric surface extraction only; these checks do not render the browser UI.
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {validate, surface} = require('../src/region.js');
+const {direction, validate, surface} = require('../src/region.js');
 const dims = [3,3,3], axes = [[2,0,0],[0,1,0],[0,0,1]];
 const values = new Float32Array(27).fill(5);
+
+test('BIPED patient directions preserve signs and identify oblique components', () => {
+  assert.equal(direction([1,0,0]), 'L');
+  assert.equal(direction([-1,0,0]), 'R');
+  assert.equal(direction([0,1,0]), 'P');
+  assert.equal(direction([0,-1,0]), 'A');
+  assert.equal(direction([0,0,1]), 'S');
+  assert.equal(direction([0,0,-1]), 'I');
+  assert.equal(direction([0.7,-0.7,0]), 'LA');
+  assert.equal(direction([0,0,0]), '?');
+  assert.equal(direction([NaN,0,0]), '?');
+});
 
 test('full volume includes the outer shell and omits the interior', () => {
   const result = surface(values,dims,axes,[[0,2],[0,2],[0,2]],5);

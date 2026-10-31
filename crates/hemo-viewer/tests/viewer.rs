@@ -62,6 +62,7 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     let data = payload(&html);
     assert_eq!(data["dimensions"], serde_json::json!([32, 32, 24]));
     assert_eq!(data["modality"], "CT");
+    assert_eq!(data["biped_patient_coordinates"], true);
     let pixels = STANDARD
         .decode(data["pixels_base64"].as_str().unwrap())
         .unwrap();
@@ -107,6 +108,7 @@ fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
     let b = payload(&fallback);
     assert_eq!(a["spatial_geometry_known"], true);
     assert_eq!(b["spatial_geometry_known"], false);
+    assert_eq!(b["biped_patient_coordinates"], false);
     assert!(b["axes_m"].is_null());
     assert_eq!(a["pixels_base64"], b["pixels_base64"]);
     assert!(fallback.contains("3D is unavailable because this DICOM file lacks spatial geometry"));
@@ -121,6 +123,25 @@ fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
         )
         .is_err()
     );
+}
+
+#[test]
+fn non_biped_or_mixed_coordinate_conventions_disable_patient_labels() {
+    let mut images = demo::demo_images();
+    let tag = [0x10, 0, 0x10, 0, b'P', b'N'];
+    let image = &mut images[0];
+    let offset = image.windows(tag.len()).position(|v| v == tag).unwrap();
+    let length = u16::from_le_bytes([image[offset + 6], image[offset + 7]]) as usize;
+    image[offset + 2] = 0x10;
+    image[offset + 3] = 0x22;
+    image[offset + 4..offset + 6].copy_from_slice(b"CS");
+    image[offset + 8..offset + 8 + length].fill(b' ');
+    image[offset + 8..offset + 17].copy_from_slice(b"QUADRUPED");
+    let refs: Vec<_> = images.iter().map(Vec::as_slice).collect();
+    let result = hemo_viewer::render(&refs, Limits::default()).unwrap();
+    let data = payload(&result);
+    assert_eq!(data["spatial_geometry_known"], true);
+    assert_eq!(data["biped_patient_coordinates"], false);
 }
 
 #[test]

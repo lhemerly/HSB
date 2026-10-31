@@ -40,6 +40,7 @@ pub struct VoxelVolume {
     voxels: Zeroizing<Vec<f32>>,
     modality: Modality,
     photometric: PhotometricInterpretation,
+    biped_patient_coordinates: bool,
 }
 impl VoxelVolume {
     pub fn dimensions(&self) -> [usize; 3] {
@@ -60,6 +61,10 @@ impl VoxelVolume {
     }
     pub fn photometric_interpretation(&self) -> PhotometricInterpretation {
         self.photometric
+    }
+    /// Whether every instance uses the DICOM BIPED patient coordinate convention.
+    pub fn biped_patient_coordinates(&self) -> bool {
+        self.biped_patient_coordinates
     }
     /// Borrow physical voxel intensities for geometry algorithms without copying
     /// image data or carrying DICOM metadata across the module boundary.
@@ -108,6 +113,7 @@ impl DicomSeriesParser for NativeDicomParser {
         let mut total_voxels = 0usize;
         let mut identity: Option<Identity> = None;
         let mut temporal: Option<(Option<u32>, Option<u32>)> = None;
+        let mut biped_patient_coordinates = true;
         let mut frames = Vec::new();
         for &instance in instances {
             limits.check_input(instance)?;
@@ -191,6 +197,11 @@ impl DicomSeriesParser for NativeDicomParser {
             };
             let mut parser = Parser::new(dataset, 0);
             let elements = parser.dataset(syntax)?;
+            if elements.contains_key(&(0x0010, 0x2210))
+                && text(&elements, (0x0010, 0x2210))? != "BIPED"
+            {
+                biped_patient_coordinates = false;
+            }
             let modality = match text(&elements, (0x0008, 0x0060))? {
                 "CT" => Modality::Ct,
                 "MR" => Modality::Mr,
@@ -522,6 +533,7 @@ impl DicomSeriesParser for NativeDicomParser {
             voxels,
             modality: identity.modality,
             photometric: identity.photometric,
+            biped_patient_coordinates,
         })
     }
 }

@@ -23,6 +23,7 @@ First-module status:
 - [x] Discover and select CT or MR series from nested DICOM exports using the [command-line workflow](docs/dicom-viewer.md#view-a-dicom-series).
 - [x] Carry MONOCHROME1/2 polarity into slice display; windowing remains a simple manual research preview.
 - [x] Limit the 3D preview to a user-selected region, with an outline on crossing slices; numeric extraction is tested, but browser interaction remains unverified.
+- [x] Derive approximate patient-direction cues for BIPED geometry; visual and clinical verification remain open.
 - [ ] Visually verify browser rendering and interaction, including on representative user-provided scans.
 - [ ] Broaden DICOM compatibility and validation before considering clinical use.
 

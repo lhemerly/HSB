@@ -37,7 +37,7 @@ full-volume reference checks and the remaining physical interpretation limits.
 
 ## DICOM volumes
 
-`NativeDicomParser` consumes a collection of DICOM Part 10 byte buffers and produces a non-serializable `VoxelVolume` containing dimensions, the voxel-to-patient affine in metres, modality-rescaled voxel values and CT/MR modality. The name refers to the native Rust implementation; it also supports the compressed encodings below.
+`NativeDicomParser` consumes a collection of DICOM Part 10 byte buffers and produces a non-serializable `VoxelVolume` containing dimensions, the voxel-to-patient affine in metres, modality-rescaled voxel values, CT/MR modality, grayscale polarity and whether all instances use the BIPED patient-coordinate convention. The name refers to the native Rust implementation; it also supports the compressed encodings below.
 
 Supported paths:
 

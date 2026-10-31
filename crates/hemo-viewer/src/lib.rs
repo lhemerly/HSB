@@ -26,6 +26,7 @@ struct ViewerData {
     stride: [usize; 3],
     axes_m: Option<[[f64; 3]; 3]>,
     spatial_geometry_known: bool,
+    biped_patient_coordinates: bool,
     modality: &'static str,
     invert_grayscale: bool,
     value_min: f32,
@@ -61,6 +62,7 @@ fn render_volume(volume: &VoxelVolume) -> Result<Zeroizing<String>> {
         Some(axes_m),
         volume.modality(),
         volume.photometric_interpretation() == PhotometricInterpretation::Monochrome1,
+        volume.biped_patient_coordinates(),
         volume.voxels(),
     )
 }
@@ -143,7 +145,7 @@ fn render_unoriented_frames(input: &[u8], limits: Limits) -> Result<Zeroizing<St
     if pixels.len() != count {
         return Err(Error::InvalidInput("invalid DICOM pixel count"));
     }
-    render_pixels(dimensions, None, modality, invert_grayscale, &pixels)
+    render_pixels(dimensions, None, modality, invert_grayscale, false, &pixels)
 }
 
 fn render_pixels(
@@ -151,6 +153,7 @@ fn render_pixels(
     original_axes: Option<[[f64; 3]; 3]>,
     modality: Modality,
     invert_grayscale: bool,
+    biped_patient_coordinates: bool,
     voxels: &[f32],
 ) -> Result<Zeroizing<String>> {
     if original_dimensions.contains(&0)
@@ -231,6 +234,7 @@ fn render_pixels(
         stride,
         axes_m,
         spatial_geometry_known: axes_m.is_some(),
+        biped_patient_coordinates: axes_m.is_some() && biped_patient_coordinates,
         modality: match modality {
             Modality::Ct => "CT",
             Modality::Mr => "MR",
@@ -270,7 +274,8 @@ mod tests {
     fn full_resolution_integer_pixels_and_fractional_values_are_preserved() {
         let mut source = vec![42.0; 512 * 512 * 2];
         source[0] = -1024.0;
-        let result = render_pixels([512, 512, 2], None, Modality::Ct, false, &source).unwrap();
+        let result =
+            render_pixels([512, 512, 2], None, Modality::Ct, false, false, &source).unwrap();
         let payload = data(&result);
         assert_eq!(payload["dimensions"], serde_json::json!([512, 512, 2]));
         assert_eq!(payload["stride"], serde_json::json!([1, 1, 1]));
@@ -282,7 +287,8 @@ mod tests {
         assert_eq!(bytes.len(), source.len() * 2);
 
         let fractional = [-0.0f32, 1.25, -32769.0];
-        let result = render_pixels([3, 1, 1], None, Modality::Mr, false, &fractional).unwrap();
+        let result =
+            render_pixels([3, 1, 1], None, Modality::Mr, false, false, &fractional).unwrap();
         let payload = data(&result);
         assert_eq!(payload["pixel_encoding"], "f32_le");
         let bytes = STANDARD

@@ -44,11 +44,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dims: [usize; 3] = serde_json::from_value(data["dimensions"].clone())?;
     let original: [usize; 3] = serde_json::from_value(data["original_dimensions"].clone())?;
     let stride: [usize; 3] = serde_json::from_value(data["stride"].clone())?;
+    let axes: [[f64; 3]; 3] = serde_json::from_value(data["axes_m"].clone())?;
     if files.len() != original[2] {
         return Err("one frame per file required".into());
     }
     let mut frames = Vec::with_capacity(files.len());
     let mut normal = None;
+    let mut biped = true;
     for bytes in &files {
         let object = dicom_object::from_reader(Cursor::new(bytes))?;
         let direction = object
@@ -57,8 +59,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let position = object
             .element_by_name("ImagePositionPatient")?
             .to_multi_float64()?;
-        if direction.len() != 6 || position.len() != 3 {
+        let spacing = object.element_by_name("PixelSpacing")?.to_multi_float64()?;
+        if direction.len() != 6 || position.len() != 3 || spacing.len() != 2 {
             return Err("invalid geometry".into());
+        }
+        if let Ok(kind) = object.element_by_name("AnatomicalOrientationType") {
+            biped &= kind.to_str()?.trim() == "BIPED";
+        }
+        for k in 0..3 {
+            let x = direction[k] * spacing[1] * 0.001 * stride[0] as f64;
+            let y = direction[k + 3] * spacing[0] * 0.001 * stride[1] as f64;
+            if (axes[0][k] - x).abs() > 1e-7 || (axes[1][k] - y).abs() > 1e-7 {
+                return Err("in-plane viewer axis differs from source".into());
+            }
         }
         let n = [
             direction[1] * direction[5] - direction[2] * direction[4],
@@ -79,11 +92,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         {
             return Err("inconsistent source frames".into());
         }
-        frames.push((location, pixels.to_vec::<f32>()?));
+        frames.push((
+            location,
+            [position[0], position[1], position[2]],
+            pixels.to_vec::<f32>()?,
+        ));
     }
     frames.sort_by(|a, b| a.0.total_cmp(&b.0));
     if frames.windows(2).any(|pair| pair[0].0 >= pair[1].0) {
         return Err("duplicate frame positions".into());
+    }
+    for (k, &actual) in axes[2].iter().enumerate() {
+        let z = (frames[1].1[k] - frames[0].1[k]) * 0.001 * stride[2] as f64;
+        if (actual - z).abs() > 1e-7 {
+            return Err("through-plane viewer axis differs from source".into());
+        }
+    }
+    if data["biped_patient_coordinates"] != biped {
+        return Err("patient coordinate convention mismatch".into());
     }
     let displayed = STANDARD.decode(data["pixels_base64"].as_str().ok_or("missing pixels")?)?;
     let width = match data["pixel_encoding"].as_str() {
@@ -108,7 +134,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 } else {
                     f32::from_le_bytes(displayed[4 * out..4 * out + 4].try_into()?)
                 };
-                mismatches += usize::from(actual != frames[z * stride[2]].1[source]);
+                mismatches += usize::from(actual != frames[z * stride[2]].2[source]);
             }
         }
     }
@@ -116,7 +142,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Err(format!("independent pixel mismatches: {mismatches}").into());
     }
     println!(
-        "Verified {} files, {} × {} × {} displayed voxels against the independent Rust decoder.",
+        "Verified {} files, {} × {} × {} displayed voxels and patient axes against an independent Rust DICOM reader.",
         files.len(),
         dims[0],
         dims[1],
