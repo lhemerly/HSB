@@ -15,7 +15,7 @@ pub(super) enum ComparisonSlot {
         result: Box<ComparisonResult>,
     },
     Completed {
-        result: Box<ComparisonResult>,
+        result: Arc<ComparisonResult>,
         receipt: PublishedPairReceipt,
     },
 }
@@ -32,7 +32,7 @@ pub enum ManagedComparisonStatus {
 /// association have been verified as durable. Pending retains the same IDs.
 pub enum ManagedComparisonOutcome {
     Published {
-        result: Box<ComparisonResult>,
+        result: Arc<ComparisonResult>,
         receipt: PublishedPairReceipt,
     },
     Pending {
@@ -240,11 +240,14 @@ impl SessionRegistry {
         let outcome = retry_pending(active, publisher);
         drop(completion.lease.take());
         guard.expires = next_expiry;
+        if matches!(outcome, ManagedComparisonOutcome::Published { .. }) {
+            self.extend_comparison_grace(&mut guard);
+        }
         Ok(outcome)
     }
 
-    /// Retry the same pending pair, including after expiry. This does not renew
-    /// an already expired session and never creates new case or pair IDs.
+    /// Retry the same pending pair or read an already verified result. Reads
+    /// do not consume the result or create new case or pair IDs.
     pub fn retry_comparison(&self, id: Uuid, owner: OwnerId) -> Result<ManagedComparisonOutcome> {
         let entry = self.entry(id, owner)?;
         let publisher = self
@@ -252,6 +255,13 @@ impl SessionRegistry {
             .as_ref()
             .ok_or(SessionError::ComparisonsUnavailable)?;
         let mut guard = lock(&entry)?;
+        if self.clock.now() >= guard.expires
+            && matches!(&guard.state, State::Active(active) if matches!(active.comparison, Some(ComparisonSlot::Completed { .. })))
+        {
+            drop(guard);
+            self.close(id, owner, CloseReason::Expired)?;
+            return Err(SessionError::Expired);
+        }
         let next_expiry = if self.clock.now() < guard.expires {
             Some(deadline(self.clock.now(), self.options.idle_ttl)?)
         } else {
@@ -260,21 +270,55 @@ impl SessionRegistry {
         let State::Active(active) = &mut guard.state else {
             return Err(SessionError::Closed);
         };
+        let was_pending = matches!(active.comparison, Some(ComparisonSlot::Pending { .. }));
         let outcome = match &active.comparison {
             Some(ComparisonSlot::Pending { .. }) => retry_pending(active, publisher),
-            Some(ComparisonSlot::Completed { .. }) => {
-                let Some(ComparisonSlot::Completed { result, receipt }) = active.comparison.take()
-                else {
-                    unreachable!()
-                };
-                ManagedComparisonOutcome::Published { result, receipt }
+            Some(ComparisonSlot::Completed { result, receipt }) => {
+                ManagedComparisonOutcome::Published {
+                    result: Arc::clone(result),
+                    receipt: receipt.clone(),
+                }
             }
             _ => return Err(Error::InvalidInput("no pending comparison").into()),
         };
         if let Some(expiry) = next_expiry {
-            guard.expires = expiry;
+            guard.expires = guard.expires.max(expiry);
+        }
+        if was_pending && matches!(outcome, ManagedComparisonOutcome::Published { .. }) {
+            self.extend_comparison_grace(&mut guard);
         }
         Ok(outcome)
+    }
+
+    /// Release a verified in-memory result after the owner has received it.
+    /// The pair identity prevents an old acknowledgment from releasing a newer
+    /// result. Durable cases and their private association are not deleted.
+    pub fn release_comparison(&self, id: Uuid, owner: OwnerId, pair_id: Uuid) -> Result<()> {
+        let entry = self.entry(id, owner)?;
+        let mut guard = lock(&entry)?;
+        let State::Active(active) = &mut guard.state else {
+            return Err(SessionError::Closed);
+        };
+        match &active.comparison {
+            Some(ComparisonSlot::Completed { receipt, .. }) if receipt.pair.pair_id == pair_id => {
+                active.comparison = None;
+                Ok(())
+            }
+            Some(ComparisonSlot::Pending { pair, .. }) if pair.id() == pair_id => {
+                Err(SessionError::ComparisonRetentionPending)
+            }
+            _ => Err(SessionError::NotFound),
+        }
+    }
+
+    fn extend_comparison_grace(&self, guard: &mut Entry) {
+        // Overflow must not discard an already verified result.
+        let grace = self
+            .clock
+            .now()
+            .checked_add(self.options.completed_ttl)
+            .unwrap_or(Duration::MAX);
+        guard.expires = guard.expires.max(grace);
     }
 
     pub(super) fn maintain_comparison(&self, id: Uuid, owner: OwnerId) -> Result<SessionStatus> {
@@ -287,19 +331,13 @@ impl SessionRegistry {
         let State::Active(active) = &mut guard.state else {
             return Ok(guard.status());
         };
-        if matches!(active.comparison, Some(ComparisonSlot::Pending { .. })) {
-            if let ManagedComparisonOutcome::Published { result, receipt } =
-                retry_pending(active, publisher)
-            {
-                active.comparison = Some(ComparisonSlot::Completed { result, receipt });
-                // Never lose a verified result if the clock is near overflow.
-                let grace = self
-                    .clock
-                    .now()
-                    .checked_add(self.options.completed_ttl)
-                    .unwrap_or(Duration::MAX);
-                guard.expires = guard.expires.max(grace);
-            }
+        if matches!(active.comparison, Some(ComparisonSlot::Pending { .. }))
+            && matches!(
+                retry_pending(active, publisher),
+                ManagedComparisonOutcome::Published { .. }
+            )
+        {
+            self.extend_comparison_grace(&mut guard);
         }
         Ok(guard.status())
     }
@@ -348,6 +386,11 @@ fn retry_pending(active: &mut Active, publisher: &ComparisonPublisher) -> Manage
             let Some(ComparisonSlot::Pending { result, .. }) = active.comparison.take() else {
                 unreachable!()
             };
+            let result = Arc::from(result);
+            active.comparison = Some(ComparisonSlot::Completed {
+                result: Arc::clone(&result),
+                receipt: receipt.clone(),
+            });
             ManagedComparisonOutcome::Published { result, receipt }
         }
         Err(_) => ManagedComparisonOutcome::Pending { pair_id },

@@ -155,6 +155,10 @@ fn managed_comparison_retains_exact_pending_pair_and_retries_after_expiry() {
         Err(SessionError::ComparisonRetentionPending)
     ));
     assert!(matches!(
+        registry.release_comparison(id, owner, pair_id),
+        Err(SessionError::ComparisonRetentionPending)
+    ));
+    assert!(matches!(
         registry.prepare_simulation(id, owner),
         Err(SessionError::ComparisonRetentionPending)
     ));
@@ -172,9 +176,105 @@ fn managed_comparison_retains_exact_pending_pair_and_retries_after_expiry() {
     assert_eq!(repo.list(None, 10).unwrap().len(), 2);
     assert_eq!(
         registry.comparison_status(id, owner).unwrap(),
+        ManagedComparisonStatus::Published { pair_id }
+    );
+    assert_eq!(
+        registry.status(id, owner).unwrap().expires_at,
+        Duration::from_millis(1011)
+    );
+    assert!(matches!(registry.retry_comparison(id, owner).unwrap(),
+        ManagedComparisonOutcome::Published { receipt, .. } if receipt.pair.pair_id == pair_id));
+    registry.release_comparison(id, owner, pair_id).unwrap();
+    assert_eq!(
+        registry.comparison_status(id, owner).unwrap(),
         ManagedComparisonStatus::Idle
     );
     assert!(registry.close(id, owner, CloseReason::Explicit).is_ok());
+}
+
+#[test]
+fn published_comparison_can_be_read_again_until_pair_specific_release() {
+    let root = tempfile::tempdir().unwrap();
+    let (registry, repo, clock) = setup(root.path(), false);
+    let owner = OwnerId::default();
+    let other = OwnerId::default();
+    let id = registry.insert(owner, twin(), context()).unwrap();
+    let completion = registry
+        .prepare_comparison(id, owner, &engine(), &[action()], COMPARISON_POLICY_VERSION)
+        .unwrap()
+        .execute(request());
+    let (result, receipt) = match registry.commit_comparison(completion).unwrap() {
+        ManagedComparisonOutcome::Published { result, receipt } => (result, receipt),
+        _ => panic!("expected direct publication"),
+    };
+    let pair_id = receipt.pair.pair_id;
+    // A lost original response can be recovered without publishing a new pair.
+    for _ in 0..2 {
+        match registry.retry_comparison(id, owner).unwrap() {
+            ManagedComparisonOutcome::Published {
+                result: again,
+                receipt: again_receipt,
+            } => {
+                assert!(Arc::ptr_eq(&result, &again));
+                assert_eq!(receipt, again_receipt);
+            }
+            _ => panic!("expected repeatable result"),
+        }
+    }
+    assert_eq!(repo.list(None, 10).unwrap().len(), 2);
+    assert_eq!(
+        registry.status(id, owner).unwrap().expires_at,
+        Duration::from_secs(1)
+    );
+    registry.read_status(id, owner, |_| ()).unwrap();
+    assert_eq!(
+        registry.status(id, owner).unwrap().expires_at,
+        Duration::from_secs(1)
+    );
+    assert!(matches!(
+        registry.retry_comparison(id, other),
+        Err(SessionError::NotFound)
+    ));
+    assert!(matches!(
+        registry.release_comparison(id, other, pair_id),
+        Err(SessionError::NotFound)
+    ));
+    assert!(matches!(
+        registry.release_comparison(id, owner, Uuid::new_v4()),
+        Err(SessionError::NotFound)
+    ));
+    assert!(matches!(
+        registry.prepare_comparison(id, owner, &engine(), &[], COMPARISON_POLICY_VERSION),
+        Err(SessionError::Twin(hemo_twin_state::TwinError::Busy))
+    ));
+    registry.release_comparison(id, owner, pair_id).unwrap();
+    let next = registry
+        .prepare_comparison(id, owner, &engine(), &[], COMPARISON_POLICY_VERSION)
+        .unwrap()
+        .execute(request());
+    let next_pair = match registry.commit_comparison(next).unwrap() {
+        ManagedComparisonOutcome::Published { receipt, .. } => receipt.pair.pair_id,
+        _ => panic!("expected second publication"),
+    };
+    assert_ne!(next_pair, pair_id);
+    assert!(matches!(
+        registry.release_comparison(id, owner, pair_id),
+        Err(SessionError::NotFound)
+    ));
+    assert_eq!(
+        registry.comparison_status(id, owner).unwrap(),
+        ManagedComparisonStatus::Published { pair_id: next_pair }
+    );
+    clock.set_ms(1001);
+    assert!(matches!(
+        registry.retry_comparison(id, owner),
+        Err(SessionError::Expired)
+    ));
+    assert!(matches!(
+        registry.comparison_status(id, owner),
+        Err(SessionError::Closed)
+    ));
+    assert_eq!(repo.list(None, 10).unwrap().len(), 5); // two pairs and the session case
 }
 
 #[test]
@@ -322,6 +422,11 @@ fn pending_comparison_does_not_block_expiry_of_other_sessions() {
         .unwrap()
         .execute(request());
     registry.commit_simulation(run).unwrap();
+    registry.read_status(pending, owner, |_| ()).unwrap();
+    assert_eq!(
+        registry.status(pending, owner).unwrap().expires_at,
+        Duration::from_millis(1011)
+    );
     assert_eq!(
         registry.comparison_status(pending, owner).unwrap(),
         ManagedComparisonStatus::Published { pair_id }

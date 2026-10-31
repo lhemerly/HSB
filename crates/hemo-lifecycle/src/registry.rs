@@ -477,7 +477,9 @@ impl SessionRegistry {
             active.projection_pending = true;
             self.persist_active(active)?;
         }
-        guard.expires = deadline(self.clock.now(), self.options.idle_ttl)?;
+        guard.expires = guard
+            .expires
+            .max(deadline(self.clock.now(), self.options.idle_ttl)?);
         Ok(result)
     }
     pub fn read<T>(
@@ -571,7 +573,9 @@ impl SessionRegistry {
             None
         };
         if value.is_some() {
-            guard.expires = deadline(self.clock.now(), self.options.idle_ttl)?;
+            guard.expires = guard
+                .expires
+                .max(deadline(self.clock.now(), self.options.idle_ttl)?);
         }
         Ok((guard.status(), value))
     }
