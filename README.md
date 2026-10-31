@@ -23,7 +23,7 @@ A checked item means that the described, bounded implementation and focused evid
 - [ ] Accept a trained 3D surrogate for pressure, velocity and wall shear on independent data. The documented coronary model fails transfer validation; see [coronary validation](docs/coronary-velocity-gate.md) and the [surrogate contract](docs/surrogate-3d.md).
 - [ ] Validate patient-specific predictions against suitable physiological and clinical reference data, and complete the remaining production deployment, data hosting, licensing and governance work.
 
-The detailed [implementation tracker](docs/implementation-status.md) maps specification areas to their evidence, and the [current checkpoint](docs/checkpoint-current.md) records research progress and remaining work. [Numerical notes](docs/numerics.md) describe equations, conventions and the scope of synthetic tests. A passing software test or fixture is not a claim of clinical predictive accuracy.
+The detailed [implementation tracker](docs/implementation-status.md) maps specification areas to their evidence, and the [current checkpoint](docs/checkpoint-current.md) records research progress and remaining work. The optional [three-stage midpoint pressure estimate](docs/midpoint-pressure-three-stage.md) has mixed manufactured-reference results and does not change accepted solver state. [Numerical notes](docs/numerics.md) describe equations, conventions and the scope of synthetic tests. A passing software test or fixture is not a claim of clinical predictive accuracy.
 
 ## Build and check
 
