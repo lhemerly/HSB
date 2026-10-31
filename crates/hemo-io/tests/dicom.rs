@@ -663,3 +663,164 @@ fn rle_runs_cannot_exceed_declared_pixel_count() {
             .is_err()
     );
 }
+
+#[test]
+fn classic_temporal_position_must_be_consistent_when_present() {
+    for encoding in [
+        Encoding::ExplicitLittle,
+        Encoding::ExplicitBig,
+        Encoding::Implicit,
+    ] {
+        let file = |z: f64, phase: Option<&str>| {
+            let mut e = dataset(z, encoding);
+            if let Some(phase) = phase {
+                put(&mut e, (0x0020, 0x0100), "IS", phase, encoding);
+            }
+            part10(e, encoding)
+        };
+        let a = file(0.0, Some("1"));
+        let same = file(1.5, Some("1"));
+        let different = file(1.5, Some("2"));
+        let missing = file(1.5, None);
+        let malformed = file(1.5, Some("0"));
+        let independent = dicom_object::from_reader(Cursor::new(&different)).unwrap();
+        assert_eq!(
+            independent
+                .element_by_name("TemporalPositionIdentifier")
+                .unwrap()
+                .to_int::<u32>()
+                .unwrap(),
+            2
+        );
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&same, &a], Limits::default())
+                .is_ok()
+        );
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&a, &different], Limits::default())
+                .is_err()
+        );
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&a, &missing], Limits::default())
+                .is_err()
+        );
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&a, &malformed], Limits::default())
+                .is_err()
+        );
+        for value in ["-1", "2147483648", "1\\2", "NaN"] {
+            let malformed = file(1.5, Some(value));
+            assert!(
+                NativeDicomParser
+                    .parse_series(&[&a, &malformed], Limits::default())
+                    .is_err()
+            );
+        }
+        let b = file(0.0, None);
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&b, &missing], Limits::default())
+                .is_ok()
+        );
+    }
+}
+
+#[test]
+fn enhanced_temporal_position_must_be_consistent_when_present() {
+    for encoding in [
+        Encoding::ExplicitLittle,
+        Encoding::Implicit,
+        Encoding::ExplicitBig,
+    ] {
+        let make = |positions: [Option<u32>; 2]| {
+            let mut root = dataset(0.0, encoding);
+            put(&mut root, (0x0028, 0x0008), "IS", "2", encoding);
+            let mut frames = Vec::new();
+            for (i, phase) in positions.into_iter().enumerate() {
+                let mut position = Elements::new();
+                put(
+                    &mut position,
+                    (0x0020, 0x0032),
+                    "DS",
+                    format!("5\\6\\{}", i as f64 * 1.5),
+                    encoding,
+                );
+                let mut frame = Elements::new();
+                frame.insert(
+                    (0x0020, 0x9113),
+                    sequence((0x0020, 0x9113), &[position], false, encoding),
+                );
+                if let Some(phase) = phase {
+                    let mut content = Elements::new();
+                    put(
+                        &mut content,
+                        (0x0020, 0x9128),
+                        "UL",
+                        encoding.u32(phase),
+                        encoding,
+                    );
+                    frame.insert(
+                        (0x0020, 0x9111),
+                        sequence((0x0020, 0x9111), &[content], false, encoding),
+                    );
+                }
+                frames.push(frame);
+            }
+            root.insert(
+                (0x5200, 0x9230),
+                sequence((0x5200, 0x9230), &frames, false, encoding),
+            );
+            let pixels: Vec<_> = [1u16, 2, 3, 4, 1, 2, 3, 4]
+                .into_iter()
+                .flat_map(|v| encoding.u16(v))
+                .collect();
+            put(&mut root, (0x7fe0, 0x0010), "OW", pixels, encoding);
+            part10(root, encoding)
+        };
+        let mixed = make([Some(1), Some(2)]);
+        let independent = dicom_object::from_reader(Cursor::new(&mixed)).unwrap();
+        let frames = independent
+            .element_by_name("PerFrameFunctionalGroupsSequence")
+            .unwrap()
+            .items()
+            .unwrap();
+        let indices: Vec<_> = frames
+            .iter()
+            .map(|frame| {
+                frame
+                    .element_by_name("FrameContentSequence")
+                    .unwrap()
+                    .items()
+                    .unwrap()[0]
+                    .element_by_name("TemporalPositionIndex")
+                    .unwrap()
+                    .to_int::<u32>()
+                    .unwrap()
+            })
+            .collect();
+        assert_eq!(indices, [1, 2]);
+        for positions in [[Some(1), Some(1)], [None, None]] {
+            assert!(
+                NativeDicomParser
+                    .parse_series(&[&make(positions)], Limits::default())
+                    .is_ok()
+            );
+        }
+        for positions in [
+            [Some(1), Some(2)],
+            [Some(1), None],
+            [None, Some(1)],
+            [Some(1), Some(0)],
+        ] {
+            assert!(
+                NativeDicomParser
+                    .parse_series(&[&make(positions)], Limits::default())
+                    .is_err()
+            );
+        }
+    }
+}

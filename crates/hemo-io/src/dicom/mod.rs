@@ -95,6 +95,7 @@ impl DicomSeriesParser for NativeDicomParser {
         let mut total_bytes = 0usize;
         let mut total_voxels = 0usize;
         let mut identity: Option<Identity> = None;
+        let mut temporal: Option<(Option<u32>, Option<u32>)> = None;
         let mut frames = Vec::new();
         for &instance in instances {
             limits.check_input(instance)?;
@@ -279,6 +280,46 @@ impl DicomSeriesParser for NativeDicomParser {
             };
             for i in 0..count {
                 let group = per_frame.map(|items| &items[i]);
+                let classic = if elements.contains_key(&(0x0020, 0x0100)) {
+                    let value = text(&elements, (0x0020, 0x0100))?;
+                    if value.len() > 12 {
+                        return Err(malformed());
+                    }
+                    let value = value.parse::<i32>().map_err(|_| malformed())?;
+                    if value <= 0 {
+                        return Err(malformed());
+                    }
+                    Some(value as u32)
+                } else {
+                    None
+                };
+                let index = if let Some(group) = group.filter(|g| g.contains_key(&(0x0020, 0x9111)))
+                {
+                    let content = single(items(group, (0x0020, 0x9111))?)?;
+                    if content.contains_key(&(0x0020, 0x9128)) {
+                        let value = bytes(content, (0x0020, 0x9128))?;
+                        if value.len() != 4 {
+                            return Err(malformed());
+                        }
+                        let value = syntax.endian.u32(value)?;
+                        if value == 0 {
+                            return Err(malformed());
+                        }
+                        Some(value)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                let marker = (classic, index);
+                if let Some(expected) = temporal {
+                    if expected != marker {
+                        return Err(Error::InvalidInput("inconsistent DICOM temporal position"));
+                    }
+                } else {
+                    temporal = Some(marker);
+                }
                 let orientation =
                     attribute(&elements, shared, group, (0x0020, 0x9116), (0x0020, 0x0037))?;
                 let orientation = decimals::<6>(orientation)?;
