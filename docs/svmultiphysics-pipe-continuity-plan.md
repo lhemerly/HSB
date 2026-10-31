@@ -47,6 +47,9 @@ The solver subsequently accepted a third Stokes step. Its [continuity audit](evi
 also failed: 3,459 of 8,509 rows exceeded the same limits, with a maximum
 row-to-limit ratio of 4.71.
 
+The solver accepted a fourth step, whose [continuity audit](evidence/svmultiphysics-pipe-sequence-step-004-continuity-audit.json)
+failed for 1,562 of 8,509 rows, with a maximum row-to-limit ratio of 2.22.
+
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 scripts/test_svmultiphysics_pipe_fsi_continuity.py
 OPENBLAS_NUM_THREADS=1 python3 scripts/audit_svmultiphysics_pipe_fsi_continuity.py \

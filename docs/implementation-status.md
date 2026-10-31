@@ -28,8 +28,9 @@ absolute limit. Flux and a conditional momentum audit using reconstructed mesh
 motion passed; see the [sequence evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-second-step).
 A later [weak continuity check](svmultiphysics-pipe-continuity-plan.md#observed-results)
 failed for both archived steps under its separately declared row-wise limits.
-The solver accepted a third step, which also failed the displacement and weak
-continuity checks; see the [third-step evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-third-step).
+The solver accepted third and fourth steps, which also failed the displacement
+and weak continuity checks; see the [third-step evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-third-step)
+and [fourth-step evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-fourth-step).
 The P2 solver now supports an optional [row-wise continuity acceptance](p2-weak-continuity.md)
 that rejects nonconforming solves without committing state and preserves its
 configuration through FSI rebinding and checkpoints. It is disabled in the

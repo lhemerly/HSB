@@ -89,6 +89,19 @@ that velocity was not recorded during the original run. The [compressed trace](e
 and [receipt](evidence/svmultiphysics-pipe-sequence-step-003-result.json)
 preserve the result. The complete sequence is not independently accepted.
 
+## Observed fourth step
+
+The solver accepted step four at iteration 42 with displacement residual
+`3.4643e-9`, below its relative-based limit `7.6782e-9` but above the
+independent coupled audit's unchanged `1e-9` limit. The independent coupled
+audit rejected it. The [boundary flux audit](evidence/svmultiphysics-pipe-sequence-step-004-flux-audit.json)
+passed and the [weak continuity audit](evidence/svmultiphysics-pipe-sequence-step-004-continuity-audit.json)
+failed. The [momentum audit](evidence/svmultiphysics-pipe-sequence-step-004-reconstructed-momentum-audit.json)
+passed using mesh velocity reconstructed under the frozen probe assumptions;
+that velocity was not recorded during the original run. The [compressed trace](evidence/svmultiphysics-pipe-sequence-step-004-trace.json.gz)
+and [receipt](evidence/svmultiphysics-pipe-sequence-step-004-result.json)
+preserve the result. The complete sequence remains independently unverified.
+
 The old probe did not record its mesh velocities. An independent reconstruction
 solves the old-mesh harmonic extension from the recorded structural velocity
 under this probe's boundary assumptions. Its small affine and dense reference
