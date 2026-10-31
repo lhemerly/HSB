@@ -14,7 +14,7 @@ continuation and conservatively budgeted owned retries. A [structural checkpoint
 supports finite-strain state restart, and [matching-interface circulation checkpoints](hyperelastic-circulation-checkpoint.md)
 retain coupled state and retry reservations. [Fixed-reference mortar runs](hyperelastic-mortar-circulation.md) connect
 nonmatching finite-strain FSI meshes to circulation, with aggregate work and
-retry accounting. Mortar checkpoints and objective transfer remain open.
+retry accounting and checkpoints. Objective transfer remains open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled
@@ -35,6 +35,9 @@ failed for both archived steps under its separately declared row-wise limits.
 The solver accepted third and fourth steps, which also failed the displacement
 and weak continuity checks; see the [third-step evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-third-step)
 and [fourth-step evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-fourth-step).
+The solver completed step five, which also failed the independent displacement
+and continuity checks; the sequence audit stopped at step two. See the
+[completion evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-fifth-step-and-completion).
 The P2 solver now supports an optional [row-wise continuity acceptance](p2-weak-continuity.md)
 that rejects nonconforming solves without committing state and preserves its
 configuration through FSI rebinding and checkpoints. It is disabled in the

@@ -535,6 +535,141 @@ fn finite_strain_nonmatching_mortar_circulation_is_transactional() {
         options.maximum_fsi_evaluations
     );
     assert_eq!(one.fsi().velocity_m_s(), step.velocity_m_s());
+    use coupled::checkpoint::{
+        CheckpointLimits, HyperelasticMortarRestoreTemplate, RestorePolicy,
+        restore_hyperelastic_mortar_checkpoint,
+    };
+    let checkpoint_limits = CheckpointLimits {
+        maximum_bytes: 32 * 1024 * 1024,
+        maximum_json_bytes: 16 * 1024 * 1024,
+    };
+    let policy = RestorePolicy {
+        limits: checkpoint_limits,
+        maximum_budget: run_budget,
+        maximum_mortar_work,
+        structural_tolerance: hemo_mechanics::dynamics::checkpoint::RestoreTolerance {
+            absolute_force_n: 1e-8,
+            relative_force: 1e-8,
+        },
+        geometry_limits: Default::default(),
+    };
+    let template = HyperelasticMortarRestoreTemplate {
+        interface: &interface,
+        mortar: mortar.fsi,
+        fluid_reference_model: &model,
+        body: &body,
+        circulation: &circulation,
+        options: &options,
+        policy,
+    };
+    let checkpoint = one
+        .to_hyperelastic_mortar_checkpoint_bytes(checkpoint_limits, || false)
+        .unwrap();
+    let restored = restore_hyperelastic_mortar_checkpoint(&checkpoint, template, || false).unwrap();
+    assert_eq!(
+        restored
+            .to_hyperelastic_mortar_checkpoint_bytes(checkpoint_limits, || false)
+            .unwrap(),
+        checkpoint
+    );
+    assert_eq!(restored.usage(), one.usage());
+    assert_eq!(restored.retry_reservations(), one.retry_reservations());
+    assert_eq!(restored.mortar_usage(), one.mortar_usage());
+    assert_eq!(restored.initial_volumes_m3(), one.initial_volumes_m3());
+    assert_eq!(restored.fsi().velocity_m_s(), one.fsi().velocity_m_s());
+    assert_eq!(
+        restored.fsi().solid().displacement_m(),
+        one.fsi().solid().displacement_m()
+    );
+    assert_eq!(
+        restored.circulation().volumes_m3(),
+        one.circulation().volumes_m3()
+    );
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(
+            &checkpoint[..checkpoint.len() - 1],
+            template,
+            || false
+        ),
+        Err(Error::InvalidInput("FSI checkpoint checksum"))
+    ));
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(&checkpoint, template, || true),
+        Err(Error::Cancelled)
+    ));
+    let mut corrupt = checkpoint.clone();
+    corrupt[120] ^= 1;
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(&corrupt, template, || false),
+        Err(Error::InvalidInput("FSI checkpoint checksum"))
+    ));
+    let mut policy_too_small = policy;
+    policy_too_small.maximum_mortar_work = maximum_mortar_work - 1;
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(
+            &checkpoint,
+            HyperelasticMortarRestoreTemplate {
+                policy: policy_too_small,
+                ..template
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("FSI checkpoint mortar budget"))
+    ));
+    let changed_interface = CoplanarMortar::build(
+        &fluid,
+        &solid,
+        &ff,
+        &sf,
+        OverlapOptions {
+            distance_tolerance_m: 1e-12,
+            relative_area_tolerance: 1e-10,
+            maximum_pair_checks: 1000,
+        },
+        MortarOptions {
+            maximum_work: 1_000_001,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(
+            &checkpoint,
+            HyperelasticMortarRestoreTemplate {
+                interface: &changed_interface,
+                ..template
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("FSI checkpoint interface"))
+    ));
+    use sha2::{Digest, Sha256};
+    let mut forged = checkpoint.clone();
+    let metadata_len = u64::from_le_bytes(forged[48..56].try_into().unwrap()) as usize;
+    let mut metadata: serde_json::Value =
+        serde_json::from_slice(&forged[104..104 + metadata_len]).unwrap();
+    metadata["mortar_usage"]["retry_reserved_work"] = serde_json::json!(maximum_mortar_work + 1);
+    let encoded = serde_json::to_vec(&metadata).unwrap();
+    let mut rebuilt = forged[..104].to_vec();
+    rebuilt[48..56].copy_from_slice(&(encoded.len() as u64).to_le_bytes());
+    rebuilt.extend_from_slice(&encoded);
+    rebuilt.extend_from_slice(&forged[104 + metadata_len..forged.len() - 32]);
+    let digest = Sha256::digest(&rebuilt);
+    rebuilt.extend_from_slice(&digest);
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(&rebuilt, template, || false),
+        Err(Error::InvalidInput("FSI checkpoint mortar budget"))
+    ));
+    forged[0] ^= 1;
+    let n = forged.len();
+    let digest = Sha256::digest(&forged[..n - 32]);
+    forged[n - 32..].copy_from_slice(&digest);
+    assert!(matches!(
+        restore_hyperelastic_mortar_checkpoint(&forged, template, || false),
+        Err(Error::InvalidInput("FSI checkpoint header"))
+    ));
+    let one = restored;
     let exhausted = MortarCirculationOptions {
         maximum_total_mortar_work: per - 1,
         ..mortar

@@ -647,6 +647,7 @@ impl super::hyperelastic_run::HyperelasticRun<'_, '_> {
             &RunDefinition::Matching(self.interface_definition.clone()),
             meta,
             limits,
+            HYPERELASTIC_MAGIC,
             &cancelled,
         )
     }
@@ -658,6 +659,7 @@ fn encode_hyperelastic_run(
     definition: &RunDefinition,
     meta: Metadata,
     limits: CheckpointLimits,
+    magic: &[u8; 8],
     cancelled: &impl Fn() -> bool,
 ) -> Result<Vec<u8>> {
     if cancelled() {
@@ -689,7 +691,7 @@ fn encode_hyperelastic_run(
     let lens: Vec<_> = parts.iter().map(|p| p.len()).collect();
     let total = length(&lens, limits.maximum_bytes)?;
     let mut out = Vec::with_capacity(total);
-    out.extend_from_slice(HYPERELASTIC_MAGIC);
+    out.extend_from_slice(magic);
     out.extend_from_slice(&1u32.to_le_bytes());
     out.extend_from_slice(&0u32.to_le_bytes());
     out.extend_from_slice(&fingerprint);
@@ -892,6 +894,251 @@ pub fn restore_hyperelastic_checkpoint<'body, 'mesh>(
         steps: meta.steps,
         usage: meta.usage,
         retry_reservations: meta.retry_reservations,
+        initial_circuit: meta.initial_circuit_volume_m3,
+        initial_fluid: meta.initial_fluid_volume_m3,
+        budget: meta.budget,
+        interface_definition,
+        ports: meta.ports,
+        source_profile: meta.source_profile,
+    })
+}
+
+const HYPERELASTIC_MORTAR_MAGIC: &[u8; 8] = b"HEMOMH01";
+
+/// Trusted reference models, fixed mortar and policy for a finite-strain run.
+#[derive(Clone, Copy)]
+pub struct HyperelasticMortarRestoreTemplate<'a, 'body, 'mesh> {
+    pub interface: &'a CoplanarMortar<'a>,
+    pub mortar: tetra_p2_fsi::MortarFsiOptions,
+    pub fluid_reference_model: &'a Model<'a>,
+    pub body: &'body hemo_mechanics::hyperelastic::dynamics::DynamicBody<'mesh>,
+    pub circulation: &'a Circulation,
+    pub options: &'a Options,
+    pub policy: RestorePolicy,
+}
+
+impl super::hyperelastic_mortar_run::HyperelasticMortarRun<'_, '_> {
+    /// Save an accepted run, including conservative mortar and retry ledgers.
+    /// Caller-owned authentication, anti-rollback and provenance are required.
+    pub fn to_hyperelastic_mortar_checkpoint_bytes(
+        &self,
+        limits: CheckpointLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Vec<u8>> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        limits.validate()?;
+        let meta = Metadata {
+            step: self.fsi.checkpoint_metadata(),
+            steps: self.steps.clone(),
+            usage: self.usage,
+            retry_reservations: self.retry_reservations,
+            initial_circuit_volume_m3: self.initial_circuit,
+            initial_fluid_volume_m3: self.initial_fluid,
+            budget: self.budget,
+            mortar_usage: Some(self.mortar_usage),
+            ports: self.ports.clone(),
+            source_profile: self.source_profile,
+        };
+        encode_hyperelastic_run(
+            &self.fsi,
+            &self.circulation,
+            &RunDefinition::Mortar(self.interface_definition.clone()),
+            meta,
+            limits,
+            HYPERELASTIC_MORTAR_MAGIC,
+            &cancelled,
+        )
+    }
+}
+
+/// Restore a fixed-reference finite-strain mortar run against trusted templates.
+/// The checksum detects corruption only; callers must authenticate the payload.
+pub fn restore_hyperelastic_mortar_checkpoint<'body, 'mesh>(
+    bytes: &[u8],
+    template: HyperelasticMortarRestoreTemplate<'_, 'body, 'mesh>,
+    cancelled: impl Fn() -> bool,
+) -> Result<super::hyperelastic_mortar_run::HyperelasticMortarRun<'body, 'mesh>> {
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    let policy = template.policy;
+    policy.limits.validate()?;
+    if bytes.len() > policy.limits.maximum_bytes {
+        return Err(Error::ResourceLimit("FSI checkpoint size"));
+    }
+    if bytes.len() < HEADER + DIGEST {
+        return Err(Error::InvalidInput("FSI checkpoint truncated"));
+    }
+    let (payload, digest) = bytes.split_at(bytes.len() - DIGEST);
+    if Sha256::digest(payload).as_slice() != digest {
+        return Err(Error::InvalidInput("FSI checkpoint checksum"));
+    }
+    let mut reader = Reader {
+        bytes: payload,
+        position: 0,
+    };
+    if reader.take(8)? != HYPERELASTIC_MORTAR_MAGIC {
+        return Err(Error::InvalidInput("FSI checkpoint header"));
+    }
+    if reader.u32()? != 1 {
+        return Err(Error::Unsupported("FSI checkpoint version"));
+    }
+    if reader.u32()? != 0 {
+        return Err(Error::InvalidInput("FSI checkpoint flags"));
+    }
+    let saved_definition = reader.take(32)?;
+    let mut sizes = [0usize; 7];
+    for size in &mut sizes {
+        *size = reader.usize()?;
+    }
+    if sizes[0] > policy.limits.maximum_json_bytes
+        || length(&sizes, policy.limits.maximum_bytes)? != bytes.len()
+    {
+        return Err(Error::InvalidInput("FSI checkpoint lengths"));
+    }
+    if !std::ptr::eq(
+        template.interface.overlap().transfer.fluid_mesh(),
+        template.fluid_reference_model.mesh(),
+    ) || !std::ptr::eq(
+        template.interface.overlap().transfer.structural_mesh(),
+        template.body.mesh(),
+    ) {
+        return Err(Error::InvalidInput("FSI checkpoint reference identity"));
+    }
+    let definition = RunDefinition::Mortar(template.interface.definition());
+    if saved_definition
+        != interface_digest(&definition, policy.limits.maximum_json_bytes, &cancelled)?
+    {
+        return Err(Error::InvalidInput("FSI checkpoint interface"));
+    }
+    let meta: Metadata = serde_json::from_slice(reader.take(sizes[0])?)
+        .map_err(|_| Error::InvalidInput("FSI checkpoint metadata"))?;
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    validate_metadata(&meta, policy)?;
+    if meta.source_profile != template.options.source_profile
+        || meta.ports.len() != template.options.ports.len()
+        || meta
+            .ports
+            .iter()
+            .zip(&template.options.ports)
+            .any(|(a, b)| a.compartment != b.compartment || a.faces != b.faces)
+        || meta.mortar_usage.is_none()
+    {
+        return Err(Error::InvalidInput(
+            "FSI checkpoint continuation definition",
+        ));
+    }
+    let fluid_layout = reader.take(sizes[1])?;
+    let fluid_state = reader.take(sizes[2])?;
+    let solid_layout = reader.take(sizes[3])?;
+    let solid_state = reader.take(sizes[4])?;
+    let circuit_layout = reader.take(sizes[5])?;
+    let circuit_state = reader.take(sizes[6])?;
+    if reader.position != payload.len() {
+        return Err(Error::InvalidInput("FSI checkpoint trailing bytes"));
+    }
+    let solid = template.body.checkpoint_restore(
+        solid_layout,
+        solid_state,
+        policy.structural_tolerance,
+        &cancelled,
+    )?;
+    let circulation =
+        template
+            .circulation
+            .checkpoint_restore(circuit_layout, circuit_state, &cancelled)?;
+    let mesh = mesh_from_checkpoint_layout(fluid_layout, policy.geometry_limits, &cancelled)?;
+    let step = tetra_p2_fsi::HyperelasticStep::restore_checkpoint(
+        mesh,
+        solid,
+        template.fluid_reference_model,
+        fluid_layout,
+        fluid_state,
+        meta.step,
+        &cancelled,
+    )?;
+    let time = step.solid().time_s();
+    if (time - circulation.time_seconds()).abs() > 1e-14_f64.max(time.abs() * 1e-12) {
+        return Err(Error::InvalidInput("FSI checkpoint clocks"));
+    }
+    let solid_mesh = tetra_p2_fsi::solid_configuration(
+        template.body.mesh(),
+        step.solid().displacement_m(),
+        template.options.fsi.structural_mesh,
+        &cancelled,
+    )?;
+    template
+        .interface
+        .measure_configuration(step.endpoint_mesh(), &solid_mesh, &cancelled)?
+        .admit(
+            template.mortar.maximum_gap_m,
+            template.mortar.minimum_opposition_cos,
+        )?;
+    let model = step.endpoint_model(&cancelled)?;
+    validate_kinetic_port_conventions(&meta.ports, model.kinetic_pressure_faces())?;
+    let face_port = validate_ports(
+        model.traction_faces(),
+        model.density_kg_m3(),
+        &circulation,
+        &meta.ports,
+        template.options.coupling,
+    )?;
+    validate_declared_domain(&circulation, &meta.ports, model.mesh(), &cancelled)?;
+    let pressures = circulation.pressures()?;
+    if step
+        .endpoint_port_pressure_pa()
+        .iter()
+        .zip(&face_port)
+        .any(|(&p, &port)| {
+            (p - pressures[meta.ports[port].compartment].value).abs()
+                > template.options.coupling.pressure_tolerance_pa
+        })
+    {
+        return Err(Error::InvalidInput("FSI checkpoint port pressure"));
+    }
+    let last = meta
+        .steps
+        .last()
+        .ok_or(Error::InvalidInput("FSI checkpoint empty history"))?;
+    if last.time_s.to_bits() != time.to_bits()
+        || step
+            .endpoint_port_pressure_pa()
+            .iter()
+            .zip(&face_port)
+            .any(|(&p, &port)| p.to_bits() != last.port_pressures_pa[port].to_bits())
+        || serde_json::to_vec(&last.fsi)
+            .map_err(|_| Error::InvalidInput("FSI checkpoint diagnostics"))?
+            != serde_json::to_vec(step.diagnostics())
+                .map_err(|_| Error::InvalidInput("FSI checkpoint diagnostics"))?
+    {
+        return Err(Error::InvalidInput("FSI checkpoint endpoint history"));
+    }
+    let cumulative = (circulation.total_volume().value - meta.initial_circuit_volume_m3)
+        + (volume_with_cancel(step.endpoint_mesh(), &cancelled)? - meta.initial_fluid_volume_m3);
+    if cumulative.to_bits() != last.cumulative_volume_change_m3.to_bits()
+        || cumulative.abs() > meta.budget.maximum_cumulative_volume_error_m3
+    {
+        return Err(Error::InvalidInput("FSI checkpoint volume history"));
+    }
+    if cancelled() {
+        return Err(Error::Cancelled);
+    }
+    let RunDefinition::Mortar(interface_definition) = definition else {
+        return Err(Error::InvalidInput("FSI checkpoint interface"));
+    };
+    Ok(super::hyperelastic_mortar_run::HyperelasticMortarRun {
+        fsi: step,
+        circulation,
+        steps: meta.steps,
+        usage: meta.usage,
+        retry_reservations: meta.retry_reservations,
+        mortar_usage: meta
+            .mortar_usage
+            .ok_or(Error::InvalidInput("FSI checkpoint mortar budget"))?,
         initial_circuit: meta.initial_circuit_volume_m3,
         initial_fluid: meta.initial_fluid_volume_m3,
         budget: meta.budget,

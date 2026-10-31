@@ -25,7 +25,8 @@ account for the nonlinear Newmark energy residual. A separate
 [matching-interface circulation link](hyperelastic-circulation.md) supports
 bounded runs, continuation, budgeted owned retries and [run checkpoints](hyperelastic-circulation-checkpoint.md).
 Separate [fixed-reference mortar runs](hyperelastic-mortar-circulation.md)
-handle nonmatching meshes; objective mortar and mortar checkpoints remain open.
+handle nonmatching meshes and support run checkpoints; objective mortar
+remains open.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,

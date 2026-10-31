@@ -102,6 +102,22 @@ that velocity was not recorded during the original run. The [compressed trace](e
 and [receipt](evidence/svmultiphysics-pipe-sequence-step-004-result.json)
 preserve the result. The complete sequence remains independently unverified.
 
+## Observed fifth step and completion
+
+The solver completed all five steps ([manifest](evidence/svmultiphysics-pipe-sequence-completed-manifest.json)).
+The independent sequence audit stopped at step two's predeclared displacement
+gate failure; it did not produce a passing full-sequence report. The separately
+audited fifth step was accepted by the solver at iteration 40 with displacement
+residual `2.6564e-9`, above the independent `1e-9` limit. Its
+[continuity audit](evidence/svmultiphysics-pipe-sequence-step-005-continuity-audit.json)
+failed in 2,034 of 8,509 rows. Its [flux](evidence/svmultiphysics-pipe-sequence-step-005-flux-audit.json)
+and [momentum](evidence/svmultiphysics-pipe-sequence-step-005-reconstructed-momentum-audit.json)
+checks passed; the latter uses reconstructed, not recorded, mesh velocity.
+The [step receipt](evidence/svmultiphysics-pipe-sequence-step-005-result.json),
+[trace](evidence/svmultiphysics-pipe-sequence-step-005-trace.json.gz), and
+[completion receipt](evidence/svmultiphysics-pipe-sequence-completed-result.json)
+preserve the evidence. Solver completion is not independent acceptance.
+
 The old probe did not record its mesh velocities. An independent reconstruction
 solves the old-mesh harmonic extension from the recorded structural velocity
 under this probe's boundary assumptions. Its small affine and dense reference

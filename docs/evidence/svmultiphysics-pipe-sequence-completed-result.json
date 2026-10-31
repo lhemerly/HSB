@@ -1,0 +1,20 @@
+{
+  "audit_first_step_sha256": "0266bcf2caa97c9e811d8cac6f49a964033f4026d6be2bd397f1e698e177b7c0",
+  "audit_log_sha256": "9ffdbc0f7531a5ed343c9508714b76749b9e8d5cf8adf36be7e7aa3f935bd6dd",
+  "continuity_status": "all five individually audited steps failed the separately declared weak-continuity gate",
+  "limitations": [
+    "not an independently accepted coupled step",
+    "mesh velocity reconstructed, not recorded",
+    "physical units unverified",
+    "no upstream solver comparison",
+    "no mesh or timestep refinement",
+    "no clinical validation"
+  ],
+  "schema": "heart-svmultiphysics-pipe-sequence-completion-result-v1",
+  "sequence_audit_exit_code": 1,
+  "sequence_audit_status": "stopped at step 2: predeclared independent coupled gate failed",
+  "solver_exit_code": 0,
+  "solver_manifest_sha256": "644ce81e688fdf45a59d95b56aea08bef0ad64131a83d02cefd463a8072466dd",
+  "solver_source_commit": "df9220d193c698d812bb264de590440e12d750e2",
+  "solver_status": "all five steps accepted"
+}

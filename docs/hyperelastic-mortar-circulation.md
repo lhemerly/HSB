@@ -17,8 +17,10 @@ admitted attempt fails; borrowed continuation failures are uncharged. The
 accepted state and the original limits are retained. Observer side effects
 cannot be rolled back.
 
-This is limited to a fixed-reference coplanar mortar. Finite-strain mortar
-checkpoints and objective transfer remain open. Mortar construction and vector
+The [mortar checkpoint](hyperelastic-circulation-checkpoint.md) retains the
+physical state, step history, interface identity and mortar and retry ledgers.
+This is limited to a fixed-reference coplanar mortar. Objective transfer
+remains open. Mortar construction and vector
 operations are outside the work reservation. No cross-solver or clinical
 accuracy is implied.
 
