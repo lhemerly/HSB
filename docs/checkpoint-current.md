@@ -17,11 +17,11 @@ and [filtered-history](filtered-multisecant.md) updates, and a P2 fluid
 [warm start](p2-warm-start.md), all checked on bounded synthetic fixtures.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
-and 30-iteration multisecant full-pipe trials have not accepted a coupled
-step; [reference comparison tooling](svmultiphysics-pipe-comparison.md) has
-only synthetic guard tests. [Longer](svmultiphysics-pipe-fsi-warm-50-plan.md)
-and [higher-update](svmultiphysics-pipe-fsi-warm-cap2-plan.md) trials have
-been started; their plans record their scope and any subsequent outcomes.
+and 30-iteration multisecant full-pipe trials did not accept a coupled
+step. A later [80-iteration-budget trial](svmultiphysics-pipe-fsi-warm-80-plan.md#observed-result)
+accepted one step at iteration 51 and passed an independent solid and interface
+audit. [Reference comparison tooling](svmultiphysics-pipe-comparison.md) has
+only synthetic guard tests; no upstream solver comparison has been performed.
 Physical units, matched solver physics, mesh and time refinement, full cardiac
 cycles and clinical validation remain open.
 

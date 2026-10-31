@@ -30,3 +30,16 @@ timeout --signal=INT --kill-after=30s 7200s target/release/examples/svmultiphysi
 The probe writes a result only after accepting the step. If it succeeds, run
 `python3 scripts/audit_svmultiphysics_pipe_fsi_probe.py /tmp/heart-pipe-fsi-80.json /tmp/heart-pipe-fsi-80-audit.json`
 with a new audit output path. Preserve stderr and the exit status on failure.
+
+## Observed result
+
+The solver accepted one coupled step at iteration 51, with displacement
+residual `6.9185e-10` against `1e-9` and pressure change `0.01443` against
+`5` in the probe numerical units. The independent
+[solid and interface audit](evidence/svmultiphysics-pipe-fsi-warm-80-audit.json)
+passed its declared checks. The [receipt](evidence/svmultiphysics-pipe-fsi-warm-80-result.json)
+records solver diagnostics and digests; the complete
+[compressed trace](evidence/svmultiphysics-pipe-fsi-warm-80-trace.json.gz)
+can be audited with the command above after decompression. This is one
+converted-pipe step, without established source units, mesh/time refinement,
+an upstream solver comparison or clinical validation.

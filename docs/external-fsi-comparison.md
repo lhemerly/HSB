@@ -75,3 +75,8 @@ separate fluid and solid participants. Its documented configuration can take
 hours and does not by itself provide a cardiovascular or clinical validation.
 No upstream suite's availability removes the need to establish the interface,
 licensing, model equivalence and accuracy of a Heart integration.
+
+A subsequent [Heart pipe trial](svmultiphysics-pipe-fsi-warm-80-plan.md#observed-result)
+accepted one coupled step and passed the independent solid and interface
+audit. This is not an svMultiPhysics or preCICE execution, a matched-field
+comparison, or evidence that the source units and model formulations match.
