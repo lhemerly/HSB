@@ -24,7 +24,8 @@ coupled audit rejected its displacement residual against the predeclared
 absolute limit. Flux and a conditional momentum audit using reconstructed mesh
 motion passed; see the [sequence evidence](svmultiphysics-pipe-fsi-sequence-plan.md#observed-second-step).
 A separate [strict-tolerance configuration](svmultiphysics-pipe-strict-plan.md)
-has passed full-mesh preflight; its full sequence is not yet run.
+has passed full-mesh preflight and started its bounded sequence; no strict
+step has yet been accepted.
 
 Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 

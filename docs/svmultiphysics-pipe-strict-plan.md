@@ -43,7 +43,8 @@ python3 scripts/audit_svmultiphysics_pipe_fsi_sequence.py \
 The [preflight receipt](evidence/svmultiphysics-pipe-strict-preflight.json)
 confirms the strict configuration on the full converted mesh; an existing
 output was rejected without modification. The [predeclared protocol](evidence/svmultiphysics-pipe-strict-predeclared.json)
-pins the input hashes and full-sequence acceptance checks. The full strict
-sequence has not yet been run. Even a completed and audited
+pins the input hashes and full-sequence acceptance checks. The bounded strict
+sequence has started using frozen source, inputs and binary ([run receipt](evidence/svmultiphysics-pipe-strict-run-start.json)); no step has yet
+been accepted. Even a completed and audited
 sequence would not establish physical units, matching upstream physics,
 refinement, cross-solver agreement or clinical accuracy.

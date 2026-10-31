@@ -1,0 +1,28 @@
+{
+  "binary_sha256": "fb5d23c80f1b1dc3917825234787710c2575dd518c26362a741b81b1e9938bd3",
+  "checks": [
+    "release build passed",
+    "coupled Rust integration test passed",
+    "strict full mesh preflight passed",
+    "independent audit mutation and legacy regression tests passed"
+  ],
+  "frozen_manifest_sha256": "1948cdfbf84ad945d59917dd0f13c32919a11bcf63dbc06bd407be4a7f9a70b6",
+  "input_sha256": {
+    "fluid-boundary-tags.json": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+    "fluid.vtu": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+    "solid-boundary-tags.json": "c91c96728ab572d667a03e4f4d2b9b9d869d21a8b96fea4a9488ce2aac399e07",
+    "solid.vtu": "ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e"
+  },
+  "limitations": [
+    "no accepted strict step",
+    "no upstream solver comparison",
+    "physical units unverified",
+    "no refinement",
+    "no clinical validation"
+  ],
+  "predeclared_sha256": "9d4590bd4f0cbeaa126cd7a0dfb6eba45022acd96494b5efcdd7211c6d4cda1f",
+  "schema": "heart-pipe-strict-run-start-v1",
+  "solver_source_commit": "9ccd956aeb57f95dabf609aaf949202d6fac7fb4",
+  "solver_tree": "003c6c24ada44bf2eddb04341bd595bd98114f2a",
+  "status": "running when recorded; no accepted step yet"
+}
