@@ -12,3 +12,14 @@ Record each tentative iterate, sparse iteration count and solid energy trial.
 If the step is accepted, apply the unchanged independent audit; otherwise
 record its failure or timeout. This is a post-observation experiment; acceptance
 would not establish verified units, upstream agreement or clinical validity.
+
+## Observed result
+
+The run exited without convergence after 30 iterations. All 30 structural
+trials passed their energy gate. The final pressure change was `0.4705 Pa`,
+under `5 Pa`, but displacement residual was `6.866124440e-8 m` against
+`1e-9 m`. This is close to the `6.952220299e-8 m` residual in the unfiltered
+`0.5`-cap run, and does not establish a material improvement from filtering on
+this case. No step was accepted. The
+[receipt](evidence/svmultiphysics-pipe-fsi-filtered-result.json) records the
+log digest and limits.
