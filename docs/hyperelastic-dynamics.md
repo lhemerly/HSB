@@ -24,6 +24,11 @@ reference. At 100, 200 and 400 steps, its displacement errors decrease by
 more than a factor of 3.5 at both refinements. These are component checks,
 not a general dynamic accuracy guarantee.
 
+A separate [structural checkpoint](hyperelastic-dynamics-checkpoint.md) saves
+committed finite-strain states and verifies template identity, stored energy and
+free-DOF force balance on restore. It supports a structural restart only; the
+coupled FSI/circulation checkpoint remains open.
+
 The [fixed manufactured pipe plan](svmultiphysics-solid-dynamics-plan.md)
 uses the prepared 7,680-tetrahedron solid with one source unit temporarily
 treated as one metre, one `0.01 s` step and an artificial nodal force. The
@@ -47,6 +52,7 @@ python3 scripts/audit_svmultiphysics_solid_dynamics.py /tmp/heart-sv-pipe-tetra/
 The output files must not already exist. This manufactured structural step
 is not the upstream pressure-driven problem, a cross-solver comparison, or
 clinical validation. The [matching-interface FSI path](hyperelastic-matching-fsi.md)
-now accepts the finite-strain state for standalone steps; objective mortar,
-circulation and checkpoint workflows still use the small-strain state. Broader
+accepts finite-strain states, and a separate matching-interface circulation
+link supports bounded runs. Finite-strain objective mortar and coupled
+checkpoint workflows remain open. Broader
 coupled validation and the upstream unit and pressure-gauge conventions remain open.
