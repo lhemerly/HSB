@@ -8,8 +8,10 @@ at commit `100b5ac4ea54e501e7750efb669339c63963fc14` and the
 
 svMultiPhysics documents a monolithic ALE fluid–structure solve, a separate
 mesh-motion equation and an svZeroDSolver interface. Heart's current
-`tetra_p2_fsi` implementation instead uses partitioned fixed-point coupling
-and small-strain dynamic structure. Those differences are design choices to
+`tetra_p2_fsi` implementation instead uses partitioned fixed-point coupling.
+It supports small-strain dynamics and a newer [standalone finite-strain
+matching-interface path](hyperelastic-matching-fsi.md); the objective-mortar,
+circulation and checkpoint workflows use the small-strain model. Those differences are design choices to
 evaluate, not proof that either implementation solves the other's problem.
 svMultiPhysics also has a
 [test guide](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/tests/README.md)
@@ -36,7 +38,8 @@ of both volume meshes and all seven named boundary faces, as recorded in the
 mesh has 1,869 points and 1,600 hexahedra; the solid mesh has 672 points and
 320 hexahedra. The files do not establish their units merely through their
 numeric ranges. The upstream solid's nonlinear material also differs from
-Heart's small-strain model. Directly comparing those fields would therefore
+Heart's small-strain model; equivalence with the newer finite-strain path has
+not been established. Directly comparing those fields would therefore
 confound geometry, constitutive response, units and time discretization.
 
 The reference was inspected, but no svMultiPhysics or preCICE run was made.
@@ -47,7 +50,7 @@ and pressure gauge, choose compatible material and initial/boundary conditions,
 and compare matched observables over the same times and spatial locations.
 A [tetrahedral preparation](svmultiphysics-pipe-conversion.md) now preserves
 the upstream boundary tags and passes native interface admission. Compatible
-solid physics and a matching external run remain open; do not silently treat
+solid physics, matched boundary conditions and an external run remain open; do not silently treat
 the upstream reference as a tetrahedral Heart solution.
 
 preCICE's FSI3 is a complementary, established added-mass benchmark using
