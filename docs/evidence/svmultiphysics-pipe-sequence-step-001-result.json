@@ -1,0 +1,21 @@
+{
+  "compressed_trace_sha256": "51cc972c96fe34bd4d19515030760087fef8a5fb9bfa52b6efb8eed94f395664",
+  "flux_audit_sha256": "64cdf6f4b678f8870ecb9e2dda225d45790a45b11f0c847c0ebdbeaf92d02052",
+  "iteration": 51,
+  "limitations": [
+    "one numerical step only",
+    "physical units unverified",
+    "no upstream solver comparison",
+    "no mesh or timestep refinement",
+    "no clinical validation"
+  ],
+  "momentum_audit_sha256": "79e57af86ccb02e849f4e17939209c060e2c84f0a085b724d3ca5e37d5c675c2",
+  "schema": "heart-svmultiphysics-pipe-sequence-first-step-v1",
+  "sequence_status": "running when recorded; no claim about later steps",
+  "solid_audit_sha256": "0266bcf2caa97c9e811d8cac6f49a964033f4026d6be2bd397f1e698e177b7c0",
+  "solver_source_commit": "df9220d193c698d812bb264de590440e12d750e2",
+  "solver_status": "accepted",
+  "solver_tree": "c9487720bdd4e987d43100b607d379475d581004",
+  "step": 1,
+  "trace_sha256": "a9acbb8bb038a1ba447d0cad8b11c4bde4e208456bbcb9b1b3c6a002ab7228d7"
+}

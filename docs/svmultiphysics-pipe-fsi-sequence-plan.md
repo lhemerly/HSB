@@ -47,6 +47,20 @@ directory may contain partial or incomplete files on failure and has no
 completion manifest unless all five steps finish. The audit output directory
 must also be new; it has no summary unless every step and state link passes.
 
+## Observed first step
+
+The running Stokes sequence accepted its first step at coupling iteration 51.
+Independent [solid and interface](evidence/svmultiphysics-pipe-sequence-step-001-solid-audit.json),
+[boundary flux](evidence/svmultiphysics-pipe-sequence-step-001-flux-audit.json),
+and [fluid momentum](evidence/svmultiphysics-pipe-sequence-step-001-momentum-audit.json)
+checks passed. The complete [compressed first-step trace](evidence/svmultiphysics-pipe-sequence-step-001-trace.json.gz)
+and [receipt](evidence/svmultiphysics-pipe-sequence-step-001-result.json) are
+available for review. The sequence has not yet completed; no later step or
+cross-solver agreement is implied by this result. The independent momentum
+check reconstructs the first step's quadratic mesh velocity from its zero
+initial state. These frozen probe binaries did not record mesh velocities for
+later steps.
+
 For each fully written step, an additional independent flux audit is available:
 
 ```sh

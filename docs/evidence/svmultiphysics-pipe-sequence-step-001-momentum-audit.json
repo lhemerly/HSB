@@ -1,0 +1,16 @@
+{
+  "checks_passed": true,
+  "coupled_fsi": true,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "maximum_boundary_velocity_error": 6.7427876615511195e-09,
+  "maximum_weak_divergence": 1.662657546364077e-09,
+  "mode": "stokes",
+  "relative_free_momentum_residual": 3.2295643261538587e-10,
+  "relative_quadrature_difference": 9.337737026062804e-16,
+  "relative_recorded_reaction_difference": 1.0598169411091245e-15,
+  "schema": "heart-svmultiphysics-pipe-momentum-audit-v1",
+  "scope": "Independent P2 momentum and P1 continuity integration with fixed numerical pipe parameters; not cross-solver or clinical validation.",
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "trace_sha256": "a9acbb8bb038a1ba447d0cad8b11c4bde4e208456bbcb9b1b3c6a002ab7228d7",
+  "weak_quadrature_difference": 1.5612511283791264e-16
+}
