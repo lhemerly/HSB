@@ -72,12 +72,31 @@ and [result receipt](evidence/svmultiphysics-pipe-sequence-step-002-result.json)
 preserve the outcome. A successful solver step or flux check does not make the
 coupled audit pass; the full sequence remains independently unverified.
 
-The old probe did not record its mesh velocities. An experimental reconstruction
-script solves the old-mesh harmonic extension from the recorded structural
-velocity under this probe's boundary assumptions. Its small affine and dense
-reference tests pass, but the nonzero full-mesh reconstruction has not yet been
-compared with a recorded velocity from the solver. It is not currently used to
-certify the second step's fluid momentum.
+The old probe did not record its mesh velocities. An independent reconstruction
+solves the old-mesh harmonic extension from the recorded structural velocity
+under this probe's boundary assumptions. Its small affine and dense reference
+tests pass. For the second step, the full-mesh reconstruction agrees within
+`4.45e-15` with a separate run of Heart's harmonic solver given the same mapped
+boundary displacement ([comparison receipt](evidence/svmultiphysics-pipe-sequence-step-002-harmonic-comparison.json)).
+That comparison does not independently establish the interface mapping or
+compare against a velocity recorded during the original solve.
+
+With this reconstructed mesh velocity, the [independent momentum audit](evidence/svmultiphysics-pipe-sequence-step-002-reconstructed-momentum-audit.json)
+passed with normalized free residual `2.48e-10`. It is conditional on the
+reconstruction assumptions and does not change the failed coupled convergence
+check. The reconstruction and momentum check can be rerun from the archived
+trace and converted input mesh:
+
+```sh
+cargo build --release --locked -p hemo-solver-3d --features tetra-stokes --example tetra_harmonic_reconstruction_probe
+python3 scripts/compare_svmultiphysics_pipe_harmonic.py \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-pipe-fsi-sequence/step-002.json \
+  target/release/examples/tetra_harmonic_reconstruction_probe /tmp/heart-harmonic-comparison
+python3 scripts/audit_svmultiphysics_pipe_fsi_reconstructed_momentum.py \
+  /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json \
+  /tmp/heart-pipe-fsi-sequence/step-002.json /tmp/heart-step-002-momentum.json
+```
 
 For each fully written step, an additional independent flux audit is available:
 

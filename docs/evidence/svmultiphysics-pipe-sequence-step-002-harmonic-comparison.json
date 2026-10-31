@@ -1,0 +1,52 @@
+{
+  "checks_passed": true,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "maximum_velocity": 9.867072849221637,
+  "maximum_velocity_difference": 4.440892098500626e-15,
+  "reconstruction": {
+    "cell_applications": 11097600,
+    "checks_passed": true,
+    "components": [
+      {
+        "iterations": 80,
+        "rhs_norm": 0.002091127189287216,
+        "tolerance": 2.091127189287216e-13,
+        "true_residual_norm": 1.7090357051766763e-13
+      },
+      {
+        "iterations": 80,
+        "rhs_norm": 0.0020911271892472658,
+        "tolerance": 2.091127189247266e-13,
+        "true_residual_norm": 1.7090373782006055e-13
+      },
+      {
+        "iterations": 123,
+        "rhs_norm": 0.000192248802993234,
+        "tolerance": 1.92248802993234e-14,
+        "true_residual_norm": 1.9170599116874648e-14
+      }
+    ],
+    "maximum_recorded_difference": null,
+    "maximum_velocity": 9.867072849221637,
+    "scope": "Independent P1 harmonic reconstruction under the frozen probe boundary assumptions; not cross-solver validation.",
+    "step_index": 2
+  },
+  "schema": "heart-pipe-harmonic-comparison-v1",
+  "scope": "Same boundary displacement supplied to Heart and independent extension on the recorded old mesh; interface mapping and actual recorded solver velocity are not independently compared.",
+  "solver_input_sha256": "82f3c8cad7604fc7997eb27bfffeef0e55f71fb56a4a706ae8ddbf41a63c6424",
+  "solver_iterations": [
+    80,
+    80,
+    123
+  ],
+  "solver_output_sha256": "1bda9bb4364c216c716da81465181aab081ecfaa609a34dd21e4b84fac73368a",
+  "solver_residual_norm": [
+    1.7090358217648586e-13,
+    1.7090370878311555e-13,
+    1.917059686022032e-14
+  ],
+  "solver_sha256": "9792dde7e50833e329e87ca2c7c56b4508c7491d99df4f247165fbe22fd3f58b",
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "tolerance": 1e-07,
+  "trace_sha256": "84c679509fe5989aff67be51e3e10cce5d10ab5edf09ba3594359ab8bd78b5e6"
+}
