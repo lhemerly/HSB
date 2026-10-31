@@ -56,6 +56,8 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     );
     assert!(!html.contains("ViewerCanary"));
     assert!(!html.contains("__HEART_VIEWER_DATA__"));
+    assert!(!html.contains("__HEART_REGION_JS__"));
+    assert!(html.contains("Limit 3D region (displayed voxel indices)"));
     assert!(html.contains("not for diagnosis or treatment"));
     let data = payload(&html);
     assert_eq!(data["dimensions"], serde_json::json!([32, 32, 24]));

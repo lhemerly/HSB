@@ -28,6 +28,9 @@
     canvas { max-width: 100%; max-height: 100%; }
     #slice { image-rendering: pixelated; }
     #view3d { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    details { padding: 0 18px 12px; color: #bbcbd5; font-size: 13px; }
+    details .controls { padding: 10px 0; }
+    details input[type=number] { width: 74px; }
     .hint { padding: 0 18px 16px; margin: 0; line-height: 1.5; }
     #status { padding: 0 24px 18px; color: #a9bbc7; font-size: 13px; }
     @media (max-width: 800px) { main { grid-template-columns: 1fr; } .viewport { height: 42vh; } }
@@ -55,12 +58,23 @@
         <label>Show values at or above <input id="threshold" type="number" step="1"></label>
         <button id="update" type="button">Update 3D view</button>
       </div>
+      <details id="region-controls">
+        <summary>Limit 3D region (displayed voxel indices)</summary>
+        <div class="controls">
+          <label>X from <input id="x-start" type="number" step="1"></label><label>X to <input id="x-end" type="number" step="1"></label>
+          <label>Y from <input id="y-start" type="number" step="1"></label><label>Y to <input id="y-end" type="number" step="1"></label>
+          <label>Z from <input id="z-start" type="number" step="1"></label><label>Z to <input id="z-end" type="number" step="1"></label>
+          <button id="reset-region" type="button">Reset region</button>
+        </div>
+        <p>Indices are inclusive. The outline on a slice shows the selected region. Select Update 3D view after changing it.</p>
+      </details>
       <div class="viewport"><canvas id="view3d"></canvas><div id="no3d" class="overlay" hidden></div></div>
       <p class="hint">Drag to rotate; scroll to zoom. This sampled intensity surface can miss small structures and is not an automatic heart segmentation.</p>
     </section>
   </main>
   <div id="status" role="status"></div>
   <script type="application/json" id="volume-data">__HEART_VIEWER_DATA__</script>
+  <script>__HEART_REGION_JS__</script>
   <script>
   'use strict';
   (() => {
@@ -75,6 +89,16 @@
     data.pixels_base64 = '';
     const $ = id => document.getElementById(id);
     const status = text => $('status').textContent = text;
+    const regionInputs = ['x','y','z'].map((axis,i) => {
+      const start = $(axis+'-start'), end = $(axis+'-end');
+      start.min = end.min = 0; start.max = end.max = d[i]-1;
+      start.value = 0; end.value = d[i]-1;
+      return [start,end];
+    });
+    function region() {
+      const bounds = regionInputs.map(pair => pair.map(input => input.value === '' ? NaN : Number(input.value)));
+      return HeartRegion.validate(d, bounds);
+    }
     $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')} · stride ${data.stride.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
     const low = $('low'), high = $('high');
     $('invert').checked = data.invert_grayscale;
@@ -97,6 +121,15 @@
         const k = 4 * (x + slice.width * y); image.data[k] = image.data[k+1] = image.data[k+2] = v; image.data[k+3] = 255;
       }
       ctx.putImageData(image, 0, 0);
+      if (data.spatial_geometry_known && $('region-controls').open) {
+        try {
+          const bounds = region();
+          if (idx >= bounds[axis][0] && idx <= bounds[axis][1]) {
+            ctx.strokeStyle = '#ffcf70'; ctx.lineWidth = Math.max(1,Math.min(slice.width,slice.height)/256);
+            ctx.strokeRect(bounds[a][0]+0.5,bounds[b][0]+0.5,Math.max(1,bounds[a][1]-bounds[a][0]),Math.max(1,bounds[b][1]-bounds[b][0]));
+          }
+        } catch (_) { /* Invalid bounds are reported when updating the 3D view. */ }
+      }
       const wa = Math.hypot(...axes[a]) * slice.width, hb = Math.hypot(...axes[b]) * slice.height;
       slice.style.aspectRatio = `${wa} / ${hb}`;
       if (wa >= hb) { slice.style.width = '100%'; slice.style.height = 'auto'; }
@@ -106,16 +139,19 @@
     function setAxis() { const axis = +$('axis').value; $('slice-index').max = d[axis] - 1; $('slice-index').value = Math.floor((d[axis]-1)/2); drawSlice(); }
     $('axis').addEventListener('change', setAxis); $('slice-index').addEventListener('input', drawSlice);
     low.addEventListener('change', drawSlice); high.addEventListener('change', drawSlice); $('invert').addEventListener('change', drawSlice); setAxis();
+    $('region-controls').addEventListener('toggle', drawSlice);
+    for (const pair of regionInputs) for (const input of pair) input.addEventListener('change', drawSlice);
 
     if (!data.spatial_geometry_known) {
       $('axis').disabled = true; $('update').disabled = true; $('threshold').disabled = true;
+      $('region-controls').hidden = true;
       $('no3d').hidden = false;
       $('no3d').textContent = '3D is unavailable because this DICOM file lacks spatial geometry. Frames can be viewed in their stored order.';
       status('Frame sequence only: position, spacing and anatomical orientation are unknown.');
       return;
     }
     const canvas = $('view3d'), gl = canvas.getContext('webgl', {antialias: true});
-    if (!gl) { status('3D rendering requires WebGL. Slices remain available.'); return; }
+    if (!gl) { $('region-controls').hidden = true; status('3D rendering requires WebGL. Slices remain available.'); return; }
     function shader(type, source) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
     const program = gl.createProgram();
     gl.attachShader(program, shader(gl.VERTEX_SHADER, `attribute vec3 p; uniform float ax; uniform float ay; uniform float zoom; uniform float aspect; varying float shade; void main(){ float cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay); vec3 q=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z); q=vec3(q.x,cx*q.y-sx*q.z,sx*q.y+cx*q.z); gl_Position=vec4(q.x*zoom/aspect,q.y*zoom,q.z*0.5,1.0); gl_PointSize=2.5; shade=0.65+0.35*(q.z+1.0)*0.5; }`));
@@ -133,26 +169,18 @@
       gl.uniform1f(uniforms.ax,ax); gl.uniform1f(uniforms.ay,ay); gl.uniform1f(uniforms.zoom,zoom); gl.uniform1f(uniforms.aspect,canvas.width/canvas.height); gl.drawArrays(gl.POINTS,0,count);
     }
     function build3d() {
-      const threshold = +$('threshold').value;
-      if (!Number.isFinite(threshold)) { status('Enter a finite 3D threshold.'); return; }
-      const step = Math.max(1,Math.ceil(Math.cbrt(values.length / 1000000)));
-      const maxPoints = Math.ceil(d[0]/step)*Math.ceil(d[1]/step)*Math.ceil(d[2]/step);
-      const positions = new Float32Array(maxPoints*3);
-      const lengths = d.map((n,i) => Math.max(1,n-1)*Math.hypot(...axes[i]));
-      const scale = 1.5 / Math.max(...lengths), center = d.map(n => (n-1)/2);
-      let used = 0;
-      for (let z=0; z<d[2]; z+=step) for (let y=0; y<d[1]; y+=step) for (let x=0; x<d[0]; x+=step) {
-        if (at(x,y,z) < threshold) continue;
-        const boundary = x<step || y<step || z<step || x+step>=d[0] || y+step>=d[1] || z+step>=d[2] ||
-          at(x-step,y,z)<threshold || at(x+step,y,z)<threshold || at(x,y-step,z)<threshold || at(x,y+step,z)<threshold || at(x,y,z-step)<threshold || at(x,y,z+step)<threshold;
-        if (!boundary) continue;
-        for (let k=0;k<3;k++) positions[used++] = scale * ((x-center[0])*axes[0][k] + (y-center[1])*axes[1][k] + (z-center[2])*axes[2][k]);
-      }
-      count = used/3; gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,positions.subarray(0,used),gl.STATIC_DRAW); draw3d();
+      const threshold = $('threshold').value === '' ? NaN : Number($('threshold').value);
+      if (!Number.isFinite(threshold)) { status('Enter a finite 3D threshold. Previous 3D view remains displayed.'); return; }
+      let result;
+      try { result = HeartRegion.surface(values,d,axes,region(),threshold); }
+      catch (error) { status(`${error.message} Previous 3D view remains displayed.`); return; }
+      const {positions,step} = result;
+      count = positions.length/3; gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,positions,gl.STATIC_DRAW); draw3d();
       const singleSlice = d.some(n => n === 1) ? ' This series contains a single slice along one axis; the 3D view is flat.' : '';
       status(`3D view: ${count.toLocaleString()} sampled surface points. Display stride: ${data.stride.join(' × ')}; 3D sampling step: ${step}.${singleSlice}`);
     }
     $('update').addEventListener('click', build3d);
+    $('reset-region').addEventListener('click', () => { regionInputs.forEach((pair,i) => { pair[0].value=0; pair[1].value=d[i]-1; }); drawSlice(); build3d(); });
     let previous = null;
     canvas.addEventListener('pointerdown', e => { previous=[e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', e => { if (!previous) return; ay+=(e.clientX-previous[0])*0.01; ax+=(e.clientY-previous[1])*0.01; previous=[e.clientX,e.clientY]; draw3d(); });

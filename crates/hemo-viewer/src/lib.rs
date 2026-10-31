@@ -17,6 +17,7 @@ use zeroize::{Zeroize, Zeroizing};
 const MAX_AXIS: usize = 512;
 const MAX_PIXEL_BYTES: usize = 66_000_000;
 const TEMPLATE: &str = include_str!("viewer.html");
+const REGION_JS: &str = include_str!("region.js");
 
 #[derive(Serialize)]
 struct ViewerData {
@@ -243,7 +244,8 @@ fn render_pixels(
     let mut encoded = Zeroizing::new(
         serde_json::to_string(&data).map_err(|_| Error::Numerical("viewer serialization"))?,
     );
-    let mut html = Zeroizing::new(TEMPLATE.replace("__HEART_VIEWER_DATA__", &encoded));
+    let template = TEMPLATE.replace("__HEART_REGION_JS__", REGION_JS);
+    let mut html = Zeroizing::new(template.replace("__HEART_VIEWER_DATA__", &encoded));
     // Avoid extra allocations surviving after the generated HTML is returned.
     encoded.zeroize();
     if html.len() > 100_000_000 {

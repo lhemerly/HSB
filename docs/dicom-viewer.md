@@ -32,6 +32,8 @@ Choose a private output location and pass either a directory containing a single
 
 Open the generated HTML file in your browser. Select XY, XZ or YZ and move the slider to browse slices; change the window limits for contrast. Slice grayscale starts inverted for DICOM MONOCHROME1 and normal for MONOCHROME2; use **Invert grayscale** to change the display. The original modality-rescaled voxel values and the 3D intensity threshold are unchanged by this setting. Mixed grayscale polarities in one series are rejected. Change the 3D threshold and select **Update 3D view**; drag to rotate and scroll to zoom. The application runs locally and the HTML makes no network requests. No Python installation is required.
 
+To focus the 3D preview, open **Limit 3D region**, enter inclusive X, Y and Z bounds and select **Update 3D view**. The coordinates are zero-based indices in the displayed volume, not anatomical coordinates. While the region controls are open, an outline marks the region on slices that cross it. **Reset region** returns to the full volume. Cropping only changes the preview: it does not remove data from the HTML or create a segmentation. The region boundaries can create artificial cut surfaces; use the threshold and slice views to explore them.
+
 The viewer uses its own initial window limits and a simple linear contrast mapping. It does not apply DICOM VOI LUTs, window presets or presentation LUTs; adjust contrast manually. Display output is not a validated reproduction of a diagnostic workstation.
 
 If an export contains multiple series in nested folders, list the CT and MR series first, then select the code from the list:
