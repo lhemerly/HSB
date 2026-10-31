@@ -23,7 +23,7 @@ This is limited to a fixed-reference coplanar mortar. A separate
 [objective-transfer run](hyperelastic-objective-run.md) supports finite-strain
 steps, bounded continuation, retries and checkpoints. Separate [finite-strain
 objective midpoint runs](hyperelastic-objective-midpoint.md) support pressure
-matching, bounded continuation and retries; midpoint checkpoints remain open. Mortar construction and vector
+matching, bounded continuation, retries and checkpoints. Mortar construction and vector
 operations are outside the work reservation. No cross-solver or clinical
 accuracy is implied.
 

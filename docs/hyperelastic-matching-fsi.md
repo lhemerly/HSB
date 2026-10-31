@@ -29,8 +29,8 @@ handle nonmatching meshes and support run checkpoints. A separate
 [objective-transfer circulation run](hyperelastic-objective-run.md) retains
 interface history and supports bounded continuation, retries and checkpoints.
 Separate [finite-strain objective midpoint runs](hyperelastic-objective-midpoint.md)
-support circulation pressure matching, bounded continuation and retries;
-midpoint checkpoints remain open.
+support circulation pressure matching, bounded continuation, retries and
+checkpoints.
 
 This is an experimental numerical component. A passing bounded synthetic test
 does not establish accuracy for arbitrary geometries, timestep refinement,

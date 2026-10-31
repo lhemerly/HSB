@@ -20,15 +20,18 @@ retain the history, initial volume baseline and work limits across a bounded
 run. An owned retry reserves worst-case ordinary and mortar work and returns
 the prior physical endpoint on rejection; borrowed continuation failures leave
 the original run unchanged and do not charge a retry ledger. External observer
-side effects cannot be rolled back. Finite-strain midpoint run checkpoints
-remain open.
+side effects cannot be rolled back. A separate [finite-strain midpoint
+checkpoint](hyperelastic-circulation-checkpoint.md) retains transfer and load
+history; restore requires trusted templates and work limits.
 
 The standalone synthetic fixture advances two steps on curved nonmatching
 interfaces, checks stage-load extrapolation, old-history rejection, work
 admission and cancellation. A separate pressure-matched fixture replays the
 accepted pressure through the standalone FSI path and advances a second step.
 A managed-run fixture compares individual steps, continuation and a two-step
-run, and checks a rejected observer followed by a charged retry.
+run, and checks a rejected observer followed by a charged retry. A separate
+process restart fixture compares a resumed checkpoint with an uninterrupted
+run and exercises corruption and inconsistent history.
 These checks do not establish accuracy across geometries or timesteps,
 agreement with another solver, a full cardiac cycle or clinical validity.
 
@@ -39,4 +42,6 @@ cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
   --test tetra_p2_hyperelastic_objective_midpoint_circulation
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
   --test tetra_p2_hyperelastic_objective_midpoint_run
+cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
+  --test tetra_p2_hyperelastic_objective_midpoint_checkpoint
 ```

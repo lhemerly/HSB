@@ -8,8 +8,7 @@ run work limits, port definitions and source profile; it rejects incompatible
 interface or traction history. [Checkpoints](hyperelastic-circulation-checkpoint.md)
 retain the accepted transfer history and run ledgers. A separate
 [finite-strain objective midpoint run](hyperelastic-objective-midpoint.md)
-supports pressure matching, bounded continuation and retries; midpoint
-checkpoints remain open.
+supports pressure matching, bounded continuation, retries and checkpoints.
 
 The run accounts for fluid, structure, mesh, network and conservative objective
 mortar work across pressure probes and steps. An owned one-step continuation

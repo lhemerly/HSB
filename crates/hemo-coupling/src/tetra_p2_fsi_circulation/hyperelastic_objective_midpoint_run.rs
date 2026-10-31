@@ -66,7 +66,7 @@ struct Context {
 }
 
 /// Advance an objective-interface run with a whole-run mortar work cap.
-/// Initial states are unchanged on error. Finite-strain midpoint run checkpoints are not yet supported.
+/// Initial states are unchanged on error. Accepted runs support separate midpoint checkpoints.
 #[allow(clippy::too_many_arguments)]
 pub fn run_hyperelastic_objective_midpoint<'i, 'body, 'mesh>(
     initial: HyperelasticObjectiveMidpointOld<'i, '_, 'body, 'mesh>,

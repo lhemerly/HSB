@@ -2169,7 +2169,7 @@ pub struct ObjectiveMidpointTrial<'i, 'm, 'body, 'mesh> {
 
 /// Finite-strain midpoint history, kept separate from small-strain history.
 pub struct HyperelasticObjectiveMidpointHistory<'i, 'm> {
-    inner: ObjectiveMidpointFsiHistory<'i, 'm>,
+    pub(crate) inner: ObjectiveMidpointFsiHistory<'i, 'm>,
 }
 impl HyperelasticObjectiveMidpointHistory<'_, '_> {
     pub fn step(&self) -> &ObjectiveMidpointStep<'_, '_> {

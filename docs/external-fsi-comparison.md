@@ -16,8 +16,8 @@ Finite-strain matching and fixed-reference mortar circulation runs support
 checkpoints; [objective-interface runs](hyperelastic-objective-run.md) retain
 history and support bounded continuation, retries and checkpoints.
 Separate [finite-strain midpoint runs](hyperelastic-objective-midpoint.md)
-support circulation pressure matching, bounded continuation and retries;
-midpoint checkpoints remain open.
+support circulation pressure matching, bounded continuation, retries and
+checkpoints.
 Those differences are design choices to evaluate, not proof that either
 implementation solves the other's problem.
 svMultiPhysics also has a

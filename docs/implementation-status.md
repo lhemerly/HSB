@@ -18,7 +18,7 @@ retry accounting and checkpoints. [Objective-transfer circulation runs](hyperela
 finite-strain interface history and support bounded continuation, retries and
 [checkpoints](hyperelastic-circulation-checkpoint.md). A separate [finite-strain
 objective midpoint run](hyperelastic-objective-midpoint.md) supports pressure
-matching, bounded continuation and retries; midpoint checkpoints remain open.
+matching, bounded continuation, retries and checkpoints.
 An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
 passes a shifted fixed-point check and a bounded matching-interface sequence.
 Both arms of a [controlled full-pipe comparison](filtered-history-pipe-plan.md#observed-start)

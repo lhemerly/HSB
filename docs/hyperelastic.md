@@ -38,5 +38,5 @@ Finite-strain matching and fixed-reference mortar circulation runs support
 checkpoints; [objective-interface circulation runs](hyperelastic-objective-run.md)
 retain history between steps and support bounded continuation, retries and
 checkpoints. Separate [finite-strain objective midpoint runs](hyperelastic-objective-midpoint.md)
-support pressure-matched circulation, bounded continuation and retries; midpoint
-checkpoints remain open. No patient-specific or clinical accuracy is claimed.
+support pressure-matched circulation, bounded continuation, retries and
+checkpoints. No patient-specific or clinical accuracy is claimed.
