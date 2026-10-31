@@ -29,8 +29,9 @@ At the time this baseline was run, Heart's closed-loop circuit did not directly
 represent this exact case: its chamber activation had equal contraction and
 relaxation durations, and its connections were algebraic resistors without
 inertance. The subsequent [asymmetric chamber control](asymmetric-chamber-plan.md)
-adds separate activation durations, but vessel inertance and an exact full-case
-comparison remain open. Do not claim
+adds separate activation durations; a later [inertial-flow control](inertial-circuit-plan.md)
+adds a separate experimental 0D model. Compliant vessel placement, junctions
+and an exact full-case comparison remain open. Do not claim
 Heart reproduced this case or map it by silently removing those features.
 The experiment evaluates the feasibility of running an established solver as
 an external research component and provides a pinned case for subsequent

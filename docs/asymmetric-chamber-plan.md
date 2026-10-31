@@ -55,6 +55,9 @@ python3 scripts/compare_svzerod_asymmetric.py /path/to/svzerod.cpython-314-x86_6
 The comparison requires a new output path and refuses a module or fixture
 whose hash differs from the pinned values. It uses the external solver's
 endpoint-stage control rather than its default time-integration setting.
-The independently distributed wheel was not rebuilt from source. The full
-published four-chamber circuit still needs vessel inertance, exact initial
-states and matched model topology before a comparison can be claimed.
+The independently distributed wheel was not rebuilt from source. A later
+[inertial-flow control](inertial-circuit-plan.md) adds an experimental 0D
+series R-L edge. The published four-chamber circuit still needs matched
+compliant vessels, branched junctions, initial states and topology before a
+comparison can be claimed. The historical receipt's plan hash captures this
+document before that later update.

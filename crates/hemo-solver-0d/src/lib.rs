@@ -2,6 +2,7 @@
 //! All models are independent of API, anatomy and persistence.
 pub mod circuit;
 pub mod comparison;
+pub mod inertial_circuit;
 pub mod integrate;
 pub mod rcr;
 

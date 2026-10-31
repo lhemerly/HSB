@@ -27,7 +27,9 @@ The external [svZeroDSolver four-chamber baseline](svzerod-four-chamber-baseline
 reproduced its published regression and passed a scoped two-step comparison.
 Heart's [asymmetric chamber control](asymmetric-chamber-plan.md) now supports
 unequal activation durations and has a separate synthetic cross-solver check.
-Vessel inertance and a matched Heart run of the published case remain open.
+An experimental [0D inertial-flow circuit](inertial-circuit-plan.md) has
+analytic and synthetic external controls. Compliant vessel placement, branched
+junctions and a matched Heart run of the published case remain open.
 A reusable feature-gated one-way electrical, active finite-strain FSI and
 0D/1D circulation trial has passed a synthetic two-step continuation and
 rollback checks. It has no electrical checkpoint, owned multi-step runner or
