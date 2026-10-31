@@ -7,6 +7,7 @@ use hemo_coupling::{
     tetra_p2_fsi,
     tetra_p2_fsi_circulation::{self as coupled, ActiveHyperelasticOld, Inputs, Options},
 };
+use hemo_electrophysiology::{Conductivity, Model as ElectricalModel};
 use hemo_geom::{Point3, volume::TetrahedralMesh};
 use hemo_mechanics::{
     dynamics::FixedDof,
@@ -152,7 +153,42 @@ fn active_fsi_circulation_matches_pressures_and_continues_transactionally() {
     let zeros = vec![[0.; 3]; solid.vertices_m().len()];
     let fibers = vec![[0., 0., 1.]; solid.cells().len()];
     let inactive = vec![0.; solid.cells().len()];
-    let tension = vec![1.; solid.cells().len()];
+    // Synthetic one-way excitation-to-tension bridge: the electrical and FSI
+    // endpoint clocks both reach 0.0001 s. No electromechanical feedback is
+    // implied by this test.
+    let electrical = ElectricalModel::new(
+        &solid,
+        &vec![
+            Conductivity {
+                fiber: [0., 0., 1.],
+                longitudinal_m2_s: 1e-12,
+                transverse_m2_s: 1e-12
+            };
+            solid.cells().len()
+        ],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let initial_electrical = electrical
+        .initial_state(
+            &vec![0.; solid.vertices_m().len()],
+            &vec![0.; solid.vertices_m().len()],
+            0.5,
+        )
+        .unwrap();
+    let stimulated = electrical
+        .step(
+            &initial_electrical,
+            0.0001,
+            &vec![10_000.; solid.vertices_m().len()],
+            || false,
+        )
+        .unwrap();
+    let tension = electrical.cell_tension_pa(&stimulated, 0.0002, 2.).unwrap();
+    assert!((stimulated.time_s() - 0.0001).abs() < 1e-15);
+    assert!(tension.iter().all(|t| (t - 1.).abs() < 1e-12));
     let old_solid = body
         .initial_active_state(
             &zeros,

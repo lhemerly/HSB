@@ -1,6 +1,6 @@
 {
-  "base_commit": "261d155b0aad5e127bb038af19dfdfd075854c7a",
-  "focused_tests_passed": 7,
+  "base_commit": "b637648795d082ec590e2329727cbd3c10f845f6",
+  "focused_tests_passed": 11,
   "manufactured_coupled_l2_errors": [
     0.005188155606655,
     0.001751569854667,
@@ -12,14 +12,24 @@
     0.0004506633918419
   ],
   "one_second_preliminary_trial": "far-face activation not observed by one second",
+  "one_way_fsi_circulation": {
+    "command": "cargo test -p hemo-coupling --features p2-fsi-circulation --test tetra_p2_active_fsi_circulation --locked",
+    "scope": "Synthetic caller-orchestrated endpoint tension; no electromechanical feedback or clinical validation",
+    "test_log_sha256": "3d148e96e7445d71d9bd5d285bec2190b96d7c388f0725b81c1304c1c9ae040d",
+    "tests_passed": 1
+  },
   "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
   "scope": "Synthetic reduced electrophysiology research verification; no clinical or external cardiac benchmark validation",
+  "second_synthetic_activation_far_s": 3.178173700475295,
+  "second_synthetic_activation_near_s": 2.0120875451209335,
   "source_sha256": {
-    "Cargo.lock": "226d7900f117bddb6a1ead4aa5e9fbe8c1ae0cd86f36dff52a269df95cfaedcc",
+    "Cargo.lock": "018e1081fc979a28f1067e14d098179841651f1fcd952f1538e82b9c6c6df68c",
     "crates/hemo-core/src/error.rs": "9fe21a3cb6c2e43cca0adf751228a18ee6a63135ca4deb675ad320b2d5675176",
+    "crates/hemo-coupling/Cargo.toml": "7d4bf5f0a8c0b5f7ec16acc4bf8692e71de635ccc1555e924108a11aacd80624",
+    "crates/hemo-coupling/tests/tetra_p2_active_fsi_circulation.rs": "28828e5a5cad782cb8c2b2ea2b207c9db85ca39981e23c216d5aa39b752016c6",
     "crates/hemo-electrophysiology/Cargo.toml": "8d25e4a102610ccaf5b680a20dd505b24b0bc8a9d602df8ad64c4e89eb16c6dc",
-    "crates/hemo-electrophysiology/src/lib.rs": "df793fa3e7d8af8a733d10014ef9eee7713150c745a5213fe33f4beb3eb14020",
-    "crates/hemo-electrophysiology/tests/research.rs": "859fc36ff55f385cc2d16832fde14ecf199b39aed15de8a21a3217cd5f3562ca",
+    "crates/hemo-electrophysiology/src/lib.rs": "ae6c4228e292dc6526b9442d030df75cdf5f8647f6ab5a201c831ebd738a0ae0",
+    "crates/hemo-electrophysiology/tests/research.rs": "0b1f0d6b13dc43b6ff0e9338d57144b05b78d4e913ad00785f135284800ccf8f",
     "crates/hemo-geom/src/volume.rs": "a097880a8403938f043d0631e22c8202e92ade74c5eec3776a22ab81c5f45abc",
     "crates/hemo-mechanics/src/hyperelastic.rs": "6338c85ab06846db62e23601eb2cec8dce686c8d45e57a3647364764b2581321",
     "crates/hemo-mechanics/src/hyperelastic/active.rs": "5033151305c88b9b321c64a6af3e14601ecaf721c0fcee0b8ba28a7bb0a4bd7f"
@@ -27,5 +37,5 @@
   "synthetic_activation_far_s": 1.0560398050643462,
   "synthetic_activation_near_s": 0.011733349679597542,
   "test_command": "cargo test -p hemo-electrophysiology --locked -- --nocapture",
-  "test_log_sha256": "b32dcf1d53dd5f2f0159b16a30b2517b2c7431cd017c0e0e62ba4056ae6d0523"
+  "test_log_sha256": "40ccd7f337ce92c4f71e31ca921d2e6d28718777a321d4495945e383d23e6585"
 }

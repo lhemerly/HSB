@@ -32,16 +32,23 @@ rejects larger steps. It does not establish reaction stability: callers must
 choose and refine a suitable step for their kinetics and stimulus. Work and
 mesh limits, finite input checks, cooperative cancellation and model-bound
 state checks apply. An attempted step returns a new state, so rejection or
-cancellation does not alter the input state. A first upward threshold
-crossing is linearly interpolated within a step; repeated activations are not
-yet tracked.
+cancellation does not alter the input state. An upward threshold crossing is
+linearly interpolated within a step. The default state records only the first
+crossing. An opt-in repeating state re-arms a node only after voltage falls to
+a caller-supplied reset level below threshold, and accepts another crossing
+only after a caller-supplied refractory interval. It preserves the first and
+latest accepted times and a count; it does not retain the complete event
+history. A crossing during the refractory interval is ignored and disarms the
+node until another reset. Crossings between sampled endpoints are not detected.
 
 `cell_tension_pa` forms a caller-scaled sine-squared pulse after each node's
-first activation and averages the four nodal pulses per reference cell. Its
+latest accepted activation and averages the four nodal pulses per reference cell. Its
 output follows the mesh cell ordering expected by
 `hemo_mechanics::hyperelastic::active::Field`. It is a prescribed heuristic
 bridge, not calcium dynamics, electromechanical feedback, a validated
 excitation–contraction law or a claim of clinical contractility.
+An accepted new activation replaces any previous pulse rather than summing
+overlapping pulses. The inputs and refractory interval require caller choice.
 
 ## Verification and limits
 
@@ -68,12 +75,23 @@ focused tests and their source hashes are recorded in the
   two seconds. These parameters are numerical test values, not heart tissue.
 - A uniform activation-to-tension example passed the generated field into the
   existing finite-strain mechanics evaluator and checked the resulting force.
+- A separate synthetic integration test supplies an electrically generated
+  endpoint tension to the matching-interface finite-strain FSI and 0D/1D
+  circulation trial. The electrical and FSI endpoint clocks match; the
+  active result differs from the zero-tension control and the existing
+  pressure, volume and transactional checks pass. This is caller-orchestrated
+  one-way input for one step, not a coupled electromechanical solver.
+- Repeated synthetic pulses exercise threshold reset, refractory rejection,
+  threshold-noise handling and a second tension pulse. A separate synthetic
+  excitable-cube trial applied stimuli two seconds apart; the second wave
+  reached the near face at `2.0121 s` and the far face at `3.1782 s`. These
+  tests do not establish physiological repolarization or refractory behavior.
 
 The [FDA verification catalog](https://www.fda.gov/medical-devices/regulatory-science-tools-catalog/verification-test-problems-cardiac-electrophysiology-modeling-software)
 describes manufactured test problems for cardiac electrophysiology models;
 the [Niederer et al. benchmark](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263775/)
 provides an independently developed multi-solver comparison. Neither has been
 reproduced by this implementation. Further work includes verified ionic
-kinetics, finer space/time studies of propagation, repeated activation and
+kinetics, finer space/time studies of propagation, physiological
 repolarization, realistic tissue and fibers, coupled electromechanics,
 reference-solver agreement and patient-specific/clinical validation.

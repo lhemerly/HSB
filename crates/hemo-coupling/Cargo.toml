@@ -34,6 +34,7 @@ serde_json.workspace = true
 hemo-geom.workspace = true
 hemo-io.workspace = true
 hemo-mechanics = { path = "../hemo-mechanics" }
+hemo-electrophysiology = { path = "../hemo-electrophysiology" }
 
 [[example]]
 name = "pressure_reservoir_benchmark"

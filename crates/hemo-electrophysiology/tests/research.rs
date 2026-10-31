@@ -1,5 +1,5 @@
 use hemo_core::Error;
-use hemo_electrophysiology::{Conductivity, Model, Reaction};
+use hemo_electrophysiology::{Conductivity, Model, Reaction, Reactivation};
 use hemo_geom::{Point3, volume::TetrahedralMesh};
 use hemo_mechanics::hyperelastic::{Limits as SolidLimits, Material, active};
 
@@ -99,6 +99,157 @@ fn activation_time_drives_bounded_cell_tension_and_existing_mechanics() {
     .unwrap();
     close(solid.internal_force_n[0][0], -50. / 6., 1e-10);
     close(solid.internal_force_n[1][0], 50. / 6., 1e-10);
+}
+
+#[test]
+fn repeated_activation_requires_reset_and_refractory_and_restarts_tension() {
+    let mesh = tetra();
+    let model = Model::new(
+        &mesh,
+        &[conductivity(1e-12, 1e-12)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let mut state = model
+        .initial_state_repeating(
+            &[0.; 4],
+            &[0.; 4],
+            0.5,
+            Reactivation {
+                reset_below: 0.2,
+                refractory_s: 0.8,
+            },
+        )
+        .unwrap();
+    state = model.step(&state, 0.1, &[10.; 4], || false).unwrap(); // accepted crossing at 0.05 s
+    assert_eq!(state.activation_counts(), &[1; 4]);
+    state = model.step(&state, 0.1, &[-10.; 4], || false).unwrap(); // reset
+    state = model.step(&state, 0.1, &[10.; 4], || false).unwrap(); // refractory crossing at 0.25 s
+    assert_eq!(state.activation_counts(), &[1; 4]);
+    state = model.step(&state, 0.1, &[-10.; 4], || false).unwrap(); // reset again
+    for _ in 0..6 {
+        state = model.step(&state, 0.1, &[0.; 4], || false).unwrap();
+    }
+    state = model.step(&state, 0.1, &[10.; 4], || false).unwrap(); // accepted crossing at 1.05 s
+    assert_eq!(state.activation_counts(), &[2; 4]);
+    for t in state.activation_times_s() {
+        close(t.unwrap(), 0.05, 1e-12);
+    }
+    for t in state.last_activation_times_s() {
+        close(t.unwrap(), 1.05, 1e-12);
+    }
+    state = model.step(&state, 0.05, &[0.; 4], || false).unwrap();
+    close(
+        model.cell_tension_pa(&state, 0.4, 100.).unwrap()[0],
+        50.,
+        1e-10,
+    );
+    let saved_last = state.last_activation_times_s().to_vec();
+    assert!(matches!(
+        model.step(&state, 0.1, &[0.; 4], || true),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(state.activation_counts(), &[2; 4]);
+    assert_eq!(state.last_activation_times_s(), saved_last);
+
+    // The existing constructor remains one-shot even after the signal resets.
+    let mut once = model.initial_state(&[0.; 4], &[0.; 4], 0.5).unwrap();
+    for current in [10., -10., 10.] {
+        once = model.step(&once, 0.1, &[current; 4], || false).unwrap();
+    }
+    assert_eq!(once.activation_counts(), &[1; 4]);
+    assert!(
+        model
+            .initial_state_repeating(
+                &[0.; 4],
+                &[0.; 4],
+                0.5,
+                Reactivation {
+                    reset_below: 0.5,
+                    refractory_s: 0.0
+                }
+            )
+            .is_err()
+    );
+    assert!(
+        model
+            .initial_state_repeating(
+                &[0.; 4],
+                &[0.; 4],
+                0.5,
+                Reactivation {
+                    reset_below: 0.2,
+                    refractory_s: -1.0
+                }
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn threshold_noise_does_not_rearm_before_reset() {
+    let mesh = tetra();
+    let model = Model::new(
+        &mesh,
+        &[conductivity(1e-12, 1e-12)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let mut state = model
+        .initial_state_repeating(
+            &[0.; 4],
+            &[0.; 4],
+            0.5,
+            Reactivation {
+                reset_below: 0.2,
+                refractory_s: 0.0,
+            },
+        )
+        .unwrap();
+    for current in [10., -6., 2.] {
+        state = model.step(&state, 0.1, &[current; 4], || false).unwrap();
+    }
+    assert_eq!(state.activation_counts(), &[1; 4]); // 1 -> 0.4 -> 0.6, no reset
+    for current in [-5., 6.] {
+        state = model.step(&state, 0.1, &[current; 4], || false).unwrap();
+    }
+    assert_eq!(state.activation_counts(), &[2; 4]); // reset to 0.1, then cross
+}
+
+#[test]
+fn initially_active_nodes_count_once_then_can_rearm() {
+    let mesh = tetra();
+    let model = Model::new(
+        &mesh,
+        &[conductivity(1e-12, 1e-12)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let initial = model
+        .initial_state_repeating(
+            &[0.6; 4],
+            &[0.; 4],
+            0.5,
+            Reactivation {
+                reset_below: 0.2,
+                refractory_s: 0.15,
+            },
+        )
+        .unwrap();
+    assert_eq!(initial.activation_counts(), &[1; 4]);
+    assert_eq!(initial.activation_times_s(), &[Some(0.); 4]);
+    let reset = model.step(&initial, 0.1, &[-5.; 4], || false).unwrap();
+    let next = model.step(&reset, 0.1, &[5.; 4], || false).unwrap();
+    assert_eq!(next.activation_counts(), &[2; 4]);
+    for time in next.last_activation_times_s() {
+        close(time.unwrap(), 0.18, 1e-12);
+    }
 }
 
 #[test]
@@ -420,4 +571,86 @@ fn local_stimulus_produces_delayed_activation_in_reduced_excitable_tissue() {
         near.is_finite() && far.is_finite() && far > near + 0.01,
         "near={near} far={far}"
     );
+}
+
+#[test]
+fn separated_stimuli_produce_two_activation_waves_in_reduced_tissue() {
+    let mesh = cube(8);
+    let coefficients = vec![conductivity(0.05, 0.05); mesh.cells().len()];
+    let model = Model::new(
+        &mesh,
+        &coefficients,
+        Some(Reaction {
+            rate_per_s: 20.,
+            epsilon: 0.08,
+            a: 0.7,
+            b: 0.8,
+        }),
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let n = mesh.vertices_m().len();
+    let mut state = model
+        .initial_state_repeating(
+            &vec![-1.2; n],
+            &vec![-0.625; n],
+            0.,
+            Reactivation {
+                reset_below: -0.3,
+                refractory_s: 0.4,
+            },
+        )
+        .unwrap();
+    let source: Vec<_> = mesh
+        .vertices_m()
+        .iter()
+        .map(|p| if p.x < 0.26 { 100. } else { 0. })
+        .collect();
+    let zero = vec![0.; n];
+    let steps = (4.0 / (model.diffusion_step_limit_s() * 0.5).min(0.002)).ceil() as usize;
+    let dt = 4.0 / steps as f64;
+    for i in 0..steps {
+        let t = i as f64 * dt;
+        let current = if t < 0.04 || (2.0..2.04).contains(&t) {
+            &source
+        } else {
+            &zero
+        };
+        state = model.step(&state, dt, current, || false).unwrap();
+    }
+    for x in [0., 1.] {
+        let face: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.x == x)
+            .collect();
+        let twice = face
+            .iter()
+            .filter(|(i, _)| state.activation_counts()[*i] == 2)
+            .count();
+        assert_eq!(
+            twice,
+            face.len(),
+            "x={x}, activated twice={twice}/{}",
+            face.len()
+        );
+    }
+    let near = mesh
+        .vertices_m()
+        .iter()
+        .zip(state.last_activation_times_s())
+        .filter(|(p, _)| p.x == 0.)
+        .filter_map(|(_, t)| *t)
+        .fold(f64::INFINITY, f64::min);
+    let far = mesh
+        .vertices_m()
+        .iter()
+        .zip(state.last_activation_times_s())
+        .filter(|(p, _)| p.x == 1.)
+        .filter_map(|(_, t)| *t)
+        .fold(f64::INFINITY, f64::min);
+    eprintln!("second synthetic activation near={near} far={far}");
+    assert!(near.is_finite() && far > near + 0.01);
 }

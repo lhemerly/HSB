@@ -25,6 +25,14 @@ pub struct Reaction {
     pub b: f64,
 }
 
+/// Re-arm a node after it falls to `reset_below`; a new upward crossing is
+/// accepted only after the refractory time since its last accepted activation.
+#[derive(Clone, Copy, Debug)]
+pub struct Reactivation {
+    pub reset_below: f64,
+    pub refractory_s: f64,
+}
+
 /// Explicit resource limits; cell applications include each diffusion step.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
@@ -65,8 +73,13 @@ pub struct State<'a, 'm> {
     time_s: f64,
     voltage: Vec<f64>,
     recovery: Vec<f64>,
+    /// First accepted activation remains stable across repeated pacing.
     activation_times_s: Vec<Option<f64>>,
+    last_activation_times_s: Vec<Option<f64>>,
+    activation_counts: Vec<u64>,
+    armed: Vec<bool>,
     threshold: f64,
+    reactivation: Option<Reactivation>,
 }
 
 fn cancel(cancelled: &impl Fn() -> bool) -> Result<()> {
@@ -196,6 +209,28 @@ impl<'m> Model<'m> {
         recovery: &[f64],
         threshold: f64,
     ) -> Result<State<'a, 'm>> {
+        self.initial_state_with_reactivation(voltage, recovery, threshold, None)
+    }
+
+    /// Enable repeated detection. The initial threshold crossing counts as an
+    /// activation at zero; a node initially below threshold starts armed.
+    pub fn initial_state_repeating<'a>(
+        &'a self,
+        voltage: &[f64],
+        recovery: &[f64],
+        threshold: f64,
+        reactivation: Reactivation,
+    ) -> Result<State<'a, 'm>> {
+        self.initial_state_with_reactivation(voltage, recovery, threshold, Some(reactivation))
+    }
+
+    fn initial_state_with_reactivation<'a>(
+        &'a self,
+        voltage: &[f64],
+        recovery: &[f64],
+        threshold: f64,
+        reactivation: Option<Reactivation>,
+    ) -> Result<State<'a, 'm>> {
         if voltage.len() != self.mass.len()
             || recovery.len() != self.mass.len()
             || !threshold.is_finite()
@@ -203,6 +238,12 @@ impl<'m> Model<'m> {
                 .iter()
                 .chain(recovery)
                 .any(|x| !x.is_finite() || x.abs() > 1e6)
+            || reactivation.is_some_and(|r| {
+                !r.reset_below.is_finite()
+                    || r.reset_below >= threshold
+                    || !r.refractory_s.is_finite()
+                    || r.refractory_s < 0.0
+            })
         {
             return Err(Error::InvalidInput("electrophysiology initial state"));
         }
@@ -215,7 +256,14 @@ impl<'m> Model<'m> {
                 .iter()
                 .map(|v| (*v >= threshold).then_some(0.0))
                 .collect(),
+            last_activation_times_s: voltage
+                .iter()
+                .map(|v| (*v >= threshold).then_some(0.0))
+                .collect(),
+            activation_counts: voltage.iter().map(|v| u64::from(*v >= threshold)).collect(),
+            armed: voltage.iter().map(|v| *v < threshold).collect(),
             threshold,
+            reactivation,
         })
     }
 
@@ -274,9 +322,25 @@ impl<'m> Model<'m> {
             }
             next.voltage[i] = new_u;
             next.recovery[i] = new_w;
-            if next.activation_times_s[i].is_none() && u < old.threshold && new_u >= old.threshold {
+            if old.armed[i] && u < old.threshold && new_u >= old.threshold {
                 let fraction = (old.threshold - u) / (new_u - u);
-                next.activation_times_s[i] = Some(old.time_s + fraction * dt_s);
+                let crossing = old.time_s + fraction * dt_s;
+                let outside_refractory = old.last_activation_times_s[i].is_none_or(|last| {
+                    old.reactivation
+                        .is_some_and(|r| crossing - last >= r.refractory_s)
+                });
+                // Even a refractory crossing disarms the node; another event
+                // requires a subsequent drop to the reset level.
+                next.armed[i] = false;
+                if outside_refractory {
+                    next.activation_times_s[i].get_or_insert(crossing);
+                    next.last_activation_times_s[i] = Some(crossing);
+                    next.activation_counts[i] = old.activation_counts[i]
+                        .checked_add(1)
+                        .ok_or(Error::ResourceLimit("electrophysiology activation count"))?;
+                }
+            } else if old.reactivation.is_some_and(|r| new_u <= r.reset_below) {
+                next.armed[i] = true;
             }
         }
         cancel(&cancelled)?;
@@ -303,7 +367,7 @@ impl<'m> Model<'m> {
         for ids in self.mesh.cells() {
             let mut value = 0.0;
             for id in ids {
-                if let Some(start) = state.activation_times_s[*id as usize] {
+                if let Some(start) = state.last_activation_times_s[*id as usize] {
                     let elapsed = state.time_s - start;
                     if elapsed >= 0.0 && elapsed < duration_s {
                         value += peak_pa
@@ -333,5 +397,11 @@ impl State<'_, '_> {
     }
     pub fn activation_times_s(&self) -> &[Option<f64>] {
         &self.activation_times_s
+    }
+    pub fn last_activation_times_s(&self) -> &[Option<f64>] {
+        &self.last_activation_times_s
+    }
+    pub fn activation_counts(&self) -> &[u64] {
+        &self.activation_counts
     }
 }

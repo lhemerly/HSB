@@ -1875,6 +1875,7 @@ name = "hemo-coupling"
 version = "0.1.0"
 dependencies = [
  "hemo-core",
+ "hemo-electrophysiology",
  "hemo-fields",
  "hemo-geom",
  "hemo-io",

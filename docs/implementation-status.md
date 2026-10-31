@@ -6,9 +6,11 @@ Status: **implemented** = code and focused tests exist; **partial** = some requi
 
 Experimental [electrical activation](electrophysiology.md) now includes a
 tetrahedral reaction–diffusion model, synthetic verification and a prescribed
-activation-to-tension bridge. It is not a calibrated ionic or clinical model;
-repeated activation, independent cardiac benchmarks and patient-specific
+activation-to-tension bridge with opt-in repeat detection. It is not a calibrated ionic or clinical model;
+physiological repolarization, independent cardiac benchmarks and patient-specific
 electromechanical validation remain open.
+One caller-orchestrated synthetic step has also passed through the active
+finite-strain FSI and 0D/1D circulation trial; this is one-way coupling only.
 
 The finite-strain path now has a bounded [hydrostatic initializer](hyperelastic-hydrostatic.md)
 for matching and nonmatching interfaces. It has synthetic equilibrium tests
