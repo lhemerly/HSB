@@ -6,6 +6,8 @@ synthetic fixture uses a deliberately accelerated `0.008 s` activation period;
 it is neither anatomical nor a physiological cardiac cycle. It is an integration
 test, not the matched external comparison described in the
 [suite review](external-fsi-comparison.md#additional-cardiac-suite-reference-ambit).
+Activation here is the prescribed time-varying elastance of a 0D chamber;
+the finite-strain 3D solid is passive and receives no active myocardial stress.
 
 Before running, freeze the source commit and release executable hash. Run 32
 steps, eight 1D cells with MacCormack fluxes, displacement tolerance `1e-15 m`
