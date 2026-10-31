@@ -23,6 +23,9 @@ def main():
             or d.get('dt') != 1e-4 or d.get('density') != 1.0
             or d.get('young_modulus') != 1e7 or d.get('poisson_ratio') != 0.3):
         raise ValueError('unexpected probe configuration or incomplete trace')
+    expected_iterations = {'fixed': 20, 'aitken': 30}.get(d.get('coupling_method'))
+    if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
+        raise ValueError('unexpected coupling iteration budget')
     points = vector(d['solid_points'], (d['solid_vertices'], 3))
     cells = np.asarray(d['solid_cells'], dtype=np.int64)
     n, fluid_n = len(points), d['fluid_nodes']
@@ -81,7 +84,7 @@ def main():
     numeric = [diag[k] for k in ('displacement_residual', 'pressure_iteration_change', 'wall_velocity_mismatch',
         'solid_energy_residual', 'interface_power_residual', 'energy_balance_residual', 'energy_balance_scale',
         'minimum_mesh_jacobian_ratio', 'fluid_algebraic_residual')]
-    if (not np.isfinite(numeric).all() or not 1 <= diag['iterations'] <= 20
+    if (not np.isfinite(numeric).all() or not 1 <= diag['iterations'] <= expected_iterations
             or diag['pressure_iteration_change'] > 5 or diag['wall_velocity_mismatch'] > 1e-4
             or diag['minimum_mesh_jacobian_ratio'] <= 0 or diag['fluid_algebraic_residual'] > 1e-8
             or abs(diag['energy_balance_residual']) > 1e-8 + 1e-3*diag['energy_balance_scale']

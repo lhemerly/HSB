@@ -2,7 +2,7 @@
 //! It is not a matched upstream solver comparison or physical-unit claim.
 use hemo_coupling::{
     surface_motion::{FaceMapping, SurfaceMotion},
-    tetra_p2_fsi::{self, Inputs, Options},
+    tetra_p2_fsi::{self, Inputs, Options, RelaxationStrategy},
 };
 use hemo_geom::volume::{TetrahedralMesh, VolumeLimits};
 use hemo_io::vtu::{VtuLimits, read_tetrahedral};
@@ -88,8 +88,8 @@ fn face_coords(mesh: &TetrahedralMesh, face: usize) -> [[u64; 3]; 3] {
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.len() != 6 || (args[4] != "preflight" && args[4] != "step") {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step NEW_OUTPUT.json".into());
+    if args.len() != 6 || (args[4] != "preflight" && args[4] != "step" && args[4] != "aitken") {
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken NEW_OUTPUT.json".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -204,6 +204,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &zero_fluid,
         0.,
     )?;
+    let aitken = args[4] == "aitken";
     let options = Options {
         maximum_iterations: 20,
         relaxation: 0.5,
@@ -226,13 +227,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         },
         ..Default::default()
     };
+    let options = if aitken {
+        Options {
+            maximum_iterations: 30,
+            relaxation: 0.02,
+            relaxation_strategy: RelaxationStrategy::Aitken {
+                minimum: 0.005,
+                maximum: 0.05,
+            },
+            maximum_sparse_work: 3_000_000_000_000,
+            maximum_structural_cell_applications: 6_000_000_000,
+            maximum_harmonic_cell_applications: 3_100_000_000,
+            ..options
+        }
+    } else {
+        options
+    };
     let mut result = json!({"schema":"heart-svmultiphysics-pipe-fsi-probe-v1", "completed":false,
         "fluid_vertices":fluid.vertices_m().len(), "fluid_cells":fluid.cells().len(),
         "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
-        "external_solver_comparison":false});
-    if args[4] == "step" {
+        "external_solver_comparison":false, "coupling_method":if aitken { "aitken" } else { "fixed" },
+        "maximum_iterations":options.maximum_iterations});
+    if args[4] == "step" || aitken {
         eprintln!("preflight passed; beginning coupled step");
         let other = vec![[0.; 3]; fluid.vertices_m().len()];
         let step = tetra_p2_fsi::trial_hyperelastic_step_inspected(
@@ -253,13 +271,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             options,
             |o| {
                 eprintln!(
-                    "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?}",
+                    "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} relaxation={:.9e}",
                     o.iteration,
                     o.check,
                     o.displacement_residual_m,
                     o.displacement_tolerance_m,
                     o.wall_velocity_mismatch_m_s,
-                    o.pressure_iteration_change_pa
+                    o.pressure_iteration_change_pa,
+                    o.relaxation_factor
                 );
                 Ok(())
             },

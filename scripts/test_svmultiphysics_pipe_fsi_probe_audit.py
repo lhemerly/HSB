@@ -22,6 +22,7 @@ def main():
             'energy_balance_residual': 0.0, 'energy_balance_scale': 1.0, 'minimum_mesh_jacobian_ratio': 1.0,
             'fluid_algebraic_residual': 1e-10, 'fluid_sparse_iterations': 1}
     trace = {'schema':'heart-svmultiphysics-pipe-fsi-probe-v1', 'completed':True,
+             'coupling_method':'fixed', 'maximum_iterations':20,
              'physical_units_verified':False, 'external_solver_comparison':False,
              'dt':dt, 'density':1.0, 'young_modulus':1e7, 'poisson_ratio':0.3, 'solid_time':dt,
              'solid_vertices':4, 'solid_cells_count':1, 'fluid_vertices':4, 'fluid_nodes':10,
@@ -38,8 +39,12 @@ def main():
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     with tempfile.TemporaryDirectory(prefix='heart-fsi-audit-test-') as temporary:
         directory = Path(temporary)
-        for name in ('valid', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate'):
+        for name in ('valid', 'valid_aitken', 'bad_iteration_budget', 'displacement', 'reaction', 'pressure_shape', 'mass', 'pressure_gate'):
             data = copy.deepcopy(trace)
+            if name == 'valid_aitken':
+                data['coupling_method'], data['maximum_iterations'] = 'aitken', 30
+                data['diagnostics']['iterations'] = 25
+            if name == 'bad_iteration_budget': data['maximum_iterations'] = 30
             if name == 'displacement': data['solid_displacement'][0][0] += 1e-3
             if name == 'reaction': data['stage_reaction'][0][0] += 1e-3
             if name == 'pressure_shape': data['fluid_pressure'].pop()
@@ -49,9 +54,9 @@ def main():
             path.write_text(json.dumps(data))
             result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/(name+'-audit.json'))],
                                     capture_output=True, text=True, check=False)
-            if (result.returncode == 0) != (name == 'valid'):
+            if (result.returncode == 0) != (name in ('valid', 'valid_aitken')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
-            print(name + (' accepted' if name == 'valid' else ' rejected'))
+            print(name + (' accepted' if name in ('valid', 'valid_aitken') else ' rejected'))
 
 
 if __name__ == '__main__':
