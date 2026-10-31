@@ -1,0 +1,254 @@
+{
+  "base_commit": "4b043fef4a57e60d93228487764a6630687fc053",
+  "checks": {
+    "clippy": "passed with collapsible_if, needless_range_loop and manual_is_multiple_of allowed",
+    "format": "passed",
+    "geometry_package_full": "passed",
+    "independent_rational_count": "all 18 cases passed; audit added after native results",
+    "negative_audit_controls": "altered count, missing case and duplicate case rejected",
+    "new_nine_offset_gate": "passed against the rounded-threshold ellipse",
+    "original_refinement_gate": "still failed; saved original failure and exact zero-offset reproduction retained",
+    "rust_1_88_targeted": "passed, same 18 numerical results as current compiler"
+  },
+  "limits": [
+    "Two resolutions and nine chosen offsets do not establish asymptotic order or a probability distribution.",
+    "Independent rational counting checks the deterministic phantom discretization, not image acquisition, patient anatomy or physiological accuracy.",
+    "Quantized-threshold reference is used only for the separate follow-up; the original gate against its original comparator remains failed.",
+    "No new 1D run, DICOM acquisition, medical input, clinical outcome or patient validation occurred in this follow-up."
+  ],
+  "local_artifact_sha256": {
+    "ct-phantom-grid-offset-audit-negative-v1.log": "a110f5d281559632b7b53d0678a90567fd5b06ef31c4017553848ea859f1eff7",
+    "ct-phantom-grid-offset-clippy-v1.log": "f71b43c77d8329d6049554a95293811cfd7cea3cc4bc7804e20065c216439201",
+    "ct-phantom-grid-offset-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ct-phantom-grid-offset-geom-full-v1.log": "4b3bdc0ad2ca85a27ee5ff61c9b71d62ee26b3cc846bce93fbc314ee7ee7e4a8",
+    "ct-phantom-grid-offset-independent-msrv-v1.json": "a7d90d25e9fb68dcc7a608eed9a8ade5c18a8af2e1ca49ec1d97cf7685cd4562",
+    "ct-phantom-grid-offset-independent-v1.json": "8a5811b09ea8d5a3f0275d5bfad9652d9bc55538e9a44c66a80c1af84d88ac1e",
+    "ct-phantom-grid-offset-msrv-v1.log": "91e4a651cf5eb4e1fcc2d8bd45543fcec837263ec92f3c95e8ad731be13e2eb4",
+    "ct-phantom-grid-offset-plan-prerun.sha256": "71043692db86eb205ce38c53637ea9ecc2a363c8184ea24b937f4f25d2212918",
+    "ct-phantom-grid-offset-v1.log": "8c0bf7672e7455b6f8e07bb91ba6ae4e34d7c8f38322e38faad398d9f918bb1a",
+    "ct-to-1d-refinement-gate-v1.log": "7d80501de300c44ea0aef49f1298825c53e381e1b74eb3499091d5a80c3b305e"
+  },
+  "observations": {
+    "cases": [
+      {
+        "area_m2": 1.0437500000000003e-05,
+        "error_rounded_reference_m2": -2.3606104057131893e-07,
+        "error_unrounded_reference_m2": -1.6537520586554897e-07,
+        "offset_in_pixels": [
+          -0.25,
+          -0.25
+        ],
+        "selected_pixels": 42,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0937499999999981e-05,
+        "error_rounded_reference_m2": 2.6393895942865934e-07,
+        "error_unrounded_reference_m2": 3.346247941344293e-07,
+        "offset_in_pixels": [
+          -0.25,
+          0.0
+        ],
+        "selected_pixels": 44,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0437500000000015e-05,
+        "error_rounded_reference_m2": -2.3606104057130707e-07,
+        "error_unrounded_reference_m2": -1.653752058655371e-07,
+        "offset_in_pixels": [
+          -0.25,
+          0.25
+        ],
+        "selected_pixels": 42,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0187500000000005e-05,
+        "error_rounded_reference_m2": -4.860610405713165e-07,
+        "error_unrounded_reference_m2": -4.153752058655466e-07,
+        "offset_in_pixels": [
+          0.0,
+          -0.25
+        ],
+        "selected_pixels": 41,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0687499999999989e-05,
+        "error_rounded_reference_m2": 1.3938959428666818e-08,
+        "error_unrounded_reference_m2": 8.462479413443678e-08,
+        "offset_in_pixels": [
+          0.0,
+          0.0
+        ],
+        "selected_pixels": 43,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0187500000000012e-05,
+        "error_rounded_reference_m2": -4.860610405713098e-07,
+        "error_unrounded_reference_m2": -4.153752058655398e-07,
+        "offset_in_pixels": [
+          0.0,
+          0.25
+        ],
+        "selected_pixels": 41,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0437500000000001e-05,
+        "error_rounded_reference_m2": -2.3606104057132062e-07,
+        "error_unrounded_reference_m2": -1.6537520586555066e-07,
+        "offset_in_pixels": [
+          0.25,
+          -0.25
+        ],
+        "selected_pixels": 42,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0937499999999986e-05,
+        "error_rounded_reference_m2": 2.639389594286644e-07,
+        "error_unrounded_reference_m2": 3.346247941344344e-07,
+        "offset_in_pixels": [
+          0.25,
+          0.0
+        ],
+        "selected_pixels": 44,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0437500000000015e-05,
+        "error_rounded_reference_m2": -2.3606104057130707e-07,
+        "error_unrounded_reference_m2": -1.653752058655371e-07,
+        "offset_in_pixels": [
+          0.25,
+          0.25
+        ],
+        "selected_pixels": 42,
+        "spacing_mm": 0.5
+      },
+      {
+        "area_m2": 1.0714843750000026e-05,
+        "error_rounded_reference_m2": 4.128270942870433e-08,
+        "error_unrounded_reference_m2": 1.1196854413447429e-07,
+        "offset_in_pixels": [
+          -0.25,
+          -0.25
+        ],
+        "selected_pixels": 686,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0777343749999985e-05,
+        "error_rounded_reference_m2": 1.037827094286635e-07,
+        "error_unrounded_reference_m2": 1.7446854413443346e-07,
+        "offset_in_pixels": [
+          -0.25,
+          0.0
+        ],
+        "selected_pixels": 690,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0714843749999992e-05,
+        "error_rounded_reference_m2": 4.128270942867045e-08,
+        "error_unrounded_reference_m2": 1.1196854413444041e-07,
+        "offset_in_pixels": [
+          -0.25,
+          0.25
+        ],
+        "selected_pixels": 686,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0636718750000023e-05,
+        "error_rounded_reference_m2": -3.6842290571299265e-08,
+        "error_unrounded_reference_m2": 3.38435441344707e-08,
+        "offset_in_pixels": [
+          0.0,
+          -0.25
+        ],
+        "selected_pixels": 681,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0699218749999992e-05,
+        "error_rounded_reference_m2": 2.5657709428670067e-08,
+        "error_unrounded_reference_m2": 9.634354413444003e-08,
+        "offset_in_pixels": [
+          0.0,
+          0.0
+        ],
+        "selected_pixels": 685,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0636718749999985e-05,
+        "error_rounded_reference_m2": -3.6842290571336534e-08,
+        "error_unrounded_reference_m2": 3.384354413443343e-08,
+        "offset_in_pixels": [
+          0.0,
+          0.25
+        ],
+        "selected_pixels": 681,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0714843750000033e-05,
+        "error_rounded_reference_m2": 4.1282709428711105e-08,
+        "error_unrounded_reference_m2": 1.1196854413448107e-07,
+        "offset_in_pixels": [
+          0.25,
+          -0.25
+        ],
+        "selected_pixels": 686,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0777343749999994e-05,
+        "error_rounded_reference_m2": 1.0378270942867197e-07,
+        "error_unrounded_reference_m2": 1.7446854413444193e-07,
+        "offset_in_pixels": [
+          0.25,
+          0.0
+        ],
+        "selected_pixels": 690,
+        "spacing_mm": 0.125
+      },
+      {
+        "area_m2": 1.0714843749999994e-05,
+        "error_rounded_reference_m2": 4.128270942867214e-08,
+        "error_unrounded_reference_m2": 1.119685441344421e-07,
+        "offset_in_pixels": [
+          0.25,
+          0.25
+        ],
+        "selected_pixels": 686,
+        "spacing_mm": 0.125
+      }
+    ],
+    "count_method": "exact rational inequality over 2D sample centers",
+    "input_log_sha256": "8c0bf7672e7455b6f8e07bb91ba6ae4e34d7c8f38322e38faad398d9f918bb1a",
+    "original_zero_offset_gate": "failed as before",
+    "rms_rounded_m2": {
+      "0.125": 5.937805126289782e-08,
+      "0.500": 3.045820037405552e-07
+    },
+    "rounded_reference_m2": 1.0673561040571322e-05,
+    "unrounded_reference_m2": 1.0602875205865552e-05
+  },
+  "plan_prerun_sha256": "e10106039c07cb41c1716eb26d0c9e3c9d59425b1250f5dcbc479ccab2c9e312",
+  "plan_reconstruction": "Content before observed-results heading excluding preceding newline.",
+  "scope": "Synthetic scalar-grid quantization and subpixel offset analysis; no independent patient anatomy or clinical validation.",
+  "source_sha256": {
+    "README.md": "ed2e9ef214aaa905780c4ec40431e0ebbb95d57f0b30692b5343adbffe257147",
+    "crates/hemo-geom/tests/ct_phantom_sampling.rs": "dc76c0436fc16de8d604e12aee7c7ce3b7a0c38df64b119ee845857a4a16249b",
+    "crates/hemo-io/tests/dicom.rs": "c2095c3cca77efe6f0469d895b05b4bde24f7c70cb3ec2d8433aab2020e1ff62",
+    "docs/ct-phantom-grid-offset-plan.md": "49f7e389ffd04fd7479d850a0c95a01d98b322b5a882394a5ba65d945fa52791",
+    "docs/ct-to-1d-phantom-plan.md": "2f0c2bef5cb4893a011a573d742f4e7ed24c1e74edce2ad200667098a2e88c48",
+    "docs/implementation-status.md": "4dd939d7055b8b59f4d7ede506956c20e7be236d430fc16451dd75b27708db45",
+    "scripts/audit_ct_phantom_sampling.py": "48adf5432969671176c57a332c85e3fec9249afa1d90451ff60dd7b6ee779de0"
+  }
+}
