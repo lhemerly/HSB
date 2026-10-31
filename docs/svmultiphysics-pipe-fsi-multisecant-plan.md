@@ -20,3 +20,12 @@ These parameters were chosen after observing earlier trials. Success would be
 one bounded coupled step in arbitrary consistent numerical units, not evidence
 of physical units, upstream solver agreement, convergence under mesh or
 timestep refinement, general FSI accuracy or clinical validation.
+
+## Observed result
+
+The run exited with a nonconvergence error after 30 iterations. All 30
+structural trials passed their energy gate, but the final displacement residual
+was `1.446369394e-5 m` against `1e-9 m`, and the pressure change was
+`43.28793179112836 Pa` against `5 Pa`. No coupled step was accepted. The
+[receipt](evidence/svmultiphysics-pipe-fsi-multisecant-result.json) records
+the log digest and limitations.

@@ -21,5 +21,6 @@ acceptance check remains active.
 
 A separate [full-pipe experiment plan](svmultiphysics-pipe-fsi-multisecant-plan.md)
 uses the new update after the fixed-relaxation trial failed and the Aitken
-trial progressed slowly. The synthetic checks above do not establish its
-outcome or resolve the earlier pressure-refinement failures.
+trial progressed slowly. The cold full-pipe run did not converge in 30 iterations; see its
+[recorded result](svmultiphysics-pipe-fsi-multisecant-plan.md#observed-result).
+It does not resolve the earlier pressure-refinement failures.
