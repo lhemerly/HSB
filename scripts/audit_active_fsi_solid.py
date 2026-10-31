@@ -14,7 +14,29 @@ def main():
         raise SystemExit('usage: audit_active_fsi_solid.py TRACE_JSON REPORT_JSON')
     raw = Path(sys.argv[1]).read_bytes()
     trace = json.loads(raw)
-    assert trace['schema'] == 'heart-active-fsi-solid-v1' and len(trace['states']) == 3
+    if trace['schema'] == 'active-matching-cycle-synthetic-v1':
+        n = trace['steps']; rows = trace['observations']
+        assert 4 <= n <= 1024 and len(rows) == n and trace['peak_active_tension_pa'] == 0.5
+        states = [{'time_s':0.,'displacement_m':trace['initial_solid_displacement'],
+                   'velocity_m_s':trace['initial_solid_velocity'],'acceleration_m_s2':trace['initial_solid_acceleration'],
+                   'force_n':trace['initial_solid_force'],'active_force_n':trace['initial_active_force'],
+                   'tension_pa':trace['initial_tension_pa'],'kinetic_energy_j':trace['initial_kinetic_energy_j'],
+                   'passive_strain_energy_j':trace['initial_passive_strain_energy_j'],'active_work_j':None}]
+        for index, row in enumerate(rows):
+            expected = trace['peak_active_tension_pa'] * math.sin(math.pi*(index+1)/n)**2
+            assert all(abs(v-expected) < 1e-14 for v in row['solid_tension_pa'])
+            states.append({'time_s':row['time_s'],'displacement_m':row['solid_displacement'],
+                'velocity_m_s':row['solid_velocity'],'acceleration_m_s2':row['solid_acceleration'],
+                'force_n':row['solid_force'],'active_force_n':row['solid_active_force'],
+                'tension_pa':row['solid_tension_pa'],'kinetic_energy_j':row['solid_kinetic_energy_j'],
+                'passive_strain_energy_j':row['solid_passive_strain_energy_j'],
+                'active_work_j':row['fsi_diagnostics']['energy']['active_solid_work_j']})
+        trace = {'schema':'heart-active-fsi-solid-v1','states':states,'dt_s':trace['period_s']/n,
+                 'reference_vertices':trace['solid_reference'],'cells':trace['solid_cells'],
+                 'reference_fibers':trace['reference_fibers'],'fixed_dofs':trace['solid_fixed_dofs'],
+                 'young_pa':trace['solid_young_pa'],'poisson':trace['solid_poisson'],
+                 'density_kg_m3':trace['solid_density_kg_m3'],'lumped_mass_kg':trace['solid_mass_kg']}
+    assert trace['schema'] == 'heart-active-fsi-solid-v1' and 2 <= len(trace['states']) <= 1025
     x = np.asarray(trace['reference_vertices'], dtype=float)
     cells = np.asarray(trace['cells'], dtype=int)
     fibers = np.asarray(trace['reference_fibers'], dtype=float)
@@ -38,7 +60,7 @@ def main():
         geometry.append((cell, gradients, volume))
         mass[cell] += density * volume / 4
     mass_error = float(np.max(np.abs(mass - np.asarray(trace['lumped_mass_kg']))))
-    assert mass_error < 1e-11
+    assert mass_error < 1e-18 + 1e-12*float(np.max(np.abs(mass)))
     old = None
     results = []
     for index, state in enumerate(trace['states']):
@@ -82,7 +104,7 @@ def main():
         results.append(result)
     report = {'trace_sha256':hashlib.sha256(raw).hexdigest(),'checks_passed':True,
               'mass_error_kg':mass_error,'states':results,
-              'scope':'Independent finite-strain solid and active-force/work reassembly for two FSI steps; does not independently audit fluid, interface, refinement, physiology or clinical accuracy.'}
+              'scope':'Independent finite-strain solid and active-force/work reassembly for recorded FSI steps; does not independently audit fluid, interface, refinement, physiology or clinical accuracy.'}
     with Path(sys.argv[2]).open('x') as out:
         json.dump(report,out,indent=2,sort_keys=True,allow_nan=False);out.write('\n')
     print('independent active FSI solid and work audit passed')

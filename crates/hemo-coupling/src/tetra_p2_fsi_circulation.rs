@@ -5,6 +5,7 @@
 //! circuit with a volume-preserving linear endpoint-flux approximation, or
 //! optionally as a constant average. Neither determines the true waveform.
 mod active_hyperelastic;
+mod active_hyperelastic_run;
 pub mod checkpoint;
 mod hyperelastic;
 mod hyperelastic_mortar_run;
@@ -15,6 +16,10 @@ mod midpoint_run;
 mod objective_run;
 pub use active_hyperelastic::{
     ActiveHyperelasticOld, ActiveHyperelasticTrial, trial_active_hyperelastic,
+};
+pub use active_hyperelastic_run::{
+    ActiveHyperelasticRun, ActiveRunInput, run_active_hyperelastic,
+    run_active_hyperelastic_observed,
 };
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;

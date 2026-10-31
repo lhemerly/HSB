@@ -20,8 +20,10 @@ cellwise active loads and a consistent static tangent. A separate
 tensions and reports approximate active work. A bounded [matching-interface
 active FSI step](active-fiber-fsi.md) now supports continuation. A separate
 [active circulation trial](active-fiber-circulation.md) passes a two-step
-synthetic test. Objective interfaces, full active cycles, restart and
-physiological validation remain open.
+synthetic test, and a bounded multi-step runner matches that manual sequence.
+A [synthetic active-wall cycle](active-matching-cycle-plan.md) is planned;
+objective interfaces, full active cycles, restart and physiological validation
+remain open.
 
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)

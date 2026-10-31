@@ -10,9 +10,11 @@ solver reserves FSI and network work before probing and checks pressure,
 clock, circuit source and total-volume residuals before returning.
 
 The current path uses backward-Euler fluid integration and a `SurfaceMotion`
-interface. It does not yet provide an active objective/mortar interface,
-automatic multi-step run, checkpoint/restart or a physiological activation
-model. Active work is the approximate trapezoidal quantity described in
+interface. A bounded multi-step runner accepts a separate tension field per
+step and tracks cumulative volume and work; its two-step result matches the
+manual sequence. Observer side effects are not rolled back if a later step
+fails. Active objective/mortar interfaces, checkpoint/restart, owned retry
+accounting and a physiological activation model remain open. Active work is the approximate trapezoidal quantity described in
 [active dynamics](active-fiber-dynamics.md).
 
 A synthetic test ran two `0.0001 s` steps: a prescribed active wall step and

@@ -375,6 +375,73 @@ fn active_fsi_circulation_matches_pressures_and_continues_transactionally() {
     assert!(next.maximum_pressure_residual_pa <= options.coupling.pressure_tolerance_pa);
     assert!(next.total_volume_change_m3.abs() <= options.coupling.volume_tolerance_m3);
     assert_eq!(next.fsi().solid().tension_pa(), inactive);
+    let run_budget = coupled::RunBudget {
+        maximum_steps: 2,
+        maximum_fsi_evaluations: 32,
+        maximum_network_evaluations: 64,
+        maximum_network_steps: 100000,
+        maximum_network_attempts: 200000,
+        maximum_sparse_work: 2_000_000_000_000,
+        maximum_structural_cell_applications: 64_000_000_000,
+        maximum_harmonic_cell_applications: 32_000_000_000,
+        maximum_jacobian_subintervals: 64_000_000_000,
+        maximum_cumulative_volume_error_m3: 1e-18,
+    };
+    let schedule = [
+        coupled::ActiveRunInput {
+            coupling: inputs,
+            next_tension_pa: &tension,
+        },
+        coupled::ActiveRunInput {
+            coupling: inputs,
+            next_tension_pa: &inactive,
+        },
+    ];
+    assert!(matches!(
+        coupled::run_active_hyperelastic(
+            old,
+            &schedule,
+            &options,
+            budget,
+            coupled::RunBudget {
+                maximum_steps: 1,
+                ..run_budget
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        coupled::run_active_hyperelastic(old, &schedule, &options, budget, run_budget, || true),
+        Err(Error::Cancelled)
+    ));
+    let (run, observed) = coupled::run_active_hyperelastic_observed(
+        old,
+        &schedule,
+        &options,
+        budget,
+        run_budget,
+        |fsi, _, record| Ok((fsi.solid().time_s(), record.maximum_pressure_residual_pa)),
+        || false,
+    )
+    .unwrap();
+    assert_eq!(run.steps().len(), 2);
+    assert_eq!(observed.len(), 2);
+    assert!(run.usage().fsi_evaluations <= run_budget.maximum_fsi_evaluations);
+    assert!(
+        run.steps()[1].cumulative_volume_change_m3.abs()
+            <= run_budget.maximum_cumulative_volume_error_m3
+    );
+    for (a, b) in run
+        .fsi()
+        .solid()
+        .displacement_m()
+        .iter()
+        .flatten()
+        .zip(next.fsi().solid().displacement_m().iter().flatten())
+    {
+        assert!((a - b).abs() < 1e-18);
+    }
     if let Ok(path) = std::env::var("HEART_ACTIVE_CIRCULATION_TRACE") {
         use std::io::Write;
         let trace = serde_json::json!({"schema":"heart-active-fsi-solid-v1","dt_s":inputs.dt_s,

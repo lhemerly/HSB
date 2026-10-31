@@ -27,10 +27,17 @@ def main():
     else:
         d=json.loads(raw);status='completed';failure=None
     rows=d['observations'];n=d['steps']
-    assert d['schema']=='hyperelastic-objective-active-synthetic-v1' and 0<len(rows)<=n
+    assert d['schema'] in ('hyperelastic-objective-active-synthetic-v1','active-matching-cycle-synthetic-v1') and 0<len(rows)<=n
+    active=d['schema']=='active-matching-cycle-synthetic-v1'
     assert (status=='completed' and len(rows)==n) or (status=='failed' and len(rows)<n)
     period=d['period_s']; dt=period/n; fluid_cells=np.asarray(d['fluid_cells'],dtype=int)
     solid_cells=np.asarray(d['solid_cells'],dtype=int);xs=np.asarray(d['solid_reference']);masses=np.asarray(d['solid_mass_kg'])
+    if active:
+        fibers=np.asarray(d['reference_fibers']);assert fibers.shape==(len(solid_cells),3)
+        assert np.max(np.abs(np.sum(fibers*fibers,axis=1)-1))<1e-12
+        assert np.max(np.abs(np.asarray(d['initial_tension_pa'])))==0
+        old_active_force=np.zeros_like(xs)
+        assert np.max(np.abs(np.asarray(d['initial_active_force'])))<1e-20
     fixed=np.zeros_like(xs,dtype=bool)
     for i,k in d['solid_fixed_dofs']:fixed[i,k]=True
     young=d['solid_young_pa'];poisson=d['solid_poisson'];mu=young/(2*(1+poisson));bulk=young/(3*(1-2*poisson))
@@ -73,19 +80,33 @@ def main():
         momentum_error=float(np.max(np.abs(momentum-np.asarray(row['stage_momentum_residual']))))
         quadrature_error=float(np.max(np.abs(momentum-coarse)));assert momentum_error<1e-12 and quadrature_error<1e-12
         u=np.asarray(row['solid_displacement']);sv=np.asarray(row['solid_velocity']);a=np.asarray(row['solid_acceleration']);force=np.asarray(row['solid_force'])
-        internal=np.zeros_like(u)
-        for cell in solid_cells:
+        internal=np.zeros_like(u);active_force=np.zeros_like(u)
+        for cell_index,cell in enumerate(solid_cells):
             points=xs[cell];grads=np.linalg.inv(np.column_stack((np.ones(4),points)))[1:,:].T
             vol=abs(float(np.linalg.det((points[1:]-points[0]).T)))/6
             deformation=np.eye(3)+u[cell].T@grads;jacobian=float(np.linalg.det(deformation))
             if not math.isfinite(jacobian) or jacobian<=0:raise ValueError('invalid finite-strain Jacobian')
             inverse_transpose=np.linalg.inv(deformation).T;invariant=float(np.sum(deformation*deformation))
             stress=mu*jacobian**(-2/3)*(deformation-invariant*inverse_transpose/3)+bulk*(jacobian-1)*inverse_transpose
+            if active:
+                tension=row['solid_tension_pa'][cell_index]
+                expected=d['peak_active_tension_pa']*math.sin(math.pi*(i+1)/n)**2
+                assert math.isfinite(tension) and abs(tension-expected)<1e-14
+                active_stress=tension*np.outer(deformation@fibers[cell_index],fibers[cell_index])
+                for j,node in enumerate(cell):active_force[node]+=vol*(active_stress@grads[j])
+                stress=stress+active_stress
             for j,node in enumerate(cell):internal[node]+=vol*(stress@grads[j])
         residual=float(np.max(np.abs((masses[:,None]*a+internal-force)[~fixed])))
         u_error=float(np.max(np.abs(u-(old_u+dt*old_sv+0.25*dt*dt*(old_a+a)))))
         v_error=float(np.max(np.abs(sv-(old_sv+0.5*dt*(old_a+a)))))
         assert residual<1e-9 and u_error<1e-16 and v_error<1e-12
+        if active:
+            active_force_error=float(np.max(np.abs(active_force-np.asarray(row['solid_active_force']))))
+            active_work=-0.5*float(np.sum((old_active_force+active_force)*(u-old_u)))
+            recorded_work=row['fsi_diagnostics']['energy']['active_solid_work_j']
+            work_error=abs(active_work-recorded_work)
+            assert active_force_error<1e-14 and work_error < 1e-24+1e-12*max(abs(active_work),abs(recorded_work))
+            old_active_force=active_force
         vols=np.asarray(row['compartment_volumes_m3']); phase=(t/period)%1.; activation=math.sin(math.pi*phase/0.5)**2 if phase<0.5 else 0.
         pp=[(1e8+2e8*activation)*(vols[0]-1e-9),(vols[1]-1e-9)/1e-8]
         assert np.max(np.abs(np.asarray(pp)-row['compartment_pressures_pa']))<1e-12
@@ -96,10 +117,11 @@ def main():
         assert abs(total-row['cumulative_volume_change_m3'])<1e-18 and abs(total)<1e-18
         results.append({'time_s':t,'volume_error_m3':total,'pressure_pa':pp,'momentum_error_n':momentum_error,
             'quadrature_error_n':quadrature_error,'solid_residual_n':residual,'newmark_displacement_error_m':u_error,
-            'newmark_velocity_error_m_s':v_error,'flux_error_m3_s':max_flux,'swept_volume_error_m3':max_sweep})
+            'newmark_velocity_error_m_s':v_error,'flux_error_m3_s':max_flux,'swept_volume_error_m3':max_sweep,
+            **({'active_force_error_n':active_force_error,'active_work_j':active_work,'active_work_error_j':work_error} if active else {})})
         old_x=x;old_v=v;old_faces=face;old_u=u;old_sv=sv;old_a=a
     result={'trace_sha256':hashlib.sha256(raw).hexdigest(),'numpy_version':np.__version__,'steps':n,'period_s':period,
-        'status':status,'failure':failure,'accepted_steps':len(rows),'states':results,'scope':'Synthetic accelerated activation, independent 3D momentum, finite-strain solid, port, pressure and volume checks; no independent 1D time integration, anatomical or clinical validation.'}
+        'status':status,'failure':failure,'accepted_steps':len(rows),'states':results,'scope':'Synthetic accelerated activation, independent 3D momentum, finite-strain solid including any prescribed active stress, port, pressure and volume checks; no independent 1D time integration, anatomical or clinical validation.'}
     with Path(sys.argv[2]).open('x') as out:out.write(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n')
     print('independent finite-strain objective active-cycle audit passed')
 
