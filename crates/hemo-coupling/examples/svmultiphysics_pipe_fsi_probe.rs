@@ -86,6 +86,47 @@ fn face_coords(mesh: &TetrahedralMesh, face: usize) -> [[u64; 3]; 3] {
     result.sort_unstable();
     result
 }
+// Diagnostic only: compare a committed fixed-point guess update to the
+// preceding residual. This cannot by itself prove that an update was clipped.
+fn previous_update_ratio(
+    previous: &[[f64; 3]],
+    current: &[[f64; 3]],
+    residual: f64,
+) -> Option<f64> {
+    if previous.len() != current.len() || !residual.is_finite() || residual <= 0.0 {
+        return None;
+    }
+    let mut maximum = 0.0_f64;
+    for (a, b) in previous.iter().zip(current) {
+        for k in 0..3 {
+            let difference = (b[k] - a[k]).abs();
+            if !difference.is_finite() {
+                return None;
+            }
+            maximum = maximum.max(difference);
+        }
+    }
+    let ratio = maximum / residual;
+    ratio.is_finite().then_some(ratio)
+}
+
+#[cfg(test)]
+mod observation_tests {
+    use super::previous_update_ratio;
+    #[test]
+    fn previous_update_ratio_reports_actual_relative_step() {
+        let previous = [[1.0, 2.0, 3.0]];
+        let current = [[1.25, 2.0, 2.5]];
+        assert_eq!(previous_update_ratio(&previous, &current, 1.0), Some(0.5));
+        assert_eq!(previous_update_ratio(&previous, &current, 0.0), None);
+        assert_eq!(previous_update_ratio(&previous, &[], 1.0), None);
+        assert_eq!(
+            previous_update_ratio(&previous, &[[f64::NAN, 0.0, 0.0]], 1.0),
+            None
+        );
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.len() != 6
@@ -298,9 +339,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             old_external_solid_force_n: &zero_solid,
             new_external_solid_force_n: &zero_solid,
         };
+        let mut previous_guess: Option<(Vec<[f64; 3]>, f64)> = None;
         let mut observe = |o: tetra_p2_fsi::IterationObservation<'_>| -> hemo_core::Result<()> {
+            let previous_step_ratio = previous_guess.as_ref().and_then(|(guess, residual)| {
+                previous_update_ratio(guess, o.guess_displacement_m, *residual)
+            });
+            previous_guess = Some((o.guess_displacement_m.to_vec(), o.displacement_residual_m));
             eprintln!(
-                "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} relaxation={:.9e} fluid_sparse_iterations={}",
+                "iteration={} check={:?} displacement={:.9e} tolerance={:.9e} wall={:?} pressure_change={:?} relaxation={:.9e} fluid_sparse_iterations={} previous_step_over_residual={:?}",
                 o.iteration,
                 o.check,
                 o.displacement_residual_m,
@@ -308,7 +354,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 o.wall_velocity_mismatch_m_s,
                 o.pressure_iteration_change_pa,
                 o.relaxation_factor,
-                o.fluid_sparse_iterations
+                o.fluid_sparse_iterations,
+                previous_step_ratio
             );
             Ok(())
         };
