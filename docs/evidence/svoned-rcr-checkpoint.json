@@ -1,0 +1,186 @@
+{
+  "artifact_sha256": {
+    "svoned-checkpoint-original-fresh-rcr-v1.log": "9c00c78d601deae9bd6885109d55418263cda49e420b0e4334e2d77408c94fc4",
+    "svoned-checkpoint-original-fresh-resistance-v1.log": "f2b56528982e3b071c4f884de4c42449ab74bd658944324acf980807bd80ce74",
+    "svoned-checkpoint-patched-baseline-v1.log": "26fb3da73ce6669484747f1ac819a092cc0bc3e4ca03cae19609398fa10665e4",
+    "svoned-checkpoint-patched-nonconverge-v1.log": "dff63a65a38bd97d6c8893766ca95ddb871f009c941e7aa5779120a35fcdb013",
+    "svoned-checkpoint-patched-resistance-v1.log": "ce6593565ad92f42d7bac35dda06703b007b5359027eb6c0c551e7ab40733dab",
+    "svoned-checkpoint-patched-trials-v1.log": "b8d5e3c5c6bbe11503030c3663f23f4d3ffbc5fd8bd5f6bf62f26658560281d6",
+    "svoned-native-readback-rcr-two-baseline-v1.log": "fdef5f64f4226a385f595b8acfbbd84b11df56c3b60d77d21b6b4b40ef046d28",
+    "svoned-rcr-checkpoint-audit-tests-v1.log": "c3dc4ce80790d0a5a68dcff2d3009be59564c24dfe01144e0f6b50051e539cc3",
+    "svoned-rcr-checkpoint-audit-v1.json": "b5c54345c8ed499b29bbce51c92c70da5d20f2a00438bccd1c615a6ef9dc7b03",
+    "svoned-rcr-checkpoint-build-v2.log": "714d83dac7d651dc32d044604db7ec24b4fc976d3b25f8eb0178f63f9c2bb8de",
+    "svoned-rcr-checkpoint-configure-v2.log": "773a46c064c2068c7509533ecb76ca2b86e82c2e409403255bc3cf78e72c9050",
+    "svoned-rcr-checkpoint-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svoned-rcr-checkpoint-patch-apply-v1.log": "ad2d6abf5e4e26e977b5f0297df750e5735b2de084b83b92cd6791d42f8a7fb8",
+    "svoned-rcr-checkpoint-patch-prerun.sha256": "cab15ec90d0f7546fa950626b1aed8c4047cecd8450bfbeeb374cbd8d38ddaf3",
+    "svoned-rcr-checkpoint-plan-prerun.sha256": "9f5cae7b84fed4bf23055c6553b25686267cd411d42fdb44c463f270b05f4dad",
+    "svoned-rcr-checkpoint-probe-prerun.sha256": "b197ed5eb8a801e02f8d61054366b95119a2f89bac2ec9135a4a10750ced841e"
+  },
+  "audit": {
+    "checks": {
+      "nonconvergence_returns_error": true,
+      "restores_memory_exactly": true,
+      "trial_changes_memory": true
+    },
+    "comparisons": {
+      "rcr_baseline_vs_fresh": {
+        "max_area_cm2": 0.0,
+        "max_boundary_dyn_cm2": 0.0,
+        "max_flow_cm3_s": 0,
+        "passes": true
+      },
+      "rcr_rejected_trials_vs_fresh": {
+        "max_area_cm2": 0.0,
+        "max_boundary_dyn_cm2": 0.0,
+        "max_flow_cm3_s": 0,
+        "passes": true
+      },
+      "resistance_vs_fresh": {
+        "max_area_cm2": 0.0,
+        "max_boundary_dyn_cm2": 0.0,
+        "max_flow_cm3_s": 0,
+        "passes": true
+      }
+    },
+    "memory_records": [
+      {
+        "proposal": 20,
+        "restored": [
+          0.24362023735573862,
+          0.003
+        ],
+        "saved": [
+          0.24362023735573862,
+          0.003
+        ],
+        "step": 1,
+        "trial": [
+          1.4498480530105793,
+          0.005
+        ]
+      },
+      {
+        "proposal": 90,
+        "restored": [
+          0.24362023735573862,
+          0.003
+        ],
+        "saved": [
+          0.24362023735573862,
+          0.003
+        ],
+        "step": 1,
+        "trial": [
+          3.155190231144499,
+          0.005
+        ]
+      },
+      {
+        "proposal": 10,
+        "restored": [
+          1.4498480530105793,
+          0.005
+        ],
+        "saved": [
+          1.4498480530105793,
+          0.005
+        ],
+        "step": 2,
+        "trial": [
+          3.0926599167194464,
+          0.007
+        ]
+      },
+      {
+        "proposal": 90,
+        "restored": [
+          1.4498480530105793,
+          0.005
+        ],
+        "saved": [
+          1.4498480530105793,
+          0.005
+        ],
+        "step": 2,
+        "trial": [
+          5.041622365773947,
+          0.007
+        ]
+      },
+      {
+        "proposal": 0,
+        "restored": [
+          3.0926599167194464,
+          0.007
+        ],
+        "saved": [
+          3.0926599167194464,
+          0.007
+        ],
+        "step": 3,
+        "trial": [
+          3.6982087219008197,
+          0.009000000000000001
+        ]
+      },
+      {
+        "proposal": 90,
+        "restored": [
+          3.0926599167194464,
+          0.007
+        ],
+        "saved": [
+          3.0926599167194464,
+          0.007
+        ],
+        "step": 3,
+        "trial": [
+          5.890791471423789,
+          0.009000000000000001
+        ]
+      }
+    ],
+    "nonconvergence_error_code": -1
+  },
+  "base_commit": "c03efd5a74c6f91e97ead9269b026c8075072771",
+  "limitations": [
+    "Experimental local patch; not accepted upstream or integrated with Heart services.",
+    "Snapshots only two conservative RCR memory fields plus a separately handled public vector for one subdomain; no general state coverage or atomicity.",
+    "A failed step can mutate native state; caller must restore a valid checkpoint or discard the process.",
+    "The changed iteration-limit path and exception catch do not independently prove convergence.",
+    "No multibranch, coronary, impedance, physiological or clinical validation."
+  ],
+  "original_library_sha256": "61fd368149a226d0efa74444eed7a615654c02d10c589511a9b5a9790e6d00c3",
+  "patched_library_sha256": "75b78c16046fa738f80135f35fc6100a37a0985c23a0e26268fa0ac15a5ea89c",
+  "patched_source_sha256": {
+    "Code/Source/cvOneDBFSolver.cxx": "83eb9f6144876c2e24db77cd306720aaedf6cbfb8dba383258074a92669bab5f",
+    "Code/Source/cvOneDBFSolver.h": "cc244f90ca04d428f139c65df6331d425caca6a09ce4b1c26562a43348c4ece0",
+    "Code/Source/cvOneDSubdomain.cxx": "bec26d1b7eebf9cb40e6d68bc6f47c246c1ae54ce35b2356fe58b867529865a7",
+    "Code/Source/cvOneDSubdomain.h": "d62ab09eb783753e9c145ced8cf7edec2c8071285ca43fbb344dd092730c590e",
+    "Code/Source/interface/interface.cpp": "da0810381fcc7f50d1445563fe53833c69db6c0377a6076436c8c21fc547dfc2"
+  },
+  "probe_sha256": "e875d9c7ddce2c006cae0db637561aacadece22c58f2e3a82bf8972348596bec",
+  "repository_source_sha256": {
+    "README.md": "e13cf7ac794ac38d9a3b3695c89573772194c8602d4fc3478cf2b8f5742f9132",
+    "crates/hemo-coupling/native/svoned_rcr_checkpoint_probe.cpp": "ec07694ebf2ce42f7d36c6b4ab7999b528de756949dfe7348c558733430dcdbe",
+    "docs/implementation-status.md": "e102a03b817f65885fa8cefe18f1f3d7c31c83898b5a480f4cef8b894c5981f4",
+    "docs/svoned-rcr-checkpoint-plan.md": "49b5d95972a81d47a1bad7456aa3353b011ae29dfabea618027e134155efab47",
+    "patches/LICENSE-svOneDSolver.txt": "97fd04e5b2a537116502ffdd4eae403a09f1de9ce59595b8e30deb8fe710450a",
+    "patches/svoned-rcr-checkpoint.patch": "946d44d9e798f2d131096be34f236ddf435b787267db8eb6c4e30320cbdb10b5",
+    "scripts/audit_svoned_rcr_checkpoint.py": "16b9262fb09d81fcb1f17e68ab0c362ba57099e4ea61d3abbd174f2267f56237",
+    "scripts/test_audit_svoned_rcr_checkpoint.py": "43ba60c146842e2d1025d123ea8ae075182ac7eb860278ae9a87d24cd19ab763"
+  },
+  "schema": "heart-svoned-rcr-checkpoint-v1",
+  "status": "scoped_rcr_checkpoint_and_error_status_passed",
+  "upstream_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8",
+  "verification": {
+    "audit_mutation_tests_passed": true,
+    "format_check_passed": true,
+    "initial_two_windows_match_original_baseline": true,
+    "known_nonconvergence_reported_as_minus_one": true,
+    "patch_reapplied_to_fresh_archive_and_all_five_files_match": true,
+    "probe_compiled_warnings_as_errors": true,
+    "six_trials_changed_and_restored_memory_exactly": true
+  }
+}

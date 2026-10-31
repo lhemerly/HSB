@@ -1,0 +1,123 @@
+--- a/Code/Source/cvOneDSubdomain.h
++++ b/Code/Source/cvOneDSubdomain.h
+@@ -122,6 +122,9 @@
+ 	double GetCap(){return capacitance;}//added IV 050803
+ 	double GetRd(){return distalResistance;}//added IV 050803
+ 	double GetAlphaRCR(){return alphaRCR;}//added IV 050803
++    // Experimental narrow conservative-RCR rollback state.
++    void GetHeartRcrMemory(double& pressure, double& time) const { pressure=MemConvP; time=rcrTime2; }
++    void SetHeartRcrMemory(double pressure, double time) { MemConvP=pressure; rcrTime2=time; }
+ 
+ 
+     double GetResistanceR(){return resistancevalue;}//added wgyang 2019/4
+--- a/Code/Source/cvOneDSubdomain.cxx
++++ b/Code/Source/cvOneDSubdomain.cxx
+@@ -301,6 +301,7 @@
+ 
+   rcrTime = 0.0;
+   rcrTime2=0.0;
++  MemConvP=0.0;
+   assert(num>=3);
+   proximalResistance = rcr[0];
+   capacitance = rcr[1] ;
+--- a/Code/Source/cvOneDBFSolver.h
++++ b/Code/Source/cvOneDBFSolver.h
+@@ -79,6 +79,8 @@
+     static void InitializeAllEquations();
+     static void InitializeSolutionFromVector(const double* solution_data, int size);
+     static void GetCurrentSolution(double* solution_data, int size);
++    static void GetHeartRcrMemory(double& pressure, double& time);
++    static void SetHeartRcrMemory(double pressure, double time);
+     static cvOneDFEAVector* SolveSingleTimeStep(double currentTimeInput, double interpolated_bc_val);
+     static void ConvertSolutionToFlowPressure(cvOneDFEAVector* solution_ptr, 
+                                           double* solution_vector);
+--- a/Code/Source/cvOneDBFSolver.cxx
++++ b/Code/Source/cvOneDBFSolver.cxx
+@@ -2115,6 +2115,20 @@
+ }
+ 
+ 
++void cvOneDBFSolver::GetHeartRcrMemory(double& pressure, double& time) {
++    if (subdomainList.size()!=1 || cvOneDGlobal::CONSERVATION_FORM!=1 ||
++        subdomainList[0]->GetBoundCondition()!=BoundCondTypeScope::RCR)
++        throw cvException("unsupported Heart RCR checkpoint model");
++    subdomainList[0]->GetHeartRcrMemory(pressure,time);
++}
++void cvOneDBFSolver::SetHeartRcrMemory(double pressure, double time) {
++    if (subdomainList.size()!=1 || cvOneDGlobal::CONSERVATION_FORM!=1 ||
++        subdomainList[0]->GetBoundCondition()!=BoundCondTypeScope::RCR ||
++        !std::isfinite(pressure) || !std::isfinite(time))
++        throw cvException("invalid Heart RCR checkpoint");
++    subdomainList[0]->SetHeartRcrMemory(pressure,time);
++}
++
+ void cvOneDBFSolver::InitializeSolutionFromVector(const double* solution_data, int size) {
+     if(solution_data == NULL) {
+         throw cvException("ERROR: solution_data is NULL in InitializeSolutionFromVector");
+@@ -2282,8 +2296,7 @@
+         cout << "    iter: " << std::to_string(iter) << " normf: " << std::to_string(normf) << " norms: " << std::to_string(norms) << endl;
+         
+         if(iter > MAX_NONLINEAR_ITERATIONS) {
+-            cout << "Error: Newton not converged, exceed max iterations" << endl;
+-            break;
++            throw cvException("Newton not converged, exceed max iterations");
+         }
+         
+         iter++;
+--- a/Code/Source/interface/interface.cpp
++++ b/Code/Source/interface/interface.cpp
+@@ -616,12 +616,10 @@
+  */
+ void run_1d_simulation_step_1d(int problem_id, double current_time, int save_time, char* coupling_types, double* params,
+                                 double* solution_vector, double& cplBCvalue, char* last_flag,int& error_code) {
+-  auto interface = OneDSolverInterface::get_interface(problem_id);
+-
+-  error_code = 0;
+-  auto oned_substeps = interface->coupling_substeps_;
+-
++  error_code = -1;
+   try {
++    auto interface = OneDSolverInterface::get_interface(problem_id);
++    auto oned_substeps = interface->coupling_substeps_;
+     SVONED_DEBUG_LOG(
+     "[run_1d_simulation_step_1d] Time step "
+     << static_cast<int>(interface->time_step_)
+@@ -706,16 +704,32 @@
+     }
+ 
+     SVONED_DEBUG_LOG("[run_1d_simulation_step_1d] Time step completed");
++    error_code = 0;
+     } catch (const std::exception& e) {
+-    error_code = -1;
+-
+-    const std::string errMsg =
+-        "ERROR: Failed to run a 1D simulation step: " +
+-        std::string(e.what());
+-    throw cvException(errMsg.c_str());
++        std::cerr << "ERROR: Failed to run a 1D simulation step: " << e.what() << std::endl;
++    } catch (...) {
++        std::cerr << "ERROR: Failed to run a 1D simulation step: unknown exception" << std::endl;
+     }
+ }
+ 
++// Experimental ABI, only for the single conservative RCR configuration.
++extern "C" int heart_get_rcr_memory_1d(int problem_id, double* values) {
++    try {
++        if (!values) return -1;
++        OneDSolverInterface::get_interface(problem_id);
++        cvOneDBFSolver::GetHeartRcrMemory(values[0],values[1]);
++        return 0;
++    } catch (...) { return -1; }
++}
++extern "C" int heart_set_rcr_memory_1d(int problem_id, const double* values) {
++    try {
++        if (!values) return -1;
++        OneDSolverInterface::get_interface(problem_id);
++        cvOneDBFSolver::SetHeartRcrMemory(values[0],values[1]);
++        return 0;
++    } catch (...) { return -1; }
++}
++
+ void extract_coupled_dof(int problem_id, int& coupled_dof, char* coupling_types){
+     auto interface = OneDSolverInterface::get_interface(problem_id);
+ 
