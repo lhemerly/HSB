@@ -12,6 +12,10 @@ use std::{
     fs::{self, File, OpenOptions},
     io::Write,
     path::Path,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 use uuid::Uuid;
 
@@ -103,7 +107,27 @@ pub struct PublishedPairReceipt {
 
 /// Private storage must atomically and durably stage the complete immutable pair.
 /// Identical retries are idempotent; a changed value with the same ID conflicts.
+/// In-process single-coordinator ownership, in addition to any host lock.
+#[derive(Default)]
+pub struct PairJournalOwnership(Arc<AtomicBool>);
+impl PairJournalOwnership {
+    pub fn claim(&self) -> Result<PairJournalLease, StoreError> {
+        self.0
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .map_err(|_| StoreError::Busy)?;
+        Ok(PairJournalLease(self.0.clone()))
+    }
+}
+pub struct PairJournalLease(Arc<AtomicBool>);
+impl Drop for PairJournalLease {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::Release);
+    }
+}
+
 pub trait PairJournal: Send + Sync {
+    /// All writers sharing a journal must respect this in-process lease.
+    fn claim_coordinator(&self) -> Result<PairJournalLease, StoreError>;
     fn stage(&self, pair: &DeidentifiedPair) -> Result<PairReceipt, StoreError>;
     fn load(&self, id: Uuid) -> Result<DeidentifiedPair, StoreError>;
     fn list(&self, after: Option<Uuid>, limit: usize) -> Result<Vec<Uuid>, StoreError>;
@@ -159,6 +183,7 @@ pub fn recover_pair(
 pub struct FilePairJournal {
     files: FileDataset,
     _lease: File,
+    owner: PairJournalOwnership,
 }
 impl FilePairJournal {
     pub fn open(directory: impl AsRef<Path>) -> Result<Self, StoreError> {
@@ -202,10 +227,14 @@ impl FilePairJournal {
         Ok(Self {
             files,
             _lease: lease,
+            owner: PairJournalOwnership::default(),
         })
     }
 }
 impl PairJournal for FilePairJournal {
+    fn claim_coordinator(&self) -> Result<PairJournalLease, StoreError> {
+        self.owner.claim()
+    }
     fn stage(&self, pair: &DeidentifiedPair) -> Result<PairReceipt, StoreError> {
         let (bytes, receipt) = pair.bytes_and_receipt()?;
         let temporary = self

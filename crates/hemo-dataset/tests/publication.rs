@@ -632,6 +632,9 @@ fn pair_journal_recovers_when_staging_succeeds_but_acknowledgment_fails() {
         fail: AtomicBool,
     }
     impl PairJournal for FaultJournal {
+        fn claim_coordinator(&self) -> std::result::Result<PairJournalLease, StoreError> {
+            self.inner.claim_coordinator()
+        }
         fn stage(&self, pair: &DeidentifiedPair) -> std::result::Result<PairReceipt, StoreError> {
             let receipt = self.inner.stage(pair)?;
             if self.fail.swap(false, Ordering::SeqCst) {
