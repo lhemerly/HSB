@@ -9,8 +9,10 @@ tetrahedral reaction–diffusion model, synthetic verification and a prescribed
 activation-to-tension bridge with opt-in repeat detection. It is not a calibrated ionic or clinical model;
 physiological repolarization, independent cardiac benchmarks and patient-specific
 electromechanical validation remain open.
-One caller-orchestrated synthetic step has also passed through the active
-finite-strain FSI and 0D/1D circulation trial; this is one-way coupling only.
+A reusable feature-gated one-way electrical, active finite-strain FSI and
+0D/1D circulation trial has passed a synthetic two-step continuation and
+rollback checks. It has no electrical checkpoint, owned multi-step runner or
+deformation feedback; physiological and clinical validation remain open.
 
 The finite-strain path now has a bounded [hydrostatic initializer](hyperelastic-hydrostatic.md)
 for matching and nonmatching interfaces. It has synthetic equilibrium tests

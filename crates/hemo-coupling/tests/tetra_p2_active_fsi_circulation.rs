@@ -1,6 +1,10 @@
 #![cfg(feature = "p2-fsi-circulation")]
 mod common;
 use hemo_core::Error;
+#[cfg(feature = "p2-fsi-electrical-circulation")]
+use hemo_coupling::tetra_p2_electrical_circulation::{
+    self as electro_coupled, ElectricalInputs, ElectricalOptions,
+};
 use hemo_coupling::{
     surface_motion::{FaceMapping, SurfaceMotion},
     tetra_multiscale::{Limits, Port},
@@ -327,6 +331,218 @@ fn active_fsi_circulation_matches_pressures_and_continues_transactionally() {
     let trial =
         coupled::trial_active_hyperelastic(old, inputs, &tension, &options, budget, || false)
             .unwrap();
+    #[cfg(feature = "p2-fsi-electrical-circulation")]
+    {
+        let electrical_options = ElectricalOptions {
+            substeps: 2,
+            maximum_cell_applications: solid.cells().len() * 4,
+            pulse_duration_s: 0.0002,
+            peak_tension_pa: 2.,
+        };
+        let applied = vec![10_000.; solid.vertices_m().len()];
+        let duplicate_solid = scaled(&unit_solid, 0.001);
+        let duplicate_electrical = ElectricalModel::new(
+            &duplicate_solid,
+            &vec![
+                Conductivity {
+                    fiber: [0., 0., 1.],
+                    longitudinal_m2_s: 1e-12,
+                    transverse_m2_s: 1e-12
+                };
+                duplicate_solid.cells().len()
+            ],
+            None,
+            Default::default(),
+            || false,
+        )
+        .unwrap();
+        let duplicate_state = duplicate_electrical
+            .initial_state(
+                &vec![0.; duplicate_solid.vertices_m().len()],
+                &vec![0.; duplicate_solid.vertices_m().len()],
+                0.5,
+            )
+            .unwrap();
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &duplicate_electrical,
+                    old: &duplicate_state,
+                    applied_per_s: &applied,
+                    options: electrical_options,
+                },
+                old,
+                inputs,
+                &options,
+                budget,
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &electrical,
+                    old: &stimulated,
+                    applied_per_s: &applied,
+                    options: electrical_options,
+                },
+                old,
+                inputs,
+                &options,
+                budget,
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &electrical,
+                    old: &initial_electrical,
+                    applied_per_s: &applied,
+                    options: ElectricalOptions {
+                        maximum_cell_applications: 1,
+                        ..electrical_options
+                    },
+                },
+                old,
+                inputs,
+                &options,
+                budget,
+                || false
+            ),
+            Err(Error::ResourceLimit(_))
+        ));
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &electrical,
+                    old: &initial_electrical,
+                    applied_per_s: &applied,
+                    options: electrical_options,
+                },
+                old,
+                inputs,
+                &options,
+                budget,
+                || true
+            ),
+            Err(Error::Cancelled)
+        ));
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &electrical,
+                    old: &initial_electrical,
+                    applied_per_s: &applied,
+                    options: electrical_options,
+                },
+                old,
+                inputs,
+                &bad_work,
+                budget,
+                || false
+            ),
+            Err(Error::ResourceLimit(_))
+        ));
+        assert_eq!(initial_electrical.time_s(), 0.);
+        assert!(initial_electrical.voltage().iter().all(|x| *x == 0.));
+        assert_eq!(old_solid.time_s(), 0.);
+        assert_eq!(circulation.total_volume().value, initial_volume);
+
+        let candidate = electro_coupled::trial(
+            ElectricalInputs {
+                model: &electrical,
+                old: &initial_electrical,
+                applied_per_s: &applied,
+                options: electrical_options,
+            },
+            old,
+            inputs,
+            &options,
+            budget,
+            || false,
+        )
+        .unwrap();
+        assert!((candidate.electrical().time_s() - 0.0001).abs() < 1e-15);
+        assert!(
+            candidate
+                .electrical()
+                .voltage()
+                .iter()
+                .zip(stimulated.voltage())
+                .all(|(a, b)| (a - b).abs() < 1e-12)
+        );
+        assert!(
+            candidate
+                .coupled()
+                .fsi()
+                .solid()
+                .displacement_m()
+                .iter()
+                .flatten()
+                .zip(trial.fsi().solid().displacement_m().iter().flatten())
+                .all(|(a, b)| (a - b).abs() < 1e-18)
+        );
+        let pressures = candidate.coupled().port_pressures_pa.clone();
+        let (electrical1, step1, circuit1) = candidate.commit();
+        let endpoint = step1.endpoint_model(|| false).unwrap();
+        let fluid1 = step1.bind_fluid(&endpoint).unwrap();
+        let next_face_pressure: Vec<_> = groups
+            .iter()
+            .enumerate()
+            .flat_map(|(i, g)| std::iter::repeat_n(pressures[i], g.len()))
+            .collect();
+        let old1 = ActiveHyperelasticOld {
+            interface: &interface,
+            fluid: &fluid1,
+            solid: step1.solid(),
+            circulation: &circuit1,
+            face_pressure_pa: &next_face_pressure,
+        };
+        assert!(matches!(
+            electro_coupled::trial(
+                ElectricalInputs {
+                    model: &electrical,
+                    old: &electrical1,
+                    applied_per_s: &applied,
+                    options: ElectricalOptions {
+                        peak_tension_pa: 0.,
+                        ..electrical_options
+                    },
+                },
+                old1,
+                inputs,
+                &options,
+                budget,
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+        let second = electro_coupled::trial(
+            ElectricalInputs {
+                model: &electrical,
+                old: &electrical1,
+                applied_per_s: &vec![0.; solid.vertices_m().len()],
+                options: electrical_options,
+            },
+            old1,
+            inputs,
+            &options,
+            budget,
+            || false,
+        )
+        .unwrap();
+        assert!((second.electrical().time_s() - 0.0002).abs() < 1e-15);
+        assert!((second.coupled().fsi().solid().time_s() - 0.0002).abs() < 1e-15);
+        assert!(
+            second.coupled().maximum_pressure_residual_pa <= options.coupling.pressure_tolerance_pa
+        );
+        assert!(
+            second.coupled().total_volume_change_m3.abs() <= options.coupling.volume_tolerance_m3
+        );
+    }
     let activation_effect = trial
         .fsi()
         .solid()

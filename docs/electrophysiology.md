@@ -50,10 +50,32 @@ excitation–contraction law or a claim of clinical contractility.
 An accepted new activation replaces any previous pulse rather than summing
 overlapping pulses. The inputs and refractory interval require caller choice.
 
+## Reusable one-way coupled trial
+
+Enable `hemo-coupling`'s `p2-fsi-electrical-circulation` feature to use
+`tetra_p2_electrical_circulation::trial`. It advances electrical state over
+bounded substeps with a constant nodal stimulus, converts the endpoint
+activation to cell tension and trials the active wall, fluid and 0D/1D
+circulation together. The returned candidate can be inspected and committed;
+rejection or cancellation leaves all supplied old states unchanged. For a
+subsequent step, rebind the fluid to the committed endpoint model as required
+by the underlying FSI interface.
+
+The electrical and solid models must share the exact reference-mesh object;
+clocks and prior cell tensions must agree. The caller must retain consistent
+pulse parameters across steps: this transient interface does not bind options
+to checkpoint provenance. The electrical cell-work budget covers the
+substep diffusion passes and two tension projections, excluding model
+construction, nodal work and separately bounded FSI/circulation work. The
+caller remains responsible for reaction stability and time-step refinement.
+The endpoint tension is held fixed during pressure matching; there is no
+feedback from deformation to the electrical model, owned multi-step runner,
+or electrical checkpoint support.
+
 ## Verification and limits
 
 Run `cargo test -p hemo-electrophysiology --locked -- --nocapture`. The
-focused tests and their source hashes are recorded in the
+focused tests and their historical source hashes are recorded in the
 [verification receipt](evidence/electrophysiology-research.json). They include:
 
 - A hand-computed anisotropic single-tetrahedron diffusion update and
@@ -81,6 +103,13 @@ focused tests and their source hashes are recorded in the
   active result differs from the zero-tension control and the existing
   pressure, volume and transactional checks pass. This is caller-orchestrated
   one-way input for one step, not a coupled electromechanical solver.
+- The feature-gated reusable trial matched that manually assembled first
+  step and continued through a second synthetic step. It rejected mismatched
+  meshes, clocks and prior tension, exhausted work budgets and cancellation,
+  with the original states unchanged. The
+  [coupling receipt](evidence/electrical-fsi-wrapper.json) binds these checks
+  to their tested source and logs. This is not a full cardiac cycle or an
+  independent physical validation.
 - Repeated synthetic pulses exercise threshold reset, refractory rejection,
   threshold-noise handling and a second tension pulse. A separate synthetic
   excitable-cube trial applied stimuli two seconds apart; the second wave

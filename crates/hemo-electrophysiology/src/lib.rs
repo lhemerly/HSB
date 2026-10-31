@@ -202,6 +202,10 @@ impl<'m> Model<'m> {
     pub fn lumped_volumes_m3(&self) -> &[f64] {
         &self.mass
     }
+    /// Reference mesh and cell ordering used by this electrical model.
+    pub fn mesh(&self) -> &'m TetrahedralMesh {
+        self.mesh
+    }
 
     pub fn initial_state<'a>(
         &'a self,

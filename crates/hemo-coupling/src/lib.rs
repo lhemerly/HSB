@@ -19,6 +19,8 @@ pub mod surface_transfer;
 pub mod tetra_circuit;
 #[cfg(feature = "tetra-rcr")]
 pub mod tetra_multiscale;
+#[cfg(feature = "p2-fsi-electrical-circulation")]
+pub mod tetra_p2_electrical_circulation;
 #[cfg(feature = "p2-fsi")]
 pub mod tetra_p2_fsi;
 #[cfg(feature = "p2-fsi-circulation")]

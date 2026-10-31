@@ -13,11 +13,13 @@ surface-traction = ["dep:hemo-fields", "dep:hemo-geom"]
 p2-surface-traction = ["surface-traction", "dep:hemo-solver-3d", "hemo-solver-3d/tetra-stokes"]
 p2-fsi = ["p2-surface-traction", "dep:hemo-mechanics"]
 p2-fsi-circulation = ["p2-fsi", "tetra-rcr", "dep:serde", "dep:serde_json", "dep:sha2", "hemo-solver-3d/p2-checkpoint-serde", "hemo-solver-1d/checkpoint-serde"]
+p2-fsi-electrical-circulation = ["p2-fsi-circulation", "dep:hemo-electrophysiology"]
 elastic-cavity = ["surface-traction", "dep:hemo-mechanics"]
 tetra-rcr = ["dep:hemo-solver-3d", "hemo-solver-3d/tetra-stokes", "dep:nalgebra"]
 
 [dependencies]
 hemo-core.workspace = true
+hemo-electrophysiology = { path = "../hemo-electrophysiology", optional = true }
 hemo-fields = { path = "../hemo-fields", optional = true }
 hemo-geom = { path = "../hemo-geom", optional = true }
 hemo-mechanics = { path = "../hemo-mechanics", optional = true }
