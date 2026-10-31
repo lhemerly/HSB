@@ -22,7 +22,7 @@ def main():
             elif case == 'displacement': state['displacement_m'][0][2] += 0.01
             elif case == 'tension': state['tension_pa'][0] += 1.0
             elif case == 'mass': data['lumped_mass_kg'][0] += 0.1
-            elif case == 'work': state['active_work_j'] += 1e-6
+            elif case == 'work': state['active_work_j'] += 1e-18
             source = root / f'{case}.json'; source.write_text(json.dumps(data))
             result = subprocess.run([sys.executable,str(auditor),str(source),str(root/f'{case}-report.json')],
                                     capture_output=True,text=True,check=False)

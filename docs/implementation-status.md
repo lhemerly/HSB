@@ -18,8 +18,10 @@ Experimental [prescribed-fiber stress](active-fiber-stress.md) supports
 cellwise active loads and a consistent static tangent. A separate
 [active dynamic state](active-fiber-dynamics.md) accepts time-varying endpoint
 tensions and reports approximate active work. A bounded [matching-interface
-active FSI step](active-fiber-fsi.md) now supports continuation. Objective
-interfaces, circulation, restart and physiological validation remain open.
+active FSI step](active-fiber-fsi.md) now supports continuation. A separate
+[active circulation trial](active-fiber-circulation.md) passes a two-step
+synthetic test. Objective interfaces, full active cycles, restart and
+physiological validation remain open.
 
 The current finite-strain work includes a [standalone matching-interface FSI
 path](hyperelastic-matching-fsi.md), experimental [multisecant](multisecant-fsi.md)

@@ -72,9 +72,10 @@ def main():
             u_error = float(np.max(np.abs(u-u_expected))); v_error = float(np.max(np.abs(velocity-v_expected)))
             active_work = -0.5*float(np.sum((old['active_force']+active_force)*(u-old['u'])))
             work_error = abs(active_work-state['active_work_j'])
-            assert u_error < 1e-15 and v_error < 1e-12 and work_error < 1e-14
+            work_limit = 1e-24 + 1e-12 * max(abs(active_work), abs(state['active_work_j']))
+            assert u_error < 1e-15 and v_error < 1e-12 and work_error < work_limit
             result.update({'newmark_displacement_error_m':u_error,'newmark_velocity_error_m_s':v_error,
-                           'active_work_j':active_work,'active_work_error_j':work_error})
+                           'active_work_j':active_work,'active_work_error_j':work_error,'active_work_error_limit_j':work_limit})
         else:
             assert state['time_s'] == 0 and state['active_work_j'] is None
         old = {'time':state['time_s'],'u':u,'velocity':velocity,'acceleration':acceleration,'active_force':active_force}

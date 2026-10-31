@@ -29,7 +29,8 @@ an absolute nonlinear residual limit of `1e-9 N`. A preliminary 320-step
 attempt using `1e-11 N` stopped at the line search; the passing run does not
 show tolerance independence or general stability.
 
-The separate active state supports a bounded [matching-interface FSI step](active-fiber-fsi.md).
-It has no checkpoint/restart or circulation integration yet. Activation is externally prescribed; electrophysiology,
+The separate active state supports a bounded [matching-interface FSI step](active-fiber-fsi.md)
+and a [circulation trial](active-fiber-circulation.md). It has no checkpoint/restart yet.
+Activation is externally prescribed; electrophysiology,
 physiological calibration, fiber generation, multi-element convergence,
 anatomical heart simulation and clinical validation remain open.

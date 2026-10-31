@@ -1,0 +1,33 @@
+{
+  "checks_passed": true,
+  "mass_error_kg": 1.0587911840678754e-22,
+  "scope": "Independent finite-strain solid and active-force/work reassembly for two FSI steps; does not independently audit fluid, interface, refinement, physiology or clinical accuracy.",
+  "states": [
+    {
+      "max_active_force_error_n": 0.0,
+      "max_free_solid_balance_n": 0.0,
+      "time_s": 0.0
+    },
+    {
+      "active_work_error_j": 5.9164567891575885e-31,
+      "active_work_error_limit_j": 1.0005061195702213e-24,
+      "active_work_j": 5.061195702213616e-16,
+      "max_active_force_error_n": 3.1763735522036263e-22,
+      "max_free_solid_balance_n": 2.446547383109766e-12,
+      "newmark_displacement_error_m": 0.0,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0001
+    },
+    {
+      "active_work_error_j": 1.9721522630525295e-31,
+      "active_work_error_limit_j": 1.0002590073088733e-24,
+      "active_work_j": 2.5900730887338084e-16,
+      "max_active_force_error_n": 0.0,
+      "max_free_solid_balance_n": 5.314144755819605e-13,
+      "newmark_displacement_error_m": 4.1359030627651384e-25,
+      "newmark_velocity_error_m_s": 0.0,
+      "time_s": 0.0002
+    }
+  ],
+  "trace_sha256": "aa15667b3867da6ce0d9119bdb789a08a3888116e0c46e8fb4ce1e27afc80b9a"
+}

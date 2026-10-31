@@ -8,7 +8,8 @@ old state with the same endpoint tension, and failed trials leave it unchanged.
 The returned step binds a fluid model on its owned endpoint mesh and exposes
 its active solid state for a subsequent step. This API currently admits
 backward-Euler fluid integration; it does not support active mortar/objective
-transfer, circulation, restart, or a general active equilibrium initializer.
+transfer, restart, or a general active equilibrium initializer. A separate
+[matching-interface circulation trial](active-fiber-circulation.md) can use it.
 
 The structural work reservation includes the active solve and force
 reassembly. The solid energy acceptance includes active work. The coupled
