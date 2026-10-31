@@ -63,6 +63,50 @@ fn outlet_faces(mesh: &TetrahedralMesh) -> Vec<usize> {
 }
 
 #[test]
+fn p2_larger_resource_bounds_are_explicit_and_bounded() {
+    use hemo_solver_3d::{tetra_p2, tetra_stokes::SparseOptions};
+    let mesh = grid(1);
+    let options = tetra_p2::Options {
+        maximum_velocity_nodes: 65_536,
+        sparse: SparseOptions {
+            maximum_nonzeros: 20_000_000,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    assert!(tetra_p2::Model::new(&mesh, 0, options, || false).is_ok());
+    assert!(matches!(
+        tetra_p2::Model::new(
+            &mesh,
+            0,
+            tetra_p2::Options {
+                maximum_velocity_nodes: 65_537,
+                ..options
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit("P2 mesh bounds"))
+    ));
+    assert!(matches!(
+        tetra_p2::Model::new(
+            &mesh,
+            0,
+            tetra_p2::Options {
+                sparse: SparseOptions {
+                    maximum_nonzeros: 20_000_001,
+                    ..options.sparse
+                },
+                ..options
+            },
+            || false
+        ),
+        Err(Error::InvalidInput("tetra sparse limits"))
+    ));
+    assert_eq!(tetra_p2::Options::default().maximum_velocity_nodes, 40_000);
+    assert_eq!(SparseOptions::default().maximum_nonzeros, 3_000_000);
+}
+
+#[test]
 fn mixed_traction_preserves_absolute_pressure_and_affine_flow() {
     use hemo_solver_3d::tetra_stokes::SparseOptions;
     let mesh = grid(2);

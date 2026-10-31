@@ -1,7 +1,7 @@
 //! Undamped finite-strain Newmark dynamics with stationary constraints.
 //!
-//! This is an independent structural component; the existing fluid–structure
-//! coupling and checkpoint formats do not yet use this state type.
+//! The matching-interface fluid–structure path can use this state type;
+//! the objective-mortar, circulation and checkpoint paths do not yet do so.
 use super::{
     Material, evaluate,
     static_solve::{self, DiagonalShift, Options, Problem},

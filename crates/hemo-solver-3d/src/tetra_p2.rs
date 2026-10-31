@@ -514,7 +514,7 @@ impl<'m> Model<'m> {
         let nv = mesh.vertices_m().len();
         if gauge >= nv
             || options.maximum_velocity_nodes == 0
-            || options.maximum_velocity_nodes > 40000
+            || options.maximum_velocity_nodes > 65_536
             || options.maximum_cells == 0
             || options.maximum_cells > 100000
             || mesh.cells().len() > options.maximum_cells

@@ -24,6 +24,7 @@ pollster = { version = "1.0.1", optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
+hemo-io.workspace = true
 
 [[example]]
 name = "direct_flow_benchmark"
@@ -57,6 +58,10 @@ required-features = ["tetra-stokes"]
 
 [[example]]
 name = "tetra_p2_duct"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "svmultiphysics_pipe_fluid_probe"
 required-features = ["tetra-stokes"]
 
 [[example]]

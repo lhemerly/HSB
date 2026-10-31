@@ -40,7 +40,7 @@ impl Default for SparseOptions {
 impl SparseOptions {
     pub(crate) fn validate(self) -> Result<()> {
         if self.maximum_nonzeros == 0
-            || self.maximum_nonzeros > 12_000_000
+            || self.maximum_nonzeros > 20_000_000
             || self.maximum_iterations == 0
             || self.maximum_iterations > 100_000
             || self.maximum_work == 0

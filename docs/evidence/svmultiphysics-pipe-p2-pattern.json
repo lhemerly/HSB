@@ -1,0 +1,13 @@
+{
+  "edges": 47868,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "full_element_pattern_nonzeros": 16267756,
+  "pressure_pressure_pairs": 104245,
+  "schema": "heart-svmultiphysics-pipe-p2-pattern-v1",
+  "scientific_acceptance": false,
+  "tetrahedra": 38400,
+  "velocity_nodes": 56377,
+  "velocity_pressure_pairs": 433261,
+  "velocity_velocity_pairs": 1507105,
+  "vertices": 8509
+}

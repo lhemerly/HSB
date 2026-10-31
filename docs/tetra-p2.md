@@ -9,7 +9,8 @@ quadrature and a bounded sparse solve. Boundary flux compatibility, algebraic
 residual, weak continuity, cancellation and transactional failure checks are
 included. `velocity_m_s()` contains vertex and edge values; barycentric
 sampling evaluates the quadratic field. Body force is interpolated in the P2
-space. The maximum 40,000 velocity nodes and 100,000 cells are resource
+space. The default maximum remains 40,000 velocity nodes; callers may opt in
+to at most 65,536 velocity nodes and 100,000 cells. These are resource
 ceilings, not demonstrated usable mesh sizes.
 
 The [predeclared reused manufactured comparison](tetra-p2-plan.md) **passes its

@@ -14,7 +14,7 @@ budgets and cancellation without committing a trial. The dense solver remains
 the default and is limited to 192 vertices. Sparse use requires explicitly
 raising `Options.maximum_vertices`; it is capped at 20,000 vertices and
 100,000 tetrahedra. The default sparse nonzero budget is 3,000,000, with a
-hard maximum of 12,000,000. These are resource ceilings, not demonstrated
+hard maximum of 20,000,000. These are resource ceilings, not demonstrated
 performance or accuracy at those sizes. ILU(0) can reject an inadequate pivot
 and GMRES need not converge within the configured bounds.
 
