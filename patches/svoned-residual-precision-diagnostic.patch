@@ -1,0 +1,20 @@
+--- a/Code/Source/cvOneDBFSolver.cxx
++++ b/Code/Source/cvOneDBFSolver.cxx
+@@ -2217,7 +2217,7 @@
+         
+         // Check convergence (Newton iteration)
+         if(iter > 0 && normf < convCriteria && norms < convCriteria) {
+-            cout << "    iter: " << std::to_string(iter) << " normf: " << std::to_string(normf) << " norms: " << std::to_string(norms) << endl;
++            cout.precision(17); cout << "    iter: " << std::to_string(iter) << " normf: " << static_cast<double>(normf) << " norms: " << static_cast<double>(norms) << endl;
+             break;
+         }
+         
+@@ -2293,7 +2293,7 @@
+ 
+         tend_iter = clock();
+         
+-        cout << "    iter: " << std::to_string(iter) << " normf: " << std::to_string(normf) << " norms: " << std::to_string(norms) << endl;
++        cout.precision(17); cout << "    iter: " << std::to_string(iter) << " normf: " << static_cast<double>(normf) << " norms: " << static_cast<double>(norms) << endl;
+         
+         if(iter > MAX_NONLINEAR_ITERATIONS) {
+             throw cvException("Newton not converged, exceed max iterations");

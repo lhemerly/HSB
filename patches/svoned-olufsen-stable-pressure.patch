@@ -1,0 +1,11 @@
+--- a/Code/Source/cvOneDMaterialOlufsen.cxx
++++ b/Code/Source/cvOneDMaterialOlufsen.cxx
+@@ -197,7 +197,7 @@
+   // Then we implement Olufsen's constitutive law...
+   double So_   = GetS1(z);
+   double EHR   = GetEHR(z);  // From Olufsen's paper
+-  double press = p1_ + EHR*(1.-sqrt(So_/S)); // dynes/cm^2
++  double press = p1_ + EHR * (((S-So_)/S) / (1. + sqrt(So_/S))); // dynes/cm^2
+ 
+   return press;
+ }

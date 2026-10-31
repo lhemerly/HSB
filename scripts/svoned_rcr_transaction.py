@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Experimental process-isolated transaction adapter for one synthetic fixture.
+"""Experimental process-isolated transaction adapter for two synthetic fixtures.
 
 Native units are cgs. Not a security sandbox, clinical interface or patient-data path.
 """
@@ -15,6 +15,8 @@ import threading
 import time
 
 FIXTURE_SHA256='1a59e532ec9e40400693d38819d3710f22cac86900e8764c644921fa0b3b75d3'
+COMPLIANT_FIXTURE_SHA256='5d56593ac78b06670d928fced161da42c186e10c651406799e771f89489e05f4'
+SUPPORTED_FIXTURES=frozenset((FIXTURE_SHA256,COMPLIANT_FIXTURE_SHA256))
 MAX_RESPONSE=16384
 
 
@@ -44,7 +46,7 @@ class Transaction:
         fixture=Path(fixture)
         if fixture.stat().st_size>1_000_000:raise ValueError('fixture size')
         raw=fixture.read_bytes()
-        if hashlib.sha256(raw).hexdigest()!=FIXTURE_SHA256:raise ValueError('unsupported fixture')
+        if hashlib.sha256(raw).hexdigest() not in SUPPORTED_FIXTURES:raise ValueError('unsupported fixture')
         self._timeout=timeout;self._lock=threading.Lock();self._buffer=b'';self._pending=None;self._closed=False;self._commits=0
         self._tmp=tempfile.TemporaryDirectory(prefix='heart-svoned-tx-');local=Path(self._tmp.name)/'fixture.in';local.write_bytes(raw)
         try:

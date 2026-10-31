@@ -22,3 +22,5 @@ python3 scripts/test_svoned_rcr_transaction.py "$WORKER" "$PATCHED_LIB" "$RCR_IN
 ```
 
 Use absolute paths and the independently generated four-window fresh-reference log from the checkpoint comparison. The [receipt](evidence/svoned-rcr-transactional.json) identifies the artifacts and retained tests. This experiment does not change the original unpatched rollback failure or validate other native models.
+
+A later [reservoir-coupling study](svoned-reservoir-coupling-plan.md) added a second exact-hash synthetic fixture with a more compliant wall. Its first 32 accepted coupled states matched an independent fresh process; the original worker's broader model and convergence limitations remain.

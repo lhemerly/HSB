@@ -1,4 +1,4 @@
-// Experimental, single-fixture transactional worker; not a security sandbox.
+// Experimental single-vessel RCR transactional worker; not a security sandbox.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
