@@ -29,3 +29,8 @@ before an accepted step: the dense solve failed its true-residual check. The
 [receipt](evidence/active-matching-cycle-v2-result.json) preserve the failure.
 This does not establish why the matrix is difficult or whether another mesh
 would solve it; no completed cycle or accuracy claim follows.
+
+An [instrumented replay](active-cycle-matrix-diagnostic.md) subsequently
+identified a pressure null mode and incompatible right-hand-side component
+in the captured one-cell fluid system. Other meshes remain untested by that
+diagnostic.

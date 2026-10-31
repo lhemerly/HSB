@@ -24,7 +24,9 @@ synthetic test, and a bounded multi-step runner matches that manual sequence.
 A [synthetic active-wall cycle](active-matching-cycle-plan.md#observed-first-attempt)
 failed before its first accepted step at the fluid GMRES iteration limit;
 [dense fallback](active-matching-cycle-fallback-plan.md#observed-result) also
-failed its residual check before an accepted step.
+failed its residual check before an accepted step. An [instrumented replay](active-cycle-matrix-diagnostic.md)
+identified a pressure null mode and incompatible right-hand-side component in
+that one-cell system.
 objective interfaces, full active cycles, restart and physiological validation
 remain open.
 
