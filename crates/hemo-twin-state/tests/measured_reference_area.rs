@@ -12,6 +12,7 @@ use hemo_geom::{
 };
 use hemo_solver_1d::coupling::VesselEnd;
 use hemo_twin_state::assembly::*;
+use hemo_twin_state::reference_area_manifest::{MeasurementContext, ReferenceAreaManifest};
 use std::f64::consts::{PI, TAU};
 
 struct Anatomy {
@@ -194,4 +195,144 @@ fn explicit_area_errors_abort_without_fallback() {
             .iter()
             .all(|r| matches!(r.source, ReferenceAreaSource::CenterlineClearanceCircle))
     );
+}
+
+fn context() -> MeasurementContext {
+    MeasurementContext {
+        source_sha256: "ab".repeat(32),
+        segmentation_method: "synthetic elliptical surface".into(),
+        coordinate_frame: "synthetic world".into(),
+        acquisition_phase: Some("synthetic fixed phase".into()),
+    }
+}
+
+fn measured(anatomy: &Anatomy, config: &NetworkConfiguration) -> AssembledNetwork {
+    let surface = surface(48);
+    assemble_with_reference_areas(anatomy, config, &|branch, s| {
+        let point = anatomy.graph.sample(branch, s)?.position_m;
+        let section = measure(&surface, point, Vector3::z(), SectionOptions::default())?;
+        Ok(SuppliedReferenceArea {
+            area: Area::new::<square_meter>(section.area_m2),
+            provenance: "synthetic-section".into(),
+            plane: Some(ReferenceAreaPlane {
+                origin_m: section.origin_m,
+                unit_normal: section.unit_normal,
+            }),
+        })
+    })
+    .unwrap()
+}
+
+#[test]
+fn measured_area_manifest_round_trip_rebuilds_same_simulation() {
+    let anatomy = anatomy();
+    let config = config();
+    let mut original = measured(&anatomy, &config);
+    let manifest = ReferenceAreaManifest::capture(&anatomy, &original, context()).unwrap();
+    // Independently computed from the documented binary layout with Python struct/hashlib.
+    assert_eq!(
+        manifest.centerline_sha256,
+        "60155f53e420a2745a62ba2d8ab06a2322001d48ad9e42a917b8888d0d45e8ff"
+    );
+    let json = serde_json::to_string(&manifest).unwrap();
+    let decoded: ReferenceAreaManifest = serde_json::from_str(&json).unwrap();
+    let mut rebuilt = decoded.assemble(&anatomy, &config).unwrap();
+    for (a, b) in original
+        .reference_areas()
+        .iter()
+        .zip(rebuilt.reference_areas())
+    {
+        assert_eq!(a.segment_id, b.segment_id);
+        assert_eq!(a.area.value.to_bits(), b.area.value.to_bits());
+        assert_eq!(
+            rebuilt
+                .network()
+                .segment(b.segment_id)
+                .unwrap()
+                .vessel()
+                .tube()
+                .reference_area()
+                .value
+                .to_bits(),
+            a.area.value.to_bits()
+        );
+        assert!(
+            matches!(&b.source, ReferenceAreaSource::CallerSupplied { provenance, plane: Some(p) } if provenance == "synthetic-section" && p.unit_normal == Vector3::z())
+        );
+    }
+    let a = original.advance(Time::new::<second>(0.005)).unwrap();
+    let b = rebuilt.advance(Time::new::<second>(0.005)).unwrap();
+    assert_eq!(
+        a.volume_balance_error.value.to_bits(),
+        b.volume_balance_error.value.to_bits()
+    );
+    let a = original.frame().unwrap();
+    let b = rebuilt.frame().unwrap();
+    assert_eq!(
+        a.branches[0].inlet_pressure.value.to_bits(),
+        b.branches[0].inlet_pressure.value.to_bits()
+    );
+    assert_eq!(
+        a.branches[0].outlet_flow.value.to_bits(),
+        b.branches[0].outlet_flow.value.to_bits()
+    );
+}
+
+#[test]
+fn measured_area_manifest_rejects_changed_or_incomplete_inputs() {
+    let anatomy = anatomy();
+    let config = config();
+    let network = measured(&anatomy, &config);
+    let manifest = ReferenceAreaManifest::capture(&anatomy, &network, context()).unwrap();
+    let other = Anatomy {
+        graph: CenterlineGraph::new(
+            anatomy
+                .graph
+                .nodes()
+                .iter()
+                .map(|node| CenterlineNode {
+                    position_m: node.position_m + Vector3::new(0.0001, 0., 0.),
+                    radius_m: node.radius_m,
+                })
+                .collect(),
+            anatomy.graph.branches().to_vec(),
+        )
+        .unwrap(),
+    };
+    assert!(ReferenceAreaManifest::capture(&other, &network, context()).is_err());
+    assert!(manifest.assemble(&other, &config).is_err());
+    assert!(
+        ReferenceAreaManifest::capture(&anatomy, &assemble(&anatomy, &config).unwrap(), context())
+            .is_err()
+    );
+
+    let mut changed = config.clone();
+    changed.assembly.maximum_segment_length = Length::new::<meter>(0.004);
+    assert!(manifest.assemble(&anatomy, &changed).is_err());
+    let mut missing = manifest.clone();
+    missing.areas.pop();
+    assert!(missing.assemble(&anatomy, &config).is_err());
+    let mut extra = manifest.clone();
+    let mut added = extra.areas.last().unwrap().clone();
+    added.segment_id += 1;
+    added.normalized_s = 1.0;
+    extra.areas.push(added);
+    assert!(extra.assemble(&anatomy, &config).is_err());
+    let mut duplicate = manifest.clone();
+    duplicate.areas[1].normalized_s = duplicate.areas[0].normalized_s;
+    assert!(duplicate.assemble(&anatomy, &config).is_err());
+    for bad in [f64::NAN, 0.0, -1.0] {
+        let mut invalid = manifest.clone();
+        invalid.areas[0].area_m2 = bad;
+        assert!(invalid.assemble(&anatomy, &config).is_err());
+    }
+    let mut invalid = manifest.clone();
+    invalid.context.source_sha256 = "abc".into();
+    assert!(invalid.assemble(&anatomy, &config).is_err());
+    let mut invalid = manifest.clone();
+    invalid.areas[0].plane.as_mut().unwrap().unit_normal = [0.; 3];
+    assert!(invalid.assemble(&anatomy, &config).is_err());
+    let mut json: serde_json::Value = serde_json::to_value(manifest).unwrap();
+    json["unexpected"] = true.into();
+    assert!(serde_json::from_value::<ReferenceAreaManifest>(json).is_err());
 }

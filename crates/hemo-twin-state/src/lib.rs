@@ -2,6 +2,7 @@
 //! No HTTP, filesystem, runtime scheduler or model-weight loading lives here.
 pub mod assembly;
 pub mod comparison;
+pub mod reference_area_manifest;
 pub mod twin;
 pub mod uncertainty;
 

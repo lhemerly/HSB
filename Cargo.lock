@@ -2127,7 +2127,9 @@ dependencies = [
  "hemo-intervene",
  "hemo-solver-0d",
  "hemo-solver-1d",
+ "serde",
  "serde_json",
+ "sha2",
  "thiserror 2.0.21",
  "uuid",
 ]

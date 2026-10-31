@@ -324,6 +324,7 @@ enum Hemodynamics {
 #[derive(Debug, Clone)]
 pub struct AssembledNetwork {
     hemodynamics: Hemodynamics,
+    pub(crate) centerline_sha256: String,
     locations: Vec<SegmentLocation>,
     reference_areas: Vec<ReferenceAreaRecord>,
     /// Segment indices in proximal-to-distal order, keyed by anatomical branch ID.
@@ -774,6 +775,7 @@ fn assemble_impl(
     };
     let assembled = AssembledNetwork {
         hemodynamics,
+        centerline_sha256: crate::reference_area_manifest::centerline_sha256(graph),
         locations,
         reference_areas,
         branches,
