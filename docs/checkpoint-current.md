@@ -17,6 +17,8 @@ wall velocity and interface load history. Two-step fixtures and independent
 audits exercise these paths. A separate midpoint checkpoint supports restart;
 broader convergence and physical validation remain open.
 
+A [fixed-grid midpoint timestep study](objective-midpoint-temporal.md) completed all cases but failed its fluid velocity and pressure refinement gates; structural displacement and velocity passed. The cause remains under investigation.
+
 A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
 substantial accumulated collision and port contributions in the failed N=16
 pressure-end controls. A [matched opt-in correction experiment](pressure-ledger-rest-correction.md)
