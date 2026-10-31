@@ -5,7 +5,7 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 17] = [
+pub const NAMES: [&str; 25] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
@@ -23,6 +23,14 @@ pub const NAMES: [&str; 17] = [
     "get_repair_comparison_result",
     "release_repair_comparison_result",
     "get_repair_comparison_frame",
+    "start_sensitivity_study",
+    "get_sensitivity_study_status",
+    "cancel_sensitivity_study",
+    "retry_sensitivity_study",
+    "get_sensitivity_study_result",
+    "get_sensitivity_study_scenario",
+    "get_sensitivity_study_frame",
+    "release_sensitivity_study_result",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -97,6 +105,38 @@ pub fn tools() -> Vec<Value> {
             input::<inputs::ComparisonFrameQuery>(),
             output::<hemo_service::comparison::ComparisonFramePage>(),
         ),
+        (
+            input::<inputs::StartSensitivityStudy>(),
+            output::<hemo_service::study::StudyState>(),
+        ),
+        (
+            input::<inputs::ComparisonSession>(),
+            output::<hemo_service::study::StudyState>(),
+        ),
+        (
+            input::<inputs::ComparisonJob>(),
+            output::<ComparisonCancelData>(),
+        ),
+        (
+            input::<inputs::StudyId>(),
+            output::<hemo_service::study::StudyState>(),
+        ),
+        (
+            input::<inputs::StudyPageQuery>(),
+            output::<hemo_service::study::StudyPage>(),
+        ),
+        (
+            input::<inputs::StudyScenarioQuery>(),
+            output::<hemo_service::study::StudyScenarioPage>(),
+        ),
+        (
+            input::<inputs::StudyFrameQuery>(),
+            output::<hemo_service::study::StudyFramePage>(),
+        ),
+        (
+            input::<inputs::StudyId>(),
+            output::<hemo_service::study::StudyState>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -116,12 +156,20 @@ pub fn tools() -> Vec<Value> {
         "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Results are sampled-window research outputs, not clinical predictions.",
         "Release the exact completed in-memory result after receipt, permitting another comparison. The two retained cases and private pair association are not deleted.",
         "Read one baseline or candidate saved frame, paged by branches or circuit compartments. Each page pins the exact pair, scenario, run and frame. Branch flows use branch orientation; compartment indices preserve circuit order. At most 100 records per page; no retention retry occurs.",
+        "Run one to eight named matched 0D/1D scenarios under explicit bounded assumptions. Read hemo://study-policy and supply policy_ack=comparison-studies-v1; two to sixteen generalized cases and private associations are retained. Each pair has two separate run budgets. Boundary perturbations require matching prescribed flow or RCR boundaries; closed circuits accept assembly changes only. Cancellation can race with publication; reconcile study status before retrying. No clinical validity is claimed.",
+        "Read the owner's study state, including the running job ID or pending/published study ID. The status read does not refresh the session lease.",
+        "Request cooperative cancellation of the exact running study job ID. A stale ID cannot cancel a replacement; pending retention cannot be cancelled.",
+        "Retry retention of the exact pending study ID without creating new identities. Recovery can occur in the background; reconcile status after a lost response.",
+        "Read a bounded page of terminal change extrema across the chosen scenarios, plus scenario order and case IDs. The ranges are not confidence intervals and do not validate clinical predictions.",
+        "Read a bounded page of terminal outcomes and diagnostics for one indexed scenario in the exact published study.",
+        "Read one indexed study pair's saved baseline or candidate frame, paged by branch or circuit compartment. At most 100 records per page; no retention retry occurs.",
+        "Release the exact completed in-memory study result. Public cases and private associations remain durable.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16),"destructiveHint":matches!(i,1|5|15),"idempotentHint":matches!(i,3..=9|11|13|14|16),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23),"destructiveHint":matches!(i,1|5|15|24),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {
@@ -145,6 +193,7 @@ pub fn resources() -> Vec<Value> {
     vec![
         json!({"uri":"hemo://data-policy","name":"Individual-case retention policy","mimeType":"application/json"}),
         json!({"uri":"hemo://comparison-policy","name":"Comparison-pair retention policy","mimeType":"application/json"}),
+        json!({"uri":"hemo://study-policy","name":"Comparison-study retention policy","mimeType":"application/json"}),
         json!({"uri":"hemo://dataset/schema","name":"Public scientific case schema","mimeType":"application/schema+json"}),
         json!({"uri":"hemo://capabilities","name":"Implemented scientific capabilities","mimeType":"application/json"}),
     ]

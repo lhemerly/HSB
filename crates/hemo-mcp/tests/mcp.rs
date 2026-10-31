@@ -147,7 +147,7 @@ fn protocol_lifecycle_notifications_identity_and_schemas() {
         Action::None
     ));
     let tools = reply(p.accept(request(4, "tools/list", json!({}))));
-    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 17);
+    assert_eq!(tools["result"]["tools"].as_array().unwrap().len(), 25);
     for tool in tools["result"]["tools"].as_array().unwrap() {
         assert_eq!(tool["inputSchema"]["type"], "object");
         for schema in ["inputSchema", "outputSchema"] {

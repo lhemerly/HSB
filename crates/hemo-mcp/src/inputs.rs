@@ -237,3 +237,62 @@ pub struct ComparisonFrameQuery {
     #[schemars(range(min = 1, max = 100))]
     pub limit: usize,
 }
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StartSensitivityStudy {
+    pub twin_id: Uuid,
+    pub policy_ack: String,
+    #[schemars(length(max = 64))]
+    pub interventions: Vec<InterventionInput>,
+    #[schemars(length(min = 1, max = 8))]
+    pub scenarios: Vec<hemo_service::study::ScenarioSpec>,
+    #[schemars(extend("exclusiveMinimum" = 0.0))]
+    pub duration_seconds: f64,
+    #[schemars(extend("exclusiveMinimum" = 0.0))]
+    pub sample_interval_seconds: f64,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StudyId {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StudyPageQuery {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StudyScenarioQuery {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+    pub scenario_index: usize,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StudyFrameQuery {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+    pub scenario_index: usize,
+    pub scenario: hemo_service::comparison::ComparisonScenario,
+    pub frame_index: usize,
+    pub section: hemo_service::comparison::FrameSection,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}

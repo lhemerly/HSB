@@ -9,7 +9,7 @@ use hemo_core::{
 };
 use hemo_dataset::study::PublishedStudyReceipt;
 use hemo_intervene::revision::TerminalId;
-use hemo_lifecycle::ManagedStudyStatus;
+use hemo_lifecycle::{ManagedStudyOutcome, ManagedStudyStatus};
 use hemo_twin_state::{
     assembly::{BoundaryConditions, NetworkConfiguration, TerminalCondition},
     comparison::{AssumptionScenario, ComparisonStudyResult, MAX_ASSUMPTION_SCENARIOS},
@@ -218,6 +218,16 @@ impl From<ManagedStudyStatus> for StudyState {
             ManagedStudyStatus::Running { job_id } => Self::Running { job_id },
             ManagedStudyStatus::Pending { study_id } => Self::Pending { study_id },
             ManagedStudyStatus::Published { study_id } => Self::Published { study_id },
+        }
+    }
+}
+impl From<ManagedStudyOutcome> for StudyState {
+    fn from(outcome: ManagedStudyOutcome) -> Self {
+        match outcome {
+            ManagedStudyOutcome::Pending { study_id } => Self::Pending { study_id },
+            ManagedStudyOutcome::Published { receipt, .. } => Self::Published {
+                study_id: receipt.study.study_id,
+            },
         }
     }
 }

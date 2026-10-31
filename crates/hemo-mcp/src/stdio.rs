@@ -172,7 +172,7 @@ where
                     Action::None=>{},
                     Action::Reply(value)=>if let Err(e)=write(&mut writer,value,options).await {break Err(e);},
                     Action::Call{id,name,arguments,cancellation}=>{
-                        let pool=if matches!(name.as_str(),"query_clinical_metrics"|"destroy_twin"|"get_repair_comparison_status"|"cancel_repair_comparison"|"get_repair_comparison_result"|"release_repair_comparison_result"|"get_repair_comparison_frame") {&control} else {&compute};
+                        let pool=if matches!(name.as_str(),"query_clinical_metrics"|"destroy_twin"|"get_repair_comparison_status"|"cancel_repair_comparison"|"get_repair_comparison_result"|"release_repair_comparison_result"|"get_repair_comparison_frame"|"get_sensitivity_study_status"|"cancel_sensitivity_study"|"get_sensitivity_study_result"|"get_sensitivity_study_scenario"|"get_sensitivity_study_frame"|"release_sensitivity_study_result") {&control} else {&compute};
                         let permit=match pool.clone().try_acquire_owned() {Ok(p)=>p,Err(_)=>{
                             protocol.completed(&id);
                             if let Err(e)=write(&mut writer,protocol::reply(id,catalog::tool_result(Err(ToolError::capacity()))),options).await {break Err(e);}continue;

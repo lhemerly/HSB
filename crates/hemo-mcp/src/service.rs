@@ -19,9 +19,13 @@ use hemo_service::{
     comparison::{ComparisonFramePage, ComparisonPage, ComparisonState, FramePageError},
     inputs::{CreateOptions, InterventionInput},
     records::*,
+    study::{
+        StudyFramePage, StudyPage, StudyPageError, StudyScenarioPage, StudyState, build_scenarios,
+    },
 };
 use hemo_twin_state::{
-    DigitalTwin, SimulationRequest, TwinError, TwinLimits, comparison::ComparisonCancellation,
+    DigitalTwin, SimulationRequest, TwinError, TwinLimits,
+    comparison::{ComparisonCancellation, ComparisonStudyCancellation},
     twin::CancellationHandle,
 };
 use schemars::JsonSchema;
@@ -84,6 +88,14 @@ fn bounded_json(value: &Value, limit: usize, message: &'static str) -> Result<()
     let mut counter = CountJson { used: 0, limit };
     serde_json::to_writer(&mut counter, value)
         .map_err(|_| ToolError::from(Error::ResourceLimit(message)))
+}
+fn study_page_error(error: StudyPageError) -> ToolError {
+    match error {
+        StudyPageError::Receipt | StudyPageError::Frame(FramePageError::CircuitShape) => {
+            ToolError::from(Error::Numerical("invalid study result"))
+        }
+        _ => ToolError::invalid(),
+    }
 }
 impl ToolError {
     pub fn invalid() -> Self {
@@ -215,12 +227,14 @@ pub struct Cancellation {
 enum CancellationTarget {
     Simulation(CancellationHandle),
     Comparison(ComparisonCancellation),
+    Study(ComparisonStudyCancellation),
 }
 impl CancellationTarget {
     fn cancel(&self) {
         match self {
             Self::Simulation(h) => h.cancel(),
             Self::Comparison(h) => h.cancel(),
+            Self::Study(h) => h.cancel(),
         }
     }
 }
@@ -248,6 +262,9 @@ impl Cancellation {
     }
     fn attach_comparison(&self, handle: ComparisonCancellation) -> Result<()> {
         self.attach_target(CancellationTarget::Comparison(handle))
+    }
+    fn attach_study(&self, handle: ComparisonStudyCancellation) -> Result<()> {
+        self.attach_target(CancellationTarget::Study(handle))
     }
     fn attach_target(&self, handle: CancellationTarget) -> Result<()> {
         let mut guard = self.target.lock().map_err(|_| ToolError {
@@ -407,6 +424,70 @@ impl Service {
                     .release_comparison(input.twin_id, self.owner, input.pair_id)?;
                 Ok(json!(ComparisonState::Idle))
             }
+            "start_sensitivity_study" => {
+                if arguments.get("policy_ack").and_then(Value::as_str)
+                    != Some(policy::STUDY_POLICY_VERSION)
+                {
+                    return Err(ToolError {
+                        code: "study_policy_ack_required",
+                        message: policy::STUDY_DISCLOSURE,
+                    });
+                }
+                if !self.registry.studies_enabled() {
+                    return Err(SessionError::StudiesUnavailable.into());
+                }
+                bounded_json(
+                    &arguments,
+                    self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+                    "study input bytes",
+                )?;
+                self.start_study(parse(arguments)?, cancel)
+                    .map(|v| json!(v))
+            }
+            "get_sensitivity_study_status" => {
+                let input: ComparisonSession = parse(arguments)?;
+                let status = self.registry.study_status(input.twin_id, self.owner)?;
+                if !self.registry.studies_enabled() {
+                    return Err(SessionError::StudiesUnavailable.into());
+                }
+                Ok(json!(StudyState::from(status)))
+            }
+            "cancel_sensitivity_study" => {
+                let input: ComparisonJob = parse(arguments)?;
+                Ok(json!(ComparisonCancelData {
+                    cancel_requested: self.registry.cancel_study_for_job(
+                        input.twin_id,
+                        self.owner,
+                        input.job_id
+                    )?
+                }))
+            }
+            "retry_sensitivity_study" => {
+                let input: StudyId = parse(arguments)?;
+                Ok(json!(StudyState::from(self.registry.retry_study_for(
+                    input.twin_id,
+                    self.owner,
+                    input.study_id
+                )?)))
+            }
+            "get_sensitivity_study_result" => {
+                let input: StudyPageQuery = parse(arguments)?;
+                self.study_result(input)
+            }
+            "get_sensitivity_study_scenario" => {
+                let input: StudyScenarioQuery = parse(arguments)?;
+                self.study_scenario(input)
+            }
+            "get_sensitivity_study_frame" => {
+                let input: StudyFrameQuery = parse(arguments)?;
+                self.study_frame(input)
+            }
+            "release_sensitivity_study_result" => {
+                let input: StudyId = parse(arguments)?;
+                self.registry
+                    .release_study(input.twin_id, self.owner, input.study_id)?;
+                Ok(json!(StudyState::Idle))
+            }
             "destroy_twin" => {
                 let input: Destroy = parse(arguments)?;
                 let status =
@@ -455,6 +536,125 @@ impl Service {
             sample_interval: Time::new::<second>(input.sample_interval_seconds),
         });
         Ok(self.registry.commit_comparison(completion)?.into())
+    }
+    fn start_study(
+        &self,
+        input: StartSensitivityStudy,
+        cancel: &Cancellation,
+    ) -> Result<StudyState> {
+        if input.interventions.len() > 64 || !(1..=8).contains(&input.scenarios.len()) {
+            return Err(ToolError::invalid());
+        }
+        hemo_core::error::positive(
+            input.duration_seconds,
+            "simulation duration must be positive",
+        )?;
+        hemo_core::error::positive(
+            input.sample_interval_seconds,
+            "simulation sampling interval must be positive",
+        )?;
+        let actions = input
+            .interventions
+            .into_iter()
+            .map(InterventionInput::convert)
+            .collect::<hemo_core::Result<Vec<_>>>()?;
+        let engine = InterventionEngine::new(
+            &CpuDeformer,
+            &VoronoiCenterlines,
+            RevisionOptions {
+                centerlines: self.options.centerlines,
+                ..Default::default()
+            },
+        )?;
+        cancel.check()?;
+        let job = self.registry.prepare_study_mapped(
+            input.twin_id,
+            self.owner,
+            &engine,
+            &actions,
+            |twin| Ok(build_scenarios(input.scenarios, twin.configuration())?),
+            &input.policy_ack,
+        )?;
+        cancel.attach_study(job.cancellation_handle())?;
+        let completion = job.execute(SimulationRequest {
+            duration: Time::new::<second>(input.duration_seconds),
+            sample_interval: Time::new::<second>(input.sample_interval_seconds),
+        });
+        Ok(self.registry.commit_study(completion)?.into())
+    }
+    fn study_result(&self, input: StudyPageQuery) -> Result<Value> {
+        if !(1..=100).contains(&input.limit) {
+            return Err(ToolError::invalid());
+        }
+        let (result, receipt) =
+            self.registry
+                .read_study(input.twin_id, self.owner, input.study_id)?;
+        if input.offset > result.terminal_ranges.len() {
+            return Err(ToolError::invalid());
+        }
+        let page = StudyPage::new(&result, &receipt, input.offset, input.limit)
+            .ok_or_else(|| ToolError::from(Error::Numerical("invalid study receipt")))?;
+        let value = serde_json::to_value(page).map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        bounded_json(&value, self.options.export_bytes, "study output bytes")?;
+        Ok(value)
+    }
+    fn study_scenario(&self, input: StudyScenarioQuery) -> Result<Value> {
+        if !(1..=100).contains(&input.limit) {
+            return Err(ToolError::invalid());
+        }
+        let (result, receipt) =
+            self.registry
+                .read_study(input.twin_id, self.owner, input.study_id)?;
+        let page = StudyScenarioPage::new(
+            &result,
+            &receipt,
+            input.scenario_index,
+            input.offset,
+            input.limit,
+        )
+        .map_err(study_page_error)?;
+        let value = serde_json::to_value(page).map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        bounded_json(
+            &value,
+            self.options.export_bytes,
+            "study scenario output bytes",
+        )?;
+        Ok(value)
+    }
+    fn study_frame(&self, input: StudyFrameQuery) -> Result<Value> {
+        if !(1..=100).contains(&input.limit) {
+            return Err(ToolError::invalid());
+        }
+        let (result, receipt) =
+            self.registry
+                .read_study(input.twin_id, self.owner, input.study_id)?;
+        let page = StudyFramePage::new(
+            &result,
+            &receipt,
+            input.scenario_index,
+            input.scenario,
+            input.frame_index,
+            input.section,
+            input.offset,
+            input.limit,
+        )
+        .map_err(study_page_error)?;
+        let value = serde_json::to_value(page).map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        bounded_json(
+            &value,
+            self.options.export_bytes,
+            "study frame output bytes",
+        )?;
+        Ok(value)
     }
     fn comparison_result(&self, input: ComparisonPageQuery) -> Result<Value> {
         if !(1..=100).contains(&input.limit) {
