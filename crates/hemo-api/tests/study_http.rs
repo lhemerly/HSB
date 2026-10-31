@@ -279,6 +279,18 @@ async fn study_retention_results_and_frames_are_owner_scoped_and_repeatable() {
     )
     .await;
     let result_uri = format!("{uri}/result?study_id={study}&limit=1");
+    let pending_uncertainty = json!({"study_id":study,"probabilities":[{"name":"baseline","probability":0.5},{"name":"stress","probability":0.5}]});
+    call(
+        h.app(),
+        request(
+            "POST",
+            &format!("{uri}/uncertainty"),
+            Some(A),
+            Some(pending_uncertainty),
+        ),
+        StatusCode::SERVICE_UNAVAILABLE,
+    )
+    .await;
     let calls = h.repo.calls.load(Ordering::SeqCst);
     call(
         h.app(),
@@ -343,6 +355,52 @@ async fn study_retention_results_and_frames_are_owner_scoped_and_repeatable() {
     assert_eq!(page["scenarios"].as_array().unwrap().len(), 2);
     assert_eq!(page["scenarios"][0]["name"], "baseline");
     assert_eq!(page["scenarios"][1]["name"], "stress");
+    let uncertainty_uri = format!("{uri}/uncertainty");
+    let probabilities = json!({"study_id":study,"probabilities":[{"name":"stress","probability":0.75},{"name":"baseline","probability":0.25}],"limit":1});
+    call(
+        h.app(),
+        request(
+            "POST",
+            &uncertainty_uri,
+            Some(B),
+            Some(probabilities.clone()),
+        ),
+        StatusCode::NOT_FOUND,
+    )
+    .await;
+    let uncertainty = call(
+        h.app(),
+        request(
+            "POST",
+            &uncertainty_uri,
+            Some(A),
+            Some(probabilities.clone()),
+        ),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(uncertainty["study_id"], study);
+    assert_eq!(uncertainty["probabilities"][0]["name"], "baseline");
+    assert_eq!(uncertainty["probabilities"][0]["probability"], 0.25);
+    assert_eq!(uncertainty["terminals"].as_array().unwrap().len(), 1);
+    assert_eq!(uncertainty["total_terminals"], page["total_terminals"]);
+    let next_uncertainty = uncertainty["next_offset"].as_u64().unwrap();
+    let mut next_input = probabilities.clone();
+    next_input["offset"] = json!(next_uncertainty);
+    let next_page = call(
+        h.app(),
+        request("POST", &uncertainty_uri, Some(A), Some(next_input)),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(next_page["offset"], next_uncertainty);
+    let bad = json!({"study_id":study,"probabilities":[{"name":"baseline","probability":0.3},{"name":"stress","probability":0.3}]});
+    call(
+        h.app(),
+        request("POST", &uncertainty_uri, Some(A), Some(bad)),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
     let next = page["next_offset"].as_u64().unwrap();
     let last = call(
         h.app(),
@@ -437,6 +495,11 @@ async fn study_retention_results_and_frames_are_owner_scoped_and_repeatable() {
     };
     let x = value(&a);
     let y = value(&b);
+    assert_eq!(uncertainty["terminals"][0]["terminal_id"], *terminal);
+    let weighted = uncertainty["terminals"][0]["pressure_change_pa"]["mean"]
+        .as_f64()
+        .unwrap();
+    assert!((weighted - (0.25 * x + 0.75 * y)).abs() < 1e-10 * weighted.abs().max(1.0));
     assert_eq!(
         page["terminals"][0]["minimum_pressure_change_pa"]
             .as_f64()

@@ -105,7 +105,7 @@ pub fn analyze_discrete_study(
     let mut sum = 0.0;
     for item in probabilities {
         if !item.probability.is_finite()
-            || item.probability < 0.0
+            || !(0.0..=1.0).contains(&item.probability)
             || weights
                 .insert(item.name.as_str(), item.probability)
                 .is_some()

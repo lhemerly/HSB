@@ -1,0 +1,56 @@
+# Comparison with external FSI suites
+
+This is a feasibility review, not a cross-solver validation or a completed
+simulation. On 2026-10-31 we inspected
+[svMultiPhysics](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14)
+at commit `100b5ac4ea54e501e7750efb669339c63963fc14` and the
+[preCICE FSI3 tutorial](https://precice.org/tutorials-turek-hron-fsi3.html).
+
+svMultiPhysics documents a monolithic ALE fluid–structure solve, a separate
+mesh-motion equation and an svZeroDSolver interface. Heart's current
+`tetra_p2_fsi` implementation instead uses partitioned fixed-point coupling
+and small-strain dynamic structure. Those differences are design choices to
+evaluate, not proof that either implementation solves the other's problem.
+svMultiPhysics also has a
+[test guide](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/tests/README.md)
+that recommends independent references, refinement and testing sensitivity to
+input changes.
+
+The upstream [pipe case](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/fsi/pipe_3d)
+and [pipe/RCR case](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/fsi/pipe_RCR_3d)
+are promising cardiovascular comparisons. Their checked-in solver inputs use
+five steps of `1e-4` in the case's time units, a neo-Hookean solid and pressure, velocity and
+displacement output. The upstream [test](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/tests/test_fsi.py)
+checks those fields against a reference. Five steps are useful for a bounded
+regression, not evidence of a complete cardiac cycle.
+
+We retrieved the published pipe reference `result_005.vtu` from Git LFS and
+verified its 227,356 bytes against the upstream LFS SHA-256
+`b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266`.
+An existing project VTU decoder reads 2,541 points, 1,920 cells, two domain
+IDs and the named pressure, velocity and displacement arrays. All decoded
+cells are VTK type 12 (hexahedra); Heart's current VTU volume admission accepts
+linear tetrahedra. We also retrieved and checked the exact LFS hashes and sizes
+of both volume meshes and all seven named boundary faces, as recorded in the
+[artifact receipt](evidence/svmultiphysics-pipe-reference.json). The fluid
+mesh has 1,869 points and 1,600 hexahedra; the solid mesh has 672 points and
+320 hexahedra. The files do not establish their units merely through their
+numeric ranges. The upstream solid's nonlinear material also differs from
+Heart's small-strain model. Directly comparing those fields would therefore
+confound geometry, constitutive response, units and time discretization.
+
+The reference was inspected, but no svMultiPhysics or preCICE run was made.
+On this machine `svmultiphysics`, `svMultiPhysics`, `precice-config`,
+`mpiexec`, Docker and Podman were not found on PATH. Upstream test meshes and
+reference outputs use Git LFS. The next useful comparison must establish units
+and pressure gauge, choose compatible material and initial/boundary conditions,
+and compare matched observables over the same times and spatial locations.
+Either add a justified hexahedron-to-tetrahedron mapping and compatible solid
+model or construct a shared tetrahedral case supported by both solvers; do not
+silently treat the upstream reference as a tetrahedral Heart solution.
+
+preCICE's FSI3 is a complementary, established added-mass benchmark using
+separate fluid and solid participants. Its documented configuration can take
+hours and does not by itself provide a cardiovascular or clinical validation.
+No upstream suite's availability removes the need to establish the interface,
+licensing, model equivalence and accuracy of a Heart integration.

@@ -24,7 +24,7 @@ use hemo_service::{
     comparison::{ComparisonScenario, FramePageError, FrameSection},
     study::{
         ScenarioSpec, StudyConfiguration, StudyFramePage, StudyPage, StudyPageError,
-        StudyScenarioPage, StudyState, build_scenarios,
+        StudyProbability, StudyScenarioPage, StudyState, StudyUncertaintyPage, build_scenarios,
     },
 };
 use hemo_twin_state::SimulationRequest;
@@ -99,6 +99,19 @@ pub(crate) struct StudyInput {
 #[serde(deny_unknown_fields)]
 pub(crate) struct StudyIdInput {
     study_id: Uuid,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct StudyUncertaintyInput {
+    study_id: Uuid,
+    #[schemars(length(min = 1, max = 8))]
+    probabilities: Vec<StudyProbability>,
+    #[serde(default)]
+    offset: usize,
+    #[serde(default = "default_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    limit: usize,
 }
 
 fn outcome_response(outcome: ManagedStudyOutcome) -> Response {
@@ -307,6 +320,38 @@ pub(crate) async fn result(
         }
         let page =
             StudyPage::new(&result, &receipt, q.offset, q.limit).ok_or_else(ApiError::internal)?;
+        response(&api, &page)
+    })
+    .await
+}
+
+pub(crate) async fn uncertainty(
+    State(api): State<Api>,
+    Extension(owner): Extension<OwnerId>,
+    Path(value): Path<String>,
+    request: Request,
+) -> Result<Response> {
+    let id = id(&value)?;
+    let input: StudyUncertaintyInput = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    if !(1..=8).contains(&input.probabilities.len()) || !(1..=100).contains(&input.limit) {
+        return Err(ApiError::bad(
+            "invalid uncertainty page or probability count",
+        ));
+    }
+    blocking(api.permit()?, move || {
+        let (result, receipt) = api.0.registry.read_study(id, owner, input.study_id)?;
+        let page = StudyUncertaintyPage::new(
+            &result,
+            &receipt,
+            &input.probabilities,
+            input.offset,
+            input.limit,
+        )?;
         response(&api, &page)
     })
     .await

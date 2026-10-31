@@ -271,6 +271,19 @@ pub struct StudyPageQuery {
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct StudyUncertaintyQuery {
+    pub twin_id: Uuid,
+    pub study_id: Uuid,
+    #[schemars(length(min = 1, max = 8))]
+    pub probabilities: Vec<hemo_service::study::StudyProbability>,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct StudyScenarioQuery {
     pub twin_id: Uuid,
     pub study_id: Uuid,

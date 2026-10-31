@@ -1,12 +1,13 @@
 //! OpenAPI 3.1 generated from the route inventory, request DTOs, response DTOs
 //! and the configured limits. This module has no network or storage side effects.
 use crate::comparison::{ComparisonInput, ComparisonPolicy, PairInput};
-use crate::study::{StudyIdInput, StudyInput, StudyPolicy};
+use crate::study::{StudyIdInput, StudyInput, StudyPolicy, StudyUncertaintyInput};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
 use hemo_service::comparison::{ComparisonFramePage, ComparisonPage, ComparisonState};
 use hemo_service::study::{
     StudyConfiguration, StudyFramePage, StudyPage, StudyScenarioPage, StudyState,
+    StudyUncertaintyPage,
 };
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
@@ -54,6 +55,7 @@ fn schemas() -> Map<String, Value> {
     register::<PairInput>(&mut input);
     register::<StudyInput>(&mut input);
     register::<StudyIdInput>(&mut input);
+    register::<StudyUncertaintyInput>(&mut input);
     register::<hemo_service::configuration::ConfigurationInput>(&mut input);
     register::<hemo_research::Manifest>(&mut input);
     register::<hemo_research::ServiceSensitivityRequest>(&mut input);
@@ -77,6 +79,7 @@ fn schemas() -> Map<String, Value> {
     register::<StudyPolicy>(&mut output);
     register::<StudyState>(&mut output);
     register::<StudyPage>(&mut output);
+    register::<StudyUncertaintyPage>(&mut output);
     register::<StudyScenarioPage>(&mut output);
     register::<StudyConfiguration>(&mut output);
     register::<hemo_service::configuration::ConfigurationApplied>(&mut output);
@@ -273,6 +276,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             reference("StudyPage"),
         ),
+        Endpoint::StudyUncertainty => (
+            "analyzeStudyUncertainty",
+            "Analyze explicit discrete study probabilities",
+            "Owner-scoped, non-persistent analysis of the supplied finite scenario distribution. Results are not clinical confidence intervals.",
+            "200",
+            reference("StudyUncertaintyPage"),
+        ),
         Endpoint::StudyScenario => (
             "getStudyScenario",
             "Page one study comparison",
@@ -461,7 +471,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
         Endpoint::ComparisonStart => &[400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 503, 500],
-        Endpoint::Configure | Endpoint::StudyStart => &[
+        Endpoint::Configure | Endpoint::StudyStart | Endpoint::StudyUncertainty => &[
             400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 501, 503, 500,
         ],
         Endpoint::ComparisonRetry
@@ -589,6 +599,9 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                 response("Study retention remains pending.", reference("StudyState"));
         }
         Endpoint::StudyRelease => operation["requestBody"] = body(reference("StudyIdInput")),
+        Endpoint::StudyUncertainty => {
+            operation["requestBody"] = body(reference("StudyUncertaintyInput"))
+        }
         Endpoint::StudyCancel => parameters.push(parameter(
             "job_id",
             "query",

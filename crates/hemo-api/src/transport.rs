@@ -53,6 +53,7 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::StudyStatus => on(method, crate::study::status),
             Endpoint::StudyCancel => on(method, crate::study::cancel),
             Endpoint::StudyResult => on(method, crate::study::result),
+            Endpoint::StudyUncertainty => on(method, crate::study::uncertainty),
             Endpoint::StudyScenario => on(method, crate::study::scenario),
             Endpoint::StudyConfiguration => on(method, crate::study::configuration),
             Endpoint::StudyFrames => on(method, crate::study::frames),

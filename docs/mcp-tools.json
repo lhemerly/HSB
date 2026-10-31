@@ -13218,6 +13218,303 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Analyze caller-supplied discrete probabilities over the owner's published study scenarios. Pages weighted terminal changes; probabilities are not retained and results are not clinical confidence intervals.",
+      "inputSchema": {
+        "$defs": {
+          "StudyProbability": {
+            "additionalProperties": false,
+            "description": "Caller-provided probability for an exact scenario name.",
+            "properties": {
+              "name": {
+                "maxLength": 48,
+                "minLength": 1,
+                "type": "string"
+              },
+              "probability": {
+                "format": "double",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "probability"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 50,
+            "format": "uint",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "probabilities": {
+            "items": {
+              "$ref": "#/$defs/StudyProbability"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          },
+          "study_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "study_id",
+          "probabilities"
+        ],
+        "title": "StudyUncertaintyQuery",
+        "type": "object"
+      },
+      "name": "analyze_sensitivity_study_uncertainty",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "DiscreteSummary": {
+            "properties": {
+              "mean": {
+                "format": "double",
+                "type": "number"
+              },
+              "median": {
+                "format": "double",
+                "type": "number"
+              },
+              "probability_positive": {
+                "format": "double",
+                "type": "number"
+              },
+              "quantile_05": {
+                "format": "double",
+                "type": "number"
+              },
+              "quantile_95": {
+                "format": "double",
+                "type": "number"
+              },
+              "standard_deviation": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "mean",
+              "standard_deviation",
+              "quantile_05",
+              "median",
+              "quantile_95",
+              "probability_positive"
+            ],
+            "type": "object"
+          },
+          "StudyProbability": {
+            "additionalProperties": false,
+            "description": "Caller-provided probability for an exact scenario name.",
+            "properties": {
+              "name": {
+                "maxLength": 48,
+                "minLength": 1,
+                "type": "string"
+              },
+              "probability": {
+                "format": "double",
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "name",
+              "probability"
+            ],
+            "type": "object"
+          },
+          "StudyUncertaintyPage": {
+            "properties": {
+              "next_offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "probabilities": {
+                "items": {
+                  "$ref": "#/$defs/StudyProbability"
+                },
+                "type": "array"
+              },
+              "study_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "terminals": {
+                "items": {
+                  "$ref": "#/$defs/TerminalUncertainty"
+                },
+                "type": "array"
+              },
+              "total_terminals": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "study_id",
+              "probabilities",
+              "total_terminals",
+              "offset",
+              "next_offset",
+              "terminals"
+            ],
+            "type": "object"
+          },
+          "TerminalUncertainty": {
+            "properties": {
+              "outward_flow_change_m3_s": {
+                "$ref": "#/$defs/DiscreteSummary"
+              },
+              "pressure_change_pa": {
+                "$ref": "#/$defs/DiscreteSummary"
+              },
+              "terminal_id": {
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "terminal_id",
+              "pressure_change_pa",
+              "outward_flow_change_m3_s"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StudyUncertaintyPage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "case": "tests/cases/fsi/pipe_3d",
+  "commit": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "files": {
+    "README.md": {
+      "sha256": "5446740643e94303c8014d6e1fa8c97d52ddc205ee5e136323e4831773992444",
+      "size": 622
+    },
+    "mesh/fluid/mesh-complete.mesh.vtu": {
+      "sha256": "bff21b54094fe528e6f7cd9b57dafc5863b530e112e08f8a62a04431ec14a7a3",
+      "size": 67969
+    },
+    "mesh/fluid/mesh-surfaces/end.vtp": {
+      "sha256": "57511367796bab30c07b3b5dbd3b6ec596e433cb1aae2afe763f05ab357655bf",
+      "size": 13661
+    },
+    "mesh/fluid/mesh-surfaces/interface.vtp": {
+      "sha256": "4c4a25e331d2c3ccbfa2ffcdd52e0ebbd37a8045989bec9abd7b2c0ed775e2b8",
+      "size": 28724
+    },
+    "mesh/fluid/mesh-surfaces/start.vtp": {
+      "sha256": "d90d5fb5ce21d0889b27fd0a592aafa6121d19047bebd801710caf5cba6fb48a",
+      "size": 13685
+    },
+    "mesh/solid/mesh-complete.mesh.vtu": {
+      "sha256": "2527472b08ece18c95175c0661ca838f90ac8b97406d0c1c77459e94df620fe7",
+      "size": 36980
+    },
+    "mesh/solid/mesh-surfaces/end.vtp": {
+      "sha256": "abb10cc3c374742b481031050fd6ceb2af30b8a14bd5627d89f930a4df01708a",
+      "size": 12351
+    },
+    "mesh/solid/mesh-surfaces/interface.vtp": {
+      "sha256": "9302a80f392f30ae07b98d0048cb7ad85f2fd3fcb0a86dbe50def69ba5a6cafc",
+      "size": 28900
+    },
+    "mesh/solid/mesh-surfaces/outside.vtp": {
+      "sha256": "29c18dc6c30b33a98016c3df4038433430307f05bc5fd3d2d39469b4a3d4bb63",
+      "size": 28813
+    },
+    "mesh/solid/mesh-surfaces/start.vtp": {
+      "sha256": "9c679e42882a1a2db6382133d896879e84468058870863e670fc31212d4e29c2",
+      "size": 12335
+    },
+    "solver.xml": {
+      "sha256": "b08be0945a918842428236212ffda80a58f14ec3f7bf4972aaaf1fafe3adefda",
+      "size": 5244
+    }
+  },
+  "limits": "No cross-solver run; units, gauge and model equivalence not established.",
+  "mesh_inspection": {
+    "fluid": {
+      "cells": 1600,
+      "points": 1869,
+      "vtk_cell_type": 12
+    },
+    "solid": {
+      "cells": 320,
+      "points": 672,
+      "vtk_cell_type": 12
+    }
+  },
+  "repository": "https://github.com/SimVascular/svMultiPhysics",
+  "result_005": {
+    "cells": 1920,
+    "points": 2541,
+    "sha256": "b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266",
+    "size": 227356,
+    "vtk_cell_type": 12
+  }
+}

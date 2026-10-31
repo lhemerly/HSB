@@ -29,9 +29,24 @@ confidence interval. The analysis checks scenario names, shared source and
 candidate identities, sample grids, terminal identities, and finite changes;
 it neither reruns simulations nor authenticates a modified in-memory result.
 
+REST and MCP callers can analyze an owner-scoped published study with
+`POST /v1/twins/{id}/study/uncertainty` or
+`analyze_sensitivity_study_uncertainty`. Supply `study_id`, `probabilities`
+(the MCP tool also needs `twin_id`), and optional `offset` and `limit` (1–100).
+For example, the REST JSON body is:
+
+```json
+{"study_id":"00000000-0000-0000-0000-000000000000","probabilities":[{"name":"low","probability":0.2},{"name":"middle","probability":0.5},{"name":"high","probability":0.3}],"offset":0,"limit":50}
+```
+
+Use the actual published study ID and names. Each request supplies the whole
+distribution; pages include its normalized probabilities and up to 100 terminal
+results. The analysis is computed on demand and does not persist weights or
+retry retention. It is unavailable after the in-memory result is released or
+the session expires or restarts. Existing input, output and work limits apply.
+
 The probabilities and their scientific justification are the caller's
 responsibility. The output describes only the supplied finite scenarios and
 does not estimate uncertainty between them, model-form or anatomical error,
 numerical discretization error, or patient-specific clinical uncertainty. It
-is currently a native library operation and is not retained or exposed through
-REST or MCP. See [matched scenarios](repair-comparisons.md#matched-assumption-scenarios).
+is not retained by the hosts. See [matched scenarios](repair-comparisons.md#matched-assumption-scenarios).

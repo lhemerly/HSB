@@ -20,7 +20,8 @@ use hemo_service::{
     inputs::{CreateOptions, InterventionInput},
     records::*,
     study::{
-        StudyFramePage, StudyPage, StudyPageError, StudyScenarioPage, StudyState, build_scenarios,
+        StudyFramePage, StudyPage, StudyPageError, StudyScenarioPage, StudyState,
+        StudyUncertaintyPage, build_scenarios,
     },
 };
 use hemo_twin_state::{
@@ -500,6 +501,39 @@ impl Service {
             "get_sensitivity_study_result" => {
                 let input: StudyPageQuery = parse(arguments)?;
                 self.study_result(input)
+            }
+            "analyze_sensitivity_study_uncertainty" => {
+                bounded_json(
+                    &arguments,
+                    self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+                    "study uncertainty input bytes",
+                )?;
+                let input: StudyUncertaintyQuery = parse(arguments)?;
+                if !(1..=8).contains(&input.probabilities.len())
+                    || !(1..=100).contains(&input.limit)
+                {
+                    return Err(ToolError::invalid());
+                }
+                let (result, receipt) =
+                    self.registry
+                        .read_study(input.twin_id, self.owner, input.study_id)?;
+                let page = StudyUncertaintyPage::new(
+                    &result,
+                    &receipt,
+                    &input.probabilities,
+                    input.offset,
+                    input.limit,
+                )?;
+                let value = serde_json::to_value(page).map_err(|_| ToolError {
+                    code: "internal",
+                    message: "operation failed",
+                })?;
+                bounded_json(
+                    &value,
+                    self.options.export_bytes,
+                    "study uncertainty output bytes",
+                )?;
+                Ok(value)
             }
             "get_sensitivity_study_scenario" => {
                 let input: StudyScenarioQuery = parse(arguments)?;

@@ -194,6 +194,11 @@ fn study_retention_pages_and_release_are_owned_and_repeatable() {
     assert_eq!(pending["data"]["state"], "pending");
     let study = Uuid::parse_str(pending["data"]["study_id"].as_str().unwrap()).unwrap();
     let q = json!({"twin_id":id,"study_id":study,"limit":1});
+    let pending_uncertainty = json!({"twin_id":id,"study_id":study,"probabilities":[{"name":"baseline","probability":0.5},{"name":"stress","probability":0.5}]});
+    assert_eq!(
+        h.call("analyze_sensitivity_study_uncertainty", pending_uncertainty)["error"]["code"],
+        "study_retention_pending"
+    );
     let calls = h.repo.calls.load(Ordering::SeqCst);
     assert_eq!(
         h.call("get_sensitivity_study_result", q.clone())["error"]["code"],
@@ -254,6 +259,52 @@ fn study_retention_pages_and_release_are_owned_and_repeatable() {
             .unwrap()
     );
     assert_eq!(first["scenarios"].as_array().unwrap().len(), 2);
+    let uncertainty_args = json!({"twin_id":id,"study_id":study,"probabilities":[{"name":"stress","probability":0.75},{"name":"baseline","probability":0.25}],"limit":1});
+    let uncertainty = h.call(
+        "analyze_sensitivity_study_uncertainty",
+        uncertainty_args.clone(),
+    )["data"]
+        .clone();
+    assert_eq!(uncertainty["study_id"], study.to_string());
+    assert_eq!(uncertainty["probabilities"][0]["name"], "baseline");
+    assert_eq!(uncertainty["probabilities"][0]["probability"], 0.25);
+    assert_eq!(uncertainty["terminals"].as_array().unwrap().len(), 1);
+    assert_eq!(uncertainty["total_terminals"], first["total_terminals"]);
+    let native_page = hemo_service::study::StudyUncertaintyPage::new(
+        &native,
+        &receipt,
+        &[
+            hemo_service::study::StudyProbability {
+                name: "baseline".into(),
+                probability: 0.25,
+            },
+            hemo_service::study::StudyProbability {
+                name: "stress".into(),
+                probability: 0.75,
+            },
+        ],
+        0,
+        1,
+    )
+    .unwrap();
+    assert_eq!(uncertainty, serde_json::to_value(native_page).unwrap());
+    assert_eq!(
+        other
+            .execute(
+                "analyze_sensitivity_study_uncertainty",
+                uncertainty_args.clone(),
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "not_found"
+    );
+    let mut bad = uncertainty_args;
+    bad["probabilities"][0]["probability"] = json!(0.5);
+    assert_eq!(
+        h.call("analyze_sensitivity_study_uncertainty", bad)["error"]["code"],
+        "invalid_input"
+    );
     let scenario_args = json!({"twin_id":id,"study_id":study,"scenario_index":1,"limit":1});
     let scenario = h.call("get_sensitivity_study_scenario", scenario_args)["data"].clone();
     let owned_config = h.call(
@@ -601,7 +652,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
     .await;
     let discovered = recv(&mut reader).await;
     let tools = discovered["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 27);
+    assert_eq!(tools.len(), 28);
     let args = start(id);
     let tool = tools
         .iter()
@@ -622,6 +673,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
     for (i, (name, args)) in [
         ("get_sensitivity_study_status",json!({"twin_id":id})),
         ("get_sensitivity_study_result",json!({"twin_id":id,"study_id":study,"limit":1})),
+        ("analyze_sensitivity_study_uncertainty",json!({"twin_id":id,"study_id":study,"probabilities":[{"name":"baseline","probability":0.25},{"name":"stress","probability":0.75}],"limit":1})),
         ("get_sensitivity_study_scenario",json!({"twin_id":id,"study_id":study,"scenario_index":1,"limit":1})),
         ("get_sensitivity_study_configuration",json!({"twin_id":id,"study_id":study,"scenario_index":1})),
         ("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":1,"scenario":"baseline","frame_index":0,"section":"branches","limit":1})),

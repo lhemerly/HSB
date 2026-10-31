@@ -14,6 +14,7 @@ use hemo_solver_0d::circuit::{ClosedLoop, PressureLaw};
 use hemo_twin_state::{
     assembly::{BoundaryConditions, NetworkConfiguration, TerminalCondition},
     comparison::{AssumptionScenario, ComparisonStudyResult, MAX_ASSUMPTION_SCENARIOS},
+    uncertainty::{ScenarioProbability, analyze_discrete_study},
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -351,6 +352,109 @@ pub struct TerminalRange {
     pub maximum_pressure_change_pa: f64,
     pub minimum_outward_flow_change_m3_s: f64,
     pub maximum_outward_flow_change_m3_s: f64,
+}
+
+/// Caller-provided probability for an exact scenario name.
+#[derive(Debug, Clone, Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct StudyProbability {
+    #[schemars(length(min = 1, max = 48))]
+    pub name: String,
+    #[schemars(range(min = 0.0, max = 1.0))]
+    pub probability: f64,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct DiscreteSummary {
+    pub mean: f64,
+    pub standard_deviation: f64,
+    pub quantile_05: f64,
+    pub median: f64,
+    pub quantile_95: f64,
+    pub probability_positive: f64,
+}
+impl From<hemo_twin_state::uncertainty::DiscreteSummary> for DiscreteSummary {
+    fn from(value: hemo_twin_state::uncertainty::DiscreteSummary) -> Self {
+        Self {
+            mean: value.mean,
+            standard_deviation: value.standard_deviation,
+            quantile_05: value.quantile_05,
+            median: value.median,
+            quantile_95: value.quantile_95,
+            probability_positive: value.probability_positive,
+        }
+    }
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct TerminalUncertainty {
+    #[schemars(with = "Uuid")]
+    pub terminal_id: TerminalId,
+    pub pressure_change_pa: DiscreteSummary,
+    pub outward_flow_change_m3_s: DiscreteSummary,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct StudyUncertaintyPage {
+    pub study_id: Uuid,
+    pub probabilities: Vec<StudyProbability>,
+    pub total_terminals: usize,
+    pub offset: usize,
+    pub next_offset: Option<usize>,
+    pub terminals: Vec<TerminalUncertainty>,
+}
+impl StudyUncertaintyPage {
+    pub fn new(
+        study: &ComparisonStudyResult,
+        receipt: &PublishedStudyReceipt,
+        probabilities: &[StudyProbability],
+        offset: usize,
+        limit: usize,
+    ) -> hemo_twin_state::twin::Result<Self> {
+        if !(1..=100).contains(&limit)
+            || !(1..=MAX_ASSUMPTION_SCENARIOS).contains(&probabilities.len())
+        {
+            return Err(Error::InvalidInput("uncertainty page limit").into());
+        }
+        if receipt.pairs.len() != study.scenarios.len() {
+            return Err(Error::Numerical("invalid study receipt").into());
+        }
+        let weights = probabilities
+            .iter()
+            .map(|p| ScenarioProbability {
+                name: p.name.clone(),
+                probability: p.probability,
+            })
+            .collect::<Vec<_>>();
+        let analysis = analyze_discrete_study(study, &weights)?;
+        let total = analysis.terminals.len();
+        if offset > total {
+            return Err(Error::InvalidInput("uncertainty page offset").into());
+        }
+        let end = offset.saturating_add(limit).min(total);
+        Ok(Self {
+            study_id: receipt.study.study_id,
+            probabilities: analysis
+                .probabilities
+                .into_iter()
+                .map(|p| StudyProbability {
+                    name: p.name,
+                    probability: p.probability,
+                })
+                .collect(),
+            total_terminals: total,
+            offset,
+            next_offset: (end < total).then_some(end),
+            terminals: analysis.terminals[offset..end]
+                .iter()
+                .map(|t| TerminalUncertainty {
+                    terminal_id: t.terminal,
+                    pressure_change_pa: t.pressure_change_pa.into(),
+                    outward_flow_change_m3_s: t.outward_flow_change_m3_s.into(),
+                })
+                .collect(),
+        })
+    }
 }
 
 #[derive(Serialize, JsonSchema)]
