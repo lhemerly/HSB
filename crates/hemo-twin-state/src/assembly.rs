@@ -12,7 +12,7 @@ use hemo_core::{
     waveform::Waveform,
 };
 use hemo_coupling::{Circulation, CirculationOptions, PortConnection};
-use hemo_geom::centerline::CenterlineGraph;
+use hemo_geom::{Point3, Vector3, centerline::CenterlineGraph};
 use hemo_intervene::revision::AnatomyRevision;
 use hemo_solver_0d::circuit::ClosedLoop;
 use hemo_solver_1d::{
@@ -243,6 +243,37 @@ impl NetworkConfiguration {
     }
 }
 
+/// Explicit area and caller-provided non-identifying provenance label. The
+/// label is not authenticated and is retained only in the assembled object.
+#[derive(Debug, Clone, Copy)]
+pub struct ReferenceAreaPlane {
+    pub origin_m: Point3<f64>,
+    pub unit_normal: Vector3<f64>,
+}
+#[derive(Debug, Clone)]
+pub struct SuppliedReferenceArea {
+    pub area: Area,
+    pub provenance: String,
+    /// Explicit source plane, or None when the caller's source has no plane.
+    pub plane: Option<ReferenceAreaPlane>,
+}
+#[derive(Debug, Clone)]
+pub enum ReferenceAreaSource {
+    CenterlineClearanceCircle,
+    CallerSupplied {
+        provenance: String,
+        plane: Option<ReferenceAreaPlane>,
+    },
+}
+#[derive(Debug, Clone)]
+pub struct ReferenceAreaRecord {
+    pub segment_id: u32,
+    pub branch_id: u32,
+    pub normalized_s: f64,
+    pub area: Area,
+    pub source: ReferenceAreaSource,
+}
+
 #[derive(Debug, Clone, Copy)]
 pub struct SegmentLocation {
     pub segment_id: u32,
@@ -294,12 +325,17 @@ enum Hemodynamics {
 pub struct AssembledNetwork {
     hemodynamics: Hemodynamics,
     locations: Vec<SegmentLocation>,
+    reference_areas: Vec<ReferenceAreaRecord>,
     /// Segment indices in proximal-to-distal order, keyed by anatomical branch ID.
     branches: BTreeMap<u32, Vec<usize>>,
     terminal_nodes: BTreeMap<BranchPort, usize>,
     external: BTreeMap<usize, TerminalCondition>,
 }
 impl AssembledNetwork {
+    /// In-memory construction record; not a persisted or authenticated manifest.
+    pub fn reference_areas(&self) -> &[ReferenceAreaRecord] {
+        &self.reference_areas
+    }
     pub fn network(&self) -> &Network {
         match &self.hemodynamics {
             Hemodynamics::Prescribed(network) => network,
@@ -451,6 +487,25 @@ pub fn assemble(
     anatomy: &impl NetworkAnatomy,
     configuration: &NetworkConfiguration,
 ) -> Result<AssembledNetwork> {
+    assemble_impl(anatomy, configuration, None)
+}
+
+/// Build with explicit per-segment midpoint areas instead of circular clearance.
+/// The callback must be deterministic and free of effects. Errors abort the
+/// entire build; no fallback is applied. This is a native research interface.
+pub fn assemble_with_reference_areas(
+    anatomy: &impl NetworkAnatomy,
+    configuration: &NetworkConfiguration,
+    provider: &impl Fn(u32, f64) -> Result<SuppliedReferenceArea>,
+) -> Result<AssembledNetwork> {
+    assemble_impl(anatomy, configuration, Some(provider))
+}
+
+fn assemble_impl(
+    anatomy: &impl NetworkAnatomy,
+    configuration: &NetworkConfiguration,
+    provider: Option<&dyn Fn(u32, f64) -> Result<SuppliedReferenceArea>>,
+) -> Result<AssembledNetwork> {
     let options = configuration.assembly;
     options.validate()?;
     let graph = anatomy.centerlines();
@@ -522,6 +577,7 @@ pub fn assemble(
     ordered.sort_by_key(|b| b.id);
     let mut segments = Vec::new();
     let mut locations = Vec::new();
+    let mut reference_areas = Vec::new();
     let mut branches = BTreeMap::new();
     let mut restrictions = Vec::new();
     let mut total_cells = 0;
@@ -599,8 +655,44 @@ pub fn assemble(
             }
             total_cells += count as usize;
             let s = 0.5 * (interval[0] + interval[1]);
-            let radius = graph.sample(branch.id, s)?.radius_m;
-            let area = Area::new::<square_meter>(std::f64::consts::PI * radius.powi(2));
+            let (area, source) = if let Some(provider) = provider {
+                let supplied = provider(branch.id, s)?;
+                positive(
+                    supplied.area.value,
+                    "reference area must be finite and positive",
+                )?;
+                if supplied.provenance.trim().is_empty()
+                    || supplied.provenance.len() > 128
+                    || supplied.provenance.chars().any(char::is_control)
+                {
+                    return Err(Error::InvalidInput("reference area provenance"));
+                }
+                if let Some(plane) = supplied.plane {
+                    if plane
+                        .origin_m
+                        .coords
+                        .iter()
+                        .any(|x| !x.is_finite() || x.abs() > 1e6)
+                        || plane.unit_normal.iter().any(|x| !x.is_finite())
+                        || (plane.unit_normal.norm() - 1.).abs() > 1e-10
+                    {
+                        return Err(Error::InvalidInput("reference area plane"));
+                    }
+                }
+                (
+                    supplied.area,
+                    ReferenceAreaSource::CallerSupplied {
+                        provenance: supplied.provenance,
+                        plane: supplied.plane,
+                    },
+                )
+            } else {
+                let radius = graph.sample(branch.id, s)?.radius_m;
+                (
+                    Area::new::<square_meter>(std::f64::consts::PI * radius.powi(2)),
+                    ReferenceAreaSource::CenterlineClearanceCircle,
+                )
+            };
             let tube = Tube::from_wall(
                 Length::new::<meter>(piece_length),
                 area,
@@ -610,6 +702,13 @@ pub fn assemble(
                 options.viscosity,
             )?;
             let id = segments.len() as u32;
+            reference_areas.push(ReferenceAreaRecord {
+                segment_id: id,
+                branch_id: branch.id,
+                normalized_s: s,
+                area,
+                source,
+            });
             indices.push(segments.len());
             segments.push(NetworkSegment::new(
                 id,
@@ -676,6 +775,7 @@ pub fn assemble(
     let assembled = AssembledNetwork {
         hemodynamics,
         locations,
+        reference_areas,
         branches,
         terminal_nodes,
         external,

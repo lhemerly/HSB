@@ -3,6 +3,7 @@
 pub mod centerline;
 pub mod centerline_index;
 pub mod centerline_refit;
+pub mod cross_section;
 pub mod csg;
 pub mod embedding;
 pub mod extraction;
