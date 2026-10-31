@@ -1,0 +1,16 @@
+# Extended standalone finite-strain FSI budget
+
+`trial_hyperelastic_step_warm_extended_inspected` is an opt-in standalone
+matching-interface entry point for backward-Euler Stokes coupling. It permits
+up to 100 fixed-point iterations while requiring the same per-solve checks,
+physical acceptance gates and conservative aggregate work admission as the
+existing path. Existing entry points retain their 50-iteration ceiling; the
+extended path is not connected to mortar, circulation or checkpoints.
+
+The [test plan](hyperelastic-fsi-extended-iterations-plan.md) exercises an
+80-iteration allowance on a bounded coupled fixture, rejects insufficient
+aggregate work and an allowance above 100, checks cancellation and verifies
+that the old entry point still rejects 80. The full four-test coupling
+regression and a circulation-feature build pass. The fixture converges well
+before 80 iterations, so it does not establish full-pipe convergence, a
+successful 80-iteration run, external solver agreement or clinical validity.

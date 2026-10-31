@@ -1343,6 +1343,7 @@ pub fn trial_hyperelastic_step<'body, 'mesh>(
         None,
         None,
         false,
+        50,
         cancelled,
     )?;
     if history.is_some() {
@@ -1374,6 +1375,7 @@ pub fn trial_hyperelastic_step_diagnostic<'body, 'mesh>(
         Some(&mut observe),
         None,
         false,
+        50,
         cancelled,
     )?;
     if history.is_some() {
@@ -1407,6 +1409,7 @@ pub fn trial_hyperelastic_step_inspected<'body, 'mesh>(
         Some(&mut observe),
         Some(&mut observe_solid),
         false,
+        50,
         cancelled,
     )?;
     if history.is_some() {
@@ -1440,6 +1443,42 @@ pub fn trial_hyperelastic_step_warm_inspected<'body, 'mesh>(
         Some(&mut observe),
         Some(&mut observe_solid),
         true,
+        50,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
+/// Opt in to at most 100 iterations for standalone finite-strain matching
+/// FSI with backward-Euler Stokes warm starts. Aggregate work admission and
+/// every existing physical acceptance check remain mandatory. Existing entry
+/// points retain their 50-iteration limit.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_step_warm_extended_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: impl for<'a> FnMut(IterationObservation<'a>) -> Result<()>,
+    mut observe_solid: impl FnMut(SolidTrialObservation) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        Some(&mut observe),
+        Some(&mut observe_solid),
+        true,
+        100,
         cancelled,
     )?;
     if history.is_some() {
@@ -1792,7 +1831,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<(Step<'body, 'mesh>, Option<ObjectiveResult<'i, 'm>>)> {
     let (raw, history) = trial_with_interface_core(
-        interface, old_fluid, old_solid, dt, inputs, options, observe, None, false, cancelled,
+        interface, old_fluid, old_solid, dt, inputs, options, observe, None, false, 50, cancelled,
     )?;
     Ok((raw.into(), history))
 }
@@ -1808,6 +1847,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     mut observe: Option<&mut IterationObserver<'_>>,
     mut observe_solid: Option<&mut SolidTrialObserver<'_>>,
     reuse_fluid_guess: bool,
+    maximum_iterations_allowed: usize,
     cancelled: impl Fn() -> bool,
 ) -> Result<(RawStep<S>, Option<ObjectiveResult<'i, 'm>>)> {
     if cancelled() {
@@ -1827,7 +1867,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     if !dt.is_finite()
         || dt <= 0.
         || options.maximum_iterations == 0
-        || options.maximum_iterations > 50
+        || options.maximum_iterations > maximum_iterations_allowed
         || !options.relaxation.is_finite()
         || options.relaxation <= 0.
         || options.relaxation > 1.

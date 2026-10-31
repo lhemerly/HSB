@@ -431,6 +431,98 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
                     .all(|(a, b)| (a - b).abs() < 1e-9)
             );
             assert!(warm.diagnostics().energy.balance_residual_j.abs() < 1e-10);
+            let extended_options = Options {
+                maximum_iterations: 80,
+                maximum_sparse_work: 100_000_000_000,
+                maximum_structural_cell_applications: 100_000_000_000,
+                maximum_harmonic_cell_applications: 100_000_000_000,
+                maximum_total_jacobian_subintervals: 100_000_000,
+                ..options
+            };
+            assert!(matches!(
+                tetra_p2_fsi::trial_hyperelastic_step_warm_inspected(
+                    &interface,
+                    &old_fluid,
+                    &old_solid,
+                    0.01,
+                    inputs(),
+                    extended_options,
+                    |_| Ok(()),
+                    |_| Ok(()),
+                    || false,
+                ),
+                Err(Error::InvalidInput("FSI options or timestep"))
+            ));
+            assert!(matches!(
+                tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                    &interface,
+                    &old_fluid,
+                    &old_solid,
+                    0.01,
+                    inputs(),
+                    Options {
+                        maximum_iterations: 101,
+                        ..extended_options
+                    },
+                    |_| Ok(()),
+                    |_| Ok(()),
+                    || false,
+                ),
+                Err(Error::InvalidInput("FSI options or timestep"))
+            ));
+            assert!(matches!(
+                tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                    &interface,
+                    &old_fluid,
+                    &old_solid,
+                    0.01,
+                    inputs(),
+                    Options {
+                        maximum_sparse_work: 1,
+                        ..extended_options
+                    },
+                    |_| Ok(()),
+                    |_| Ok(()),
+                    || false,
+                ),
+                Err(Error::ResourceLimit("FSI admitted work"))
+            ));
+            assert!(matches!(
+                tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                    &interface,
+                    &old_fluid,
+                    &old_solid,
+                    0.01,
+                    inputs(),
+                    extended_options,
+                    |_| Ok(()),
+                    |_| Ok(()),
+                    || true,
+                ),
+                Err(Error::Cancelled)
+            ));
+            let extended = tetra_p2_fsi::trial_hyperelastic_step_warm_extended_inspected(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                inputs(),
+                extended_options,
+                |_| Ok(()),
+                |_| Ok(()),
+                || false,
+            )
+            .unwrap();
+            assert!(
+                extended
+                    .solid()
+                    .displacement_m()
+                    .iter()
+                    .flatten()
+                    .zip(warm.solid().displacement_m().iter().flatten())
+                    .all(|(a, b)| (a - b).abs() < 1e-9)
+            );
+            assert!(extended.diagnostics().energy.balance_residual_j.abs() < 1e-10);
             let filtered = tetra_p2_fsi::trial_hyperelastic_step(
                 &interface,
                 &old_fluid,
