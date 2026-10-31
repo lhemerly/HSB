@@ -42,7 +42,7 @@ The upstream pressures reconstructed from its areas and Olufsen wall law within 
 
 The hardened comparison recomputed all upstream assertions from the raw files and reproduced the first comparison report byte-for-byte. Six integrity tests passed, including rejection of omitted upstream checks and modified native data and detection of a perturbed Heart pressure. The 40-cell Heart trajectory reproduced byte-for-byte. Solver package tests, formatting, lint and the Rust 1.88 example check passed. The [evidence record](evidence/svoned-bifurcation-rcr.json) contains the complete checks, source hashes, retained data hashes and model limitations.
 
-Separately, the previously pending broad `hemo-coupling` regression exited unsuccessfully because `objective_midpoint_cubic_pressure_comparison` required the unset `HEART_OBJECTIVE_MIDPOINT_CUBIC_TRACE` path; earlier tests in that invocation passed and later tests were not run. A targeted rerun with a new trace path is in progress. This unrelated setup failure is not counted as a pass or a failure of the bifurcation comparison.
+Separately, the previously pending broad `hemo-coupling` regression exited unsuccessfully because `objective_midpoint_cubic_pressure_comparison` required the unset `HEART_OBJECTIVE_MIDPOINT_CUBIC_TRACE` path; earlier tests in that invocation passed and later tests were not run. A later targeted rerun with a new trace path passed, and its trace audit passed, on the earlier solver build. The broad suite was not rerun to completion. This unrelated setup failure is not counted as a pass or a failure of the bifurcation comparison; its updated outcome is recorded in the [later evidence](evidence/svoned-bifurcation-advection.json).
 
 ## Reproduction
 

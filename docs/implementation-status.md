@@ -939,4 +939,8 @@ The [svOneDSolver aortic-bifurcation RCR comparison](svoned-bifurcation-rcr-plan
 
 The experimental [Olufsen tube-law intervention](svoned-bifurcation-olufsen-plan.md#observed-results) includes matching characteristics, flux, energy and checkpoint identity. Its 80-cell final-cycle maximum pressure difference decreases from 400.765 to 188.066 Pa; the new grid/time and network checks pass. A residual offset remains and does not decrease monotonically; patient and clinical validation remain open.
 
+The informed [bifurcation native refinement study](svoned-bifurcation-advection-plan.md#observed-results) finds that non-stabilized native time refinement reduces the Heart/native final-cycle pressure difference to 14.99 Pa at Heart 160 cells; the last native time-step difference is 11.08 Pa. Three stabilized controls terminate on negative area, and setting the native advective correction to 1.0 does not meet its improvement hypothesis. These results do not establish general or clinical accuracy.
+
+The previously interrupted broad coupling test run remains failed because a trace-path variable was unset and later tests were not reached. Its targeted cubic-pressure rerun subsequently passed with a trace audit on the earlier solver build; the complete broad suite has not been rerun.
+
 The default workspace all-target check now passes after declaring the required features for the SimVascular pipe-interface and tetrahedral backflow examples. The feature-enabled examples were checked separately; the initial failures are retained in the Olufsen intervention record.

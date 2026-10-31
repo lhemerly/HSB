@@ -54,7 +54,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args().collect();
     if !(4..=5).contains(&args.len()) {
         return Err(
-            "usage: svoned_bifurcation_rcr UPSTREAM_INPUT 20|40|80 0.125|0.25 [square|olufsen]"
+            "usage: svoned_bifurcation_rcr UPSTREAM_INPUT 20|40|80|160 0.125|0.25 [square|olufsen]"
                 .into(),
         );
     }
@@ -64,7 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         _ => return Err("unknown wall law".into()),
     };
     let cells: usize = args[2].parse()?;
-    if ![20, 40, 80].contains(&cells) {
+    if ![20, 40, 80, 160].contains(&cells) {
         return Err("unsupported grid".into());
     }
     let cfl: f64 = args[3].parse()?;

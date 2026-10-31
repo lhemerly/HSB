@@ -1,0 +1,11 @@
+--- a/Code/Source/cvOneDMaterialOlufsen.cxx
++++ b/Code/Source/cvOneDMaterialOlufsen.cxx
+@@ -123,7 +123,7 @@
+   else if( strcmp( what, "constant n") == 0)
+     return profile_exponent;
+   else if( strcmp( what, "delta") == 0)
+-    return delta;
++    return 0.0;
+   else if( strcmp( what, "N") == 0)
+     return N;
+   else{
