@@ -1,0 +1,122 @@
+{
+  "external_module_sha256": "d95df5599ad50a3862a8b344524c006506b9eb5558d4f47814895cc305310eae",
+  "fixture_sha256": "e7193b675f9d7ae490d7bffc98e89d2bf1d8b382fa86e1cd030b01bab1a14d1e",
+  "predeclared_checks": {
+    "conservation": true,
+    "finest_grid_fields_match_reference": true,
+    "reference_refinement": true,
+    "valve_constraints": true
+  },
+  "reference_max_errors": {
+    "flow_ab": 7.838818483207888e-11,
+    "flow_ba": 5.4362292445375715e-11,
+    "pressure_a": 3.352740307605018e-11,
+    "pressure_b": 2.5222046673434306e-11,
+    "volume_a": 1.2611023336717153e-11,
+    "volume_b": 1.2611023336717153e-11
+  },
+  "reference_script_sha256": "ccdcf83b4333d7be94b18a4d1c95fe6d37ecc52cb4bbe59b1aaf9a02392c18bb",
+  "reference_substeps_per_cycle": [
+    128000,
+    256000
+  ],
+  "runs": [
+    {
+      "intervals_per_cycle": 6400,
+      "max_errors_vs_reference": {
+        "flow_ab": 0.00016089116809722692,
+        "flow_ba": 8.408920461355773e-05,
+        "pressure_a": 3.8295055166504e-05,
+        "pressure_b": 5.60553333457392e-05,
+        "volume_a": 2.802766667331369e-05,
+        "volume_b": 2.80276666728696e-05
+      },
+      "max_volume_error": 1.3322676295501878e-14,
+      "output_sha256": "225bc6a5388300575626d058adba9a369688f649002232a06721064cf411fff5",
+      "rho_infty": 0.0,
+      "valve_in_out_max_error": 8.743006318923108e-16,
+      "valves": {
+        "ab": {
+          "maximum_endpoint_residual": 4.440892098500626e-16,
+          "maximum_stage_residual": 4.440892098500626e-16,
+          "worst_endpoint_time": 0.1503125,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        },
+        "ba": {
+          "maximum_endpoint_residual": 6.661338147750939e-16,
+          "maximum_stage_residual": 6.661338147750939e-16,
+          "worst_endpoint_time": 1.1490625,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        }
+      }
+    },
+    {
+      "intervals_per_cycle": 12800,
+      "max_errors_vs_reference": {
+        "flow_ab": 8.017028803114848e-05,
+        "flow_ba": 4.210608244858971e-05,
+        "pressure_a": 1.9084883650100082e-05,
+        "pressure_b": 2.8070045270167654e-05,
+        "volume_a": 1.4035022634972805e-05,
+        "volume_b": 1.4035022635083827e-05
+      },
+      "max_volume_error": 6.217248937900877e-15,
+      "output_sha256": "d296d88266860396e266f743d571446f7d70f370140e89cfa062316dc21eb342",
+      "rho_infty": 0.0,
+      "valve_in_out_max_error": 8.604228440844963e-16,
+      "valves": {
+        "ab": {
+          "maximum_endpoint_residual": 4.440892098500626e-16,
+          "maximum_stage_residual": 4.440892098500626e-16,
+          "worst_endpoint_time": 0.133671875,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        },
+        "ba": {
+          "maximum_endpoint_residual": 6.661338147750939e-16,
+          "maximum_stage_residual": 6.661338147750939e-16,
+          "worst_endpoint_time": 1.121015625,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        }
+      }
+    },
+    {
+      "intervals_per_cycle": 25600,
+      "max_errors_vs_reference": {
+        "flow_ab": 4.0008141660760176e-05,
+        "flow_ba": 2.1071520369786434e-05,
+        "pressure_a": 9.52475565729749e-06,
+        "pressure_b": 1.4047595624955278e-05,
+        "volume_a": 7.023797812699684e-06,
+        "volume_b": 7.023797812366617e-06
+      },
+      "max_volume_error": 8.881784197001252e-15,
+      "output_sha256": "78fde4f636913a73a7d47b77c9343f5c563876d55ea0a3e8a9c235ff06d33797",
+      "rho_infty": 0.0,
+      "valve_in_out_max_error": 8.604228440844963e-16,
+      "valves": {
+        "ab": {
+          "maximum_endpoint_residual": 4.440892098500626e-16,
+          "maximum_stage_residual": 4.440892098500626e-16,
+          "worst_endpoint_time": 0.1357421875,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        },
+        "ba": {
+          "maximum_endpoint_residual": 6.661338147750939e-16,
+          "maximum_stage_residual": 6.661338147750939e-16,
+          "worst_endpoint_time": 0.1734765625,
+          "wrong_direction_count": 0,
+          "wrong_direction_first_times": []
+        }
+      }
+    }
+  ],
+  "schema": "heart-svzerod-valve-control-refinement-v1",
+  "scope": "endpoint-stage refinement on one synthetic circuit, not clinical validation",
+  "script_sha256": "0605a703874566ee23ceb889b30f1880920f5d2a13d809e8a3d7a755edbc7740",
+  "stage_script_sha256": "21b5dce9b4fe9373de65877b1471222bbc9845f0a3c46569982c57a3a9eee124"
+}

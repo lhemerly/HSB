@@ -68,6 +68,9 @@ external solver result in this environment.
 A custom [two-chamber valve comparison](svzerod-chamber-valve-plan.md#observed-comparison)
 against svZeroDSolver failed its external flow-error gate, although Heart and
 the independently refined one-state reference agreed on this synthetic case.
+A [stage diagnostic and finer control](svzerod-valve-stage-plan.md#extended-refinement-result)
+characterized the default endpoint discrepancy; the finer control passed its
+separate declared check without reversing the original failure.
 
 The later five-step pipe experiment passed the first step's solid, interface,
 flux and momentum checks. Its solver accepted a second step, but the independent
