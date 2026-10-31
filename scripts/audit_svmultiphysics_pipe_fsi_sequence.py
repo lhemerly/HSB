@@ -28,6 +28,10 @@ def main():
     fluid_mode = manifest.get('fluid_mode', 'stokes')
     if fluid_mode not in ('stokes', 'nonlinear'):
         raise ValueError('invalid sequence fluid mode')
+    has_backflow = 'backflow_coefficient' in manifest or 'backflow_boundary_tag' in manifest
+    if has_backflow and (fluid_mode != 'nonlinear' or manifest.get('backflow_coefficient') != 0.2
+                         or manifest.get('backflow_boundary_tag') != 'start'):
+        raise ValueError('invalid sequence backflow configuration')
     args.new_audit_directory.mkdir(exist_ok=False)
     auditor = Path(__file__).with_name('audit_svmultiphysics_pipe_fsi_probe.py')
     previous = None
@@ -47,6 +51,10 @@ def main():
             raise ValueError('step audit result mismatch')
         if record.get('fluid_mode', 'stokes') != fluid_mode:
             raise ValueError('step and manifest fluid modes differ')
+        if has_backflow != ('backflow_coefficient' in record):
+            raise ValueError('step and manifest backflow modes differ')
+        if has_backflow and (record['backflow_coefficient'] != 0.2 or record.get('backflow_boundary_tag') != 'start'):
+            raise ValueError('step and manifest backflow configuration differs')
         if previous is not None and record.get('previous_trace_sha256') != digest(previous):
             raise ValueError('previous trace digest mismatch')
         reports.append({'step':index, 'trace_sha256':trace_hash, 'audit_sha256':digest(audit)})
@@ -57,6 +65,9 @@ def main():
                'physical_units_verified':False, 'external_solver_comparison':False, 'clinical_validation':False}
     if fluid_mode == 'nonlinear':
         summary['fluid_mode'] = fluid_mode
+    if has_backflow:
+        summary['backflow_coefficient'] = 0.2
+        summary['backflow_boundary_tag'] = 'start'
     with (args.new_audit_directory / 'summary.json').open('x') as out:
         json.dump(summary, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')

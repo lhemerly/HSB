@@ -6,6 +6,7 @@ import numpy as np
 
 from audit_svmultiphysics_pipe_fsi_momentum import assemble_volume, boundaries, endpoint_mesh_velocity, velocity_nodes
 from audit_tetra_p2_reaction import integrate
+from audit_tetra_p2_backflow import backflow_load
 
 
 class MomentumAuditTest(unittest.TestCase):
@@ -46,6 +47,33 @@ class MomentumAuditTest(unittest.TestCase):
         tags['start'][0].reverse()
         with self.assertRaisesRegex(ValueError, 'orientation'):
             boundaries(self.points, self.cells, self.edges, tags, np.zeros((10, 3)), np.zeros((10, 3)))
+
+    def test_ale_backflow_face_force_and_selection(self):
+        tags = {'start':[[0, 2, 1]], 'end':[[1, 2, 3]], 'interface':[[0, 1, 3], [0, 3, 2]]}
+        base, base_scale = np.zeros((10, 3)), np.zeros((10, 3))
+        boundaries(self.points, self.cells, self.edges, tags, base, base_scale)
+        velocity = np.tile([0., 0., 2.], (10, 1))
+        mesh = np.tile([0., 0., 0.5], (10, 1))
+        residual, scale = np.zeros((10, 3)), np.zeros((10, 3))
+        boundaries(self.points, self.cells, self.edges, tags, residual, scale,
+                   backflow_faces=[0], velocity=velocity, mesh_velocity=mesh, order=5)
+        # Relative normal inflow is 1.5; beta*rho*inflow*relative = 0.45.
+        self.assertAlmostEqual(float((residual-base)[:, 2].sum()), 0.225, places=10)
+        with self.assertRaisesRegex(ValueError, 'start boundary'):
+            boundaries(self.points, self.cells, self.edges, tags, np.zeros((10,3)), np.zeros((10,3)),
+                       backflow_faces=[1], velocity=velocity, mesh_velocity=mesh)
+        # Nonconstant face fields exercise the same term through an existing
+        # independently written backflow quadrature implementation.
+        velocity = self.u.copy()
+        mesh = self.mesh.copy()
+        residual = np.zeros((10, 3))
+        boundaries(self.points, self.cells, self.edges, tags, residual, np.zeros((10, 3)),
+                   backflow_faces=[0], velocity=velocity, mesh_velocity=mesh, order=5)
+        reference_data = {'cells':self.cells, 'cell_nodes':self.nodes,
+                          'mesh_velocity':mesh, 'rho':1., 'backflow_coefficient':0.2,
+                          'backflow_faces':[0], 'boundary_faces':[{'vertices':[0,2,1],
+                          'normal':[0.,0.,-1.], 'area':0.5}]}
+        np.testing.assert_allclose(residual-base, backflow_load(reference_data, velocity, 5), rtol=1e-10, atol=1e-10)
 
     def test_invalid_cell_is_rejected(self):
         points = self.points.copy()

@@ -24,8 +24,9 @@ def main():
             or d.get('dt') != 1e-4 or d.get('density') != 1.0
             or d.get('young_modulus') != 1e7 or d.get('poisson_ratio') != 0.3):
         raise ValueError('unexpected probe configuration or incomplete trace')
-    nonlinear = d.get('coupling_method') == 'multisecant_nonlinear_80'
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_nonlinear_80': 80}.get(d.get('coupling_method'))
+    backflow = d.get('coupling_method') == 'multisecant_backflow_80'
+    nonlinear = d.get('coupling_method') in ('multisecant_nonlinear_80', 'multisecant_backflow_80')
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
     if nonlinear:
@@ -40,6 +41,15 @@ def main():
             raise ValueError('unexpected nonlinear fluid configuration')
     elif d.get('fluid_mode', 'stokes') != 'stokes':
         raise ValueError('unexpected fluid mode')
+    if backflow:
+        faces = d.get('backflow_faces')
+        if (d.get('backflow_coefficient') != 0.2 or d.get('backflow_boundary_tag') != 'start'
+                or not isinstance(faces, list) or not faces or d.get('backflow_face_count') != len(faces)
+                or any(type(face) is not int or face < 0 for face in faces)
+                or faces != sorted(set(faces))):
+            raise ValueError('unexpected backflow configuration')
+    elif any(key in d for key in ('backflow_coefficient', 'backflow_boundary_tag', 'backflow_face_count', 'backflow_faces')):
+        raise ValueError('unexpected backflow metadata')
     step_index = d.get('step_index', 1)
     if type(step_index) is not int or not 1 <= step_index <= 5:
         raise ValueError('invalid sequence step')
@@ -98,7 +108,8 @@ def main():
                     'fluid_reference_points', 'fluid_mode', 'nonlinear_maximum_solves',
                     'nonlinear_absolute_defect', 'nonlinear_relative_defect', 'maximum_sparse_work',
                     'maximum_structural_cell_applications', 'maximum_harmonic_cell_applications',
-                    'maximum_total_jacobian_subintervals'):
+                    'maximum_total_jacobian_subintervals', 'backflow_coefficient', 'backflow_boundary_tag',
+                    'backflow_face_count', 'backflow_faces'):
             if previous.get(key) != d.get(key):
                 raise ValueError('previous trace configuration mismatch')
         old = tuple(vector(d[name], (n, 3)) for name in old_names)
@@ -209,6 +220,9 @@ def main():
         report['nonlinear_solve_count'] = solves
         report['reported_nonlinear_defect'] = defect
         report['reported_nonlinear_scale'] = scale
+    if backflow:
+        report['backflow_coefficient'] = 0.2
+        report['backflow_boundary_tag'] = 'start'
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')

@@ -10,6 +10,7 @@ import numpy as np
 
 from audit_svmultiphysics_pipe_tetra import read_output
 from audit_tetra_oseen_volume import quadrature
+from audit_tetra_p2_duct import face_rule
 
 EDGES = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
 
@@ -74,7 +75,8 @@ def assemble_volume(points, cells, nodes, velocity, old_velocity, mesh_velocity,
     return residual, scale, weak
 
 
-def boundaries(points, cells, edges, tags, residual, scale):
+def boundaries(points, cells, edges, tags, residual, scale, *, backflow_faces=None,
+               velocity=None, mesh_velocity=None, order=4):
     counts, opposite = Counter(), {}
     for a, b, c, d in cells:
         for face, other in (((a, b, c), d), ((a, b, d), c), ((a, c, d), b), ((b, c, d), a)):
@@ -84,6 +86,14 @@ def boundaries(points, cells, edges, tags, residual, scale):
     if any(n not in (1, 2) for n in counts.values()) or set(tags) != {'start', 'end', 'interface'}:
         raise ValueError('invalid mesh boundary or tags')
     boundary = {face for face, n in counts.items() if n == 1}
+    if backflow_faces is not None:
+        start = {tuple(sorted(face)) for face in tags['start']}
+        expected = [index for index, face in enumerate(sorted(boundary)) if face in start]
+        if backflow_faces != expected:
+            raise ValueError('backflow faces do not match start boundary')
+        if velocity is None or mesh_velocity is None:
+            raise ValueError('missing backflow velocity fields')
+        shape, weights = face_rule(order)
     seen, fixed = set(), set()
     for name, faces in tags.items():
         for face in faces:
@@ -107,6 +117,15 @@ def boundaries(points, cells, edges, tags, residual, scale):
                 for node in edge_nodes:
                     residual[node] += load
                     scale[node] += np.abs(load)
+                if name == 'start' and backflow_faces is not None:
+                    area = np.linalg.norm(area_normal)
+                    normal = area_normal / area
+                    indices = [a, b, c, *edge_nodes]
+                    relative = shape @ (velocity[indices] - mesh_velocity[indices])
+                    gamma = 0.2 * np.maximum(-(relative @ normal), 0.)
+                    contribution = area * (shape.T @ (weights[:, None] * gamma[:, None] * relative))
+                    residual[indices] += contribution
+                    scale[indices] += np.abs(contribution)
     if seen != boundary or not fixed:
         raise ValueError('boundary tags do not cover the mesh')
     return fixed
@@ -160,6 +179,7 @@ def audit(reference, cells, tags, data):
         old_velocity = np.zeros((nv, 3))
         pressure = field(step['pressure'], (n,))
         dt, mode, recorded = step['dt'], 'stokes', None
+        backflow_faces = None
     else:
         if (data.get('schema') != 'heart-svmultiphysics-pipe-fsi-probe-v1'
                 or data.get('completed') is not True or type(data.get('step_index')) is not int
@@ -174,6 +194,17 @@ def audit(reference, cells, tags, data):
         pressure = field(data['fluid_pressure'], (n,))
         recorded = field(data['stage_reaction'], (nv, 3))
         dt, mode = data['dt'], data.get('fluid_mode', 'stokes')
+        if data.get('coupling_method') == 'multisecant_backflow_80':
+            if (mode != 'nonlinear' or data.get('backflow_coefficient') != 0.2
+                    or data.get('backflow_boundary_tag') != 'start'
+                    or data.get('backflow_face_count') != len(tags['start'])
+                    or not isinstance(data.get('backflow_faces'), list)):
+                raise ValueError('unexpected backflow configuration')
+            backflow_faces = data['backflow_faces']
+        elif any(key in data for key in ('backflow_coefficient','backflow_boundary_tag','backflow_face_count','backflow_faces')):
+            raise ValueError('unexpected backflow metadata')
+        else:
+            backflow_faces = None
     if (data.get('physical_units_verified') is not False or data.get('external_solver_comparison') is not False
             or dt != 1e-4 or mode not in ('stokes', 'nonlinear')):
         raise ValueError('unexpected scope, timestep or fluid mode')
@@ -186,7 +217,8 @@ def audit(reference, cells, tags, data):
     for order in (4, 5):
         momentum, scale, weak = assemble_volume(points, cells, nodes, velocity, old_velocity,
                                                 mesh_velocity, pressure, 1., 0.04, dt, mode, order)
-        fixed = boundaries(points, cells, edges, tags, momentum, scale)
+        fixed = boundaries(points, cells, edges, tags, momentum, scale, backflow_faces=backflow_faces,
+                           velocity=velocity, mesh_velocity=mesh_velocity, order=order)
         results.append((momentum, scale, weak, fixed))
     low, high = results
     if low[3] != high[3]:
@@ -207,12 +239,16 @@ def audit(reference, cells, tags, data):
         raise ValueError('independent momentum or quadrature gate failed')
     if fixed_wall and abs(continuity-step['maximum_weak_divergence']) > 1e-12:
         raise ValueError('reported continuity diagnostic mismatch')
-    return {'checks_passed':True, 'mode':mode, 'coupled_fsi':not fixed_wall,
+    result = {'checks_passed':True, 'mode':mode, 'coupled_fsi':not fixed_wall,
             'relative_free_momentum_residual':relative_free, 'relative_quadrature_difference':quadrature_error,
             'maximum_weak_divergence':continuity, 'weak_quadrature_difference':weak_quadrature_error,
             'maximum_boundary_velocity_error':boundary_error,
             'relative_recorded_reaction_difference':reaction_error,
             'scope':'Independent P2 momentum and P1 continuity integration with fixed numerical pipe parameters; not cross-solver or clinical validation.'}
+    if backflow_faces is not None:
+        result['backflow_coefficient'] = 0.2
+        result['backflow_boundary_tag'] = 'start'
+    return result
 
 
 def main():

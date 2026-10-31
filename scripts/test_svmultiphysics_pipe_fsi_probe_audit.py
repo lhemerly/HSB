@@ -20,6 +20,13 @@ def nonlinear_trace(data):
     return data
 
 
+def backflow_trace(data):
+    nonlinear_trace(data)
+    data.update(coupling_method='multisecant_backflow_80', backflow_coefficient=0.2,
+                backflow_boundary_tag='start', backflow_face_count=2, backflow_faces=[0, 1])
+    return data
+
+
 def main():
     edges = {(0, 1): 4, (0, 2): 5, (0, 3): 6, (1, 2): 7, (1, 3): 8, (2, 3): 9}
     faces = []
@@ -105,6 +112,20 @@ def main():
             if (result.returncode == 0) != (name == 'valid'):
                 raise RuntimeError('nonlinear '+name+': '+result.stderr)
             print('nonlinear_'+name+(' accepted' if name == 'valid' else ' rejected'))
+        for name in ('valid', 'wrong_coefficient', 'wrong_tag', 'duplicate_face', 'wrong_count', 'missing_faces'):
+            data = backflow_trace(copy.deepcopy(trace))
+            if name == 'wrong_coefficient': data['backflow_coefficient'] = 0.3
+            if name == 'wrong_tag': data['backflow_boundary_tag'] = 'end'
+            if name == 'duplicate_face': data['backflow_faces'] = [0, 0]
+            if name == 'wrong_count': data['backflow_face_count'] = 3
+            if name == 'missing_faces': del data['backflow_faces']
+            path = directory/('backflow-'+name+'.json')
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(auditor), str(path), str(directory/('backflow-'+name+'-audit.json'))],
+                                    capture_output=True, text=True, check=False)
+            if (result.returncode == 0) != (name == 'valid'):
+                raise RuntimeError('backflow '+name+': '+result.stderr)
+            print('backflow_'+name+(' accepted' if name == 'valid' else ' rejected'))
         previous_path = directory / 'sequence-previous.json'
         previous = copy.deepcopy(trace)
         previous['step_index'] = 1
@@ -219,6 +240,28 @@ def main():
             raise RuntimeError('manifest fluid mode mismatch accepted')
         print('nonlinear_manifest_mismatch rejected')
         manifest['fluid_mode'] = 'nonlinear'
+        manifest_path.write_text(json.dumps(manifest))
+        for index in range(1, 6):
+            path = sequence_directory/f'step-{index:03}.json'
+            path.write_text(json.dumps(backflow_trace(json.loads(path.read_text()))))
+        manifest.update(backflow_coefficient=0.2, backflow_boundary_tag='start')
+        manifest_path.write_text(json.dumps(manifest))
+        backflow_dir = directory/'backflow-sequence-audit-valid'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(backflow_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode != 0 or json.loads((backflow_dir/'summary.json').read_text()).get('backflow_coefficient') != 0.2:
+            raise RuntimeError('backflow five-step sequence: '+result.stderr)
+        print('backflow_five_step_sequence accepted')
+        del manifest['backflow_coefficient']
+        del manifest['backflow_boundary_tag']
+        manifest_path.write_text(json.dumps(manifest))
+        mismatch_dir = directory/'backflow-sequence-audit-mismatch'
+        result = subprocess.run([sys.executable, str(sequence_auditor), str(sequence_directory), str(mismatch_dir)],
+                                capture_output=True, text=True, check=False)
+        if result.returncode == 0 or (mismatch_dir/'summary.json').exists():
+            raise RuntimeError('manifest backflow mismatch accepted')
+        print('backflow_manifest_mismatch rejected')
+        manifest.update(backflow_coefficient=0.2, backflow_boundary_tag='start')
         manifest_path.write_text(json.dumps(manifest))
         broken = sequence_directory/'step-004.json'
         data = json.loads(broken.read_text())
