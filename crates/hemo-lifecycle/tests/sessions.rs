@@ -519,6 +519,7 @@ fn projection_uses_only_current_revision_and_labels_sampled_window_means() {
 #[test]
 fn comparison_retention_admission_and_projection_keep_both_cases_separate() {
     use hemo_core::boundary::FlowRestriction;
+    use hemo_dataset::comparison::PairJournal;
     use hemo_geom::extraction::{CenterlineOptions, VoronoiCenterlines};
     use hemo_intervene::{
         CpuDeformer,
@@ -609,6 +610,24 @@ fn comparison_retention_admission_and_projection_keep_both_cases_separate() {
             assert!(!text.contains(&private.to_string()));
         }
     }
+    let base_id = cases.baseline.id();
+    let candidate_id = cases.candidate.id();
+    let pair = cases.into_pair().unwrap();
+    let directory = tempfile::tempdir().unwrap();
+    let private = directory.path().join("private");
+    let public = directory.path().join("public");
+    let journal = hemo_dataset::comparison::FilePairJournal::open(&private).unwrap();
+    let dataset = FileDataset::open(&public).unwrap();
+    let receipt = hemo_dataset::comparison::publish_pair(&journal, &dataset, &pair).unwrap();
+    assert_eq!(receipt.baseline.case_id, base_id);
+    assert_eq!(receipt.candidate.case_id, candidate_id);
+    drop(journal);
+    let journal = hemo_dataset::comparison::FilePairJournal::open(&private).unwrap();
+    assert_eq!(
+        hemo_dataset::comparison::recover_pair(&journal, &dataset, pair.id()).unwrap(),
+        receipt
+    );
+    assert_eq!(journal.list(None, 10).unwrap(), vec![pair.id()]);
     result.window_start_s = -1.0;
     assert!(matches!(
         projection::project_comparison(&result, context()),

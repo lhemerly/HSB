@@ -1,6 +1,7 @@
 //! De-identified individual scientific cases, isolated from raw ingestion and
 //! session state. Only the fixed public schema can cross the persistence port.
 pub mod checkpoint;
+pub mod comparison;
 pub mod policy;
 pub mod record;
 pub mod store;

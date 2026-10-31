@@ -11,7 +11,7 @@ repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
-An experimental native [repair comparison](repair-comparisons.md) runs isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions and retains their sampled terminal outcomes. Retention admission and separate de-identified scenario projections are implemented; durable paired retention, managed lifecycle integration and broader validation remain open.
+An experimental native [repair comparison](repair-comparisons.md) runs isolated baseline and intervention 0D/1D scenarios from the same configured initial conditions and retains their sampled terminal outcomes. Retention admission, separate de-identified scenario projections and a [private pair journal](comparison-journal.md) are implemented; managed lifecycle integration, automatic recovery and broader validation remain open.
 
 The experimental [objective midpoint FSI path](objective-midpoint-stage.md)
 now advances standalone and bounded multi-step circulation runs while retaining

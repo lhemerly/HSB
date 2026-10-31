@@ -316,7 +316,7 @@ impl DatasetRepository for FileDataset {
     }
 }
 
-struct TemporaryPath(PathBuf);
+pub(crate) struct TemporaryPath(pub(crate) PathBuf);
 impl Drop for TemporaryPath {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.0);

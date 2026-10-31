@@ -131,6 +131,16 @@ pub struct ComparisonCases {
     pub baseline: DeidentifiedCase,
     pub candidate: DeidentifiedCase,
 }
+impl ComparisonCases {
+    /// Assign one fresh private pair identity to the two existing case IDs.
+    /// The caller must keep this value for idempotent publication retries.
+    pub fn into_pair(
+        self,
+    ) -> std::result::Result<hemo_dataset::comparison::DeidentifiedPair, hemo_dataset::StoreError>
+    {
+        hemo_dataset::comparison::DeidentifiedPair::new(self.baseline, self.candidate)
+    }
+}
 
 /// Project both scenario results using the same disclosure and generalization
 /// rules as a session. Checks are structural; callers must own the fresh result
