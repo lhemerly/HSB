@@ -20,8 +20,9 @@ separate standalone replay. It checks transferred force, interface velocity,
 pressure and volume limits, cancellation, work admission, incompatible
 operators and the unsupported midpoint mode. This is not an upstream solver
 comparison, mesh or timestep convergence study, or clinical validation.
-Managed multistep objective circulation runs, retry accounting and checkpoints
-remain open for finite strain.
+[Managed multistep runs](hyperelastic-objective-run.md) retain objective
+history and support bounded continuation and retry accounting. Finite-strain
+objective midpoint and run checkpoints remain open.
 
 ```sh
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \

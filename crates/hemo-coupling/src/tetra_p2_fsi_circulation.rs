@@ -7,6 +7,7 @@
 pub mod checkpoint;
 mod hyperelastic;
 mod hyperelastic_mortar_run;
+mod hyperelastic_objective_run;
 mod hyperelastic_run;
 mod midpoint_run;
 mod objective_run;
@@ -24,6 +25,13 @@ pub use hyperelastic_mortar_run::{
     attempt_continue_hyperelastic_mortar, attempt_continue_hyperelastic_mortar_observed,
     continue_hyperelastic_mortar_run, continue_hyperelastic_mortar_run_observed,
     run_hyperelastic_mortar, run_hyperelastic_mortar_observed,
+};
+pub use hyperelastic_objective_run::{
+    HyperelasticObjectiveContinuationAttempt, HyperelasticObjectiveContinuationObserved,
+    HyperelasticObjectiveRun, attempt_continue_hyperelastic_objective,
+    attempt_continue_hyperelastic_objective_observed, continue_hyperelastic_objective_run,
+    continue_hyperelastic_objective_run_observed, run_hyperelastic_objective,
+    run_hyperelastic_objective_observed,
 };
 pub use hyperelastic_run::{
     HyperelasticContinuationAttempt, HyperelasticRun, attempt_continue_hyperelastic,

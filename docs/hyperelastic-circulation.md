@@ -29,8 +29,9 @@ A separate [matching-interface checkpoint](hyperelastic-circulation-checkpoint.m
 retains coupled state, run history and retry reservations. A separate
 [fixed-reference mortar path](hyperelastic-mortar-circulation.md) supports
 nonmatching meshes, bounded runs, owned retries and checkpoints. A separate
-[objective-interface trial](hyperelastic-objective-circulation.md) retains
-history across steps; managed objective runs remain open. This research path is
+[objective-interface run](hyperelastic-objective-run.md) retains history
+across steps and supports bounded continuation and retries; finite-strain
+objective midpoint and checkpoints remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed

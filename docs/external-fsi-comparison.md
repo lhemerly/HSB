@@ -13,8 +13,9 @@ It supports small-strain dynamics and a newer [finite-strain
 matching-interface path](hyperelastic-matching-fsi.md), including a
 [circulation link with bounded runs and owned retries](hyperelastic-circulation.md).
 Finite-strain matching and fixed-reference mortar circulation runs support
-checkpoints; a separate objective-interface trial retains history. Managed
-finite-strain objective runs remain open.
+checkpoints; [objective-interface runs](hyperelastic-objective-run.md) retain
+history and support bounded continuation and retries. Objective checkpoints
+and finite-strain objective midpoint remain open.
 Those differences are design choices to evaluate, not proof that either
 implementation solves the other's problem.
 svMultiPhysics also has a
@@ -107,3 +108,23 @@ passed solid, interface, flux and momentum checks but failed the independent
 row-wise continuity check. These are not svMultiPhysics or preCICE executions,
 matched-field comparisons, or evidence that the source units and model
 formulations match.
+
+## Next comparison to test
+
+A useful partitioned-coupling follow-up is to add an opt-in, bounded
+cross-step history experiment inspired by preCICE's IQN-ILS configuration.
+First test history reuse and filtering on a small fixed-point problem with a
+known solution, including rejection, incompatible interface changes and
+bounded memory. Then compare it against the existing current-step multisecant
+method on the same continuity-gated pipe configuration, with identical initial
+states, fluid tolerances, coupling limits and work budgets. Record coupling
+iterations, participant work and all independent checks for every accepted
+step; preserve any failures. A smaller iteration count alone would not establish
+that the solution is accurate or that the implementation matches preCICE.
+
+In parallel, establish the upstream pipe's units, pressure gauge, constitutive
+parameters and boundary conditions, and account for the hexahedral versus
+tetrahedral meshes, fluid model, mesh motion and time integrators. Only then
+can a matched field comparison or refinement study support a cross-solver
+claim. The reference output already retrieved is useful for preparation, not a
+substitute for matching those assumptions.
