@@ -135,15 +135,25 @@ fn standalone_host_runs_and_retains_a_managed_comparison() {
     let baseline = Uuid::parse_str(page["baseline_case_id"].as_str().unwrap()).unwrap();
     let candidate = Uuid::parse_str(page["candidate_case_id"].as_str().unwrap()).unwrap();
     assert_ne!(baseline, candidate);
-    let released = call(
+    let frame = call(
         &mut host,
         &rx,
         7,
+        "get_repair_comparison_frame",
+        json!({"twin_id":id,"pair_id":pair,"scenario":"candidate","frame_index":0,"section":"branches","limit":1}),
+    );
+    assert_eq!(frame["pair_id"], pair.to_string());
+    assert_eq!(frame["scenario"], "candidate");
+    assert_eq!(frame["branches"].as_array().unwrap().len(), 1);
+    let released = call(
+        &mut host,
+        &rx,
+        8,
         "release_repair_comparison_result",
         json!({"twin_id":id,"pair_id":pair}),
     );
     assert_eq!(released["state"], "idle");
-    let closed = call(&mut host, &rx, 8, "destroy_twin", json!({"twin_id":id}));
+    let closed = call(&mut host, &rx, 9, "destroy_twin", json!({"twin_id":id}));
     assert_eq!(closed["state"]["kind"], "published");
     drop(host.0.stdin.take());
     let until = Instant::now() + Duration::from_secs(20);

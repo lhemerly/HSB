@@ -33,6 +33,7 @@ endpoints! {
     ComparisonStatus => (GET, "/v1/twins/{id}/comparison", true),
     ComparisonCancel => (DELETE, "/v1/twins/{id}/comparison", true),
     ComparisonResult => (GET, "/v1/twins/{id}/comparison/result", true),
+    ComparisonFrames => (GET, "/v1/twins/{id}/comparison/frames", true),
     ComparisonRetry => (POST, "/v1/twins/{id}/comparison/retry", true),
     ComparisonRelease => (POST, "/v1/twins/{id}/comparison/release", true),
     Cancel => (DELETE, "/v1/twins/{id}/simulation", true),

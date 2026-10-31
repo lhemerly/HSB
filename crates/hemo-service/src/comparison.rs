@@ -4,7 +4,7 @@ use hemo_intervene::revision::TerminalId;
 use hemo_lifecycle::{ManagedComparisonOutcome, ManagedComparisonStatus};
 use hemo_twin_state::{comparison::ComparisonResult, twin::SimulationResult};
 use schemars::JsonSchema;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 #[derive(Serialize, JsonSchema)]
@@ -143,6 +143,147 @@ impl ComparisonPage {
             offset,
             next_offset: (end < total).then_some(end),
             terminals,
+        })
+    }
+}
+
+/// Each frame is pageable by branch or circuit compartment. This avoids
+/// allocating an entire large frame merely to serialize a small page.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ComparisonScenario {
+    Baseline,
+    Candidate,
+}
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum FrameSection {
+    Branches,
+    Compartments,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FramePageError {
+    FrameIndex,
+    Offset,
+    Limit,
+    CircuitShape,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct CompartmentRecord {
+    pub compartment_index: usize,
+    pub pressure_pa: f64,
+    pub volume_m3: f64,
+}
+#[derive(Serialize, JsonSchema)]
+pub struct ComparisonFramePage {
+    pub pair_id: Uuid,
+    pub scenario: ComparisonScenario,
+    pub source_twin_id: Uuid,
+    pub source_revision_id: Uuid,
+    pub source_generation: u64,
+    pub run_id: Uuid,
+    pub scenario_revision_id: Uuid,
+    pub frame_count: usize,
+    pub frame_index: usize,
+    pub time_seconds: f64,
+    pub branch_count: usize,
+    pub compartment_count: usize,
+    pub total_circulation_volume_m3: Option<f64>,
+    pub section: FrameSection,
+    pub offset: usize,
+    pub next_offset: Option<usize>,
+    pub branches: Vec<crate::records::BranchFrame>,
+    pub compartments: Vec<CompartmentRecord>,
+}
+impl ComparisonFramePage {
+    /// Construct a page of at most 100 records from one verified pair's frame.
+    pub fn new(
+        result: &ComparisonResult,
+        receipt: &PublishedPairReceipt,
+        scenario: ComparisonScenario,
+        frame_index: usize,
+        section: FrameSection,
+        offset: usize,
+        limit: usize,
+    ) -> Result<Self, FramePageError> {
+        if !(1..=100).contains(&limit) {
+            return Err(FramePageError::Limit);
+        }
+        let run = match scenario {
+            ComparisonScenario::Baseline => &result.baseline,
+            ComparisonScenario::Candidate => &result.candidate,
+        };
+        let frame = run
+            .frames
+            .get(frame_index)
+            .ok_or(FramePageError::FrameIndex)?;
+        let compartment_count = match &frame.circuit {
+            Some(c) if c.pressures.len() != c.volumes.len() => {
+                return Err(FramePageError::CircuitShape);
+            }
+            Some(c) => c.pressures.len(),
+            None => 0,
+        };
+        let total = match section {
+            FrameSection::Branches => frame.branches.len(),
+            FrameSection::Compartments => compartment_count,
+        };
+        if offset > total {
+            return Err(FramePageError::Offset);
+        }
+        let end = offset.saturating_add(limit).min(total);
+        let mut branches = Vec::new();
+        let mut compartments = Vec::new();
+        match section {
+            FrameSection::Branches => {
+                branches = frame.branches[offset..end]
+                    .iter()
+                    .map(|b| crate::records::BranchFrame {
+                        branch_id: b.branch_id,
+                        inlet_pressure_pa: b.inlet_pressure.value,
+                        outlet_pressure_pa: b.outlet_pressure.value,
+                        inlet_flow_m3_s: b.inlet_flow.value,
+                        outlet_flow_m3_s: b.outlet_flow.value,
+                        lumen_volume_m3: b.lumen_volume.value,
+                    })
+                    .collect();
+            }
+            FrameSection::Compartments => {
+                if let Some(c) = &frame.circuit {
+                    compartments = (offset..end)
+                        .map(|i| CompartmentRecord {
+                            compartment_index: i,
+                            pressure_pa: c.pressures[i].value,
+                            volume_m3: c.volumes[i].value,
+                        })
+                        .collect();
+                }
+            }
+        }
+        Ok(Self {
+            pair_id: receipt.pair.pair_id,
+            scenario,
+            source_twin_id: result.source_twin.as_uuid(),
+            source_revision_id: result.source_revision.as_uuid(),
+            source_generation: result.source_generation,
+            run_id: run.run_id,
+            scenario_revision_id: run.anatomy_revision.as_uuid(),
+            frame_count: run.frames.len(),
+            frame_index,
+            time_seconds: frame.time_seconds,
+            branch_count: frame.branches.len(),
+            compartment_count,
+            total_circulation_volume_m3: frame
+                .circuit
+                .as_ref()
+                .map(|c| c.total_circulation_volume.value),
+            section,
+            offset,
+            next_offset: (end < total).then_some(end),
+            branches,
+            compartments,
         })
     }
 }

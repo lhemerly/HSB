@@ -3,7 +3,7 @@
 use crate::comparison::{ComparisonInput, ComparisonPolicy, PairInput};
 use crate::{ApiOptions, inputs::*, outputs::*, routes::Endpoint};
 use hemo_dataset::policy::{self, POLICY_VERSION};
-use hemo_service::comparison::{ComparisonPage, ComparisonState};
+use hemo_service::comparison::{ComparisonFramePage, ComparisonPage, ComparisonState};
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
 
@@ -66,6 +66,7 @@ fn schemas() -> Map<String, Value> {
     register::<ComparisonPolicy>(&mut output);
     register::<ComparisonState>(&mut output);
     register::<ComparisonPage>(&mut output);
+    register::<ComparisonFramePage>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
     register::<hemo_research::wire::ServiceSensitivityResponse>(&mut output);
@@ -198,9 +199,16 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::ComparisonResult => (
             "getRepairComparisonResult",
             "Page a retained comparison result",
-            "Read-only access to terminal means and per-scenario volume diagnostics for the exact published pair; no storage retry occurs. Full scenario frame traces are native-only. offset may equal total_terminals. Each page is capped by the host export limit. Terminal means use the sampled time window, not necessarily a cardiac cycle.",
+            "Read-only access to terminal means and per-scenario volume diagnostics for the exact published pair; no storage retry occurs. offset may equal total_terminals. Each page is capped by the host export limit. Terminal means use the sampled time window, not necessarily a cardiac cycle.",
             "200",
             reference("ComparisonPage"),
+        ),
+        Endpoint::ComparisonFrames => (
+            "getRepairComparisonFrames",
+            "Page a comparison scenario frame",
+            "Read the exact published pair's selected baseline or candidate frame. Page branch records or circuit compartments separately, at most 100 records per response. The pair ID pins every page; frame_index selects the original saved frame. Branch flow follows branch orientation, and compartment indices preserve circuit order. A missing circuit yields zero compartments and null total volume. No retention retry occurs.",
+            "200",
+            reference("ComparisonFramePage"),
         ),
         Endpoint::ComparisonRetry => (
             "retryRepairComparisonRetention",
@@ -368,7 +376,9 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::ComparisonStatus | Endpoint::ComparisonCancel => {
             &[400, 401, 404, 409, 410, 422, 503, 500]
         }
-        Endpoint::ComparisonResult => &[400, 401, 404, 409, 410, 413, 422, 503, 500],
+        Endpoint::ComparisonResult | Endpoint::ComparisonFrames => {
+            &[400, 401, 404, 409, 410, 413, 422, 503, 500]
+        }
         Endpoint::Status
         | Endpoint::Close
         | Endpoint::Cancel
@@ -488,6 +498,50 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                 false,
                 json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
                 "Maximum terminal results.",
+            ));
+        }
+        Endpoint::ComparisonFrames => {
+            parameters.push(parameter(
+                "pair_id",
+                "query",
+                true,
+                uuid(),
+                "Exact published pair ID.",
+            ));
+            parameters.push(parameter(
+                "scenario",
+                "query",
+                true,
+                json!({"type":"string","enum":["baseline","candidate"]}),
+                "Select one scenario.",
+            ));
+            parameters.push(parameter(
+                "frame_index",
+                "query",
+                true,
+                json!({"type":"integer","minimum":0}),
+                "Zero-based saved frame index.",
+            ));
+            parameters.push(parameter(
+                "section",
+                "query",
+                true,
+                json!({"type":"string","enum":["branches","compartments"]}),
+                "Page branch records or circuit compartments.",
+            ));
+            parameters.push(parameter(
+                "offset",
+                "query",
+                false,
+                json!({"type":"integer","minimum":0,"default":0}),
+                "Zero-based offset within the selected section.",
+            ));
+            parameters.push(parameter(
+                "limit",
+                "query",
+                false,
+                json!({"type":"integer","minimum":1,"maximum":100,"default":50}),
+                "Maximum section records.",
             ));
         }
         Endpoint::ResearchComparison => {

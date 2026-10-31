@@ -222,3 +222,18 @@ pub struct ComparisonPageQuery {
 fn comparison_page_limit() -> usize {
     50
 }
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ComparisonFrameQuery {
+    pub twin_id: Uuid,
+    pub pair_id: Uuid,
+    pub scenario: hemo_service::comparison::ComparisonScenario,
+    pub frame_index: usize,
+    pub section: hemo_service::comparison::FrameSection,
+    #[serde(default)]
+    pub offset: usize,
+    #[serde(default = "comparison_page_limit")]
+    #[schemars(range(min = 1, max = 100))]
+    pub limit: usize,
+}

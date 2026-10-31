@@ -20,7 +20,10 @@ use hemo_intervene::{
     revision::{InterventionEngine, RevisionOptions},
 };
 use hemo_lifecycle::{ManagedComparisonOutcome, OwnerId, SessionError};
-use hemo_service::comparison::{ComparisonPage, ComparisonState};
+use hemo_service::comparison::{
+    ComparisonFramePage, ComparisonPage, ComparisonScenario, ComparisonState, FramePageError,
+    FrameSection,
+};
 use hemo_twin_state::SimulationRequest;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -252,6 +255,59 @@ pub(crate) async fn result(
                 StatusCode::PAYLOAD_TOO_LARGE,
                 "result_too_large",
                 "comparison page exceeds byte limit",
+            ));
+        }
+        Ok(([(header::CONTENT_TYPE, "application/json")], bytes).into_response())
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FrameQuery {
+    pair_id: Uuid,
+    scenario: ComparisonScenario,
+    frame_index: usize,
+    section: FrameSection,
+    #[serde(default)]
+    offset: usize,
+    #[serde(default = "default_limit")]
+    limit: usize,
+}
+pub(crate) async fn frames(
+    State(api): State<Api>,
+    Extension(owner): Extension<OwnerId>,
+    Path(value): Path<String>,
+    query: std::result::Result<Query<FrameQuery>, axum::extract::rejection::QueryRejection>,
+) -> Result<Response> {
+    let id = id(&value)?;
+    let Query(q) = query.map_err(|_| ApiError::bad("invalid comparison frame pagination"))?;
+    if !(1..=100).contains(&q.limit) {
+        return Err(ApiError::bad("limit must be 1 to 100"));
+    }
+    blocking(api.control_permit()?, move || {
+        let (result, receipt) = api.0.registry.read_comparison(id, owner, q.pair_id)?;
+        let page = ComparisonFramePage::new(
+            &result,
+            &receipt,
+            q.scenario,
+            q.frame_index,
+            q.section,
+            q.offset,
+            q.limit,
+        )
+        .map_err(|error| match error {
+            FramePageError::FrameIndex => ApiError::bad("frame index out of range"),
+            FramePageError::Offset => ApiError::bad("offset exceeds section count"),
+            FramePageError::Limit => ApiError::bad("limit must be 1 to 100"),
+            FramePageError::CircuitShape => ApiError::internal(),
+        })?;
+        let bytes = serde_json::to_vec(&page).map_err(|_| ApiError::internal())?;
+        if bytes.len() > api.0.options.export_bytes {
+            return Err(ApiError(
+                StatusCode::PAYLOAD_TOO_LARGE,
+                "result_too_large",
+                "comparison frame page exceeds byte limit",
             ));
         }
         Ok(([(header::CONTENT_TYPE, "application/json")], bytes).into_response())

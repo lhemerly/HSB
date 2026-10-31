@@ -9593,7 +9593,7 @@
         "openWorldHint": false,
         "readOnlyHint": true
       },
-      "description": "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Full frame traces are native-only. Results are sampled-window research outputs, not clinical predictions.",
+      "description": "Read a bounded page of terminal mean outcomes and per-scenario diagnostics for the exact published pair. Does not retry retention or consume the result. Results are sampled-window research outputs, not clinical predictions.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -10100,6 +10100,364 @@
             "anyOf": [
               {
                 "$ref": "#/$defs/ComparisonState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one baseline or candidate saved frame, paged by branches or circuit compartments. Each page pins the exact pair, scenario, run and frame. Branch flows use branch orientation; compartment indices preserve circuit order. At most 100 records per page; no retention retry occurs.",
+      "inputSchema": {
+        "$defs": {
+          "ComparisonScenario": {
+            "description": "Each frame is pageable by branch or circuit compartment. This avoids\nallocating an entire large frame merely to serialize a small page.",
+            "enum": [
+              "baseline",
+              "candidate"
+            ],
+            "type": "string"
+          },
+          "FrameSection": {
+            "enum": [
+              "branches",
+              "compartments"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "frame_index": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "limit": {
+            "default": 50,
+            "format": "uint",
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "scenario": {
+            "$ref": "#/$defs/ComparisonScenario"
+          },
+          "section": {
+            "$ref": "#/$defs/FrameSection"
+          },
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "pair_id",
+          "scenario",
+          "frame_index",
+          "section"
+        ],
+        "title": "ComparisonFrameQuery",
+        "type": "object"
+      },
+      "name": "get_repair_comparison_frame",
+      "outputSchema": {
+        "$defs": {
+          "BranchFrame": {
+            "additionalProperties": false,
+            "properties": {
+              "branch_id": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "inlet_flow_m3_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "inlet_pressure_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "lumen_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "outlet_flow_m3_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "outlet_pressure_pa": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "branch_id",
+              "inlet_pressure_pa",
+              "outlet_pressure_pa",
+              "inlet_flow_m3_s",
+              "outlet_flow_m3_s",
+              "lumen_volume_m3"
+            ],
+            "type": "object"
+          },
+          "ComparisonFramePage": {
+            "properties": {
+              "branch_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "branches": {
+                "items": {
+                  "$ref": "#/$defs/BranchFrame"
+                },
+                "type": "array"
+              },
+              "compartment_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "compartments": {
+                "items": {
+                  "$ref": "#/$defs/CompartmentRecord"
+                },
+                "type": "array"
+              },
+              "frame_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "frame_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "next_offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "offset": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pair_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "run_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "scenario": {
+                "$ref": "#/$defs/ComparisonScenario"
+              },
+              "scenario_revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "section": {
+                "$ref": "#/$defs/FrameSection"
+              },
+              "source_generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "source_revision_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "source_twin_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "time_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "total_circulation_volume_m3": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "pair_id",
+              "scenario",
+              "source_twin_id",
+              "source_revision_id",
+              "source_generation",
+              "run_id",
+              "scenario_revision_id",
+              "frame_count",
+              "frame_index",
+              "time_seconds",
+              "branch_count",
+              "compartment_count",
+              "total_circulation_volume_m3",
+              "section",
+              "offset",
+              "next_offset",
+              "branches",
+              "compartments"
+            ],
+            "type": "object"
+          },
+          "ComparisonScenario": {
+            "description": "Each frame is pageable by branch or circuit compartment. This avoids\nallocating an entire large frame merely to serialize a small page.",
+            "enum": [
+              "baseline",
+              "candidate"
+            ],
+            "type": "string"
+          },
+          "CompartmentRecord": {
+            "properties": {
+              "compartment_index": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pressure_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "volume_m3": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "compartment_index",
+              "pressure_pa",
+              "volume_m3"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "FrameSection": {
+            "enum": [
+              "branches",
+              "compartments"
+            ],
+            "type": "string"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ComparisonFramePage"
               },
               {
                 "type": "null"

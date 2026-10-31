@@ -16,7 +16,7 @@ use hemo_intervene::{
 use hemo_io::{Limits, export::*};
 use hemo_lifecycle::{Clock, CloseReason, OwnerId, SessionError, SessionRegistry};
 use hemo_service::{
-    comparison::{ComparisonPage, ComparisonState},
+    comparison::{ComparisonFramePage, ComparisonPage, ComparisonState, FramePageError},
     inputs::{CreateOptions, InterventionInput},
     records::*,
 };
@@ -385,6 +385,10 @@ impl Service {
                 let input: ComparisonPageQuery = parse(arguments)?;
                 self.comparison_result(input)
             }
+            "get_repair_comparison_frame" => {
+                let input: ComparisonFrameQuery = parse(arguments)?;
+                self.comparison_frame(input)
+            }
             "release_repair_comparison_result" => {
                 let input: ComparisonPair = parse(arguments)?;
                 self.registry
@@ -454,6 +458,39 @@ impl Service {
             message: "operation failed",
         })?;
         bounded_json(&value, self.options.export_bytes, "comparison output bytes")?;
+        Ok(value)
+    }
+    fn comparison_frame(&self, input: ComparisonFrameQuery) -> Result<Value> {
+        if !(1..=100).contains(&input.limit) {
+            return Err(ToolError::invalid());
+        }
+        let (result, receipt) =
+            self.registry
+                .read_comparison(input.twin_id, self.owner, input.pair_id)?;
+        let page = ComparisonFramePage::new(
+            &result,
+            &receipt,
+            input.scenario,
+            input.frame_index,
+            input.section,
+            input.offset,
+            input.limit,
+        )
+        .map_err(|error| match error {
+            FramePageError::CircuitShape => {
+                ToolError::from(Error::Numerical("invalid circuit frame shape"))
+            }
+            _ => ToolError::invalid(),
+        })?;
+        let value = serde_json::to_value(page).map_err(|_| ToolError {
+            code: "internal",
+            message: "operation failed",
+        })?;
+        bounded_json(
+            &value,
+            self.options.export_bytes,
+            "comparison frame output bytes",
+        )?;
         Ok(value)
     }
     fn compare_synthetic(&self, arguments: Value, cancel: &Cancellation) -> Result<Value> {

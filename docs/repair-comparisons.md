@@ -10,7 +10,7 @@ The result preserves both complete `SimulationResult` values, their independent 
 
 The current tests cover identical control scenarios, an occlusion comparison, separate 0D/1D closed-circuit initial-state and volume checks, independent recomputation of terminal means, source-job isolation, changed-terminal rejection, cancellation and solver-budget failure. They use synthetic anatomy and inputs. The comparison does not establish patient-specific accuracy, rank interventions, estimate uncertainty or demonstrate clinical benefit.
 
-The native `hemo-twin-state` interface does not itself persist comparison cases. An optional owner-scoped lifecycle path separately handles pair retention and is exposed through the [REST](api.md#managed-repair-comparisons) and [MCP](mcp.md#managed-repair-comparisons) managed comparison workflows. Complete scenario frame access through those transports, explicit differing boundary assumptions, run manifests, sensitivity scenarios, anatomical outcome correspondence, and 3D/FSI comparisons remain future work.
+The native `hemo-twin-state` interface does not itself persist comparison cases. An optional owner-scoped lifecycle path separately handles pair retention and is exposed through the [REST](api.md#managed-repair-comparisons) and [MCP](mcp.md#managed-repair-comparisons) managed comparison workflows. Both transports page saved scenario frames by branch and circuit compartment. Explicit differing boundary assumptions, run manifests, sensitivity scenarios, anatomical outcome correspondence, and 3D/FSI comparisons remain future work.
 
 ## Retention admission and projection
 

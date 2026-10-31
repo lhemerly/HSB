@@ -4,7 +4,7 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
-Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose a bounded managed comparison workflow. Complete scenario-frame transport, uncertainty analysis, and independent validation remain pending.
+Local continuation: the [repair comparison](repair-comparisons.md) adds isolated baseline and candidate 0D/1D runs with matched external terminal identities. Retention admission, separate de-identified scenario projections and a [private pair journal and recovery coordinator](comparison-journal.md) exist; an optional owner-scoped session path adds acknowledgment, cancellation and retention retry; the optional reaper handles bounded recovery retries; both hosts support opt-in startup pair recovery and expose bounded terminal and scenario-frame pages. Uncertainty analysis and independent validation remain pending.
 
 Local continuation: the [link-closure transverse localization](pressure-link-transverse-localization.md)
 and [halfway-wall ablation](pressure-link-wall-ablation.md) reproduce the existing

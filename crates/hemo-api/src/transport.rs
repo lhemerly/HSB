@@ -45,6 +45,7 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::ComparisonStatus => on(method, crate::comparison::status),
             Endpoint::ComparisonCancel => on(method, crate::comparison::cancel),
             Endpoint::ComparisonResult => on(method, crate::comparison::result),
+            Endpoint::ComparisonFrames => on(method, crate::comparison::frames),
             Endpoint::ComparisonRetry => on(method, crate::comparison::retry),
             Endpoint::ComparisonRelease => on(method, crate::comparison::release),
             Endpoint::Cancel => on(method, cancel),

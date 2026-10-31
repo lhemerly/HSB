@@ -193,6 +193,12 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
         "comparison_retention_pending"
     );
     assert_eq!(h.repo.calls.load(Ordering::SeqCst), calls);
+    let frame_args = json!({"twin_id":id,"pair_id":pair,"scenario":"baseline","frame_index":0,"section":"branches","limit":1});
+    assert_eq!(
+        h.call("get_repair_comparison_frame", frame_args.clone())["error"]["code"],
+        "comparison_retention_pending"
+    );
+    assert_eq!(h.repo.calls.load(Ordering::SeqCst), calls);
     assert_eq!(
         h.call(
             "retry_repair_comparison",
@@ -222,6 +228,7 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
             json!({"twin_id":id,"pair_id":pair}),
         ),
         ("get_repair_comparison_result", args.clone()),
+        ("get_repair_comparison_frame", frame_args.clone()),
         (
             "release_repair_comparison_result",
             json!({"twin_id":id,"pair_id":pair}),
@@ -257,6 +264,17 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
         .unwrap()
     );
     assert_ne!(first["source_revision_id"], first["candidate_revision_id"]);
+    let frame = h.call("get_repair_comparison_frame", frame_args.clone())["data"].clone();
+    let expected = serde_json::to_value(hemo_service::records::frame_info(
+        &result.baseline.frames[0],
+    ))
+    .unwrap();
+    assert_eq!(frame["branches"][0], expected["branches"][0]);
+    assert_eq!(frame["run_id"], result.baseline.run_id.to_string());
+    assert_eq!(
+        frame,
+        h.call("get_repair_comparison_frame", frame_args)["data"]
+    );
     assert_eq!(h.repo.list(None, 10).unwrap().len(), 2);
     let tiny = Service::new(
         h.service.registry.clone(),
@@ -278,6 +296,8 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
         .code,
         "model_limit"
     );
+    assert_eq!(tiny.execute("get_repair_comparison_frame",json!({"twin_id":id,"pair_id":pair,"scenario":"baseline","frame_index":0,"section":"branches","limit":1}),&Cancellation::default()).unwrap_err().code,"model_limit");
+    assert_eq!(h.service.execute("get_repair_comparison_frame",json!({"twin_id":id,"pair_id":pair,"scenario":"baseline","frame_index":9999,"section":"branches"}),&Cancellation::default()).unwrap_err().code,"invalid_arguments");
     assert_eq!(
         h.call("get_repair_comparison_status", json!({"twin_id":id}))["data"],
         json!({"state":"published","pair_id":pair})
@@ -289,6 +309,7 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
     let second = h.call("start_repair_comparison", start(id));
     let next = Uuid::parse_str(second["data"]["pair_id"].as_str().unwrap()).unwrap();
     assert_ne!(next, pair);
+    assert_eq!(h.call("get_repair_comparison_frame",json!({"twin_id":id,"pair_id":pair,"scenario":"baseline","frame_index":0,"section":"branches"}))["error"]["code"],"not_found");
     assert_eq!(
         h.call(
             "retry_repair_comparison",
@@ -307,6 +328,82 @@ fn pair_retry_and_paginated_results_are_owned_repeatable_and_bounded() {
         h.call("get_repair_comparison_status", json!({"twin_id":id}))["data"],
         json!({"state":"published","pair_id":next})
     );
+}
+
+#[test]
+fn closed_frame_compartments_match_each_scenario_sample() {
+    let h = Harness::new(true, false);
+    let circuit: Value = serde_json::from_str(include_str!(
+        "../../hemo-service/tests/fixtures/closed-circuit.json"
+    ))
+    .unwrap();
+    let options = serde_json::from_value(json!({"mesh_format":"stl","geometry_units":"metres","inlet_boundary":0,"data_origin":"synthetic_fixture","wall":{"young_modulus_pa":300000,"thickness_mm":0.2,"poisson_ratio":0.5},"inflow":{"kind":"closed_circulation","circuit":circuit}})).unwrap();
+    let clinical = json!({"systolic_bp_mmhg":120,"diastolic_bp_mmhg":80,"heart_rate_bpm":75,"cardiac_output_l_min":0.5,"cardiac_output_origin":"estimated"}).to_string();
+    let (twin, context) = hemo_service::inputs::create(
+        options,
+        include_bytes!("fixtures/stenosed-tube.stl"),
+        clinical.as_bytes(),
+        None,
+        Default::default(),
+        Default::default(),
+        Default::default(),
+    )
+    .unwrap();
+    let id = h
+        .service
+        .registry
+        .insert(h.service.owner, twin, context)
+        .unwrap();
+    let mut input = start(id);
+    input["interventions"] = json!([{"kind":"occlude","branch_id":0,"restriction":{"kind":"resistance_multiplier","multiplier":2.0}}]);
+    let state = h.call("start_repair_comparison", input);
+    let pair = Uuid::parse_str(state["data"]["pair_id"].as_str().unwrap()).unwrap();
+    let (result, _) = h
+        .service
+        .registry
+        .read_comparison(id, h.service.owner, pair)
+        .unwrap();
+    for (scenario, run) in [
+        ("baseline", &result.baseline),
+        ("candidate", &result.candidate),
+    ] {
+        for (index, frame) in run.frames.iter().enumerate() {
+            let native = serde_json::to_value(hemo_service::records::frame_info(frame)).unwrap();
+            let mut offset = 0;
+            let mut pressures = Vec::new();
+            let mut volumes = Vec::new();
+            loop {
+                let args = json!({"twin_id":id,"pair_id":pair,"scenario":scenario,"frame_index":index,"section":"compartments","offset":offset,"limit":1});
+                let page = h.call("get_repair_comparison_frame", args)["data"].clone();
+                assert_eq!(page["run_id"], run.run_id.to_string());
+                assert_eq!(
+                    page["scenario_revision_id"],
+                    run.anatomy_revision.as_uuid().to_string()
+                );
+                assert_eq!(
+                    page["source_revision_id"],
+                    result.source_revision.as_uuid().to_string()
+                );
+                assert_eq!(page["frame_index"], index);
+                assert_eq!(page["time_seconds"], frame.time_seconds);
+                assert_eq!(
+                    page["total_circulation_volume_m3"],
+                    native["circuit"]["total_circulation_volume_m3"]
+                );
+                for c in page["compartments"].as_array().unwrap() {
+                    assert_eq!(c["compartment_index"], pressures.len());
+                    pressures.push(c["pressure_pa"].clone());
+                    volumes.push(c["volume_m3"].clone());
+                }
+                match page["next_offset"].as_u64() {
+                    Some(next) => offset = next as usize,
+                    None => break,
+                }
+            }
+            assert_eq!(Value::Array(pressures), native["circuit"]["pressures_pa"]);
+            assert_eq!(Value::Array(volumes), native["circuit"]["volumes_m3"]);
+        }
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -532,7 +629,33 @@ async fn stdio_comparison_round_trip_obeys_discovered_schemas() {
         response["result"]["structuredContent"]["data"]["pair_id"],
         pair
     );
-    send(&mut client_write,json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"release_repair_comparison_result","arguments":{"twin_id":id,"pair_id":pair}}})).await;
+    let frame_args = json!({"twin_id":id,"pair_id":pair,"scenario":"baseline","frame_index":0,"section":"branches","limit":1});
+    let frame_tool = catalog::tools()
+        .into_iter()
+        .find(|v| v["name"] == "get_repair_comparison_frame")
+        .unwrap();
+    assert!(jsonschema::is_valid(
+        &frame_tool["inputSchema"],
+        &frame_args
+    ));
+    send(&mut client_write,json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_repair_comparison_frame","arguments":frame_args}})).await;
+    let frame = recv(&mut reader).await;
+    assert!(jsonschema::is_valid(
+        &frame_tool["outputSchema"],
+        &frame["result"]["structuredContent"]
+    ));
+    assert_eq!(
+        frame["result"]["structuredContent"]["data"]["pair_id"],
+        pair
+    );
+    assert_eq!(
+        frame["result"]["structuredContent"]["data"]["branches"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    send(&mut client_write,json!({"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"release_repair_comparison_result","arguments":{"twin_id":id,"pair_id":pair}}})).await;
     assert_eq!(
         recv(&mut reader).await["result"]["structuredContent"]["data"]["state"],
         "idle"
