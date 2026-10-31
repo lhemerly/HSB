@@ -370,3 +370,78 @@ fn limited_flux_energy_diagnostics_preserve_trajectory_and_reconstruct_update() 
         assert!(report.volume_balance_error.value.abs() < 1e-17);
     }
 }
+
+#[test]
+fn olufsen_energy_matches_integrated_pressure_and_diagnostic_trajectory() {
+    use hemo_solver_1d::WallLaw;
+    let a0 = 9e-6_f64;
+    let pref = 0.3_f64;
+    let stiffness = 100.0_f64;
+    let length = 0.01_f64;
+    let t = Tube::new(
+        Length::new::<meter>(length),
+        Area::new::<square_meter>(a0),
+        Pressure::new::<pascal>(pref),
+        Pressure::new::<pascal>(stiffness),
+        MassDensity::new::<kilogram_per_cubic_meter>(1060.),
+        DynamicViscosity::new::<pascal_second>(0.004),
+    )
+    .unwrap()
+    .with_wall_law(WallLaw::Olufsen);
+    let cells = (0..16)
+        .map(|i| CellState {
+            area: Area::new::<square_meter>(a0 * (1. + 0.01 * (i as f64 / 2.).sin())),
+            flow: VolumeRate::new::<cubic_meter_per_second>(1e-9),
+        })
+        .collect();
+    let mut plain = Network::new(
+        vec![NetworkSegment::new(0, 0, 1, t, cells).unwrap()],
+        vec![NetworkNode::Closed, NetworkNode::Closed],
+        NetworkOptions::default(),
+    )
+    .unwrap();
+    let stored = |net: &Network| {
+        let mut e = 0.;
+        for s in net.segments()[0].vessel().cells() {
+            let x = (s.area.value / a0).sqrt() - 1.;
+            e += length / 16. * a0 * (pref * (2. * x + x * x) + stiffness * x * x);
+        }
+        e
+    };
+    let initial = stored(&plain);
+    let mut checked = plain.clone();
+    let mut a = FixedClosed;
+    let mut b = FixedClosed;
+    plain
+        .advance_coupled_bounded(Time::new::<second>(0.0001), &mut a, || Ok(()), budget())
+        .unwrap();
+    let report = checked
+        .advance_coupled_bounded_with_vessel_energy(
+            Time::new::<second>(0.0001),
+            &mut b,
+            || Ok(()),
+            budget(),
+        )
+        .unwrap();
+    assert_eq!(
+        plain.closed_checkpoint_state().unwrap(),
+        checked.closed_checkpoint_state().unwrap()
+    );
+    let energy = report.vessel_energy.unwrap();
+    close(energy.initial_elastic_j, initial, 1e-18);
+    close(energy.final_elastic_j, stored(&checked), 1e-18);
+    assert!(energy.decomposition.residual_reconstruction_error_j.abs() < 1e-18);
+    assert!(energy.decomposition.increment_reconstruction_work_j.abs() < 1e-18);
+    for factor in [0.7_f64, 1., 1.4] {
+        let area = a0 * factor;
+        let delta = area * 1e-5;
+        let potential = |a: f64| {
+            let x = (a / a0).sqrt() - 1.;
+            a0 * (pref * (2. * x + x * x) + stiffness * x * x)
+        };
+        let derivative = (potential(area + delta) - potential(area - delta)) / (2. * delta);
+        assert!(
+            (derivative - t.pressure(Area::new::<square_meter>(area)).unwrap().value).abs() < 1e-7
+        );
+    }
+}

@@ -557,10 +557,13 @@ impl Network {
                 s.len() - 2
             }];
             let n = port.end.sign();
-            let invariant =
-                |v: [f64; 2]| v[1] / v[0] + n * 4.0 * segment.vessel.tube.wave_speed(v[0]);
+            let wall_sign = segment.vessel.tube.characteristic_sign();
+            let invariant = |v: [f64; 2]| {
+                v[1] / v[0] + n * wall_sign * 4.0 * segment.vessel.tube.wave_speed(v[0])
+            };
             let w = 1.5 * invariant(interior) - 0.5 * invariant(next);
-            interior[1] = interior[0] * (w - n * 4.0 * segment.vessel.tube.wave_speed(interior[0]));
+            interior[1] = interior[0]
+                * (w - n * wall_sign * 4.0 * segment.vessel.tube.wave_speed(interior[0]));
         }
         validate_state(&[interior])?;
         Ok(CharacteristicPort {
@@ -829,10 +832,14 @@ impl Network {
                     return Err(Error::Numerical("network vessel energy state"));
                 }
                 let x = (area / tube.reference_area.value).sqrt() - 1.;
+                let strain = match tube.wall_law() {
+                    crate::WallLaw::SquareRoot => x * x + 2. * x * x * x / 3.,
+                    crate::WallLaw::Olufsen => x * x,
+                };
                 elastic += dx
                     * tube.reference_area.value
                     * (tube.reference_pressure.value * (2. * x + x * x)
-                        + tube.stiffness.value * (x * x + 2. * x * x * x / 3.));
+                        + tube.stiffness.value * strain);
                 kinetic += dx * 0.5 * tube.density.value * flow * flow / area;
             }
         }
@@ -880,8 +887,9 @@ impl Network {
                 if !area.is_finite() || area <= 0. || !outward.is_finite() {
                     return Err(Error::Numerical("network vessel boundary energy state"));
                 }
-                let p = tube.reference_pressure.value
-                    + tube.stiffness.value * ((area / tube.reference_area.value).sqrt() - 1.);
+                let p = tube
+                    .pressure(hemo_core::Area::new::<hemo_core::uom::si::area::square_meter>(area))?
+                    .value;
                 pressure += p * outward;
                 kinetic += 0.5 * tube.density.value * outward * outward * outward / (area * area);
             }
@@ -924,9 +932,16 @@ impl Network {
                 let [new_area, new_flow] = next[i];
                 let x = (area / tube.reference_area.value).sqrt() - 1.;
                 let new_x = (new_area / tube.reference_area.value).sqrt() - 1.;
+                let pressure = match tube.wall_law() {
+                    crate::WallLaw::SquareRoot => {
+                        tube.reference_pressure.value + tube.stiffness.value * x
+                    }
+                    crate::WallLaw::Olufsen => {
+                        tube.reference_pressure.value + tube.stiffness.value * (1. - 1. / (1. + x))
+                    }
+                };
                 let gradient = [
-                    tube.reference_pressure.value + tube.stiffness.value * x
-                        - 0.5 * tube.density.value * (flow / area).powi(2),
+                    pressure - 0.5 * tube.density.value * (flow / area).powi(2),
                     tube.density.value * flow / area,
                 ];
                 let actual = [new_area - area, new_flow - flow];
@@ -971,11 +986,16 @@ impl Network {
                                         + tube.flux(predicted[n - 1])[k]));
                     }
                 }
+                let strain_difference = match tube.wall_law() {
+                    crate::WallLaw::SquareRoot => {
+                        new_x + x + 2. * (new_x * new_x + new_x * x + x * x) / 3.
+                    }
+                    crate::WallLaw::Olufsen => new_x + x,
+                };
                 let delta_elastic = tube.reference_area.value
                     * (new_x - x)
                     * (tube.reference_pressure.value * (2. + new_x + x)
-                        + tube.stiffness.value
-                            * (new_x + x + 2. * (new_x * new_x + new_x * x + x * x) / 3.));
+                        + tube.stiffness.value * strain_difference);
                 let delta_kinetic = 0.5
                     * tube.density.value
                     * (new_flow * new_flow / new_area - flow * flow / area);

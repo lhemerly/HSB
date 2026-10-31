@@ -87,12 +87,12 @@ impl Characteristic {
         if velocity.abs() >= speed {
             return Err(Error::Numerical("network ports require subcritical flow"));
         }
-        // Outward-normal invariant j = n*u + 4*c is positive in this regime.
+        // The sign normalizes either law's outgoing invariant to a positive j.
         Ok(Self {
             port,
             speed,
             pressure: port.tube.pressure(port.interior.area)?.value,
-            invariant: port.end.sign() * velocity + 4.0 * speed,
+            invariant: port.tube.characteristic_sign() * port.end.sign() * velocity + 4.0 * speed,
         })
     }
     fn speed_bounds(self) -> (f64, f64) {
@@ -105,8 +105,13 @@ impl Characteristic {
         )
     }
     fn state(self, speed: f64) -> Result<[f64; 2]> {
-        let area = self.port.interior.area.value * (speed / self.speed).powi(4);
-        let velocity = self.port.end.sign() * (self.invariant - 4.0 * speed);
+        let sign = self.port.tube.characteristic_sign();
+        let ratio = speed / self.speed;
+        let area = match self.port.tube.wall_law() {
+            crate::WallLaw::SquareRoot => self.port.interior.area.value * ratio.powi(4),
+            crate::WallLaw::Olufsen => self.port.interior.area.value / ratio.powi(4),
+        };
+        let velocity = self.port.end.sign() * sign * (self.invariant - 4.0 * speed);
         let state = [area, area * velocity];
         validate_state(&[state])?;
         if velocity.abs() >= self.port.tube.wave_speed(area) {
@@ -118,22 +123,42 @@ impl Characteristic {
         let state = self.state(speed)?;
         head(self.port.tube, state, model)
     }
+    fn head_bounds(self, model: JunctionModel) -> Result<(f64, f64)> {
+        let (a, b) = self.speed_bounds();
+        let (x, y) = (self.head(a, model)?, self.head(b, model)?);
+        Ok((x.min(y), x.max(y)))
+    }
     fn at_head(self, value: f64, model: JunctionModel) -> Result<([f64; 2], f64)> {
         let rho = self.port.tube.density.value;
         let speed = match model {
-            JunctionModel::StaticPressure => {
-                (self.speed.powi(2) + (value - self.pressure) / (2.0 * rho)).sqrt()
-            }
+            JunctionModel::StaticPressure => (self.speed.powi(2)
+                + self.port.tube.characteristic_sign() * (value - self.pressure) / (2.0 * rho))
+                .sqrt(),
             JunctionModel::TotalPressure => {
-                let h = (value - self.pressure) / rho + 2.0 * self.speed.powi(2);
-                0.2 * self.invariant + 0.1 * (10.0 * h - self.invariant.powi(2)).sqrt()
+                let sign = self.port.tube.characteristic_sign();
+                let h = (value - self.pressure) / rho + 2.0 * sign * self.speed.powi(2);
+                match self.port.tube.wall_law() {
+                    crate::WallLaw::SquareRoot => {
+                        0.2 * self.invariant + 0.1 * (10.0 * h - self.invariant.powi(2)).sqrt()
+                    }
+                    crate::WallLaw::Olufsen => {
+                        self.invariant / 3.0
+                            - (4.0 * self.invariant.powi(2) + 24.0 * h).sqrt() / 12.0
+                    }
+                }
             }
         };
         let state = self.state(speed)?;
         let derivative = match model {
-            JunctionModel::StaticPressure => {
-                state[0] * (self.invariant - 5.0 * speed) / (rho * speed.powi(2))
-            }
+            JunctionModel::StaticPressure => match self.port.tube.wall_law() {
+                crate::WallLaw::SquareRoot => {
+                    state[0] * (self.invariant - 5.0 * speed) / (rho * speed.powi(2))
+                }
+                crate::WallLaw::Olufsen => {
+                    let outward_velocity = self.port.end.sign() * state[1] / state[0];
+                    state[0] * (outward_velocity - speed) / (rho * speed.powi(2))
+                }
+            },
             JunctionModel::TotalPressure => -state[0] / (rho * speed),
         };
         if !derivative.is_finite() || derivative >= 0.0 {
@@ -156,11 +181,8 @@ impl CharacteristicPort {
     /// Admissible static-pressure interval with a margin from sonic endpoints.
     pub fn pressure_interval(self) -> Result<[Pressure; 2]> {
         let c = Characteristic::new(self)?;
-        let (a, b) = c.speed_bounds();
-        Ok([
-            Pressure::new::<pascal>(c.head(a, JunctionModel::StaticPressure)?),
-            Pressure::new::<pascal>(c.head(b, JunctionModel::StaticPressure)?),
-        ])
+        let (a, b) = c.head_bounds(JunctionModel::StaticPressure)?;
+        Ok([Pressure::new::<pascal>(a), Pressure::new::<pascal>(b)])
     }
 
     pub fn at_pressure(self, pressure: Pressure) -> Result<PressureResponse> {
@@ -168,10 +190,8 @@ impl CharacteristicPort {
             return Err(Error::InvalidInput("nonfinite characteristic pressure"));
         }
         let c = Characteristic::new(self)?;
-        let (a, b) = c.speed_bounds();
-        if pressure.value < c.head(a, JunctionModel::StaticPressure)?
-            || pressure.value > c.head(b, JunctionModel::StaticPressure)?
-        {
+        let (a, b) = c.head_bounds(JunctionModel::StaticPressure)?;
+        if pressure.value < a || pressure.value > b {
             return Err(Error::Numerical(
                 "pressure outside subcritical port interval",
             ));
@@ -193,7 +213,9 @@ impl CharacteristicPort {
         let velocity = state.flow.value / state.area.value;
         if !speed.is_finite()
             || velocity.abs() >= speed
-            || (self.end.sign() * velocity + 4.0 * speed - characteristic.invariant).abs()
+            || (self.tube.characteristic_sign() * self.end.sign() * velocity + 4.0 * speed
+                - characteristic.invariant)
+                .abs()
                 > 1e-9 * speed.max(1.0)
         {
             return Err(Error::Numerical(
@@ -239,9 +261,9 @@ pub fn solve_junction(
     let mut lower = f64::NEG_INFINITY;
     let mut upper = f64::INFINITY;
     for &port in &characteristics {
-        let (a, b) = port.speed_bounds();
-        lower = lower.max(port.head(a, model)?);
-        upper = upper.min(port.head(b, model)?);
+        let (a, b) = port.head_bounds(model)?;
+        lower = lower.max(a);
+        upper = upper.min(b);
     }
     if !lower.is_finite() || !upper.is_finite() || lower >= upper {
         return Err(Error::Numerical("no shared subcritical junction interval"));
@@ -284,7 +306,9 @@ pub fn solve_junction(
                 let c = port.tube.wave_speed(state[0]);
                 let u = state[1] / state[0];
                 if u.abs() >= c
-                    || (port.end.sign() * u + 4.0 * c - characteristic.invariant).abs()
+                    || (port.tube.characteristic_sign() * port.end.sign() * u + 4.0 * c
+                        - characteristic.invariant)
+                        .abs()
                         > 1e-9 * c.max(1.0)
                 {
                     return Err(Error::Numerical(
@@ -360,11 +384,17 @@ pub(crate) fn solve_resistive(
         } else {
             inward_resistance
         };
-        let residual = head(port.tube, state, JunctionModel::StaticPressure)?
-            - resistance * outflow
-            - reservoir_pressure;
-        let flow_derivative = 4.0 * state[0] * (characteristic.invariant / c - 5.0);
-        let derivative = 4.0 * port.tube.density.value * c - resistance * flow_derivative;
+        let sign = port.tube.characteristic_sign();
+        let residual = sign
+            * (head(port.tube, state, JunctionModel::StaticPressure)?
+                - resistance * outflow
+                - reservoir_pressure);
+        let flow_derivative = match port.tube.wall_law() {
+            crate::WallLaw::SquareRoot => 4.0 * state[0] * (characteristic.invariant / c - 5.0),
+            crate::WallLaw::Olufsen => 4.0 * state[0] * (characteristic.invariant / c - 3.0),
+        };
+        let derivative =
+            sign * (4.0 * sign * port.tube.density.value * c - resistance * flow_derivative);
         if !residual.is_finite() || !derivative.is_finite() || derivative <= 0.0 {
             return Err(Error::Numerical("invalid RCR port derivative"));
         }
@@ -551,6 +581,59 @@ mod final_iteration_tests {
                 );
                 assert!((actual[0] - reference[0]).abs() <= 1e-15);
                 assert!((actual[1] - reference[1]).abs() <= 1e-15);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod olufsen_characteristic_tests {
+    use super::*;
+    use hemo_core::uom::si::{
+        area::square_meter, dynamic_viscosity::pascal_second, length::meter,
+        mass_density::kilogram_per_cubic_meter,
+    };
+    use hemo_core::{Area, DynamicViscosity, Length, MassDensity};
+    #[test]
+    fn olufsen_static_and_total_head_inversion_and_derivatives_cover_both_ends() {
+        let t = Tube::new(
+            Length::new::<meter>(0.1),
+            Area::new::<square_meter>(1e-4),
+            Pressure::new::<pascal>(10000.),
+            Pressure::new::<pascal>(100000.),
+            MassDensity::new::<kilogram_per_cubic_meter>(1060.),
+            DynamicViscosity::new::<pascal_second>(0.004),
+        )
+        .unwrap()
+        .with_wall_law(crate::WallLaw::Olufsen);
+        for end in [VesselEnd::Start, VesselEnd::End] {
+            for q in [-2e-6, 2e-6] {
+                let port = CharacteristicPort {
+                    tube: t,
+                    interior: CellState {
+                        area: Area::new::<square_meter>(1e-4),
+                        flow: VolumeRate::new::<cubic_meter_per_second>(q),
+                    },
+                    end,
+                };
+                let c = Characteristic::new(port).unwrap();
+                for fraction in [0.21, 0.25, 0.30, 0.32] {
+                    let speed = c.invariant * fraction;
+                    let expected = c.state(speed).unwrap();
+                    for model in [JunctionModel::StaticPressure, JunctionModel::TotalPressure] {
+                        let head = c.head(speed, model).unwrap();
+                        let (actual, derivative) = c.at_head(head, model).unwrap();
+                        assert!((actual[0] / expected[0] - 1.).abs() < 1e-10);
+                        assert!((actual[1] - expected[1]).abs() < 1e-12);
+                        let plus = c.at_head(head + 0.01, model).unwrap().0;
+                        let minus = c.at_head(head - 0.01, model).unwrap().0;
+                        let fd = port.end.sign() * (plus[1] - minus[1]) / 0.02;
+                        assert!(
+                            derivative < 0. && (fd - derivative).abs() < 1e-6 * derivative.abs(),
+                            "{fd} {derivative}"
+                        );
+                    }
+                }
             }
         }
     }

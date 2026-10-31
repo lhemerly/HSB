@@ -9,7 +9,7 @@ use hemo_core::{
     },
 };
 use hemo_solver_1d::{
-    Boundary, CellState, Tube,
+    Boundary, CellState, Tube, WallLaw,
     coupling::JunctionModel,
     network::{Network, NetworkNode, NetworkOptions, NetworkSegment, SpatialScheme},
 };
@@ -52,9 +52,17 @@ fn evaluate(values: &[(f64, f64)], t: f64) -> f64 {
 }
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args().collect();
-    if args.len() != 4 {
-        return Err("usage: svoned_bifurcation_rcr UPSTREAM_INPUT 20|40|80 0.125|0.25".into());
+    if !(4..=5).contains(&args.len()) {
+        return Err(
+            "usage: svoned_bifurcation_rcr UPSTREAM_INPUT 20|40|80 0.125|0.25 [square|olufsen]"
+                .into(),
+        );
     }
+    let law = match args.get(4).map(String::as_str) {
+        None | Some("square") => WallLaw::SquareRoot,
+        Some("olufsen") => WallLaw::Olufsen,
+        _ => return Err("unknown wall law".into()),
+    };
     let cells: usize = args[2].parse()?;
     if ![20, 40, 80].contains(&cells) {
         return Err("unsupported grid".into());
@@ -82,7 +90,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             Pressure::new::<pascal>(k),
             MassDensity::new::<kilogram_per_cubic_meter>(1060.),
             DynamicViscosity::new::<pascal_second>(0.004),
-        )?;
+        )?
+        .with_wall_law(law);
         let state = CellState {
             area: Area::new::<square_meter>(areas[i]),
             flow: VolumeRate::new::<cubic_meter_per_second>(0.),
@@ -155,9 +164,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         samples.push(serde_json::json!({"time_s":net.time_seconds(),"segments":vessels,"capacitor_pressure_pa":[net.capacitor_pressure(2).ok_or("missing capacitor")?.value,net.capacitor_pressure(3).ok_or("missing capacitor")?.value]}));
     }
-    println!(
-        "{}",
-        serde_json::json!({"cells":cells,"cfl":cfl,"method":"wenoz","flow_boundary":"extrapolated","drag_multiplier":2.75,"accepted_steps":steps,"sum_absolute_volume_balance_m3":balance,"samples":samples})
-    );
+    let mut output = serde_json::json!({"cells":cells,"cfl":cfl,"method":"wenoz","flow_boundary":"extrapolated","drag_multiplier":2.75,"accepted_steps":steps,"sum_absolute_volume_balance_m3":balance,"samples":samples});
+    if law == WallLaw::Olufsen {
+        output["wall_law"] = "olufsen".into();
+    }
+    println!("{output}");
     Ok(())
 }

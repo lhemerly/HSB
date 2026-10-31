@@ -38,9 +38,12 @@ impl ExternalPort {
         let mut interior = self.interior.raw();
         if self.extrapolate {
             let n = self.end.sign();
-            let invariant = |v: [f64; 2]| v[1] / v[0] + n * 4.0 * self.tube.wave_speed(v[0]);
+            let wall_sign = self.tube.characteristic_sign();
+            let invariant =
+                |v: [f64; 2]| v[1] / v[0] + n * wall_sign * 4.0 * self.tube.wave_speed(v[0]);
             let w = 1.5 * invariant(interior) - 0.5 * invariant(self.adjacent.raw());
-            interior[1] = interior[0] * (w - n * 4.0 * self.tube.wave_speed(interior[0]));
+            interior[1] =
+                interior[0] * (w - n * wall_sign * 4.0 * self.tube.wave_speed(interior[0]));
         }
         validate_state(&[interior])?;
         Ok(CharacteristicPort {

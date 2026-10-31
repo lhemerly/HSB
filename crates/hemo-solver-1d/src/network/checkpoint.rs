@@ -44,6 +44,14 @@ impl Network {
             (SpatialScheme::WenoZ5, false) => out.extend_from_slice(b"HEMO1DL7"),
             (SpatialScheme::WenoZ5, true) => out.extend_from_slice(b"HEMO1DL8"),
         }
+        let alternate_wall = self
+            .segments
+            .iter()
+            .any(|s| s.vessel.tube.wall_law() == crate::WallLaw::Olufsen);
+        if alternate_wall {
+            // Distinguish this extended format from every legacy layout.
+            out[6] = b'O';
+        }
         let o = &self.options;
         put_f64(&mut out, o.cfl);
         for x in [
@@ -96,6 +104,13 @@ impl Network {
             }
             put_u64(&mut out, v.options.maximum_steps)?;
             put_u64(&mut out, v.state.len())?;
+        }
+        if alternate_wall {
+            for segment in &self.segments {
+                out.push(u8::from(
+                    segment.vessel.tube.wall_law() == crate::WallLaw::Olufsen,
+                ));
+            }
         }
         Ok(out)
     }

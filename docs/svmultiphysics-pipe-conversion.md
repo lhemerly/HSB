@@ -58,7 +58,7 @@ To reproduce with Python, NumPy, Rust 1.88 and network access:
 python3 scripts/fetch_svmultiphysics_pipe.py /tmp/heart-sv-pipe-source
 python3 scripts/prepare_svmultiphysics_pipe_tetra.py /tmp/heart-sv-pipe-source /tmp/heart-sv-pipe-tetra
 python3 scripts/audit_svmultiphysics_pipe_tetra.py /tmp/heart-sv-pipe-source /tmp/heart-sv-pipe-tetra /tmp/heart-sv-pipe-tetra/audit.json
-cargo run -p hemo-fields --example svmultiphysics_pipe_interface --features hemo-coupling/surface-traction --locked -- /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json /tmp/heart-sv-pipe-tetra/native-interface.json
+cargo run -p hemo-fields --example svmultiphysics_pipe_interface --features svmultiphysics-interface --locked -- /tmp/heart-sv-pipe-tetra/fluid.vtu /tmp/heart-sv-pipe-tetra/fluid-boundary-tags.json /tmp/heart-sv-pipe-tetra/solid.vtu /tmp/heart-sv-pipe-tetra/solid-boundary-tags.json /tmp/heart-sv-pipe-tetra/native-interface.json
 ```
 
 Both output directories must not already exist. The fetcher verifies sizes and

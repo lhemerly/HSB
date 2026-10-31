@@ -1,4 +1,4 @@
-//! Nonlinear 1D arterial flow with an elastic square-root tube law.
+//! Nonlinear 1D arterial flow with experimental elastic tube laws.
 //!
 //! A conservative MacCormack predictor/corrector uses adaptive CFL-limited
 //! substeps. No artificial pressure or area clamping is performed: loss of
@@ -23,6 +23,16 @@ pub struct Tube {
     stiffness: Pressure,
     density: MassDensity,
     viscosity: DynamicViscosity,
+    wall_law: WallLaw,
+}
+
+/// Constitutive law; both variants use a pressure-valued reference stiffness.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WallLaw {
+    /// `P_ref + K*(sqrt(A/A_ref)-1)`, the legacy default.
+    SquareRoot,
+    /// `P_ref + K*(1-sqrt(A_ref/A))`, an experimental Olufsen form.
+    Olufsen,
 }
 
 impl Tube {
@@ -82,7 +92,16 @@ impl Tube {
             stiffness,
             density,
             viscosity,
+            wall_law: WallLaw::SquareRoot,
         })
+    }
+    /// Select an experimental constitutive law before creating the vessel.
+    pub fn with_wall_law(mut self, law: WallLaw) -> Self {
+        self.wall_law = law;
+        self
+    }
+    pub fn wall_law(&self) -> WallLaw {
+        self.wall_law
     }
     pub fn length(&self) -> Length {
         self.length
@@ -96,17 +115,29 @@ impl Tube {
     }
     pub fn pressure(&self, area: Area) -> Result<Pressure> {
         positive(area.value, "area must be positive")?;
+        let ratio = (area.value / self.reference_area.value).sqrt();
         let value = self.reference_pressure.value
-            + self.stiffness.value * ((area.value / self.reference_area.value).sqrt() - 1.0);
+            + self.stiffness.value
+                * match self.wall_law {
+                    WallLaw::SquareRoot => ratio - 1.0,
+                    WallLaw::Olufsen => 1.0 - 1.0 / ratio,
+                };
         if !value.is_finite() {
             return Err(Error::Numerical("tube pressure overflow"));
         }
         Ok(Pressure::new::<pascal>(value))
     }
     pub fn area_at_pressure(&self, pressure: Pressure) -> Result<Area> {
-        let root = 1.0 + (pressure.value - self.reference_pressure.value) / self.stiffness.value;
+        let offset = (pressure.value - self.reference_pressure.value) / self.stiffness.value;
+        let root = match self.wall_law {
+            WallLaw::SquareRoot => 1.0 + offset,
+            WallLaw::Olufsen => 1.0 - offset,
+        };
         positive(root, "pressure lies outside the positive-area tube law")?;
-        let area = self.reference_area.value * root.powi(2);
+        let area = match self.wall_law {
+            WallLaw::SquareRoot => self.reference_area.value * root.powi(2),
+            WallLaw::Olufsen => self.reference_area.value / root.powi(2),
+        };
         positive(area, "tube area overflow")?;
         Ok(Area::new::<square_meter>(area))
     }
@@ -117,17 +148,35 @@ impl Tube {
         Ok(c)
     }
     fn wave_speed(&self, area: f64) -> f64 {
+        let ratio = (area / self.reference_area.value).sqrt();
         (self.stiffness.value / (2.0 * self.density.value)
-            * (area / self.reference_area.value).sqrt())
+            * match self.wall_law {
+                WallLaw::SquareRoot => ratio,
+                WallLaw::Olufsen => 1.0 / ratio,
+            })
         .sqrt()
+    }
+    fn characteristic_sign(&self) -> f64 {
+        match self.wall_law {
+            WallLaw::SquareRoot => 1.0,
+            WallLaw::Olufsen => -1.0,
+        }
     }
     fn flux(&self, state: [f64; 2]) -> [f64; 2] {
         let [a, q] = state;
         [
             q,
             q * q / a
-                + self.stiffness.value * a * (a / self.reference_area.value).sqrt()
-                    / (3.0 * self.density.value),
+                + match self.wall_law {
+                    WallLaw::SquareRoot => {
+                        self.stiffness.value * a * (a / self.reference_area.value).sqrt()
+                            / (3.0 * self.density.value)
+                    }
+                    WallLaw::Olufsen => {
+                        self.stiffness.value * a * (self.reference_area.value / a).sqrt()
+                            / self.density.value
+                    }
+                },
         ]
     }
     fn friction(&self, state: [f64; 2]) -> f64 {
@@ -345,13 +394,17 @@ impl Vessel {
             return Err(Error::Numerical("1D boundaries require subcritical flow"));
         }
         let sign = if inlet { -1.0 } else { 1.0 };
-        let invariant = qi / ai + sign * 4.0 * ci;
+        let wall_sign = self.tube.characteristic_sign();
+        let invariant = qi / ai + sign * wall_sign * 4.0 * ci;
         let result = match boundary {
             Boundary::Transmissive => interior,
             Boundary::Closed => [ai, -qi],
             Boundary::Pressure(pressure) => {
                 let a = self.tube.area_at_pressure(pressure)?.value;
-                [a, a * (invariant - sign * 4.0 * self.tube.wave_speed(a))]
+                [
+                    a,
+                    a * (invariant - sign * wall_sign * 4.0 * self.tube.wave_speed(a)),
+                ]
             }
             Boundary::Flow(flow) => {
                 let q = flow.value;
@@ -362,7 +415,7 @@ impl Vessel {
                 let mut converged = false;
                 for _ in 0..80 {
                     let c = self.tube.wave_speed(a);
-                    let residual = q / a + sign * 4.0 * c - invariant;
+                    let residual = q / a + sign * wall_sign * 4.0 * c - invariant;
                     if residual.abs() < 1e-10 * ci.max(1.0) {
                         converged = true;
                         break;
@@ -519,4 +572,61 @@ fn validate_state(state: &[[f64; 2]]) -> Result<()> {
         return Err(Error::Numerical("nonpositive area or nonfinite 1D state"));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod olufsen_law_tests {
+    use super::*;
+    use hemo_core::uom::si::{
+        dynamic_viscosity::pascal_second, length::meter, mass_density::kilogram_per_cubic_meter,
+    };
+    fn tube() -> Tube {
+        Tube::new(
+            Length::new::<meter>(0.1),
+            Area::new::<square_meter>(1e-4),
+            Pressure::new::<pascal>(10000.),
+            Pressure::new::<pascal>(100000.),
+            MassDensity::new::<kilogram_per_cubic_meter>(1060.),
+            DynamicViscosity::new::<pascal_second>(0.004),
+        )
+        .unwrap()
+        .with_wall_law(WallLaw::Olufsen)
+    }
+    #[test]
+    fn pressure_inverse_wave_speed_and_conservative_flux_are_consistent() {
+        let t = tube();
+        for factor in [0.5, 0.8, 1., 1.2, 2.] {
+            let area = 1e-4 * factor;
+            let a = Area::new::<square_meter>(area);
+            let p = t.pressure(a).unwrap();
+            let expected = 10000. + 100000. * (1. - 1. / factor.sqrt());
+            assert!((p.value - expected).abs() < 1e-9);
+            assert!((t.area_at_pressure(p).unwrap().value / area - 1.).abs() < 1e-12);
+            let h = area * 1e-5;
+            let plus = t
+                .pressure(Area::new::<square_meter>(area + h))
+                .unwrap()
+                .value;
+            let minus = t
+                .pressure(Area::new::<square_meter>(area - h))
+                .unwrap()
+                .value;
+            let dp = (plus - minus) / (2. * h);
+            let c = t.wave_speed_m_s(a).unwrap();
+            assert!((c * c - area * dp / 1060.).abs() < 1e-7 * c * c);
+            let fp = t.flux([area + h, 0.])[1];
+            let fm = t.flux([area - h, 0.])[1];
+            let df = (fp - fm) / (2. * h);
+            assert!((df - area * dp / 1060.).abs() < 1e-7 * df.abs());
+        }
+        assert!(
+            t.area_at_pressure(Pressure::new::<pascal>(110000.))
+                .is_err()
+        );
+        assert!(
+            t.area_at_pressure(Pressure::new::<pascal>(110001.))
+                .is_err()
+        );
+        assert!(t.pressure(Area::new::<square_meter>(0.)).is_err());
+    }
 }

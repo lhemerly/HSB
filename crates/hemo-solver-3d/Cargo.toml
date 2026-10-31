@@ -199,3 +199,7 @@ required-features = ["tetra-stokes"]
 [[example]]
 name = "tetra_p2_cauchy_traction"
 required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_p2_backflow"
+required-features = ["tetra-stokes"]
