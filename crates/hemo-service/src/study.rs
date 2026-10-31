@@ -444,6 +444,8 @@ pub struct StudyConfiguration {
     pub scenario_index: usize,
     pub name: String,
     pub pair_id: Uuid,
+    /// Exact-representation digest of baseline anatomy and 1D model inputs.
+    pub anatomy_sha256_v1: String,
     pub configuration: serde_json::Value,
 }
 impl StudyConfiguration {
@@ -464,6 +466,7 @@ impl StudyConfiguration {
             scenario_index: index,
             name: scenario.name.clone(),
             pair_id: receipt.pairs[index].pair.pair_id,
+            anatomy_sha256_v1: scenario.comparison.baseline_revision.model_fingerprint_v1(),
             configuration: crate::configuration::describe(&scenario.comparison.configuration)?,
         })
     }

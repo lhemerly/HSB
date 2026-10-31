@@ -14,6 +14,7 @@ hemo-core.workspace = true
 hemo-geom.workspace = true
 rayon.workspace = true
 serde.workspace = true
+sha2 = "0.10"
 zeroize.workspace = true
 uuid = { version = "1.18", features = ["v4", "serde"] }
 wgpu = { version = "27.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "dx12", "wgsl"], optional = true }

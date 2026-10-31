@@ -293,6 +293,7 @@ pub struct StudyConfigurationQuery {
 pub struct ConfigureTwin {
     pub twin_id: Uuid,
     pub configuration: serde_json::Value,
+    pub expected_anatomy_sha256: Option<String>,
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

@@ -165,3 +165,105 @@ fn imported_limits_cannot_exceed_target_or_change_circulation_mode() {
     enlarged.boundaries = BoundaryConditions::closed_circulation(circuit, ports).unwrap();
     assert!(hemo_service::configuration::check_limits(&base, &enlarged).is_err());
 }
+
+#[test]
+fn anatomy_fingerprint_is_stable_across_identity_and_rejects_changed_wall() {
+    use hemo_core::{
+        Length, Pressure,
+        uom::si::{length::meter, pressure::pascal},
+        wall::ElasticWall,
+    };
+    use hemo_geom::extraction::{CenterlineOptions, CenterlineRequest};
+    use hemo_intervene::revision::AnatomyRevision;
+    let twin = common::twin();
+    let original = twin.active_revision();
+    let fresh = |young| {
+        let surface = original.surface().clone();
+        let request = CenterlineRequest::from_inlet_boundary(&surface, 0).unwrap();
+        let wall = ElasticWall::new(
+            Pressure::new::<pascal>(young),
+            Length::new::<meter>(0.0002),
+            0.5,
+        )
+        .unwrap();
+        AnatomyRevision::extract(
+            surface,
+            request,
+            wall,
+            CenterlineOptions {
+                sample_spacing_m: 0.002,
+                ..Default::default()
+            },
+        )
+        .unwrap()
+    };
+    let equivalent = fresh(300_000.0);
+    let changed = fresh(600_000.0);
+    assert_ne!(original.id(), equivalent.id());
+    let digest = original.model_fingerprint_v1();
+    assert_eq!(digest.len(), 64);
+    assert_eq!(digest, equivalent.model_fingerprint_v1());
+    assert_ne!(digest, changed.model_fingerprint_v1());
+    assert!(hemo_service::configuration::check_anatomy(&equivalent, Some(&digest)).is_ok());
+    assert!(hemo_service::configuration::check_anatomy(&changed, Some(&digest)).is_err());
+    assert!(hemo_service::configuration::check_anatomy(&changed, Some("not-a-digest")).is_err());
+    assert!(hemo_service::configuration::check_anatomy(&changed, None).is_ok());
+}
+
+#[test]
+fn anatomy_fingerprint_changes_for_a_restriction_without_a_mesh_change() {
+    use hemo_core::boundary::FlowRestriction;
+    use hemo_geom::extraction::VoronoiCenterlines;
+    use hemo_intervene::{
+        CpuDeformer,
+        revision::{Intervention, InterventionEngine, RevisionOptions},
+    };
+    let mut twin = common::twin();
+    let before = twin.active_revision().model_fingerprint_v1();
+    let mesh = twin.active_revision().surface().mesh().vertices().to_vec();
+    let engine = InterventionEngine::new(
+        &CpuDeformer,
+        &VoronoiCenterlines,
+        RevisionOptions::default(),
+    )
+    .unwrap();
+    twin.apply_interventions(
+        &engine,
+        &[Intervention::Occlude {
+            branch_id: 0,
+            restriction: FlowRestriction::ResistanceMultiplier(2.0),
+        }],
+    )
+    .unwrap();
+    assert_eq!(mesh, twin.active_revision().surface().mesh().vertices());
+    assert_ne!(before, twin.active_revision().model_fingerprint_v1());
+}
+
+#[test]
+fn anatomy_fingerprint_tracks_a_resection_and_its_retained_revision() {
+    use hemo_geom::{Point3, Vector3, extraction::VoronoiCenterlines, surface_ops::ClipPlane};
+    use hemo_intervene::{
+        CpuDeformer,
+        revision::{Intervention, InterventionEngine, RevisionOptions},
+    };
+    let mut twin = common::twin();
+    let root = twin.active_revision().id();
+    let before = twin.active_revision().model_fingerprint_v1();
+    let engine = InterventionEngine::new(
+        &CpuDeformer,
+        &VoronoiCenterlines,
+        RevisionOptions::default(),
+    )
+    .unwrap();
+    let cut = Intervention::Resection {
+        planes: vec![ClipPlane::new(Point3::new(0.0, 0.0, 0.02513), Vector3::z()).unwrap()],
+    };
+    let revised = twin.apply_interventions(&engine, &[cut]).unwrap();
+    assert!(twin.active_revision().lumen().is_some());
+    let after = twin.active_revision().model_fingerprint_v1();
+    assert_ne!(before, after);
+    twin.select_revision(root).unwrap();
+    assert_eq!(before, twin.active_revision().model_fingerprint_v1());
+    twin.select_revision(revised).unwrap();
+    assert_eq!(after, twin.active_revision().model_fingerprint_v1());
+}

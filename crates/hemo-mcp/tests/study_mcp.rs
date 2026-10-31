@@ -518,6 +518,7 @@ fn closed_study_rejects_prescribed_changes_and_pages_compartments() {
         .read(id, h.service.owner, |t| t.generation())
         .unwrap();
     let mut excessive = config["data"]["configuration"].clone();
+    assert_eq!(h.call("configure_twin",json!({"twin_id":id,"configuration":config["data"]["configuration"],"expected_anatomy_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}))["error"]["code"],"invalid_input");
     excessive["assembly"]["network"]["maximum_cells"] = json!(5_000_000);
     assert_eq!(
         h.call(
@@ -535,7 +536,7 @@ fn closed_study_rejects_prescribed_changes_and_pages_compartments() {
     );
     let applied = h.call(
         "configure_twin",
-        json!({"twin_id":id,"configuration":config["data"]["configuration"]}),
+        json!({"twin_id":id,"configuration":config["data"]["configuration"],"expected_anatomy_sha256":config["data"]["anatomy_sha256_v1"]}),
     );
     assert_eq!(applied["data"]["generation"], generation + 1);
     let now = h

@@ -69,6 +69,10 @@ pub(crate) async fn configure(
             .registry
             .reconfigure_with(id, owner, |twin| {
                 hemo_service::configuration::check_limits(twin.configuration(), &config)?;
+                hemo_service::configuration::check_anatomy(
+                    twin.active_revision(),
+                    input.expected_anatomy_sha256.as_deref(),
+                )?;
                 Ok(config)
             })
             .map_err(Into::into)
@@ -369,7 +373,7 @@ pub(crate) async fn configuration(
 ) -> Result<Response> {
     let id = id(&value)?;
     let Query(q) = query.map_err(|_| ApiError::bad("invalid configuration query"))?;
-    blocking(api.control_permit()?, move || {
+    blocking(api.permit()?, move || {
         let (result, receipt) = api.0.registry.read_study(id, owner, q.study_id)?;
         let record = StudyConfiguration::new(&result, &receipt, q.scenario_index)?;
         response(&api, &record)

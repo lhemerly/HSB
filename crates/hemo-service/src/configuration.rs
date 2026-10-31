@@ -11,11 +11,35 @@ use serde_json::{Value, json};
 #[serde(deny_unknown_fields)]
 pub struct ConfigurationInput {
     pub configuration: Value,
+    /// When provided, require the target's version-1 anatomy digest to match.
+    pub expected_anatomy_sha256: Option<String>,
 }
 
 #[derive(Serialize, JsonSchema)]
 pub struct ConfigurationApplied {
     pub generation: u64,
+}
+
+/// The optional digest is an exact-representation check, not authentication.
+pub fn check_anatomy(
+    revision: &hemo_intervene::revision::AnatomyRevision,
+    expected: Option<&str>,
+) -> Result<()> {
+    if let Some(expected) = expected {
+        if expected.len() != 64
+            || !expected
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(Error::InvalidInput("invalid anatomy fingerprint"));
+        }
+        if revision.model_fingerprint_v1() != expected {
+            return Err(Error::InvalidInput(
+                "configuration anatomy fingerprint mismatch",
+            ));
+        }
+    }
+    Ok(())
 }
 
 mod import;

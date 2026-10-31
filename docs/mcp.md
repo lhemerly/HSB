@@ -41,7 +41,7 @@ Use `get_sensitivity_study_status` to reconcile a missing response, and `cancel_
 
 `get_sensitivity_study_configuration` exports the selected scenario's resolved numerical configuration while the result remains in memory. It has the same bounds, sensitivity and replay limitations as the [REST configuration export](api.md#managed-sensitivity-studies); retain it privately if needed after restart.
 
-`configure_twin` accepts `twin_id` and the saved `configuration` object. It applies the same model, ownership and work-limit checks as the [REST configuration import](api.md#managed-sensitivity-studies), resets numerical state and advances generation. Its input is subject to the lesser of the configured MCP input limit and 1 MB. Inspect status after a lost response before retrying.
+`configure_twin` accepts `twin_id`, the saved `configuration` object and optional `expected_anatomy_sha256` from the export. It applies the same model, ownership, work-limit and optional exact-anatomy checks as the [REST configuration import](api.md#managed-sensitivity-studies), resets numerical state and advances generation. Its input is subject to the lesser of the configured MCP input limit and 1 MB. Inspect status after a lost response before retrying.
 
 ## Managed repair comparisons
 

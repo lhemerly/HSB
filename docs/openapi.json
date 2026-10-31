@@ -1000,7 +1000,14 @@
       "ConfigurationInput": {
         "additionalProperties": false,
         "properties": {
-          "configuration": true
+          "configuration": true,
+          "expected_anatomy_sha256": {
+            "description": "When provided, require the target's version-1 anatomy digest to match.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         },
         "required": [
           "configuration"
@@ -3252,6 +3259,10 @@
       "StudyConfiguration": {
         "description": "Owner-visible, potentially sensitive assumptions for one published scenario.",
         "properties": {
+          "anatomy_sha256_v1": {
+            "description": "Exact-representation digest of baseline anatomy and 1D model inputs.",
+            "type": "string"
+          },
           "configuration": true,
           "name": {
             "type": "string"
@@ -3275,6 +3286,7 @@
           "scenario_index",
           "name",
           "pair_id",
+          "anatomy_sha256_v1",
           "configuration"
         ],
         "type": "object"
@@ -11623,7 +11635,7 @@
     },
     "/v1/twins/{id}/configuration": {
       "put": {
-        "description": "Validates a version-1 configuration against the owned live twin, rejects higher work limits or a circulation-mode change, resets numerical state, and cancels active work. Terminal mapping and assembly are checked, but original geometry equivalence is not verified; reconcile status after a lost response.",
+        "description": "Validates a version-1 configuration against the owned live twin, rejects higher work limits or a circulation-mode change, resets numerical state, and cancels active work. Optionally require the exported exact-anatomy digest; terminal mapping and assembly are always checked. The digest does not verify solver build or physical validity; reconcile status after a lost response.",
         "operationId": "configureTwin",
         "parameters": [
           {
@@ -16747,7 +16759,7 @@
     },
     "/v1/twins/{id}/study/configuration": {
       "get": {
-        "description": "Returns sensitive resolved configuration to the owner. It excludes geometry, interventions, build provenance and results; protect and retain it separately.",
+        "description": "Returns sensitive resolved configuration and an exact-anatomy digest to the owner. It excludes geometry, interventions, build provenance and results; protect and retain it separately.",
         "operationId": "getStudyConfiguration",
         "parameters": [
           {

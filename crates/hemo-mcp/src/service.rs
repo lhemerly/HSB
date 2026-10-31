@@ -373,6 +373,10 @@ impl Service {
                                 twin.configuration(),
                                 &config,
                             )?;
+                            hemo_service::configuration::check_anatomy(
+                                twin.active_revision(),
+                                input.expected_anatomy_sha256.as_deref(),
+                            )?;
                             Ok(config)
                         })?;
                 Ok(json!(hemo_service::configuration::ConfigurationApplied {

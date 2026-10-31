@@ -174,8 +174,8 @@ pub fn tools() -> Vec<Value> {
         "Read a bounded page of terminal outcomes and diagnostics for one indexed scenario in the exact published study.",
         "Read one indexed study pair's saved baseline or candidate frame, paged by branch or circuit compartment. At most 100 records per page; no retention retry occurs.",
         "Release the exact completed in-memory study result. Public cases and private associations remain durable.",
-        "Export one scenario's potentially sensitive resolved numerical configuration for the exact published study. It excludes geometry, intervention inputs, solver build and results; protect and retain it separately.",
-        "Apply a saved version-1 numerical configuration to the owned live twin. It cannot raise the existing work limits or change circulation mode; terminal mapping and assembly are validated, but original geometry equivalence is not verified. Resets numerical state and cancels running work. Reconcile status after a lost response.",
+        "Export one scenario's potentially sensitive resolved numerical configuration and exact-anatomy digest for the published study. It excludes geometry, intervention inputs, solver build and results; protect and retain it separately.",
+        "Apply a saved version-1 numerical configuration to the owned live twin. It cannot raise the existing work limits or change circulation mode; terminal mapping and assembly are validated; an optional exported exact-anatomy digest can require the same representation. Resets numerical state and cancels running work. Reconcile status after a lost response.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.

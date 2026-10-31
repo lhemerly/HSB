@@ -713,12 +713,13 @@ async fn closed_circuit_study_rejects_prescribed_changes_and_pages_compartments(
             "PUT",
             &target,
             Some(B),
-            Some(json!({"configuration":configuration["configuration"]})),
+            Some(json!({"configuration":configuration["configuration"],"expected_anatomy_sha256":configuration["anatomy_sha256_v1"]})),
         ),
         StatusCode::NOT_FOUND,
     )
     .await;
     let mut excessive = configuration["configuration"].clone();
+    call(h.app(), request("PUT", &target, Some(A), Some(json!({"configuration":configuration["configuration"],"expected_anatomy_sha256":"0000000000000000000000000000000000000000000000000000000000000000"}))), StatusCode::UNPROCESSABLE_ENTITY).await;
     excessive["assembly"]["network"]["maximum_cells"] = json!(5_000_000);
     call(
         h.app(),
@@ -744,7 +745,7 @@ async fn closed_circuit_study_rejects_prescribed_changes_and_pages_compartments(
             "PUT",
             &target,
             Some(A),
-            Some(json!({"configuration":configuration["configuration"]})),
+            Some(json!({"configuration":configuration["configuration"],"expected_anatomy_sha256":configuration["anatomy_sha256_v1"]})),
         ),
         StatusCode::OK,
     )

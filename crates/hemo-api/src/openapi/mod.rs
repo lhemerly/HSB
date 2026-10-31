@@ -171,7 +171,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::Configure => (
             "configureTwin",
             "Apply a saved numerical configuration",
-            "Validates a version-1 configuration against the owned live twin, rejects higher work limits or a circulation-mode change, resets numerical state, and cancels active work. Terminal mapping and assembly are checked, but original geometry equivalence is not verified; reconcile status after a lost response.",
+            "Validates a version-1 configuration against the owned live twin, rejects higher work limits or a circulation-mode change, resets numerical state, and cancels active work. Optionally require the exported exact-anatomy digest; terminal mapping and assembly are always checked. The digest does not verify solver build or physical validity; reconcile status after a lost response.",
             "200",
             reference("ConfigurationApplied"),
         ),
@@ -283,7 +283,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         Endpoint::StudyConfiguration => (
             "getStudyConfiguration",
             "Export one study scenario's numerical configuration",
-            "Returns sensitive resolved configuration to the owner. It excludes geometry, interventions, build provenance and results; protect and retain it separately.",
+            "Returns sensitive resolved configuration and an exact-anatomy digest to the owner. It excludes geometry, interventions, build provenance and results; protect and retain it separately.",
             "200",
             reference("StudyConfiguration"),
         ),

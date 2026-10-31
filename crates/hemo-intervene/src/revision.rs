@@ -3,6 +3,7 @@
 //! their solver state when committing a different revision ID.
 mod annotations;
 mod bypass;
+mod fingerprint;
 mod resection;
 mod terminals;
 use crate::{
