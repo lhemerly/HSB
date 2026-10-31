@@ -23,6 +23,8 @@ active FSI step](active-fiber-fsi.md) now supports continuation. A separate
 synthetic test, and a bounded multi-step runner matches that manual sequence.
 A [synthetic active-wall cycle](active-matching-cycle-plan.md#observed-first-attempt)
 failed before its first accepted step at the fluid GMRES iteration limit;
+[dense fallback](active-matching-cycle-fallback-plan.md#observed-result) also
+failed its residual check before an accepted step.
 objective interfaces, full active cycles, restart and physiological validation
 remain open.
 

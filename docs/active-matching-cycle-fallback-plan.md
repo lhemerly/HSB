@@ -19,3 +19,13 @@ all partial results and report fallback use and any failure. A completed run
 must pass the original physics reconstruction, discrete network replay and
 audit guards. Success would cover this synthetic case only, not refinement,
 physiological behavior, external-solver agreement or clinical accuracy.
+
+## Observed result
+
+The [predeclared fallback attempt](evidence/active-matching-cycle-v2-predeclared.json)
+used source commit `2e9fb6da90e70690ecd7467debde122088ef4417`. It also stopped
+before an accepted step: the dense solve failed its true-residual check. The
+[partial event stream](evidence/active-matching-cycle-v2-partial.jsonl) and
+[receipt](evidence/active-matching-cycle-v2-result.json) preserve the failure.
+This does not establish why the matrix is difficult or whether another mesh
+would solve it; no completed cycle or accuracy claim follows.

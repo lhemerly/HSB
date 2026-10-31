@@ -1,0 +1,15 @@
+{
+  "accepted_steps": 0,
+  "error": "numerical failure: tetra dense fallback residual",
+  "limitations": [
+    "no accepted step to audit",
+    "no completed cycle",
+    "no cross-solver comparison",
+    "no anatomical or clinical validation"
+  ],
+  "partial_sha256": "7e2e77febfd92b00c026a4a5c8a1f6b07385afeb98f5bbfa29c579a29b616c9b",
+  "schema": "heart-active-matching-cycle-result-v1",
+  "solver_exit_code": 1,
+  "source_commit": "2e9fb6da90e70690ecd7467debde122088ef4417",
+  "status": "failed"
+}
