@@ -1,0 +1,23 @@
+{
+  "all_declared_checks_passed": true,
+  "cells": 7680,
+  "energy_residual_j": 0.04176649546682398,
+  "external_solver_comparison": false,
+  "external_work_j": 49.4173197203643,
+  "final_kinetic_energy_j": 3101.4283099149575,
+  "final_strain_energy_j": 49.45908621583305,
+  "free_residual_norm_n": 3.279045521799318e-10,
+  "fsi_run": false,
+  "initial_kinetic_energy_j": 3101.4283099149593,
+  "linear_iterations": 98,
+  "maximum_acceleration_error_m_s2": 7.112366251504909e-13,
+  "maximum_displacement_error_m": 1.7780915628762273e-17,
+  "maximum_velocity_error_m_s": 3.552713678800501e-15,
+  "minimum_jacobian": 1.0014974969999997,
+  "newton_iterations": 3,
+  "placeholder_metres_per_source_unit": 1.0,
+  "points": 2288,
+  "schema": "heart-svmultiphysics-solid-dynamics-v1",
+  "time_s": 0.01,
+  "upstream_physical_units_verified": false
+}

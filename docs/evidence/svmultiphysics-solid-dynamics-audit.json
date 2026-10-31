@@ -1,0 +1,22 @@
+{
+  "all_checks_passed": true,
+  "cells": 7680,
+  "energy_residual_j": 0.04176649632307772,
+  "external_solver_comparison": false,
+  "force_tolerance_n": 1.3668044539967578e-07,
+  "fsi_run": false,
+  "independent_equilibrium_residual_n": 4.2969215070938917e-10,
+  "maximum_acceleration_m_s2": 7.112366251504909e-13,
+  "maximum_displacement_error_m": 1.7780915628762273e-17,
+  "maximum_energy_difference_j": 8.562537345824239e-10,
+  "maximum_force_difference_n": 1.3244516594568267e-11,
+  "maximum_initial_velocity_error_m_s": 0.0,
+  "maximum_mass_difference_kg": 8.881784197001252e-15,
+  "maximum_newmark_displacement_residual_m": 0.0,
+  "maximum_newmark_velocity_residual_m_s": 9.71445146547012e-17,
+  "maximum_velocity_error_m_s": 3.552713678800501e-15,
+  "minimum_jacobian": 1.0014974969999997,
+  "points": 2288,
+  "schema": "heart-svmultiphysics-solid-dynamics-audit-v1",
+  "upstream_physical_units_verified": false
+}

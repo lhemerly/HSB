@@ -1,8 +1,10 @@
 //! P1 finite-strain neo-Hookean/Miehe material and tetrahedral operators.
 //!
-//! This provides force, energy and tangent evaluation, not a nonlinear solve,
-//! dynamic state, FSI coupling or clinical validation. Near-incompressible
-//! displacement elements may lock. Coordinates, displacements and forces use SI.
+//! This provides force, energy and tangent evaluation together with bounded
+//! static and standalone dynamic solvers. They are not connected to FSI or
+//! clinically validated. Near-incompressible displacement elements may lock.
+//! Coordinates, displacements and forces use SI.
+pub mod dynamics;
 pub mod static_solve;
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;

@@ -63,8 +63,9 @@ here because Python DNS access was blocked; its size and hash checks have
 offline tests. The exact acquired files and checks are retained locally in
 `validation/external-fsi-svmultiphysics-v1` relative to the workspace root.
 
-The new [finite-strain static solid](hyperelastic.md) passes an
-[affine patch on this geometry](svmultiphysics-solid-patch.md). Next, establish
-the source unit convention and gauge, connect compatible material dynamics and
-boundary laws, and compare matching observables from both solvers over the
-same time window. Until then, this is not an independent FSI accuracy result.
+The [finite-strain static solid](hyperelastic.md) passes an
+[affine patch on this geometry](svmultiphysics-solid-patch.md), and its
+[standalone dynamic state](hyperelastic-dynamics.md) passes one manufactured
+step. Next, establish the source unit convention and gauge, connect the
+finite-strain dynamics to FSI and matching boundary laws, and compare both
+solvers over the same time window. This is not an independent FSI accuracy result.

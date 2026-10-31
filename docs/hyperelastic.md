@@ -24,13 +24,14 @@ displacement components and fixed nodal loads using bounded Newton iterations,
 matrix-free conjugate gradients and residual-reducing backtracking. It returns
 only after a fresh free-degree residual satisfies the requested tolerance.
 Nonpositive tangent curvature, failed line search and exhausted budgets are
-errors; this is not a general buckling or nonlinear dynamics solver.
+errors; this is not a general buckling solver.
 
 Tests check analytical isotropic dilation and uniaxial loading, material
 objectivity under rotation, energy-to-stress and stress-to-tangent finite
 differences, tangent symmetry, assembled force/energy consistency, invalid
 inputs and a nonlinear static solve. A separate
 [pipe-geometry affine patch](svmultiphysics-solid-patch.md) passes both native
-and independent field reassembly checks. This material is **not yet wired into
-the existing dynamic structural state or FSI coupling**, which still use the
-small-strain model. No patient-specific or clinical accuracy is claimed.
+and independent field reassembly checks. A separate [finite-strain dynamic
+state](hyperelastic-dynamics.md) supports bounded Newmark trials. It is **not
+yet wired into the existing FSI coupling**, which still uses the small-strain
+dynamic state. No patient-specific or clinical accuracy is claimed.

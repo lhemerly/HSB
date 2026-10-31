@@ -60,16 +60,46 @@ fn norm(a: &[[f64; 3]]) -> Result<f64> {
     }
     Ok(value)
 }
+#[derive(Clone, Copy)]
+pub(super) struct DiagonalShift<'a> {
+    pub diagonal: &'a [f64],
+    pub center: &'a [[f64; 3]],
+}
+
+pub(super) struct Problem<'a> {
+    pub mesh: &'a TetrahedralMesh,
+    pub material: Material,
+    pub initial_displacement_m: &'a [[f64; 3]],
+    pub external_force_n: &'a [[f64; 3]],
+    pub constraints: &'a [Constraint],
+    pub options: Options,
+    pub shift: Option<DiagonalShift<'a>>,
+}
+
 fn free_residual(
     external: &[[f64; 3]],
     internal: &[[f64; 3]],
     fixed: &[[bool; 3]],
+    displacement: &[[f64; 3]],
+    shift: Option<DiagonalShift<'_>>,
 ) -> Vec<[f64; 3]> {
     external
         .iter()
         .zip(internal)
         .zip(fixed)
-        .map(|((f, p), c)| std::array::from_fn(|i| if c[i] { 0.0 } else { f[i] - p[i] }))
+        .enumerate()
+        .map(|(vertex, ((f, p), c))| {
+            std::array::from_fn(|i| {
+                if c[i] {
+                    0.0
+                } else {
+                    let shifted = shift.map_or(0.0, |s| {
+                        s.diagonal[vertex] * (displacement[vertex][i] - s.center[vertex][i])
+                    });
+                    f[i] - p[i] - shifted
+                }
+            })
+        })
         .collect()
 }
 
@@ -87,6 +117,33 @@ pub fn solve(
     options: Options,
     cancelled: impl Fn() -> bool,
 ) -> Result<Solution> {
+    solve_problem(
+        Problem {
+            mesh,
+            material,
+            initial_displacement_m,
+            external_force_n,
+            constraints,
+            options,
+            shift: None,
+        },
+        cancelled,
+    )
+}
+
+pub(super) fn solve_problem(
+    problem: Problem<'_>,
+    cancelled: impl Fn() -> bool,
+) -> Result<Solution> {
+    let Problem {
+        mesh,
+        material,
+        initial_displacement_m,
+        external_force_n,
+        constraints,
+        options,
+        shift,
+    } = problem;
     crate::check_cancel(&cancelled)?;
     let n = mesh.vertices_m().len();
     if initial_displacement_m.len() != n
@@ -99,6 +156,15 @@ pub fn solve(
         || constraints.len() > n.saturating_mul(3)
     {
         return Err(Error::InvalidInput("hyperelastic static fields"));
+    }
+    if let Some(s) = shift {
+        if s.diagonal.len() != n
+            || s.center.len() != n
+            || s.diagonal.iter().any(|v| !v.is_finite() || *v < 0.0)
+            || s.center.iter().flatten().any(|v| !v.is_finite())
+        {
+            return Err(Error::InvalidInput("hyperelastic diagonal shift"));
+        }
     }
     if !options.relative_tolerance.is_finite()
         || !(0.0..=0.1).contains(&options.relative_tolerance)
@@ -149,17 +215,37 @@ pub fn solve(
     let mut total_linear = 0usize;
     for iteration in 0..=options.maximum_newton_iterations {
         crate::check_cancel(&cancelled)?;
-        let residual = free_residual(external_force_n, &state.internal_force_n, &fixed);
+        let residual = free_residual(
+            external_force_n,
+            &state.internal_force_n,
+            &fixed,
+            &displacement,
+            shift,
+        );
         let residual_norm = norm(&residual)?;
         if residual_norm <= target {
             let reactions = external_force_n
                 .iter()
                 .zip(&state.internal_force_n)
                 .zip(&fixed)
-                .map(|((external, internal), c)| {
-                    std::array::from_fn(|i| if c[i] { internal[i] - external[i] } else { 0.0 })
+                .enumerate()
+                .map(|(vertex, ((external, internal), c))| {
+                    std::array::from_fn(|i| {
+                        if c[i] {
+                            internal[i] - external[i]
+                                + shift.map_or(0.0, |s| {
+                                    s.diagonal[vertex]
+                                        * (displacement[vertex][i] - s.center[vertex][i])
+                                })
+                        } else {
+                            0.0
+                        }
+                    })
                 })
-                .collect();
+                .collect::<Vec<[f64; 3]>>();
+            if reactions.iter().flatten().any(|v| !v.is_finite()) {
+                return Err(Error::Numerical("hyperelastic reaction overflow"));
+            }
             return Ok(Solution {
                 displacement_m: displacement,
                 evaluation: state,
@@ -193,10 +279,12 @@ pub fn solve(
                 options.limits,
                 &cancelled,
             )?;
-            for (p, c) in product.iter_mut().zip(&fixed) {
+            for (vertex, (p, c)) in product.iter_mut().zip(&fixed).enumerate() {
                 for i in 0..3 {
                     if c[i] {
                         p[i] = 0.0;
+                    } else if let Some(s) = shift {
+                        p[i] += s.diagonal[vertex] * direction[vertex][i];
                     }
                 }
             }
@@ -257,6 +345,8 @@ pub fn solve(
                         external_force_n,
                         &trial.internal_force_n,
                         &fixed,
+                        &candidate,
+                        shift,
                     ))?;
                     if trial_norm <= (1.0 - 1e-4 * alpha) * residual_norm || trial_norm <= target {
                         accepted = Some((candidate, trial));
