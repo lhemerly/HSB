@@ -2136,6 +2136,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "hemo-viewer"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hemo-core",
+ "hemo-io",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "zeroize",
+]
+
+[[package]]
 name = "hexf-parse"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"

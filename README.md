@@ -2,11 +2,22 @@
 
 A Rust workspace developing the cardiovascular simulation platform described in the [system specification](cardiovascular_digital_twin_system_specification.md), [project vision](HEART_VISION.md), and [specification adjustments](HEART_SPEC_ADJUSTMENT.md). The implementation is **in progress**: components and synthetic research fixtures exist, but the complete patient-specific system and its clinical validation are not finished.
 
+## First module: DICOM viewer
+
+The standalone Rust [DICOM viewer](docs/dicom-viewer.md) opens a CT or MR series and creates an offline browser view with slice navigation and a rotatable, thresholded 3D preview. Try it without patient data:
+
+```sh
+cargo run -p hemo-viewer --example demo -- /tmp/heart-viewer-demo.html
+```
+
+Open the generated file in a browser. To use a DICOM series, see the [viewer instructions](docs/dicom-viewer.md#view-a-dicom-series). The viewer is a research preview and is not for clinical use; exported HTML contains image data.
+
 ## Implementation status
 
 A checked item means that the described, bounded implementation and focused evidence exist; it does **not** mean that the full specification, general physical accuracy, or clinical use has been validated. Unchecked items identify work that remains open. The REST and MCP hosts are research interfaces, not a clinically validated or production-ready patient-specific system.
 
 - [x] Core SI quantities, vascular geometry and spatial queries, bounded clinical/mesh/DICOM ingestion, and visualization exports. DICOM ingestion is a library capability, not a REST or MCP creation format. See [geometry](docs/geometry.md) and [IO formats](docs/io-formats.md).
+- [x] A standalone [DICOM viewer](docs/dicom-viewer.md) provides offline slice navigation and a sampled, thresholded 3D preview. It is separate from the simulation services and is not a diagnostic viewer.
 - [x] DICOM loading rejects inconsistent classic and enhanced temporal-position markers in the same stack. Absent markers remain allowed, and phase and other acquisition dimensions still require independent verification; see the [guard evidence](docs/dicom-temporal-guard-plan.md).
 - [x] A [synthetic tilted CT phantom](docs/ct-to-1d-phantom-plan.md) exercises DICOM → seeded segmentation → section area → native 1D flow. The predefined refinement gate fails for one threshold and remains open; a [grid-alignment follow-up](docs/ct-phantom-grid-offset-plan.md) shows lower aggregate fine-grid error over nine selected offsets. This is not patient validation.
 - [x] An explicit [polygonal lumen-section measurement](docs/cross-section-area-plan.md) can supply noncircular areas to native 1D assembly with an in-memory source and plane record. Synthetic checks and a five-plane public-surface arithmetic comparison pass; durable provenance, segmentation uncertainty and patient validation remain open.
@@ -102,6 +113,7 @@ The default tests do not require an external service, model download or GPU; har
 | `hemo-core` | SI quantities, physical models, boundary parameters and error types |
 | `hemo-geom` | Surfaces, spatial queries, segmentation, geometry operations and centerlines |
 | `hemo-io` | Bounded geometry and clinical input, field selection and visualization export |
+| `hemo-viewer` | Standalone local DICOM slice and 3D preview |
 | `hemo-intervene` | Anatomy revisions and intervention operations |
 | `hemo-solver-0d`, `hemo-solver-1d` | Lumped circuits and vascular wave networks |
 | `hemo-solver-3d`, `hemo-mechanics` | Experimental 3D flow and structural mechanics |

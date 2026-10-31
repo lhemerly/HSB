@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+  <title>Heart · DICOM viewer</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #10161d; color: #eaf0f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    header { padding: 16px 24px; border-bottom: 1px solid #293743; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 20px; font-weight: 650; }
+    header span, .hint { color: #a9bbc7; font-size: 13px; }
+    .notice { padding: 10px 24px; background: #493b1c; color: #ffdc96; font-size: 13px; }
+    main { padding: 20px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    section { background: #19232d; border: 1px solid #2d3d4a; border-radius: 12px; overflow: hidden; min-width: 0; }
+    section h2 { margin: 0; font-size: 16px; padding: 16px 18px 6px; }
+    .controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; padding: 12px 18px; }
+    label { display: grid; gap: 5px; color: #bbcbd5; font-size: 12px; }
+    input, select, button { font: inherit; color: #eef5fa; background: #263643; border: 1px solid #425664; border-radius: 6px; padding: 7px; }
+    input[type=number] { width: 100px; }
+    input[type=range] { width: 150px; padding: 0; accent-color: #6ddbc6; }
+    button { cursor: pointer; background: #236e66; border-color: #408e84; padding: 8px 14px; }
+    button:hover { background: #2d887d; }
+    .viewport { display: grid; place-items: center; background: #090e12; height: min(55vh, 550px); min-height: 300px; position: relative; overflow: hidden; }
+    canvas { max-width: 100%; max-height: 100%; }
+    #slice { image-rendering: pixelated; }
+    #view3d { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .hint { padding: 0 18px 16px; margin: 0; line-height: 1.5; }
+    #status { padding: 0 24px 18px; color: #a9bbc7; font-size: 13px; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } .viewport { height: 42vh; } }
+  </style>
+</head>
+<body>
+  <header><h1>Heart · DICOM viewer</h1><span id="metadata"></span></header>
+  <div class="notice">Research preview only — not for diagnosis or treatment. This file contains image data; keep it private.</div>
+  <main>
+    <section>
+      <h2>Image slices</h2>
+      <div class="controls">
+        <label>Voxel plane <select id="axis"><option value="2">XY</option><option value="1">XZ</option><option value="0">YZ</option></select></label>
+        <label>Slice <input id="slice-index" type="range" min="0" value="0"><span id="slice-label"></span></label>
+        <label>Window low <input id="low" type="number" step="1"></label>
+        <label>Window high <input id="high" type="number" step="1"></label>
+      </div>
+      <div class="viewport"><canvas id="slice"></canvas></div>
+      <p class="hint">Planes follow the image voxel axes, not anatomical labels. Use the slider to move through the scan.</p>
+    </section>
+    <section>
+      <h2>3D intensity surface</h2>
+      <div class="controls">
+        <label>Show values at or above <input id="threshold" type="number" step="1"></label>
+        <button id="update" type="button">Update 3D view</button>
+      </div>
+      <div class="viewport"><canvas id="view3d"></canvas></div>
+      <p class="hint">Drag to rotate; scroll to zoom. This sampled intensity surface can miss small structures and is not an automatic heart segmentation.</p>
+    </section>
+  </main>
+  <div id="status" role="status"></div>
+  <script type="application/json" id="volume-data">__HEART_VIEWER_DATA__</script>
+  <script>
+  'use strict';
+  (() => {
+    const data = JSON.parse(document.getElementById('volume-data').textContent);
+    const d = data.dimensions, axes = data.axes_m;
+    const raw = atob(data.pixels_f32_le_base64), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    const view = new DataView(bytes.buffer), values = new Float32Array(raw.length / 4);
+    for (let i = 0; i < values.length; i++) values[i] = view.getFloat32(i * 4, true);
+    data.pixels_f32_le_base64 = '';
+    const $ = id => document.getElementById(id);
+    const status = text => $('status').textContent = text;
+    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')}`;
+    const low = $('low'), high = $('high');
+    low.value = data.modality === 'CT' ? Math.max(data.value_min, -200) : data.value_min;
+    high.value = data.modality === 'CT' ? Math.min(data.value_max, 400) : data.value_max;
+    if (+high.value <= +low.value) { low.value = data.value_min; high.value = data.value_max === data.value_min ? data.value_min + 1 : data.value_max; }
+    $('threshold').value = data.modality === 'CT' ? Math.max(data.value_min, Math.min(data.value_max, 150)) : (data.value_min + data.value_max) / 2;
+    const at = (x,y,z) => values[x + d[0] * (y + d[1] * z)];
+    const slice = $('slice'), ctx = slice.getContext('2d');
+    function drawSlice() {
+      const axis = +$('axis').value, idx = +$('slice-index').value;
+      const a = axis === 0 ? 1 : 0, b = axis === 2 ? 1 : 2;
+      slice.width = d[a]; slice.height = d[b];
+      const image = ctx.createImageData(slice.width, slice.height), lo = +low.value, hi = +high.value;
+      if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status('Window high must be greater than window low.'); return; }
+      for (let y = 0; y < slice.height; y++) for (let x = 0; x < slice.width; x++) {
+        const p = [0,0,0]; p[axis] = idx; p[a] = x; p[b] = y;
+        const v = Math.max(0, Math.min(255, Math.round(255 * (at(...p) - lo) / (hi - lo))));
+        const k = 4 * (x + slice.width * y); image.data[k] = image.data[k+1] = image.data[k+2] = v; image.data[k+3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      const wa = Math.hypot(...axes[a]) * slice.width, hb = Math.hypot(...axes[b]) * slice.height;
+      slice.style.aspectRatio = `${wa} / ${hb}`;
+      if (wa >= hb) { slice.style.width = '100%'; slice.style.height = 'auto'; }
+      else { slice.style.height = '100%'; slice.style.width = 'auto'; }
+      $('slice-label').textContent = `${idx + 1} / ${d[axis]}`;
+    }
+    function setAxis() { const axis = +$('axis').value; $('slice-index').max = d[axis] - 1; $('slice-index').value = Math.floor((d[axis]-1)/2); drawSlice(); }
+    $('axis').addEventListener('change', setAxis); $('slice-index').addEventListener('input', drawSlice);
+    low.addEventListener('change', drawSlice); high.addEventListener('change', drawSlice); setAxis();
+
+    const canvas = $('view3d'), gl = canvas.getContext('webgl', {antialias: true});
+    if (!gl) { status('3D rendering requires WebGL. Slices remain available.'); return; }
+    function shader(type, source) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    const program = gl.createProgram();
+    gl.attachShader(program, shader(gl.VERTEX_SHADER, `attribute vec3 p; uniform float ax; uniform float ay; uniform float zoom; uniform float aspect; varying float shade; void main(){ float cx=cos(ax),sx=sin(ax),cy=cos(ay),sy=sin(ay); vec3 q=vec3(cy*p.x+sy*p.z,p.y,-sy*p.x+cy*p.z); q=vec3(q.x,cx*q.y-sx*q.z,sx*q.y+cx*q.z); gl_Position=vec4(q.x*zoom/aspect,q.y*zoom,q.z*0.5,1.0); gl_PointSize=2.5; shade=0.65+0.35*(q.z+1.0)*0.5; }`));
+    gl.attachShader(program, shader(gl.FRAGMENT_SHADER, `precision mediump float; varying float shade; void main(){ vec2 q=gl_PointCoord-vec2(0.5); if(dot(q,q)>0.25) discard; gl_FragColor=vec4(0.35*shade,0.82*shade,0.76*shade,1.0); }`));
+    gl.linkProgram(program); if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+    gl.useProgram(program); gl.enable(gl.DEPTH_TEST); gl.clearColor(0.035,0.055,0.07,1);
+    const buffer = gl.createBuffer(), location = gl.getAttribLocation(program,'p');
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location,3,gl.FLOAT,false,0,0);
+    const uniforms = Object.fromEntries(['ax','ay','zoom','aspect'].map(n => [n,gl.getUniformLocation(program,n)]));
+    let count = 0, ax = -0.4, ay = 0.5, zoom = 1.0;
+    function draw3d() {
+      const rect = canvas.getBoundingClientRect(), scale = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1,Math.round(rect.width*scale)); canvas.height = Math.max(1,Math.round(rect.height*scale));
+      gl.viewport(0,0,canvas.width,canvas.height); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform1f(uniforms.ax,ax); gl.uniform1f(uniforms.ay,ay); gl.uniform1f(uniforms.zoom,zoom); gl.uniform1f(uniforms.aspect,canvas.width/canvas.height); gl.drawArrays(gl.POINTS,0,count);
+    }
+    function build3d() {
+      const threshold = +$('threshold').value;
+      if (!Number.isFinite(threshold)) { status('Enter a finite 3D threshold.'); return; }
+      const step = Math.max(1,Math.ceil(Math.cbrt(values.length / 1000000)));
+      const maxPoints = Math.ceil(d[0]/step)*Math.ceil(d[1]/step)*Math.ceil(d[2]/step);
+      const positions = new Float32Array(maxPoints*3);
+      const lengths = d.map((n,i) => Math.max(1,n-1)*Math.hypot(...axes[i]));
+      const scale = 1.5 / Math.max(...lengths), center = d.map(n => (n-1)/2);
+      let used = 0;
+      for (let z=0; z<d[2]; z+=step) for (let y=0; y<d[1]; y+=step) for (let x=0; x<d[0]; x+=step) {
+        if (at(x,y,z) < threshold) continue;
+        const boundary = x<step || y<step || z<step || x+step>=d[0] || y+step>=d[1] || z+step>=d[2] ||
+          at(x-step,y,z)<threshold || at(x+step,y,z)<threshold || at(x,y-step,z)<threshold || at(x,y+step,z)<threshold || at(x,y,z-step)<threshold || at(x,y,z+step)<threshold;
+        if (!boundary) continue;
+        for (let k=0;k<3;k++) positions[used++] = scale * ((x-center[0])*axes[0][k] + (y-center[1])*axes[1][k] + (z-center[2])*axes[2][k]);
+      }
+      count = used/3; gl.bindBuffer(gl.ARRAY_BUFFER,buffer); gl.bufferData(gl.ARRAY_BUFFER,positions.subarray(0,used),gl.STATIC_DRAW); draw3d();
+      status(`3D view: ${count.toLocaleString()} sampled surface points. Display stride: ${data.stride.join(' × ')}; 3D sampling step: ${step}.`);
+    }
+    $('update').addEventListener('click', build3d);
+    let previous = null;
+    canvas.addEventListener('pointerdown', e => { previous=[e.clientX,e.clientY]; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => { if (!previous) return; ay+=(e.clientX-previous[0])*0.01; ax+=(e.clientY-previous[1])*0.01; previous=[e.clientX,e.clientY]; draw3d(); });
+    canvas.addEventListener('pointerup', () => previous=null); canvas.addEventListener('pointercancel', () => previous=null);
+    canvas.addEventListener('wheel', e => { e.preventDefault(); zoom=Math.max(0.2,Math.min(5,zoom*Math.exp(-e.deltaY*0.001))); draw3d(); },{passive:false});
+    window.addEventListener('resize',draw3d); build3d();
+  })();
+  </script>
+</body>
+</html>

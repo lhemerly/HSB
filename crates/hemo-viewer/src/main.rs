@@ -1,0 +1,104 @@
+use hemo_io::Limits;
+use std::{
+    env,
+    fs::{self, File, OpenOptions},
+    io::{self, Read, Write},
+    path::{Path, PathBuf},
+};
+use zeroize::Zeroizing;
+
+fn usage() -> ! {
+    eprintln!(
+        "Usage: hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\nThe generated HTML contains image data. This research viewer is not for clinical use."
+    );
+    std::process::exit(2)
+}
+
+fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let mut args = env::args_os().skip(1);
+    if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+        usage();
+    }
+    let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
+    let mut paths = Vec::new();
+    for arg in args {
+        let path = PathBuf::from(arg);
+        if path.is_dir() {
+            for entry in fs::read_dir(path)? {
+                let entry = entry?;
+                if entry.file_type()?.is_file() {
+                    paths.push((entry.path(), true));
+                    if paths.len() > 10_000 {
+                        return Err("too many input files".into());
+                    }
+                }
+            }
+        } else {
+            paths.push((path, false));
+        }
+    }
+    if paths.is_empty() {
+        usage();
+    }
+    paths.sort();
+    if paths.len() > 10_000 {
+        return Err("too many input files".into());
+    }
+    let limits = Limits::default();
+    let mut total = 0usize;
+    let mut instances = Vec::with_capacity(paths.len());
+    for (path, from_directory) in &paths {
+        if *from_directory {
+            let mut header = [0u8; 132];
+            let mut file = File::open(path)?;
+            if file.read_exact(&mut header).is_err() || &header[128..] != b"DICM" {
+                continue;
+            }
+        }
+        let size = usize::try_from(fs::metadata(path)?.len())?;
+        total = total.checked_add(size).ok_or("input size overflow")?;
+        if total > limits.input_bytes {
+            return Err("input series exceeds byte limit".into());
+        }
+        let file = Zeroizing::new(fs::read(path)?);
+        if file.len() != size {
+            return Err("input file changed while reading".into());
+        }
+        instances.push(file);
+    }
+    if instances.is_empty() {
+        return Err("no DICOM Part 10 files found".into());
+    }
+    let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
+    let html = hemo_viewer::render(&slices, limits)?;
+    write_new(&output, html.as_bytes())?;
+    eprintln!(
+        "Saved {}. The file contains image data; store and share it accordingly. Research use only.",
+        output.display()
+    );
+    Ok(())
+}
+
+fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    let mut options = OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options.open(path)?;
+    if let Err(error) = file.write_all(bytes).and_then(|_| file.flush()) {
+        drop(file);
+        let _ = fs::remove_file(path);
+        return Err(error);
+    }
+    Ok(())
+}
+
+fn main() {
+    if let Err(error) = run() {
+        eprintln!("Viewer could not be created: {error}");
+        std::process::exit(1);
+    }
+}
