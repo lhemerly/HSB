@@ -18,7 +18,7 @@ The checksum does **not** authenticate the envelope or prevent rollback; a
 forged, rehashed payload can change compatible history or budgets. The caller
 must authenticate storage, prevent rollback, bind solver-build provenance and
 supply appropriate structural tolerance. Checkpointing currently supports the
-matching interface only; managed finite-strain mortar runs, checkpoints and
+matching interface only; finite-strain mortar checkpoints and
 objective-interface history remain open. A bounded synthetic test saves after a charged retry in one
 process and restores and continues in another; its final checkpoint bytes
 match the uninterrupted run. A separate integration test checks corrupted and

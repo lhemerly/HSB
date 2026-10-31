@@ -62,6 +62,19 @@ reports. The sequence remains in progress; the separate
 [continuity-gated sequence](pipe-fsi-continuity-plan.md) tests a tighter fluid
 solve on moving geometry.
 
+## Observed second step
+
+The solver accepted step two at iteration 47. Its [solid and interface audit](evidence/pipe-strict-step-002-solid-audit.json)
+reconstructed a displacement residual of `7.7552e-10`, below `1e-9`. The
+[flux](evidence/pipe-strict-step-002-flux-audit.json) and
+[momentum](evidence/pipe-strict-step-002-momentum-audit.json) checks passed;
+the momentum audit used recorded mesh velocities. The independently declared
+[continuity audit](evidence/pipe-strict-step-002-continuity-audit.json) failed
+in 1,020 of 8,509 pressure rows, with a maximum row-to-limit ratio of `2.168`.
+The [result receipt](evidence/pipe-strict-step-002-result.json) binds the
+[compressed trace](evidence/pipe-strict-step-002-trace.json.gz) and reports.
+This step is not accepted by all independent checks.
+
 Even a completed and audited sequence would not establish physical units,
 matching upstream physics, refinement, cross-solver agreement or clinical
 accuracy.

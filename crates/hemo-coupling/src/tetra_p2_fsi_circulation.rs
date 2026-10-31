@@ -6,6 +6,7 @@
 //! optionally as a constant average. Neither determines the true waveform.
 pub mod checkpoint;
 mod hyperelastic;
+mod hyperelastic_mortar_run;
 mod hyperelastic_run;
 mod midpoint_run;
 mod objective_run;
@@ -17,6 +18,12 @@ use hemo_solver_3d::tetra_p2::{self, Mode};
 pub use hyperelastic::{
     HyperelasticMortarOld, HyperelasticOld, HyperelasticTrial, trial_hyperelastic,
     trial_hyperelastic_mortar,
+};
+pub use hyperelastic_mortar_run::{
+    HyperelasticMortarContinuationAttempt, HyperelasticMortarRun,
+    attempt_continue_hyperelastic_mortar, attempt_continue_hyperelastic_mortar_observed,
+    continue_hyperelastic_mortar_run, continue_hyperelastic_mortar_run_observed,
+    run_hyperelastic_mortar, run_hyperelastic_mortar_observed,
 };
 pub use hyperelastic_run::{
     HyperelasticContinuationAttempt, HyperelasticRun, attempt_continue_hyperelastic,

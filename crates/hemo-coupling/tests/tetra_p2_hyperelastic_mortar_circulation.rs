@@ -383,4 +383,200 @@ fn finite_strain_nonmatching_mortar_circulation_is_transactional() {
     assert_eq!(circulation.volumes_m3(), volumes_before);
     assert_eq!(fluid_initial.time_s(), 0.);
     assert_eq!(solid_initial.time_s(), 0.);
+
+    let run_budget = coupled::RunBudget {
+        maximum_steps: 3,
+        maximum_fsi_evaluations: 64,
+        maximum_network_evaluations: 64,
+        maximum_network_steps: 40000,
+        maximum_network_attempts: 80000,
+        maximum_sparse_work: 2_000_000_000_000,
+        maximum_structural_cell_applications: 80_000_000_000,
+        maximum_harmonic_cell_applications: 40_000_000_000,
+        maximum_jacobian_subintervals: 2_000_000_000,
+        maximum_cumulative_volume_error_m3: 2e-18,
+    };
+    let maximum_mortar_work = per * 64;
+    let (one, observations) = coupled::run_hyperelastic_mortar_observed(
+        old,
+        &[inputs],
+        &options,
+        mortar,
+        budget,
+        run_budget,
+        maximum_mortar_work,
+        |fsi, circuit, record| {
+            assert_eq!(fsi.solid().time_s(), circuit.time_seconds());
+            Ok(record.time_s)
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(observations, vec![inputs.dt_s]);
+    assert_eq!(one.steps().len(), 1);
+    assert_eq!(
+        one.mortar_usage().admitted_work,
+        per * one.usage().fsi_evaluations as u64
+    );
+    assert_eq!(one.mortar_usage().retry_reserved_work, 0);
+    assert_eq!(one.fsi().velocity_m_s(), step.velocity_m_s());
+    let continued = coupled::continue_hyperelastic_mortar_run(
+        &one,
+        &interface,
+        &[inputs],
+        &options,
+        mortar,
+        budget,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(continued.steps().len(), 2);
+    assert_eq!(continued.initial_volumes_m3(), one.initial_volumes_m3());
+    assert_eq!(
+        continued.mortar_usage().admitted_work,
+        per * continued.usage().fsi_evaluations as u64
+    );
+    assert!(
+        continued
+            .fsi()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(next.fsi().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-12)
+    );
+    assert!(
+        continued
+            .circulation()
+            .volumes_m3()
+            .iter()
+            .zip(next.circulation().volumes_m3())
+            .all(|(a, b)| (a - b).abs() < 1e-16)
+    );
+    let combined = coupled::run_hyperelastic_mortar(
+        old,
+        &[inputs, inputs],
+        &options,
+        mortar,
+        budget,
+        run_budget,
+        maximum_mortar_work,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(combined.usage(), continued.usage());
+    assert_eq!(combined.mortar_usage(), continued.mortar_usage());
+    assert_eq!(
+        combined.fsi().velocity_m_s(),
+        continued.fsi().velocity_m_s()
+    );
+    let changed_options = Options {
+        source_profile: coupled::SourceProfile::Constant,
+        ..options.clone()
+    };
+    assert!(matches!(
+        coupled::continue_hyperelastic_mortar_run(
+            &one,
+            &interface,
+            &[inputs],
+            &changed_options,
+            mortar,
+            budget,
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI circulation continuation definition"
+        ))
+    ));
+
+    use coupled::HyperelasticMortarContinuationAttempt as Attempt;
+    let one = match coupled::attempt_continue_hyperelastic_mortar(
+        one,
+        &interface,
+        inputs,
+        &options,
+        mortar,
+        budget,
+        || true,
+    ) {
+        Attempt::Rejected {
+            run,
+            error: Error::Cancelled,
+            reservation_charged: false,
+        } => run,
+        _ => panic!("cancellation must not charge work"),
+    };
+    let original_usage = one.usage();
+    let one = match coupled::attempt_continue_hyperelastic_mortar_observed(
+        one,
+        &interface,
+        inputs,
+        &options,
+        mortar,
+        budget,
+        |_, _, _| Err::<(), _>(Error::Numerical("observer rejected")),
+        || false,
+    ) {
+        Attempt::Rejected {
+            run,
+            error: Error::Numerical("observer rejected"),
+            reservation_charged: true,
+        } => run,
+        _ => panic!("failed admitted attempt must retain both reservations"),
+    };
+    assert_eq!(one.usage(), original_usage);
+    assert_eq!(one.steps().len(), 1);
+    assert_eq!(
+        one.mortar_usage().retry_reserved_work,
+        per * options.maximum_fsi_evaluations as u64
+    );
+    assert_eq!(
+        one.retry_reservations().fsi_evaluations,
+        options.maximum_fsi_evaluations
+    );
+    assert_eq!(one.fsi().velocity_m_s(), step.velocity_m_s());
+    let exhausted = MortarCirculationOptions {
+        maximum_total_mortar_work: per - 1,
+        ..mortar
+    };
+    let one = match coupled::attempt_continue_hyperelastic_mortar(
+        one,
+        &interface,
+        inputs,
+        &options,
+        exhausted,
+        budget,
+        || false,
+    ) {
+        Attempt::Rejected {
+            run,
+            error: Error::ResourceLimit("FSI circulation mortar work"),
+            reservation_charged: false,
+        } => run,
+        _ => panic!("invalid mortar budget must fail before admission"),
+    };
+    let advanced = match coupled::attempt_continue_hyperelastic_mortar(
+        one,
+        &interface,
+        inputs,
+        &options,
+        mortar,
+        budget,
+        || false,
+    ) {
+        Attempt::Advanced { run, observations } => {
+            assert_eq!(observations.len(), 1);
+            run
+        }
+        _ => panic!("retry within remaining budget must advance"),
+    };
+    assert_eq!(
+        advanced.mortar_usage().retry_reserved_work,
+        per * options.maximum_fsi_evaluations as u64
+    );
+    assert_eq!(advanced.usage(), continued.usage());
+    assert_eq!(
+        advanced.fsi().velocity_m_s(),
+        continued.fsi().velocity_m_s()
+    );
 }

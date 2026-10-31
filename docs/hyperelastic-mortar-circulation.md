@@ -9,17 +9,27 @@ total-volume gates as the matching-interface trial. The caller supplies a
 mortar, gap and normal limits, and a per-step mortar work cap; the matcher
 reserves the worst-case mortar work across all permitted pressure probes.
 
-The trial can be committed and rebound for a subsequent step. It is limited to
-a fixed-reference coplanar mortar. Managed multistep mortar runs, retry
-accounting, mortar checkpoints and objective transfer are not yet implemented
-for finite strain. Mortar construction and vector operations are outside its
-work reservation. No cross-solver or clinical accuracy is implied.
+The trial can be committed and rebound for a subsequent step. The separate
+`run_hyperelastic_mortar` and continuation APIs manage prescribed steps,
+cumulative volume, total solver work and a whole-run mortar ledger. Owned
+continuation attempts reserve worst-case solver and mortar work when an
+admitted attempt fails; borrowed continuation failures are uncharged. The
+accepted state and the original limits are retained. Observer side effects
+cannot be rolled back.
+
+This is limited to a fixed-reference coplanar mortar. Finite-strain mortar
+checkpoints and objective transfer remain open. Mortar construction and vector
+operations are outside the work reservation. No cross-solver or clinical
+accuracy is implied.
 
 The bounded synthetic regression uses different fluid and solid interface
 meshes. It checks nonzero pressure-driven circulation exchange, volume and
 pressure gates, mortar work admission, cancellation, force transfer and power,
 current gap and orientation, replay of the accepted standalone FSI step,
-unchanged old states and a second manually rebound coupled step.
+unchanged old states and a second manually rebound coupled step. It also
+compares a managed two-step run with continuation, checks cumulative mortar
+work, rejects a changed source profile, and exercises a charged failed retry
+and a successful retry.
 
 ```sh
 cargo test --locked -p hemo-coupling --features p2-fsi-circulation \
