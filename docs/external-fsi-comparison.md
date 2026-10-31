@@ -58,6 +58,26 @@ the upstream boundary tags and passes native interface admission. Compatible
 solid and fluid discretization, matched boundary conditions and an external run remain open; do not silently treat
 the upstream reference as a tetrahedral Heart solution.
 
+## What still differs in the pipe case
+
+The following compares the pinned [upstream input](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/fsi/pipe_3d/solver.xml)
+with Heart's current probe. Matching input numbers alone does not make the
+solutions equivalent.
+
+| Aspect | Pinned svMultiPhysics case | Current Heart probe |
+| --- | --- | --- |
+| Fluid and coupling | Coupled FSI equation with a backflow-stabilization coefficient of `0.2`. | Partitioned FSI with a backward-Euler Stokes fluid; advection and that upstream backflow term are not represented by this probe. |
+| Mesh motion | Separate coupled mesh equation with Poisson ratio `0.3`. | Harmonic extension of interface motion. |
+| Time control | Five `1e-4` steps, with spectral radius `0.50` specified in the input. | Backward Euler for the fluid and Newmark dynamics for the solid; the bounded sequence also uses five `1e-4` steps. |
+| Domains | Original hexahedral fluid and solid meshes. | Converted tetrahedral domains with a quadratic fluid velocity field. |
+| Units | Not declared by this case. | Numerical scale `1` for length, mass and time; this is not evidence of the upstream physical units. |
+
+Before using the published output as an accuracy gate, match or independently
+account for the fluid equations, mesh-motion law, time integration, boundary
+conditions and units, then establish spatial and temporal convergence. A
+diagnostic field difference from the current probe would combine these
+effects and cannot identify which implementation is more accurate.
+
 [preCICE's acceleration guidance](https://precice.org/configuration-acceleration)
 describes IQN-ILS (Anderson-type acceleration) with filtering of nearly
 dependent history columns. It also discusses scaling multiple coupling fields,
