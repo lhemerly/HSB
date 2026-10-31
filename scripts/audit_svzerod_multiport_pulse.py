@@ -15,8 +15,9 @@ def exact_pc(pc,q0,q1,dt):
         return pd+(pc-pd)*(1-x)+rd*(q0*x+(q1-q0)/dt*(dt-tau*x))
 
 
-def audit(windows,summary):
-    if len(windows)!=800 or summary['windows']!=800:raise ValueError('incomplete pulse')
+def audit(windows,summary,expected_windows=800,subwindows=4):
+    if expected_windows not in (800,1600,3200) or subwindows not in (2,4,8): raise ValueError('unsupported schedule')
+    if len(windows)!=expected_windows or summary['windows']!=expected_windows:raise ValueError('incomplete pulse')
     checks={'time':True,'continuity':True,'work':True,'rcr_exact':True,'pressure_relation':True,
             'port_sum':True,'exchange':True,'endpoint_flow':True,'network_balance':True,
             'reported_residuals':True,'inlet_integral':True,'combined_balance':True}
@@ -37,8 +38,8 @@ def audit(windows,summary):
         net_balance=w['network_volume_end']-w['network_volume_start']-aggregate
         pc_error=abs(pc1-exact_end)/max(D(1),abs(exact_end))
         max_pc=max(max_pc,pc_error);max_exchange=max(max_exchange,abs(exchange));max_flow=max(max_flow,abs(flow));max_network=max(max_network,abs(net_balance));max_port_sum=max(max_port_sum,abs(aggregate-w['aggregate_volume_in']))
-        checks['time'] &= abs(t0-D(index)*D('0.001'))<D('1e-12') and abs(t1-D(index+1)*D('0.001'))<D('1e-12')
-        checks['work'] &= 1<=w['iterations']<=32 and w['network_steps']==4 and 1<=w['network_attempts']<=200
+        checks['time'] &= abs(t0-D(index)*D('0.8')/D(expected_windows))<D('1e-12') and abs(t1-D(index+1)*D('0.8')/D(expected_windows))<D('1e-12')
+        checks['work'] &= 1<=w['iterations']<=32 and w['network_steps']==subwindows and 1<=w['network_attempts']<=200
         checks['rcr_exact'] &= pc_error<D('1e-5')
         checks['pressure_relation'] &= abs(w['pressure_end']-(pc1+rp*q1))<D('1e-7')
         checks['port_sum'] &= abs(aggregate-w['aggregate_volume_in'])<D('1e-16')
@@ -76,8 +77,8 @@ def read_trace(path):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('test_log',type=Path);p.add_argument('new_report',type=Path)
-    args=p.parse_args();result=audit(*read_trace(args.test_log))
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('test_log',type=Path);p.add_argument('new_report',type=Path);p.add_argument('--windows',type=int,default=800);p.add_argument('--subwindows',type=int,default=4)
+    args=p.parse_args();result=audit(*read_trace(args.test_log),args.windows,args.subwindows)
     with args.new_report.open('x') as f:json.dump(result,f,indent=2,sort_keys=True,allow_nan=False);f.write('\n')
     print(json.dumps(result['checks'],sort_keys=True))
     if not all(result['checks'].values()):raise SystemExit('pulse audit failed')

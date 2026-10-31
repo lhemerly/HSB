@@ -815,22 +815,49 @@ fn real_native_solver_network_temporal_refinement() {
 #[test]
 #[ignore = "requires the separately built pinned native library and worker"]
 fn real_native_solver_inlet_outlet_synthetic_pulse() {
-    run_synthetic_pulse(false, false);
+    run_synthetic_pulse(false, false, 20, 800, 4, false);
 }
 
 #[test]
 #[ignore = "requires the separately built pinned native library and worker"]
 fn real_native_solver_midpoint_synthetic_pulse() {
-    run_synthetic_pulse(true, false);
+    run_synthetic_pulse(true, false, 20, 800, 4, false);
 }
 
 #[test]
 #[ignore = "requires the separately built pinned native library and worker"]
 fn real_native_solver_fixed_midpoint_synthetic_pulse() {
-    run_synthetic_pulse(true, true);
+    run_synthetic_pulse(true, true, 20, 800, 4, false);
 }
 
-fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
+#[test]
+#[ignore = "requires the separately built pinned native library and worker"]
+fn real_native_solver_open_pulse_refinement() {
+    let config = std::env::var("HEART_PULSE_REFINEMENT").expect("refinement configuration");
+    let (cells, windows, subwindows) = match config.as_str() {
+        "t800" => (20, 800, 4),
+        "t1600" => (20, 1600, 4),
+        "t3200" => (20, 3200, 4),
+        "x20" => (20, 1600, 2),
+        "x40" => (40, 1600, 4),
+        "x80" => (80, 1600, 8),
+        _ => panic!("unknown predeclared configuration"),
+    };
+    println!(
+        "REFINE_CONFIG {}",
+        serde_json::json!({"name":config,"cells":cells,"windows":windows,"subwindows":subwindows})
+    );
+    run_synthetic_pulse(true, true, cells, windows, subwindows, true);
+}
+
+fn run_synthetic_pulse(
+    midpoint: bool,
+    fixed: bool,
+    cells: usize,
+    windows: usize,
+    subwindows: usize,
+    refinement: bool,
+) {
     use hemo_core::{
         Area, DynamicViscosity, Length, MassDensity, Pressure, VolumeRate,
         uom::si::{
@@ -872,7 +899,7 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
         area: Area::new::<square_meter>(1e-4),
         flow: VolumeRate::new::<cubic_meter_per_second>(0.),
     };
-    let segment = NetworkSegment::new(1, 0, 1, tube, vec![state; 20]).unwrap();
+    let segment = NetworkSegment::new(1, 0, 1, tube, vec![state; cells]).unwrap();
     let mut network = Network::new(
         vec![segment],
         vec![NetworkNode::External, NetworkNode::External],
@@ -901,7 +928,8 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
     };
     let mut inlet_total = 0.;
     let start_volume = network.stored_volume().value;
-    for i in 0..800 {
+    let dt = 0.8 / windows as f64;
+    for i in 0..windows {
         let old = external.endpoint();
         let v0 = network.stored_volume().value;
         let port_start = external_svzerod_network::terminal_outflow_with_boundaries(
@@ -923,10 +951,10 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
                 &mut network,
                 &mut external,
                 1,
-                0.001,
+                dt,
                 external_svzerod_network::FixedSchedule {
                     coupling: limits,
-                    network_subwindows: 4,
+                    network_subwindows: subwindows,
                 },
                 inflow,
                 || Ok(()),
@@ -941,7 +969,7 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
                 &mut network,
                 &mut external,
                 1,
-                0.001,
+                dt,
                 limits,
                 inflow,
                 || Ok(()),
@@ -956,7 +984,7 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
                 &mut network,
                 &mut external,
                 1,
-                0.001,
+                dt,
                 limits,
                 inflow,
                 || Ok(()),
@@ -1049,7 +1077,7 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
         );
         assert!(report.network.volume_balance_error.value.abs() <= 1e-13);
         if fixed {
-            assert_eq!(report.network.steps, 4);
+            assert_eq!(report.network.steps, subwindows);
         }
         inlet_total += vin;
         println!(
@@ -1064,6 +1092,15 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
             "reported_exchange_error":report.exchange_volume_error_m3,"reported_flow_error":report.endpoint_flow_error_m3_s,
             "iterations":report.iterations,"network_steps":report.network.steps,"network_attempts":report.network.attempts})
         );
+        if refinement && (i + 1) % (windows / 80) == 0 {
+            println!(
+                "REFINE_SAMPLE {}",
+                serde_json::json!({"index":(i+1)/(windows/80),
+                "time":network.time_seconds(),"flow":report.endpoint.flow_m3_s,
+                "capacitor_pressure":report.endpoint.capacitor_pressure_pa,
+                "vessel_volume":network.stored_volume().value})
+            );
+        }
         if (i + 1) % 100 == 0 {
             eprintln!("pulse completed {} windows", i + 1);
         }
@@ -1072,7 +1109,7 @@ fn run_synthetic_pulse(midpoint: bool, fixed: bool) {
     assert!((network.time_seconds() - 0.8).abs() < 1e-12);
     println!(
         "PULSE_SUMMARY {}",
-        serde_json::json!({"windows":800,"inlet_volume":inlet_total,
+        serde_json::json!({"windows":windows,"inlet_volume":inlet_total,
         "network_initial_volume":start_volume,"network_final_volume":network.stored_volume().value,
         "final_capacitor_pressure":external.endpoint().capacitor_pressure_pa})
     );

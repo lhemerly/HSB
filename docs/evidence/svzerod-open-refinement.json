@@ -1,0 +1,270 @@
+{
+  "base_commit": "79b0a450eda5e8b3a0f695fc6362da7f403ffad8",
+  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "comparison": {
+    "combined_space_time": {
+      "capacitor_pressure": {
+        "coarse_difference": 8.44623465015e-05,
+        "fine_difference": 3.52151990994e-05,
+        "limit": 0.01,
+        "passes": true
+      },
+      "flow": {
+        "coarse_difference": 0.005309090141756875,
+        "fine_difference": 0.00300602718332475,
+        "limit": 0.02,
+        "passes": true
+      },
+      "vessel_volume": {
+        "coarse_difference": 0.000128069748421,
+        "fine_difference": 5.32180107345e-05,
+        "limit": 0.01,
+        "passes": true
+      }
+    },
+    "time": {
+      "capacitor_pressure": {
+        "coarse_difference": 1.319998156e-05,
+        "fine_difference": 6.9712935829e-06,
+        "limit": 0.01,
+        "passes": true
+      },
+      "flow": {
+        "coarse_difference": 0.0005851634800485875,
+        "fine_difference": 0.000310017441414175,
+        "limit": 0.02,
+        "passes": true
+      },
+      "vessel_volume": {
+        "coarse_difference": 2.07200504936e-05,
+        "fine_difference": 1.09349867784e-05,
+        "limit": 0.01,
+        "passes": true
+      }
+    }
+  },
+  "limitations": [
+    "Fixed scales quantify adjacent numerical differences rather than error to an exact 1D solution.",
+    "The spatial arm simultaneously refines the 1D time step and does not isolate spatial error.",
+    "Only outlet flow, capacitor pressure and total vessel volume are sampled, not interior fields.",
+    "One cycle does not establish periodic behavior, full heart physiology, patient-specific accuracy or medical reliability.",
+    "Raw logs are retained in the local validation directory; this receipt pins hashes and the repository includes reproduction commands."
+  ],
+  "log_sha256": {
+    "svzerod-open-refinement-audit-tests-v1.log": "45c43bbb4519c90bfcacf3a59cae626c0eaa6871b8cb447a4d9b796059556e74",
+    "svzerod-open-refinement-coupling-tests-v1.log": "b3d0c5b259fa6cbb432649af57ece3ff5a64630223052840fee8cb847d62e25f",
+    "svzerod-open-refinement-fmt-v1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "svzerod-open-refinement-msrv-v1.log": "22b1e8cec354b190db16b3e057a6b17be21eb25b15814ce1714c867c62923550",
+    "svzerod-open-refinement-original-regression-v1.log": "8a78198b93798c879ab1df39caebea449927cff461bc6ffc7a9b524265bf2e21",
+    "svzerod-open-refinement-prerun-v1.sha256": "d648e26253494a20a31ae460f0715db08289ef43713f7f239061333f89b167c1",
+    "svzerod-open-refinement-pulse-audit-tests-v1.log": "203224cf834889c547680663ae950be8e3d72841d86cc84356069e8a104d98e9",
+    "svzerod-open-refinement-report-v1.json": "d5f52c3127b9c725de620ae477090b15d03e48cc3bdcf7ac80ae6e0c8fcb3ac4",
+    "svzerod-open-refinement-status-v1.txt": "b83bc203132201240963ff7d2c2ee5051f68bcb3f705dc86ba695593317ba5cf",
+    "svzerod-open-refinement-t1600-v1.log": "62ea87ed96d04423a4f2d346372d38675722f33a183fb5f4ab4466d7a8324ddc",
+    "svzerod-open-refinement-t3200-v1.log": "e3a083370ec9d7668a5b386c06e92479be083ddbd6ec7365043b73a84bff355a",
+    "svzerod-open-refinement-t800-v1.log": "0b490754ad12dedf327b55c9865fe7ae83d18a68fd31d934670e697e326158ab",
+    "svzerod-open-refinement-x20-v1.log": "b3d62f85594f72116dbf15cecf9ccd25a3b1b6f687372d89a3d559597fd40ce6",
+    "svzerod-open-refinement-x40-v1.log": "696f68c93aff5962b65461a5157b969e580f589ea6b3b552fb8f64ee0738349f",
+    "svzerod-open-refinement-x80-v1.log": "ed44f4009de2fcf654e2ac298ea46ae438ce611b1c916f6e670adece3aeb70d3"
+  },
+  "native_library_sha256": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3",
+  "native_worker_sha256": "5e732679e1111cffd75ec13de01f8e4e606dea1284d403102c80b924bb432845",
+  "per_run_audits": {
+    "t1600": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -1.052954437205382e-12,
+      "distal_volume_m3": 4.262836634522347e-05,
+      "final_capacitor_pressure_pa": 4331.479287687567,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 8.214232373e-10,
+      "maximum_exchange_error_m3": 9.99671159875e-15,
+      "maximum_network_balance_m3": 6.7418298e-21,
+      "maximum_port_sum_error_m3": 1.6e-23,
+      "maximum_rcr_relative_error": 2.4620238121953925e-10,
+      "outlet_volume_m3": 3.412558632970924e-05,
+      "windows": 1600
+    },
+    "t3200": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -1.5980639997099143e-12,
+      "distal_volume_m3": 4.2628347143702495e-05,
+      "final_capacitor_pressure_pa": 4331.480238715311,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 1.53452471374e-09,
+      "maximum_exchange_error_m3": 9.997479075925e-15,
+      "maximum_network_balance_m3": 6.062e-21,
+      "maximum_port_sum_error_m3": 7.53e-24,
+      "maximum_rcr_relative_error": 6.20058717405806e-11,
+      "outlet_volume_m3": 3.4125569099839454e-05,
+      "windows": 3200
+    },
+    "t800": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -6.503659531483315e-13,
+      "distal_volume_m3": 4.262841502940434e-05,
+      "final_capacitor_pressure_pa": 4331.478742631651,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 7.506901481e-11,
+      "maximum_exchange_error_m3": 9.99637012e-15,
+      "maximum_network_balance_m3": 5.5795e-21,
+      "maximum_port_sum_error_m3": 3.2e-23,
+      "maximum_rcr_relative_error": 9.699582848274356e-10,
+      "outlet_volume_m3": 3.4125633793717754e-05,
+      "windows": 800
+    },
+    "x20": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -1.2000614481325663e-12,
+      "distal_volume_m3": 4.262841496943808e-05,
+      "final_capacitor_pressure_pa": 4331.479672441787,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 1.28486345979e-09,
+      "maximum_exchange_error_m3": 9.9979806235e-15,
+      "maximum_network_balance_m3": 6.78e-21,
+      "maximum_port_sum_error_m3": 1.66e-23,
+      "maximum_rcr_relative_error": 2.4621486156938037e-10,
+      "outlet_volume_m3": 3.4125635678162204e-05,
+      "windows": 1600
+    },
+    "x40": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -1.077195576762706e-12,
+      "distal_volume_m3": 4.262840591667017e-05,
+      "final_capacitor_pressure_pa": 4331.486497345399,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 8.0591668809e-10,
+      "maximum_exchange_error_m3": 9.997765978875e-15,
+      "maximum_network_balance_m3": 8.12e-21,
+      "maximum_port_sum_error_m3": 1.62e-23,
+      "maximum_rcr_relative_error": 2.4619509515233793e-10,
+      "outlet_volume_m3": 3.4125636739883865e-05,
+      "windows": 1600
+    },
+    "x80": {
+      "checks": {
+        "combined_balance": true,
+        "continuity": true,
+        "endpoint_flow": true,
+        "exchange": true,
+        "inlet_integral": true,
+        "network_balance": true,
+        "port_sum": true,
+        "pressure_relation": true,
+        "rcr_exact": true,
+        "reported_residuals": true,
+        "time": true,
+        "work": true
+      },
+      "combined_balance_m3": -1.0188920188247286e-12,
+      "distal_volume_m3": 4.262839080485034e-05,
+      "final_capacitor_pressure_pa": 4331.48709577713,
+      "inlet_volume_m3": 3.2000000000000005e-05,
+      "maximum_endpoint_flow_error_m3_s": 1.80508869029e-09,
+      "maximum_exchange_error_m3": 9.987524538e-15,
+      "maximum_network_balance_m3": 1.20446e-20,
+      "maximum_port_sum_error_m3": 1.64e-23,
+      "maximum_rcr_relative_error": 2.461975116485278e-10,
+      "outlet_volume_m3": 3.4125622467408045e-05,
+      "windows": 1600
+    }
+  },
+  "prerun_sha256": {
+    "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "bf8310c86afbfa00f2faddb23112eed914ea1845223da8a80a4b10d493938b18",
+    "docs/svzerod-multiport-refinement-plan.md": "7f652fecc1c0c3a16148d6a15d99447597ffcc3136c6ea307548d85203f31e2b",
+    "scripts/audit_svzerod_multiport_pulse.py": "ac7fc04e989b7df84341568f79c62991f85f9d6e2c8f2fa3d9f349bf32da8657"
+  },
+  "repository_source_sha256": {
+    "Cargo.lock": "24db267b7b85e4b172e931bf09830aa26e6d0801f4fcffd30ef0186b25c1d0af",
+    "README.md": "2e8c61e3341c16ce04248bbf8cab4c34d2f7c9cba1d4bb665b0dd7655befb625",
+    "crates/hemo-coupling/native/svzerod_rcr_worker.cpp": "162a1281a7a20ae38e7561c5227b8e1c724c928aca6aa97fa76a088f564dd4a9",
+    "crates/hemo-coupling/src/external_svzerod_network.rs": "c66d6e2be583e14f22fe61119cd9b9727345009d4b7cb63dd1384bd6260382cd",
+    "crates/hemo-coupling/src/external_svzerod_rcr.rs": "69a898a186a0d3b9b070a397718a5d33870d3f18c30ce976f5858b0846fa00a3",
+    "crates/hemo-coupling/tests/external_svzerod_rcr.rs": "bf8310c86afbfa00f2faddb23112eed914ea1845223da8a80a4b10d493938b18",
+    "crates/hemo-solver-1d/src/network.rs": "ad57758f2c9fa35951bc6e6fb6cfd0177793bf533c450fd0979ac934262e9e64",
+    "docs/implementation-status.md": "e6af10852105967d62e26891fa317868ff69cb190f81b1f2e1c4860306046f41",
+    "docs/svzerod-multiport-refinement-plan.md": "56f6ed2cdb4580567432e4904505c7e03857c0eb24801448e7c274314aba78df",
+    "scripts/audit_svzerod_multiport_pulse.py": "ac7fc04e989b7df84341568f79c62991f85f9d6e2c8f2fa3d9f349bf32da8657",
+    "scripts/audit_svzerod_open_refinement.py": "c6b8e1f5721a52fec33bb24ba07cdd96ce615f413e624227d45a49250a34b75a",
+    "scripts/test_audit_svzerod_multiport_pulse.py": "632f266f8b555fd91b4c8af75b6db44da1aba7b14e99a52be606beb71fe6ca8f",
+    "scripts/test_audit_svzerod_open_refinement.py": "4f53ca28f7f4dd9fcab6653168035a463c63f08ba8b499b404451a80d0e856bf"
+  },
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "schema": "heart-svzerod-open-refinement-v1",
+  "scope": "One synthetic open 1D vessel and external RCR pulse; not clinical validation or isolated spatial convergence.",
+  "status": "all_predeclared_gates_passed",
+  "verification": {
+    "audit_mutation_tests_passed": true,
+    "cargo_coupling_failed": 0,
+    "cargo_coupling_ignored": 9,
+    "cargo_coupling_passed": 40,
+    "format_check_passed": true,
+    "original_800_window_pulse_regression_passed": true,
+    "rust_1_88_targeted_tests_passed": true,
+    "six_separate_opt_in_study_runs_passed": true
+  }
+}
