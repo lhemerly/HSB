@@ -54,3 +54,6 @@ not the accuracy of either endpoint estimate.
 The original pressure-refinement and sensitivity failures remain failures.
 This exploratory reconstruction does not establish temporal error, spatial
 convergence, general 3D/FSI accuracy, anatomical validity or clinical use.
+In a later [manufactured unsteady pressure comparison](midpoint-pressure-manufactured.md),
+the recursive endpoint was more accurate for all tested sequences. The
+two-stage estimate remains optional and is not promoted to solver state.

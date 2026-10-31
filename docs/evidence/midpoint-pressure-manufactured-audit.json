@@ -1,0 +1,130 @@
+{
+  "all_checks_passed": true,
+  "cases": [
+    {
+      "name": "quadratic",
+      "series": [
+        {
+          "label": "2",
+          "recursive_l2_pa": 1.883640751569173e-15,
+          "two_stage_l2_pa": 0.2336237961445716
+        },
+        {
+          "label": "4",
+          "recursive_l2_pa": 1.722876408170464e-15,
+          "two_stage_l2_pa": 0.05840594903614328
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 1.807802826814703e-15,
+          "two_stage_l2_pa": 0.014601487259036315
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 2.0585836299487163e-15,
+          "two_stage_l2_pa": 0.0036503718147598554
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 2.955557662135338e-15,
+          "two_stage_l2_pa": 0.0009125929536899965
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.06229967897188622,
+          "two_stage_l2_pa": 0.1370592937381487
+        }
+      ]
+    },
+    {
+      "name": "cubic",
+      "series": [
+        {
+          "label": "2",
+          "recursive_l2_pa": 0.2336237961445715,
+          "two_stage_l2_pa": 0.4672475922891422
+        },
+        {
+          "label": "4",
+          "recursive_l2_pa": 0.058405949036143025,
+          "two_stage_l2_pa": 0.1460148725903572
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 0.014601487259036951,
+          "two_stage_l2_pa": 0.040154089962349086
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 0.003650371814760506,
+          "two_stage_l2_pa": 0.010494818967432951
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 0.0009125929536896412,
+          "two_stage_l2_pa": 0.0026807418014642187
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.1775540850698742,
+          "two_stage_l2_pa": 0.3083834109108338
+        }
+      ]
+    },
+    {
+      "name": "sinusoid",
+      "series": [
+        {
+          "label": "2",
+          "recursive_l2_pa": 0.17804440281118955,
+          "two_stage_l2_pa": 0.5788619829437046
+        },
+        {
+          "label": "4",
+          "recursive_l2_pa": 0.03976826282291322,
+          "two_stage_l2_pa": 0.14299922633966483
+        },
+        {
+          "label": "8",
+          "recursive_l2_pa": 0.009683300101527856,
+          "two_stage_l2_pa": 0.03304051160324962
+        },
+        {
+          "label": "16",
+          "recursive_l2_pa": 0.0024051628306347114,
+          "two_stage_l2_pa": 0.007774637783032573
+        },
+        {
+          "label": "32",
+          "recursive_l2_pa": 0.000600319536128476,
+          "two_stage_l2_pa": 0.001874484903191786
+        },
+        {
+          "label": "unequal",
+          "recursive_l2_pa": 0.150689098294201,
+          "two_stage_l2_pa": 0.346106230811932
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "endpoint_reconstruction": true,
+    "quadratic_recursive_even_steps": true,
+    "quadratic_refinement": true,
+    "stage_pressure": true,
+    "two_stage_formula": true,
+    "velocity": true
+  },
+  "max_endpoint_identity_residual_pa": 5.551115123125783e-17,
+  "max_stage_error_pa": 6.661338147750939e-16,
+  "max_two_stage_formula_residual_pa": 1.6653345369377348e-16,
+  "max_velocity_m_s": 7.139662053161276e-17,
+  "quadratic_refinement_ratios": [
+    0.2500000000000016,
+    0.25000000000000844,
+    0.2500000000000532,
+    0.25000000000000894
+  ],
+  "schema": "heart-midpoint-pressure-manufactured-audit-v1",
+  "trace_sha256": "7565cc8455f255333cfe0887171c005417935e648dca2e7c962c2564443fcb27"
+}
