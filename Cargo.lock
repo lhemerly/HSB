@@ -2019,6 +2019,8 @@ version = "0.1.0"
 dependencies = [
  "hemo-core",
  "hemo-geom",
+ "hemo-io",
+ "nalgebra",
  "serde_json",
 ]
 

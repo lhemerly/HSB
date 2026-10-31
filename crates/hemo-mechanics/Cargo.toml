@@ -8,8 +8,10 @@ license.workspace = true
 [dependencies]
 hemo-core.workspace = true
 hemo-geom.workspace = true
+nalgebra.workspace = true
 
 [dev-dependencies]
+hemo-io.workspace = true
 serde_json.workspace = true
 
 [lints]

@@ -1,9 +1,11 @@
-//! Static isotropic small-strain elasticity on admitted SI tetrahedra.
+//! Isotropic linear and experimental finite-strain mechanics on SI tetrahedra.
 //!
 //! Research-only P1 displacement elements in the fixed reference configuration.
-//! No fluid coupling, moving meshes, nonlinear tissue, or clinical
-//! validity is implied. Near-incompressible displacement elements can lock.
+//! The finite-strain material and static solver are not coupled to the dynamic
+//! FSI path. No tissue calibration or clinical validity is implied.
+//! Near-incompressible displacement elements can lock.
 pub mod dynamics;
+pub mod hyperelastic;
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;
 use std::collections::{HashMap, HashSet};

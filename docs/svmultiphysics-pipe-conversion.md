@@ -63,7 +63,8 @@ here because Python DNS access was blocked; its size and hash checks have
 offline tests. The exact acquired files and checks are retained locally in
 `validation/external-fsi-svmultiphysics-v1` relative to the workspace root.
 
-Next, establish the source unit convention and gauge, implement or select
-compatible material and boundary laws, and compare matching observables from
-both solvers over the same time window. Until then, the reference is prepared
-geometry, not an independent accuracy result.
+The new [finite-strain static solid](hyperelastic.md) passes an
+[affine patch on this geometry](svmultiphysics-solid-patch.md). Next, establish
+the source unit convention and gauge, connect compatible material dynamics and
+boundary laws, and compare matching observables from both solvers over the
+same time window. Until then, this is not an independent FSI accuracy result.
