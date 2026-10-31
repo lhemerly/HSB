@@ -48,6 +48,37 @@ pub(crate) async fn policy(State(api): State<Api>) -> Json<StudyPolicy> {
     })
 }
 
+pub(crate) async fn configure(
+    State(api): State<Api>,
+    Extension(owner): Extension<OwnerId>,
+    Path(value): Path<String>,
+    request: Request,
+) -> Result<Json<hemo_service::configuration::ConfigurationApplied>> {
+    let id = id(&value)?;
+    let input: hemo_service::configuration::ConfigurationInput = json_body(
+        request,
+        api.0.options.json_bytes,
+        api.0.options.upload_timeout,
+    )
+    .await?;
+    let bytes = serde_json::to_vec(&input.configuration)
+        .map_err(|_| ApiError::bad("invalid configuration"))?;
+    let config = hemo_service::configuration::parse(&bytes)?;
+    let generation = blocking(api.permit()?, move || {
+        api.0
+            .registry
+            .reconfigure_with(id, owner, |twin| {
+                hemo_service::configuration::check_limits(twin.configuration(), &config)?;
+                Ok(config)
+            })
+            .map_err(Into::into)
+    })
+    .await?;
+    Ok(Json(hemo_service::configuration::ConfigurationApplied {
+        generation,
+    }))
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StudyInput {

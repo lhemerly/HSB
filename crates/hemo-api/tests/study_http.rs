@@ -701,4 +701,61 @@ async fn closed_circuit_study_rejects_prescribed_changes_and_pages_compartments(
     assert!(frame["frame"]["compartment_count"].as_u64().unwrap() > 0);
     assert_eq!(frame["frame"]["compartments"].as_array().unwrap().len(), 1);
     assert_eq!(h.repo.list(None, 10).unwrap().len(), 4);
+    let target = format!("/v1/twins/{id}/configuration");
+    let generation = h
+        .api
+        .registry()
+        .read(id, h.owner, |t| t.generation())
+        .unwrap();
+    call(
+        h.app(),
+        request(
+            "PUT",
+            &target,
+            Some(B),
+            Some(json!({"configuration":configuration["configuration"]})),
+        ),
+        StatusCode::NOT_FOUND,
+    )
+    .await;
+    let mut excessive = configuration["configuration"].clone();
+    excessive["assembly"]["network"]["maximum_cells"] = json!(5_000_000);
+    call(
+        h.app(),
+        request(
+            "PUT",
+            &target,
+            Some(A),
+            Some(json!({"configuration":excessive})),
+        ),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    assert_eq!(
+        h.api
+            .registry()
+            .read(id, h.owner, |t| t.generation())
+            .unwrap(),
+        generation
+    );
+    let applied = call(
+        h.app(),
+        request(
+            "PUT",
+            &target,
+            Some(A),
+            Some(json!({"configuration":configuration["configuration"]})),
+        ),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(applied["generation"], generation + 1);
+    let now = h
+        .api
+        .registry()
+        .read(id, h.owner, |t| {
+            hemo_service::configuration::describe(t.configuration()).unwrap()
+        })
+        .unwrap();
+    assert_eq!(now, configuration["configuration"]);
 }

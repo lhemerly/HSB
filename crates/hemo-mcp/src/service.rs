@@ -356,6 +356,29 @@ impl Service {
         match name {
             "create_twin_from_mesh" => self.create(parse(arguments)?, cancel).map(|v| json!(v)),
             "apply_intervention" => self.apply(parse(arguments)?).map(|v| json!(v)),
+            "configure_twin" => {
+                bounded_json(
+                    &arguments,
+                    self.options.input_bytes.min(SYNTHETIC_MAX_INPUT_BYTES),
+                    "configuration input bytes",
+                )?;
+                let input: ConfigureTwin = parse(arguments)?;
+                let bytes =
+                    serde_json::to_vec(&input.configuration).map_err(|_| ToolError::invalid())?;
+                let config = hemo_service::configuration::parse(&bytes)?;
+                let generation =
+                    self.registry
+                        .reconfigure_with(input.twin_id, self.owner, |twin| {
+                            hemo_service::configuration::check_limits(
+                                twin.configuration(),
+                                &config,
+                            )?;
+                            Ok(config)
+                        })?;
+                Ok(json!(hemo_service::configuration::ConfigurationApplied {
+                    generation
+                }))
+            }
             "run_simulation" => self.run(parse(arguments)?, cancel).map(|v| json!(v)),
             "query_clinical_metrics" => self.metrics(parse(arguments)?).map(|v| json!(v)),
             "export_visualization_payload" => self.export(parse(arguments)?).map(|v| json!(v)),

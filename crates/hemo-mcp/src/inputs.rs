@@ -290,6 +290,12 @@ pub struct StudyConfigurationQuery {
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct ConfigureTwin {
+    pub twin_id: Uuid,
+    pub configuration: serde_json::Value,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct StudyFrameQuery {
     pub twin_id: Uuid,
     pub study_id: Uuid,

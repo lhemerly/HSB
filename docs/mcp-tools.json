@@ -13072,6 +13072,141 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Apply a saved version-1 numerical configuration to the owned live twin. It cannot raise the existing work limits or change circulation mode; terminal mapping and assembly are validated, but original geometry equivalence is not verified. Resets numerical state and cancels running work. Reconcile status after a lost response.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "configuration": true,
+          "twin_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "twin_id",
+          "configuration"
+        ],
+        "title": "ConfigureTwin",
+        "type": "object"
+      },
+      "name": "configure_twin",
+      "outputSchema": {
+        "$defs": {
+          "ConfigurationApplied": {
+            "properties": {
+              "generation": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "generation"
+            ],
+            "type": "object"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ConfigurationApplied"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

@@ -3,7 +3,57 @@ use hemo_core::{Error, Result};
 use hemo_solver_0d::circuit::PressureLaw;
 use hemo_solver_1d::coupling::{JunctionModel, VesselEnd};
 use hemo_twin_state::assembly::{NetworkConfiguration, TerminalCondition};
+use schemars::JsonSchema;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ConfigurationInput {
+    pub configuration: Value,
+}
+
+#[derive(Serialize, JsonSchema)]
+pub struct ConfigurationApplied {
+    pub generation: u64,
+}
+
+mod import;
+pub use import::parse;
+
+/// Imported configurations may not raise the source model's work limits or
+/// switch circulation mode. Check this under the target twin's lock.
+pub fn check_limits(source: &NetworkConfiguration, target: &NetworkConfiguration) -> Result<()> {
+    let a = source.assembly;
+    let b = target.assembly;
+    if b.maximum_segments > a.maximum_segments
+        || b.network.maximum_cells > a.network.maximum_cells
+        || b.network.maximum_steps > a.network.maximum_steps
+        || b.network.maximum_attempts > a.network.maximum_attempts
+        || b.network.coupling.maximum_iterations > a.network.coupling.maximum_iterations
+    {
+        return Err(Error::ResourceLimit(
+            "configuration exceeds source work limits",
+        ));
+    }
+    match (source.boundaries.circuit(), target.boundaries.circuit()) {
+        (None, None) => Ok(()),
+        (Some(a), Some(b))
+            if b.options.maximum_steps <= a.options.maximum_steps
+                && b.options.maximum_attempts <= a.options.maximum_attempts
+                && b.model.compartments().len() <= a.model.compartments().len()
+                && b.model.connections().len() <= a.model.connections().len() =>
+        {
+            Ok(())
+        }
+        (Some(_), Some(_)) => Err(Error::ResourceLimit(
+            "configuration exceeds circuit work limits",
+        )),
+        _ => Err(Error::InvalidInput(
+            "configuration changes circulation mode",
+        )),
+    }
+}
 
 /// Describe the exact baseline configuration applied to both runs in a pair.
 /// The result is not a complete replay archive: it excludes geometry, intervention

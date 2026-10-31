@@ -256,6 +256,22 @@ fn study_retention_pages_and_release_are_owned_and_repeatable() {
     assert_eq!(first["scenarios"].as_array().unwrap().len(), 2);
     let scenario_args = json!({"twin_id":id,"study_id":study,"scenario_index":1,"limit":1});
     let scenario = h.call("get_sensitivity_study_scenario", scenario_args)["data"].clone();
+    let owned_config = h.call(
+        "get_sensitivity_study_configuration",
+        json!({"twin_id":id,"study_id":study,"scenario_index":0}),
+    )["data"]["configuration"]
+        .clone();
+    assert_eq!(
+        other
+            .execute(
+                "configure_twin",
+                json!({"twin_id":id,"configuration":owned_config}),
+                &Cancellation::default()
+            )
+            .unwrap_err()
+            .code,
+        "not_found"
+    );
     assert_eq!(
         other
             .execute(
@@ -496,6 +512,40 @@ fn closed_study_rejects_prescribed_changes_and_pages_compartments() {
         1
     );
     assert_eq!(h.repo.list(None, 10).unwrap().len(), 4);
+    let generation = h
+        .service
+        .registry
+        .read(id, h.service.owner, |t| t.generation())
+        .unwrap();
+    let mut excessive = config["data"]["configuration"].clone();
+    excessive["assembly"]["network"]["maximum_cells"] = json!(5_000_000);
+    assert_eq!(
+        h.call(
+            "configure_twin",
+            json!({"twin_id":id,"configuration":excessive})
+        )["error"]["code"],
+        "model_limit"
+    );
+    assert_eq!(
+        h.service
+            .registry
+            .read(id, h.service.owner, |t| t.generation())
+            .unwrap(),
+        generation
+    );
+    let applied = h.call(
+        "configure_twin",
+        json!({"twin_id":id,"configuration":config["data"]["configuration"]}),
+    );
+    assert_eq!(applied["data"]["generation"], generation + 1);
+    let now = h
+        .service
+        .registry
+        .read(id, h.service.owner, |t| {
+            hemo_service::configuration::describe(t.configuration()).unwrap()
+        })
+        .unwrap();
+    assert_eq!(now, config["data"]["configuration"]);
 }
 
 async fn send(w: &mut tokio::io::WriteHalf<tokio::io::DuplexStream>, value: Value) {
@@ -550,7 +600,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
     .await;
     let discovered = recv(&mut reader).await;
     let tools = discovered["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 26);
+    assert_eq!(tools.len(), 27);
     let args = start(id);
     let tool = tools
         .iter()

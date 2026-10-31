@@ -54,6 +54,7 @@ fn schemas() -> Map<String, Value> {
     register::<PairInput>(&mut input);
     register::<StudyInput>(&mut input);
     register::<StudyIdInput>(&mut input);
+    register::<hemo_service::configuration::ConfigurationInput>(&mut input);
     register::<hemo_research::Manifest>(&mut input);
     register::<hemo_research::ServiceSensitivityRequest>(&mut input);
     register::<hemo_research::ActionManifest>(&mut input);
@@ -78,6 +79,7 @@ fn schemas() -> Map<String, Value> {
     register::<StudyPage>(&mut output);
     register::<StudyScenarioPage>(&mut output);
     register::<StudyConfiguration>(&mut output);
+    register::<hemo_service::configuration::ConfigurationApplied>(&mut output);
     register::<StudyFramePage>(&mut output);
     register::<hemo_dataset::DeidentifiedCase>(&mut output);
     register::<hemo_research::wire::ServiceResponse>(&mut output);
@@ -165,6 +167,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "Successful active reads refresh the idle lease. Closed sessions retain a short receipt tombstone. Missing and foreign sessions both return 404.",
             "200",
             reference("StatusInfo"),
+        ),
+        Endpoint::Configure => (
+            "configureTwin",
+            "Apply a saved numerical configuration",
+            "Validates a version-1 configuration against the owned live twin, rejects higher work limits or a circulation-mode change, resets numerical state, and cancels active work. Terminal mapping and assembly are checked, but original geometry equivalence is not verified; reconcile status after a lost response.",
+            "200",
+            reference("ConfigurationApplied"),
         ),
         Endpoint::Close => (
             "closeTwin",
@@ -452,7 +461,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             &[400, 401, 404, 408, 409, 410, 413, 415, 422, 501, 503, 500]
         }
         Endpoint::ComparisonStart => &[400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 503, 500],
-        Endpoint::StudyStart => &[
+        Endpoint::Configure | Endpoint::StudyStart => &[
             400, 401, 404, 408, 409, 410, 413, 415, 422, 428, 501, 503, 500,
         ],
         Endpoint::ComparisonRetry
@@ -535,6 +544,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             }}});
             operation["responses"]["201"]["headers"]["Location"] = json!({"schema":{"type":"string"},"description":"Path of the created owned session."});
         }
+        Endpoint::Configure => operation["requestBody"] = body(reference("ConfigurationInput")),
         Endpoint::Intervene => operation["requestBody"] = body(reference("InterventionBatch")),
         Endpoint::Simulate => operation["requestBody"] = body(reference("RunInput")),
         Endpoint::ComparisonStart => {

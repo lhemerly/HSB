@@ -5,7 +5,7 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 26] = [
+pub const NAMES: [&str; 27] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
@@ -32,6 +32,7 @@ pub const NAMES: [&str; 26] = [
     "get_sensitivity_study_frame",
     "release_sensitivity_study_result",
     "get_sensitivity_study_configuration",
+    "configure_twin",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -142,6 +143,10 @@ pub fn tools() -> Vec<Value> {
             input::<inputs::StudyConfigurationQuery>(),
             output::<hemo_service::study::StudyConfiguration>(),
         ),
+        (
+            input::<inputs::ConfigureTwin>(),
+            output::<hemo_service::configuration::ConfigurationApplied>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -170,12 +175,13 @@ pub fn tools() -> Vec<Value> {
         "Read one indexed study pair's saved baseline or candidate frame, paged by branch or circuit compartment. At most 100 records per page; no retention retry occurs.",
         "Release the exact completed in-memory study result. Public cases and private associations remain durable.",
         "Export one scenario's potentially sensitive resolved numerical configuration for the exact published study. It excludes geometry, intervention inputs, solver build and results; protect and retain it separately.",
+        "Apply a saved version-1 numerical configuration to the owned live twin. It cannot raise the existing work limits or change circulation mode; terminal mapping and assembly are validated, but original geometry equivalence is not verified. Resets numerical state and cancels running work. Reconcile status after a lost response.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23|25),"destructiveHint":matches!(i,1|5|15|24),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23|25),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23|25),"destructiveHint":matches!(i,1|5|15|24|26),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23|25),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {

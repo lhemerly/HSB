@@ -38,6 +38,7 @@ pub(crate) fn router(api: Api) -> Router {
         let handler = match endpoint {
             Endpoint::Create => on(method, create_twin),
             Endpoint::Status => on(method, status),
+            Endpoint::Configure => on(method, crate::study::configure),
             Endpoint::Close => on(method, close),
             Endpoint::Intervene => on(method, intervene),
             Endpoint::Simulate => on(method, simulate),

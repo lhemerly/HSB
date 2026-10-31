@@ -26,6 +26,7 @@ macro_rules! endpoints {
 endpoints! {
     Create => (POST, "/v1/twins", true),
     Status => (GET, "/v1/twins/{id}", true),
+    Configure => (PUT, "/v1/twins/{id}/configuration", true),
     Close => (DELETE, "/v1/twins/{id}", true),
     Intervene => (POST, "/v1/twins/{id}/intervene", true),
     Simulate => (POST, "/v1/twins/{id}/simulate", true),

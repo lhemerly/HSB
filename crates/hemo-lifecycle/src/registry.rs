@@ -681,6 +681,19 @@ impl SessionRegistry {
     ) -> Result<()> {
         self.mutate(id, owner, |t| t.reconfigure(config))
     }
+    /// Build and validate a configuration against the live twin under its lock.
+    pub fn reconfigure_with(
+        &self,
+        id: Uuid,
+        owner: OwnerId,
+        map: impl FnOnce(&DigitalTwin) -> std::result::Result<NetworkConfiguration, TwinError>,
+    ) -> Result<u64> {
+        self.mutate(id, owner, |t| {
+            let config = map(t)?;
+            t.reconfigure(config)?;
+            Ok(t.generation())
+        })
+    }
     pub fn add_region(
         &self,
         id: Uuid,
