@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Verify analytic continuity integration and its all-row acceptance gate."""
+import unittest
+
+import numpy as np
+
+from audit_svmultiphysics_pipe_fsi_continuity import check, integrate, numbering
+from audit_svmultiphysics_pipe_fsi_momentum import assemble_volume, velocity_nodes
+
+
+class ContinuityAuditTest(unittest.TestCase):
+    def setUp(self):
+        self.points = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
+        self.cells = np.array([[0, 1, 2, 3]])
+        self.nodes, self.count = numbering(self.cells, 4)
+        self.node_points = np.vstack((self.points, [(self.points[a]+self.points[b])/2
+                                                    for a, b in ((0,1),(0,2),(0,3),(1,2),(1,3),(2,3))]))
+
+    def test_affine_exact_and_gate(self):
+        divergence_free = np.column_stack((self.node_points[:, 0], -self.node_points[:, 1],
+                                            np.full(self.count, 2.)))
+        weak, scale = integrate(self.points, self.cells, self.nodes, divergence_free)
+        np.testing.assert_allclose(weak, 0., atol=1e-15)
+        self.assertLessEqual(check(weak, scale)['maximum_row_limit_ratio'], 1.)
+        divergent = self.node_points.copy()
+        weak, scale = integrate(self.points, self.cells, self.nodes, divergent)
+        np.testing.assert_allclose(weak, [0.125]*4, atol=1e-15)
+        with self.assertRaisesRegex(ValueError, 'weak continuity gate'):
+            check(weak, scale)
+        # A failure at the first pressure node must not be hidden by a gauge.
+        with self.assertRaisesRegex(ValueError, 'pressure node 0'):
+            check(np.array([1e-5, 0., 0., 0.]), np.zeros(4))
+
+    def test_random_quadratic_matches_gauss_integrator(self):
+        cases = [(self.points, self.cells),
+                 (np.vstack((self.points, [1., 1., 1.])), np.array([[0, 1, 2, 3], [4, 1, 3, 2]]))]
+        for points, cells in cases:
+            nodes, count = numbering(cells, len(points))
+            velocity = np.random.default_rng(591).normal(size=(count, 3))
+            other_nodes, _ = velocity_nodes(cells, len(points))
+            np.testing.assert_array_equal(nodes, other_nodes)
+            weak, _ = integrate(points, cells, nodes, velocity)
+            _, _, quadrature = assemble_volume(points, cells, nodes, velocity,
+                                                np.zeros_like(velocity), np.zeros_like(velocity),
+                                                np.zeros(len(points)), 1., .04, .1, 'stokes', 5)
+            np.testing.assert_allclose(weak, quadrature, atol=1e-14, rtol=1e-13)
+
+    def test_nonpositive_tetrahedron_and_bad_scale_rejected(self):
+        points = self.points.copy()
+        points[1, 0] = -1.
+        with self.assertRaisesRegex(ValueError, 'nonpositive tetrahedron'):
+            integrate(points, self.cells, self.nodes, np.zeros((10, 3)))
+        with self.assertRaisesRegex(ValueError, 'invalid continuity residual'):
+            check(np.zeros(4), np.array([0., 0., -1., 0.]))
+
+
+if __name__ == '__main__':
+    unittest.main()

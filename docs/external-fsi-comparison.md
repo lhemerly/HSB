@@ -66,7 +66,7 @@ solutions equivalent.
 
 | Aspect | Pinned svMultiPhysics case | Current Heart probe |
 | --- | --- | --- |
-| Fluid and coupling | Coupled FSI equation with a backflow-stabilization coefficient of `0.2`. | Partitioned FSI with a backward-Euler Stokes fluid; advection and that upstream backflow term are not represented by this probe. |
+| Fluid and coupling | Coupled FSI equation with a backflow-stabilization coefficient of `0.2`. | Partitioned FSI; the original and strict pipe sequences use backward-Euler Stokes flow. Separate nonlinear and nonlinear-with-backflow experiments are running, without an accepted coupled step yet. |
 | Mesh motion | Separate coupled mesh equation with Poisson ratio `0.3`. | Harmonic extension of interface motion. |
 | Time control | Five `1e-4` steps, with spectral radius `0.50` specified in the input. | Backward Euler for the fluid and Newmark dynamics for the solid; the bounded sequence also uses five `1e-4` steps. |
 | Domains | Original hexahedral fluid and solid meshes. | Converted tetrahedral domains with a quadratic fluid velocity field. |

@@ -16,8 +16,9 @@ records the full converted mesh, configuration and no-overwrite checks. It
 does not run a coupled step or prove that runtime convergence or work
 admission will succeed. The auditors distinguish nonlinear and Stokes traces,
 check reported nonlinear convergence and require manifest and step modes to
-match. Their tests use synthetic data; the nonlinear fluid equations are not
-independently reassembled.
+match. A separate momentum auditor can independently reassemble nonlinear
+fluid equations, and has synthetic tests; it has not yet audited an accepted
+nonlinear pipe step.
 
 After preparing meshes using the [conversion guide](svmultiphysics-pipe-conversion.md),
 run this potentially long experiment with a new output directory and a
