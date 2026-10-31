@@ -48,3 +48,5 @@ python3 scripts/test_svoned_pulse_linear.py "$OUT/reference.json" "$OUT/independ
 ```
 
 `numpy` is required for the reference and its version is recorded in the receipt. Each output file must be new. A failed reference or audit prevents comparison. The source under comparison is the unpatched [svOneDSolver 1D hemodynamic solver](https://github.com/SimVascular/svOneDSolver); the input is a modified synthetic case. These checks do not establish clinical use, general numerical accuracy, or resolution of the earlier full-profile pressure gates.
+
+A subsequent [full-profile cell-average study](svoned-pulse-linear-full-profile-plan.md) qualified a deeper inversion and passed its sampled linear-reference accuracy checks, while retaining the original failed Heart pressure-sensitivity gates.
