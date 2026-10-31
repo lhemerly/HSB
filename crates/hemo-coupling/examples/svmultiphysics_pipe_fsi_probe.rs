@@ -222,12 +222,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             && args[4] != "multisecant_strict_80_sequence"
             && args[4] != "preflight_continuity"
             && args[4] != "multisecant_continuity_80_sequence"
+            && args[4] != "preflight_filtered_continuity"
+            && args[4] != "preflight_reused_filtered_continuity"
+            && args[4] != "filtered_continuity_80_sequence"
+            && args[4] != "reused_filtered_continuity_80_sequence"
             && args[4] != "preflight_nonlinear"
             && args[4] != "multisecant_nonlinear_80_sequence"
             && args[4] != "preflight_backflow"
             && args[4] != "multisecant_backflow_80_sequence")
     {
-        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80|multisecant_warm_80_sequence|preflight_strict|multisecant_strict_80_sequence|preflight_continuity|multisecant_continuity_80_sequence|preflight_nonlinear|multisecant_nonlinear_80_sequence|preflight_backflow|multisecant_backflow_80_sequence NEW_OUTPUT".into());
+        return Err("usage: svmultiphysics_pipe_fsi_probe FLUID.vtu FLUID_TAGS.json SOLID.vtu SOLID_TAGS.json preflight|step|aitken|multisecant|multisecant_warm|multisecant_warm_fast|multisecant_filtered|multisecant_warm_cap2|multisecant_warm_50|multisecant_warm_tight|multisecant_warm_80|multisecant_warm_80_sequence|preflight_strict|multisecant_strict_80_sequence|preflight_continuity|multisecant_continuity_80_sequence|preflight_filtered_continuity|preflight_reused_filtered_continuity|filtered_continuity_80_sequence|reused_filtered_continuity_80_sequence|preflight_nonlinear|multisecant_nonlinear_80_sequence|preflight_backflow|multisecant_backflow_80_sequence NEW_OUTPUT".into());
     }
     let fluid = mesh(Path::new(&args[0]))?;
     let solid = mesh(Path::new(&args[2]))?;
@@ -314,8 +318,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let pressures: Vec<_> = (0..ports.len())
         .map(|i| if i < inlet_count { 50_000. } else { 0. })
         .collect();
-    let continuity =
-        args[4] == "preflight_continuity" || args[4] == "multisecant_continuity_80_sequence";
+    let filtered_continuity = args[4] == "preflight_filtered_continuity"
+        || args[4] == "preflight_reused_filtered_continuity"
+        || args[4] == "filtered_continuity_80_sequence"
+        || args[4] == "reused_filtered_continuity_80_sequence";
+    let reuse_filtered = args[4] == "preflight_reused_filtered_continuity"
+        || args[4] == "reused_filtered_continuity_80_sequence";
+    let continuity = args[4] == "preflight_continuity"
+        || args[4] == "multisecant_continuity_80_sequence"
+        || filtered_continuity;
     let tight = args[4] == "multisecant_warm_tight" || continuity;
     let model = Model::new(
         &fluid,
@@ -365,10 +376,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let sequence = args[4] == "multisecant_warm_80_sequence"
         || args[4] == "multisecant_strict_80_sequence"
         || args[4] == "multisecant_continuity_80_sequence"
+        || args[4] == "filtered_continuity_80_sequence"
+        || args[4] == "reused_filtered_continuity_80_sequence"
         || nonlinear_sequence;
     let extended = args[4] == "multisecant_warm_80" || sequence || nonlinear || strict;
     let long = args[4] == "multisecant_warm_50" || extended;
-    let filtered = args[4] == "multisecant_filtered";
+    let filtered = args[4] == "multisecant_filtered" || filtered_continuity;
     let cap2 = args[4] == "multisecant_warm_cap2";
     let fast = args[4] == "multisecant_warm_fast" || filtered || cap2 || long || tight;
     let warm = !nonlinear && (args[4] == "multisecant_warm" || fast);
@@ -446,10 +459,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fluid_nodes":model.nodes_m().len(), "solid_vertices":solid.vertices_m().len(),
         "solid_cells_count":solid.cells().len(), "interface_faces_count":mappings.len(),
         "fixed_dof_count":fixed.len(), "source_scale":1., "physical_units_verified":false,
-        "external_solver_comparison":false, "coupling_method":if continuity { "multisecant_continuity_80" } else if strict { "multisecant_strict_80" } else if backflow { "multisecant_backflow_80" } else if nonlinear { "multisecant_nonlinear_80" } else if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if extended { "multisecant_80" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
+        "external_solver_comparison":false, "coupling_method":if reuse_filtered { "reused_filtered_continuity_80" } else if filtered_continuity { "filtered_continuity_80" } else if continuity { "multisecant_continuity_80" } else if strict { "multisecant_strict_80" } else if backflow { "multisecant_backflow_80" } else if nonlinear { "multisecant_nonlinear_80" } else if aitken { "aitken" } else if filtered { "filtered_multisecant" } else if extended { "multisecant_80" } else if long { "multisecant_50" } else if multisecant { "multisecant" } else { "fixed" },
         "maximum_iterations":options.maximum_iterations, "warm_start":warm,
+        "filtered_history_reused":reuse_filtered,
         "fluid_sparse_relative_tolerance":if tight { 1e-11 } else { 1e-9 },
         "multisecant_step_limit":if multisecant { Some(if cap2 { 2.0 } else if fast { 0.5 } else { 0.1 }) } else { None }});
+    if filtered_continuity {
+        result["filtered_history_depth"] = json!(6);
+        result["filtered_history_tolerance"] = json!(1e-3);
+    }
     if strict {
         result["absolute_displacement_tolerance_m"] =
             json!(options.absolute_displacement_tolerance_m);
@@ -671,6 +689,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let sequence_result = if nonlinear_sequence {
             run_sequence!(tetra_p2_fsi::trial_hyperelastic_nonlinear_sequence_full_inspected)
+        } else if reuse_filtered {
+            run_sequence!(tetra_p2_fsi::trial_hyperelastic_sequence_reused_filtered_full_inspected)
         } else {
             run_sequence!(tetra_p2_fsi::trial_hyperelastic_sequence_full_inspected)
         };
@@ -706,6 +726,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     if args[4] != "preflight_continuity"
+        && args[4] != "preflight_filtered_continuity"
+        && args[4] != "preflight_reused_filtered_continuity"
         && args[4] != "preflight_strict"
         && args[4] != "preflight_nonlinear"
         && args[4] != "preflight_backflow"

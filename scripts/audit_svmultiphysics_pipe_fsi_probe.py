@@ -26,9 +26,17 @@ def main():
         raise ValueError('unexpected probe configuration or incomplete trace')
     backflow = d.get('coupling_method') == 'multisecant_backflow_80'
     nonlinear = d.get('coupling_method') in ('multisecant_nonlinear_80', 'multisecant_backflow_80')
-    continuity = d.get('coupling_method') == 'multisecant_continuity_80'
-    strict = d.get('coupling_method') in ('multisecant_strict_80', 'multisecant_continuity_80')
-    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_continuity_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
+    filtered_methods = ('filtered_continuity_80', 'reused_filtered_continuity_80')
+    continuity = d.get('coupling_method') in ('multisecant_continuity_80', *filtered_methods)
+    strict = d.get('coupling_method') == 'multisecant_strict_80' or continuity
+    if d.get('coupling_method') in filtered_methods:
+        if (type(d.get('filtered_history_reused')) is not bool
+                or d['filtered_history_reused'] != (d['coupling_method'] == 'reused_filtered_continuity_80')
+                or type(d.get('filtered_history_depth')) is not int or d['filtered_history_depth'] != 6
+                or type(d.get('filtered_history_tolerance')) not in (int, float)
+                or d['filtered_history_tolerance'] != 1e-3):
+            raise ValueError('unexpected filtered history configuration')
+    expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80, 'multisecant_strict_80': 80, 'multisecant_continuity_80': 80, 'filtered_continuity_80': 80, 'reused_filtered_continuity_80': 80, 'multisecant_nonlinear_80': 80, 'multisecant_backflow_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
     if strict:
@@ -129,7 +137,8 @@ def main():
                     'maximum_structural_cell_applications', 'maximum_harmonic_cell_applications',
                     'maximum_total_jacobian_subintervals', 'backflow_coefficient', 'backflow_boundary_tag',
                     'backflow_face_count', 'backflow_faces', 'absolute_displacement_tolerance_m',
-                    'relative_displacement_tolerance', 'weak_continuity_absolute', 'weak_continuity_relative'):
+                    'relative_displacement_tolerance', 'weak_continuity_absolute', 'weak_continuity_relative',
+                    'filtered_history_reused', 'filtered_history_depth', 'filtered_history_tolerance'):
             if previous.get(key) != d.get(key):
                 raise ValueError('previous trace configuration mismatch')
         old = tuple(vector(d[name], (n, 3)) for name in old_names)

@@ -88,8 +88,10 @@ describes IQN-ILS (Anderson-type acceleration) with filtering of nearly
 dependent history columns. It also discusses scaling multiple coupling fields,
 reusing history across time windows and solving the participants sufficiently
 accurately. Heart now has an optional [filtered-history experiment](filtered-multisecant.md),
-but its relative-column filter, bounded history, displacement-only data and
-per-step history reset differ from a configured preCICE IQN-ILS run. Heart's
+but its relative-column filter, bounded history and displacement-only data
+differ from a configured preCICE IQN-ILS run. The original variant resets
+history each step; an opt-in [sequence variant](filtered-history-reuse.md)
+retains accepted-step differences. Heart's
 fluid algebraic residual and interface displacement tolerance measure
 different quantities, so their numeric tolerances cannot be compared directly.
 Neither the guidance nor the synthetic Heart tests establishes which change
@@ -111,13 +113,13 @@ formulations match.
 
 ## Next comparison to test
 
-A useful partitioned-coupling follow-up is to add an opt-in, bounded
-cross-step history experiment inspired by preCICE's IQN-ILS configuration.
-First test history reuse and filtering on a small fixed-point problem with a
-known solution, including rejection, incompatible interface changes and
-bounded memory. Then compare it against the existing current-step multisecant
-method on the same continuity-gated pipe configuration, with identical initial
-states, fluid tolerances, coupling limits and work budgets. Record coupling
+An opt-in, bounded [cross-step history experiment](filtered-history-reuse.md)
+inspired by preCICE's IQN-ILS configuration now passes a shifted fixed-point
+check with a known solution and a bounded coupled fixture. It is scoped to a
+single matching-interface sequence, so history cannot be supplied across a
+changed interface. The next comparison is against the existing current-step
+filtered method on the same continuity-gated pipe configuration, with identical
+initial states, fluid tolerances, coupling limits and work budgets. Record coupling
 iterations, participant work and all independent checks for every accepted
 step; preserve any failures. A smaller iteration count alone would not establish
 that the solution is accurate or that the implementation matches preCICE.

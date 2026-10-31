@@ -13,7 +13,7 @@ pub(super) struct Settings {
     pub filter: Option<f64>,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct MultiSecant {
     previous: Option<(Field, Field)>,
     differences: VecDeque<(Field, Field)>,
@@ -25,6 +25,12 @@ fn max_abs(values: &[[f64; 3]]) -> f64 {
 }
 
 impl MultiSecant {
+    // Retain within-window secants but never form a difference between two
+    // different fixed-point maps at a time-window boundary.
+    pub fn begin_window(&mut self) {
+        self.previous = None;
+    }
+
     pub fn advance(
         &mut self,
         guess: &mut [[f64; 3]],
@@ -178,7 +184,7 @@ impl MultiSecant {
 }
 
 // Solve the unregularized history least squares with two-pass modified
-// Gram-Schmidt and relative column filtering. No basis is reused across steps.
+// Gram-Schmidt and relative column filtering. The basis is rebuilt each solve.
 fn solve_filtered(
     differences: &VecDeque<(Field, Field)>,
     residual: &[[f64; 3]],
@@ -418,6 +424,56 @@ mod tests {
             ),
             Err(Error::InvalidInput(_))
         ));
+    }
+
+    #[test]
+    fn filtered_history_reuse_solves_a_shifted_fixed_point_without_cross_window_secant() {
+        let settings = Settings {
+            beta: 0.02,
+            depth: 4,
+            regularization: 1e-10,
+            step_limit: 100.0,
+            filter: Some(1e-3),
+        };
+        let mut prior = MultiSecant::default();
+        let mut x = [[0.0; 3]];
+        for _ in 0..6 {
+            let y = [map(x[0])];
+            prior.advance(&mut x, &y, settings, &|| false).unwrap();
+        }
+        assert!(!prior.differences.is_empty());
+        assert!(prior.differences.len() <= settings.depth);
+        let prior_count = prior.differences.len();
+        let mut reused = prior.clone();
+        reused.begin_window();
+        assert!(reused.previous.is_none());
+        let shifted = |x: [f64; 3]| [x[0] + 0.05 * (2.0 - x[0]), x[1] - 1.0 - 51.0 * x[1], 0.0];
+        let mut reused_x = [[0.0; 3]];
+        let mut fresh_x = reused_x;
+        let reused_y = [shifted(reused_x[0])];
+        reused
+            .advance(&mut reused_x, &reused_y, settings, &|| false)
+            .unwrap();
+        let mut fresh = MultiSecant::default();
+        let fresh_y = [shifted(fresh_x[0])];
+        fresh
+            .advance(&mut fresh_x, &fresh_y, settings, &|| false)
+            .unwrap();
+        assert_eq!(reused.differences.len(), prior_count);
+        let residual = |x: [f64; 3]| {
+            let y = shifted(x);
+            (y[0] - x[0]).hypot(y[1] - x[1])
+        };
+        assert!(
+            residual(reused_x[0]) < residual(fresh_x[0]) * 0.01,
+            "reused={} fresh={}",
+            residual(reused_x[0]),
+            residual(fresh_x[0])
+        );
+        assert!((reused_x[0][0] - 2.0).abs() < 1e-8);
+        assert!((reused_x[0][1] + 1.0 / 51.0).abs() < 1e-8);
+        assert!(prior.previous.is_some());
+        assert_eq!(prior.differences.len(), prior_count);
     }
 
     #[test]

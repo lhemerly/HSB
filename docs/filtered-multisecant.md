@@ -14,5 +14,7 @@ fixture. The [plan](filtered-multisecant-plan.md) describes the scope and the
 inspiration from preCICE's filtering guidance. Heart uses only a single field
 and current-step history here; it is not an implementation of preCICE or a
 claim of parity with its algorithms. A [converted full-pipe trial](svmultiphysics-pipe-fsi-filtered-plan.md#observed-result)
-did not converge within 30 iterations. No general FSI convergence or accuracy is
+did not converge within 30 iterations. A separate opt-in [bounded cross-step
+reuse experiment](filtered-history-reuse.md) now has synthetic tests; a matched
+pipe comparison remains open. No general FSI convergence or accuracy is
 established.

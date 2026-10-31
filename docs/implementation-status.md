@@ -17,6 +17,9 @@ nonmatching finite-strain FSI meshes to circulation, with aggregate work and
 retry accounting and checkpoints. [Objective-transfer circulation runs](hyperelastic-objective-run.md) retain
 finite-strain interface history and support bounded continuation and retries;
 finite-strain objective midpoint and checkpoints remain open.
+An experimental [cross-step filtered coupling history](filtered-history-reuse.md)
+passes a shifted fixed-point check and a bounded matching-interface sequence;
+a controlled full-pipe comparison is still open.
 An [external-suite review](external-fsi-comparison.md) and converted
 svMultiPhysics pipe geometry supply a future comparison target. Fixed, Aitken,
 and 30-iteration multisecant full-pipe trials did not accept a coupled

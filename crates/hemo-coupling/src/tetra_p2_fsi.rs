@@ -1506,6 +1506,7 @@ pub fn trial_hyperelastic_step<'body, 'mesh>(
         None,
         false,
         50,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1538,6 +1539,7 @@ pub fn trial_hyperelastic_step_diagnostic<'body, 'mesh>(
         None,
         false,
         50,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1572,6 +1574,7 @@ pub fn trial_hyperelastic_step_inspected<'body, 'mesh>(
         Some(&mut observe_solid),
         false,
         50,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1606,6 +1609,7 @@ pub fn trial_hyperelastic_step_extended_inspected<'body, 'mesh>(
         Some(&mut observe_solid),
         false,
         100,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1640,6 +1644,7 @@ pub fn trial_hyperelastic_step_warm_inspected<'body, 'mesh>(
         Some(&mut observe_solid),
         true,
         50,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1675,6 +1680,7 @@ pub fn trial_hyperelastic_step_warm_extended_inspected<'body, 'mesh>(
         Some(&mut observe_solid),
         true,
         100,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -1755,6 +1761,51 @@ pub fn trial_hyperelastic_sequence_full_inspected<'body, 'mesh>(
         options,
         steps,
         true,
+        false,
+        observe_iteration,
+        observe_solid,
+        observe_step,
+        cancelled,
+    )
+}
+
+/// Experimental filtered history reuse across one to five constant-load
+/// backward-Euler Stokes steps on the standalone finite-strain matching interface.
+/// Only accepted steps supply history, and no cross-step secant is formed. Iteration and solid callbacks
+/// observe tentative trials; the step callback observes each accepted step
+/// together with its actual preceding solid and fluid states and rebound
+/// endpoint fluid state. Callback effects are
+/// not rolled back if a later step fails; no partial sequence is complete.
+#[allow(clippy::too_many_arguments)]
+pub fn trial_hyperelastic_sequence_reused_filtered_full_inspected<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    steps: usize,
+    observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
+    observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
+    observe_step: impl FnMut(
+        usize,
+        &tetra_p2::State<'_, '_>,
+        &finite_dynamics::State<'body, 'mesh>,
+        &HyperelasticStep<'body, 'mesh>,
+        &tetra_p2::State<'_, '_>,
+    ) -> Result<()>,
+    cancelled: impl Fn() -> bool,
+) -> Result<()> {
+    trial_hyperelastic_sequence_impl(
+        interface,
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        steps,
+        true,
+        true,
         observe_iteration,
         observe_solid,
         observe_step,
@@ -1795,6 +1846,7 @@ pub fn trial_hyperelastic_nonlinear_sequence_full_inspected<'body, 'mesh>(
         options,
         steps,
         false,
+        false,
         observe_iteration,
         observe_solid,
         observe_step,
@@ -1812,6 +1864,7 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
     options: Options,
     steps: usize,
     warm_stokes: bool,
+    reuse_filtered_history: bool,
     mut observe_iteration: impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
     mut observe_solid: impl FnMut(usize, SolidTrialObservation) -> Result<()>,
     mut observe_step: impl FnMut(
@@ -1827,6 +1880,11 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
         return Err(Error::Cancelled);
     }
     if !(1..=5).contains(&steps)
+        || (reuse_filtered_history
+            && !matches!(
+                options.relaxation_strategy,
+                RelaxationStrategy::FilteredMultisecant { .. }
+            ))
         || options.time_scheme != tetra_p2::TimeScheme::BackwardEuler
         || if warm_stokes {
             !matches!(inputs.fluid_mode, Mode::Stokes)
@@ -1867,6 +1925,7 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
         index: usize,
         steps: usize,
         warm_stokes: bool,
+        history: &mut Option<multisecant::MultiSecant>,
         observe_iteration: &mut impl for<'a> FnMut(usize, IterationObservation<'a>) -> Result<()>,
         observe_solid: &mut impl FnMut(usize, SolidTrialObservation) -> Result<()>,
         observe_step: &mut impl FnMut(
@@ -1888,7 +1947,29 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
             old_external_solid_force_n: inputs.old_external_solid_force_n,
             new_external_solid_force_n: inputs.new_external_solid_force_n,
         };
-        let step = if warm_stokes {
+        let step = if history.is_some() {
+            let mut iteration =
+                |observation: IterationObservation<'_>| observe_iteration(index, observation);
+            let mut solid = |observation| observe_solid(index, observation);
+            let (raw, objective) = trial_with_interface_core(
+                FsiInterface::Matching(interface),
+                old_fluid,
+                old_solid,
+                dt,
+                step_inputs,
+                options,
+                Some(&mut iteration),
+                Some(&mut solid),
+                warm_stokes,
+                100,
+                history.as_mut(),
+                cancelled,
+            )?;
+            if objective.is_some() {
+                return Err(Error::Numerical("unexpected matching FSI history"));
+            }
+            HyperelasticStep { raw }
+        } else if warm_stokes {
             trial_hyperelastic_step_warm_extended_inspected(
                 interface,
                 old_fluid,
@@ -1927,6 +2008,7 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
                 index + 1,
                 steps,
                 warm_stokes,
+                history,
                 observe_iteration,
                 observe_solid,
                 observe_step,
@@ -1935,6 +2017,7 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
         }
         Ok(())
     }
+    let mut history = reuse_filtered_history.then(multisecant::MultiSecant::default);
     advance(
         interface,
         old_fluid,
@@ -1945,6 +2028,7 @@ fn trial_hyperelastic_sequence_impl<'body, 'mesh>(
         1,
         steps,
         warm_stokes,
+        &mut history,
         &mut observe_iteration,
         &mut observe_solid,
         &mut observe_step,
@@ -2000,6 +2084,7 @@ pub fn trial_hyperelastic_mortar<'body, 'mesh>(
         None,
         false,
         50,
+        None,
         cancelled,
     )?;
     if history.is_some() {
@@ -2285,6 +2370,7 @@ pub fn trial_hyperelastic_objective<'i, 'm, 'body, 'mesh>(
         None,
         false,
         50,
+        None,
         cancelled,
     )?;
     match history {
@@ -2390,7 +2476,8 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
     cancelled: impl Fn() -> bool,
 ) -> Result<(Step<'body, 'mesh>, Option<ObjectiveResult<'i, 'm>>)> {
     let (raw, history) = trial_with_interface_core(
-        interface, old_fluid, old_solid, dt, inputs, options, observe, None, false, 50, cancelled,
+        interface, old_fluid, old_solid, dt, inputs, options, observe, None, false, 50, None,
+        cancelled,
     )?;
     Ok((raw.into(), history))
 }
@@ -2407,6 +2494,7 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
     mut observe_solid: Option<&mut SolidTrialObserver<'_>>,
     reuse_fluid_guess: bool,
     maximum_iterations_allowed: usize,
+    mut reusable_history: Option<&mut multisecant::MultiSecant>,
     cancelled: impl Fn() -> bool,
 ) -> Result<(RawStep<S>, Option<ObjectiveResult<'i, 'm>>)> {
     if cancelled() {
@@ -2908,6 +2996,10 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
         return Err(Error::Numerical("FSI displacement predictor"));
     }
     let mut relaxation = RelaxationState::new(options.relaxation);
+    if let Some(history) = reusable_history.as_deref() {
+        relaxation.multisecant = history.clone();
+        relaxation.multisecant.begin_window();
+    }
     let mut previous_pressure: Option<Vec<f64>> = None;
     let mut previous_fluid_guess: Option<(Vec<[f64; 3]>, Vec<f64>)> = None;
     let mut dense_fallback_solves = 0usize;
@@ -3692,6 +3784,9 @@ fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
             drop(model);
             if cancelled() {
                 return Err(Error::Cancelled);
+            }
+            if let Some(history) = reusable_history.as_deref_mut() {
+                *history = relaxation.multisecant;
             }
             return Ok((
                 RawStep {

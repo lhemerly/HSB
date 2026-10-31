@@ -139,6 +139,23 @@ def main():
             if (result.returncode == 0) != (name == 'valid'):
                 raise RuntimeError('continuity '+name+': '+result.stderr)
             print('continuity_'+name+(' accepted' if name == 'valid' else ' rejected'))
+        for mode in ('filtered_continuity_80', 'reused_filtered_continuity_80'):
+            for mutation in ('valid', 'reuse', 'missing_reuse', 'depth', 'filter'):
+                data = continuity_trace(copy.deepcopy(trace))
+                data.update(coupling_method=mode,
+                            filtered_history_reused=mode.startswith('reused_'),
+                            filtered_history_depth=6, filtered_history_tolerance=1e-3)
+                if mutation == 'reuse': data['filtered_history_reused'] = not data['filtered_history_reused']
+                if mutation == 'missing_reuse': del data['filtered_history_reused']
+                if mutation == 'depth': data['filtered_history_depth'] = 5
+                if mutation == 'filter': data['filtered_history_tolerance'] = 1e-2
+                path = directory / (mode + '-' + mutation + '.json')
+                path.write_text(json.dumps(data))
+                result = subprocess.run([sys.executable, str(auditor), str(path), str(path) + '-audit.json'],
+                                        capture_output=True, text=True, check=False)
+                if (result.returncode == 0) != (mutation == 'valid'):
+                    raise RuntimeError(mode + ' ' + mutation + ': ' + result.stderr)
+                print(mode + '_' + mutation + (' accepted' if mutation == 'valid' else ' rejected'))
         for name in ('valid', 'wrong_mode', 'warm', 'bad_budget', 'too_many_solves', 'negative_defect',
                      'excess_defect', 'nonfinite_defect', 'bad_scale', 'changed_tolerance'):
             data = nonlinear_trace(copy.deepcopy(trace))
