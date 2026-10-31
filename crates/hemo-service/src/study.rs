@@ -10,6 +10,7 @@ use hemo_core::{
 use hemo_dataset::study::PublishedStudyReceipt;
 use hemo_intervene::revision::TerminalId;
 use hemo_lifecycle::{ManagedStudyOutcome, ManagedStudyStatus};
+use hemo_solver_0d::circuit::{ClosedLoop, PressureLaw};
 use hemo_twin_state::{
     assembly::{BoundaryConditions, NetworkConfiguration, TerminalCondition},
     comparison::{AssumptionScenario, ComparisonStudyResult, MAX_ASSUMPTION_SCENARIOS},
@@ -52,6 +53,22 @@ pub struct ScenarioSpec {
     #[serde(default = "one")]
     #[schemars(range(min = 0.1, max = 10.0))]
     pub viscosity_factor: f64,
+    /// Scale every initial compartment volume in a closed circulation.
+    #[serde(default = "one")]
+    #[schemars(range(min = 0.1, max = 10.0))]
+    pub circuit_initial_volume_factor: f64,
+    /// Scale both directional resistances of every internal circuit connection.
+    #[serde(default = "one")]
+    #[schemars(range(min = 0.1, max = 10.0))]
+    pub circuit_resistance_factor: f64,
+    /// Scale every vascular compartment compliance.
+    #[serde(default = "one")]
+    #[schemars(range(min = 0.1, max = 10.0))]
+    pub circuit_compliance_factor: f64,
+    /// Scale both minimum and maximum elastance of every chamber.
+    #[serde(default = "one")]
+    #[schemars(range(min = 0.1, max = 10.0))]
+    pub circuit_elastance_factor: f64,
 }
 impl ScenarioSpec {
     pub fn build(self, base: &NetworkConfiguration) -> Result<AssumptionScenario> {
@@ -61,6 +78,10 @@ impl ScenarioSpec {
             self.rcr_compliance_factor,
             self.density_factor,
             self.viscosity_factor,
+            self.circuit_initial_volume_factor,
+            self.circuit_resistance_factor,
+            self.circuit_compliance_factor,
+            self.circuit_elastance_factor,
         ] {
             if !factor.is_finite() || !(0.1..=10.0).contains(&factor) {
                 return Err(Error::InvalidInput(
@@ -88,6 +109,84 @@ impl ScenarioSpec {
         config.assembly.density = MassDensity::new::<kilogram_per_cubic_meter>(density);
         config.assembly.viscosity = DynamicViscosity::new::<pascal_second>(viscosity);
         config.assembly.reference_pressure = Pressure::new::<pascal>(reference);
+        let circuit_change = self.circuit_initial_volume_factor != 1.0
+            || self.circuit_resistance_factor != 1.0
+            || self.circuit_compliance_factor != 1.0
+            || self.circuit_elastance_factor != 1.0;
+        if circuit_change {
+            let mut circuit = base
+                .boundaries
+                .circuit()
+                .cloned()
+                .ok_or(Error::InvalidInput(
+                    "study circuit perturbations require a closed circulation",
+                ))?;
+            if circuit.initial_volumes.len() != circuit.model.compartments().len() {
+                return Err(Error::InvalidInput("study circuit initial volume count"));
+            }
+            for volume in &mut circuit.initial_volumes {
+                volume.value *= self.circuit_initial_volume_factor;
+                if !volume.value.is_finite() || volume.value <= 0.0 {
+                    return Err(Error::Numerical("study circuit volume overflow"));
+                }
+            }
+            if !circuit
+                .initial_volumes
+                .iter()
+                .map(|v| v.value)
+                .sum::<f64>()
+                .is_finite()
+            {
+                return Err(Error::Numerical("study circuit volume overflow"));
+            }
+            let mut compartments = circuit.model.compartments().to_vec();
+            let mut vascular_found = false;
+            let mut chamber_found = false;
+            for compartment in &mut compartments {
+                match &mut compartment.pressure_law {
+                    PressureLaw::Vascular { compliance, .. } => {
+                        vascular_found = true;
+                        *compliance =
+                            Compliance::from_si(compliance.si() * self.circuit_compliance_factor)?;
+                    }
+                    PressureLaw::Chamber { elastance } => {
+                        chamber_found = true;
+                        elastance.minimum_pa_per_m3 *= self.circuit_elastance_factor;
+                        elastance.maximum_pa_per_m3 *= self.circuit_elastance_factor;
+                        elastance.validate()?;
+                    }
+                }
+            }
+            let mut connections = circuit.model.connections().to_vec();
+            for connection in &mut connections {
+                connection.forward_resistance = Resistance::from_si(
+                    connection.forward_resistance.si() * self.circuit_resistance_factor,
+                )?;
+                connection.reverse_resistance = Resistance::from_si(
+                    connection.reverse_resistance.si() * self.circuit_resistance_factor,
+                )?;
+            }
+            if (self.circuit_resistance_factor != 1.0 && connections.is_empty())
+                || (self.circuit_compliance_factor != 1.0 && !vascular_found)
+                || (self.circuit_elastance_factor != 1.0 && !chamber_found)
+            {
+                return Err(Error::InvalidInput(
+                    "study circuit perturbation has no target",
+                ));
+            }
+            circuit.model = ClosedLoop::new_components(compartments, connections)?;
+            let mut ports = Vec::new();
+            let mut closed = Vec::new();
+            for (&port, condition) in base.boundaries.entries() {
+                match condition {
+                    TerminalCondition::Circuit(connection) => ports.push((port, *connection)),
+                    TerminalCondition::Closed => closed.push(port),
+                    _ => return Err(Error::InvalidInput("invalid closed circulation boundary")),
+                }
+            }
+            config.boundaries = BoundaryConditions::closed_circulation(circuit, ports)?
+                .with_closed_ports(closed)?;
+        }
         let flow_change = self.flow_factor != 1.0;
         let rcr_change = self.rcr_resistance_factor != 1.0
             || self.rcr_compliance_factor != 1.0

@@ -664,10 +664,18 @@ async fn closed_circuit_study_rejects_prescribed_changes_and_pages_compartments(
     assert!(h.repo.list(None, 10).unwrap().is_empty());
     let mut valid = input();
     valid["interventions"] = json!([]);
-    valid["scenarios"] = json!([{"name":"base"},{"name":"dense","density_factor":1.1}]);
+    valid["scenarios"] = json!([{"name":"base"},{"name":"changed","circuit_initial_volume_factor":1.01,"circuit_resistance_factor":1.05,"circuit_compliance_factor":1.05,"circuit_elastance_factor":1.05}]);
     let published = call(h.app(), start(&uri, valid), StatusCode::OK).await;
     let study = published["study_id"].as_str().unwrap();
     let frame = call(h.app(), request("GET", &format!("{uri}/frames?study_id={study}&scenario_index=1&scenario=candidate&frame_index=0&section=compartments&limit=1"), Some(A), None), StatusCode::OK).await;
+    let baseline = call(h.app(), request("GET", &format!("{uri}/frames?study_id={study}&scenario_index=0&scenario=candidate&frame_index=0&section=compartments&limit=1"), Some(A), None), StatusCode::OK).await;
+    let volume = frame["frame"]["compartments"][0]["volume_m3"]
+        .as_f64()
+        .unwrap();
+    let base_volume = baseline["frame"]["compartments"][0]["volume_m3"]
+        .as_f64()
+        .unwrap();
+    assert!((volume - 1.01 * base_volume).abs() < 1e-14);
     assert!(frame["frame"]["compartment_count"].as_u64().unwrap() > 0);
     assert_eq!(frame["frame"]["compartments"].as_array().unwrap().len(), 1);
     assert_eq!(h.repo.list(None, 10).unwrap().len(), 4);

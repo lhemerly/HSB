@@ -10806,6 +10806,38 @@
                 "minimum": -100000.0,
                 "type": "number"
               },
+              "circuit_compliance_factor": {
+                "default": 1.0,
+                "description": "Scale every vascular compartment compliance.",
+                "format": "double",
+                "maximum": 10.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "circuit_elastance_factor": {
+                "default": 1.0,
+                "description": "Scale both minimum and maximum elastance of every chamber.",
+                "format": "double",
+                "maximum": 10.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "circuit_initial_volume_factor": {
+                "default": 1.0,
+                "description": "Scale every initial compartment volume in a closed circulation.",
+                "format": "double",
+                "maximum": 10.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              "circuit_resistance_factor": {
+                "default": 1.0,
+                "description": "Scale both directional resistances of every internal circuit connection.",
+                "format": "double",
+                "maximum": 10.0,
+                "minimum": 0.1,
+                "type": "number"
+              },
               "density_factor": {
                 "default": 1.0,
                 "format": "double",

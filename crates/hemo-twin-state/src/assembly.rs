@@ -153,6 +153,10 @@ impl BoundaryConditions {
     pub fn entries(&self) -> &BTreeMap<BranchPort, TerminalCondition> {
         &self.entries
     }
+    /// The original circuit and initial state, when this is a closed circulation.
+    pub fn circuit(&self) -> Option<&CircuitConfiguration> {
+        self.circuit.as_ref()
+    }
     /// Add explicitly sealed terminals, including to a closed circulation.
     /// Existing entries cannot be silently overwritten.
     pub fn with_closed_ports(mut self, ports: Vec<BranchPort>) -> Result<Self> {

@@ -439,10 +439,18 @@ fn closed_study_rejects_prescribed_changes_and_pages_compartments() {
     assert!(h.repo.list(None, 10).unwrap().is_empty());
     let mut valid = start(id);
     valid["interventions"] = json!([]);
-    valid["scenarios"] = json!([{"name":"base"},{"name":"dense","density_factor":1.1}]);
+    valid["scenarios"] = json!([{"name":"base"},{"name":"changed","circuit_initial_volume_factor":1.01,"circuit_resistance_factor":1.05,"circuit_compliance_factor":1.05,"circuit_elastance_factor":1.05}]);
     let published = h.call("start_sensitivity_study", valid);
     let study = published["data"]["study_id"].as_str().unwrap();
     let frame = h.call("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":1,"scenario":"candidate","frame_index":0,"section":"compartments","limit":1}));
+    let baseline = h.call("get_sensitivity_study_frame",json!({"twin_id":id,"study_id":study,"scenario_index":0,"scenario":"candidate","frame_index":0,"section":"compartments","limit":1}));
+    let volume = frame["data"]["frame"]["compartments"][0]["volume_m3"]
+        .as_f64()
+        .unwrap();
+    let base_volume = baseline["data"]["frame"]["compartments"][0]["volume_m3"]
+        .as_f64()
+        .unwrap();
+    assert!((volume - 1.01 * base_volume).abs() < 1e-14);
     assert!(
         frame["data"]["frame"]["compartment_count"]
             .as_u64()
