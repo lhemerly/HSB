@@ -1,0 +1,75 @@
+# Experimental electrical activation
+
+`hemo-electrophysiology` provides an initial CPU reaction–diffusion model on
+the existing immutable tetrahedral mesh. It is a **reduced research model**:
+it is not a validated human ionic model, a patient-specific electrophysiology
+simulation or software for medical decisions. Normalized voltage and recovery
+are dimensionless; they are not millivolts or calibrated cellular variables.
+
+## Equations and inputs
+
+For normalized voltage `u` and recovery `w`, the optional FitzHugh–Nagumo
+reaction and caller-supplied nodal stimulus rate are
+
+```text
+du/dt = div(D grad u) + rate*(u - u^3/3 - w) + stimulus_per_s
+dw/dt = rate*epsilon*(u + a - b*w)
+D = D_transverse I + (D_longitudinal - D_transverse) f ⊗ f
+```
+
+The caller supplies strictly positive effective diffusivities in m²/s and a
+unit reference fiber `f` for every tetrahedron, the reaction parameters,
+initial fields, normalized threshold and a nodal stimulus held constant for
+each step. Disabling the reaction gives a diffusion-only verification path.
+There are no implicit anatomical fibers or clinical defaults. This is a
+reduced monodomain-like reaction–diffusion equation, not a complete physical
+monodomain formulation with calibrated membrane capacitance and ionic models.
+
+The discretization uses linear tetrahedral finite elements, mass lumping,
+homogeneous no-flux boundaries and forward Euler. The model computes a
+conservative Gershgorin bound for the **diffusion-only** explicit step and
+rejects larger steps. It does not establish reaction stability: callers must
+choose and refine a suitable step for their kinetics and stimulus. Work and
+mesh limits, finite input checks, cooperative cancellation and model-bound
+state checks apply. An attempted step returns a new state, so rejection or
+cancellation does not alter the input state. A first upward threshold
+crossing is linearly interpolated within a step; repeated activations are not
+yet tracked.
+
+`cell_tension_pa` forms a caller-scaled sine-squared pulse after each node's
+first activation and averages the four nodal pulses per reference cell. Its
+output follows the mesh cell ordering expected by
+`hemo_mechanics::hyperelastic::active::Field`. It is a prescribed heuristic
+bridge, not calcium dynamics, electromechanical feedback, a validated
+excitation–contraction law or a claim of clinical contractility.
+
+## Verification and limits
+
+Run `cargo test -p hemo-electrophysiology --locked -- --nocapture`. The
+focused tests and their source hashes are recorded in the
+[verification receipt](evidence/electrophysiology-research.json). They include:
+
+- A hand-computed anisotropic single-tetrahedron diffusion update and
+  mass-lumped conservation, plus invalid-input and cancellation checks.
+- A uniform reaction trajectory compared with an independently implemented
+  fine-step RK4 solution; halving the Euler step reduces the error.
+- A manufactured no-flux solution `u = cos(pi*x) exp(-0.1*pi²*t)` on
+  successively refined unit cubes. The observed weighted L2 errors for 4, 8
+  and 16 cells per side were `5.175e-3`, `1.746e-3` and `4.507e-4`; time
+  step was refined along with the mesh, so this does not separate spatial
+  and temporal orders.
+- A local stimulus in a synthetic unit cube, with threshold crossings near
+  the source at `0.0117 s` and at the far face at `1.0560 s`. A preliminary
+  one-second observation ended before far-face activation; the final test uses
+  two seconds. These parameters are numerical test values, not heart tissue.
+- A uniform activation-to-tension example passed the generated field into the
+  existing finite-strain mechanics evaluator and checked the resulting force.
+
+The [FDA verification catalog](https://www.fda.gov/medical-devices/regulatory-science-tools-catalog/verification-test-problems-cardiac-electrophysiology-modeling-software)
+describes manufactured test problems for cardiac electrophysiology models;
+the [Niederer et al. benchmark](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263775/)
+provides an independently developed multi-solver comparison. Neither has been
+reproduced by this implementation. Further work includes verified ionic
+kinetics, finer space/time studies of propagation, repeated activation and
+repolarization, realistic tissue and fibers, coupled electromechanics,
+reference-solver agreement and patient-specific/clinical validation.

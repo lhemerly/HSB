@@ -4,6 +4,12 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
+Experimental [electrical activation](electrophysiology.md) now includes a
+tetrahedral reaction–diffusion model, synthetic verification and a prescribed
+activation-to-tension bridge. It is not a calibrated ionic or clinical model;
+repeated activation, independent cardiac benchmarks and patient-specific
+electromechanical validation remain open.
+
 The finite-strain path now has a bounded [hydrostatic initializer](hyperelastic-hydrostatic.md)
 for matching and nonmatching interfaces. It has synthetic equilibrium tests
 and an independent solid-only reassembly. An accelerated [activated-cycle

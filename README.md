@@ -17,6 +17,7 @@ A checked item means that the described, bounded implementation and focused evid
 - [x] A [finite-strain time-step comparison](docs/hyperelastic-cycle-refinement-plan.md#observed-result) passed its shared-time reduction checks on the synthetic passive-wall fixture; solid and wall velocity remained sensitive to time step.
 - [x] Experimental [prescribed fiber stress in static finite-strain mechanics](docs/active-fiber-stress.md), with a consistent tangent and synthetic contraction checks.
 - [x] Experimental [prescribed time-varying fiber stress in finite-strain dynamics](docs/active-fiber-dynamics.md), with separate approximate active-work accounting and single-element checks.
+- [x] Experimental [tetrahedral electrical activation](docs/electrophysiology.md) with reduced reaction–diffusion kinetics, synthetic propagation and a prescribed activation-to-tension bridge. Human ionic models, repeated activation, external benchmark agreement and clinical validation remain open.
 - [x] A synthetic [active-fiber FSI step and continuation](docs/active-fiber-fsi.md) with a matching interface, active-work accounting and an independent solid audit.
 - [x] A synthetic two-step [active-fiber FSI and 0D/1D circulation trial](docs/active-fiber-circulation.md), with an inactive-wall control and scoped independent checks.
 - [x] A bounded active FSI/circulation multi-step runner, checked against the manual two-step sequence.
@@ -69,6 +70,7 @@ The default tests do not require an external service, model download or GPU; har
 | `hemo-intervene` | Anatomy revisions and intervention operations |
 | `hemo-solver-0d`, `hemo-solver-1d` | Lumped circuits and vascular wave networks |
 | `hemo-solver-3d`, `hemo-mechanics` | Experimental 3D flow and structural mechanics |
+| `hemo-electrophysiology` | Experimental reduced electrical activation and prescribed tension bridge |
 | `hemo-fields`, `hemo-surrogate-3d` | Field and boundary metrics; experimental learned 3D models |
 | `hemo-coupling` | Circulation, multiscale exchange and experimental fluid–structure coupling |
 | `hemo-twin-state`, `hemo-lifecycle` | Twin state, sessions, checkpoints and recovery |

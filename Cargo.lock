@@ -1905,6 +1905,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hemo-electrophysiology"
+version = "0.1.0"
+dependencies = [
+ "hemo-core",
+ "hemo-geom",
+ "hemo-mechanics",
+]
+
+[[package]]
 name = "hemo-fields"
 version = "0.1.0"
 dependencies = [

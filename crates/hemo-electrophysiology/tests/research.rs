@@ -1,0 +1,354 @@
+use hemo_core::Error;
+use hemo_electrophysiology::{Conductivity, Model, Reaction};
+use hemo_geom::{Point3, volume::TetrahedralMesh};
+use hemo_mechanics::hyperelastic::{Limits as SolidLimits, Material, active};
+
+fn tetra() -> TetrahedralMesh {
+    TetrahedralMesh::new(
+        vec![
+            Point3::new(0., 0., 0.),
+            Point3::new(1., 0., 0.),
+            Point3::new(0., 1., 0.),
+            Point3::new(0., 0., 1.),
+        ],
+        vec![[0, 1, 2, 3]],
+        Default::default(),
+        || false,
+    )
+    .unwrap()
+}
+
+fn conductivity(longitudinal: f64, transverse: f64) -> Conductivity {
+    Conductivity {
+        fiber: [1., 0., 0.],
+        longitudinal_m2_s: longitudinal,
+        transverse_m2_s: transverse,
+    }
+}
+
+fn close(a: f64, b: f64, tolerance: f64) {
+    assert!(
+        (a - b).abs() < tolerance,
+        "{a} != {b} with tolerance {tolerance}"
+    );
+}
+
+#[test]
+fn anisotropic_tetra_operator_matches_hand_calculation_and_conserves_mass() {
+    let mesh = tetra();
+    let model = Model::new(
+        &mesh,
+        &[conductivity(3., 1.)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let old = model
+        .initial_state(&[0., 1., 0., 0.], &[0.; 4], 2.)
+        .unwrap();
+    let next = model.step(&old, 0.001, &[0.; 4], || false).unwrap();
+    for (observed, expected) in next.voltage().iter().zip([0.012, 0.988, 0., 0.]) {
+        close(*observed, expected, 1e-14);
+    }
+    let total = |v: &[f64]| {
+        v.iter()
+            .zip(model.lumped_volumes_m3())
+            .map(|(x, m)| x * m)
+            .sum::<f64>()
+    };
+    close(total(old.voltage()), total(next.voltage()), 1e-15);
+    assert_eq!(old.time_s(), 0.);
+}
+
+#[test]
+fn activation_time_drives_bounded_cell_tension_and_existing_mechanics() {
+    let mesh = tetra();
+    let fibers = [[1., 0., 0.]];
+    let model = Model::new(
+        &mesh,
+        &[conductivity(1e-12, 1e-12)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let mut state = model.initial_state(&[0.; 4], &[0.; 4], 0.5).unwrap();
+    for _ in 0..6 {
+        state = model.step(&state, 0.1, &[1.; 4], || false).unwrap();
+    }
+    for t in state.activation_times_s() {
+        close(t.unwrap(), 0.5, 1e-12);
+    }
+    let tension = model.cell_tension_pa(&state, 0.4, 100.).unwrap();
+    close(tension[0], 50., 1e-11);
+    let solid = active::evaluate(
+        &mesh,
+        Material {
+            young_modulus_pa: 1e6,
+            poisson_ratio: 0.3,
+        },
+        &[[0.; 3]; 4],
+        active::Field {
+            reference_fibers: &fibers,
+            tension_pa: &tension,
+        },
+        SolidLimits::default(),
+        || false,
+    )
+    .unwrap();
+    close(solid.internal_force_n[0][0], -50. / 6., 1e-10);
+    close(solid.internal_force_n[1][0], 50. / 6., 1e-10);
+}
+
+#[test]
+fn rejection_and_cancellation_do_not_mutate_the_original_state() {
+    let mesh = tetra();
+    let model = Model::new(
+        &mesh,
+        &[conductivity(1., 1.)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let other = Model::new(
+        &mesh,
+        &[conductivity(1., 1.)],
+        None,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let state = model.initial_state(&[0.; 4], &[0.; 4], 0.5).unwrap();
+    assert!(matches!(
+        model.step(
+            &state,
+            model.diffusion_step_limit_s() * 1.01,
+            &[0.; 4],
+            || false
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        model.step(&state, 0.001, &[0.; 3], || false),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        other.step(&state, 0.001, &[0.; 4], || false),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        model.step(&state, 0.001, &[0.; 4], || true),
+        Err(Error::Cancelled)
+    ));
+    assert_eq!(state.voltage(), &[0.; 4]);
+    assert_eq!(state.time_s(), 0.);
+    assert!(
+        Model::new(
+            &mesh,
+            &[conductivity(-1., 1.)],
+            None,
+            Default::default(),
+            || false
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn homogeneous_reaction_refines_toward_independent_rk4() {
+    let mesh = tetra();
+    let reaction = Reaction {
+        rate_per_s: 1.,
+        epsilon: 0.08,
+        a: 0.7,
+        b: 0.8,
+    };
+    let model = Model::new(
+        &mesh,
+        &[conductivity(0.01, 0.01)],
+        Some(reaction),
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let solve = |steps: usize| {
+        let mut state = model.initial_state(&[-1.; 4], &[0.1; 4], 2.).unwrap();
+        for _ in 0..steps {
+            state = model
+                .step(&state, 0.2 / steps as f64, &[0.; 4], || false)
+                .unwrap();
+        }
+        [state.voltage()[0], state.recovery()[0]]
+    };
+    let mut y = [-1.0_f64, 0.1_f64];
+    let h = 0.2 / 10_000.;
+    let f = |v: [f64; 2]| {
+        [
+            v[0] - v[0].powi(3) / 3. - v[1],
+            0.08 * (v[0] + 0.7 - 0.8 * v[1]),
+        ]
+    };
+    for _ in 0..10_000 {
+        let k1 = f(y);
+        let k2 = f([y[0] + h * k1[0] / 2., y[1] + h * k1[1] / 2.]);
+        let k3 = f([y[0] + h * k2[0] / 2., y[1] + h * k2[1] / 2.]);
+        let k4 = f([y[0] + h * k3[0], y[1] + h * k3[1]]);
+        for i in 0..2 {
+            y[i] += h * (k1[i] + 2. * k2[i] + 2. * k3[i] + k4[i]) / 6.;
+        }
+    }
+    let coarse = solve(100);
+    let fine = solve(200);
+    let error = |a: [f64; 2]| (a[0] - y[0]).abs().max((a[1] - y[1]).abs());
+    assert!(error(fine) < 0.6 * error(coarse));
+}
+
+fn cube(n: usize) -> TetrahedralMesh {
+    let idx = |i: usize, j: usize, k: usize| -> u32 { ((i * (n + 1) + j) * (n + 1) + k) as u32 };
+    let mut points = Vec::new();
+    for i in 0..=n {
+        for j in 0..=n {
+            for k in 0..=n {
+                points.push(Point3::new(
+                    i as f64 / n as f64,
+                    j as f64 / n as f64,
+                    k as f64 / n as f64,
+                ));
+            }
+        }
+    }
+    let mut cells = Vec::new();
+    for i in 0..n {
+        for j in 0..n {
+            for k in 0..n {
+                let (a, b, c, d, e, f, g, h) = (
+                    idx(i, j, k),
+                    idx(i + 1, j, k),
+                    idx(i, j + 1, k),
+                    idx(i + 1, j + 1, k),
+                    idx(i, j, k + 1),
+                    idx(i + 1, j, k + 1),
+                    idx(i, j + 1, k + 1),
+                    idx(i + 1, j + 1, k + 1),
+                );
+                cells.extend([
+                    [a, b, d, h],
+                    [a, d, c, h],
+                    [a, c, g, h],
+                    [a, g, e, h],
+                    [a, e, f, h],
+                    [a, f, b, h],
+                ]);
+            }
+        }
+    }
+    TetrahedralMesh::new(points, cells, Default::default(), || false).unwrap()
+}
+
+#[test]
+fn manufactured_no_flux_diffusion_refines_in_space_and_time() {
+    // u(x,t)=cos(pi*x)*exp(-0.1*pi^2*t) on [0,1]^3 has zero
+    // normal gradient on every face and a closed-form diffusion solution.
+    let error = |n| {
+        let mesh = cube(n);
+        let coefficients = vec![conductivity(0.1, 0.1); mesh.cells().len()];
+        let model = Model::new(&mesh, &coefficients, None, Default::default(), || false).unwrap();
+        let initial: Vec<_> = mesh
+            .vertices_m()
+            .iter()
+            .map(|p| (std::f64::consts::PI * p.x).cos())
+            .collect();
+        let zeros = vec![0.; initial.len()];
+        let mut state = model.initial_state(&initial, &zeros, 2.).unwrap();
+        let final_time = 0.05;
+        let steps = (final_time / (0.5 * model.diffusion_step_limit_s())).ceil() as usize;
+        for _ in 0..steps {
+            state = model
+                .step(&state, final_time / steps as f64, &zeros, || false)
+                .unwrap();
+        }
+        let decay = (-0.1 * std::f64::consts::PI.powi(2) * final_time).exp();
+        let weighted_error = state
+            .voltage()
+            .iter()
+            .zip(&initial)
+            .zip(model.lumped_volumes_m3())
+            .map(|((actual, base), mass)| mass * (actual - base * decay).powi(2))
+            .sum::<f64>();
+        weighted_error.sqrt()
+    };
+    let coarse = error(4);
+    let medium = error(8);
+    let fine = error(16);
+    eprintln!(
+        "manufactured diffusion L2 coarse={coarse:.12e} medium={medium:.12e} fine={fine:.12e}"
+    );
+    assert!(medium < 0.6 * coarse, "coarse={coarse} medium={medium}");
+    assert!(fine < 0.6 * medium, "medium={medium} fine={fine}");
+}
+
+#[test]
+fn local_stimulus_produces_delayed_activation_in_reduced_excitable_tissue() {
+    let mesh = cube(8);
+    let coefficients = vec![conductivity(0.05, 0.05); mesh.cells().len()];
+    let model = Model::new(
+        &mesh,
+        &coefficients,
+        Some(Reaction {
+            rate_per_s: 20.,
+            epsilon: 0.08,
+            a: 0.7,
+            b: 0.8,
+        }),
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let n = mesh.vertices_m().len();
+    let mut state = model
+        .initial_state(&vec![-1.2; n], &vec![-0.625; n], 0.)
+        .unwrap();
+    let source: Vec<_> = mesh
+        .vertices_m()
+        .iter()
+        .map(|p| if p.x < 0.26 { 100. } else { 0. })
+        .collect();
+    let zero = vec![0.; n];
+    let final_time = 2.0;
+    let steps = (final_time / (model.diffusion_step_limit_s() * 0.5).min(0.002)).ceil() as usize;
+    let dt = final_time / steps as f64;
+    for i in 0..steps {
+        let current = if i as f64 * dt < 0.04 { &source } else { &zero };
+        state = model.step(&state, dt, current, || false).unwrap();
+    }
+    let near = mesh
+        .vertices_m()
+        .iter()
+        .zip(state.activation_times_s())
+        .filter(|(p, _)| p.x == 0.)
+        .filter_map(|(_, t)| *t)
+        .fold(f64::INFINITY, f64::min);
+    let far = mesh
+        .vertices_m()
+        .iter()
+        .zip(state.activation_times_s())
+        .filter(|(p, _)| p.x == 1.)
+        .filter_map(|(_, t)| *t)
+        .fold(f64::INFINITY, f64::min);
+    eprintln!(
+        "activation near={near} far={far}; final range={:?}",
+        state
+            .voltage()
+            .iter()
+            .fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), u| (
+                lo.min(*u),
+                hi.max(*u)
+            ))
+    );
+    assert!(
+        near.is_finite() && far.is_finite() && far > near + 0.01,
+        "near={near} far={far}"
+    );
+}
