@@ -9,10 +9,15 @@ license.workspace = true
 default = []
 gpu = ["dep:wgpu", "dep:pollster"]
 spectral-pressure = ["dep:rustfft"]
+tetra-stokes = ["dep:hemo-geom", "dep:nalgebra"]
+p2-checkpoint-serde = ["tetra-stokes", "dep:serde"]
 
 [dependencies]
 hemo-core.workspace = true
+hemo-geom = { workspace = true, optional = true }
+nalgebra = { workspace = true, optional = true }
 rayon.workspace = true
+serde = { workspace = true, optional = true }
 rustfft = { version = "=6.4.1", default-features = false, optional = true }
 wgpu = { version = "27.0.1", default-features = false, features = ["std", "parking_lot", "vulkan", "metal", "dx12", "wgsl"], optional = true }
 pollster = { version = "1.0.1", optional = true }
@@ -41,6 +46,22 @@ required-features = ["gpu"]
 
 [lints]
 workspace = true
+
+[[example]]
+name = "tetra_nonlinear"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_p2_nonlinear"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_p2_duct"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_ale_fixture"
+required-features = ["tetra-stokes"]
 
 [[example]]
 name = "periodic_pressure_fixture"
@@ -117,3 +138,51 @@ required-features = ["gpu"]
 [[example]]
 name = "aligned_pressure_timestep_control"
 required-features = ["gpu"]
+
+[[example]]
+name = "sparse_pressure_gpu_preflight"
+required-features = ["gpu"]
+
+[[example]]
+name = "sparse_pressure_gpu_replay"
+required-features = ["gpu"]
+
+[[example]]
+name = "sparse_voxel_vulkan"
+required-features = ["gpu"]
+
+[[example]]
+name = "periodic_flow_reference"
+required-features = ["spectral-pressure"]
+
+[[example]]
+name = "tetra_stokes_manufactured"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_p2_reaction_fixture"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_ale_quadratic_fixture"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_stokes_mini_manufactured"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_oseen_manufactured"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_oseen_grad_div"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_oseen_sparse"
+required-features = ["tetra-stokes"]
+
+[[example]]
+name = "tetra_p2_cauchy_traction"
+required-features = ["tetra-stokes"]

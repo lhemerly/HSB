@@ -11,6 +11,12 @@ repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
 
+The experimental [objective midpoint FSI path](objective-midpoint-stage.md)
+now advances standalone and bounded multi-step circulation runs while retaining
+wall velocity and interface load history. Two-step fixtures and independent
+audits exercise these paths. Checkpoint integration and broader convergence
+and physical validation remain open.
+
 A [pressure-ledger transient diagnostic](pressure-ledger-transient.md) found
 substantial accumulated collision and port contributions in the failed N=16
 pressure-end controls. A [matched opt-in correction experiment](pressure-ledger-rest-correction.md)

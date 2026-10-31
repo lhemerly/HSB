@@ -2,7 +2,7 @@
 //!
 //! These raw bytes have no digest or authentication; a caller must bind them to
 //! `closed_checkpoint_layout` and provide integrity and provenance protection.
-use super::{JunctionModel, Network, NetworkNode, validate_state};
+use super::{JunctionModel, Network, NetworkNode, SpatialScheme, validate_state};
 use hemo_core::{Error, Result, boundary::FlowRestriction};
 
 pub const MAX_CLOSED_NETWORK_STATE_BYTES: usize = 8 + 5_000_000 * 16;
@@ -34,7 +34,11 @@ impl Network {
     pub fn closed_checkpoint_layout(&self) -> Result<Vec<u8>> {
         self.checkpoint_closed()?;
         let mut out = Vec::new();
-        out.extend_from_slice(b"HEMO1DL1");
+        match self.spatial_scheme {
+            SpatialScheme::MacCormack => out.extend_from_slice(b"HEMO1DL1"),
+            SpatialScheme::LimitedFiniteVolume => out.extend_from_slice(b"HEMO1DL2"),
+            SpatialScheme::MonotonizedCentral => out.extend_from_slice(b"HEMO1DL3"),
+        }
         let o = &self.options;
         put_f64(&mut out, o.cfl);
         for x in [

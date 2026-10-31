@@ -128,6 +128,133 @@ fn two_versus_two_analytical_moments_and_vertex_permutation() {
 }
 
 #[test]
+fn adjacent_cells_compute_identical_shared_edge_cuts() {
+    let vertices = [
+        [0., 0., 0.],
+        [1., 0., 0.],
+        [0., 1., 0.],
+        [0., 0., 1.],
+        [0., 0., -1.],
+    ]
+    .into_iter()
+    .map(|p| Point3::new(p[0], p[1], p[2]))
+    .collect();
+    let m = TetrahedralMesh::new(
+        vertices,
+        vec![[0, 1, 2, 3], [2, 1, 0, 4]],
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let first = split_cell(
+        &m,
+        0,
+        [0.3, 0., 0.],
+        [1., 0., 0.],
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let second = split_cell(
+        &m,
+        1,
+        [0.3, 0., 0.],
+        [1., 0., 0.],
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    for edge in [[0, 1], [1, 2]] {
+        let a = first.cap.iter().find(|p| p.edge == edge).unwrap();
+        let b = second.cap.iter().find(|p| p.edge == edge).unwrap();
+        assert_eq!(
+            a.fraction.to_bits(),
+            b.fraction.to_bits(),
+            "fraction for {edge:?}"
+        );
+        assert_eq!(
+            a.position_m.map(f64::to_bits),
+            b.position_m.map(f64::to_bits),
+            "position for {edge:?}"
+        );
+    }
+}
+
+#[test]
+fn cut_coordinates_are_invariant_under_all_cell_permutations() {
+    let normal = [
+        std::f64::consts::FRAC_1_SQRT_2,
+        std::f64::consts::FRAC_1_SQRT_2,
+        0.,
+    ];
+    let base = mesh([0, 1, 2, 3], [0., 0., 0.]);
+    let original = split_cell(&base, 0, [0.37, 0., 0.], normal, Default::default(), || {
+        false
+    })
+    .unwrap();
+    for a in 0..4 {
+        for b in 0..4 {
+            for c in 0..4 {
+                for d in 0..4 {
+                    let order = [a, b, c, d];
+                    let mut sorted = order;
+                    sorted.sort_unstable();
+                    if sorted != [0, 1, 2, 3] {
+                        continue;
+                    }
+                    let m = mesh(order, [0., 0., 0.]);
+                    let split =
+                        split_cell(&m, 0, [0.37, 0., 0.], normal, Default::default(), || false)
+                            .unwrap();
+                    let reversed = split_cell(
+                        &m,
+                        0,
+                        [0.37, 0., 0.],
+                        normal.map(|v| -v),
+                        Default::default(),
+                        || false,
+                    )
+                    .unwrap();
+                    for p in &original.cap {
+                        let q = split.cap.iter().find(|v| v.edge == p.edge).unwrap();
+                        let reverse = reversed.cap.iter().find(|v| v.edge == p.edge).unwrap();
+                        assert_eq!(
+                            p.fraction.to_bits(),
+                            q.fraction.to_bits(),
+                            "{order:?} {:?}",
+                            p.edge
+                        );
+                        assert_eq!(
+                            p.position_m.map(f64::to_bits),
+                            q.position_m.map(f64::to_bits),
+                            "{order:?} {:?}",
+                            p.edge
+                        );
+                        assert_eq!(p.fraction.to_bits(), reverse.fraction.to_bits());
+                        assert_eq!(
+                            p.position_m.map(f64::to_bits),
+                            reverse.position_m.map(f64::to_bits)
+                        );
+                    }
+                    for (local, global) in order.into_iter().enumerate() {
+                        close(
+                            split.positive.p1_weights_m3[local],
+                            original.positive.p1_weights_m3[global as usize],
+                            1e-14,
+                        );
+                        close(
+                            split.negative.p1_weights_m3[local],
+                            original.negative.p1_weights_m3[global as usize],
+                            1e-14,
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn translation_and_input_guards() {
     let shift = [3., -2., 5.];
     let a = mesh([0, 1, 2, 3], [0., 0., 0.]);

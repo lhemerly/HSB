@@ -618,3 +618,176 @@ fn cooperative_control_and_per_call_budgets_leave_no_partial_advance() {
         .unwrap();
     assert_eq!(network.time_seconds(), 0.02);
 }
+
+#[test]
+fn limited_network_preserves_equilibrium_and_closed_wave_volume() {
+    for scheme in [
+        SpatialScheme::LimitedFiniteVolume,
+        SpatialScheme::MonotonizedCentral,
+    ] {
+        let mut equilibrium = bifurcation(32, 0.5e-4, true, false)
+            .with_spatial_scheme(scheme)
+            .unwrap();
+        equilibrium
+            .advance(Time::new::<second>(0.1), |_, _| panic!("closed"))
+            .unwrap();
+        for segment in equilibrium.segments() {
+            for cell in segment.vessel().cells() {
+                assert!(
+                    (cell.area.value / segment.vessel().tube().reference_area().value - 1.0).abs()
+                        < 1e-12
+                );
+                assert!(cell.flow.value.abs() < 1e-15);
+            }
+        }
+        let mut wave = bifurcation(80, 0.4e-4, true, true)
+            .with_spatial_scheme(scheme)
+            .unwrap();
+        let volume = wave.stored_volume().value;
+        let before: Vec<_> = wave.segments()[0]
+            .vessel()
+            .cells()
+            .map(|c| c.flow.value)
+            .collect();
+        let report = wave
+            .advance(Time::new::<second>(0.1), |_, _| panic!("closed"))
+            .unwrap();
+        assert!((wave.stored_volume().value - volume).abs() < 1e-15);
+        assert!(report.volume_balance_error.value.abs() < 1e-15);
+        assert!(
+            wave.segments()[0]
+                .vessel()
+                .cells()
+                .zip(before)
+                .any(|(c, q)| (c.flow.value - q).abs() > 1e-10)
+        );
+    }
+}
+
+#[test]
+fn limited_checkpoint_identity_and_failed_advance_are_transactional() {
+    let template = bifurcation(32, 0.5e-4, true, true);
+    assert_ne!(
+        template
+            .clone()
+            .with_spatial_scheme(SpatialScheme::LimitedFiniteVolume)
+            .unwrap()
+            .closed_checkpoint_layout()
+            .unwrap(),
+        template
+            .with_spatial_scheme(SpatialScheme::MonotonizedCentral)
+            .unwrap()
+            .closed_checkpoint_layout()
+            .unwrap()
+    );
+    for scheme in [
+        SpatialScheme::LimitedFiniteVolume,
+        SpatialScheme::MonotonizedCentral,
+    ] {
+        let standard = bifurcation(32, 0.5e-4, true, true);
+        let mut limited = standard.clone().with_spatial_scheme(scheme).unwrap();
+        assert_ne!(
+            standard.closed_checkpoint_layout().unwrap(),
+            limited.closed_checkpoint_layout().unwrap()
+        );
+        let before = format!("{limited:?}");
+        let result = limited.advance_controlled(
+            Time::new::<second>(0.1),
+            |_, _| panic!("closed"),
+            || Err(Error::Cancelled),
+        );
+        assert!(matches!(result, Err(Error::Cancelled)));
+        assert_eq!(format!("{limited:?}"), before);
+        limited
+            .advance(Time::new::<second>(0.02), |_, _| panic!("closed"))
+            .unwrap();
+        let bytes = limited.closed_checkpoint_state().unwrap();
+        let mut restored = standard
+            .with_spatial_scheme(scheme)
+            .unwrap()
+            .closed_checkpoint_restore(&bytes)
+            .unwrap();
+        assert_eq!(
+            limited.closed_checkpoint_layout().unwrap(),
+            restored.closed_checkpoint_layout().unwrap()
+        );
+        assert_eq!(bytes, restored.closed_checkpoint_state().unwrap());
+        limited
+            .advance(Time::new::<second>(0.01), |_, _| panic!("closed"))
+            .unwrap();
+        restored
+            .advance(Time::new::<second>(0.01), |_, _| panic!("closed"))
+            .unwrap();
+        assert_eq!(
+            limited.closed_checkpoint_state().unwrap(),
+            restored.closed_checkpoint_state().unwrap()
+        );
+    }
+}
+
+#[test]
+fn limited_scheme_rejects_excess_cfl() {
+    for scheme in [
+        SpatialScheme::LimitedFiniteVolume,
+        SpatialScheme::MonotonizedCentral,
+    ] {
+        let vessel = tube(1.0, 1e-4, 0.004);
+        let network = Network::new(
+            vec![NetworkSegment::new(1, 0, 1, vessel, vec![state(1e-4, 0.); 16]).unwrap()],
+            vec![NetworkNode::Closed, NetworkNode::Closed],
+            NetworkOptions {
+                cfl: 0.9,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert!(network.with_spatial_scheme(scheme).is_err());
+    }
+}
+
+fn limited_pulse_error(n: usize, scheme: SpatialScheme) -> f64 {
+    let vessel = tube(1.0, 1e-4, 1e-12);
+    let c = vessel.wave_speed_m_s(vessel.reference_area()).unwrap();
+    let pulse = |x: f64| 1e-8 * (-((x - 0.3) / 0.05).powi(2)).exp();
+    let cells = (0..n)
+        .map(|i| {
+            let da = pulse((i as f64 + 0.5) / n as f64);
+            state(1e-4 + da, c * da)
+        })
+        .collect();
+    let mut network = Network::new(
+        vec![NetworkSegment::new(1, 0, 1, vessel, cells).unwrap()],
+        vec![NetworkNode::External, NetworkNode::External],
+        NetworkOptions::default(),
+    )
+    .unwrap()
+    .with_spatial_scheme(scheme)
+    .unwrap();
+    network
+        .advance(Time::new::<second>(0.04), |_, _| Ok(Boundary::Transmissive))
+        .unwrap();
+    (network.segments()[0]
+        .vessel()
+        .cells()
+        .enumerate()
+        .map(|(i, s)| (s.area.value - 1e-4 - pulse((i as f64 + 0.5) / n as f64 - c * 0.04)).powi(2))
+        .sum::<f64>()
+        / n as f64)
+        .sqrt()
+}
+
+#[test]
+fn limited_smooth_small_wave_converges_to_linear_travelling_solution() {
+    for scheme in [
+        SpatialScheme::LimitedFiniteVolume,
+        SpatialScheme::MonotonizedCentral,
+    ] {
+        let coarse = limited_pulse_error(100, scheme);
+        let fine = limited_pulse_error(200, scheme);
+        let finer = limited_pulse_error(400, scheme);
+        assert!(
+            fine < coarse * 0.7 && finer < fine * 0.7,
+            "errors={coarse:e},{fine:e},{finer:e}"
+        );
+    }
+}

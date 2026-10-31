@@ -1,6 +1,7 @@
 //! Synchronized MacCormack vessels and Heun RCR capacitors. Boundary mass flux
 //! is shared at both stages; a failed advance commits no state or clock change.
 pub mod checkpoint;
+mod limited;
 
 use crate::{
     Boundary, BoundarySample, CellState, SpatialStep, Tube, Vessel,
@@ -105,6 +106,10 @@ impl Default for NetworkOptions {
     }
 }
 #[derive(Debug, Clone, Default)]
+#[cfg_attr(
+    feature = "checkpoint-serde",
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct NetworkAdvance {
     pub steps: usize,
     pub attempts: usize,
@@ -126,6 +131,10 @@ pub struct NetworkAdvance {
 /// end, including internal junctions and RCR faces. The signed residual also
 /// contains numerical and quadrature effects; it is not asserted dissipative.
 #[derive(Debug, Clone, Copy, Default)]
+#[cfg_attr(
+    feature = "checkpoint-serde",
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct VesselEnergy {
     pub initial_elastic_j: f64,
     pub initial_kinetic_j: f64,
@@ -142,6 +151,10 @@ pub struct VesselEnergy {
 /// Work terms use the old-state mechanical-energy gradient and the actual
 /// accepted update. No component is assumed positive or uniquely physical.
 #[derive(Debug, Clone, Copy, Default)]
+#[cfg_attr(
+    feature = "checkpoint-serde",
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct VesselEnergyDecomposition {
     pub cell_energy_change_sum_j: f64,
     pub chain_rule_remainder_j: f64,
@@ -179,6 +192,18 @@ pub struct Network {
     capacitor_pa: Vec<f64>,
     time_seconds: f64,
     options: NetworkOptions,
+    spatial_scheme: SpatialScheme,
+}
+
+/// Spatial discretization for a complete synchronized network.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SpatialScheme {
+    /// Original conservative MacCormack method.
+    MacCormack,
+    /// Experimental minmod MUSCL/Rusanov finite volumes with SSPRK2.
+    LimitedFiniteVolume,
+    /// Experimental monotonized-central MUSCL/Rusanov finite volumes with SSPRK2.
+    MonotonizedCentral,
 }
 struct Stage {
     boundaries: Vec<[BoundarySample; 2]>,
@@ -278,9 +303,22 @@ impl Network {
             capacitor_pa,
             time_seconds: 0.0,
             options,
+            spatial_scheme: SpatialScheme::MacCormack,
         };
         network.validate_volume()?;
         Ok(network)
+    }
+    /// Select a method before handing the network to a coupled model.
+    /// The limited method requires a CFL no greater than 0.5.
+    pub fn with_spatial_scheme(mut self, scheme: SpatialScheme) -> Result<Self> {
+        if scheme != SpatialScheme::MacCormack && self.options.cfl > 0.5 {
+            return Err(Error::InvalidInput("limited network CFL exceeds 0.5"));
+        }
+        self.spatial_scheme = scheme;
+        Ok(self)
+    }
+    pub fn spatial_scheme(&self) -> SpatialScheme {
+        self.spatial_scheme
     }
     pub fn segments(&self) -> &[NetworkSegment] {
         &self.segments
@@ -698,7 +736,12 @@ impl Network {
         }
         Ok(stage)
     }
-    fn stable_step(&self, states: &[&[[f64; 2]]], stage: &Stage) -> Result<f64> {
+    fn stable_step(
+        &self,
+        states: &[&[[f64; 2]]],
+        stage: &Stage,
+        control: &impl Fn() -> Result<()>,
+    ) -> Result<f64> {
         let mut step = f64::INFINITY;
         for (i, segment) in self.segments.iter().enumerate() {
             step = step.min(stable_dt(
@@ -708,6 +751,21 @@ impl Network {
                 segment.drag(),
                 self.options.cfl,
             )?);
+            if self.spatial_scheme != SpatialScheme::MacCormack {
+                let (_, speed) = limited::faces(
+                    segment.vessel.tube,
+                    states[i],
+                    &stage.boundaries[i],
+                    self.spatial_scheme,
+                    control,
+                )?;
+                positive(speed, "limited characteristic speed")?;
+                step = step.min(
+                    self.options.cfl * segment.vessel.tube.length.value
+                        / states[i].len() as f64
+                        / speed,
+                );
+            }
         }
         for node in &self.nodes {
             if let NetworkNode::Rcr { parameters, .. } = node {
@@ -816,6 +874,14 @@ impl Network {
             let bounds1 = &step.second.boundaries[segment_index];
             let n = old.len();
             let dx = tube.length.value / n as f64;
+            let limited_fluxes = if self.spatial_scheme != SpatialScheme::MacCormack {
+                Some((
+                    limited::faces(tube, old, bounds0, self.spatial_scheme, control)?.0,
+                    limited::faces(tube, predicted, bounds1, self.spatial_scheme, control)?.0,
+                ))
+            } else {
+                None
+            };
             for i in 0..n {
                 if i % 1024 == 0 {
                     control()?;
@@ -851,6 +917,11 @@ impl Network {
                         * (tube.friction(old[i]) + tube.friction(predicted[i])),
                 ];
                 for k in 0..2 {
+                    if let Some((first, second)) = &limited_fluxes {
+                        flux[k] = -0.5 * step.dt / dx
+                            * (first[i + 1][k] - first[i][k] + second[i + 1][k] - second[i][k]);
+                        continue;
+                    }
                     flux[k] = -0.5 * step.dt / dx
                         * ((right_flux[k] - old_flux[k]) + (predicted_flux[k] - left_flux[k]));
                     if i == 0 {
@@ -975,7 +1046,7 @@ impl Network {
             let boundary_limit = dynamics.maximum_step_seconds(self.time_seconds)?;
             positive(boundary_limit, "external ODE stable step must be positive")?;
             let mut dt = self
-                .stable_step(&states, &first)?
+                .stable_step(&states, &first, control)?
                 .min(boundary_limit)
                 .min(target - self.time_seconds);
             let second = loop {
@@ -989,16 +1060,32 @@ impl Network {
                 }
                 for (i, segment) in self.segments.iter().enumerate() {
                     control()?;
-                    SpatialStep {
-                        tube: segment.vessel.tube,
-                        dt,
-                        drag: segment.drag(),
+                    match self.spatial_scheme {
+                        SpatialScheme::MacCormack => SpatialStep {
+                            tube: segment.vessel.tube,
+                            dt,
+                            drag: segment.drag(),
+                        }
+                        .predict(
+                            states[i],
+                            first.boundaries[i][1].state,
+                            &mut predicted[i],
+                        ),
+                        SpatialScheme::LimitedFiniteVolume | SpatialScheme::MonotonizedCentral => {
+                            limited::euler(
+                                SpatialStep {
+                                    tube: segment.vessel.tube,
+                                    drag: segment.drag(),
+                                    dt,
+                                },
+                                states[i],
+                                &first.boundaries[i],
+                                self.spatial_scheme,
+                                &mut predicted[i],
+                                control,
+                            )?
+                        }
                     }
-                    .predict(
-                        states[i],
-                        first.boundaries[i][1].state,
-                        &mut predicted[i],
-                    );
                     validate_state(&predicted[i])?;
                 }
                 for (i, p) in predicted_pc.iter_mut().enumerate() {
@@ -1028,7 +1115,7 @@ impl Network {
                     "external ODE predictor step must be positive",
                 )?;
                 let limit = self
-                    .stable_step(&predicted_states, &candidate)?
+                    .stable_step(&predicted_states, &candidate, control)?
                     .min(boundary_limit);
                 if dt > limit * (1.0 + 1e-12) {
                     dt = (0.5 * dt).min(limit);
@@ -1046,18 +1133,38 @@ impl Network {
             validate_dynamics(dynamics.state(), dimension)?;
             for (i, segment) in self.segments.iter().enumerate() {
                 control()?;
-                SpatialStep {
-                    tube: segment.vessel.tube,
-                    dt,
-                    drag: segment.drag(),
+                match self.spatial_scheme {
+                    SpatialScheme::MacCormack => SpatialStep {
+                        tube: segment.vessel.tube,
+                        dt,
+                        drag: segment.drag(),
+                    }
+                    .correct(
+                        states[i],
+                        &predicted[i],
+                        &first.boundaries[i],
+                        &second.boundaries[i],
+                        &mut next[i],
+                    ),
+                    SpatialScheme::LimitedFiniteVolume | SpatialScheme::MonotonizedCentral => {
+                        limited::euler(
+                            SpatialStep {
+                                tube: segment.vessel.tube,
+                                drag: segment.drag(),
+                                dt,
+                            },
+                            &predicted[i],
+                            &second.boundaries[i],
+                            self.spatial_scheme,
+                            &mut next[i],
+                            control,
+                        )?;
+                        for (new, old) in next[i].iter_mut().zip(states[i]) {
+                            new[0] = 0.5 * (old[0] + new[0]);
+                            new[1] = 0.5 * (old[1] + new[1]);
+                        }
+                    }
                 }
-                .correct(
-                    states[i],
-                    &predicted[i],
-                    &first.boundaries[i],
-                    &second.boundaries[i],
-                    &mut next[i],
-                );
                 validate_state(&next[i])?;
             }
             for (i, p) in next_pc.iter_mut().enumerate() {

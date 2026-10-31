@@ -1,10 +1,27 @@
-//! Bounded coplanar overlap integration for admitted fixed-reference patches.
+//! Bounded overlap integration for admitted fixed-reference patches.
+//! A mortar can assemble coplanar pairs or explicit common charts over
+//! nonmatching faceted surfaces into one completely covered interface.
 //!
 //! Floating-point coverage checks are tolerance-based, not exact predicates.
 use crate::surface_traction::{FluidSample, FluidTractionTransfer, StructuralSample};
 use hemo_core::{Error, Result};
 use hemo_geom::volume::TetrahedralMesh;
 use std::collections::HashSet;
+
+mod chart;
+mod mortar;
+pub use chart::ChartPatch;
+#[cfg(feature = "p2-surface-traction")]
+pub use mortar::MortarP2Reactions;
+pub use mortar::{
+    CoplanarMortar, MortarDiagnostics, MortarGeometryDiagnostics, MortarOptions, MortarTransfer,
+    ObjectiveMidpointDiagnostics, ObjectiveMidpointForce, ObjectiveMidpointForceLimits,
+    ObjectiveMidpointOptions, ObjectiveMidpointStep, ObjectiveMortar, ObjectiveOptions,
+    ObjectiveSecant, ObjectiveSecantDiagnostics, ObjectiveSecantOptions, ObjectiveState,
+    ObjectiveStep, ObjectiveStepOptions, RigidCorrectionOptions,
+};
+#[cfg(feature = "p2-fsi-circulation")]
+pub(crate) use mortar::{MortarDefinition, ObjectiveStepHistory};
 
 const MAX_PAIRS: usize = 2_000_000;
 const MAX_SAMPLES: usize = 1_000_000;
@@ -25,6 +42,14 @@ pub struct OverlapOptions {
     pub relative_area_tolerance: f64,
     /// Maximum candidate face-pair checks, including within-patch checks.
     pub maximum_pair_checks: usize,
+}
+
+/// One complete pair of coplanar patches in a faceted interface.
+/// Faces may be shared by vertices across patches, but not by face index.
+#[derive(Debug, Clone, Copy)]
+pub struct SurfacePatch<'a> {
+    pub fluid_faces: &'a [usize],
+    pub solid_faces: &'a [usize],
 }
 
 #[derive(Debug)]
@@ -156,6 +181,178 @@ pub fn build<'a>(
     options: OverlapOptions,
     cancelled_fn: impl Fn() -> bool,
 ) -> Result<CoplanarOverlap<'a>> {
+    build_with_rows(
+        fluid,
+        solid,
+        fluid_faces,
+        solid_faces,
+        options,
+        cancelled_fn,
+    )
+    .map(|(overlap, _)| overlap)
+}
+
+// Assemble independent plane overlaps into a single sample set. Distinct
+// groups on the same plane must be combined by the caller: otherwise separate
+// per-group coverage checks would not detect duplicated geometric area.
+fn build_faceted_with_rows<'a>(
+    fluid: &'a TetrahedralMesh,
+    solid: &'a TetrahedralMesh,
+    patches: &[SurfacePatch<'_>],
+    options: OverlapOptions,
+    cancelled_fn: impl Fn() -> bool,
+) -> Result<(CoplanarOverlap<'a>, Vec<StructuralSample>, Vec<usize>)> {
+    cancelled(&cancelled_fn)?;
+    if patches.is_empty()
+        || !options.distance_tolerance_m.is_finite()
+        || options.distance_tolerance_m <= 0.
+        || !options.relative_area_tolerance.is_finite()
+        || options.relative_area_tolerance <= 0.
+        || options.relative_area_tolerance > 1e-8
+        || options.maximum_pair_checks == 0
+        || options.maximum_pair_checks > MAX_PAIRS
+    {
+        return Err(Error::InvalidInput("faceted overlap options"));
+    }
+    let cross_checks = patches
+        .len()
+        .checked_mul(patches.len().saturating_sub(1))
+        .and_then(|n| n.checked_div(2))
+        .ok_or(Error::ResourceLimit("surface pair checks"))?;
+    if cross_checks > options.maximum_pair_checks {
+        return Err(Error::ResourceLimit("surface pair checks"));
+    }
+    let mut total_checks = cross_checks;
+    for (i, patch) in patches.iter().enumerate() {
+        if i % 4096 == 0 {
+            cancelled(&cancelled_fn)?;
+        }
+        let n = patch.fluid_faces.len();
+        let m = patch.solid_faces.len();
+        let within_fluid = n
+            .checked_mul(n.saturating_sub(1))
+            .and_then(|v| v.checked_div(2));
+        let within_solid = m
+            .checked_mul(m.saturating_sub(1))
+            .and_then(|v| v.checked_div(2));
+        let cross = n.checked_mul(m);
+        total_checks = within_fluid
+            .and_then(|a| within_solid.and_then(|b| a.checked_add(b)))
+            .and_then(|a| cross.and_then(|b| a.checked_add(b)))
+            .and_then(|a| total_checks.checked_add(a))
+            .ok_or(Error::ResourceLimit("surface pair checks"))?;
+    }
+    if total_checks > options.maximum_pair_checks {
+        return Err(Error::ResourceLimit("surface pair checks"));
+    }
+    let mut seen_fluid = HashSet::new();
+    let mut seen_solid = HashSet::new();
+    let mut planes = Vec::with_capacity(patches.len());
+    let mut fluid_faces = Vec::new();
+    for patch in patches {
+        cancelled(&cancelled_fn)?;
+        select(fluid, patch.fluid_faces)?;
+        select(solid, patch.solid_faces)?;
+        for &face in patch.fluid_faces {
+            if !seen_fluid.insert(face) {
+                return Err(Error::InvalidInput("duplicate faceted fluid face"));
+            }
+            fluid_faces.push(face);
+        }
+        for &face in patch.solid_faces {
+            if !seen_solid.insert(face) {
+                return Err(Error::InvalidInput("duplicate faceted solid face"));
+            }
+        }
+        let face = fluid.boundary_faces()[patch.fluid_faces[0]];
+        let p = fluid.vertices_m()[face.vertices()[0] as usize];
+        planes.push(([p.x, p.y, p.z], face.outward_normal()));
+    }
+    let mut checked = 0;
+    for i in 0..planes.len() {
+        for j in i + 1..planes.len() {
+            checked += 1;
+            if checked % 4096 == 0 {
+                cancelled(&cancelled_fn)?;
+            }
+            let (a, na) = planes[i];
+            let (b, nb) = planes[j];
+            if dot3(na, nb).abs() >= 1. - NORMAL_TOLERANCE
+                && dot3(difference(b, a)?, na).abs() <= 2. * options.distance_tolerance_m
+            {
+                return Err(Error::InvalidInput(
+                    "faceted patches share a reference plane",
+                ));
+            }
+        }
+    }
+    let mut checks = cross_checks;
+    let mut samples = Vec::new();
+    let mut structural = Vec::new();
+    let mut area = 0.;
+    let mut max_error: f64 = 0.;
+    for patch in patches {
+        let remaining = options
+            .maximum_pair_checks
+            .checked_sub(checks)
+            .ok_or(Error::ResourceLimit("surface pair checks"))?;
+        if remaining == 0 {
+            return Err(Error::ResourceLimit("surface pair checks"));
+        }
+        let (part, rows) = build_with_rows(
+            fluid,
+            solid,
+            patch.fluid_faces,
+            patch.solid_faces,
+            OverlapOptions {
+                maximum_pair_checks: remaining,
+                ..options
+            },
+            &cancelled_fn,
+        )?;
+        checks = checks
+            .checked_add(part.pair_checks)
+            .ok_or(Error::ResourceLimit("surface pair checks"))?;
+        if samples.len().saturating_add(rows.len()) > MAX_SAMPLES {
+            return Err(Error::ResourceLimit("overlap quadrature samples"));
+        }
+        area += part.overlap_area_m2;
+        max_error = max_error.max(part.maximum_relative_coverage_error);
+        samples.extend_from_slice(part.transfer.samples());
+        structural.extend(rows);
+    }
+    if !area.is_finite() || area <= 0. {
+        return Err(Error::Numerical("interface area overflow"));
+    }
+    let transfer = FluidTractionTransfer::from_samples(
+        fluid,
+        solid,
+        samples,
+        &structural,
+        options.distance_tolerance_m,
+        1. - NORMAL_TOLERANCE,
+        &cancelled_fn,
+    )?;
+    Ok((
+        CoplanarOverlap {
+            transfer,
+            overlap_area_m2: area,
+            maximum_relative_coverage_error: max_error,
+            pair_checks: checks,
+        },
+        structural,
+        fluid_faces,
+    ))
+}
+
+fn build_with_rows<'a>(
+    fluid: &'a TetrahedralMesh,
+    solid: &'a TetrahedralMesh,
+    fluid_faces: &[usize],
+    solid_faces: &[usize],
+    options: OverlapOptions,
+    cancelled_fn: impl Fn() -> bool,
+) -> Result<(CoplanarOverlap<'a>, Vec<StructuralSample>)> {
     cancelled(&cancelled_fn)?;
     if !options.distance_tolerance_m.is_finite()
         || options.distance_tolerance_m <= 0.
@@ -340,10 +537,13 @@ pub fn build<'a>(
         1. - NORMAL_TOLERANCE,
         &cancelled_fn,
     )?;
-    Ok(CoplanarOverlap {
-        transfer,
-        overlap_area_m2,
-        maximum_relative_coverage_error: maximum_error,
-        pair_checks: pair_count,
-    })
+    Ok((
+        CoplanarOverlap {
+            transfer,
+            overlap_area_m2,
+            maximum_relative_coverage_error: maximum_error,
+            pair_checks: pair_count,
+        },
+        structural,
+    ))
 }

@@ -2,10 +2,13 @@
 //! No surrogate, transport or storage dependency. No implicit unit conversion,
 //! pressure inference, smoothing, or no-slip correction of supplied velocities.
 pub mod conservative_flux;
+pub mod cut_transfer;
+pub mod disk_conforming_section;
 pub mod flow_conditions;
 pub mod interior_section;
 pub mod moving_flux;
 pub mod ports;
+pub mod rt_face_velocity;
 pub mod section_selection;
 
 use hemo_core::uom::si::{frequency::hertz, pressure::pascal};

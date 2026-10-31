@@ -4,6 +4,20 @@ This is an implementation tracker, not a completion certificate. The original sc
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.
 
+Local continuation: the [link-closure transverse localization](pressure-link-transverse-localization.md)
+and [halfway-wall ablation](pressure-link-wall-ablation.md) reproduce the existing
+CPU development cases and independently check their diagnostics. The ablation
+worsens the fixed accuracy results; it does not close the failed 3D boundary
+gate or establish physiological acceptance. Their raw artifacts are local to
+this partial source snapshot and are not part of the historical backup.
+The [shared-edge cut correction](tetra-cut-shared-edge.md) makes cut positions
+independent of local tetrahedron vertex ordering. A subsequent [global planar
+conforming cut and P1 field transfer](tetra-conforming-cut.md) pass synthetic
+checks, including an independent oblique-cube audit. Bounded anatomical cut
+selection is now partially addressed by a [seed-selected connected section](tetra-selected-cut.md)
+with synthetic topology and field-transfer checks. Anatomical identification,
+the independent public-case audit and clinical validation remain unfinished.
+
 The latest [healthy-case training adapter](healthy-coronary-case.md) connects a
 new stratified 2,048-node sample and its 201 frames to a frozen four-case training
 cohort. All 25 geometric outlet strata have 36–553 samples, with inclusion-weighted
@@ -486,3 +500,245 @@ six rejection guards and exact repeated binaries/reports excluding wall times.
 This is a kinematic projection, not momentum, pressure feedback, reconstructed
 nodal/WSS fields or conservative coupled 3D time integration. Those requirements,
 trained unsteady inference and physiological acceptance remain unfinished.
+
+## Selected conforming cut and scale check
+
+The [seed-selected conforming cut](tetra-selected-cut.md) splits one connected
+plane-intersection component and transfers supplied P1 pressure and velocity
+to the resulting meshes. A synthetic U-shaped mesh check exercises the cut,
+field transfer and cap observations while leaving the other arm uncut. The
+independent audit checks topology, parent conservation, boundary provenance,
+interpolants and cap observations; six deliberately corrupted small fixtures
+were rejected.
+
+The fixed large case contains 3,577,728 input tetrahedra and produced 3,720,992
+output tetrahedra. On the local machine the native generation, cut, field
+processing and export took 6.19 s and peaked at 1,441,876 KiB RSS; the separate
+audit took 18.26 s and peaked at 2,463,380 KiB. Both passed the declared limits.
+The [run and artifact verification](../../validation/selected-cut-scale-large-verification-v1.json)
+records source and output hashes and resource observations. This is a single
+synthetic geometry, not an anatomical or clinical validation, and the saved
+source subset is not the complete build dependency closure. Anatomical
+localization, real coronary validation, a pressure-capable unsteady 3D solver,
+coupled integration and physiological acceptance remain open.
+
+The [cut-label transfer](tetra-cut-labels.md) now carries explicit wall and
+port labels through a selected cut, including distinct IDs for the two cap
+sides. Synthetic tests exercise two successive cuts and the existing port graph
+and field-observation interfaces. This preserves caller classifications; it
+does not infer anatomy, supply a flow solution or validate patient data.
+
+The [disk-to-cut workflow](disk-conforming-section.md) now binds a complete
+disk scan and source-section observation to the selected conforming cut. It
+rejects a disk containing multiple selected section components rather than
+silently accepting the seed component alone. A synthetic VTU import test
+exercises explicit field and geometry conversions through cap observations;
+no real-coronary dataset or clinical validation is claimed.
+
+The experimental [cut-domain voxel pressure bridge](cut-voxel-pressure.md)
+connects the labeled cut geometry to the existing compact CPU pressure-node
+solver. It withholds a solver domain when port coverage is insufficient, a
+boundary link is unresolved, or sampled clear-link fluid is disconnected. A
+synthetic cut cube reaches an eight-step CPU solve; ambiguous and disconnected
+synthetic cases are withheld. Anatomical pressure boundaries, adequate voxel
+resolution and physical accuracy remain open.
+
+An experimental [compact pressure-reservoir coupling](sparse-pressure-reservoir.md)
+now advances named pressure ports with compliant 0D reservoirs using a checked
+probe/corrector and atomic commit. Synthetic two- and three-port tests cover
+storage and rollback; an aligned-channel comparison matches the existing
+reservoir path. This is not a validated anatomical or clinical 3D/0D/1D model.
+
+The [compact channel–reservoir reference check](sparse-reservoir-reference.md)
+passes the fixed synthetic aligned-channel accuracy, joint-refinement and
+timestep-sensitivity gates against an incompressible modal reference. The
+pressure-sensitivity margin is narrow, and the same geometry family was
+already observed; no general anatomical or clinical validation follows.
+
+The experimental [compact multiscale circulation path](sparse-multiscale-circulation.md)
+now connects compact pressure ports to the closed 0D/1D circulation. Synthetic
+tests include a cut-to-voxel-to-circulation run and a matched aligned-channel
+comparison. A separate three-port case fails the configured collision-source
+limit; its uncapped bookkeeping result does not replace that failure.
+
+The [compact multiscale reference check](sparse-multiscale-reference.md) passes
+the fixed synthetic aligned-channel 3D/0D/1D gates against the previously
+audited linearized wavefront reference. It uses a 16-cell 1D vessel on an
+already observed geometry family; nonlinear and anatomical validity remain open.
+
+A [fixed collision-mode comparison](sparse-multiscale-collision-comparison.md)
+on that same synthetic fixture independently reconstructs the recorded mass
+ledger. The original limit fails in legacy mode and passes four steps with the
+existing opt-in rest-mass correction. This is not a physical accuracy result or
+a change to the solver default.
+
+The experimental compact circulation now has a [template-bound checkpoint](sparse-multiscale-checkpoint.md)
+that preserves its collision accounting window and supports exact restart in a
+separate process on the synthetic aligned-channel fixture. Its checksum is not
+authentication, and this software check does not resolve the outstanding
+anatomical, pressure-accuracy, GPU or clinical validation gaps.
+
+An experimental [periodic incompressible reference solver](periodic-spectral-flow.md)
+now advances smooth three-dimensional periodic velocity fields with a
+dealiased Fourier projection and integrating-factor RK4. Analytical and
+independent synthetic comparisons pass the declared checks. It provides no
+walls or circulation coupling and does not resolve the original lattice
+pressure-refinement failure.
+
+The compact multiscale CPU path also has an opt-in
+[single-solve transaction](sparse-transfer-preview.md), using transfers
+previewed from the committed state. It matches the original path on a synthetic
+aligned case and has distinct rejection semantics for the discarded probe.
+It remains a staggered research coupling, not an implicit or validated
+anatomical model.
+
+The [dynamic small-strain solid](dynamic-elasticity.md) now advances a
+lumped-mass tetrahedral elastic model with bounded Newmark transactions and
+energy accounting. Analytical, independent dense-system and prescribed
+surface-load checks pass. This adds a structural time evolution but does not
+yet provide moving-fluid feedback or complete fluid–structure coupling.
+
+The experimental [inertial cavity](inertial-cavity.md) adds bounded two-way
+feedback between that solid and a sealed, lumped compressible fluid. Its
+synthetic oscillator and independent dense-system checks pass. It does not
+resolve fluid momentum or supply a moving-mesh CFD interface.
+
+The [inertial cavity and resistive reservoir](inertial-reservoir.md) now
+advance a closed lumped-fluid/solid transaction with storage, transfer and
+resistor-dissipation accounting. Synthetic continuous-reference and dense
+checks pass. The new path does not yet connect to the 1D network or resolve
+three-dimensional fluid motion.
+
+An experimental [inertial cavity and 0D/1D network path](inertial-network.md)
+now connects the dynamic wall to the existing closed circulation. Synthetic
+volume, interface-work and outer-step sensitivity checks pass; the independent
+audit does not re-solve the vessel trajectory, and full network energy and
+resolved 3D fluid validation remain open.
+
+An [independent linearized vessel reference](inertial-network-reference.md)
+now passes its fixed comparison gates for the inertial network on four vessel
+grids. The finest flow trend has limited reference-grid margin, and the short
+horizon does not contain a wave crossing the vessel. General nonlinear 1D,
+3D and clinical accuracy remain unverified.
+
+The [wave-transit inertial-network comparison](inertial-network-wavefront.md)
+failed its fixed spatial-sensitivity gates. A separately planned finer-grid and
+smaller-substep follow-up also failed its midpoint sensitivity gate, although
+its 256-to-512 change was below the limit. Both failures and the qualified
+linearized reference are preserved; neither establishes general 1D or 3D
+accuracy.
+
+The standalone 1D vessel now checks the predictor-stage CFL limit before
+accepting each step and retries when a changing boundary increases wave speed.
+Retries are bounded and failures roll back the transaction. Boundary callbacks
+must be deterministic and side-effect free because a rejected predictor can
+cause a query at an earlier time. This change is separate from the network
+wave-transit spatial-sensitivity failures above; it does not resolve them.
+
+An opt-in [limited finite-volume network scheme](inertial-network-limited.md)
+now preserves shared boundary fluxes and transactional coupling. On the fixed
+wave-transit fixture it greatly reduces midpoint errors but increases endpoint
+errors relative to MacCormack, and its endpoint refinement gate fails. The
+scheme remains experimental and the default is unchanged.
+
+The separately selectable [monotonized-central network scheme](inertial-network-mc.md)
+reduces endpoint error on the 256- and 512-cell wavefront cases, but its fixed
+128-to-256 endpoint sensitivity gate fails. Its existing minmod control
+replays exactly. The method is experimental, and MacCormack remains default.
+
+The [RT0 face-velocity reconstruction](rt-face-velocity.md) turns balanced
+projected tetrahedral face flows into a volume field with continuous normal
+traces and explicit cell divergence. It is a low-order kinematic component;
+3D momentum, pressure, no-slip, wall shear and moving-wall coupling remain open.
+
+An opt-in [tetrahedral transient Stokes reference](tetra-stokes.md) now solves
+bounded CPU velocity–pressure systems with prescribed exterior velocities.
+The fixed non-affine manufactured test fails its pressure-refinement gate,
+and cell divergence remains nonzero. This is not an accepted 3D flow solver;
+convection, open pressure ports, moving walls and clinical validation remain
+open.
+
+The opt-in [MINI tetrahedral Stokes method](tetra-stokes-mini.md) retains
+velocity bubbles across steps and passes the fixed manufactured-case gates
+that the equal-order method failed. An independent uncondensed solve agrees,
+including a second step. This is one observed synthetic fixture with weak,
+not pointwise, incompressibility; the broader 3D flow requirements remain open.
+
+The opt-in [tetrahedral lagged-convection step](tetra-oseen.md) includes the
+previous MINI bubble field and matches an independent uncondensed assembly.
+Its fixed manufactured test fails velocity refinement and fine pressure
+gates; a volume diagnostic also finds large pressure error. It is not an
+accepted general Navier–Stokes solver.
+
+The opt-in [grad-div Oseen experiment](tetra-oseen-grad-div.md) includes the
+full bubble-gradient block and independently reproduces its discrete solution,
+but fails its fixed pressure and divergence gates. An exact-force
+counterfactual changes the large pressure error only slightly; both outcomes
+remain limited to the observed synthetic fixture.
+
+The opt-in [sparse tetrahedral backend](tetra-oseen-sparse.md) allows the
+same Oseen fixture to be refined beyond the dense vertex limit. It agrees
+with dense controls and the volume errors decrease on finer grids, but the
+fixed finest-pressure gate fails at 53.5% against a 50% limit. The 3D solver
+is not accepted as a general flow or clinical model.
+
+An experimental [mixed traction boundary](tetra-traction.md) now supports
+piecewise constant outward natural traction with absolute pressure and solved
+mass-balance checks. Synthetic affine and pressure-driven channel checks pass;
+the earlier Oseen accuracy failures and the broader 3D requirements remain open.
+
+An experimental [tetrahedral RCR adapter](tetra-rcr.md) advances multiple
+traction ports and capacitor states together with checked backward-Euler
+exchange. Synthetic conservation, reverse-flow, replay and timestep checks
+pass. Its venous reservoirs are external, and closed 0D/1D circulation,
+patient validation and the previously failed 3D accuracy gates remain open.
+
+The separate [closed tetrahedral–circuit adapter](tetra-circuit.md) now binds
+traction ports to tracked 0D compartments and checks joint volume conservation,
+including direction-dependent circuit connections. Synthetic tests cover a
+time-varying chamber, flow reversal and timestep refinement. That adapter does
+not connect the 1D network; moving walls, patient validation and failed 3D
+accuracy gates remain open.
+
+The experimental [tetrahedral 0D–1D–3D adapter](tetra-multiscale.md) now
+connects those fluid ports to the existing closed network/circuit state with
+bounded pressure matching and joint rollback. Synthetic reversal, source
+replay, conservation and timestep checks pass. The 3D source is constant
+within each 1D interval; service integration, moving walls, patient validation
+and the failed 3D accuracy gates remain open.
+
+An opt-in [nonlinear tetrahedral step](tetra-nonlinear.md) iterates the full
+MINI advection field and passes an independent two-step uncondensed equation
+audit. Its fixed non-affine comparison still fails the finest pressure gate
+at 53.5% against 50%; the coupled multiscale adapter still uses lagged
+convection. General 3D and clinical acceptance remain open.
+
+The separate [quadratic-velocity tetrahedral solver](tetra-p2.md) passes the
+same predeclared pressure limit on the reused nonlinear manufactured case:
+the finest volume pressure error is 0.261%. Independent two-step equation and
+quadrature checks pass. The MINI failure remains failed; clinical validation
+remains open.
+
+The [P2 mixed-traction path](tetra-p2-traction.md) passes synthetic exact-field
+and no-slip duct flow checks, with independent momentum and continuity audits.
+Its original duct audit remains failed because the 81/121-term analytical
+series comparison missed its tolerance; a longer-series follow-up passes.
+Clinical validation remains open.
+
+The experimental [P2 multiscale adapter](tetra-p2-multiscale.md) links the
+quadratic fluid state to the closed 0D–1D circulation. Synthetic replay and
+conservation checks pass. A high-pressure lagged case exhausts default GMRES
+on its second step but completes with a larger restart; the default failure
+is retained. General flow and clinical acceptance remain open.
+
+An opt-in [nonlinear P2 multiscale path](tetra-p2-nonlinear-multiscale.md)
+re-solves nonlinear fluid and circulation for each pressure candidate, with
+bounded work and synthetic replay checks. Its time coupling remains
+partitioned; high-flow reliability, moving walls and clinical acceptance
+remain open.
+
+The experimental [prescribed tetrahedral ALE path](tetra-ale.md) validates
+continuous cell Jacobians and swept volume, maps P2 fields by mesh identity,
+and passes synthetic moving-field and independent expanding-domain equation
+checks. Two-way mechanics, moving-domain multiscale integration and clinical
+validation remain open.

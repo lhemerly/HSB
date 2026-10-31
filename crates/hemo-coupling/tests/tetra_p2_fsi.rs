@@ -1,0 +1,1900 @@
+#![cfg(feature = "p2-fsi")]
+use hemo_core::Error;
+use hemo_coupling::{
+    surface_motion::{FaceMapping, SurfaceMotion},
+    tetra_p2_fsi::{self, Inputs, Options},
+};
+use hemo_geom::{Point3, volume::TetrahedralMesh};
+use hemo_mechanics::{
+    Material,
+    dynamics::{DynamicBody, FixedDof},
+};
+use hemo_solver_3d::tetra_p2::{
+    Inputs as FluidInputs, Mode, Model, Options as FluidOptions, TimeScheme,
+};
+
+fn grid(n: usize, z0: f64, dz: f64) -> TetrahedralMesh {
+    let id = |x: usize, y: usize, z: usize| ((x * (n + 1) + y) * (n + 1) + z) as u32;
+    let mut points = Vec::new();
+    for x in 0..=n {
+        for y in 0..=n {
+            for z in 0..=n {
+                points.push(Point3::new(
+                    x as f64 / n as f64,
+                    y as f64 / n as f64,
+                    z0 + dz * z as f64 / n as f64,
+                ));
+            }
+        }
+    }
+    let mut cells = Vec::new();
+    for x in 0..n {
+        for y in 0..n {
+            for z in 0..n {
+                for order in [
+                    [0, 1, 2],
+                    [0, 2, 1],
+                    [1, 0, 2],
+                    [1, 2, 0],
+                    [2, 0, 1],
+                    [2, 1, 0],
+                ] {
+                    let mut a = [x, y, z];
+                    let mut v = [id(x, y, z); 4];
+                    for (i, axis) in order.into_iter().enumerate() {
+                        a[axis] += 1;
+                        v[i + 1] = id(a[0], a[1], a[2]);
+                    }
+                    cells.push(v);
+                }
+            }
+        }
+    }
+    TetrahedralMesh::new(points, cells, Default::default(), || false).unwrap()
+}
+fn bary(p: Point3<f64>, a: Point3<f64>, b: Point3<f64>, c: Point3<f64>) -> [f64; 3] {
+    let det = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y);
+    let x = ((b.y - c.y) * (p.x - c.x) + (c.x - b.x) * (p.y - c.y)) / det;
+    let y = ((c.y - a.y) * (p.x - c.x) + (a.x - c.x) * (p.y - c.y)) / det;
+    [x, y, 1. - x - y].map(|x| {
+        if x.abs() < 1e-14 {
+            0.
+        } else if (x - 1.).abs() < 1e-14 {
+            1.
+        } else {
+            x
+        }
+    })
+}
+fn mappings(fluid: &TetrahedralMesh, solid: &TetrahedralMesh) -> Vec<FaceMapping> {
+    let solid_faces: Vec<_> = solid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter(|(_, f)| {
+            f.vertices()
+                .iter()
+                .all(|&v| solid.vertices_m()[v as usize].z == 1.)
+        })
+        .collect();
+    let mut result = Vec::new();
+    for (fi, face) in fluid.boundary_faces().iter().enumerate() {
+        if !face
+            .vertices()
+            .iter()
+            .all(|&v| fluid.vertices_m()[v as usize].z == 1.)
+        {
+            continue;
+        }
+        let points = face.vertices().map(|v| fluid.vertices_m()[v as usize]);
+        let found = solid_faces
+            .iter()
+            .find_map(|(si, sf)| {
+                let p = sf.vertices().map(|v| solid.vertices_m()[v as usize]);
+                let rows = points.map(|q| bary(q, p[0], p[1], p[2]));
+                rows.iter()
+                    .flatten()
+                    .all(|w| *w >= -1e-12 && *w <= 1. + 1e-12)
+                    .then_some((*si, rows))
+            })
+            .unwrap();
+        result.push(FaceMapping {
+            fluid_face: fi,
+            structural_face: found.0,
+            structural_weights_at_fluid_vertices: found.1,
+        });
+    }
+    result
+}
+
+#[test]
+fn pressure_driven_two_way_steps_restart_and_reject_inconsistent_history() {
+    let fluid = grid(2, 0., 1.);
+    let solid = grid(1, 1., 0.5);
+    let mapping = mappings(&fluid, &solid);
+    assert_eq!(mapping.len(), 8);
+    let interface = SurfaceMotion::new(&fluid, &solid, &mapping, 1e-7, 0.99, || false).unwrap();
+    let fixed: Vec<_> = solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 1.5)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let body = DynamicBody::new(
+        &solid,
+        Material {
+            young_modulus_pa: 1000.,
+            poisson_ratio: 0.3,
+        },
+        1000.,
+        &fixed,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let zeros = vec![[0.; 3]; solid.vertices_m().len()];
+    let old_solid = body
+        .initial_state(&zeros, &zeros, &zeros, || false)
+        .unwrap();
+    let ports: Vec<_> = fluid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| fluid.vertices_m()[v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect();
+    let model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1.,
+            dynamic_viscosity_pa_s: 0.1,
+            absolute_boundary_flux_tolerance_m3_s: 1e-10,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap();
+    let old_velocity = vec![[0.; 3]; model.nodes_m().len()];
+    let old_fluid = model
+        .initialize_with_momentum_residual(
+            &old_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    let other = vec![[0.; 3]; fluid.vertices_m().len()];
+    let body_force = vec![[0.; 3]; model.nodes_m().len()];
+    let pressure = vec![0.2; ports.len()];
+    let options = Options {
+        maximum_iterations: 30,
+        relaxation: 0.7,
+        absolute_displacement_tolerance_m: 1e-11,
+        maximum_sparse_work: 31_000_000_000,
+        ..Default::default()
+    };
+    let input = || Inputs {
+        fluid_mode: Mode::Stokes,
+        other_fluid_increment_m: &other,
+        fluid_body_force_n_m3: &body_force,
+        port_pressure_pa: &pressure,
+        old_port_pressure_pa: None,
+        port_traction_offsets: None,
+        old_external_solid_force_n: &zeros,
+        new_external_solid_force_n: &zeros,
+    };
+    let newton_options = hemo_solver_3d::tetra_stokes::NonlinearOptions {
+        maximum_solves: 2,
+        ..Default::default()
+    };
+    for mode in [
+        Mode::Newton(newton_options),
+        Mode::NewtonLineSearch(newton_options),
+    ] {
+        let mut bounded_newton = input();
+        bounded_newton.fluid_mode = mode;
+        assert!(matches!(
+            tetra_p2_fsi::trial_step(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                bounded_newton,
+                options,
+                || false
+            ),
+            Err(Error::ResourceLimit("FSI admitted work"))
+        ));
+    }
+    for strategy in [
+        tetra_p2_fsi::RelaxationStrategy::Aitken {
+            minimum: 0.,
+            maximum: 1.,
+        },
+        tetra_p2_fsi::RelaxationStrategy::Aitken {
+            minimum: 0.1,
+            maximum: 1.1,
+        },
+        tetra_p2_fsi::RelaxationStrategy::Aitken {
+            minimum: 0.8,
+            maximum: 0.9,
+        },
+    ] {
+        assert!(matches!(
+            tetra_p2_fsi::trial_step(
+                &interface,
+                &old_fluid,
+                &old_solid,
+                0.01,
+                input(),
+                Options {
+                    relaxation_strategy: strategy,
+                    ..options
+                },
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+    }
+    let mut inconsistent_velocity = old_velocity.clone();
+    let edge = model
+        .boundary_face_velocity_nodes(mapping[0].fluid_face)
+        .unwrap()[3];
+    inconsistent_velocity[edge][1] = 1e-3;
+    let inconsistent = model
+        .initialize_with_momentum_residual(
+            &inconsistent_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &inconsistent,
+            &old_solid,
+            0.01,
+            input(),
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI initial interface velocity mismatch"
+        ))
+    ));
+    let free_port_edge = ports
+        .iter()
+        .flat_map(|&face| model.boundary_face_velocity_nodes(face).unwrap()[3..].to_vec())
+        .find(|node| !model.boundary_nodes().contains(node))
+        .unwrap();
+    let mut leaking_velocity = old_velocity.clone();
+    leaking_velocity[free_port_edge][0] = 1e-3;
+    let leaking = model
+        .initialize_with_momentum_residual(
+            &leaking_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &leaking,
+            &old_solid,
+            0.01,
+            input(),
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput("FSI initial boundary flux"))
+    ));
+    let fixed_bottom = *model
+        .boundary_nodes()
+        .iter()
+        .find(|&&node| {
+            let p = model.nodes_m()[node];
+            p.z == 0. && p.x > 0. && p.x < 1. && p.y > 0. && p.y < 1.
+        })
+        .unwrap();
+    let mut moving_wall = old_velocity.clone();
+    moving_wall[fixed_bottom][0] = 1e-3;
+    let moving = model
+        .initialize_with_momentum_residual(
+            &moving_wall,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &moving,
+            &old_solid,
+            0.01,
+            input(),
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI initial boundary velocity mismatch"
+        ))
+    ));
+    let failed = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        input(),
+        Options {
+            maximum_iterations: 1,
+            ..options
+        },
+        || false,
+    );
+    assert!(matches!(
+        failed,
+        Err(Error::Numerical("FSI coupling did not converge"))
+    ));
+    assert_eq!(old_solid.time_s(), 0.);
+    assert!(
+        old_solid
+            .displacement_m()
+            .iter()
+            .flatten()
+            .all(|x| *x == 0.)
+    );
+    assert!(old_fluid.velocity_m_s().iter().flatten().all(|x| *x == 0.));
+    // Deliberately inconsistent supplied history is admitted by a loose old
+    // force tolerance, then rejected by a strict coupled energy gate.
+    let mut false_reaction = old_velocity.clone();
+    false_reaction[interface.fluid_vertices()[0]][2] = 1e-4;
+    let false_history = model
+        .initialize_with_momentum_residual(
+            &old_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &false_reaction,
+            0.,
+        )
+        .unwrap();
+    let strict = Options {
+        absolute_old_force_tolerance_n: 1.,
+        relative_old_force_tolerance: 0.,
+        absolute_energy_balance_tolerance_j: 1e-25,
+        relative_energy_balance_tolerance: 0.,
+        ..options
+    };
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &false_history,
+            &old_solid,
+            0.01,
+            input(),
+            strict,
+            || false
+        ),
+        Err(Error::Numerical("FSI discrete energy balance"))
+    ));
+    assert_eq!(old_solid.time_s(), 0.);
+    let fixed_boundary = vec![[0.; 3]; model.boundary_nodes().len()];
+    let traction: Vec<_> = ports
+        .iter()
+        .map(|&i| fluid.boundary_faces()[i].outward_normal().map(|n| -0.2 * n))
+        .collect();
+    let fixed_wall = model
+        .trial_with_traction(
+            &old_fluid,
+            0.01,
+            FluidInputs {
+                boundary_velocity: &fixed_boundary,
+                body_force: &body_force,
+            },
+            &traction,
+            Mode::Stokes,
+            || false,
+        )
+        .unwrap();
+    assert!(
+        fixed_wall
+            .state()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .all(|x| x.abs() < 1e-8)
+    );
+    let zero_pressure = vec![0.; ports.len()];
+    let midpoint_options = Options {
+        time_scheme: TimeScheme::Midpoint,
+        absolute_displacement_tolerance_m: 1e-14,
+        relative_displacement_tolerance: 1e-9,
+        absolute_interface_velocity_tolerance_m_s: 1e-10,
+        ..options
+    };
+    let mid = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        Inputs {
+            old_port_pressure_pa: Some(&zero_pressure),
+            port_traction_offsets: None,
+            ..input()
+        },
+        midpoint_options,
+        || false,
+    )
+    .unwrap();
+    assert!(mid.diagnostics.temporal_interface_work_mismatch_j.abs() < 1e-13);
+    assert!(mid.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    assert_eq!(
+        mid.diagnostics.energy.fluid.backward_euler_dissipation_j,
+        0.
+    );
+    let mid_nonlinear = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        Inputs {
+            old_port_pressure_pa: Some(&zero_pressure),
+            port_traction_offsets: None,
+            fluid_mode: Mode::Nonlinear(hemo_solver_3d::tetra_stokes::NonlinearOptions {
+                maximum_solves: 10,
+                absolute_defect_n: 1e-15,
+                relative_defect: 1e-6,
+                ..Default::default()
+            }),
+            ..input()
+        },
+        Options {
+            maximum_sparse_work: 301_000_000_000,
+            ..midpoint_options
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(mid_nonlinear.diagnostics.fluid.solves > 1);
+    assert!(
+        mid_nonlinear
+            .diagnostics
+            .temporal_interface_work_mismatch_j
+            .abs()
+            < 1e-13
+    );
+    assert!(mid_nonlinear.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    let mid_model = mid.endpoint_model(|| false).unwrap();
+    let mid_fluid = mid.bind_fluid(&mid_model).unwrap();
+    let mid_next = tetra_p2_fsi::trial_step(
+        &interface,
+        &mid_fluid,
+        mid.solid(),
+        0.01,
+        Inputs {
+            old_port_pressure_pa: Some(mid.endpoint_port_pressure_pa()),
+            port_traction_offsets: None,
+            ..input()
+        },
+        midpoint_options,
+        || false,
+    )
+    .unwrap();
+    assert!(
+        mid_next
+            .diagnostics
+            .temporal_interface_work_mismatch_j
+            .abs()
+            < 1e-13
+    );
+    assert!(mid_next.diagnostics.old_force_residual_n < 1e-8);
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            input(),
+            midpoint_options,
+            || false
+        ),
+        Err(Error::InvalidInput("FSI port/interface selection"))
+    ));
+    let first = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        input(),
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(first.diagnostics.iterations > 1);
+    assert!(first.solid().displacement_m().iter().any(|v| v[2] > 1e-8));
+    assert!(first.pressure_pa().iter().any(|p| *p > 0.01));
+    assert!(
+        first
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .any(|v| v.abs() > 1e-7)
+    );
+    assert!(first.diagnostics.fluid.maximum_weak_divergence_m3_s < 1e-8);
+    assert!(first.diagnostics.solid_energy_residual_j.abs() < 1e-10);
+    assert!(first.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    assert!(first.diagnostics.interface_power_residual_w.abs() < 1e-15);
+    assert!(first.diagnostics.endpoint_wall_velocity_mismatch_m_s < 1e-8);
+    assert!(first.diagnostics.relative_volume_balance_error_m3.abs() < 1e-12);
+    let accelerated = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        input(),
+        Options {
+            relaxation_strategy: tetra_p2_fsi::RelaxationStrategy::Aitken {
+                minimum: 0.1,
+                maximum: 1.,
+            },
+            ..options
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(accelerated.diagnostics.aitken_updates > 0);
+    assert!(
+        accelerated
+            .diagnostics
+            .last_relaxation_factor
+            .is_some_and(|v| (0.1..=1.).contains(&v))
+    );
+    assert!(
+        accelerated
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(first.velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-6)
+    );
+    assert!(
+        accelerated
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .zip(first.solid().displacement_m().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-9)
+    );
+    assert!(accelerated.diagnostics.endpoint_wall_velocity_mismatch_m_s < 1e-8);
+    assert!(accelerated.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    let sum_swept: f64 = first
+        .boundary_exchange()
+        .iter()
+        .map(|x| x.swept_mesh_volume_m3)
+        .sum();
+    assert!((sum_swept - first.diagnostics.swept_volume_m3).abs() < 1e-14);
+    for exchange in first.boundary_exchange() {
+        assert!(
+            (exchange.relative_volume_m3
+                - (0.005 * (exchange.initial_fluid_flux_m3_s + exchange.endpoint_fluid_flux_m3_s)
+                    - exchange.swept_mesh_volume_m3))
+                .abs()
+                < 1e-14
+        );
+    }
+    assert!(
+        (first.diagnostics.temporal_interface_work_mismatch_j
+            - (first.diagnostics.fluid_interface_work_j
+                - first.diagnostics.structural_interface_work_j))
+            .abs()
+            < 1e-20
+    );
+    let nonlinear_inputs = Inputs {
+        fluid_mode: Mode::Nonlinear(hemo_solver_3d::tetra_stokes::NonlinearOptions {
+            maximum_solves: 10,
+            absolute_defect_n: 1e-15,
+            relative_defect: 1e-6,
+            ..Default::default()
+        }),
+        ..input()
+    };
+    let nonlinear = tetra_p2_fsi::trial_step(
+        &interface,
+        &old_fluid,
+        &old_solid,
+        0.01,
+        nonlinear_inputs,
+        Options {
+            maximum_sparse_work: 301_000_000_000,
+            ..options
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(nonlinear.diagnostics.fluid.solves > 1);
+    assert!(
+        nonlinear.diagnostics.fluid.nonlinear_defect_n
+            <= 1e-15 + 1e-6 * nonlinear.diagnostics.fluid.nonlinear_scale_n
+    );
+    assert!(nonlinear.diagnostics.interface_power_residual_w.abs() < 1e-15);
+    assert!(
+        nonlinear
+            .solid()
+            .displacement_m()
+            .iter()
+            .zip(first.solid().displacement_m())
+            .flat_map(|(a, b)| a.iter().zip(b))
+            .all(|(a, b)| (a - b).abs() < 1e-9)
+    );
+    let next_model = first.endpoint_model(|| false).unwrap();
+    let next_fluid = first.bind_fluid(&next_model).unwrap();
+    let other_form = Model::new(
+        first.endpoint_mesh(),
+        next_model.gauge_vertex(),
+        FluidOptions {
+            viscous_form: hemo_solver_3d::tetra_p2::ViscousForm::SymmetricGradient,
+            ..next_model.options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(next_model.traction_faces(), || false)
+    .unwrap();
+    assert!(first.bind_fluid(&other_form).is_err());
+    assert_eq!(next_fluid.pressure_pa(), first.pressure_pa());
+    assert!(next_fluid.momentum_residual_n().is_some());
+    let solid_wall_velocity = interface.interpolate(first.solid().velocity_m_s()).unwrap();
+    for (i, &vertex) in interface.fluid_vertices().iter().enumerate() {
+        for k in 0..3 {
+            assert!(
+                (next_fluid.velocity_m_s()[vertex][k] - solid_wall_velocity[i][k]).abs() < 1e-8
+            );
+        }
+    }
+    for &vertex in interface.fluid_vertices() {
+        let before = fluid.vertices_m()[vertex];
+        let after = first.endpoint_mesh().vertices_m()[vertex];
+        for k in 0..3 {
+            assert!(
+                (next_fluid.velocity_m_s()[vertex][k] - 2. * (after[k] - before[k]) / 0.01).abs()
+                    < 1e-10
+            );
+        }
+    }
+    let second = tetra_p2_fsi::trial_step(
+        &interface,
+        &next_fluid,
+        first.solid(),
+        0.01,
+        input(),
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!((second.solid().time_s() - 0.02).abs() < 1e-14);
+    assert!(second.diagnostics.old_force_residual_n < 1e-8);
+    let mut applied_force = zeros.clone();
+    let free_solid_vertex = solid.vertices_m().iter().position(|p| p.z == 1.).unwrap();
+    applied_force[free_solid_vertex][2] = 0.1;
+    let loaded = tetra_p2_fsi::trial_step(
+        &interface,
+        &next_fluid,
+        first.solid(),
+        0.01,
+        Inputs {
+            new_external_solid_force_n: &applied_force,
+            ..input()
+        },
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(loaded.diagnostics.energy.external_solid_work_j.abs() > 1e-15);
+    assert!(loaded.diagnostics.energy.balance_residual_j.abs() < 1e-12);
+    eprintln!(
+        "first={:?} second={:?} nonlinear={:?} maximum_wall_displacement_m={:.12e} maximum_fluid_velocity_m_s={:.12e}",
+        first.diagnostics,
+        second.diagnostics,
+        nonlinear.diagnostics,
+        first
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .fold(0f64, |m, x| m.max(x.abs())),
+        first
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .fold(0f64, |m, x| m.max(x.abs()))
+    );
+    let bad_extra = vec![[1., 0., 0.]; solid.vertices_m().len()];
+    let bad = Inputs {
+        old_external_solid_force_n: &bad_extra,
+        ..input()
+    };
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &next_fluid,
+            first.solid(),
+            0.01,
+            bad,
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput("FSI inconsistent old structural force"))
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_step(
+            &interface,
+            &next_fluid,
+            first.solid(),
+            0.01,
+            input(),
+            options,
+            || true
+        ),
+        Err(Error::Cancelled)
+    ));
+}
+
+#[test]
+fn hydrostatic_initialization_balances_deformed_interface_and_rejects_failures() {
+    use hemo_coupling::tetra_p2_hydrostatic::{self, Options as HydrostaticOptions};
+    use std::cell::Cell;
+
+    let reference_fluid = grid(2, 0., 1.);
+    let reference_solid = grid(1, 1., 0.5);
+    let mapping = mappings(&reference_fluid, &reference_solid);
+    let ports: Vec<_> = reference_fluid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| reference_fluid.vertices_m()[v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect();
+    // A common affine shear and translation preserve the nonmatching map but
+    // exercise non-axis-aligned faces and nonuniform outward normals.
+    let transform = |mesh: &TetrahedralMesh| {
+        TetrahedralMesh::new(
+            mesh.vertices_m()
+                .iter()
+                .map(|p| Point3::new(p.x + 0.12 * p.y + 0.3, p.y - 0.2, p.z + 0.08 * p.x + 0.4))
+                .collect(),
+            mesh.cells().to_vec(),
+            Default::default(),
+            || false,
+        )
+        .unwrap()
+    };
+    let fluid = transform(&reference_fluid);
+    let solid = transform(&reference_solid);
+    let interface = SurfaceMotion::new(&fluid, &solid, &mapping, 1e-10, 0.95, || false).unwrap();
+    let fixed: Vec<_> = reference_solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 1.5)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let material = Material {
+        young_modulus_pa: 1000.,
+        poisson_ratio: 0.3,
+    };
+    let mechanical_options = hemo_mechanics::Options {
+        absolute_tolerance_n: 1e-13,
+        relative_tolerance: 1e-12,
+        ..Default::default()
+    };
+    let body = DynamicBody::new(&solid, material, 1000., &fixed, mechanical_options, || {
+        false
+    })
+    .unwrap();
+    let reference_model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1.,
+            dynamic_viscosity_pa_s: 0.1,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap();
+    let options = HydrostaticOptions {
+        relaxation: 1.,
+        absolute_displacement_tolerance_m: 1e-12,
+        relative_displacement_tolerance: 0.,
+        absolute_force_tolerance_n: 1e-10,
+        relative_force_tolerance: 0.,
+        ..Default::default()
+    };
+    let zeros = vec![[0.; 3]; solid.vertices_m().len()];
+    let zero = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &body,
+        0.,
+        &zeros,
+        options,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(zero.iterations(), 1);
+    assert_eq!(zero.maximum_free_force_residual_n(), 0.);
+    assert!(
+        zero.solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .all(|v| *v == 0.)
+    );
+    assert!(zero.fluid_state(&reference_model).is_err());
+
+    let mut external = zeros.clone();
+    external[0] = [0.01, -0.006, -0.02];
+    let equilibrium = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &body,
+        0.2,
+        &external,
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(equilibrium.iterations() > 1);
+    assert!(equilibrium.minimum_fluid_jacobian_ratio() > 0.99);
+    assert!(equilibrium.minimum_solid_jacobian_ratio() > 0.99);
+    assert!(equilibrium.maximum_free_force_residual_n() < 1e-10);
+    let evaluation = hemo_mechanics::evaluate(
+        &solid,
+        material,
+        equilibrium.solid().displacement_m(),
+        mechanical_options,
+        || false,
+    )
+    .unwrap();
+    let mut free_max = 0f64;
+    for (vertex, ((internal, reaction), extra)) in evaluation
+        .internal_force_n
+        .iter()
+        .zip(equilibrium.interface_force_n())
+        .zip(&external)
+        .enumerate()
+    {
+        for axis in 0..3 {
+            if !fixed.iter().any(|f| f.vertex == vertex && f.axis == axis) {
+                free_max = free_max.max((internal[axis] - reaction[axis] - extra[axis]).abs());
+            }
+        }
+    }
+    assert!(free_max < 1e-10, "free force residual {free_max}");
+    let current_model = Model::new(
+        equilibrium.fluid_mesh(),
+        reference_model.gauge_vertex(),
+        reference_model.options(),
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap();
+    let state = equilibrium.fluid_state(&current_model).unwrap();
+    assert!(state.pressure_pa().iter().all(|&p| p == 0.2));
+    assert!(state.velocity_m_s().iter().flatten().all(|&u| u == 0.));
+    let other = vec![[0.; 3]; fluid.vertices_m().len()];
+    let no_body_force = vec![[0.; 3]; current_model.nodes_m().len()];
+    let face_pressure = vec![0.2; ports.len()];
+    let trial = tetra_p2_fsi::trial_step(
+        &interface,
+        &state,
+        equilibrium.solid(),
+        0.01,
+        Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: &no_body_force,
+            port_pressure_pa: &face_pressure,
+            old_port_pressure_pa: None,
+            port_traction_offsets: None,
+            old_external_solid_force_n: &external,
+            new_external_solid_force_n: &external,
+        },
+        Options {
+            maximum_iterations: 30,
+            absolute_displacement_tolerance_m: 1e-10,
+            maximum_sparse_work: 31_000_000_000,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    let displacement_change = trial
+        .solid()
+        .displacement_m()
+        .iter()
+        .zip(equilibrium.solid().displacement_m())
+        .flat_map(|(a, b)| a.iter().zip(b).map(|(x, y)| (x - y).abs()))
+        .fold(0f64, f64::max);
+    assert!(
+        displacement_change < 1e-8,
+        "static restart displacement {displacement_change}"
+    );
+
+    let stiffer = DynamicBody::new(
+        &solid,
+        Material {
+            young_modulus_pa: 2000.,
+            ..material
+        },
+        1000.,
+        &fixed,
+        mechanical_options,
+        || false,
+    )
+    .unwrap();
+    let stiff_result = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &stiffer,
+        0.2,
+        &external,
+        options,
+        || false,
+    )
+    .unwrap();
+    let norm = |v: &[[f64; 3]]| v.iter().flatten().fold(0f64, |a, &b| a.max(b.abs()));
+    assert!(
+        norm(stiff_result.solid().displacement_m())
+            < 0.6 * norm(equilibrium.solid().displacement_m())
+    );
+
+    let reversed = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &body,
+        -0.2,
+        &zeros,
+        options,
+        || false,
+    )
+    .unwrap();
+    assert!(
+        reversed
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .any(|&x| x.abs() > 1e-6)
+    );
+    assert!(reversed.maximum_free_force_residual_n() < 1e-10);
+
+    let wrong_solid = transform(&reference_solid);
+    let wrong_body = DynamicBody::new(
+        &wrong_solid,
+        material,
+        1000.,
+        &fixed,
+        mechanical_options,
+        || false,
+    )
+    .unwrap();
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &wrong_body,
+            0.2,
+            &zeros,
+            options,
+            || false,
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    let wrong_fluid = transform(&reference_fluid);
+    let wrong_model = Model::new(&wrong_fluid, 0, reference_model.options(), || false)
+        .unwrap()
+        .with_traction_faces(&ports, || false)
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &wrong_model,
+            &body,
+            0.2,
+            &zeros,
+            options,
+            || false,
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    let free_body =
+        DynamicBody::new(&solid, material, 1000., &[], mechanical_options, || false).unwrap();
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &free_body,
+            0.2,
+            &zeros,
+            options,
+            || false,
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    let mut overlap = ports.clone();
+    overlap.push(mapping[0].fluid_face);
+    let overlapping_model = Model::new(&fluid, 0, reference_model.options(), || false)
+        .unwrap()
+        .with_traction_faces(&overlap, || false)
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &overlapping_model,
+            &body,
+            0.2,
+            &zeros,
+            options,
+            || false,
+        ),
+        Err(Error::InvalidInput(
+            "hydrostatic interface overlaps traction"
+        ))
+    ));
+    let wrong_faces_model = Model::new(
+        equilibrium.fluid_mesh(),
+        0,
+        reference_model.options(),
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&overlap, || false)
+    .unwrap();
+    assert!(equilibrium.fluid_state(&wrong_faces_model).is_err());
+
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            f64::NAN,
+            &zeros,
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            0.2,
+            &zeros,
+            HydrostaticOptions {
+                maximum_total_structural_cell_applications: 1,
+                ..options
+            },
+            || false,
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            0.2,
+            &zeros[..1],
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            0.2,
+            &zeros,
+            HydrostaticOptions {
+                maximum_total_harmonic_cell_applications: 1,
+                ..options
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            0.2,
+            &zeros,
+            HydrostaticOptions {
+                maximum_iterations: 1,
+                ..options
+            },
+            || false
+        ),
+        Err(Error::Numerical(
+            "hydrostatic initialization did not converge"
+        ))
+    ));
+    // A large force applied at a support is a reaction, not a free load.
+    // It must not relax the relative tolerance for unbalanced free DOFs.
+    let mut support_load = zeros.clone();
+    support_load[fixed[0].vertex][fixed[0].axis] = 1e12;
+    let loose_displacement = HydrostaticOptions {
+        maximum_iterations: 1,
+        absolute_displacement_tolerance_m: 1.,
+        relative_force_tolerance: 1e-6,
+        ..options
+    };
+    assert!(matches!(
+        tetra_p2_hydrostatic::initialize(
+            &interface,
+            &reference_model,
+            &body,
+            0.2,
+            &support_load,
+            loose_displacement,
+            || false,
+        ),
+        Err(Error::Numerical(
+            "hydrostatic initialization did not converge"
+        ))
+    ));
+    let supported = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &body,
+        0.,
+        &support_load,
+        loose_displacement,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(supported.maximum_free_force_residual_n(), 0.);
+    let polls = Cell::new(0usize);
+    let interrupted = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &reference_model,
+        &body,
+        0.2,
+        &zeros,
+        options,
+        || {
+            let n = polls.get() + 1;
+            polls.set(n);
+            n > 30
+        },
+    );
+    assert!(matches!(interrupted, Err(Error::Cancelled)));
+    assert!(polls.get() > 30);
+}
+
+#[test]
+fn steady_stokes_fsi_initializer_starts_and_restarts_pressure_driven_flow() {
+    use hemo_coupling::{tetra_p2_hydrostatic, tetra_p2_steady_fsi};
+    use std::cell::Cell;
+    let fluid = grid(2, 0., 1.);
+    let solid = grid(1, 1., 0.5);
+    let mapping = mappings(&fluid, &solid);
+    let interface = SurfaceMotion::new(&fluid, &solid, &mapping, 1e-9, 0.99, || false).unwrap();
+    let fixed: Vec<_> = solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 1.5)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let body = DynamicBody::new(
+        &solid,
+        Material {
+            young_modulus_pa: 1000.,
+            poisson_ratio: 0.3,
+        },
+        1000.,
+        &fixed,
+        hemo_mechanics::Options {
+            absolute_tolerance_n: 1e-13,
+            relative_tolerance: 1e-12,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    let faces: Vec<_> = fluid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| (f.outward_normal()[0].abs() > 0.99).then_some(i))
+        .collect();
+    let fluid_options = FluidOptions {
+        density_kg_m3: 1.,
+        dynamic_viscosity_pa_s: 0.1,
+        absolute_boundary_flux_tolerance_m3_s: 1e-10,
+        ..Default::default()
+    };
+    let model = Model::new(&fluid, 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let pressures: Vec<_> = faces
+        .iter()
+        .map(|&i| {
+            if fluid.boundary_faces()[i].outward_normal()[0] < 0. {
+                0.2
+            } else {
+                0.
+            }
+        })
+        .collect();
+    let force = vec![[0.; 3]; model.nodes_m().len()];
+    let external = vec![[0.; 3]; solid.vertices_m().len()];
+    let inputs = tetra_p2_steady_fsi::Inputs {
+        face_pressures_pa: &pressures,
+        port_traction_offsets_pa: None,
+        fluid_body_force_n_m3: &force,
+        external_solid_force_n: &external,
+    };
+    let fixed_point = tetra_p2_hydrostatic::Options {
+        relaxation: 1.,
+        absolute_displacement_tolerance_m: 1e-11,
+        relative_displacement_tolerance: 0.,
+        absolute_force_tolerance_n: 1e-9,
+        relative_force_tolerance: 0.,
+        ..Default::default()
+    };
+    let opts = tetra_p2_steady_fsi::Options {
+        fixed_point,
+        ..Default::default()
+    };
+    let result =
+        tetra_p2_steady_fsi::initialize(&interface, &model, &body, inputs, opts, || false).unwrap();
+    assert!(result.iterations() > 1 && result.maximum_free_force_residual_n() < 1e-9);
+    assert!(
+        result.minimum_fluid_jacobian_ratio() > 0.99
+            && result.minimum_solid_jacobian_ratio() > 0.99
+    );
+    assert!(
+        result.sparse_work() > 0 && result.fluid_diagnostics().maximum_weak_divergence_m3_s < 1e-10
+    );
+    assert!(result.fluid_state(&model).is_err());
+    let current = Model::new(result.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let state = result.fluid_state(&current).unwrap();
+    let mut inlet = 0.;
+    let mut outlet = 0.;
+    for &f in &faces {
+        let q = current.boundary_face_flux_m3_s(&state, f).unwrap();
+        if fluid.boundary_faces()[f].outward_normal()[0] < 0. {
+            inlet += q;
+        } else {
+            outlet += q;
+        }
+    }
+    assert!(
+        inlet < -0.06 && outlet > 0.06 && (inlet + outlet).abs() < 1e-10,
+        "inlet={inlet}, outlet={outlet}"
+    );
+    let other = vec![[0.; 3]; fluid.vertices_m().len()];
+    let next = tetra_p2_fsi::trial_step(
+        &interface,
+        &state,
+        result.solid(),
+        0.01,
+        Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: result.fluid_body_force_n_m3(),
+            port_pressure_pa: result.face_pressures_pa(),
+            old_port_pressure_pa: None,
+            port_traction_offsets: None,
+            old_external_solid_force_n: result.external_solid_force_n(),
+            new_external_solid_force_n: result.external_solid_force_n(),
+        },
+        Options {
+            maximum_iterations: 30,
+            absolute_displacement_tolerance_m: 1e-10,
+            maximum_sparse_work: 31_000_000_000,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    let velocity_error = next
+        .velocity_m_s()
+        .iter()
+        .flatten()
+        .zip(state.velocity_m_s().iter().flatten())
+        .map(|(a, b)| (a - b).abs())
+        .fold(0f64, f64::max);
+    let displacement_error = next
+        .solid()
+        .displacement_m()
+        .iter()
+        .flatten()
+        .zip(result.solid().displacement_m().iter().flatten())
+        .map(|(a, b)| (a - b).abs())
+        .fold(0f64, f64::max);
+    assert!(
+        velocity_error < 1e-7 && displacement_error < 1e-8,
+        "velocity={velocity_error}, displacement={displacement_error}"
+    );
+
+    let offsets: Vec<_> = faces
+        .iter()
+        .map(|&face| {
+            let nx = fluid.boundary_faces()[face].outward_normal()[0];
+            model
+                .boundary_face_velocity_nodes(face)
+                .unwrap()
+                .map(|node| [0., 0.02 * (1. - 2. * model.nodes_m()[node].y) * nx, 0.])
+        })
+        .collect();
+    let loaded = tetra_p2_steady_fsi::initialize(
+        &interface,
+        &model,
+        &body,
+        tetra_p2_steady_fsi::Inputs {
+            port_traction_offsets_pa: Some(&offsets),
+            ..inputs
+        },
+        opts,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(loaded.port_traction_offsets_pa().unwrap(), offsets);
+    let loaded_model = Model::new(loaded.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let loaded_state = loaded.fluid_state(&loaded_model).unwrap();
+    assert!(
+        loaded_state
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(state.velocity_m_s().iter().flatten())
+            .any(|(a, b)| (a - b).abs() > 1e-6)
+    );
+    let held = tetra_p2_fsi::trial_step(
+        &interface,
+        &loaded_state,
+        loaded.solid(),
+        0.01,
+        Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: loaded.fluid_body_force_n_m3(),
+            port_pressure_pa: loaded.face_pressures_pa(),
+            old_port_pressure_pa: None,
+            port_traction_offsets: Some(tetra_p2_fsi::PortTractionOffsets {
+                old_pa: &offsets,
+                endpoint_pa: &offsets,
+            }),
+            old_external_solid_force_n: loaded.external_solid_force_n(),
+            new_external_solid_force_n: loaded.external_solid_force_n(),
+        },
+        Options {
+            maximum_iterations: 30,
+            absolute_displacement_tolerance_m: 1e-10,
+            maximum_sparse_work: 31_000_000_000,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(held.endpoint_port_traction_offsets_pa().unwrap(), offsets);
+    assert!(
+        held.velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(loaded_state.velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-7)
+    );
+    assert!(
+        held.solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .zip(loaded.solid().displacement_m().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-8)
+    );
+    let midpoint_held = tetra_p2_fsi::trial_step(
+        &interface,
+        &loaded_state,
+        loaded.solid(),
+        0.01,
+        Inputs {
+            fluid_mode: Mode::Stokes,
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: loaded.fluid_body_force_n_m3(),
+            port_pressure_pa: loaded.face_pressures_pa(),
+            old_port_pressure_pa: Some(loaded.face_pressures_pa()),
+            port_traction_offsets: Some(tetra_p2_fsi::PortTractionOffsets {
+                old_pa: &offsets,
+                endpoint_pa: &offsets,
+            }),
+            old_external_solid_force_n: loaded.external_solid_force_n(),
+            new_external_solid_force_n: loaded.external_solid_force_n(),
+        },
+        Options {
+            time_scheme: TimeScheme::Midpoint,
+            maximum_iterations: 30,
+            absolute_displacement_tolerance_m: 1e-10,
+            maximum_sparse_work: 31_000_000_000,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    assert!(
+        midpoint_held
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(loaded_state.velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-7)
+    );
+    let mut bad = offsets.clone();
+    bad[0][0][0] = f64::NAN;
+    for invalid in [&offsets[..1], &bad[..]] {
+        assert!(matches!(
+            tetra_p2_steady_fsi::initialize(
+                &interface,
+                &model,
+                &body,
+                tetra_p2_steady_fsi::Inputs {
+                    port_traction_offsets_pa: Some(invalid),
+                    ..inputs
+                },
+                opts,
+                || false
+            ),
+            Err(Error::InvalidInput(_))
+        ));
+    }
+
+    let nonlinear = hemo_solver_3d::tetra_stokes::NonlinearOptions {
+        maximum_solves: 16,
+        absolute_defect_n: 1e-12,
+        relative_defect: 1e-10,
+        ..Default::default()
+    };
+    let ns_options = tetra_p2_steady_fsi::Options {
+        fluid_mode: tetra_p2_steady_fsi::FluidMode::NavierStokes(nonlinear),
+        maximum_total_sparse_work: 500_000_000_000,
+        ..opts
+    };
+    let ns =
+        tetra_p2_steady_fsi::initialize(&interface, &model, &body, inputs, ns_options, || false)
+            .unwrap();
+    assert!(ns.fluid_diagnostics().solves > 1);
+    assert!(
+        ns.fluid_diagnostics().nonlinear_defect_n
+            <= nonlinear.absolute_defect_n
+                + nonlinear.relative_defect * ns.fluid_diagnostics().nonlinear_scale_n
+    );
+    assert!(ns.sparse_work() >= ns.fluid_diagnostics().sparse_work as u64);
+    let ns_model = Model::new(ns.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let ns_state = ns.fluid_state(&ns_model).unwrap();
+    let ns_delta = ns_state
+        .velocity_m_s()
+        .iter()
+        .flatten()
+        .zip(state.velocity_m_s().iter().flatten())
+        .map(|(a, b)| (a - b).abs())
+        .fold(0f64, f64::max);
+    assert!(
+        ns_delta > 1e-6,
+        "convection should affect this fixture: {ns_delta}"
+    );
+    let changed_density = Model::new(
+        ns.fluid_mesh(),
+        0,
+        FluidOptions {
+            density_kg_m3: 2.,
+            ..fluid_options
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces, || false)
+    .unwrap();
+    assert!(ns.fluid_state(&changed_density).is_err());
+    let changed_form = Model::new(
+        ns.fluid_mesh(),
+        0,
+        FluidOptions {
+            viscous_form: hemo_solver_3d::tetra_p2::ViscousForm::SymmetricGradient,
+            ..fluid_options
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces, || false)
+    .unwrap();
+    assert!(ns.fluid_state(&changed_form).is_err());
+    let changed_pressure_model = Model::new(ns.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap()
+        .with_kinetic_pressure_faces(&faces[..1], || false)
+        .unwrap();
+    assert!(ns.fluid_state(&changed_pressure_model).is_err());
+    let ns_step = tetra_p2_fsi::trial_step(
+        &interface,
+        &ns_state,
+        ns.solid(),
+        0.01,
+        Inputs {
+            fluid_mode: Mode::Nonlinear(nonlinear),
+            other_fluid_increment_m: &other,
+            fluid_body_force_n_m3: ns.fluid_body_force_n_m3(),
+            port_pressure_pa: ns.face_pressures_pa(),
+            old_port_pressure_pa: None,
+            port_traction_offsets: None,
+            old_external_solid_force_n: ns.external_solid_force_n(),
+            new_external_solid_force_n: ns.external_solid_force_n(),
+        },
+        Options {
+            maximum_iterations: 30,
+            absolute_displacement_tolerance_m: 1e-10,
+            maximum_sparse_work: 500_000_000_000,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap();
+    let wrong_pressure_model = Model::new(ns_step.endpoint_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap()
+        .with_kinetic_pressure_faces(&faces[..1], || false)
+        .unwrap();
+    assert!(ns_step.bind_fluid(&wrong_pressure_model).is_err());
+    let restart_error = ns_step
+        .velocity_m_s()
+        .iter()
+        .flatten()
+        .zip(ns_state.velocity_m_s().iter().flatten())
+        .map(|(a, b)| (a - b).abs())
+        .fold(0f64, f64::max);
+    assert!(
+        restart_error < 1e-7,
+        "nonlinear stationary restart error {restart_error}"
+    );
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            inputs,
+            tetra_p2_steady_fsi::Options {
+                maximum_total_sparse_work: 1,
+                ..ns_options
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    // The Stokes budget admits one solve per outer iteration; nonlinear
+    // admission must also account for the Picard solve limit.
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            inputs,
+            tetra_p2_steady_fsi::Options {
+                maximum_total_sparse_work: 50_000_000_000,
+                ..ns_options
+            },
+            || false,
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+
+    let uniform = vec![0.2; faces.len()];
+    let uniform_result = tetra_p2_steady_fsi::initialize(
+        &interface,
+        &model,
+        &body,
+        tetra_p2_steady_fsi::Inputs {
+            face_pressures_pa: &uniform,
+            ..inputs
+        },
+        opts,
+        || false,
+    )
+    .unwrap();
+    let hydro = tetra_p2_hydrostatic::initialize(
+        &interface,
+        &model,
+        &body,
+        0.2,
+        &external,
+        fixed_point,
+        || false,
+    )
+    .unwrap();
+    let u_model = Model::new(uniform_result.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let u_state = uniform_result.fluid_state(&u_model).unwrap();
+    assert!(
+        u_state
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .all(|u| u.abs() < 1e-8)
+    );
+    assert!(
+        uniform_result
+            .solid()
+            .displacement_m()
+            .iter()
+            .flatten()
+            .zip(hydro.solid().displacement_m().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-10)
+    );
+    let driven_force = vec![[0.05, 0., 0.]; model.nodes_m().len()];
+    let mut extra_load = external.clone();
+    extra_load[0] = [0.01, -0.006, -0.02];
+    let driven = tetra_p2_steady_fsi::initialize(
+        &interface,
+        &model,
+        &body,
+        tetra_p2_steady_fsi::Inputs {
+            face_pressures_pa: &uniform,
+            port_traction_offsets_pa: None,
+            fluid_body_force_n_m3: &driven_force,
+            external_solid_force_n: &extra_load,
+        },
+        opts,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(driven.fluid_body_force_n_m3(), driven_force);
+    assert_eq!(driven.external_solid_force_n(), extra_load);
+    let driven_model = Model::new(driven.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let driven_state = driven.fluid_state(&driven_model).unwrap();
+    let driven_out: f64 = faces
+        .iter()
+        .filter(|&&f| fluid.boundary_faces()[f].outward_normal()[0] > 0.99)
+        .map(|&f| {
+            driven_model
+                .boundary_face_flux_m3_s(&driven_state, f)
+                .unwrap()
+        })
+        .sum();
+    assert!(driven_out > 0.005 && driven.maximum_free_force_residual_n() < 1e-9);
+
+    let reversed: Vec<_> = pressures.iter().map(|&p| 0.2 - p).collect();
+    let reverse = tetra_p2_steady_fsi::initialize(
+        &interface,
+        &model,
+        &body,
+        tetra_p2_steady_fsi::Inputs {
+            face_pressures_pa: &reversed,
+            ..inputs
+        },
+        opts,
+        || false,
+    )
+    .unwrap();
+    let r_model = Model::new(reverse.fluid_mesh(), 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    let r_state = reverse.fluid_state(&r_model).unwrap();
+    let reverse_out: f64 = faces
+        .iter()
+        .filter(|&&f| fluid.boundary_faces()[f].outward_normal()[0] > 0.99)
+        .map(|&f| r_model.boundary_face_flux_m3_s(&r_state, f).unwrap())
+        .sum();
+    assert!(reverse_out < -0.06);
+    let other_mu = Model::new(
+        result.fluid_mesh(),
+        0,
+        FluidOptions {
+            dynamic_viscosity_pa_s: 0.2,
+            ..fluid_options
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces, || false)
+    .unwrap();
+    assert!(result.fluid_state(&other_mu).is_err());
+    let wrong_fluid = TetrahedralMesh::new(
+        fluid.vertices_m().to_vec(),
+        fluid.cells().to_vec(),
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let wrong_reference = Model::new(&wrong_fluid, 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&faces, || false)
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(&interface, &wrong_reference, &body, inputs, opts, || {
+            false
+        },),
+        Err(Error::InvalidInput(_))
+    ));
+    let mut overlap = faces.clone();
+    overlap.push(mapping[0].fluid_face);
+    let overlap_model = Model::new(&fluid, 0, fluid_options, || false)
+        .unwrap()
+        .with_traction_faces(&overlap, || false)
+        .unwrap();
+    let overlap_pressures = vec![0.2; overlap.len()];
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &overlap_model,
+            &body,
+            tetra_p2_steady_fsi::Inputs {
+                face_pressures_pa: &overlap_pressures,
+                ..inputs
+            },
+            opts,
+            || false,
+        ),
+        Err(Error::InvalidInput(
+            "steady FSI interface overlaps traction"
+        ))
+    ));
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            tetra_p2_steady_fsi::Inputs {
+                fluid_body_force_n_m3: &force[..1],
+                ..inputs
+            },
+            opts,
+            || false,
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            tetra_p2_steady_fsi::Inputs {
+                external_solid_force_n: &external[..1],
+                ..inputs
+            },
+            opts,
+            || false,
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            tetra_p2_steady_fsi::Inputs {
+                face_pressures_pa: &pressures[..1],
+                ..inputs
+            },
+            opts,
+            || false
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            inputs,
+            tetra_p2_steady_fsi::Options {
+                maximum_total_sparse_work: 1,
+                ..opts
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit(_))
+    ));
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            inputs,
+            tetra_p2_steady_fsi::Options {
+                fixed_point: tetra_p2_hydrostatic::Options {
+                    maximum_iterations: 1,
+                    ..fixed_point
+                },
+                ..opts
+            },
+            || false
+        ),
+        Err(Error::Numerical(
+            "steady FSI initialization did not converge"
+        ))
+    ));
+    let mut support = external.clone();
+    support[fixed[0].vertex][fixed[0].axis] = 1e12;
+    let loose = tetra_p2_hydrostatic::Options {
+        maximum_iterations: 1,
+        absolute_displacement_tolerance_m: 1.,
+        relative_force_tolerance: 1e-6,
+        ..fixed_point
+    };
+    assert!(matches!(
+        tetra_p2_steady_fsi::initialize(
+            &interface,
+            &model,
+            &body,
+            tetra_p2_steady_fsi::Inputs {
+                external_solid_force_n: &support,
+                ..inputs
+            },
+            tetra_p2_steady_fsi::Options {
+                fixed_point: loose,
+                ..opts
+            },
+            || false
+        ),
+        Err(Error::Numerical(
+            "steady FSI initialization did not converge"
+        ))
+    ));
+    let polls = Cell::new(0usize);
+    let cancelled =
+        tetra_p2_steady_fsi::initialize(&interface, &model, &body, inputs, opts, || {
+            let n = polls.get() + 1;
+            polls.set(n);
+            n > 30
+        });
+    assert!(matches!(cancelled, Err(Error::Cancelled)) && polls.get() > 30);
+}

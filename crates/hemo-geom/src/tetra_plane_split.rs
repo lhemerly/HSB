@@ -177,25 +177,25 @@ pub fn split_cell(
             if (signed[i] < 0.) == (signed[j] < 0.) {
                 continue;
             }
-            let t = signed[i] / (signed[i] - signed[j]);
-            if !t.is_finite() || t <= 0. || t >= 1. {
+            // Compute both the fraction and position from the same globally
+            // ordered endpoints. Adjacent cells may list an edge in opposite
+            // directions; using 1-t there can round differently and produce
+            // distinct vertices when their cut pieces are assembled.
+            let (lo, hi) = if ids[i] < ids[j] { (i, j) } else { (j, i) };
+            let fraction = signed[lo] / (signed[lo] - signed[hi]);
+            if !fraction.is_finite() || fraction <= 0. || fraction >= 1. {
                 return Err(Error::Numerical("tetra edge cut fraction"));
             }
-            let edge = if ids[i] < ids[j] {
-                [ids[i], ids[j]]
-            } else {
-                [ids[j], ids[i]]
-            };
-            let fraction = if ids[i] < ids[j] { t } else { 1. - t };
+            let edge = [ids[lo], ids[hi]];
             let point = std::array::from_fn(|k| {
-                vertices[i].point[k] + t * (vertices[j].point[k] - vertices[i].point[k])
+                vertices[lo].point[k] + fraction * (vertices[hi].point[k] - vertices[lo].point[k])
             });
             if point.iter().any(|x| !x.is_finite()) || fraction <= 0. || fraction >= 1. {
                 return Err(Error::Numerical("tetra cut point"));
             }
             let mut bary = [0.; 4];
-            bary[i] = 1. - t;
-            bary[j] = t;
+            bary[lo] = 1. - fraction;
+            bary[hi] = fraction;
             cuts.insert(
                 edge,
                 (

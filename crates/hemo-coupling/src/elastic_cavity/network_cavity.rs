@@ -269,6 +269,11 @@ impl Model {
         cavity_pressure_pa: f64,
         cancelled: impl Fn() -> bool,
     ) -> Result<State<'_>> {
+        if !circulation.external_links().is_empty() {
+            return Err(Error::InvalidInput(
+                "circulation requires moving FSI external coupling",
+            ));
+        }
         let compartment = circulation
             .circuit
             .model

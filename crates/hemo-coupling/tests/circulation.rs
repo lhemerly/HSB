@@ -4,6 +4,208 @@ use hemo_core::{Error, Time, boundary::FlowRestriction, uom::si::time::second};
 use hemo_solver_1d::network::AdvanceBudget;
 
 #[test]
+fn one_dimensional_vessel_can_connect_separate_zero_dimensional_components() {
+    use hemo_coupling::{Circulation, CirculationOptions, PortConnection};
+    use hemo_solver_0d::circuit::{ClosedLoop, Connection};
+    let edge = |from, to| Connection {
+        from,
+        to,
+        forward_resistance: resistance(0.5),
+        reverse_resistance: resistance(0.5),
+    };
+    let model =
+        ClosedLoop::new_components(vec![vascular(100., 2.); 4], vec![edge(0, 1), edge(2, 3)])
+            .unwrap();
+    assert_eq!(model.connected_component_count(), 2);
+    let volumes = [85., 80., 100., 105.].map(|p| volume(100. + 2. * p));
+    let ports = |a, b| {
+        vec![
+            PortConnection {
+                network_node: 0,
+                compartment: a,
+                vessel_to_compartment: resistance(0.1),
+                compartment_to_vessel: resistance(0.1),
+            },
+            PortConnection {
+                network_node: 1,
+                compartment: b,
+                vessel_to_compartment: resistance(0.1),
+                compartment_to_vessel: resistance(0.1),
+            },
+        ]
+    };
+    let opts = CirculationOptions {
+        maximum_step: Time::new::<second>(0.0001),
+        ..Default::default()
+    };
+    let mut coupled = Circulation::new(
+        network(16, false, Default::default()),
+        model.clone(),
+        &volumes,
+        ports(1, 2),
+        opts,
+    )
+    .unwrap();
+    let initial = coupled.total_volume().value;
+    assert!(
+        coupled
+            .port_states()
+            .unwrap()
+            .iter()
+            .any(|p| p.outward_flow.value.abs() > 1e-12)
+    );
+    let report = coupled.advance(Time::new::<second>(0.001)).unwrap();
+    assert!(report.total_volume_balance_error.value.abs() < 2e-16);
+    assert!((coupled.total_volume().value - initial).abs() < 2e-16);
+    assert!(matches!(
+        Circulation::new(
+            network(16, false, Default::default()),
+            model.clone(),
+            &volumes,
+            ports(0, 1),
+            opts
+        ),
+        Err(Error::InvalidInput("disconnected coupled circulation"))
+    ));
+    {
+        use hemo_solver_1d::{
+            coupling::JunctionModel,
+            network::{Network, NetworkNode, NetworkSegment},
+        };
+        let base = network(8, false, Default::default());
+        let tube = base.segments()[0].vessel().tube();
+        let cells = base.segments()[0].vessel().cells().collect::<Vec<_>>();
+        let segments = vec![
+            NetworkSegment::new(1, 0, 1, tube, cells.clone()).unwrap(),
+            NetworkSegment::new(2, 1, 2, tube, cells.clone()).unwrap(),
+            NetworkSegment::new(3, 1, 3, tube, cells.clone()).unwrap(),
+        ];
+        let nodes = vec![
+            NetworkNode::External,
+            NetworkNode::Junction(JunctionModel::StaticPressure),
+            NetworkNode::External,
+            NetworkNode::External,
+        ];
+        let bindings = vec![
+            PortConnection {
+                network_node: 0,
+                compartment: 1,
+                vessel_to_compartment: resistance(0.1),
+                compartment_to_vessel: resistance(0.1),
+            },
+            PortConnection {
+                network_node: 2,
+                compartment: 2,
+                vessel_to_compartment: resistance(0.1),
+                compartment_to_vessel: resistance(0.1),
+            },
+            PortConnection {
+                network_node: 3,
+                compartment: 3,
+                vessel_to_compartment: resistance(0.1),
+                compartment_to_vessel: resistance(0.1),
+            },
+        ];
+        let equilibrium = [volume(280.); 4];
+        let branch = Network::new(segments.clone(), nodes.clone(), Default::default()).unwrap();
+        assert!(
+            Circulation::new(branch, model.clone(), &equilibrium, bindings.clone(), opts).is_ok()
+        );
+        let mut isolated_segments = segments;
+        isolated_segments.push(NetworkSegment::new(4, 4, 5, tube, cells).unwrap());
+        let mut isolated_nodes = nodes;
+        isolated_nodes.extend([NetworkNode::Closed, NetworkNode::Closed]);
+        let isolated = Network::new(isolated_segments, isolated_nodes, Default::default()).unwrap();
+        assert!(matches!(
+            Circulation::new(isolated, model.clone(), &equilibrium, bindings, opts),
+            Err(Error::InvalidInput("disconnected coupled circulation"))
+        ));
+    }
+    let mut closed = network(16, false, Default::default());
+    closed.set_restriction(7, FlowRestriction::Closed).unwrap();
+    assert!(matches!(
+        Circulation::new(closed, model, &volumes, ports(1, 2), opts),
+        Err(Error::InvalidInput("disconnected coupled circulation"))
+    ));
+}
+
+#[test]
+fn declared_external_bridge_requires_coupled_advance_and_valid_tree() {
+    use hemo_coupling::{Circulation, CirculationOptions, PortConnection};
+    use hemo_solver_0d::circuit::ClosedLoop;
+    let opts = CirculationOptions {
+        maximum_step: Time::new::<second>(0.0001),
+        ..Default::default()
+    };
+    let ports = vec![
+        PortConnection {
+            network_node: 0,
+            compartment: 0,
+            vessel_to_compartment: resistance(0.2),
+            compartment_to_vessel: resistance(0.01),
+        },
+        PortConnection {
+            network_node: 1,
+            compartment: 0,
+            vessel_to_compartment: resistance(0.1),
+            compartment_to_vessel: resistance(0.4),
+        },
+    ];
+    let make = |count: usize, links: Vec<[usize; 2]>| {
+        Circulation::new_with_external_links(
+            network(16, false, Default::default()),
+            ClosedLoop::new_components(vec![vascular(100., 2.); count], vec![]).unwrap(),
+            &vec![volume(100.); count],
+            ports.clone(),
+            opts,
+            links,
+        )
+    };
+    let mut pending = make(2, vec![[0, 1]]).unwrap();
+    assert_eq!(pending.external_links(), &[[0, 1]]);
+    let before = format!("{pending:?}");
+    assert!(matches!(
+        pending.advance(Time::new::<second>(0.001)),
+        Err(Error::InvalidInput(
+            "circulation requires declared external coupling"
+        ))
+    ));
+    assert_eq!(format!("{pending:?}"), before);
+    let mut adjusted = pending
+        .rebalance_initial_total_volume(
+            pending.total_volume(),
+            hemo_core::Volume::new::<hemo_core::uom::si::volume::cubic_meter>(1e-9),
+            0,
+            &[1],
+            hemo_core::Volume::new::<hemo_core::uom::si::volume::cubic_meter>(1e-17),
+        )
+        .unwrap()
+        .circulation;
+    assert_eq!(adjusted.external_links(), &[[0, 1]]);
+    assert!(matches!(
+        adjusted.advance(Time::new::<second>(0.001)),
+        Err(Error::InvalidInput(
+            "circulation requires declared external coupling"
+        ))
+    ));
+    assert_eq!(format!("{pending:?}"), before);
+    assert!(make(2, vec![]).is_err());
+    assert!(make(2, vec![[0, 0]]).is_err());
+    assert!(make(2, vec![[0, 2]]).is_err());
+    assert!(make(2, vec![[0, 1], [1, 0]]).is_err());
+    assert!(make(3, vec![[0, 1], [1, 2], [2, 0]]).is_err());
+    assert!(make(4, vec![[0, 1], [2, 3]]).is_err());
+    assert!(make(3, vec![[0, 1]]).is_err());
+    let mut branched = make(3, vec![[0, 1], [1, 2]]).unwrap();
+    assert!(matches!(
+        branched.advance(Time::new::<second>(0.001)),
+        Err(Error::InvalidInput(
+            "circulation requires declared external coupling"
+        ))
+    ));
+}
+
+#[test]
 fn equilibrium_and_directional_resistive_ports_are_orientation_independent() {
     for reversed in [false, true] {
         let mut equilibrium = passive([90.0, 90.0], 0.001, reversed);
@@ -366,4 +568,137 @@ fn accepted_network_substep_trace_is_complete_or_absent() {
     let b = long.advance(Time::new::<second>(0.02)).unwrap().network;
     assert!(b.steps > 64);
     assert!(b.accepted_step_durations_seconds.is_none());
+}
+
+#[test]
+fn initial_external_volume_rebalance_is_transactional_and_preserves_selected_pressures() {
+    use hemo_core::{Volume, uom::si::volume::cubic_meter};
+    let original = heart(0.00000125, 16);
+    let before = format!("{original:?}");
+    let target = original.total_volume();
+    let external = Volume::new::<cubic_meter>(1.0006e-9);
+    let tolerance = Volume::new::<cubic_meter>(1e-17);
+    let original_pressures = original.pressures().unwrap();
+    let balanced = original
+        .rebalance_initial_total_volume(target, external, 2, &[5, 6], tolerance)
+        .unwrap();
+    assert_eq!(format!("{original:?}"), before);
+    assert!(balanced.combined_residual.value.abs() <= tolerance.value);
+    assert!((balanced.compartment_adjustment.value + external.value).abs() < 1e-18);
+    for i in 0..original.volumes_m3().len() {
+        if i != 2 {
+            assert_eq!(
+                balanced.circulation.volumes_m3()[i],
+                original.volumes_m3()[i]
+            );
+        }
+    }
+    for i in [5, 6] {
+        assert_eq!(
+            balanced.circulation.pressures().unwrap()[i],
+            original_pressures[i]
+        );
+    }
+    assert_eq!(
+        format!("{:?}", balanced.circulation.network()),
+        format!("{:?}", original.network())
+    );
+    let again = balanced
+        .circulation
+        .rebalance_initial_total_volume(target, external, 2, &[5, 6], tolerance)
+        .unwrap();
+    assert_eq!(again.compartment_adjustment.value, 0.);
+    assert_eq!(
+        again.circulation.volumes_m3(),
+        balanced.circulation.volumes_m3()
+    );
+    // A second domain is represented by the combined external volume; the
+    // target-based operation adjusts only the remaining difference.
+    let partial = original
+        .rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(0.4e-9),
+            2,
+            &[5, 6],
+            tolerance,
+        )
+        .unwrap();
+    let combined = partial
+        .circulation
+        .rebalance_initial_total_volume(target, external, 2, &[5, 6], tolerance)
+        .unwrap();
+    assert!(
+        (combined.circulation.volumes_m3()[2] - balanced.circulation.volumes_m3()[2]).abs() < 1e-18
+    );
+    let restored = balanced
+        .circulation
+        .rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(0.),
+            2,
+            &[5, 6],
+            tolerance,
+        )
+        .unwrap();
+    assert!((restored.circulation.volumes_m3()[2] - original.volumes_m3()[2]).abs() < 1e-18);
+    assert!(matches!(
+        original.rebalance_initial_total_volume(target, external, 5, &[5, 6], tolerance),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(target, external, 2, &[5, 5], tolerance),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(target, external, 2, &[9], tolerance),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(-1.),
+            2,
+            &[5, 6],
+            tolerance
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(f64::NAN),
+            2,
+            &[5, 6],
+            tolerance
+        ),
+        Err(Error::InvalidInput(_))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(1.),
+            2,
+            &[5, 6],
+            tolerance
+        ),
+        Err(Error::InvalidInput("initial volume donor exhausted"))
+    ));
+    assert!(matches!(
+        original.rebalance_initial_total_volume(
+            target,
+            Volume::new::<cubic_meter>(1e-30),
+            2,
+            &[5, 6],
+            Volume::new::<cubic_meter>(0.)
+        ),
+        Err(Error::Numerical("initial volume balance tolerance"))
+    ));
+    let mut running = original.clone();
+    running.advance(Time::new::<second>(0.00001)).unwrap();
+    let running_before = format!("{running:?}");
+    assert!(matches!(
+        running.rebalance_initial_total_volume(target, external, 2, &[5, 6], tolerance),
+        Err(Error::InvalidInput(_))
+    ));
+    assert_eq!(format!("{running:?}"), running_before);
 }

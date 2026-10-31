@@ -95,6 +95,59 @@ projection of supplied velocity onto a no-slip constraint, or model-error
 correction. The quality of the velocity gradient, near-wall mesh and boundary
 labels controls the meaning of the result.
 
+For the experimental P2 fluid solver, `hemo_coupling::tetra_p2_wall_shear`
+provides a separate observation path under the `p2-surface-traction` feature.
+It samples the quadratic velocity gradient at three barycentric points on each
+explicitly selected boundary face of the current mesh. It projects the
+symmetric Newtonian Cauchy stress into the tangent plane, with the same
+fluid-on-exterior sign used above. Pressure cancels before projection. This is
+distinct from the vector-Laplacian natural traction used by the default P2
+formulation. The optional symmetric-gradient formulation uses Cauchy traction,
+but its pointwise stress is still distinct from the discrete constraint
+reaction; neither should be substituted for the other.
+
+Owned frames can be compared across moving meshes when the complete ordered
+cell connectivity, selected face order and outward face-vertex order match.
+The caller must establish that those vertex identities describe the same
+material points; connectivity alone cannot establish correspondence after
+remeshing. Temporal TAWSS, sampled peak and OSI are calculated independently
+at each barycentric point using trapezoidal integration of sampled magnitudes
+and world-frame vectors. In particular, OSI includes the effect of rotation of
+the wall in world coordinates; it is not a co-rotating measure. The API does
+not produce an area-averaged history, infer unobserved peaks, classify wall
+faces or validate no-slip. It bounds the face-sample work and accepts
+cancellation, while mesh-connectivity comparisons and caller-owned frame
+storage also consume resources.
+
+A 1 ms synthetic coupled P2/FSI/circulation fixture records the initial and
+deformed endpoint values on eight interface faces. An independent reconstruction
+checks all 24 sample gradients, tractions and two-sample temporal quantities;
+the maximum traction discrepancy is 1.11e-16 Pa. See the [pinned run](../../validation/tetra-p2-wall-shear-v1/run.json)
+and [independent audit](../../validation/tetra-p2-wall-shear-v1/audit.json).
+Those two endpoints do not resolve a cardiac cycle or establish physiological
+WSS, spatial convergence, clinical accuracy or a validated 3D solver.
+
+`tetra_p2_fsi_circulation::run_observed` can collect an observation from each
+accepted endpoint along with the completed run. Pressure probes and rejected
+candidates are not observed. The returned list is discarded on an observer
+error, cancellation or later run failure; caller-owned side effects cannot be
+rolled back. The existing step limit bounds the number of observations, but
+their allocation and calculation are caller-controlled and are not included in
+the FSI work budgets.
+
+The same synthetic fixture now saves the initial frame and every accepted
+endpoint, including the moving mesh and P2 nodal velocity. Over 10 ms, an
+independent reconstruction checked all 24 samples per frame for 10, 20 and
+40 steps. Its maximum shear reconstruction discrepancy was 1.12e-15 Pa. The
+maximum successive differences in sampled TAWSS were 0.0261 and 0.0132 Pa;
+these are temporal differences, not exact errors. The observed runs' final
+states and step records match the earlier unobserved runs exactly. The
+[source-pinned run](../../validation/tetra-p2-wall-history-v1/run.json) and
+[independent history audit](../../validation/tetra-p2-wall-history-v1/audit.json)
+retain the frames and comparisons. This interval is still only 1.25% of the
+synthetic cycle, on the same uncalibrated coarse mesh; the limitations above
+continue to apply.
+
 ## Temporal shear metrics
 
 `wall_shear_metrics` accepts typed times, references to `VolumeFields` frames,

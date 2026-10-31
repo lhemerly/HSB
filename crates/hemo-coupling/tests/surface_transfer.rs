@@ -310,3 +310,78 @@ fn transferred_quadrature_matches_mechanics_face_traction() {
             <= via_face.strain_energy_j.abs() * 1e-12
     );
 }
+
+#[test]
+fn mapped_endpoint_forces_drive_dynamic_solid_with_conjugate_work() {
+    use hemo_mechanics::dynamics::{Acceptance, DynamicBody, FixedDof};
+    let nodes = vec![[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]];
+    let mesh = TetrahedralMesh::new(
+        nodes
+            .iter()
+            .map(|p| Point3::new(p[0], p[1], p[2]))
+            .collect(),
+        vec![[0, 1, 2, 3]],
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let sample = [[1. / 3., 1. / 3., 1. / 3.]];
+    let map = SurfaceTransfer::new(
+        &nodes,
+        &sample,
+        &[SurfacePoint {
+            structural_vertices: [1, 2, 3],
+            weights: [1. / 3.; 3],
+        }],
+        1e-14,
+    )
+    .unwrap();
+    let fixed = [
+        FixedDof { vertex: 0, axis: 0 },
+        FixedDof { vertex: 0, axis: 1 },
+        FixedDof { vertex: 0, axis: 2 },
+    ];
+    let body = DynamicBody::new(
+        &mesh,
+        Material {
+            young_modulus_pa: 1e6,
+            poisson_ratio: 0.3,
+        },
+        1000.,
+        &fixed,
+        Options {
+            relative_tolerance: 1e-12,
+            absolute_tolerance_n: 1e-12,
+            ..Options::default()
+        },
+        || false,
+    )
+    .unwrap();
+    let zero = vec![[0.; 3]; 4];
+    let mut state = body.initial_state(&zero, &zero, &zero, || false).unwrap();
+    let mut sample_force = [0., 0., 0.];
+    let mut work = 0.;
+    for step in 1..=20 {
+        let next_force = [0.03 * step as f64, -0.01 * step as f64, 0.02 * step as f64];
+        let structural = map.distribute_forces(&[next_force]).unwrap();
+        let old_sample = map.interpolate(state.displacement_m()).unwrap()[0];
+        let trial = state.trial_step(0.001, &structural, || false).unwrap();
+        let reported_work = trial.diagnostics().external_work_j;
+        let next = trial
+            .commit(Acceptance {
+                relative_energy_residual: 1e-9,
+                absolute_energy_residual_j: 1e-13,
+            })
+            .unwrap();
+        let new_sample = map.interpolate(next.displacement_m()).unwrap()[0];
+        let expected: f64 = (0..3)
+            .map(|a| 0.5 * (sample_force[a] + next_force[a]) * (new_sample[a] - old_sample[a]))
+            .sum();
+        assert!((reported_work - expected).abs() < 1e-16);
+        work += reported_work;
+        sample_force = next_force;
+        state = next;
+    }
+    assert!(work > 0.);
+    assert!((state.kinetic_energy_j() + state.strain_energy_j() - work).abs() < 1e-12);
+}

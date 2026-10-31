@@ -43,7 +43,7 @@ struct Mode {
 fn finite_complex(v: Complex<f64>) -> bool {
     v.re.is_finite() && v.im.is_finite()
 }
-fn mode_index(i: usize, n: usize) -> isize {
+pub(crate) fn mode_index(i: usize, n: usize) -> isize {
     if i <= (n - 1) / 2 {
         i as isize
     } else {
@@ -58,7 +58,7 @@ fn check_control(cancelled: &impl Fn() -> bool) -> Result<()> {
     }
 }
 
-fn fft3(
+pub(crate) fn fft3(
     data: &mut [Complex<f64>],
     n: usize,
     fft: &dyn Fft<f64>,

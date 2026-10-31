@@ -337,3 +337,35 @@ fn diagnostic_overflow_aborts_without_committing() {
     ));
     assert_eq!(format!("{network:?}"), before);
 }
+
+#[test]
+fn limited_flux_energy_diagnostics_preserve_trajectory_and_reconstruct_update() {
+    use hemo_solver_1d::network::SpatialScheme;
+    for scheme in [
+        SpatialScheme::LimitedFiniteVolume,
+        SpatialScheme::MonotonizedCentral,
+    ] {
+        let mut plain = network(9e-6, 1e-8, 1.).with_spatial_scheme(scheme).unwrap();
+        let mut monitored = plain.clone();
+        let mut a = FixedClosed;
+        let mut b = FixedClosed;
+        let normal = plain
+            .advance_coupled_bounded(Time::new::<second>(0.003), &mut a, || Ok(()), budget())
+            .unwrap();
+        let report = monitored
+            .advance_coupled_bounded_with_vessel_energy(
+                Time::new::<second>(0.003),
+                &mut b,
+                || Ok(()),
+                budget(),
+            )
+            .unwrap();
+        assert!(normal.steps > 1);
+        assert_eq!(format!("{plain:?}"), format!("{monitored:?}"));
+        let energy = report.vessel_energy.unwrap();
+        assert!(energy.viscous_dissipation_j > 0.);
+        assert!(energy.decomposition.residual_reconstruction_error_j.abs() < 1e-20);
+        assert!(energy.decomposition.increment_reconstruction_work_j.abs() < 1e-20);
+        assert!(report.volume_balance_error.value.abs() < 1e-17);
+    }
+}

@@ -4,6 +4,7 @@
 //! fluid inertia, moving-wall flow, dynamic FSI, or cardiac physiology.
 pub mod closed_reservoir;
 pub mod dynamics;
+pub mod inertial;
 pub mod network_cavity;
 use crate::surface_overlap::{OverlapOptions, build};
 use hemo_core::uom::si::{

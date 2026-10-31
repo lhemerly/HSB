@@ -10,7 +10,11 @@ pressure-channel = ["dep:hemo-solver-3d", "dep:sha2"]
 pressure-channel-gpu = ["pressure-channel", "hemo-solver-3d/gpu"]
 voxel-geometry = ["pressure-channel", "dep:hemo-geom"]
 surface-traction = ["dep:hemo-fields", "dep:hemo-geom"]
+p2-surface-traction = ["surface-traction", "dep:hemo-solver-3d", "hemo-solver-3d/tetra-stokes"]
+p2-fsi = ["p2-surface-traction", "dep:hemo-mechanics"]
+p2-fsi-circulation = ["p2-fsi", "tetra-rcr", "dep:serde", "dep:serde_json", "dep:sha2", "hemo-solver-3d/p2-checkpoint-serde", "hemo-solver-1d/checkpoint-serde"]
 elastic-cavity = ["surface-traction", "dep:hemo-mechanics"]
+tetra-rcr = ["dep:hemo-solver-3d", "hemo-solver-3d/tetra-stokes", "dep:nalgebra"]
 
 [dependencies]
 hemo-core.workspace = true
@@ -20,7 +24,10 @@ hemo-mechanics = { path = "../hemo-mechanics", optional = true }
 hemo-solver-0d.workspace = true
 hemo-solver-1d.workspace = true
 hemo-solver-3d = { path = "../hemo-solver-3d", optional = true }
+nalgebra = { workspace = true, optional = true }
 sha2 = { version = "0.10", optional = true }
+serde = { workspace = true, optional = true }
+serde_json = { workspace = true, optional = true }
 
 [dev-dependencies]
 serde_json.workspace = true
@@ -45,6 +52,10 @@ required-features = ["pressure-channel-gpu"]
 
 [lints]
 workspace = true
+
+[[example]]
+name = "tetra_p2_fsi_refinement"
+required-features = ["p2-fsi"]
 
 [[example]]
 name = "pressure_channel_circulation"
@@ -145,3 +156,71 @@ required-features = ["voxel-geometry", "pressure-channel-gpu"]
 [[example]]
 name = "voxel_port_projection"
 required-features = ["voxel-geometry"]
+
+[[example]]
+name = "sparse_multiscale_collision"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "sparse_reservoir_reference"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "sparse_multiscale_reference"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "sparse_multiscale_checkpoint"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "sparse_transfer_preview"
+required-features = ["pressure-channel"]
+
+[[example]]
+name = "inertial_cavity_reference"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_reservoir_reference"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_reference"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_spatial_reference"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_wavefront"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_wavefront_fine"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_wavefront_limited"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "inertial_network_wavefront_mc"
+required-features = ["elastic-cavity"]
+
+[[example]]
+name = "tetra_p2_fsi_circulation_refinement"
+required-features = ["p2-fsi-circulation"]
+
+[[example]]
+name = "tetra_p2_fsi_circulation_control"
+required-features = ["tetra-rcr"]
+
+[[example]]
+name = "tetra_p2_fsi_cardiac_startup"
+required-features = ["p2-fsi-circulation"]
+
+[[example]]
+name = "objective_active_cycle"
+required-features = ["p2-fsi-circulation"]

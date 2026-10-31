@@ -1,0 +1,407 @@
+#![cfg(feature = "tetra-stokes")]
+use hemo_core::Error;
+use hemo_geom::{
+    Point3,
+    volume::{TetrahedralMesh, VolumeLimits},
+};
+use hemo_solver_3d::tetra_p2::{
+    self, Inputs, Mode, Model, Options, ViscousForm, checkpoint::mesh_from_checkpoint_layout,
+};
+use std::cell::Cell;
+
+fn mesh() -> TetrahedralMesh {
+    let points = vec![
+        Point3::new(0., 0., 0.),
+        Point3::new(0., 0., 1.01),
+        Point3::new(0., 1., 0.),
+        Point3::new(0., 1., 1.01),
+        Point3::new(1., 0., 0.),
+        Point3::new(1., 0., 1.01),
+        Point3::new(1., 1., 0.),
+        Point3::new(1., 1., 1.01),
+    ];
+    let id = |x: usize, y: usize, z: usize| ((x * 2 + y) * 2 + z) as u32;
+    let cells = [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0],
+    ]
+    .into_iter()
+    .map(|order| {
+        let mut p = [0; 3];
+        let mut cell = [id(0, 0, 0); 4];
+        for (i, axis) in order.into_iter().enumerate() {
+            p[axis] += 1;
+            cell[i + 1] = id(p[0], p[1], p[2]);
+        }
+        cell
+    })
+    .collect();
+    TetrahedralMesh::new(points, cells, Default::default(), || false).unwrap()
+}
+fn options() -> Options {
+    Options {
+        density_kg_m3: 1.,
+        dynamic_viscosity_pa_s: 0.1,
+        absolute_boundary_flux_tolerance_m3_s: 1e-10,
+        ..Default::default()
+    }
+}
+fn faces(mesh: &TetrahedralMesh) -> Vec<usize> {
+    mesh.boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|v| mesh.vertices_m()[*v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect()
+}
+fn model(mesh: &TetrahedralMesh) -> Model<'_> {
+    Model::new(mesh, 0, options(), || false)
+        .unwrap()
+        .with_traction_faces(&faces(mesh), || false)
+        .unwrap()
+}
+fn advance<'a, 'm>(model: &'a Model<'m>, old: &tetra_p2::State<'a, 'm>) -> tetra_p2::State<'a, 'm> {
+    let zero = vec![[0.; 3]; model.nodes_m().len()];
+    let wall = vec![[0.; 3]; model.boundary_nodes().len()];
+    let traction: Vec<_> = model
+        .traction_faces()
+        .iter()
+        .map(|&i| {
+            let face = &model.mesh().boundary_faces()[i];
+            let pressure = if face.outward_normal()[0] < 0. {
+                0.2
+            } else {
+                0.1
+            };
+            face.outward_normal().map(|n| -pressure * n)
+        })
+        .collect();
+    model
+        .trial_with_traction(
+            old,
+            0.01,
+            Inputs {
+                boundary_velocity: &wall,
+                body_force: &zero,
+            },
+            &traction,
+            Mode::Stokes,
+            || false,
+        )
+        .unwrap()
+        .commit()
+}
+fn set_f64(bytes: &mut [u8], offset: usize, value: f64) {
+    bytes[offset..offset + 8].copy_from_slice(&value.to_le_bytes());
+}
+#[test]
+fn moved_mesh_and_residual_restart_exactly_and_reject_bad_inputs() {
+    let mesh = mesh();
+    let original = model(&mesh);
+    let zero = vec![[0.; 3]; original.nodes_m().len()];
+    let initial = original.initialize(&zero, 0.).unwrap();
+    let initial_layout = original.checkpoint_layout(|| false).unwrap();
+    let empty = initial.checkpoint_state(|| false).unwrap();
+    let empty_restored = original
+        .checkpoint_restore(&initial_layout, &empty, || false)
+        .unwrap();
+    assert!(empty_restored.momentum_residual_n().is_none());
+    let wall = vec![[0.; 3]; original.boundary_nodes().len()];
+    let traction: Vec<_> = original
+        .traction_faces()
+        .iter()
+        .map(|&face| {
+            let normal = mesh.boundary_faces()[face].outward_normal();
+            normal.map(|n| -0.1 * n)
+        })
+        .collect();
+    let candidate = original
+        .trial_with_traction(
+            &initial,
+            0.01,
+            Inputs {
+                boundary_velocity: &wall,
+                body_force: &zero,
+            },
+            &traction,
+            Mode::Stokes,
+            || false,
+        )
+        .unwrap();
+    let candidate_bytes = candidate.state().checkpoint_state(|| false).unwrap();
+    assert_eq!(
+        original
+            .checkpoint_restore(&initial_layout, &candidate_bytes, || false)
+            .unwrap()
+            .time_s(),
+        0.01
+    );
+    assert_eq!(initial.time_s(), 0.);
+    let split = advance(&original, &initial);
+    assert!(split.momentum_residual_n().is_some());
+    assert!(
+        split
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .any(|x| x.abs() > 1e-6)
+    );
+    let full = advance(&original, &split);
+    let layout = original.checkpoint_layout(|| false).unwrap();
+    let state = split.checkpoint_state(|| false).unwrap();
+    assert_eq!(layout, original.checkpoint_layout(|| false).unwrap());
+    let reconstructed =
+        mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || false).unwrap();
+    assert_eq!(reconstructed.vertices_m(), mesh.vertices_m());
+    assert_eq!(reconstructed.cells(), mesh.cells());
+    let fresh = model(&reconstructed);
+    let restored = fresh.checkpoint_restore(&layout, &state, || false).unwrap();
+    assert_eq!(restored.time_s().to_bits(), split.time_s().to_bits());
+    assert_eq!(restored.velocity_m_s(), split.velocity_m_s());
+    assert_eq!(restored.pressure_pa(), split.pressure_pa());
+    assert_eq!(restored.momentum_residual_n(), split.momentum_residual_n());
+    assert_eq!(restored.checkpoint_state(|| false).unwrap(), state);
+    let resumed = advance(&fresh, &restored);
+    assert_eq!(
+        resumed.checkpoint_state(|| false).unwrap(),
+        full.checkpoint_state(|| false).unwrap()
+    );
+    let altered = Model::new(
+        &reconstructed,
+        0,
+        Options {
+            density_kg_m3: 2.,
+            ..options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces(&reconstructed), || false)
+    .unwrap();
+    assert!(matches!(
+        altered.checkpoint_restore(&layout, &state, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    let wrong_form = Model::new(
+        &reconstructed,
+        0,
+        Options {
+            viscous_form: ViscousForm::SymmetricGradient,
+            ..options()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&faces(&reconstructed), || false)
+    .unwrap();
+    assert!(matches!(
+        wrong_form.checkpoint_restore(&layout, &state, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    let kinetic = Model::new(&reconstructed, 0, options(), || false)
+        .unwrap()
+        .with_traction_faces(&faces(&reconstructed), || false)
+        .unwrap()
+        .with_kinetic_pressure_faces(&faces(&reconstructed)[..1], || false)
+        .unwrap();
+    assert!(matches!(
+        kinetic.checkpoint_restore(&layout, &state, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    let kinetic_state = kinetic.initialize(&zero, 0.).unwrap();
+    let k_layout = kinetic.checkpoint_layout(|| false).unwrap();
+    assert!(
+        kinetic
+            .checkpoint_restore(
+                &k_layout,
+                &kinetic_state.checkpoint_state(|| false).unwrap(),
+                || false
+            )
+            .is_ok()
+    );
+    let mut wrong_layout = layout.clone();
+    wrong_layout[177 + 24 * mesh.vertices_m().len() + 16 * mesh.cells().len()] ^= 1;
+    assert!(matches!(
+        fresh.checkpoint_restore(&wrong_layout, &state, || false),
+        Err(Error::InvalidInput("P2 checkpoint layout"))
+    ));
+    assert!(
+        mesh_from_checkpoint_layout(&layout[..layout.len() - 1], VolumeLimits::default(), || {
+            false
+        })
+        .is_err()
+    );
+    let mut bad_mesh = layout.clone();
+    let p = 177 + 24 * mesh.vertices_m().len();
+    bad_mesh[p..p + 4].copy_from_slice(&999u32.to_le_bytes());
+    assert!(mesh_from_checkpoint_layout(&bad_mesh, VolumeLimits::default(), || false).is_err());
+    assert!(matches!(
+        mesh_from_checkpoint_layout(
+            &layout,
+            VolumeLimits {
+                maximum_vertices: 1,
+                ..Default::default()
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit("P2 checkpoint mesh limits"))
+    ));
+    let mut bad_count = layout.clone();
+    bad_count[8..16].copy_from_slice(&40_001u64.to_le_bytes());
+    assert!(matches!(
+        mesh_from_checkpoint_layout(&bad_count, VolumeLimits::default(), || false),
+        Err(Error::InvalidInput("P2 checkpoint layout counts"))
+    ));
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &state[..state.len() - 1], || false),
+        Err(Error::InvalidInput("P2 checkpoint state length"))
+    ));
+    let mut trailing = state.clone();
+    trailing.push(0);
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &trailing, || false),
+        Err(Error::InvalidInput("P2 checkpoint state length"))
+    ));
+    let mut bad_time = state.clone();
+    set_f64(&mut bad_time, 32, f64::NAN);
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &bad_time, || false),
+        Err(Error::InvalidInput("P2 initial state"))
+    ));
+    let mut bad_velocity = state.clone();
+    set_f64(&mut bad_velocity, 40, f64::INFINITY);
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &bad_velocity, || false),
+        Err(Error::InvalidInput("P2 initial state"))
+    ));
+    let mut bad_residual = state.clone();
+    let offset = 40 + 24 * original.nodes_m().len() + 8 * mesh.vertices_m().len();
+    set_f64(&mut bad_residual, offset, f64::NAN);
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &bad_residual, || false),
+        Err(Error::InvalidInput("P2 initial momentum residual"))
+    ));
+    // The uncondensed residual cannot be authenticated or reconstructed without its forcing history.
+    let mut forged = state.clone();
+    set_f64(&mut forged, offset, 123.);
+    assert_eq!(
+        fresh
+            .checkpoint_restore(&layout, &forged, || false)
+            .unwrap()
+            .momentum_residual_n()
+            .unwrap()[0][0],
+        123.
+    );
+    assert!(matches!(
+        mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || true),
+        Err(Error::Cancelled)
+    ));
+    assert!(matches!(
+        fresh.checkpoint_restore(&layout, &state, || true),
+        Err(Error::Cancelled)
+    ));
+    let polls = Cell::new(0);
+    let interrupted = fresh.checkpoint_restore(&layout, &state, || {
+        polls.set(polls.get() + 1);
+        polls.get() > 3
+    });
+    assert!(matches!(interrupted, Err(Error::Cancelled)));
+    assert_eq!(split.checkpoint_state(|| false).unwrap(), state);
+    eprintln!(
+        "p2_layout_bytes={} state_bytes={} velocity_nodes={} split_time_s={:.17e}",
+        layout.len(),
+        state.len(),
+        original.nodes_m().len(),
+        split.time_s()
+    );
+}
+
+#[test]
+fn p2_checkpoint_process_fixture() {
+    let Ok(role) = std::env::var("HEART_P2_RESTART_CHILD") else {
+        return;
+    };
+    let dir = std::path::PathBuf::from(std::env::var_os("HEART_P2_RESTART_DIR").unwrap());
+    match role.as_str() {
+        "writer" => {
+            let mesh = mesh();
+            let model = model(&mesh);
+            let zero = vec![[0.; 3]; model.nodes_m().len()];
+            let initial = model.initialize(&zero, 0.).unwrap();
+            let split = advance(&model, &initial);
+            let full = advance(&model, &split);
+            std::fs::write(
+                dir.join("layout.bin"),
+                model.checkpoint_layout(|| false).unwrap(),
+            )
+            .unwrap();
+            std::fs::write(
+                dir.join("split.bin"),
+                split.checkpoint_state(|| false).unwrap(),
+            )
+            .unwrap();
+            std::fs::write(
+                dir.join("uninterrupted.bin"),
+                full.checkpoint_state(|| false).unwrap(),
+            )
+            .unwrap();
+        }
+        "reader" => {
+            let layout = std::fs::read(dir.join("layout.bin")).unwrap();
+            let data = std::fs::read(dir.join("split.bin")).unwrap();
+            let mesh =
+                mesh_from_checkpoint_layout(&layout, VolumeLimits::default(), || false).unwrap();
+            let model = model(&mesh);
+            let split = model.checkpoint_restore(&layout, &data, || false).unwrap();
+            let resumed = advance(&model, &split);
+            std::fs::write(
+                dir.join("resumed.bin"),
+                resumed.checkpoint_state(|| false).unwrap(),
+            )
+            .unwrap();
+        }
+        _ => panic!("unknown fixture role"),
+    }
+}
+#[test]
+fn p2_separate_process_restart_matches_uninterrupted_bytes() {
+    let unique = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir = std::env::temp_dir().join(format!(
+        "heart-p2-checkpoint-{}-{unique}",
+        std::process::id()
+    ));
+    std::fs::create_dir(&dir).unwrap();
+    for role in ["writer", "reader"] {
+        let result = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "p2_checkpoint_process_fixture", "--nocapture"])
+            .env("HEART_P2_RESTART_CHILD", role)
+            .env("HEART_P2_RESTART_DIR", &dir)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{role}: {}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+    }
+    let full = std::fs::read(dir.join("uninterrupted.bin")).unwrap();
+    let resumed = std::fs::read(dir.join("resumed.bin")).unwrap();
+    assert_eq!(full, resumed);
+    eprintln!("p2_separate_process_final_bytes={}", resumed.len());
+    std::fs::remove_dir_all(dir).unwrap();
+}

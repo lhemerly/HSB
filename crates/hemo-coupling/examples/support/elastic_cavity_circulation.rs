@@ -15,7 +15,7 @@ use hemo_coupling::{
 use hemo_solver_0d::circuit::{ClosedLoop, Compartment, Connection, PressureLaw};
 use hemo_solver_1d::{
     CellState, Tube,
-    network::{Network, NetworkNode, NetworkOptions, NetworkSegment},
+    network::{Network, NetworkNode, NetworkOptions, NetworkSegment, SpatialScheme},
 };
 
 pub fn model() -> Model {
@@ -36,6 +36,15 @@ pub fn circulation_with_cells(
     reversed: bool,
     pressure: [f64; 2],
     count: usize,
+) -> Circulation {
+    circulation_with_cells_and_scheme(step, reversed, pressure, count, SpatialScheme::MacCormack)
+}
+pub fn circulation_with_cells_and_scheme(
+    step: f64,
+    reversed: bool,
+    pressure: [f64; 2],
+    count: usize,
+    scheme: SpatialScheme,
 ) -> Circulation {
     let compliances = [3.5e-7, 7.5e-7];
     let compartments = compliances.map(|c| Compartment {
@@ -86,6 +95,8 @@ pub fn circulation_with_cells(
         vec![NetworkNode::External, NetworkNode::External],
         NetworkOptions::default(),
     )
+    .unwrap()
+    .with_spatial_scheme(scheme)
     .unwrap();
     let port = Resistance::from_si(1e6).unwrap();
     let ports = (0..2)

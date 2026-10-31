@@ -257,6 +257,7 @@ fn topology_invalid_ports_nodes_and_blocked_neighbours_are_rejected() {
         SparseState::from_shifted(base, vec![0.; 64 * Q], usize::MAX).unwrap(),
     )
     .unwrap();
+    assert!(state.preview_next_transfer(|| false).is_err());
     assert!(
         state
             .trial_cpu(
@@ -449,6 +450,48 @@ fn experimental_fraction_is_bounded_and_imposes_midpoint_pressure() {
     let ghost = (fields[31].density_kg_m3 - cfg.density_kg_m3) * scale;
     let interior = (fields[37].density_kg_m3 - cfg.density_kg_m3) * scale;
     assert!(((ghost + interior) / 2. - 0.1).abs() < 1e-4);
+    let residual = trial
+        .state()
+        .boundary_pressure_residual_pa(&schedule[0], || false)
+        .unwrap();
+    assert!((residual - ((ghost + interior) / 2. - 0.1).abs()).abs() < 1e-10);
+    assert!(
+        trial
+            .state()
+            .boundary_pressure_residual_pa(&[], || false)
+            .is_err()
+    );
+    assert!(
+        trial
+            .state()
+            .boundary_pressure_residual_pa(
+                &[PortPressure {
+                    port_id: 6,
+                    gauge_pa: 0.1
+                }],
+                || false
+            )
+            .is_err()
+    );
+    assert!(
+        trial
+            .state()
+            .boundary_pressure_residual_pa(
+                &[PortPressure {
+                    port_id: 5,
+                    gauge_pa: f64::NAN
+                }],
+                || false
+            )
+            .is_err()
+    );
+    assert!(
+        trial
+            .state()
+            .boundary_pressure_residual_pa(&schedule[0], || true)
+            .is_err()
+    );
+    assert_eq!(trial.state().domain().port_ids(), &[5]);
     assert!(
         trial.diagnostics().mass_balance_residual_kg.abs()
             / trial.diagnostics().initial_interior_mass_kg
@@ -456,4 +499,114 @@ fn experimental_fraction_is_bounded_and_imposes_midpoint_pressure() {
     );
     trial.commit(pressure_limits()).unwrap();
     assert_eq!(midpoint.sparse().shifted_populations(), original);
+}
+
+#[test]
+fn transfer_preview_is_target_independent_and_matches_link_ledger() {
+    use hemo_core::Error;
+    use hemo_solver_3d::{OPPOSITE, WEIGHTS};
+    let cfg = config();
+    let count = cfg.cells().unwrap();
+    let ratios: Vec<_> = (0..count)
+        .map(|i| 1. + 0.0001 * (i as f64 * 0.17).sin())
+        .collect();
+    let velocity: Vec<_> = (0..count)
+        .map(|i| [0.0002 * (i as f64 * 0.13).sin(), 0.0001, -0.00008])
+        .collect();
+    let dense = PressureChannelState::initialize(cfg.clone(), &ratios, &velocity).unwrap();
+    for mode in [CollisionMode::Legacy, CollisionMode::RestMassCorrection] {
+        let original =
+            support::build(cfg.clone(), dense.shifted_populations().to_vec(), 0, mode).unwrap();
+        let old_domain = original.domain();
+        let base = old_domain.base().clone();
+        let dense_ids = base.dense_indices();
+        let nodes: Vec<_> = old_domain
+            .nodes()
+            .map(|n| BoundaryNode {
+                dense_index: dense_ids[n.compact_index],
+                adjacent_interior_dense_index: dense_ids[n.interior_compact_index],
+                port_id: n.port_id,
+            })
+            .collect();
+        let fractions = vec![0.5; nodes.len()];
+        let fractional = PressureDomain::new_with_experimental_fractions(
+            base,
+            &nodes,
+            old_domain.port_ids(),
+            &fractions,
+            || false,
+        )
+        .unwrap();
+        let state = PressureState::new(fractional, original.sparse().clone()).unwrap();
+        let snapshot = state.sparse().shifted_populations().to_vec();
+        let preview = state.preview_next_transfer(|| false).unwrap();
+        let domain = state.domain();
+        let topology = domain.base();
+        let node_ports: std::collections::BTreeMap<_, _> = domain
+            .nodes()
+            .map(|n| (n.compact_index, n.port_id))
+            .collect();
+        let mut sums = std::collections::BTreeMap::<u32, f64>::new();
+        for k in 0..topology.fluid_cells() {
+            if node_ports.contains_key(&k) {
+                continue;
+            }
+            for q in 0..Q {
+                let source = topology.pull_sources()[k * Q + q] as usize;
+                if let Some(port) = node_ports.get(&(source / Q)) {
+                    *sums.entry(*port).or_default() += (snapshot[source] as f64
+                        + WEIGHTS[q] as f64)
+                        - (snapshot[k * Q + OPPOSITE[q]] as f64 + WEIGHTS[OPPOSITE[q]] as f64);
+                }
+            }
+        }
+        for port in &preview.ports {
+            let expected = -sums[&port.port_id] * cfg.density_kg_m3 * cfg.spacing_m.powi(3);
+            assert!((expected - port.outward_mass_kg).abs() < 1e-22);
+        }
+        for (a, b) in [(0.1, -0.06), (-0.08, 0.04), (0., 0.)] {
+            let trial = state
+                .trial_cpu(
+                    &[vec![
+                        PortPressure {
+                            port_id: 1,
+                            gauge_pa: a,
+                        },
+                        PortPressure {
+                            port_id: 2,
+                            gauge_pa: b,
+                        },
+                    ]],
+                    || false,
+                )
+                .unwrap();
+            let exchange = &trial.diagnostics().exchanges[0];
+            assert_eq!(preview.end_time_s.to_bits(), exchange.end_time_s.to_bits());
+            for (x, y) in preview.ports.iter().zip(&exchange.ports) {
+                assert_eq!(x.port_id, y.port_id);
+                assert_eq!(x.outward_mass_kg.to_bits(), y.outward_mass_kg.to_bits());
+                assert_eq!(
+                    x.outward_nominal_m3_s.to_bits(),
+                    y.outward_nominal_m3_s.to_bits()
+                );
+            }
+            assert!(matches!(
+                trial.state().preview_next_transfer(|| false),
+                Err(Error::InvalidInput(_))
+            ));
+        }
+        assert!(matches!(
+            state.preview_next_transfer(|| true),
+            Err(Error::Cancelled)
+        ));
+        let calls = std::cell::Cell::new(0);
+        assert!(matches!(
+            state.preview_next_transfer(|| {
+                calls.set(calls.get() + 1);
+                calls.get() >= 3
+            }),
+            Err(Error::Cancelled)
+        ));
+        assert_eq!(state.sparse().shifted_populations(), snapshot);
+    }
 }

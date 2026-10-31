@@ -306,4 +306,68 @@ impl<'a> FluidTractionTransfer<'a> {
             structural_force_n,
         })
     }
+
+    /// Transfer the P2 solver's natural fluid-on-structure traction, using the
+    /// model's selected vector-Laplacian or symmetric-gradient viscous form.
+    /// The meshes and mapping describe the current configuration; rebuilding
+    /// them is the caller's responsibility.
+    /// This pointwise stress integral is not the discrete Dirichlet reaction.
+    #[cfg(feature = "p2-surface-traction")]
+    pub fn forces_p2(
+        &self,
+        state: &hemo_solver_3d::tetra_p2::State<'_, '_>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<InterfaceForces> {
+        check_cancel(&cancelled)?;
+        if !ptr::eq(self.fluid_mesh, state.model().mesh()) {
+            return Err(Error::InvalidInput("fluid field mesh identity"));
+        }
+        let mu = state.model().dynamic_viscosity_pa_s();
+        let mut sample_force_n = Vec::with_capacity(self.samples.len());
+        for (i, sample) in self.samples.iter().enumerate() {
+            if i % 4096 == 0 {
+                check_cancel(&cancelled)?;
+            }
+            let face = self.fluid_mesh.boundary_faces()[sample.face];
+            let cell = face.cell() as usize;
+            let vertices = self.fluid_mesh.cells()[cell];
+            let mut lambda = [0.; 4];
+            for (vertex, weight) in face.vertices().iter().zip(sample.barycentric) {
+                let local = vertices
+                    .iter()
+                    .position(|v| v == vertex)
+                    .ok_or(Error::InvalidInput("fluid face cell"))?;
+                lambda[local] = weight;
+            }
+            let (gradient, pressure) = state.gradient_and_pressure_at_barycentric(cell, lambda)?;
+            let normal = face.outward_normal();
+            let mut force = [0.; 3];
+            for component in 0..3 {
+                let mut viscous: f64 = gradient[component]
+                    .iter()
+                    .zip(normal)
+                    .map(|(g, n)| g * n)
+                    .sum();
+                if state.model().options().viscous_form
+                    == hemo_solver_3d::tetra_p2::ViscousForm::SymmetricGradient
+                {
+                    viscous += (0..3)
+                        .map(|axis| gradient[axis][component] * normal[axis])
+                        .sum::<f64>();
+                }
+                force[component] =
+                    (pressure * normal[component] - mu * viscous) * sample.area_weight_m2;
+            }
+            if force.iter().any(|v| !v.is_finite()) {
+                return Err(Error::Numerical("fluid surface force overflow"));
+            }
+            sample_force_n.push(force);
+        }
+        let structural_force_n = self.transfer.distribute_forces(&sample_force_n)?;
+        check_cancel(&cancelled)?;
+        Ok(InterfaceForces {
+            sample_force_n,
+            structural_force_n,
+        })
+    }
 }

@@ -226,3 +226,113 @@ fn closed_ends_conserve_volume_during_wave_reflection() {
         vessel.volume_m3() / volume - 1.0
     );
 }
+
+#[test]
+fn predictor_boundary_speed_is_checked_and_retried() {
+    use std::cell::RefCell;
+    let mut vessel = Vessel::new(
+        tube(0.004),
+        vec![cell(1e-4, 0.0); 50],
+        SolverOptions {
+            cfl: 0.5,
+            maximum_steps: 100,
+        },
+    )
+    .unwrap();
+    let calls = RefCell::new(Vec::new());
+    let steps = vessel
+        .advance(Time::new::<second>(0.0018), |t| {
+            calls.borrow_mut().push(t);
+            Ok((
+                Boundary::Pressure(Pressure::new::<pascal>(if t == 0.0 { 1e4 } else { 3e4 })),
+                Boundary::Transmissive,
+            ))
+        })
+        .unwrap();
+    let calls = calls.into_inner();
+    assert!(
+        calls.windows(2).any(|p| p[1] < p[0]),
+        "expected predictor retry; calls={calls:?}"
+    );
+    let c0 = (53000.0_f64 / (2.0 * 1060.0)).sqrt();
+    let c1 = c0 * (1.0_f64 + 20000.0 / 53000.0).sqrt();
+    let predictor_limit = 0.5 * (1.0 / 50.0) / (c1 + 4.0 * (c1 - c0));
+    assert!(calls[1] > predictor_limit && calls[2] <= predictor_limit);
+    assert!(steps > 1);
+    assert_eq!(vessel.time_seconds(), 0.0018);
+    assert!(
+        vessel
+            .cells()
+            .all(|s| s.area.value > 0.0 && s.flow.value.is_finite())
+    );
+}
+
+#[test]
+fn retry_followed_by_step_budget_failure_rolls_back() {
+    let mut vessel = Vessel::new(
+        tube(0.004),
+        vec![cell(1e-4, 0.0); 50],
+        SolverOptions {
+            cfl: 0.5,
+            maximum_steps: 1,
+        },
+    )
+    .unwrap();
+    let initial = vessel
+        .cells()
+        .map(|s| (s.area.value, s.flow.value))
+        .collect::<Vec<_>>();
+    let result = vessel.advance(Time::new::<second>(0.0018), |t| {
+        Ok((
+            Boundary::Pressure(Pressure::new::<pascal>(if t == 0.0 { 1e4 } else { 3e4 })),
+            Boundary::Transmissive,
+        ))
+    });
+    assert!(matches!(result, Err(Error::ResourceLimit(_))));
+    assert_eq!(vessel.time_seconds(), 0.0);
+    assert_eq!(
+        initial,
+        vessel
+            .cells()
+            .map(|s| (s.area.value, s.flow.value))
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn pathological_predictor_retries_are_bounded_and_transactional() {
+    use std::cell::Cell;
+    let mut vessel = Vessel::new(
+        tube(0.004),
+        vec![cell(1e-4, 0.0); 50],
+        SolverOptions {
+            cfl: 0.5,
+            maximum_steps: 100,
+        },
+    )
+    .unwrap();
+    let calls = Cell::new(0);
+    let result = vessel.advance(Time::new::<second>(0.0018), |t| {
+        calls.set(calls.get() + 1);
+        let pressure = if t == 0.0 {
+            1e4
+        } else {
+            let c0 = (53000.0_f64 / (2.0 * 1060.0)).sqrt();
+            let required_speed = 0.01 / (t * (1.0 - 2e-12));
+            let c = (required_speed + 4.0 * c0) / 5.0;
+            1e4 + 53000.0 * ((c / c0).powi(2) - 1.0)
+        };
+        Ok((
+            Boundary::Pressure(Pressure::new::<pascal>(pressure)),
+            Boundary::Transmissive,
+        ))
+    });
+    assert!(matches!(result, Err(Error::ResourceLimit(_))));
+    assert_eq!(calls.get(), 65);
+    assert_eq!(vessel.time_seconds(), 0.0);
+    assert!(
+        vessel
+            .cells()
+            .all(|s| s.area.value == 1e-4 && s.flow.value == 0.0)
+    );
+}

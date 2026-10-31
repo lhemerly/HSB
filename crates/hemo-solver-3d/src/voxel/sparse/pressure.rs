@@ -26,6 +26,14 @@ pub struct PortPressure {
     pub port_id: u32,
     pub gauge_pa: f64,
 }
+/// Stable pressure-node topology, using compact indices and caller port IDs.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PressureNodeLayout {
+    pub compact_index: usize,
+    pub interior_compact_index: usize,
+    pub port_id: u32,
+    pub cap_fraction: f32,
+}
 #[derive(Clone, Copy, Debug)]
 struct Node {
     compact: usize,
@@ -236,6 +244,16 @@ impl PressureDomain {
     pub fn port_ids(&self) -> &[u32] {
         &self.inner.ports
     }
+    /// Node order is part of the solver topology. This view does not verify
+    /// geometric or anatomical suitability.
+    pub fn nodes(&self) -> impl ExactSizeIterator<Item = PressureNodeLayout> + '_ {
+        self.inner.nodes.iter().map(|node| PressureNodeLayout {
+            compact_index: node.compact,
+            interior_compact_index: node.interior,
+            port_id: self.inner.ports[node.port],
+            cap_fraction: node.cap_fraction,
+        })
+    }
 }
 fn moments(g: &[f32]) -> Result<(f32, [f32; 3])> {
     let mut delta = super::super::weight_offset();
@@ -290,6 +308,13 @@ pub struct PortTransfer {
     pub port_id: u32,
     pub outward_mass_kg: f64,
     pub outward_nominal_m3_s: f64,
+}
+/// Transfers implied by the committed populations at the next streaming step.
+/// This does not include collision or validate the next pressure target.
+#[derive(Clone, Debug)]
+pub struct TransferPreview {
+    pub end_time_s: f64,
+    pub ports: Vec<PortTransfer>,
 }
 #[derive(Clone, Debug)]
 pub struct StepExchange {
@@ -373,6 +398,122 @@ impl PressureState {
     }
     pub fn sparse(&self) -> &SparseState {
         &self.state
+    }
+    pub fn domain(&self) -> &PressureDomain {
+        &self.domain
+    }
+    /// Read the transfer the next CPU streaming step will use. Pressure targets
+    /// update ghosts after streaming and therefore cannot change this transfer.
+    /// The preview is not a solver trial and cannot be committed.
+    pub fn preview_next_transfer(&self, cancelled: impl Fn() -> bool) -> Result<TransferPreview> {
+        if !self.is_committed() {
+            return Err(Error::InvalidInput("pressure boundary staged state"));
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let domain = &self.domain.inner;
+        let cfg = domain.base.config();
+        let next = self
+            .state
+            .steps
+            .checked_add(1)
+            .ok_or(Error::ResourceLimit("pressure boundary steps"))?;
+        let time = self.state.steps as f64 * cfg.timestep_s;
+        let end = next as f64 * cfg.timestep_s;
+        if !time.is_finite() || !end.is_finite() || end <= time {
+            return Err(Error::Numerical("pressure boundary time cannot advance"));
+        }
+        let mut transfers = vec![0f64; domain.ports.len()];
+        for k in 0..domain.base.fluid_cells() {
+            if k & 4095 == 0 && cancelled() {
+                return Err(Error::Cancelled);
+            }
+            if domain.boundary_port[k].is_some() {
+                continue;
+            }
+            for q in 0..Q {
+                let source = domain.base.pull_sources()[k * Q + q] as usize;
+                if let Some(port) = domain.boundary_port[source / Q] {
+                    let incoming = f64::from(self.state.shifted[source]) + f64::from(WEIGHTS[q]);
+                    let outgoing = f64::from(self.state.shifted[k * Q + OPPOSITE[q]])
+                        + f64::from(WEIGHTS[OPPOSITE[q]]);
+                    transfers[port] += incoming - outgoing;
+                }
+            }
+        }
+        let mut ports = Vec::with_capacity(domain.ports.len());
+        for (i, &port_id) in domain.ports.iter().enumerate() {
+            let outward_mass_kg = -transfers[i] * domain.mass_scale;
+            let outward_nominal_m3_s = outward_mass_kg / cfg.density_kg_m3 / cfg.timestep_s;
+            if !outward_mass_kg.is_finite() || !outward_nominal_m3_s.is_finite() {
+                return Err(Error::Numerical("pressure boundary transfer"));
+            }
+            ports.push(PortTransfer {
+                port_id,
+                outward_mass_kg,
+                outward_nominal_m3_s,
+            });
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(TransferPreview {
+            end_time_s: end,
+            ports,
+        })
+    }
+    /// Mass of interior fluid cells, excluding prescribed pressure nodes.
+    pub fn interior_mass_kg(&self) -> Result<f64> {
+        self.interior_mass(&self.state.shifted)
+    }
+    /// Maximum gauge-pressure mismatch at the declared cap locations. For
+    /// experimental fractional caps, pressure is linearly interpolated between
+    /// the adjacent interior node and ghost node. Every port must be supplied
+    /// exactly once; this check does not establish boundary accuracy.
+    pub fn boundary_pressure_residual_pa(
+        &self,
+        targets: &[PortPressure],
+        cancelled: impl Fn() -> bool,
+    ) -> Result<f64> {
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        let topology = &self.domain.inner;
+        if targets.len() != topology.ports.len() {
+            return Err(Error::InvalidInput("pressure boundary residual targets"));
+        }
+        let mut expected = vec![None; topology.ports.len()];
+        for target in targets {
+            let id = topology
+                .ports
+                .binary_search(&target.port_id)
+                .map_err(|_| Error::InvalidInput("pressure boundary residual port"))?;
+            if !target.gauge_pa.is_finite() || expected[id].replace(target.gauge_pa).is_some() {
+                return Err(Error::InvalidInput("pressure boundary residual value"));
+            }
+        }
+        let mut residual = 0f64;
+        for (i, node) in topology.nodes.iter().enumerate() {
+            if i % 4096 == 0 && cancelled() {
+                return Err(Error::Cancelled);
+            }
+            let ghost = density(&self.state.shifted[node.compact * Q..(node.compact + 1) * Q])?;
+            let interior =
+                density(&self.state.shifted[node.interior * Q..(node.interior + 1) * Q])?;
+            let fraction = f64::from(node.cap_fraction);
+            let pressure =
+                ((1. - fraction) * interior + fraction * ghost - 1.) * topology.pressure_scale;
+            let difference = (pressure - expected[node.port].expect("complete unique ports")).abs();
+            if !difference.is_finite() {
+                return Err(Error::Numerical("pressure boundary residual"));
+            }
+            residual = residual.max(difference);
+        }
+        if cancelled() {
+            return Err(Error::Cancelled);
+        }
+        Ok(residual)
     }
     fn interior_mass(&self, g: &[f32]) -> Result<f64> {
         let mut total = 0.;

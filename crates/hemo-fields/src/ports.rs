@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hemo_core::{Error, Pressure, Result, Velocity};
-use hemo_geom::volume::TetrahedralMesh;
+use hemo_geom::{tetra_cut_labels::CutLabels, volume::TetrahedralMesh, voxel_links::FaceLabel};
 
 use super::{Sum, dot};
 
@@ -114,6 +114,45 @@ impl<'a> BoundaryObservation<'a> {
 }
 
 impl<'a> BoundaryPartition<'a> {
+    /// Build a physical-field partition for one domain of a labeled selected
+    /// cut. Caller-supplied wall and port classifications are retained, and
+    /// each port is independently checked for the required disk topology.
+    /// No symmetry roles or physical boundary conditions are inferred.
+    pub fn from_cut_labels(
+        labels: &CutLabels<'a, '_>,
+        domain_index: usize,
+        limits: PortLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        check_cancel(&cancelled)?;
+        let domain = labels
+            .cut()
+            .domains()
+            .get(domain_index)
+            .ok_or(Error::InvalidInput("cut partition domain"))?;
+        let source = labels
+            .domains()
+            .get(domain_index)
+            .ok_or(Error::InvalidInput("cut partition labels"))?;
+        if source.len() > limits.maximum_boundary_faces {
+            return Err(Error::ResourceLimit("boundary partition faces"));
+        }
+        let mut roles = Vec::with_capacity(source.len());
+        for (i, label) in source.iter().enumerate() {
+            if i % 4096 == 0 {
+                check_cancel(&cancelled)?;
+            }
+            roles.push(match label {
+                FaceLabel::Wall => BoundaryRole::Wall,
+                FaceLabel::Port(id) => BoundaryRole::Port(*id),
+                FaceLabel::Unspecified => {
+                    return Err(Error::InvalidInput("unspecified cut partition label"));
+                }
+            });
+        }
+        Self::new(domain.mesh(), roles, limits, cancelled)
+    }
+
     pub fn new(
         mesh: &'a TetrahedralMesh,
         roles: Vec<BoundaryRole>,

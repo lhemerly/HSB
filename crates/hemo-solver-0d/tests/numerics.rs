@@ -71,6 +71,84 @@ fn closed_circuit_conserves_volume_and_equilibrates() {
 }
 
 #[test]
+fn explicit_components_preserve_separate_mass_and_restriction_invariants() {
+    let c = Compartment {
+        unstressed_volume: Volume::new::<cubic_meter>(1e-4),
+        pressure_law: PressureLaw::Vascular {
+            compliance: Compliance::from_si(1e-8).unwrap(),
+            reference_pressure: Pressure::new::<pascal>(0.),
+        },
+    };
+    let edge = |from, to| Connection {
+        from,
+        to,
+        forward_resistance: Resistance::from_si(1e8).unwrap(),
+        reverse_resistance: Resistance::from_si(1e8).unwrap(),
+    };
+    let links = vec![edge(0, 1), edge(2, 3)];
+    assert!(matches!(
+        ClosedLoop::new(vec![c; 4], links.clone()),
+        Err(Error::InvalidInput("disconnected circulation graph"))
+    ));
+    let model = ClosedLoop::new_components(vec![c; 4], links).unwrap();
+    assert_eq!(model.connected_component_count(), 2);
+    let mut rhs = [0.; 4];
+    model.rhs(0., &[3e-4, 1e-4, 4e-4, 2e-4], &mut rhs).unwrap();
+    assert!(rhs[0] < 0. && rhs[2] < 0.);
+    assert!((rhs[0] + rhs[1]).abs() < 1e-20 && (rhs[2] + rhs[3]).abs() < 1e-20);
+    let trajectory = model
+        .simulate(
+            &[
+                Volume::new::<cubic_meter>(3e-4),
+                Volume::new::<cubic_meter>(1e-4),
+                Volume::new::<cubic_meter>(4e-4),
+                Volume::new::<cubic_meter>(2e-4),
+            ],
+            &[0., 0.2, 0.5],
+            IntegratorOptions {
+                absolute_tolerance: 1e-14,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+    for state in trajectory.states {
+        assert!((state[0] + state[1] - 4e-4).abs() < 1e-17);
+        assert!((state[2] + state[3] - 6e-4).abs() < 1e-17);
+    }
+    let modified = model.with_scaled_vascular_compliance(0, 2.).unwrap();
+    assert_eq!(modified.connected_component_count(), 2);
+    assert!(
+        model
+            .with_restricted_connection(0, FlowRestriction::Closed)
+            .is_err()
+    );
+    let (replacement, removed) = model
+        .without_connection_for_external_replacement(0)
+        .unwrap();
+    assert_eq!((removed.from, removed.to), (0, 1));
+    assert_eq!(replacement.connected_component_count(), 3);
+    assert_eq!(replacement.connections().len(), 1);
+    assert_eq!(model.connections().len(), 2);
+    assert!(
+        model
+            .without_connection_for_external_replacement(2)
+            .is_err()
+    );
+    let parallel =
+        ClosedLoop::new_components(vec![c; 4], vec![edge(0, 1), edge(1, 0), edge(2, 3)]).unwrap();
+    assert!(matches!(
+        parallel.without_connection_for_external_replacement(0),
+        Err(Error::InvalidInput(
+            "ambiguous parallel replacement connection"
+        ))
+    ));
+    let disconnected = ClosedLoop::new_components(vec![c; 4], vec![]).unwrap();
+    assert_eq!(disconnected.connected_component_count(), 4);
+    disconnected.rhs(0., &[2e-4; 4], &mut rhs).unwrap();
+    assert_eq!(rhs, [0.; 4]);
+}
+
+#[test]
 fn hydraulic_interventions_are_independent_and_keep_the_rest_of_the_graph() {
     let c = Compartment {
         unstressed_volume: Volume::new::<cubic_meter>(1e-4),

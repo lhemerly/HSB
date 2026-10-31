@@ -112,6 +112,11 @@ impl MultiscaleState {
         compartments: [usize; 2],
         initial_pressure_tolerance_pa: f64,
     ) -> Result<Self> {
+        if !circulation.external_links().is_empty() {
+            return Err(Error::InvalidInput(
+                "circulation requires moving FSI external coupling",
+            ));
+        }
         if compartments[0] == compartments[1]
             || compartments
                 .iter()

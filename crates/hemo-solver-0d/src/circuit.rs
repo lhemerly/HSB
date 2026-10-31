@@ -197,10 +197,26 @@ impl OdeSystem for IntegratedTransfers<'_> {
 
 impl ClosedLoop {
     pub fn new(compartments: Vec<Compartment>, connections: Vec<Connection>) -> Result<Self> {
-        if !(2..=128).contains(&compartments.len())
-            || connections.is_empty()
-            || connections.len() > 1024
-        {
+        if connections.is_empty() {
+            return Err(Error::InvalidInput("invalid circuit size"));
+        }
+        let model = Self::new_components(compartments, connections)?;
+        if model.connected_component_count() != 1 {
+            return Err(Error::InvalidInput("disconnected circulation graph"));
+        }
+        Ok(model)
+    }
+
+    /// Construct independent 0D components for a multiscale model. Unlike
+    /// `new`, the 0D connections need not connect every compartment; the
+    /// caller must validate the combined topology before treating it as a
+    /// connected circulation. With no external coupling, each component
+    /// conserves its own volume independently.
+    pub fn new_components(
+        compartments: Vec<Compartment>,
+        connections: Vec<Connection>,
+    ) -> Result<Self> {
+        if !(2..=128).contains(&compartments.len()) || connections.len() > 1024 {
             return Err(Error::InvalidInput("invalid circuit size"));
         }
         for compartment in &compartments {
@@ -226,29 +242,39 @@ impl ClosedLoop {
                 return Err(Error::InvalidInput("circuit connection index"));
             }
         }
-        let mut visited = vec![false; compartments.len()];
-        let mut queue = vec![0];
-        while let Some(node) = queue.pop() {
-            if visited[node] {
-                continue;
-            }
-            visited[node] = true;
-            for link in &connections {
-                if link.from == node && !visited[link.to] {
-                    queue.push(link.to);
-                }
-                if link.to == node && !visited[link.from] {
-                    queue.push(link.from);
-                }
-            }
-        }
-        if visited.contains(&false) {
-            return Err(Error::InvalidInput("disconnected circulation graph"));
-        }
         Ok(Self {
             compartments,
             connections,
         })
+    }
+
+    /// Number of components in the undirected 0D connection graph; external
+    /// vessels and 3D domains are not included.
+    pub fn connected_component_count(&self) -> usize {
+        let mut visited = vec![false; self.compartments.len()];
+        let mut count = 0;
+        for start in 0..visited.len() {
+            if visited[start] {
+                continue;
+            }
+            count += 1;
+            let mut queue = vec![start];
+            while let Some(node) = queue.pop() {
+                if visited[node] {
+                    continue;
+                }
+                visited[node] = true;
+                for link in &self.connections {
+                    if link.from == node && !visited[link.to] {
+                        queue.push(link.to);
+                    }
+                    if link.to == node && !visited[link.from] {
+                        queue.push(link.from);
+                    }
+                }
+            }
+        }
+        count
     }
 
     pub fn compartments(&self) -> &[Compartment] {
@@ -256,6 +282,37 @@ impl ClosedLoop {
     }
     pub fn connections(&self) -> &[Connection] {
         &self.connections
+    }
+
+    /// Remove one unique direct 0D path for replacement by an external
+    /// multiscale component. The returned connection identifies its endpoints
+    /// and original resistance. Parallel 0D paths between the same endpoints
+    /// are rejected, because removing only one would leave a duplicate path.
+    /// The caller must bind the external component to those endpoints and
+    /// validate connectivity of the resulting combined system.
+    pub fn without_connection_for_external_replacement(
+        &self,
+        index: usize,
+    ) -> Result<(Self, Connection)> {
+        let removed = *self
+            .connections
+            .get(index)
+            .ok_or(Error::InvalidInput("circuit connection index"))?;
+        if self.connections.iter().enumerate().any(|(i, c)| {
+            i != index
+                && ((c.from == removed.from && c.to == removed.to)
+                    || (c.from == removed.to && c.to == removed.from))
+        }) {
+            return Err(Error::InvalidInput(
+                "ambiguous parallel replacement connection",
+            ));
+        }
+        let mut remaining = self.connections.clone();
+        remaining.remove(index);
+        Ok((
+            Self::new_components(self.compartments.clone(), remaining)?,
+            removed,
+        ))
     }
 
     /// Create an independent candidate with one specified connection changed.
@@ -283,7 +340,11 @@ impl ClosedLoop {
                     Resistance::from_si(link.reverse_resistance.si() * multiplier)?;
             }
         }
-        Self::new(self.compartments.clone(), links)
+        let candidate = Self::new_components(self.compartments.clone(), links)?;
+        if candidate.connected_component_count() > self.connected_component_count() {
+            return Err(Error::InvalidInput("disconnected circulation graph"));
+        }
+        Ok(candidate)
     }
 
     /// Return an independent circuit with scaled elastance in one chamber.
@@ -307,7 +368,7 @@ impl ClosedLoop {
         elastance.maximum_pa_per_m3 *= maximum_multiplier;
         elastance.validate()?;
         compartment.pressure_law = PressureLaw::Chamber { elastance };
-        Self::new(compartments, self.connections.clone())
+        Self::new_components(compartments, self.connections.clone())
     }
 
     /// Return an independent circuit with one vascular compliance scaled.
@@ -329,7 +390,7 @@ impl ClosedLoop {
             compliance: Compliance::from_si(compliance.si() * multiplier)?,
             reference_pressure,
         };
-        Self::new(compartments, self.connections.clone())
+        Self::new_components(compartments, self.connections.clone())
     }
 
     pub fn pressures_pa(&self, time_seconds: f64, volumes_m3: &[f64]) -> Result<Vec<f64>> {

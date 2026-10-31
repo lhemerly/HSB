@@ -6,8 +6,20 @@ use hemo_core::{Error, Result};
 use rayon::prelude::*;
 
 #[cfg(feature = "spectral-pressure")]
+pub mod periodic_flow;
+#[cfg(feature = "spectral-pressure")]
 pub mod periodic_pressure;
 pub mod pressure_channel;
+#[cfg(feature = "tetra-stokes")]
+pub mod tetra_ale;
+#[cfg(feature = "tetra-stokes")]
+pub mod tetra_harmonic;
+#[cfg(feature = "tetra-stokes")]
+pub mod tetra_p2;
+#[cfg(feature = "tetra-stokes")]
+mod tetra_sparse;
+#[cfg(feature = "tetra-stokes")]
+pub mod tetra_stokes;
 pub mod voxel;
 
 #[cfg(feature = "gpu")]

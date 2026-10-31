@@ -5,8 +5,12 @@ edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 
+[features]
+checkpoint-serde = ["dep:serde"]
+
 [dependencies]
 hemo-core.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 hemo-solver-0d.workspace = true

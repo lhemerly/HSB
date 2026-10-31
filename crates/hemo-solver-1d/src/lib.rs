@@ -230,6 +230,8 @@ impl Vessel {
 
     /// Advance transactionally: invalid boundaries or a failed numerical step
     /// leave the original vessel unchanged. Boundary callback times are in s.
+    /// The callback must be deterministic and side-effect free: rejected
+    /// predictor trials can query it again at earlier times.
     pub fn advance(
         &mut self,
         duration: Time,
@@ -266,7 +268,7 @@ impl Vessel {
                 BoundarySample::new(self.tube, left, left_bc),
                 BoundarySample::new(self.tube, right, right_bc),
             ];
-            let dt = stable_dt(
+            let mut dt = stable_dt(
                 self.tube,
                 &self.state,
                 &current_boundaries,
@@ -274,23 +276,49 @@ impl Vessel {
                 self.options.cfl,
             )?
             .min(target - self.time_seconds);
-            if !dt.is_finite() || dt <= 0.0 || self.time_seconds + dt == self.time_seconds {
-                return Err(Error::Numerical("1D time step cannot advance"));
-            }
+            // A changed boundary or predictor state can increase wave speed.
+            // Bound retries separately from the accepted-step budget.
+            let mut attempts = 0;
+            let predicted_boundaries = loop {
+                if attempts >= 64 {
+                    return Err(Error::ResourceLimit("1D predictor attempt budget"));
+                }
+                attempts += 1;
+                if !dt.is_finite() || dt <= 0.0 || self.time_seconds + dt == self.time_seconds {
+                    return Err(Error::Numerical("1D time step cannot advance"));
+                }
+                SpatialStep {
+                    tube: self.tube,
+                    dt,
+                    drag: 1.0,
+                }
+                .predict(&self.state, right, &mut predictor);
+                validate_state(&predictor)?;
+                let (predicted_left_bc, predicted_right_bc) = boundaries(self.time_seconds + dt)?;
+                let predicted_left = self.ghost(predictor[0], predicted_left_bc, true)?;
+                let predicted_right = self.ghost(predictor[n - 1], predicted_right_bc, false)?;
+                let predicted_boundaries = [
+                    BoundarySample::new(self.tube, predicted_left, predicted_left_bc),
+                    BoundarySample::new(self.tube, predicted_right, predicted_right_bc),
+                ];
+                let limit = stable_dt(
+                    self.tube,
+                    &predictor,
+                    &predicted_boundaries,
+                    1.0,
+                    self.options.cfl,
+                )?;
+                if dt > limit * (1.0 + 1e-12) {
+                    dt = limit;
+                    continue;
+                }
+                break predicted_boundaries;
+            };
             let spatial = SpatialStep {
                 tube: self.tube,
                 dt,
                 drag: 1.0,
             };
-            spatial.predict(&self.state, right, &mut predictor);
-            validate_state(&predictor)?;
-            let (predicted_left_bc, predicted_right_bc) = boundaries(self.time_seconds + dt)?;
-            let predicted_left = self.ghost(predictor[0], predicted_left_bc, true)?;
-            let predicted_right = self.ghost(predictor[n - 1], predicted_right_bc, false)?;
-            let predicted_boundaries = [
-                BoundarySample::new(self.tube, predicted_left, predicted_left_bc),
-                BoundarySample::new(self.tube, predicted_right, predicted_right_bc),
-            ];
             spatial.correct(
                 &self.state,
                 &predictor,
