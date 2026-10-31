@@ -74,6 +74,9 @@ python3 scripts/compare_svzerod_four_chamber_30_cycles.py /path/to/svZeroDSolver
 The comparison writes its audit before returning nonzero on this failure. Raw
 synthetic outputs are retained in `validation/four-chamber-30-cycle-v1`
 outside the checkout and can be regenerated. The optional third argument of
-the Heart example selects 3 or 30 cycles; omitting it preserves the previous
-three-cycle behavior. This remains a numerical research case with unverified
+the Heart example selects 1, 3 or 30 cycles; omitting it preserves the previous
+three-cycle behavior. A subsequent [stage-aligned comparison](svzerod-four-chamber-stage-comparison-plan.md)
+reduces the observed mitral difference at matched intermediate times without
+changing this endpoint verdict. This study's receipt binds the earlier plan
+and example source. This remains a numerical research case with unverified
 physical units, not clinical evidence.

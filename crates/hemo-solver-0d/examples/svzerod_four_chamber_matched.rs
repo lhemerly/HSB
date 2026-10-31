@@ -17,9 +17,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mode = args.next().ok_or("missing tolerance mode")?;
     let cycles: usize = args.next().map_or(Ok(3), |v| v.parse())?;
     if args.next().is_some()
-        || ![344, 688, 1376, 2752].contains(&intervals)
+        || ![344, 688, 1376, 2752, 8256].contains(&intervals)
         || !["standard", "tight"].contains(&mode.as_str())
-        || ![3, 30].contains(&cycles)
+        || ![1, 3, 30].contains(&cycles)
     {
         return Err("invalid experiment arguments".into());
     }

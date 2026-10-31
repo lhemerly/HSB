@@ -39,6 +39,9 @@ The subsequent [30-cycle dynamic-state comparison](svzerod-four-chamber-30-cycle
 retained the external original initialization and matched derived Heart
 dynamic states, but its final published-grid gate failed at 2.1001%; the
 initial algebraic fields differed and whole-trajectory agreement is unproven.
+A separate [stage-aligned comparison](svzerod-four-chamber-stage-comparison-plan.md)
+reduced the original-grid mitral difference in a prospective diagnostic, but
+does not reverse the failed endpoint gate or validate the initial mismatch.
 An exploratory [startup diagnostic](svzerod-four-chamber-startup.md) found
 that the external probe's initial endpoint pressures do not match its chamber
 laws at the reported volumes; direct matching requires further work.
