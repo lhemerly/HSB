@@ -12,7 +12,8 @@ entry point. Rebuild each endpoint fluid model and bind the accepted state
 before advancing the next step. Require unchanged old/new external structural
 loads, retain every per-step work and physical acceptance check, and reject
 sequence work-reservation overflow. Iteration and structural observers receive tentative trials, and a step
-observer receives each accepted step and its actual old solid state; callback side effects are not rolled back if a
+observer receives each accepted step and its actual old solid and fluid
+states and rebound endpoint fluid state; callback side effects are not rolled back if a
 later step fails. No partial sequence is described as complete.
 
 Use a bounded synthetic fixture to check five consecutive times and state

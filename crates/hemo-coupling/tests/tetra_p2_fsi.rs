@@ -618,7 +618,8 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
     let mut iteration_counts = [0usize; 5];
     let mut solid_counts = [0usize; 5];
     let mut previous_state: Option<[Vec<[f64; 3]>; 4]> = None;
-    tetra_p2_fsi::trial_hyperelastic_sequence_inspected(
+    let mut previous_fluid: Option<(Vec<[f64; 3]>, Vec<f64>, Vec<[f64; 3]>, Vec<[f64; 3]>)> = None;
+    tetra_p2_fsi::trial_hyperelastic_sequence_full_inspected(
         &interface,
         &old_fluid,
         &old_solid,
@@ -634,8 +635,36 @@ fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
             solid_counts[index - 1] += 1;
             Ok(())
         },
-        |index, previous, step| {
+        |index, old_fluid_state, previous, step, endpoint_fluid| {
             assert_eq!(index, times.len() + 1);
+            if let Some((velocity, pressure, momentum, points)) = &previous_fluid {
+                assert_eq!(old_fluid_state.velocity_m_s(), velocity);
+                assert_eq!(old_fluid_state.pressure_pa(), pressure);
+                assert_eq!(old_fluid_state.momentum_residual_n().unwrap(), momentum);
+                let old_points: Vec<_> = old_fluid_state
+                    .model()
+                    .mesh()
+                    .vertices_m()
+                    .iter()
+                    .map(|p| [p.x, p.y, p.z])
+                    .collect();
+                assert_eq!(&old_points, points);
+            }
+            assert_eq!(endpoint_fluid.velocity_m_s(), step.velocity_m_s());
+            assert_eq!(endpoint_fluid.pressure_pa(), step.pressure_pa());
+            assert!((endpoint_fluid.time_s() - index as f64 * 0.01).abs() < 1e-14);
+            previous_fluid = Some((
+                endpoint_fluid.velocity_m_s().to_vec(),
+                endpoint_fluid.pressure_pa().to_vec(),
+                endpoint_fluid.momentum_residual_n().unwrap().to_vec(),
+                endpoint_fluid
+                    .model()
+                    .mesh()
+                    .vertices_m()
+                    .iter()
+                    .map(|p| [p.x, p.y, p.z])
+                    .collect(),
+            ));
             assert!((previous.time_s() - (index - 1) as f64 * 0.01).abs() < 1e-14);
             assert!((step.solid().time_s() - index as f64 * 0.01).abs() < 1e-14);
             if let Some(state) = &previous_state {

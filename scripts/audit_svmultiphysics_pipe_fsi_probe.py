@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('trace', type=Path)
     parser.add_argument('new_audit', type=Path)
+    parser.add_argument('--previous', type=Path)
     args = parser.parse_args()
     raw = args.trace.read_bytes()
     d = json.loads(raw)
@@ -26,11 +27,16 @@ def main():
     expected_iterations = {'fixed': 20, 'aitken': 30, 'multisecant': 30, 'filtered_multisecant': 30, 'multisecant_50': 50, 'multisecant_80': 80}.get(d.get('coupling_method'))
     if expected_iterations is None or d.get('maximum_iterations') != expected_iterations:
         raise ValueError('unexpected coupling iteration budget')
+    step_index = d.get('step_index', 1)
+    if type(step_index) is not int or not 1 <= step_index <= 5:
+        raise ValueError('invalid sequence step')
+    if (step_index == 1) != (args.previous is None):
+        raise ValueError('previous trace required only after first step')
     points = vector(d['solid_points'], (d['solid_vertices'], 3))
     cells = np.asarray(d['solid_cells'], dtype=np.int64)
     n, fluid_n = len(points), d['fluid_nodes']
     if (cells.shape != (d['solid_cells_count'], 4) or np.any(cells < 0)
-            or np.any(cells >= n) or d['solid_time'] != d['dt']):
+            or np.any(cells >= n) or not np.isclose(d['solid_time'], step_index*d['dt'], rtol=1e-12, atol=0)):
         raise ValueError('invalid mesh or time')
     if len(d['interface_faces']) != d['interface_faces_count']:
         raise ValueError('interface count')
@@ -55,8 +61,62 @@ def main():
         raise ValueError('invalid constraint count')
     u, v, a, force = (vector(d[name], (n, 3)) for name in
                        ('solid_displacement', 'solid_velocity', 'solid_acceleration', 'solid_force'))
+    old_names = ('old_solid_displacement', 'old_solid_velocity', 'old_solid_acceleration', 'old_solid_force')
+    previous_sha = None
+    if step_index == 1:
+        if 'step_index' in d and any(name not in d for name in old_names):
+            raise ValueError('missing first solid state')
+        old = tuple(vector(d[name], (n, 3)) if name in d else np.zeros((n, 3)) for name in old_names)
+        if any(np.any(value != 0) for value in old):
+            raise ValueError('first step must start from rest')
+    else:
+        previous_raw = args.previous.read_bytes()
+        previous = json.loads(previous_raw)
+        if (previous.get('schema') != d['schema'] or previous.get('completed') is not True
+                or previous.get('physical_units_verified') is not False
+                or previous.get('external_solver_comparison') is not False
+                or previous.get('step_index', 1) != step_index - 1
+                or not np.isclose(previous.get('solid_time', float('nan')), (step_index-1)*d['dt'], rtol=1e-12, atol=0)):
+            raise ValueError('invalid previous trace or time')
+        for key in ('dt', 'density', 'young_modulus', 'poisson_ratio', 'solid_vertices', 'solid_cells_count',
+                    'fluid_vertices', 'fluid_cells', 'fluid_nodes', 'solid_points', 'solid_cells', 'fixed_dofs',
+                    'fixed_dof_count', 'lumped_mass', 'interface_faces', 'interface_faces_count',
+                    'coupling_method', 'maximum_iterations', 'warm_start', 'fluid_sparse_relative_tolerance',
+                    'fluid_reference_points'):
+            if previous.get(key) != d.get(key):
+                raise ValueError('previous trace configuration mismatch')
+        old = tuple(vector(d[name], (n, 3)) for name in old_names)
+        for value, name in zip(old, ('solid_displacement', 'solid_velocity', 'solid_acceleration', 'solid_force')):
+            if not np.array_equal(value, vector(previous[name], (n, 3))):
+                raise ValueError('previous solid state mismatch')
+        previous_sha = hashlib.sha256(previous_raw).hexdigest()
+    old_u, old_v, old_a, _ = old
+    if any(np.any(value[fixed] != 0) for value in old[:3]):
+        raise ValueError('previous constrained state mismatch')
     fluid = vector(d['fluid_velocity'], (fluid_n, 3))
     vector(d['fluid_pressure'], (d['fluid_vertices'],))
+    if 'step_index' in d:
+        fluid_vertices = d['fluid_vertices']
+        reference_points = vector(d['fluid_reference_points'], (fluid_vertices, 3))
+        old_velocity = vector(d['old_fluid_velocity'], (fluid_n, 3))
+        old_pressure = vector(d['old_fluid_pressure'], (fluid_vertices,))
+        old_momentum = vector(d['old_fluid_momentum_residual'], (fluid_n, 3))
+        old_points = vector(d['old_fluid_points'], (fluid_vertices, 3))
+        vector(d['endpoint_fluid_momentum_residual'], (fluid_n, 3))
+        vector(d['endpoint_fluid_points'], (fluid_vertices, 3))
+        if step_index == 1:
+            if (np.any(old_velocity != 0) or np.any(old_pressure != 0) or np.any(old_momentum != 0)
+                    or not np.array_equal(old_points, reference_points)):
+                raise ValueError('first fluid state mismatch')
+        else:
+            for value, key, shape in (
+                (old_velocity, 'fluid_velocity', (fluid_n, 3)),
+                (old_pressure, 'fluid_pressure', (fluid_vertices,)),
+                (old_momentum, 'endpoint_fluid_momentum_residual', (fluid_n, 3)),
+                (old_points, 'endpoint_fluid_points', (fluid_vertices, 3)),
+            ):
+                if not np.array_equal(value, vector(previous[key], shape)):
+                    raise ValueError('previous fluid state mismatch')
     reaction = vector(d['stage_reaction'], (fluid_n, 3))
     f = np.eye(3) + np.einsum('nai,naj->nij', u[cells[:, 1:]] - u[cells[:, :1]], inverse)
     jacobian = np.linalg.det(f)
@@ -74,8 +134,8 @@ def main():
     residual = force - internal - mass[:, None] * a
     equilibrium = float(np.linalg.norm(residual[~fixed]))
     transfer_error = float(np.max(np.abs(transfer(reaction, rows, edges, n) - force)))
-    displacement_error = float(np.max(np.abs(u - 0.25*d['dt']**2*a)))
-    velocity_error = float(np.max(np.abs(v - 0.5*d['dt']*a)))
+    displacement_error = float(np.max(np.abs(u - old_u - d['dt']*old_v - 0.25*d['dt']**2*(old_a+a))))
+    velocity_error = float(np.max(np.abs(v - old_v - 0.5*d['dt']*(old_a+a))))
     fixed_error = float(max(np.max(np.abs(u[fixed])), np.max(np.abs(v[fixed])), np.max(np.abs(a[fixed]))))
     u_max = float(np.max(np.abs(u)))
     v_max = float(np.max(np.abs(fluid)))
@@ -102,6 +162,9 @@ def main():
               'maximum_newmark_velocity_error':velocity_error, 'minimum_solid_jacobian':float(jacobian.min()),
               'maximum_solid_displacement':u_max, 'maximum_fluid_velocity':v_max,
               'maximum_solid_force':force_max, 'external_solver_comparison':False, 'clinical_validation':False}
+    if previous_sha is not None:
+        report['step_index'] = step_index
+        report['previous_trace_sha256'] = previous_sha
     with args.new_audit.open('x') as out:
         json.dump(report, out, indent=2, sort_keys=True, allow_nan=False)
         out.write('\n')

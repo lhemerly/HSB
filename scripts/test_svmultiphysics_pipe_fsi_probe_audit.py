@@ -74,6 +74,55 @@ def main():
             if (result.returncode == 0) != (name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80')):
                 raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
             print(name + (' accepted' if name in ('valid', 'valid_aitken', 'valid_multisecant', 'valid_filtered', 'valid_multisecant_50', 'valid_multisecant_80') else ' rejected'))
+        previous_path = directory / 'sequence-previous.json'
+        previous = copy.deepcopy(trace)
+        previous['step_index'] = 1
+        for name in ('old_solid_displacement', 'old_solid_velocity', 'old_solid_acceleration', 'old_solid_force'):
+            previous[name] = [[0, 0, 0] for _ in range(4)]
+        previous['fluid_reference_points'] = copy.deepcopy(trace['solid_points'])
+        previous['old_fluid_velocity'] = [[0, 0, 0] for _ in range(10)]
+        previous['old_fluid_pressure'] = [0]*4
+        previous['old_fluid_momentum_residual'] = [[0, 0, 0] for _ in range(10)]
+        previous['old_fluid_points'] = copy.deepcopy(previous['fluid_reference_points'])
+        previous['endpoint_fluid_momentum_residual'] = [[0, 0, 0] for _ in range(10)]
+        previous['endpoint_fluid_points'] = copy.deepcopy(previous['fluid_reference_points'])
+        previous_path.write_text(json.dumps(previous))
+        first_result = subprocess.run([sys.executable, str(auditor), str(previous_path), str(directory/'sequence-previous-audit.json')],
+                                      capture_output=True, text=True, check=False)
+        if first_result.returncode != 0:
+            raise RuntimeError('sequence previous: ' + first_result.stderr)
+        for name in ('sequence_valid', 'sequence_missing_previous', 'sequence_bad_old_state',
+                     'sequence_bad_old_fluid', 'sequence_bad_old_mesh', 'sequence_bad_old_momentum',
+                     'sequence_wrong_time', 'sequence_wrong_mesh', 'sequence_wrong_previous_step'):
+            data = copy.deepcopy(previous)
+            data['step_index'], data['solid_time'] = 2, 2*dt
+            for old, current in (('old_solid_displacement','solid_displacement'),
+                                 ('old_solid_velocity','solid_velocity'),
+                                 ('old_solid_acceleration','solid_acceleration'),
+                                 ('old_solid_force','solid_force')):
+                data[old] = copy.deepcopy(trace[current])
+            data['solid_displacement'] = [[5*displacement, 0, 0] for _ in range(4)]
+            data['solid_velocity'] = [[3*velocity, 0, 0] for _ in range(4)]
+            data['old_fluid_velocity'] = copy.deepcopy(previous['fluid_velocity'])
+            data['old_fluid_pressure'] = copy.deepcopy(previous['fluid_pressure'])
+            data['old_fluid_momentum_residual'] = copy.deepcopy(previous['endpoint_fluid_momentum_residual'])
+            data['old_fluid_points'] = copy.deepcopy(previous['endpoint_fluid_points'])
+            if name == 'sequence_bad_old_state': data['old_solid_displacement'][0][0] += 1e-8
+            if name == 'sequence_bad_old_fluid': data['old_fluid_velocity'][0][0] += 1e-8
+            if name == 'sequence_bad_old_mesh': data['old_fluid_points'][0][0] += 1e-8
+            if name == 'sequence_bad_old_momentum': data['old_fluid_momentum_residual'][0][0] += 1e-8
+            if name == 'sequence_wrong_time': data['solid_time'] += dt
+            if name == 'sequence_wrong_mesh': data['solid_points'][1][0] += 0.1
+            if name == 'sequence_wrong_previous_step': data['step_index'], data['solid_time'] = 3, 3*dt
+            path = directory / (name+'.json')
+            path.write_text(json.dumps(data))
+            command = [sys.executable, str(auditor), str(path), str(directory/(name+'-audit.json'))]
+            if name != 'sequence_missing_previous': command += ['--previous', str(previous_path)]
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+            expected = name == 'sequence_valid'
+            if (result.returncode == 0) != expected:
+                raise RuntimeError(name + ': unexpected audit result: ' + result.stderr)
+            print(name + (' accepted' if expected else ' rejected'))
 
 
 if __name__ == '__main__':
