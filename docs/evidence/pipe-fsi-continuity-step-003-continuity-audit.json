@@ -1,0 +1,19 @@
+{
+  "absolute_tolerance": 1e-10,
+  "checks_passed": true,
+  "failed_row_count": 0,
+  "fixed_wall": false,
+  "fluid_sha256": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+  "maximum_row_limit_ratio": 0.07219919139756442,
+  "maximum_weak_divergence": 1.6838119440421018e-11,
+  "pressure_rows_checked": 8509,
+  "relative_tolerance": 1e-07,
+  "schema": "heart-pipe-fsi-continuity-audit-v1",
+  "scope": "Analytic P2/P1 weak continuity on every pressure row with a termwise assembled scale; not momentum, coupled convergence, cross-solver or clinical validation.",
+  "tags_sha256": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+  "trace_sha256": "71d42ad9fe9227aa45a1808af4446eb96f376f6433936e499e4941c6f5f6198a",
+  "worst_pressure_node": 2847,
+  "worst_row_limit": 1.0072242250310349e-10,
+  "worst_row_residual": -7.272077460327919e-12,
+  "worst_row_scale": 7.224225031034834e-06
+}

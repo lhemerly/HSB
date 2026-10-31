@@ -1,0 +1,31 @@
+{
+  "artifacts": {
+    "pipe-fsi-continuity-step-003-continuity-audit.json": "567661c991fb592b94f8b00db7898c8ab8064ea94a69b80d52da496b152f9243",
+    "pipe-fsi-continuity-step-003-flux-audit.json": "874eba5797f0ed28f178f76ddfac5ba9db14c0c58f43d38b7b1b08ed326daa97",
+    "pipe-fsi-continuity-step-003-momentum-audit.json": "c18e8bf8511aa7f65ef25b5c56800f4d5c562eb0226fb075eb8cd0297e602cbb",
+    "pipe-fsi-continuity-step-003-solid-audit.json": "e3fa61f0209a9ae2d2f12a093567782dde3631b6d2fa6763e75f614a22a32e8e",
+    "pipe-fsi-continuity-step-003-trace.json.gz": "11ee777a454f74f5ca6dc20191b781093cbd1b99702c03c7fbeaee6e04dcf1d1"
+  },
+  "continuity_failed_rows": 0,
+  "continuity_maximum_row_limit_ratio": 0.07219919139756442,
+  "continuity_rows_checked": 8509,
+  "displacement_residual": 8.747645684529202e-10,
+  "independent_boundary_flux": "passed",
+  "independent_displacement_limit": 1e-09,
+  "independent_momentum": "passed using recorded mesh velocities",
+  "independent_solid_interface_displacement": "passed",
+  "independent_weak_continuity": "passed",
+  "limitations": [
+    "three of five steps audited",
+    "physical units unverified",
+    "no matched upstream execution or cross-solver comparison",
+    "no spatial or temporal refinement",
+    "no clinical validation"
+  ],
+  "previous_trace_sha256": "d5c1e4141a35e7031d004f528e2dfac49be6b6798f6f4aa6c17cc6b71139c6f6",
+  "schema": "heart-pipe-fsi-continuity-step-result-v1",
+  "solver_status": "accepted at iteration 39",
+  "source_commit": "f4d7c3e17c0980ed47157b0b141a660d89acc670",
+  "step": 3,
+  "trace_sha256": "71d42ad9fe9227aa45a1808af4446eb96f376f6433936e499e4941c6f5f6198a"
+}
