@@ -201,6 +201,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if !(8..=128).contains(&vessel_cells) {
         return Err("vessel cells must be in 8..=128".into());
     }
+    let grid_n = std::env::var("HEART_ACTIVE_CYCLE_GRID_N")
+        .ok()
+        .map(|s| s.parse::<usize>())
+        .transpose()?
+        .unwrap_or(1);
+    if !(1..=2).contains(&grid_n) {
+        return Err("active cycle grid n must be in 1..=2".into());
+    }
     let dense_fallback_dimension = std::env::var("HEART_ACTIVE_CYCLE_DENSE_FALLBACK_DIMENSION")
         .ok()
         .map(|s| s.parse::<usize>())
@@ -219,8 +227,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     };
     let run_steps = steps;
     let dt = 0.008 / steps as f64;
-    let fluid = scaled(&grid(1, 0., 1.), 0.001);
-    let solid = scaled(&grid(1, -1., 1.), 0.001);
+    let fluid = scaled(&grid(grid_n, 0., 1.), 0.001);
+    let solid = scaled(&grid(grid_n, -1., 1.), 0.001);
     let ff = patch(&fluid);
     let sf = patch(&solid);
     let mut mapping = Vec::new();
@@ -458,7 +466,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "reference_pressure_pa":0.1,"stiffness_pa":100.,"density_kg_m3":1060.,"viscosity_pa_s":0.004,
             "resistance_pa_s_m3":1e10,"cfl":0.5,"root_pressure_tolerance_pa":1e-6,
             "initial_cells":circuit.network().segments()[0].vessel().cells().map(|c|json!([c.area.value,c.flow.value])).collect::<Vec<_>>()});
-    let mut output = json!({"schema":"active-matching-cycle-synthetic-v1","scope":"synthetic prescribed 3D fiber and 0D activation; not a physiological or anatomical heart","peak_active_tension_pa":0.5,"maximum_dense_fallback_dimension":dense_fallback_dimension,
+    let mut output = json!({"schema":"active-matching-cycle-synthetic-v1","scope":"synthetic prescribed 3D fiber and 0D activation; not a physiological or anatomical heart","peak_active_tension_pa":0.5,"grid_n":grid_n,"maximum_dense_fallback_dimension":dense_fallback_dimension,
         "steps":steps,"period_s":0.008,"network_maximum_step_s":0.0001,"network_effective_circuit_maximum_step_s":circuit.maximum_circuit_step_seconds(),"fsi_displacement_tolerance_m":displacement_tolerance,"initial_circuit_volume_m3":initial_volumes.0,
         "initial_fluid_volume_m3":initial_volumes.1,"initial_compartment_volumes_m3":circuit.volumes_m3(),
         "initial_compartment_pressures_pa":pressure.iter().map(|p|p.value).collect::<Vec<_>>(),
