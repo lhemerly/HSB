@@ -11,12 +11,18 @@ network work uses the shared bounded runner. An error or cancellation does not
 commit the old states; `HyperelasticTrial::commit` returns the accepted FSI
 and circulation states together.
 
-The API is a single-step matching-interface path. A caller can bind the
-returned endpoint fluid model and supply the accepted solid, circulation and
-face pressures for another step. It supports the finite-strain FSI step's
-backward-Euler and midpoint modes, and inherits its coupling-iteration and
-material limits. Finite-strain mortar, objective-interface history, managed
-multistep runs and checkpoint integration remain open. This research path is
+The single-step API supports the finite-strain FSI step's backward-Euler
+and midpoint modes and inherits its coupling-iteration and material limits.
+The matching-interface `run_hyperelastic` and `continue_hyperelastic_run`
+APIs advance prescribed steps with an aggregate solver-work budget and a
+cumulative fluid-plus-circulation volume limit. Continuation retains the
+original limits and baseline, and rejects changes to the interface, ports or
+source profile. Observed variants return one caller-defined observation for
+each accepted endpoint. A failed run or continuation leaves its supplied
+initial state unchanged, although external observer side effects cannot be
+undone. Failed external retries are not charged; callers must bound them
+separately. Finite-strain mortar, objective-interface history, budgeted retry
+reservations and checkpoint integration remain open. This research path is
 not a patient-specific or clinically validated circulation model.
 
 The focused integration test uses a small synthetic coupled mesh and closed
@@ -24,7 +30,10 @@ network. It exercises pressure and volume matching, two successive steps,
 unchanged old states, cancellation, pressure-history mismatch and work
 admission. It separately replays the accepted finite-strain FSI step and the
 circulation with its recorded source waveform. The same test exercises a
-midpoint FSI step with a constant source. These checks do not establish
+midpoint FSI step with a constant source. It compares a managed run and
+continuation against the separately advanced endpoint, checks accumulated
+work and volume, rejects a changed source profile and a step-limit overrun,
+and checks rollback after a later invalid step. These checks do not establish
 anatomical accuracy, timestep or mesh convergence, external-solver agreement,
 or clinical validity.
 

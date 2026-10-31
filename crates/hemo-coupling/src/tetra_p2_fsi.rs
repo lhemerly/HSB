@@ -33,7 +33,8 @@ use crate::{
 
 // Internal abstraction lets both solid models use the same FSI iteration,
 // geometry, load, work, and acceptance checks. Public legacy checkpoint and
-// circulation types remain bound to the original small-strain state.
+// circulation types remain bound to the original small-strain state; separate
+// matching-interface circulation APIs accept the finite-strain state.
 /// Structural trial diagnostics before the energy-acceptance decision.
 /// This observation does not expose or commit the candidate state.
 #[derive(Debug, Clone, Copy)]
@@ -864,9 +865,9 @@ impl<'body, 'mesh> From<RawStep<dynamics::State<'body, 'mesh>>> for Step<'body, 
 }
 
 /// A matching-interface FSI step with a finite-strain structural state.
-/// This standalone result is not supported by the circulation or checkpoint
-/// paths. Fluid endpoint model binding enforces the same identity checks as
-/// the original small-strain result.
+/// A separate matching-interface circulation path accepts this result.
+/// Checkpoint paths remain limited to the original small-strain state. Fluid
+/// endpoint model binding enforces the same identity checks as the original.
 pub struct HyperelasticStep<'body, 'mesh> {
     raw: RawStep<finite_dynamics::State<'body, 'mesh>>,
 }
@@ -1345,8 +1346,9 @@ pub fn trial_step<'body, 'mesh>(
 
 /// Run the same bounded matching-interface FSI iteration with finite-strain
 /// structural dynamics. The old force must equal the old fluid interface load
-/// plus the supplied old external load. The result is standalone and is not
-/// wired to circulation, objective mortar, or checkpointing.
+/// plus the supplied old external load. A separate matching-interface
+/// circulation path uses this step; objective mortar and checkpointing remain
+/// unsupported for finite strain.
 pub fn trial_hyperelastic_step<'body, 'mesh>(
     interface: &SurfaceMotion<'_>,
     old_fluid: &tetra_p2::State<'_, '_>,

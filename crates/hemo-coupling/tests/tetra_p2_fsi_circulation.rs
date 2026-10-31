@@ -378,6 +378,160 @@ fn finite_strain_matching_fsi_circulation_advances_transactionally() {
     assert!((next.fsi().solid().time_s() - 2. * inputs.dt_s).abs() < 1e-15);
     assert!((next.circulation().time_seconds() - 2. * inputs.dt_s).abs() < 1e-15);
     assert!(next.total_volume_change_m3.abs() <= options.coupling.volume_tolerance_m3);
+
+    let run_budget = RunBudget {
+        maximum_steps: 2,
+        maximum_fsi_evaluations: 32,
+        maximum_network_evaluations: 32,
+        maximum_network_steps: 20000,
+        maximum_network_attempts: 40000,
+        maximum_sparse_work: 1_000_000_000_000,
+        maximum_structural_cell_applications: 40_000_000_000,
+        maximum_harmonic_cell_applications: 20_000_000_000,
+        maximum_jacobian_subintervals: 1_000_000_000,
+        maximum_cumulative_volume_error_m3: 2e-18,
+    };
+    let (one, observations) = tetra_p2_fsi_circulation::run_hyperelastic_observed(
+        old,
+        &[inputs],
+        &options,
+        budget,
+        run_budget,
+        |fsi, circuit, step| {
+            assert_eq!(fsi.solid().time_s(), circuit.time_seconds());
+            Ok((step.time_s, circuit.volumes_m3().to_vec()))
+        },
+        || false,
+    )
+    .unwrap();
+    assert_eq!(observations.len(), 1);
+    assert_eq!(observations[0].0, inputs.dt_s);
+    assert_eq!(one.steps().len(), 1);
+    let one_usage = one.usage();
+    assert!(one_usage.fsi_evaluations > 1);
+    assert_eq!(one_usage.network_evaluations, one_usage.fsi_evaluations);
+    let (continued, observations) = tetra_p2_fsi_circulation::continue_hyperelastic_run_observed(
+        &one,
+        &interface,
+        &[inputs],
+        &options,
+        budget,
+        |_, _, record| Ok(record.time_s),
+        || false,
+    )
+    .unwrap();
+    assert_eq!(observations, vec![2. * inputs.dt_s]);
+    assert_eq!(continued.steps().len(), 2);
+    assert_eq!(continued.initial_volumes_m3(), one.initial_volumes_m3());
+    assert_eq!(
+        continued.usage().fsi_evaluations,
+        continued
+            .steps()
+            .iter()
+            .map(|step| step.fsi_evaluations)
+            .sum::<usize>()
+    );
+    assert!(continued.usage().fsi_evaluations > one_usage.fsi_evaluations);
+    assert!(
+        continued
+            .steps()
+            .iter()
+            .all(|step| step.cumulative_volume_change_m3.abs()
+                <= run_budget.maximum_cumulative_volume_error_m3)
+    );
+    assert!(
+        continued
+            .fsi()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(next.fsi().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-12)
+    );
+    assert!(
+        continued
+            .circulation()
+            .volumes_m3()
+            .iter()
+            .zip(next.circulation().volumes_m3())
+            .all(|(a, b)| (a - b).abs() < 1e-16)
+    );
+    let combined = tetra_p2_fsi_circulation::run_hyperelastic(
+        old,
+        &[inputs, inputs],
+        &options,
+        budget,
+        run_budget,
+        || false,
+    )
+    .unwrap();
+    assert_eq!(combined.steps().len(), 2);
+    assert_eq!(combined.usage(), continued.usage());
+    assert!(
+        combined
+            .fsi()
+            .velocity_m_s()
+            .iter()
+            .flatten()
+            .zip(continued.fsi().velocity_m_s().iter().flatten())
+            .all(|(a, b)| (a - b).abs() < 1e-12)
+    );
+    assert!(
+        combined
+            .circulation()
+            .volumes_m3()
+            .iter()
+            .zip(continued.circulation().volumes_m3())
+            .all(|(a, b)| (a - b).abs() < 1e-16)
+    );
+    assert!(matches!(
+        tetra_p2_fsi_circulation::continue_hyperelastic_run(
+            &continued,
+            &interface,
+            &[inputs],
+            &options,
+            budget,
+            || false
+        ),
+        Err(Error::ResourceLimit("FSI circulation run steps"))
+    ));
+    let different_profile = Options {
+        source_profile: SourceProfile::Constant,
+        ..options.clone()
+    };
+    assert!(matches!(
+        tetra_p2_fsi_circulation::continue_hyperelastic_run(
+            &one,
+            &interface,
+            &[inputs],
+            &different_profile,
+            budget,
+            || false
+        ),
+        Err(Error::InvalidInput(
+            "FSI circulation continuation definition"
+        ))
+    ));
+    let invalid_second = Inputs {
+        dt_s: -1.,
+        ..inputs
+    };
+    assert!(
+        tetra_p2_fsi_circulation::run_hyperelastic(
+            old,
+            &[inputs, invalid_second],
+            &options,
+            budget,
+            run_budget,
+            || false
+        )
+        .is_err()
+    );
+    assert_eq!(old_fluid.time_s(), 0.);
+    assert_eq!(old_solid.time_s(), 0.);
+    assert_eq!(circulation.volumes_m3(), initial_volumes);
+    assert_eq!(one.steps().len(), 1);
+    assert_eq!(one.usage(), one_usage);
 }
 
 #[derive(Clone)]

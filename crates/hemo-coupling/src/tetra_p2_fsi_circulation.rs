@@ -6,6 +6,7 @@
 //! optionally as a constant average. Neither determines the true waveform.
 pub mod checkpoint;
 mod hyperelastic;
+mod hyperelastic_run;
 mod midpoint_run;
 mod objective_run;
 use hemo_core::{Error, Result};
@@ -14,6 +15,10 @@ use hemo_mechanics::dynamics;
 use hemo_solver_1d::network::{AdvanceBudget, NetworkAdvance};
 use hemo_solver_3d::tetra_p2::{self, Mode};
 pub use hyperelastic::{HyperelasticOld, HyperelasticTrial, trial_hyperelastic};
+pub use hyperelastic_run::{
+    HyperelasticRun, continue_hyperelastic_run, continue_hyperelastic_run_observed,
+    run_hyperelastic, run_hyperelastic_observed,
+};
 pub use midpoint_run::{
     ObjectiveMidpointContinuationAttempt, ObjectiveMidpointContinuationObserved,
     ObjectiveMidpointRun, attempt_continue_objective_midpoint,
