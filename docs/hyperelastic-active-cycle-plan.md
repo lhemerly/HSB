@@ -34,3 +34,30 @@ prefix, retain and audit that prefix using the finite-strain auditor with the
 `.partial.jsonl` path; this does not constitute completion. No tolerance will
 be loosened after observing a result. Even a pass will not establish mesh/time
 convergence, periodic steady state, physiological accuracy or clinical validity.
+
+## Observed result
+
+The predeclared run used source commit `918a432fdcfce58298bdd62fb2a2434f73ba108c`;
+the [frozen record](evidence/hyperelastic-active-cycle-predeclared.json)
+includes the release executable hash and parameters. Before execution, 1,000
+Rust, Cargo and audit files matched their committed Git blobs. The solver
+completed 32 steps, with 128 FSI probes. Both the independent
+[finite-strain/flow audit](evidence/hyperelastic-active-cycle-audit.json) and
+[0D/1D discrete replay](evidence/hyperelastic-active-cycle-network-audit.json)
+passed. The largest reconstructed free solid residual was `2.47e-16 N`,
+largest 3D momentum reassembly error was `1.28e-22 N`, and largest reconstructed
+total volume deviation was `1.66e-24 m³`. These numbers measure the stated
+discrete checks on this fixture, not physical accuracy.
+
+The [compressed trace](evidence/hyperelastic-active-cycle-trace.json.gz) and
+[partial event stream](evidence/hyperelastic-active-cycle-partial.jsonl.gz)
+were checked for gzip integrity, raw SHA-256 and matching accepted states.
+The raw trace SHA-256 is
+`a8427111787c20a3f29556959d97377e38c094b9aa4666d4bf6f2596cdd93fad`.
+The finite-strain audit accepted the original and rejected altered force,
+displacement, fluid velocity, port volume, pressure and total volume in
+[guard tests](evidence/hyperelastic-active-cycle-audit-guards.txt). The
+[network replay guards](evidence/hyperelastic-active-cycle-network-guards.json)
+rejected altered area, flow, volume and substep duration. The comparison with
+an external suite, spatial and time refinement, and convergence across
+repeated cycles remain open.

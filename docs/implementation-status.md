@@ -7,7 +7,7 @@ Status: **implemented** = code and focused tests exist; **partial** = some requi
 The finite-strain path now has a bounded [hydrostatic initializer](hyperelastic-hydrostatic.md)
 for matching and nonmatching interfaces. It has synthetic equilibrium tests
 and an independent solid-only reassembly. An accelerated [activated-cycle
-protocol](hyperelastic-active-cycle-plan.md) is specified but not yet accepted;
+run](hyperelastic-active-cycle-plan.md#observed-result) passed scoped discrete audits;
 the initializer does not establish clinical accuracy or a stress-free patient
 reference geometry.
 

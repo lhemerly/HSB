@@ -1,0 +1,7 @@
+valid: accepted
+force: rejected
+displacement: rejected
+velocity: rejected
+port: rejected
+pressure: rejected
+volume: rejected
