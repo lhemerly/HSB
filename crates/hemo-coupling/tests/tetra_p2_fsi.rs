@@ -108,6 +108,250 @@ fn mappings(fluid: &TetrahedralMesh, solid: &TetrahedralMesh) -> Vec<FaceMapping
 }
 
 #[test]
+fn finite_strain_matching_fsi_advances_and_rejects_invalid_history() {
+    use hemo_mechanics::hyperelastic::{
+        Material as FiniteMaterial, dynamics::DynamicBody as FiniteBody,
+    };
+    fn snapshot(
+        step: &tetra_p2_fsi::HyperelasticStep<'_, '_>,
+        endpoint_residual: &[[f64; 3]],
+    ) -> serde_json::Value {
+        let solid = step.solid();
+        let d = step.diagnostics();
+        serde_json::json!({"time_s":solid.time_s(), "displacement_m":solid.displacement_m(),
+            "velocity_m_s":solid.velocity_m_s(), "acceleration_m_s2":solid.acceleration_m_s2(),
+            "force_n":solid.force_n(), "kinetic_energy_j":solid.kinetic_energy_j(), "strain_energy_j":solid.strain_energy_j(),
+            "fluid_velocity_m_s":step.velocity_m_s(), "fluid_pressure_pa":step.pressure_pa(),
+            "fluid_stage_momentum_residual_n":step.stage_momentum_residual_n(), "fluid_endpoint_momentum_residual_n":endpoint_residual,
+            "fsi_iterations":d.iterations, "displacement_residual_m":d.displacement_residual_m,
+            "old_force_residual_n":d.old_force_residual_n, "solid_energy_residual_j":d.solid_energy_residual_j,
+            "interface_power_residual_w":d.interface_power_residual_w, "energy_balance_residual_j":d.energy.balance_residual_j,
+            "minimum_mesh_jacobian_ratio":d.minimum_mesh_jacobian_ratio})
+    }
+    let fluid = grid(2, 0., 1.);
+    let solid = grid(1, 1., 0.5);
+    let mapping = mappings(&fluid, &solid);
+    let interface = SurfaceMotion::new(&fluid, &solid, &mapping, 1e-7, 0.99, || false).unwrap();
+    let fixed: Vec<_> = solid
+        .vertices_m()
+        .iter()
+        .enumerate()
+        .filter(|(_, p)| p.z == 1.5)
+        .flat_map(|(vertex, _)| (0..3).map(move |axis| FixedDof { vertex, axis }))
+        .collect();
+    let body = FiniteBody::new(
+        &solid,
+        FiniteMaterial {
+            young_modulus_pa: 1000.,
+            poisson_ratio: 0.3,
+        },
+        1000.,
+        &fixed,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let zeros = vec![[0.; 3]; solid.vertices_m().len()];
+    let old_solid = body
+        .initial_state(&zeros, &zeros, &zeros, || false)
+        .unwrap();
+    let ports: Vec<_> = fluid
+        .boundary_faces()
+        .iter()
+        .enumerate()
+        .filter_map(|(i, f)| {
+            [0., 1.]
+                .into_iter()
+                .any(|x| {
+                    f.vertices()
+                        .iter()
+                        .all(|&v| fluid.vertices_m()[v as usize].x == x)
+                })
+                .then_some(i)
+        })
+        .collect();
+    let model = Model::new(
+        &fluid,
+        0,
+        FluidOptions {
+            density_kg_m3: 1.,
+            dynamic_viscosity_pa_s: 0.1,
+            absolute_boundary_flux_tolerance_m3_s: 1e-10,
+            ..Default::default()
+        },
+        || false,
+    )
+    .unwrap()
+    .with_traction_faces(&ports, || false)
+    .unwrap();
+    let old_velocity = vec![[0.; 3]; model.nodes_m().len()];
+    let old_fluid = model
+        .initialize_with_momentum_residual(
+            &old_velocity,
+            &vec![0.; fluid.vertices_m().len()],
+            &old_velocity,
+            0.,
+        )
+        .unwrap();
+    let other = vec![[0.; 3]; fluid.vertices_m().len()];
+    let body_force = vec![[0.; 3]; model.nodes_m().len()];
+    let pressure = vec![0.2; ports.len()];
+    let zero_pressure = vec![0.; ports.len()];
+    let options = Options {
+        maximum_iterations: 30,
+        relaxation: 0.7,
+        absolute_displacement_tolerance_m: 1e-11,
+        maximum_sparse_work: 31_000_000_000,
+        absolute_energy_balance_tolerance_j: 1e-10,
+        relative_energy_balance_tolerance: 1e-4,
+        structural_acceptance: hemo_mechanics::dynamics::Acceptance {
+            relative_energy_residual: 1e-4,
+            absolute_energy_residual_j: 1e-10,
+        },
+        ..Default::default()
+    };
+    let inputs = || Inputs {
+        fluid_mode: Mode::Stokes,
+        other_fluid_increment_m: &other,
+        fluid_body_force_n_m3: &body_force,
+        port_pressure_pa: &pressure,
+        old_port_pressure_pa: None,
+        port_traction_offsets: None,
+        old_external_solid_force_n: &zeros,
+        new_external_solid_force_n: &zeros,
+    };
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            options,
+            || true
+        ),
+        Err(Error::Cancelled)
+    ));
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            inputs(),
+            Options {
+                maximum_structural_cell_applications: 1,
+                ..options
+            },
+            || false
+        ),
+        Err(Error::ResourceLimit("FSI admitted work"))
+    ));
+    let mut bad_force = zeros.clone();
+    bad_force[0][0] = 1.;
+    let inconsistent = body
+        .initial_state(&zeros, &zeros, &bad_force, || false)
+        .unwrap();
+    assert!(matches!(
+        tetra_p2_fsi::trial_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &inconsistent,
+            0.01,
+            inputs(),
+            options,
+            || false
+        ),
+        Err(Error::InvalidInput("FSI inconsistent old structural force"))
+    ));
+    let trace_path = std::env::var_os("HEART_HYPERELASTIC_FSI_TRACE");
+    let mut trace_runs = Vec::new();
+    for scheme in [TimeScheme::BackwardEuler, TimeScheme::Midpoint] {
+        let mut first_input = inputs();
+        first_input.old_port_pressure_pa =
+            (scheme == TimeScheme::Midpoint).then_some(zero_pressure.as_slice());
+        let step = tetra_p2_fsi::trial_hyperelastic_step(
+            &interface,
+            &old_fluid,
+            &old_solid,
+            0.01,
+            first_input,
+            Options {
+                time_scheme: scheme,
+                ..options
+            },
+            || false,
+        )
+        .unwrap();
+        assert!((step.solid().time_s() - 0.01).abs() < 1e-15);
+        assert!(
+            step.solid()
+                .displacement_m()
+                .iter()
+                .flatten()
+                .any(|v| v.abs() > 1e-12)
+        );
+        assert!(step.diagnostics().energy.balance_residual_j.is_finite());
+        assert!(step.bind_fluid(&model).is_err());
+        let next_model = step.endpoint_model(|| false).unwrap();
+        let next_fluid = step.bind_fluid(&next_model).unwrap();
+        let mut next_input = inputs();
+        next_input.old_port_pressure_pa =
+            (scheme == TimeScheme::Midpoint).then_some(step.endpoint_port_pressure_pa());
+        let next = tetra_p2_fsi::trial_hyperelastic_step(
+            &interface,
+            &next_fluid,
+            step.solid(),
+            0.01,
+            next_input,
+            Options {
+                time_scheme: scheme,
+                ..options
+            },
+            || false,
+        )
+        .unwrap();
+        assert!((next.solid().time_s() - 0.02).abs() < 1e-15);
+        if trace_path.is_some() {
+            let next_endpoint_model = next.endpoint_model(|| false).unwrap();
+            let next_endpoint_fluid = next.bind_fluid(&next_endpoint_model).unwrap();
+            trace_runs.push(serde_json::json!({
+                "scheme":if scheme == TimeScheme::Midpoint { "midpoint" } else { "backward_euler" },
+                "steps":[snapshot(&step, next_fluid.momentum_residual_n().unwrap()),
+                         snapshot(&next, next_endpoint_fluid.momentum_residual_n().unwrap())]
+            }));
+        }
+    }
+    assert_eq!(old_solid.time_s(), 0.);
+    assert_eq!(old_fluid.time_s(), 0.);
+    if let Some(path) = trace_path {
+        let interface_faces: Vec<_> = mapping
+            .iter()
+            .map(|entry| {
+                serde_json::json!({
+                    "fluid_nodes":model.boundary_face_velocity_nodes(entry.fluid_face).unwrap(),
+                    "solid_vertices":solid.boundary_faces()[entry.structural_face].vertices(),
+                    "weights":entry.structural_weights_at_fluid_vertices,
+                })
+            })
+            .collect();
+        let points: Vec<_> = solid.vertices_m().iter().map(|p| [p.x, p.y, p.z]).collect();
+        let fixed_dofs: Vec<_> = fixed.iter().map(|d| [d.vertex, d.axis]).collect();
+        let trace = serde_json::json!({"schema":"heart-hyperelastic-matching-fsi-v1", "completed":true,
+            "dt_s":0.01, "young_modulus_pa":1000.0, "poisson_ratio":0.3, "density_kg_m3":1000.0,
+            "fluid_nodes":model.nodes_m().len(), "solid_points":points, "solid_cells":solid.cells(),
+            "lumped_mass_kg":body.lumped_mass_kg(), "fixed_dofs":fixed_dofs,
+            "interface_faces":interface_faces, "runs":trace_runs});
+        let out = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .unwrap();
+        serde_json::to_writer(out, &trace).unwrap();
+    }
+}
+
+#[test]
 fn pressure_driven_two_way_steps_restart_and_reject_inconsistent_history() {
     let fluid = grid(2, 0., 1.);
     let solid = grid(1, 1., 0.5);

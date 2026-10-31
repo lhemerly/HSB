@@ -1,4 +1,4 @@
-//! Experimental partitioned P2 ALE flow and small-strain dynamic structure.
+//! Experimental partitioned P2 ALE flow and dynamic structure.
 //!
 //! A step evaluates every candidate from the same old states. Fluid boundary
 //! follows a quadratic path whose initial velocity and endpoint displacement
@@ -14,6 +14,7 @@ use hemo_geom::{
     volume::{TetrahedralMesh, VolumeLimits},
 };
 use hemo_mechanics::dynamics::{self, Acceptance};
+use hemo_mechanics::hyperelastic::dynamics as finite_dynamics;
 use hemo_solver_3d::{
     tetra_ale::{Kinematics, Limits as AleLimits},
     tetra_harmonic,
@@ -27,6 +28,107 @@ use crate::{
         ObjectiveMidpointStep, ObjectiveMortar, ObjectiveStep, ObjectiveStepOptions,
     },
 };
+
+// Internal abstraction lets both solid models use the same FSI iteration,
+// geometry, load, work, and acceptance checks. Public legacy checkpoint and
+// circulation types remain bound to the original small-strain state.
+trait CoupledSolid: Clone {
+    fn mesh(&self) -> &TetrahedralMesh;
+    fn maximum_step_cell_applications(&self) -> usize;
+    fn time_s(&self) -> f64;
+    fn displacement_m(&self) -> &[[f64; 3]];
+    fn velocity_m_s(&self) -> &[[f64; 3]];
+    fn force_n(&self) -> &[[f64; 3]];
+    fn kinetic_energy_j(&self) -> f64;
+    fn strain_energy_j(&self) -> f64;
+    fn advance(
+        &self,
+        dt: f64,
+        force: &[[f64; 3]],
+        acceptance: Acceptance,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<(Self, f64)>;
+}
+
+impl CoupledSolid for dynamics::State<'_, '_> {
+    fn mesh(&self) -> &TetrahedralMesh {
+        self.body().mesh()
+    }
+    fn maximum_step_cell_applications(&self) -> usize {
+        self.body().maximum_step_cell_applications()
+    }
+    fn time_s(&self) -> f64 {
+        self.time_s()
+    }
+    fn displacement_m(&self) -> &[[f64; 3]] {
+        self.displacement_m()
+    }
+    fn velocity_m_s(&self) -> &[[f64; 3]] {
+        self.velocity_m_s()
+    }
+    fn force_n(&self) -> &[[f64; 3]] {
+        self.force_n()
+    }
+    fn kinetic_energy_j(&self) -> f64 {
+        self.kinetic_energy_j()
+    }
+    fn strain_energy_j(&self) -> f64 {
+        self.strain_energy_j()
+    }
+    fn advance(
+        &self,
+        dt: f64,
+        force: &[[f64; 3]],
+        acceptance: Acceptance,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<(Self, f64)> {
+        let trial = self.trial_step(dt, force, cancelled)?;
+        let energy = trial.diagnostics().energy_residual_j;
+        Ok((trial.commit(acceptance)?, energy))
+    }
+}
+
+impl CoupledSolid for finite_dynamics::State<'_, '_> {
+    fn mesh(&self) -> &TetrahedralMesh {
+        self.body().mesh()
+    }
+    fn maximum_step_cell_applications(&self) -> usize {
+        self.body().maximum_step_cell_applications()
+    }
+    fn time_s(&self) -> f64 {
+        self.time_s()
+    }
+    fn displacement_m(&self) -> &[[f64; 3]] {
+        self.displacement_m()
+    }
+    fn velocity_m_s(&self) -> &[[f64; 3]] {
+        self.velocity_m_s()
+    }
+    fn force_n(&self) -> &[[f64; 3]] {
+        self.force_n()
+    }
+    fn kinetic_energy_j(&self) -> f64 {
+        self.kinetic_energy_j()
+    }
+    fn strain_energy_j(&self) -> f64 {
+        self.strain_energy_j()
+    }
+    fn advance(
+        &self,
+        dt: f64,
+        force: &[[f64; 3]],
+        acceptance: Acceptance,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<(Self, f64)> {
+        let trial = self.trial_step(dt, force, cancelled)?;
+        let energy = trial.diagnostics().energy_residual_j;
+        let acceptance = finite_dynamics::Acceptance {
+            relative_energy_residual: acceptance.relative_energy_residual,
+            absolute_energy_residual_j: acceptance.absolute_energy_residual_j,
+        };
+        Ok((trial.commit(acceptance)?, energy))
+    }
+}
 
 /// Additional limits for a mortar-backed standalone FSI trial. Geometry is
 /// checked at the old, candidate and accepted configurations. The work limit
@@ -645,6 +747,135 @@ pub struct Step<'body, 'mesh> {
     pub diagnostics: Diagnostics,
 }
 
+struct RawStep<S> {
+    endpoint: TetrahedralMesh,
+    solid: S,
+    velocity: Vec<[f64; 3]>,
+    pressure: Vec<f64>,
+    momentum_residual_n: Vec<[f64; 3]>,
+    stage_velocity_m_s: Vec<[f64; 3]>,
+    stage_pressure_pa: Vec<f64>,
+    stage_momentum_residual_n: Vec<[f64; 3]>,
+    initial_mesh_velocity_m_s: Vec<[f64; 3]>,
+    endpoint_mesh_velocity_m_s: Vec<[f64; 3]>,
+    time_s: f64,
+    fluid_options: tetra_p2::Options,
+    gauge: usize,
+    traction_faces: Vec<usize>,
+    kinetic_pressure_faces: Vec<usize>,
+    endpoint_port_pressure_pa: Vec<f64>,
+    endpoint_port_traction_offsets_pa: Option<Vec<[[f64; 3]; 6]>>,
+    boundary_exchange: Vec<BoundaryExchange>,
+    diagnostics: Diagnostics,
+}
+
+impl<'body, 'mesh> From<RawStep<dynamics::State<'body, 'mesh>>> for Step<'body, 'mesh> {
+    fn from(raw: RawStep<dynamics::State<'body, 'mesh>>) -> Self {
+        Self {
+            endpoint: raw.endpoint,
+            solid: raw.solid,
+            velocity: raw.velocity,
+            pressure: raw.pressure,
+            momentum_residual_n: raw.momentum_residual_n,
+            stage_velocity_m_s: raw.stage_velocity_m_s,
+            stage_pressure_pa: raw.stage_pressure_pa,
+            stage_momentum_residual_n: raw.stage_momentum_residual_n,
+            initial_mesh_velocity_m_s: raw.initial_mesh_velocity_m_s,
+            endpoint_mesh_velocity_m_s: raw.endpoint_mesh_velocity_m_s,
+            time_s: raw.time_s,
+            fluid_options: raw.fluid_options,
+            gauge: raw.gauge,
+            traction_faces: raw.traction_faces,
+            kinetic_pressure_faces: raw.kinetic_pressure_faces,
+            endpoint_port_pressure_pa: raw.endpoint_port_pressure_pa,
+            endpoint_port_traction_offsets_pa: raw.endpoint_port_traction_offsets_pa,
+            boundary_exchange: raw.boundary_exchange,
+            diagnostics: raw.diagnostics,
+        }
+    }
+}
+
+/// A matching-interface FSI step with a finite-strain structural state.
+/// This standalone result is not supported by the circulation or checkpoint
+/// paths. Fluid endpoint model binding enforces the same identity checks as
+/// the original small-strain result.
+pub struct HyperelasticStep<'body, 'mesh> {
+    raw: RawStep<finite_dynamics::State<'body, 'mesh>>,
+}
+
+impl<'body, 'mesh> HyperelasticStep<'body, 'mesh> {
+    pub fn endpoint_mesh(&self) -> &TetrahedralMesh {
+        &self.raw.endpoint
+    }
+    pub fn solid(&self) -> &finite_dynamics::State<'body, 'mesh> {
+        &self.raw.solid
+    }
+    pub fn pressure_pa(&self) -> &[f64] {
+        &self.raw.pressure
+    }
+    pub fn velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.velocity
+    }
+    pub fn stage_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.stage_velocity_m_s
+    }
+    pub fn stage_pressure_pa(&self) -> &[f64] {
+        &self.raw.stage_pressure_pa
+    }
+    pub fn stage_momentum_residual_n(&self) -> &[[f64; 3]] {
+        &self.raw.stage_momentum_residual_n
+    }
+    pub fn initial_mesh_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.initial_mesh_velocity_m_s
+    }
+    pub fn endpoint_mesh_velocity_m_s(&self) -> &[[f64; 3]] {
+        &self.raw.endpoint_mesh_velocity_m_s
+    }
+    pub fn endpoint_port_pressure_pa(&self) -> &[f64] {
+        &self.raw.endpoint_port_pressure_pa
+    }
+    pub fn endpoint_port_traction_offsets_pa(&self) -> Option<&[[[f64; 3]; 6]]> {
+        self.raw.endpoint_port_traction_offsets_pa.as_deref()
+    }
+    pub fn boundary_exchange(&self) -> &[BoundaryExchange] {
+        &self.raw.boundary_exchange
+    }
+    pub fn diagnostics(&self) -> &Diagnostics {
+        &self.raw.diagnostics
+    }
+    pub fn endpoint_model(&self, cancelled: impl Fn() -> bool) -> Result<Model<'_>> {
+        let raw = &self.raw;
+        let model = Model::new(&raw.endpoint, raw.gauge, raw.fluid_options, &cancelled)?;
+        let model = if raw.traction_faces.is_empty() {
+            model
+        } else {
+            model.with_traction_faces(&raw.traction_faces, &cancelled)?
+        };
+        model.with_kinetic_pressure_faces(&raw.kinetic_pressure_faces, cancelled)
+    }
+    pub fn bind_fluid<'a, 'm>(&self, model: &'a Model<'m>) -> Result<tetra_p2::State<'a, 'm>> {
+        let raw = &self.raw;
+        if !ptr::eq(model.mesh(), &raw.endpoint)
+            || model.traction_faces() != raw.traction_faces
+            || model.kinetic_pressure_faces() != raw.kinetic_pressure_faces
+            || model.gauge_vertex() != raw.gauge
+            || model.density_kg_m3() != raw.fluid_options.density_kg_m3
+            || model.dynamic_viscosity_pa_s() != raw.fluid_options.dynamic_viscosity_pa_s
+            || model.options().viscous_form != raw.fluid_options.viscous_form
+        {
+            return Err(Error::InvalidInput(
+                "FSI endpoint model identity or physics",
+            ));
+        }
+        model.initialize_with_momentum_residual(
+            &raw.velocity,
+            &raw.pressure,
+            &raw.momentum_residual_n,
+            raw.time_s,
+        )
+    }
+}
+
 #[cfg(feature = "p2-fsi-circulation")]
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -994,6 +1225,35 @@ pub fn trial_step<'body, 'mesh>(
     .map(|(step, _)| step)
 }
 
+/// Run the same bounded matching-interface FSI iteration with finite-strain
+/// structural dynamics. The old force must equal the old fluid interface load
+/// plus the supplied old external load. The result is standalone and is not
+/// wired to circulation, objective mortar, or checkpointing.
+pub fn trial_hyperelastic_step<'body, 'mesh>(
+    interface: &SurfaceMotion<'_>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &finite_dynamics::State<'body, 'mesh>,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    cancelled: impl Fn() -> bool,
+) -> Result<HyperelasticStep<'body, 'mesh>> {
+    let (raw, history) = trial_with_interface_core(
+        FsiInterface::Matching(interface),
+        old_fluid,
+        old_solid,
+        dt,
+        inputs,
+        options,
+        None,
+        cancelled,
+    )?;
+    if history.is_some() {
+        return Err(Error::Numerical("unexpected matching FSI history"));
+    }
+    Ok(HyperelasticStep { raw })
+}
+
 /// Run a standalone FSI trial with a coplanar-reference mortar. The caller
 /// supplies a consistent old state and must choose gap, normal and work
 /// limits. Circulation has separate mortar trial, run and template-bound
@@ -1331,13 +1591,30 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
     dt: f64,
     inputs: Inputs<'_>,
     options: Options,
-    mut observe: Option<&mut IterationObserver<'_>>,
+    observe: Option<&mut IterationObserver<'_>>,
     cancelled: impl Fn() -> bool,
 ) -> Result<(Step<'body, 'mesh>, Option<ObjectiveResult<'i, 'm>>)> {
+    let (raw, history) = trial_with_interface_core(
+        interface, old_fluid, old_solid, dt, inputs, options, observe, cancelled,
+    )?;
+    Ok((raw.into(), history))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn trial_with_interface_core<'i, 'm, S: CoupledSolid>(
+    interface: FsiInterface<'i, '_, 'm>,
+    old_fluid: &tetra_p2::State<'_, '_>,
+    old_solid: &S,
+    dt: f64,
+    inputs: Inputs<'_>,
+    options: Options,
+    mut observe: Option<&mut IterationObserver<'_>>,
+    cancelled: impl Fn() -> bool,
+) -> Result<(RawStep<S>, Option<ObjectiveResult<'i, 'm>>)> {
     if cancelled() {
         return Err(Error::Cancelled);
     }
-    if !ptr::eq(old_solid.body().mesh(), interface.structural_reference()) {
+    if !ptr::eq(old_solid.mesh(), interface.structural_reference()) {
         return Err(Error::InvalidInput("FSI structural reference identity"));
     }
     if !dt.is_finite()
@@ -1434,7 +1711,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
         .checked_mul(solve_count as u64)
         .and_then(|x| x.checked_mul(options.maximum_iterations as u64))
         .ok_or(Error::ResourceLimit("FSI sparse work"))?;
-    let structural_bound = (old_solid.body().maximum_step_cell_applications() as u64)
+    let structural_bound = (old_solid.maximum_step_cell_applications() as u64)
         .checked_mul(options.maximum_iterations as u64)
         .ok_or(Error::ResourceLimit("FSI structural work"))?;
     let harmonic_bound = (options.harmonic.maximum_cell_applications as u64)
@@ -2126,9 +2403,8 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
             .map(|(a, b)| std::array::from_fn(|k| a[k] + b[k]))
             .collect();
         check_vectors(&total, solid_n)?;
-        let structural_trial = old_solid.trial_step(dt, &total, &cancelled)?;
-        let energy_residual = structural_trial.diagnostics().energy_residual_j;
-        let candidate = structural_trial.commit(options.structural_acceptance)?;
+        let (candidate, energy_residual) =
+            old_solid.advance(dt, &total, options.structural_acceptance, &cancelled)?;
         let mut residual = 0f64;
         for (a, b) in candidate.displacement_m().iter().zip(&guess) {
             for k in 0..3 {
@@ -2552,7 +2828,7 @@ fn trial_with_interface<'i, 'm, 'body, 'mesh>(
                 return Err(Error::Cancelled);
             }
             return Ok((
-                Step {
+                RawStep {
                     endpoint: motion.into_endpoint_mesh(),
                     solid: candidate,
                     velocity,

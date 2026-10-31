@@ -32,6 +32,7 @@ differences, tangent symmetry, assembled force/energy consistency, invalid
 inputs and a nonlinear static solve. A separate
 [pipe-geometry affine patch](svmultiphysics-solid-patch.md) passes both native
 and independent field reassembly checks. A separate [finite-strain dynamic
-state](hyperelastic-dynamics.md) supports bounded Newmark trials. It is **not
-yet wired into the existing FSI coupling**, which still uses the small-strain
-dynamic state. No patient-specific or clinical accuracy is claimed.
+state](hyperelastic-dynamics.md) supports bounded Newmark trials and a
+[standalone matching-interface FSI path](hyperelastic-matching-fsi.md).
+The objective-mortar, circulation and checkpoint paths still use the
+small-strain state. No patient-specific or clinical accuracy is claimed.

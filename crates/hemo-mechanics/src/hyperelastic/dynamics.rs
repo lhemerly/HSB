@@ -185,6 +185,18 @@ impl<'mesh> DynamicBody<'mesh> {
     pub fn mesh(&self) -> &TetrahedralMesh {
         self.mesh
     }
+    /// Conservative upper bound for one structural trial's cell applications.
+    /// Vector operations and the earlier body/initial-state construction are
+    /// excluded, as in the small-strain coupling work reservation.
+    pub fn maximum_step_cell_applications(&self) -> usize {
+        self.options
+            .maximum_linear_iterations
+            .saturating_add(self.options.maximum_backtracks)
+            .saturating_add(2)
+            .saturating_mul(self.options.maximum_newton_iterations)
+            .saturating_add(1)
+            .saturating_mul(self.mesh.cells().len())
+    }
     pub fn lumped_mass_kg(&self) -> &[f64] {
         &self.mass_kg
     }
