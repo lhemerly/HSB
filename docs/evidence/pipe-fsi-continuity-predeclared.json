@@ -1,0 +1,28 @@
+{
+  "acceptance": "all five accepted steps must pass independent solid/interface, final guess, state-link, flux, row-wise continuity and momentum audits",
+  "binary_sha256": "50ab53c8b548f6025e2497e64777774d8d94166631bf8ad4b857003266c71cd3",
+  "coupling_absolute_displacement": 1e-09,
+  "coupling_relative_displacement": 0.0,
+  "fluid_sparse_relative_tolerance": 1e-11,
+  "inputs_sha256": {
+    "fluid-boundary-tags.json": "0ff2fe8c17b28d1d0544c4c55b554f85d890d7edc7aabb1d844bb57f23ff5dd9",
+    "fluid.vtu": "96b6d92fa6fb82757c200c24f5419a3fcf485ea9ab457d684d0d92cdb37f405a",
+    "solid-boundary-tags.json": "c91c96728ab572d667a03e4f4d2b9b9d869d21a8b96fea4a9488ce2aac399e07",
+    "solid.vtu": "ae3716a13cd7362e93ab43cd586f846c95dbe1a74d88d3cc2919bb720cc5b63e"
+  },
+  "limitations": [
+    "physical units unverified",
+    "no upstream solver comparison",
+    "no mesh/time refinement",
+    "no clinical validation"
+  ],
+  "manifest_sha256": "a268fe1d40b100a5ebab3dc819515a1ac4e1d8888427e51144bd3093c78a2426",
+  "maximum_iterations": 80,
+  "schema": "heart-pipe-fsi-continuity-predeclared-v1",
+  "source_commit": "f4d7c3e17c0980ed47157b0b141a660d89acc670",
+  "source_tree": "7f340aba71a4bca35e9181eba1c67ba22754398a",
+  "steps": 5,
+  "timeout_seconds": 14400,
+  "weak_continuity_absolute": 1e-10,
+  "weak_continuity_relative": 1e-07
+}

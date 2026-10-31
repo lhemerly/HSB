@@ -41,6 +41,8 @@ OPENBLAS_NUM_THREADS=1 python3 scripts/compare_p2_weak_continuity.py \
   target/debug/examples/tetra_p2_continuity_probe /tmp/heart-continuity-comparison
 ```
 
-The full converted-pipe sequences were started before
-this option existed, so it is not enabled in those frozen runs. No additional
-pipe convergence, refinement or upstream-agreement result is implied.
+The earlier converted-pipe sequences were started before this option existed,
+so it is not enabled in those frozen runs. A separate
+[continuity-gated FSI sequence](pipe-fsi-continuity-plan.md) has started; no
+step has yet been accepted. No additional pipe convergence, refinement or
+upstream-agreement result is implied.
