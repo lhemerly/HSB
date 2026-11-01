@@ -1,0 +1,39 @@
+{
+  "implementation_sha256": {
+    "docs/evidence/svmultiphysics-build-source-manifest.json": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "docs/evidence/vtk-build-source-manifest.json": "4b1f826c566d1f8a1ccbfd76de6a330739ef8dc0a8ba0120a48d29177cb53bf3",
+    "scripts/build_svmultiphysics_pinned.py": "dfb65f844e7a27cce684064fc1bf269cc93eb1500a3b57ed3788f05b210b1c7e",
+    "scripts/test_verify_upstream_build_source.py": "980b84683576e18c96e607bdb9413800dc10296f0dd120cb6b929fedf0e2d8c1",
+    "scripts/verify_upstream_build_source.py": "3769ff7e2f4948da5941b12f58d2bbfff4d288c43658b52e20acb60a1b90a979"
+  },
+  "limitations": [
+    "Build/source identity is not benchmark or medical validation",
+    "Original image-based pipe field and TimeValue gates remain failed",
+    "OpenMPI and host BLAS/LAPACK source provenance is separate",
+    "Downloaded source and generated libraries remain local validation artifacts"
+  ],
+  "schema": "heart-svmultiphysics-source-build-preparation-v1",
+  "scope": "verified source selections, SDK installation and solver configuration; no new local benchmark claim",
+  "solver_build_status_at_checkpoint": "solver-build",
+  "solver_bytes_verified": 17770875,
+  "solver_configuration_exit_code": 0,
+  "solver_files_verified": 1097,
+  "solver_source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "verification": "all selected Git blob lengths/digests match; changed source and unlisted build-code copy controls pass",
+  "vtk_build": {
+    "build_exit_code": 0,
+    "build_seconds": 694.1880940640112,
+    "configuration": "required Common, FiltersGeometry and IOXML dependency closure; shared libraries; testing, wrapping, logging, remote modules and rendering disabled; sequential SMP; CMAKE_POLICY_VERSION_MINIMUM=3.5; VTK_GIT_DESCRIBE=v9.3.1",
+    "configuration_cache_sha256": "439fcf1b32488935a0a4a6deb41c1cc4883c6611b49d1ff424f8e877e59950fb",
+    "install_exit_code": 0,
+    "parallel_jobs": 3,
+    "release": "9.3.1",
+    "schema": "heart-vtk-source-build-v1",
+    "source_revision": "4f02ae83179c6a1542ac3c335c73dea976578c63",
+    "status": "installed",
+    "wall_seconds": 1800
+  },
+  "vtk_bytes_verified_after_build": 24679912,
+  "vtk_files_verified_after_build": 2321,
+  "vtk_source_revision": "4f02ae83179c6a1542ac3c335c73dea976578c63"
+}

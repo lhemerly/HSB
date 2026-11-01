@@ -23,7 +23,7 @@ Delivery checklist:
 - [x] Independently check cycle/balance arithmetic, artifact hashes and the numerical values embedded in the 1D plot.
 - [ ] Visually verify the new workbench and publish supported-platform binaries. Local execution is verified; a downloadable cross-platform release is not delivered.
 - [x] Execute the pinned external 3D FSI pipe through a [native Rust runner](docs/svmultiphysics-native-pipe.md), after correcting runtime relocation and home lookup.
-- [ ] Accept that 3D benchmark: stored-reference field tolerances fail and output time metadata is absent. A tighter-stopping control leaves the discrepancies essentially unchanged; a source-matched solver build is next.
+- [ ] Accept that 3D benchmark: the image-based run fails stored-reference field tolerances and lacks output time metadata. A tighter-stopping control leaves the discrepancies essentially unchanged. [Pinned solver/VTK sources and an offline build helper](docs/svmultiphysics-source-build.md) are now available; the local VTK SDK built successfully and the source-matched solver is compiling.
 - [ ] Simulate the admitted real MRI-derived mesh with justified boundary labels, tissue properties and loads; geometry admission alone is complete.
 - [ ] Complete matched patient imaging/measurement workflows, coupled heart physics and validation for each medical use.
 

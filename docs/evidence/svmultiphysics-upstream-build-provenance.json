@@ -1,0 +1,31 @@
+{
+  "schema": "heart-svmultiphysics-upstream-build-provenance-v1",
+  "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "image_build_run": 41143718595,
+  "image_build_job": 124363781988,
+  "published_image": "simvascular/solver@sha256:d75c28349b641332ba2a1f491d25206d0dd03317c1681788751e23920f608bd4",
+  "full_test_run": 41143718619,
+  "ubuntu_test_job": 124363781920,
+  "observed_pipe_test_ranks": [
+    1,
+    3,
+    4
+  ],
+  "build_log_excerpts": [
+    "2026-10-30T23:19:53.2516394Z #6 [builder 2/6] RUN git clone https://github.com/SimVascular/svMultiPhysics.git",
+    "2026-10-30T23:28:58.4699733Z #13 pushing manifest for docker.io/simvascular/solver:latest@sha256:d75c28349b641332ba2a1f491d25206d0dd03317c1681788751e23920f608bd4",
+    "2026-10-30T23:29:01.0447718Z #13 pushing manifest for docker.io/simvascular/solver:latest@sha256:d75c28349b641332ba2a1f491d25206d0dd03317c1681788751e23920f608bd4 2.6s done",
+    "2026-10-30T23:29:01.0945073Z               \"vcs:revision\": \"100b5ac4ea54e501e7750efb669339c63963fc14\","
+  ],
+  "pipe_pass_excerpts": [
+    "2026-10-30T23:36:09.4836931Z [gw1] [ 81%] PASSED test_fsi.py::test_pipe_3d[1] ",
+    "2026-10-30T23:59:12.9604166Z [gw0] [ 77%] PASSED test_fsi.py::test_pipe_3d[3] ",
+    "2026-10-31T00:18:21.1821757Z [gw0] [ 77%] PASSED test_fsi.py::test_pipe_3d[4] "
+  ],
+  "limitations": [
+    "Upstream execution evidence, not a local Heart run",
+    "Dockerfile clones main inside the builder; workflow source revision does not prove which solver source was cloned",
+    "New image digest has not been downloaded or executed locally",
+    "Source build uses independently Git-blob-verified source selections instead"
+  ]
+}
