@@ -36,4 +36,6 @@ The new owner-only output directory contains the supplied `config.json`, nodal `
 
 ## Still needed
 
-Independent external electromechanics comparison, realistic anatomy and fiber fields, physiologically calibrated material and activation, pressure and circulation loading, dynamics and two-way coupling, systematic spatial and temporal convergence, patient-data registration and uncertainty, and application-specific clinical validation all remain open. External electrical comparison is separately blocked by the unavailable CEPS/openCARP runtime described in [the comparison plan](ceps-br77-comparison.md).
+A separate [one-way dynamic runner](electrical-dynamics-cli.md) is available with a synthetic slab check.
+
+Independent external electromechanics comparison, realistic anatomy and fiber fields, physiologically calibrated material and activation, pressure and circulation loading and two-way coupling, systematic spatial and temporal convergence, patient-data registration and uncertainty, and application-specific clinical validation all remain open. External electrical comparison is separately blocked by the unavailable CEPS/openCARP runtime described in [the comparison plan](ceps-br77-comparison.md).

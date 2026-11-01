@@ -26,7 +26,7 @@ struct Config {
     provenance: String,
 }
 
-fn parse_activation(
+pub(super) fn parse_activation(
     raw: &[u8],
     mesh: &hemo_geom::volume::TetrahedralMesh,
     end: f64,
@@ -71,18 +71,41 @@ fn tension(
     times: &[Option<f64>],
     cfg: &Config,
 ) -> Result<Vec<f64>> {
+    tension_at(
+        mesh,
+        times,
+        cfg.sample_time_s,
+        cfg.pulse_duration_s,
+        cfg.peak_tension_pa,
+    )
+}
+
+pub(super) fn tension_at(
+    mesh: &hemo_geom::volume::TetrahedralMesh,
+    times: &[Option<f64>],
+    time_s: f64,
+    duration_s: f64,
+    peak_pa: f64,
+) -> Result<Vec<f64>> {
+    if times.len() != mesh.vertices_m().len()
+        || !time_s.is_finite()
+        || time_s < 0.0
+        || !duration_s.is_finite()
+        || duration_s <= 0.0
+        || !peak_pa.is_finite()
+        || peak_pa < 0.0
+    {
+        return Err("invalid tension inputs".into());
+    }
     let mut result = Vec::with_capacity(mesh.cells().len());
     for cell in mesh.cells() {
         let mut value = 0.0;
         for &id in cell {
             if let Some(start) = times[id as usize] {
-                let elapsed = cfg.sample_time_s - start;
-                if elapsed >= 0.0 && elapsed < cfg.pulse_duration_s {
-                    value += cfg.peak_tension_pa
-                        * (std::f64::consts::PI * elapsed / cfg.pulse_duration_s)
-                            .sin()
-                            .powi(2)
-                        / 4.0;
+                let elapsed = time_s - start;
+                if elapsed >= 0.0 && elapsed < duration_s {
+                    value +=
+                        peak_pa * (std::f64::consts::PI * elapsed / duration_s).sin().powi(2) / 4.0;
                 }
             }
         }
@@ -94,11 +117,32 @@ fn tension(
     Ok(result)
 }
 
-fn vtu(
+type Kinematics<'a> = (&'a [[f64; 3]], &'a [[f64; 3]]);
+
+pub(super) fn vtu(
     mesh: &hemo_geom::volume::TetrahedralMesh,
     displacement: &[[f64; 3]],
     tension: &[f64],
+    dynamic: Option<Kinematics<'_>>,
 ) -> Result<Vec<u8>> {
+    if displacement.len() != mesh.vertices_m().len()
+        || tension.len() != mesh.cells().len()
+        || displacement
+            .iter()
+            .flatten()
+            .chain(tension)
+            .any(|v| !v.is_finite())
+        || dynamic.is_some_and(|(v, a)| {
+            v.len() != displacement.len()
+                || a.len() != displacement.len()
+                || v.iter()
+                    .flatten()
+                    .chain(a.iter().flatten())
+                    .any(|x| !x.is_finite())
+        })
+    {
+        return Err("invalid mechanics VTU fields".into());
+    }
     let mut out = Vec::new();
     writeln!(
         out,
@@ -112,6 +156,22 @@ fn vtu(
     )?;
     for u in displacement {
         writeln!(out, "{:.17e} {:.17e} {:.17e}", u[0], u[1], u[2])?;
+    }
+    if let Some((velocity, acceleration)) = dynamic {
+        writeln!(
+            out,
+            "</DataArray><DataArray type=\"Float64\" Name=\"velocity_m_s\" NumberOfComponents=\"3\" format=\"ascii\">"
+        )?;
+        for v in velocity {
+            writeln!(out, "{:.17e} {:.17e} {:.17e}", v[0], v[1], v[2])?;
+        }
+        writeln!(
+            out,
+            "</DataArray><DataArray type=\"Float64\" Name=\"acceleration_m_s2\" NumberOfComponents=\"3\" format=\"ascii\">"
+        )?;
+        for a in acceleration {
+            writeln!(out, "{:.17e} {:.17e} {:.17e}", a[0], a[1], a[2])?;
+        }
     }
     writeln!(
         out,
@@ -334,7 +394,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     for (i, t) in tensions.iter().enumerate() {
         writeln!(cell_output, "{i},{t:.17e}")?;
     }
-    let vtk = vtu(mesh, &solution.displacement_m, &tensions)?;
+    let vtk = vtu(mesh, &solution.displacement_m, &tensions, None)?;
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
     private_file(&output.join("config.json"))?.write_all(&config)?;
