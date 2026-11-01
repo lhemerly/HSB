@@ -1,0 +1,20 @@
+{
+  "schema": "heart-1d-rcr-outlet-setup-v1",
+  "segment": "seg1",
+  "proximal_resistance": 681.23,
+  "compliance": 0.000036664,
+  "distal_resistance": 46519.5,
+  "distal_pressure": 0.0,
+  "resistance_case_units_per_input_unit": 1.0,
+  "compliance_case_units_per_input_unit": 1.0,
+  "pressure_case_units_per_input_unit": 1.0,
+  "pressure_offset_case_units": 0.0,
+  "input_resistance_unit": "dyn s/cm5",
+  "input_compliance_unit": "cm5/dyn",
+  "input_pressure_unit": "dyn/cm2",
+  "case_resistance_unit": "dyn s/cm5",
+  "case_compliance_unit": "cm5/dyn",
+  "case_pressure_unit": "dyn/cm2",
+  "pressure_reference": "synthetic zero distal pressure in the upstream case convention",
+  "provenance": "Synthetic bifurcation perturbation; not a patient measurement"
+}

@@ -1,0 +1,39 @@
+{
+  "audit_mutation": "A modified raw seg2 flow file was rejected by the hash check.",
+  "baseline_junction_error_cm3_s": 1.000017846308765e-10,
+  "final_cycle_outlet_flow_response": {
+    "seg1": {
+      "baseline_mean_cm3_s": 3.839024906276768,
+      "max_difference_cm3_s": 1.259276239,
+      "modified_mean_cm3_s": 2.971698760648682
+    },
+    "seg2": {
+      "baseline_mean_cm3_s": 3.839024906277249,
+      "max_difference_cm3_s": 0.7256066509800001,
+      "modified_mean_cm3_s": 4.365817288511596
+    }
+  },
+  "limitations": "Synthetic isolated outlet perturbation; units and parameters asserted; not independent patient or clinical validation.",
+  "max_inlet_error_cm3_s": 5.567812877416145e-11,
+  "modified_junction_error_cm3_s": 1.000017846308765e-10,
+  "scope": "synthetic model perturbation; not independent physiological or clinical validation",
+  "sha256": {
+    "audit": "f0b7def24c37c67dac04518429bab5965f3b26fd70408557fa8d0948a4f44608",
+    "baseline_csv": "0e97318365c6bcc4053e78815d21247ee3b3514dd5d27b68afe7ced7b3de2768",
+    "baseline_log": "ae2c93244d03d17afcd5d0ac533a7e47afaae1002c744af2e59c34c4fede1f3c",
+    "baseline_receipt": "2769c434fafa0803a30a489a80cfb57df8c29ba0eb37f0013c986261da0b7003",
+    "config": "2dac475a95eedd0a55d3d6cab9e2b1531efaf374ec2f3099d7993ef1c746d6c9",
+    "modified_csv": "ae68cf2dffe59c082d18d0159442987b47ed0b9b012b82133ca7edb83649d336",
+    "modified_log": "9df4a77e6bc695678786f02ecea6b6e90161ac7785515993ba11456039fd22d4",
+    "modified_receipt": "eaf010959f66d58f2c7af9e4fe6324c90cf8c6b87a9f2c58f47f34a87f9a3b79",
+    "preparation": "da24b70906bd1ae3afc4f485c722866e8521ec5169e42304d3437794faf84981",
+    "prepared_case": "1b0ad3df8d0e5d60e08990460df3dd8c6a133faeb3eb027f30c56f1f184125fe",
+    "runner": "5d5df792fb63b7a2dee99aab68b59af055244f69f12e2146d7103d03aadfc408",
+    "solver": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "source": "1474ef28a4932b2d243b150bb0411d264bc365447747c7406a27028fb6029048"
+  },
+  "solver_sha256": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+  "status": "passed",
+  "svoned_source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8",
+  "upstream_assertions_passed": 13
+}
