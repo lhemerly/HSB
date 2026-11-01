@@ -22,6 +22,8 @@ Eight sampled image-and-contour overlays were visually inspected and the assumed
 
 The partial-edge block change passed synthetic tests on all three odd axes, including a partial-block tie and exact mesh-volume check. The real mask still did **not** produce a usable volume mesh: stride 1 exceeded the tetrahedron limit; stride 2 exceeded the vertex limit; and strides 3 through 6 failed the existing nonmanifold-surface check. No mechanics or circulation simulation was run on this mask. A source-aware segmentation review and a suitable anatomy-preserving meshing approach remain necessary.
 
+A later [external TetGen probe](tetgen-preclinical-probe.md) produced a geometrically admitted volume from the same imported surface after explicit image-grid conditioning. It exceeds preview-runner size limits and does not resolve the contour or anatomical uncertainties above.
+
 ## Reproduce the contour probe
 
 The helper scripts require Python 3, NumPy and Matplotlib for the research preprocessing; the viewer and mesher remain Rust executables. Download the pinned public source separately and keep it and the outputs private. Select one phase only after independently verifying DICOM trigger times and physical slice order. For the exact inspected source, copy `I0001.dcm`, `I0021.dcm`, …, `I0381.dcm` into a new phase directory, build `hemo-viewer`, export its NRRD, and use this observed physical-order mapping:
