@@ -1,0 +1,209 @@
+//! Execute the pinned public pipe benchmark with a trusted native svMultiPhysics.
+//! Process completion is explicitly separate from numerical benchmark acceptance.
+use super::*;
+use std::ffi::OsString;
+
+const MANIFEST: &[u8] = include_bytes!("../../../docs/evidence/svmultiphysics-pipe-reference.json");
+
+fn checked_input(source: &Path, descriptor: &Value) -> Result<Vec<u8>> {
+    let bytes = bounded_file(source, MAX_INPUT)?;
+    if descriptor["size"].as_u64() != Some(bytes.len() as u64)
+        || descriptor["sha256"].as_str() != Some(digest(&bytes).as_str())
+    {
+        return Err(format!("pinned pipe input mismatch: {}", source.display()).into());
+    }
+    Ok(bytes)
+}
+
+fn save_receipt(output: &Path, receipt: &Value) -> Result<()> {
+    write_json(&output.join("execution.next.json"), receipt)?;
+    fs::rename(
+        output.join("execution.next.json"),
+        output.join("execution.json"),
+    )?;
+    Ok(())
+}
+
+pub(super) fn run(args: &[OsString]) -> Result<()> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        println!(
+            "Usage: hemo-sim run-3d-pipe --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY\nRuns only the hash-pinned public five-step FSI pipe. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. Completion does not mean benchmark acceptance: independently compare the retained VTU with the reference. Source units and clinical validity unverified."
+        );
+        return Ok(());
+    }
+    if !cfg!(target_os = "linux") {
+        return Err("run-3d-pipe requires Linux".into());
+    }
+    let mut opts = HashMap::new();
+    let mut libraries = Vec::new();
+    let mut iter = args.iter();
+    while let Some(key) = iter.next() {
+        let key = key.to_str().ok_or("invalid option")?;
+        let value = iter.next().ok_or("missing option value")?;
+        if key == "--library-dir" {
+            if libraries.len() >= 8 {
+                return Err("at most eight library directories".into());
+            }
+            let path = Path::new(value).canonicalize()?;
+            if !path.is_dir() || libraries.contains(&path) {
+                return Err("invalid or duplicate library directory".into());
+            }
+            libraries.push(path);
+        } else if opts.insert(key, value).is_some() {
+            return Err("duplicate option".into());
+        }
+    }
+    if opts.len() != 4
+        || libraries.is_empty()
+        || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
+            .iter()
+            .all(|k| opts.contains_key(k))
+    {
+        return Err("see hemo-sim run-3d-pipe --help".into());
+    }
+    let solver = Path::new(opts["--solver"]).canonicalize()?;
+    // The official statically VTK-linked binary exceeds the 0D runner's 64 MiB
+    // executable limit. This command separately admits at most 128 MiB.
+    let solver_hash = digest(&bounded_file(&solver, MAX_OUTPUT)?);
+    let runtime = Path::new(opts["--runtime-prefix"]).canonicalize()?;
+    if !runtime.is_dir() {
+        return Err("runtime prefix must be a directory".into());
+    }
+    let library_path = env::join_paths(&libraries)?;
+    let source = Path::new(opts["--case-dir"]).canonicalize()?;
+    let manifest: Value = serde_json::from_slice(MANIFEST)?;
+    let mut inputs = Vec::new();
+    for (name, descriptor) in manifest["files"]
+        .as_object()
+        .ok_or("invalid built-in manifest")?
+    {
+        inputs.push((name.clone(), checked_input(&source.join(name), descriptor)?));
+    }
+    inputs.push((
+        "result_005.vtu".into(),
+        checked_input(&source.join("result_005.vtu"), &manifest["result_005"])?,
+    ));
+    let output = Path::new(opts["--output"]);
+    private_dir(output)?;
+    let output = output.canonicalize()?;
+    let case_dir = output.join("case");
+    private_dir(&case_dir)?;
+    for (name, bytes) in &inputs {
+        let path = case_dir.join(name);
+        let mut builder = fs::DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.create(path.parent().ok_or("invalid built-in path")?)?;
+        private_file(&path)?.write_all(bytes)?;
+    }
+    let mut receipt = json!({"schema":"heart-svmultiphysics-pipe-cli-v1","status":"running","scope":"pinned synthetic upstream five-step 3D FSI pipe; no Heart or clinical validation","benchmark_acceptance":"not_evaluated","units":"unverified","case_revision":manifest["commit"],"case_manifest_sha256":digest(MANIFEST),"solver_sha256":solver_hash,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    save_receipt(&output, &receipt)?;
+    let result = (|| -> Result<Value> {
+        let log = private_file(&output.join("solver.log"))?;
+        let errlog = log.try_clone()?;
+        let mut command = Command::new("prlimit");
+        command
+            .args([
+                "--cpu=90",
+                "--as=8589934592",
+                "--fsize=134217728",
+                "--nofile=256",
+                "--core=0",
+                "--",
+            ])
+            .arg(&solver)
+            .arg("solver.xml")
+            .current_dir(&case_dir)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("LC_ALL", "C")
+            .env("OMP_NUM_THREADS", "1")
+            .env("OPENBLAS_NUM_THREADS", "1")
+            .env("OPAL_PREFIX", &runtime)
+            .env("PMIX_PREFIX", &runtime)
+            .env("PRTE_PREFIX", &runtime)
+            .env("LD_LIBRARY_PATH", library_path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(log))
+            .stderr(Stdio::from(errlog));
+        // Preserve the caller's actual home. OpenMPI needs this when passwd
+        // lookup is unavailable; do not assign a different home directory.
+        if let Some(actual_home) = env::var_os("HOME") {
+            command.env("HOME", actual_home);
+        }
+        let mut child = command.spawn()?;
+        let start = Instant::now();
+        let status = loop {
+            if let Some(status) = child.try_wait()? {
+                break status;
+            }
+            if start.elapsed() >= Duration::from_secs(WALL_SECS) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("svMultiPhysics exceeded wall-time limit".into());
+            }
+            thread::sleep(Duration::from_millis(50));
+        };
+        receipt["elapsed_seconds"] = json!(start.elapsed().as_secs_f64());
+        receipt["exit_code"] = json!(status.code());
+        receipt["solver_log_sha256"] = json!(digest(&bounded_file(
+            &output.join("solver.log"),
+            MAX_OUTPUT
+        )?));
+        if !status.success() {
+            return Err("native solver failed; inspect solver.log".into());
+        }
+        for (name, expected) in &inputs {
+            if bounded_file(&case_dir.join(name), MAX_INPUT)? != *expected {
+                return Err("solver changed a pinned input".into());
+            }
+        }
+        let result = bounded_file(&case_dir.join("1-procs/result_005.vtu"), MAX_OUTPUT)?;
+        if result.is_empty() {
+            return Err("native solver produced an empty result".into());
+        }
+        Ok(
+            json!({"file":"case/1-procs/result_005.vtu","bytes":result.len(),"sha256":digest(&result),"validation":"presence and identity only; fields, output time, convergence and accuracy require separate audit"}),
+        )
+    })();
+    match result {
+        Ok(value) => {
+            receipt["status"] = json!("completed_unvalidated");
+            receipt["result"] = value;
+        }
+        Err(error) => {
+            receipt["status"] = json!("failed");
+            receipt["error"] = json!(error.to_string());
+        }
+    }
+    save_receipt(&output, &receipt)?;
+    if receipt["status"] != "completed_unvalidated" {
+        return Err("pipe execution failed; inspect execution.json and solver.log".into());
+    }
+    println!(
+        "Native pipe process completed: {}. Benchmark acceptance not evaluated; compare retained fields and time independently.",
+        output.display()
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pinned_input_requires_both_length_and_digest() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("mesh");
+        fs::write(&path, b"public mesh").unwrap();
+        let descriptor = json!({"size":11,"sha256":digest(b"public mesh")});
+        assert_eq!(checked_input(&path, &descriptor).unwrap(), b"public mesh");
+        fs::write(&path, b"edited mesh").unwrap();
+        assert!(checked_input(&path, &descriptor).is_err());
+        fs::write(&path, b"public mesh extra").unwrap();
+        assert!(checked_input(&path, &descriptor).is_err());
+    }
+}

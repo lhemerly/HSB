@@ -1,0 +1,156 @@
+{
+  "base64_artifact_sha256": "d02e05c52ce87f70e39be46732572f4e41d74a5b68c5d5e7374704b1b72651bc",
+  "benchmark_accepted": false,
+  "exact_raw_output_sha256": "f265953d986e90e7f5b6d58b3be14ea1b5f9bdf533654fdcb6a3dbff8a171a15",
+  "image_manifest_sha256": "742942593acf33f6b91f3cd6f6c9db6714ee1e0dd4ae7d0d5b558ff7f3bd811f",
+  "implementation_sha256": {
+    "crates/hemo-sim/src/main.rs": "bae4bf9050a1ef85b89ffed4848214335314b3ebc3c5b7bb6d13c729ddce2409",
+    "crates/hemo-sim/src/svmp_pipe.rs": "01a4043be74c0a809d4d5f3794aba7eafbd2e9192f8d04fdb133a43c2701a1e1",
+    "crates/hemo-sim/tests/svmp_pipe.rs": "ed32214beea9146a4b02aad3b32e5c3918c04e3f7fc7c5de84c8fa3797db0737",
+    "scripts/compare_svmultiphysics_upstream_run.py": "3a3984176915b99faf180da2ee2adc97b022c96854b848c57e60cb680f524fa2"
+  },
+  "input_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "original_comparison": {
+    "field_tolerances_passed": false,
+    "fields": {
+      "Displacement": {
+        "absolute_and_relative_tolerance": 1e-10,
+        "components": 7623,
+        "failed_components": 1125,
+        "max_absolute_error": 4.7638964517995874e-09,
+        "rms_absolute_error": 4.4572300347755204e-10
+      },
+      "Pressure": {
+        "absolute_and_relative_tolerance": 1e-06,
+        "components": 2541,
+        "failed_components": 1434,
+        "max_absolute_error": 0.18916671884653624,
+        "rms_absolute_error": 0.025224459601636925
+      },
+      "Velocity": {
+        "absolute_and_relative_tolerance": 1e-07,
+        "components": 7623,
+        "failed_components": 2514,
+        "max_absolute_error": 0.00011426588422835948,
+        "rms_absolute_error": 1.0000214883405553e-05
+      }
+    },
+    "limitations": [
+      "The container release is not proven to be built from the reference input commit",
+      "No Heart/upstream field comparison, convergence or clinical validation"
+    ],
+    "matching_geometry_connectivity_and_domains": true,
+    "reproduction_passed": false,
+    "schema": "heart-svmultiphysics-upstream-reproduction-v2",
+    "scope": "One upstream 3D FSI regression; no Heart comparison or clinical validation",
+    "solver_output_sha256": "f265953d986e90e7f5b6d58b3be14ea1b5f9bdf533654fdcb6a3dbff8a171a15",
+    "source_reference_sha256": "b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266",
+    "time_metadata": {
+      "absolute_tolerance": 1e-10,
+      "expected": 0.0005,
+      "passed": false,
+      "status": "absent"
+    }
+  },
+  "process_completed": true,
+  "remaining": [
+    "source-matched build and stored-reference field agreement",
+    "output TimeValue and independent time/progression audit",
+    "spatial/temporal refinement and conservation",
+    "matched Heart external field comparison",
+    "anatomical mechanics, patient-specific and medical-use validation"
+  ],
+  "runner_sha256": "36a858a840e58854d6a47f5d145a135716750240bab43f4b5b437594db6ee806",
+  "runtime_requirements_observed": [
+    "OPAL_PREFIX, PMIX_PREFIX, PRTE_PREFIX relocated to actual MPI installation",
+    "caller actual HOME preserved for user lookup",
+    "OpenMPI and PETSc library paths explicit",
+    "direct one-rank singleton; denied-socket warnings remain nonfatal in this run"
+  ],
+  "rust_and_initial_native_fields_exactly_equal": true,
+  "rust_receipt_sha256": "650930b4e27dd80a963cdab010c09a236c7884f80a22b25dacca536e36b84c1d",
+  "schema": "heart-svmultiphysics-native-pipe-evidence-v1",
+  "scope": "idealized upstream FSI pipe, external execution; no Heart or clinical validation",
+  "software_checks": [
+    "hemo-sim tests",
+    "hemo-sim Clippy -D warnings",
+    "Rust 1.88 check",
+    "opt-in zero-exit-without-result, existing-destination and changed-input tests using a fake solver"
+  ],
+  "solver_log_sha256": "aa4ceaefdd99386a411aab6d19ea1c0be8acb1242e6e9e5f30ae2924a4ba8f69",
+  "solver_sha256": "a0bd0e3a9857cc7f4f378b766a0afa3edb22910e87e6f8c18ae6cc49127219ff",
+  "source_manifest_sha256": "340fb7b196e1024302052ca83d02abc49795caec3979b38d322853170712a411",
+  "source_revision_of_binary": "unverified",
+  "tightened_stopping_control": {
+    "comparison": {
+      "field_tolerances_passed": false,
+      "fields": {
+        "Displacement": {
+          "absolute_and_relative_tolerance": 1e-10,
+          "components": 7623,
+          "failed_components": 1125,
+          "max_absolute_error": 4.763896453967992e-09,
+          "rms_absolute_error": 4.4572300380311953e-10
+        },
+        "Pressure": {
+          "absolute_and_relative_tolerance": 1e-06,
+          "components": 2541,
+          "failed_components": 1434,
+          "max_absolute_error": 0.18916671940678498,
+          "rms_absolute_error": 0.02522445967389821
+        },
+        "Velocity": {
+          "absolute_and_relative_tolerance": 1e-07,
+          "components": 7623,
+          "failed_components": 2514,
+          "max_absolute_error": 0.00011426588419638506,
+          "rms_absolute_error": 1.0000214885029725e-05
+        }
+      },
+      "limitations": [
+        "The container release is not proven to be built from the reference input commit",
+        "No Heart/upstream field comparison, convergence or clinical validation"
+      ],
+      "matching_geometry_connectivity_and_domains": true,
+      "reproduction_passed": false,
+      "schema": "heart-svmultiphysics-upstream-reproduction-v2",
+      "scope": "One upstream 3D FSI regression; no Heart comparison or clinical validation",
+      "solver_output_sha256": "89fd85af5668f4d7ecd5ac1dd6e17f84fa7c95989acc321b6c94055d722778ad",
+      "source_reference_sha256": "b13d09a343a3fd8d033b0e3ecaf2cd94ce68e2ee8665144f7a53cca201db4266",
+      "time_metadata": {
+        "absolute_tolerance": 1e-10,
+        "expected": 0.0005,
+        "passed": false,
+        "status": "absent"
+      }
+    },
+    "declaration": {
+      "acceptance": "unchanged stored-reference field tolerances and required TimeValue; no threshold relaxation",
+      "changes": [
+        "all four equation/linear tolerances 1e-12 to 1e-14",
+        "both nonlinear maximum iteration counts 7 to 12"
+      ],
+      "elapsed_seconds": 9.961247336992528,
+      "exit_code": 0,
+      "input_sha256": "5615aad56c55c211631db041a90bbeb71aef5d8c89f5a9a8a91c0f75db67217f",
+      "log_sha256": "f05722d8b66f167bf0640f831be2880a0e6db2822a1984aaad4697eb6095b965",
+      "purpose": "test whether tighter algebraic stopping removes original stored-reference field discrepancies; original failed result retained",
+      "scope": "declared algebraic stopping control, modified input; not original upstream regression",
+      "status": "process_exited"
+    },
+    "difference_from_original_fields": {
+      "Displacement": {
+        "max_absolute_difference": 1.1635622984021945e-16,
+        "rms_absolute_difference": 1.9626156469929385e-17
+      },
+      "Pressure": {
+        "max_absolute_difference": 1.1090116296671516e-08,
+        "rms_absolute_difference": 1.9808954369574027e-09
+      },
+      "Velocity": {
+        "max_absolute_difference": 4.559896514197415e-12,
+        "rms_absolute_difference": 4.715201638908136e-13
+      }
+    }
+  }
+}

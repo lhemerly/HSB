@@ -4,7 +4,10 @@ The November 1 [delivery assessment](delivery-plan.md) separates current runnabl
 features from the full specification. The [circulation workbench](circulation-workbench.md)
 collects existing native 0D/1D runs and reports into one synthetic experiment set;
 it does not add cross-model coupling or medical validation. The detailed research
-history below is not a feature-release acceptance claim.
+history below is not a feature-release acceptance claim. A subsequent
+[native svMultiPhysics runner](svmultiphysics-native-pipe.md) executes the pinned
+five-step external FSI case; its field and output-time comparison fails. Process
+completion does not establish benchmark acceptance or a verified 3D integration.
 
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 

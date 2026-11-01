@@ -5,8 +5,12 @@ For the November 1 delivery assessment and next milestones, see
 now runs six synthetic stages through existing Rust commands and native
 svZeroDSolver/svOneDSolver, with an offline result index and 1D endpoint plots.
 All stages completed locally and their numeric artifacts were checked. Browser
-interaction, supported binary distribution, external 3D execution, patient-specific
-integration and clinical validation remain open. The 0D and 1D cases are separate.
+interaction, supported binary distribution, patient-specific integration and
+clinical validation remain open. The 0D and 1D cases are separate. A subsequent
+[native svMultiPhysics pipe run](svmultiphysics-native-pipe.md) completes all five
+FSI steps after runtime relocation; its stored-reference field gates fail and
+output-time metadata is absent. External execution is now observed, while
+benchmark acceptance and a matched Heart comparison remain open.
 
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.
