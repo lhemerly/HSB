@@ -26,6 +26,8 @@ An independent audit checked all case mutations, recorded solver and output iden
 
 This is a research fit to one preprocessed animal recording. It is not a blinded holdout, an independent subject, a human or clinical validation, or a result of automatic anatomical segmentation. It does not estimate uncertainty, explore all parameter correlations, establish identifiability or verify the weighting choices.
 
+A follow-up [single-command fit and comparison](standalone-fit-holdout-check.md) reproduced these evaluation scores using the Rust runner.
+
 ## Reproduce
 
 Acquire the original MAT file and generate the a priori case as described in the [first pilot](colebank-mouse-reference.md#reproduce). The preparation requires that case's exact SHA-256 and the pinned source dataset; new output paths are required.

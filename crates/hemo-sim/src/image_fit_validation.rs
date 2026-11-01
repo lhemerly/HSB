@@ -1,4 +1,4 @@
-//! Explicit holdout comparisons for a completed image-derived grid fit.
+//! Explicit holdout comparisons for a completed grid fit.
 use super::*;
 use std::ffi::{OsStr, OsString};
 use std::path::PathBuf;
@@ -44,7 +44,11 @@ impl Plan {
         let config_bytes = bounded_file(config_path, MAX_INPUT)?;
         let config: Config =
             serde_json::from_value(serde_json::from_slice::<Unique>(&config_bytes)?.0)?;
-        if config.schema != "heart-image-fit-validation-v1"
+        if ![
+            "heart-image-fit-validation-v1",
+            "heart-svzerod-fit-validation-v1",
+        ]
+        .contains(&config.schema.as_str())
             || config.channels.is_empty()
             || config.channels.len() > 4
             || validation.len() != config.channels.len()

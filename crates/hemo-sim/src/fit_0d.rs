@@ -76,7 +76,7 @@ fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd] [--centerline ORIGINAL.vtp]) [--inlet INLET_DIR] --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd] [--centerline ORIGINAL.vtp]) [--inlet INLET_DIR] --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY [--validation-config JSON --validation-data CSV ...]\nExhaustive one- or two-parameter candidate search and optional holdout comparisons; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -86,12 +86,17 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     let mut opts = HashMap::new();
     let mut data_paths = Vec::new();
+    let mut validation_paths = Vec::new();
     let mut it = args.iter();
     while let Some(key) = it.next() {
         let key = key.to_str().ok_or("invalid option")?;
         let value = it.next().ok_or("missing option value")?;
         if key == "--data" {
             data_paths.push(value);
+            continue;
+        }
+        if key == "--validation-data" {
+            validation_paths.push(value);
             continue;
         }
         if opts.insert(key, value).is_some() {
@@ -101,13 +106,16 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let inlet_count = usize::from(opts.contains_key("--inlet"));
     let labelmap_count = usize::from(opts.contains_key("--labelmap"));
     let centerline_count = usize::from(opts.contains_key("--centerline"));
-    let direct = opts.len() == 4 + inlet_count && opts.contains_key("--case");
-    let prepared = opts.len() == 5 + inlet_count + labelmap_count + centerline_count
+    let validation_count = usize::from(opts.contains_key("--validation-config"));
+    let direct = opts.len() == 4 + inlet_count + validation_count && opts.contains_key("--case");
+    let prepared = opts.len()
+        == 5 + inlet_count + labelmap_count + centerline_count + validation_count
         && opts.contains_key("--prepared")
         && opts.contains_key("--segmentation");
     if !(direct || prepared)
         || data_paths.is_empty()
         || data_paths.len() > 4
+        || (validation_count == 1) != !validation_paths.is_empty()
         || !["--solver", "--config", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))
@@ -131,6 +139,20 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let inlet_input = opts
         .get("--inlet")
         .map(|dir| inlet_0d::InletInput::load(Path::new(dir), &base_source))
+        .transpose()?;
+    let inlet_waveform = opts
+        .get("--inlet")
+        .map(|dir| Path::new(dir).join("waveform.csv").into_os_string());
+    let holdout = opts
+        .get("--validation-config")
+        .map(|path| {
+            image_fit_validation::Plan::preflight(
+                Path::new(path),
+                &validation_paths,
+                &data_paths,
+                inlet_waveform.as_ref(),
+            )
+        })
         .transpose()?;
     let source = inlet_input
         .as_ref()
@@ -446,6 +468,29 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     write_json(&output.join("fit.json.partial"), &summary)?;
     fs::rename(output.join("fit.json.partial"), output.join("fit.json"))?;
+    if let Some(plan) = holdout {
+        let candidate = output.join(format!("candidate-{best:03}"));
+        let fit_hash = digest(&bounded_file(&output.join("fit.json"), MAX_INPUT)?);
+        let receipt_hash = results[best]["run_receipt_sha256"]
+            .as_str()
+            .ok_or("missing best candidate receipt hash")?;
+        let validation = plan.run(&output, &candidate, receipt_hash, &fit_hash);
+        match validation {
+            Ok(record) => {
+                let receipt = json!({"schema":"heart-svzerod-fit-validation-result-v1", "status":"completed", "fit_sha256":fit_hash, "best_candidate":format!("candidate-{best:03}"), "best_run_receipt_sha256":receipt_hash, "validation":record, "scope":"research comparison; no clinical validation"});
+                write_json(&output.join("validation.json.partial"), &receipt)?;
+                fs::rename(
+                    output.join("validation.json.partial"),
+                    output.join("validation.json"),
+                )?;
+            }
+            Err(error) => {
+                let failure = json!({"schema":"heart-svzerod-fit-validation-failure-v1", "status":"failed", "fit_sha256":fit_hash, "best_candidate":format!("candidate-{best:03}"), "limitations":"fit completed but holdout comparison failed; partial validation outputs retained"});
+                write_json(&output.join("validation-failure.json"), &failure)?;
+                return Err(format!("fit-0d holdout comparison failed: {error}").into());
+            }
+        }
+    }
     println!("Grid fit complete: {} (research only)", output.display());
     Ok(())
 }

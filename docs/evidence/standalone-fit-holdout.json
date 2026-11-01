@@ -1,0 +1,166 @@
+{
+  "schema": "heart-standalone-fit-holdout-evidence-v1",
+  "source_sha256": {
+    "crates/hemo-sim/src/fit_0d.rs": "a3335e1dd59e72bcde36b6a54a18360380a73a4cb747110e88b7425cf2cdc4dd",
+    "crates/hemo-sim/src/image_fit_validation.rs": "ce51d8ee0f047ebd2206424d36b42a0541fb054ea86f2ae5bba8a03143a5272b",
+    "crates/hemo-sim/tests/fit_0d.rs": "273d92843a425b2b9b22c5407c87f4b5be24a6da0602a6269e2793fc3472a996",
+    "scripts/audit_colebank_mouse_fit.py": "3433ab1d2a8959a52e33b4d589dc32681e2cd446f83a6290a894294a152b7b2f"
+  },
+  "validation_config_sha256": "e626c64168de08175a4c45e61626e63aaa4ab43bb750fde6d626fa1da2bfe473",
+  "validation_receipt_sha256": "8a9ec38b4ad4af2b93bfa520d0a6124e89237bcc431ce62f933d1021d0280da7",
+  "validation_receipt": {
+    "best_candidate": "candidate-013",
+    "best_run_receipt_sha256": "dca1ea87d9ac978286e67bf33b7d2c3477574e8790e4887f04e6f087eb31eb30",
+    "fit_sha256": "0da972b3c402192f4143c97e09b55604003b73f639e0344dd8a9337b3fad00f0",
+    "schema": "heart-svzerod-fit-validation-result-v1",
+    "scope": "research comparison; no clinical validation",
+    "status": "completed",
+    "validation": {
+      "channels": [
+        {
+          "comparison_sha256": "0b59233bf8f72996614577d95627086b150dcc73a244c7b4797c2b2de69c9954",
+          "directory": "channel-000",
+          "field": "pressure:left_ventricle:aortic",
+          "observation_sha256": "957e120ecf0c54af1c0d76190f9bdad189a183e7e8b05a5adb4661e02adb077e",
+          "provenance_asserted": "Previously inspected evaluation cycles from the same mouse",
+          "root_mean_square_error": 2.6445598895814713,
+          "sample_count": 49,
+          "standardized_rmse": 0.2644559889581471
+        },
+        {
+          "comparison_sha256": "f921fcd985082bc5f8524ceddc54d39f261b7ed25e1a37db2e330a29aae5bd13",
+          "directory": "channel-001",
+          "field": "pressure:aortic:aorta",
+          "observation_sha256": "a198da9c656800556d74006881f72c0d7c93ce96d1482c750b22593db8e22862",
+          "provenance_asserted": "Previously inspected evaluation cycles from the same mouse",
+          "root_mean_square_error": 2.8282738781373573,
+          "sample_count": 49,
+          "standardized_rmse": 0.28282738781373573
+        },
+        {
+          "comparison_sha256": "37a7ed2d86332fe24934c0807fade48b6dc3600d8f002bc59ae1e92ac3cda3f2",
+          "directory": "channel-002",
+          "field": "Vc:left_ventricle",
+          "observation_sha256": "8c114d3e72374bae676fd42ee96381c49a5aaa39fdcef7f9b586670b75f0f4ac",
+          "provenance_asserted": "Previously inspected evaluation cycles from the same mouse",
+          "root_mean_square_error": 2.657980028031773,
+          "sample_count": 49,
+          "standardized_rmse": 0.5315960056063546
+        }
+      ],
+      "config_sha256": "e626c64168de08175a4c45e61626e63aaa4ab43bb750fde6d626fa1da2bfe473",
+      "duplicate_holdout_bytes": false,
+      "limitations": "byte inequality from calibration and inlet inputs does not establish independent patients, acquisitions or model selection; no clinical validation",
+      "role_asserted": "validation"
+    }
+  },
+  "fit_audit": {
+    "status": "computed",
+    "scope": "exploratory finite grid; previously inspected same-animal evaluation cycles; nonclinical",
+    "fit_receipt_sha256": "0da972b3c402192f4143c97e09b55604003b73f639e0344dd8a9337b3fad00f0",
+    "source_sha256": "10de468a14f151ab7270711d47e05789c27ff8d68ef7798c45ebeee256cf0735",
+    "solver_sha256": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+    "candidate_count": 25,
+    "baseline_index": 12,
+    "best_index": 13,
+    "best_Epass": 0.14582927790697983,
+    "best_arterial_R": 0.2950587202793208,
+    "near_best_indices": [
+      7,
+      13
+    ],
+    "maximum_score_replay_difference": 8.881784197001252e-16,
+    "selected": {
+      "12": {
+        "training": {
+          "pooled_weighted_rmse": 0.428533802480062,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 3.5583304458762743,
+              "bias": -3.301401814120563
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 3.2461500680819837,
+              "bias": -1.9589029335937547
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.8237014773983957,
+              "bias": -0.9160948815822086
+            }
+          }
+        },
+        "evaluation": {
+          "pooled_weighted_rmse": 0.42807664269341206,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 3.4882358463501877,
+              "bias": -3.2457541636255054
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 3.160562433775247,
+              "bias": -1.8220700419564784
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.864347193879665,
+              "bias": -0.9883984742704356
+            }
+          }
+        }
+      },
+      "13": {
+        "training": {
+          "pooled_weighted_rmse": 0.3771375003946293,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 2.6921362489437493,
+              "bias": -2.360814331050869
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 2.8015641359488064,
+              "bias": 0.6043938874475102
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.6255213325386064,
+              "bias": -0.5159474347281952
+            }
+          }
+        },
+        "evaluation": {
+          "pooled_weighted_rmse": 0.37970278489453835,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 2.6445598895814864,
+              "bias": -2.305166680555812
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 2.8282738781373524,
+              "bias": 0.7412267790847865
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.65798002803177,
+              "bias": -0.5882510274164219
+            }
+          }
+        }
+      }
+    }
+  },
+  "checks": [
+    "cargo +1.88.0 test -p hemo-sim --locked",
+    "cargo +1.88.0 fmt --all -- --check",
+    "three evaluation RMSEs matched earlier independent mouse audit within 1e-10"
+  ],
+  "scope": "one previously inspected same-mouse dataset; nonclinical"
+}

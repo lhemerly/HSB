@@ -40,6 +40,24 @@ The pooled objective is the square root of the mean of **all** squared residuals
 
 For the synthetic two-field example, [the protocol](svzerod-multifield-fit-plan.md) and independent audit show that adding an outlet field selects the generating pair on this particular discrete grid. This remains a same-model numerical check, not evidence of patient identifiability or clinical accuracy. The score band is still caller-selected and is not a confidence interval.
 
+## Compare the selected candidate with separately supplied data
+
+For a standalone fit, optionally provide `--validation-config CONFIG.json` and one to four ordered `--validation-data CSV` options. [This example configuration](../examples/svzerod/synthetic-fit-validation.json) specifies the fields, transforms, units and caller-asserted provenance. Its schema is `heart-svzerod-fit-validation-v1`; the existing `heart-image-fit-validation-v1` schema is also accepted. Each file uses `time,value` or `time,value,stddev`, as in [compare-data](svzerod-cli.md#compare-a-run-with-observations). The data is not used to select the fit candidate.
+
+For example, add these arguments to a compatible fit:
+
+```sh
+--validation-config examples/svzerod/synthetic-fit-validation.json \
+--validation-data /path/to/holdout-inlet.csv \
+--validation-data /path/to/holdout-outlet.csv
+```
+
+A successful fit is recorded in `fit.json`; the optional comparison is complete only if `validation.json` exists with `status: completed`. Its receipt identifies the exact fit and selected run and links each result under `validation/channel-NNN/`. If comparison fails after the fit, `validation-failure.json` records that failure, the command exits nonzero, and the completed fit and any partial comparisons remain. An interruption or receipt-writing failure can leave neither validation receipt; absence of `validation.json` always means the requested comparison is not complete.
+
+The command rejects exact byte matches between evaluation files and calibration inputs or the supplied inlet waveform, and reports duplicate evaluation files. Byte inequality does not prove independent acquisition, subject, preprocessing or model selection. Role, units, timing and provenance remain caller assertions. Scores have no clinical thresholds. Inputs, results and hashes may be sensitive; this preview is not approved for identifiable patient data.
+
+The [measured mouse check](standalone-fit-holdout-check.md) uses three previously inspected same-animal evaluation channels to exercise this path. It is not blinded or clinical validation.
+
 ## Reproduce the synthetic check
 
 Build the runner and obtain the trusted native solver as described in [the 0D runner](svzerod-cli.md). The generator and audit require Python 3, while the solver and fitting command do not. Choose new paths:
