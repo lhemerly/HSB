@@ -372,7 +372,7 @@ fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }
@@ -388,6 +388,12 @@ fn run() -> Result<()> {
     }
     if arguments.first().is_some_and(|arg| arg == "prepare-vessel") {
         return vessel::run(&arguments[1..]);
+    }
+    if arguments
+        .first()
+        .is_some_and(|arg| arg == "list-centerlines")
+    {
+        return vessel::list_centerlines(&arguments[1..]);
     }
     if !cfg!(target_os = "linux") {
         return Err("the bounded external solver runner requires Linux".into());

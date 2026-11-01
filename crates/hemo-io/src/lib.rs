@@ -2,6 +2,7 @@
 //! resolve URLs, or retain arbitrary source metadata. Every format uses the
 //! bounded admission. Surface parsers produce SI geometry; the VTU research
 //! reader retains declared source units until an explicit SI conversion.
+pub mod centerline;
 pub mod clinical;
 pub mod dicom;
 pub mod export;

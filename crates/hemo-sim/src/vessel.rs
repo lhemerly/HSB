@@ -7,7 +7,7 @@ use hemo_geom::{
 use hemo_io::{BufferMeshParser, GeometryUnits, Limits, MeshFormat, MeshParser, ParseOptions};
 use std::ffi::OsString;
 
-const HELP: &str = "Usage: hemo-sim prepare-vessel --surface SURFACE --config SETUP.json --case CASE.json --output NEW_DIRECTORY\nMeasures explicitly selected surface sections and replaces one existing BloodVessel R_poiseuille using a circular-tube approximation. Explicit scale, geometry, viscosity, units and provenance are required in SETUP.json. Research use only.";
+const HELP: &str = "Usage: hemo-sim prepare-vessel --surface SURFACE --config SETUP.json --case CASE.json --output NEW_DIRECTORY [--centerline FILE.vtp]\nFor VTP centerline imports, select the line, point interval, stride and scale explicitly in a v3 setup. Measures surface sections and replaces one BloodVessel R_poiseuille using a circular-tube approximation. Research use only.";
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -21,6 +21,11 @@ struct Setup {
     vessel_length_m: Option<f64>,
     centerline_points_m: Option<Vec<[f64; 3]>>,
     maximum_segment_length_m: Option<f64>,
+    centerline_line_index: Option<usize>,
+    centerline_start_index: Option<usize>,
+    centerline_end_index: Option<usize>,
+    centerline_stride: Option<usize>,
+    centerline_scale_to_m: Option<f64>,
     viscosity_pa_s: f64,
     resistance_case_units_per_si: f64,
     vessel_index: usize,
@@ -33,9 +38,10 @@ struct Setup {
 
 fn validate_setup(s: &Setup) -> Result<MeshFormat> {
     match s.schema.as_str() {
-        "heart-vessel-setup-v1" if s.plane_origin_m.is_some() && s.plane_normal.is_some() && s.vessel_length_m.is_some() && s.centerline_points_m.is_none() && s.maximum_segment_length_m.is_none() => {},
-        "heart-vessel-setup-v2" if s.plane_origin_m.is_none() && s.plane_normal.is_none() && s.vessel_length_m.is_none() && s.centerline_points_m.is_some() && s.maximum_segment_length_m.is_some() => {},
-        _ => return Err("setup schema requires either one explicit plane and length (v1) or a centerline and maximum segment length (v2)".into()),
+        "heart-vessel-setup-v1" if s.plane_origin_m.is_some() && s.plane_normal.is_some() && s.vessel_length_m.is_some() && s.centerline_points_m.is_none() && s.maximum_segment_length_m.is_none() && s.centerline_line_index.is_none() && s.centerline_start_index.is_none() && s.centerline_end_index.is_none() && s.centerline_stride.is_none() && s.centerline_scale_to_m.is_none() => {},
+        "heart-vessel-setup-v2" if s.plane_origin_m.is_none() && s.plane_normal.is_none() && s.vessel_length_m.is_none() && s.centerline_points_m.is_some() && s.maximum_segment_length_m.is_some() && s.centerline_line_index.is_none() && s.centerline_start_index.is_none() && s.centerline_end_index.is_none() && s.centerline_stride.is_none() && s.centerline_scale_to_m.is_none() => {},
+        "heart-vessel-setup-v3" if s.plane_origin_m.is_none() && s.plane_normal.is_none() && s.vessel_length_m.is_none() && s.centerline_points_m.is_none() && s.maximum_segment_length_m.is_some() && s.centerline_line_index.is_some() && s.centerline_start_index.is_some() && s.centerline_end_index.is_some() && s.centerline_stride.is_some() && s.centerline_scale_to_m.is_some() => {},
+        _ => return Err("setup must specify exactly one geometry mode: explicit plane (v1), point list (v2), or VTP line selection (v3)".into()),
     }
     let format = match s.surface_format.as_str() {
         "stl" => MeshFormat::Stl,
@@ -61,6 +67,12 @@ fn validate_setup(s: &Setup) -> Result<MeshFormat> {
             .is_some_and(|n| !n.is_finite() || n <= 0.0)
     {
         return Err("lengths must be finite and positive".into());
+    }
+    if s.centerline_scale_to_m
+        .is_some_and(|n| !n.is_finite() || n <= 0.0)
+        || s.centerline_stride == Some(0)
+    {
+        return Err("centerline scale and stride must be positive".into());
     }
     if s.area_relative_range
         .is_some_and(|v| !v.is_finite() || !(0.0..1.0).contains(&v))
@@ -116,6 +128,68 @@ fn resistance(
 struct Sample {
     length_m: f64,
     section: hemo_geom::cross_section::CrossSection,
+}
+
+pub fn list_centerlines(args: &[OsString]) -> Result<()> {
+    if args.len() != 1 || args[0] == "--help" {
+        println!(
+            "Usage: hemo-sim list-centerlines FILE.vtp\nLists line indices and point counts; units and anatomy are not inferred."
+        );
+        return if args.len() == 1 {
+            Ok(())
+        } else {
+            Err("expected one VTP file".into())
+        };
+    }
+    let limits = Limits::default();
+    let bytes = bounded_file(Path::new(&args[0]), limits.input_bytes as u64)?;
+    let data = hemo_io::centerline::parse_vtp_lines(&bytes, limits)?;
+    println!("SHA256 {}\nLINE  POINTS", digest(&bytes));
+    for (i, line) in data.lines.iter().enumerate() {
+        println!("{i:4}  {}", line.len());
+    }
+    Ok(())
+}
+
+fn import_centerline(
+    setup: &Setup,
+    bytes: &[u8],
+    limits: Limits,
+) -> Result<(Vec<[f64; 3]>, Value)> {
+    let data = hemo_io::centerline::parse_vtp_lines(bytes, limits)?;
+    let line_index = setup.centerline_line_index.ok_or("missing line index")?;
+    let first = setup.centerline_start_index.ok_or("missing start index")?;
+    let last = setup.centerline_end_index.ok_or("missing end index")?;
+    let stride = setup.centerline_stride.ok_or("missing stride")?;
+    let scale = setup
+        .centerline_scale_to_m
+        .ok_or("missing centerline scale")?;
+    let line = data
+        .lines
+        .get(line_index)
+        .ok_or("centerline line index not found")?;
+    if stride == 0 || first >= last || last >= line.len() {
+        return Err("invalid centerline point interval or stride".into());
+    }
+    let mut selected = Vec::new();
+    for i in (first..=last).step_by(stride) {
+        if selected.len() >= 129 {
+            return Err("selected centerline exceeds 129 points".into());
+        }
+        selected.push(i);
+    }
+    if selected.last() != Some(&last) {
+        if selected.len() >= 129 {
+            return Err("selected centerline exceeds 129 points".into());
+        }
+        selected.push(last);
+    }
+    let points: Vec<[f64; 3]> = selected
+        .iter()
+        .map(|&i| data.points[line[i]].map(|x| x * scale))
+        .collect();
+    let metadata = json!({"sha256":digest(bytes),"format":"VTK PolyData line","line_index":line_index,"line_point_count":line.len(),"start_index":first,"end_index_inclusive":last,"stride":stride,"end_always_included":true,"selected_indices":selected,"scale_to_m":scale,"selected_points_m":points});
+    Ok((points, metadata))
 }
 
 fn sections(surface: &HalfEdgeMesh, setup: &Setup) -> Result<Vec<Sample>> {
@@ -194,15 +268,33 @@ pub fn run(args: &[OsString]) -> Result<()> {
         }
     }
     let keys = ["--surface", "--config", "--case", "--output"];
-    if options.len() != keys.len() || !keys.iter().all(|key| options.contains_key(key)) {
+    if !(options.len() == keys.len()
+        || (options.len() == keys.len() + 1 && options.contains_key("--centerline")))
+        || !keys.iter().all(|key| options.contains_key(key))
+    {
         return Err(HELP.into());
     }
     let setup_bytes = bounded_file(Path::new(options["--config"]), MAX_INPUT)?;
-    let setup: Setup = serde_json::from_value(serde_json::from_slice::<Unique>(&setup_bytes)?.0)?;
+    let mut setup: Setup =
+        serde_json::from_value(serde_json::from_slice::<Unique>(&setup_bytes)?.0)?;
     let format = validate_setup(&setup)?;
+    let limits = Limits::default();
+    let centerline_source = if setup.schema == "heart-vessel-setup-v3" {
+        let path = options
+            .get("--centerline")
+            .ok_or("v3 setup requires --centerline")?;
+        let bytes = bounded_file(Path::new(path), limits.input_bytes as u64)?;
+        let (points, metadata) = import_centerline(&setup, &bytes, limits)?;
+        setup.centerline_points_m = Some(points);
+        metadata
+    } else {
+        if options.contains_key("--centerline") {
+            return Err("--centerline requires a v3 setup".into());
+        }
+        Value::Null
+    };
     let source = bounded_file(Path::new(options["--case"]), MAX_INPUT)?;
     let pointer = target_pointer(&source, setup.vessel_index)?;
-    let limits = Limits::default();
     let surface = bounded_file(Path::new(options["--surface"]), limits.input_bytes as u64)?;
     let parsed = BufferMeshParser.parse(
         format,
@@ -295,10 +387,11 @@ pub fn run(args: &[OsString]) -> Result<()> {
         None
     };
     let report = json!({
-        "schema":if single.is_some() {"heart-vessel-preparation-v1"} else {"heart-vessel-preparation-v2"}, "scope":"series of locally uniform equivalent circular tubes; research only; not patient or clinical validation",
+        "schema":if single.is_some() {"heart-vessel-preparation-v1"} else if setup.schema == "heart-vessel-setup-v3" {"heart-vessel-preparation-v3"} else {"heart-vessel-preparation-v2"}, "scope":"series of locally uniform equivalent circular tubes; research only; not patient or clinical validation",
         "surface_sha256":digest(&surface),"setup_sha256":digest(&setup_bytes),"source_case_sha256":digest(&source),"prepared_case_sha256":digest(&case),
         "source_assertions":{"anatomy_provenance":setup.anatomy_provenance,"coordinate_frame":setup.coordinate_frame,"acquisition_phase":setup.acquisition_phase,"resistance_units":setup.resistance_units},
         "surface_format":setup.surface_format,"surface_scale_to_m":setup.surface_scale_to_m,
+        "centerline_source":centerline_source,
         "plane_origin_m":setup.plane_origin_m,"plane_unit_normal":single.map(|s|[s.unit_normal.x,s.unit_normal.y,s.unit_normal.z]),"section_tolerance_m":setup.section_tolerance_m,
         "section":single.map(|s|json!({"area_m2":s.area_m2,"perimeter_m":s.perimeter_m,"equivalent_radius_m":s.equivalent_radius_m,"contour_count":s.contour_count,"selected_segments":s.selected_segments})),
         "sections":section_data,

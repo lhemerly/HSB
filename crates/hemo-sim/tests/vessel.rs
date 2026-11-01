@@ -226,3 +226,75 @@ fn centerline_sections_converge_for_a_tapered_polygonal_tube() {
     assert!(!run(&bad).status.success());
     assert!(!bad.exists());
 }
+
+#[test]
+fn imports_and_selects_an_explicit_vtp_line() {
+    let dir = tempfile::tempdir().unwrap();
+    let surface = dir.path().join("tube.stl");
+    fs::write(&surface, cylinder_stl(32)).unwrap();
+    let centerline = dir.path().join("path.vtp");
+    let data = br#"<VTKFile type="PolyData"><PolyData><Piece NumberOfPoints="5" NumberOfLines="1">
+    <Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 0 0 10 0 0 20 0 0 30 0 0 40</DataArray></Points>
+    <Lines><DataArray type="Int32" Name="connectivity">0 1 2 3 4</DataArray><DataArray type="Int32" Name="offsets">5</DataArray></Lines>
+    </Piece></PolyData></VTKFile>"#;
+    fs::write(&centerline, data).unwrap();
+    let listing = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("list-centerlines")
+        .arg(&centerline)
+        .output()
+        .unwrap();
+    assert!(listing.status.success());
+    assert!(String::from_utf8_lossy(&listing.stdout).contains("   0  5"));
+    let case = dir.path().join("case.json");
+    fs::write(&case, include_bytes!("../../../examples/svzerod/rcr.json")).unwrap();
+    let config_path = dir.path().join("config.json");
+    let mut config = serde_json::json!({"schema":"heart-vessel-setup-v3","surface_format":"stl","surface_scale_to_m":0.001,
+        "centerline_line_index":0,"centerline_start_index":0,"centerline_end_index":4,"centerline_stride":3,"centerline_scale_to_m":0.001,
+        "maximum_segment_length_m":0.0100000001,"section_tolerance_m":1e-10,"viscosity_pa_s":0.004,
+        "resistance_case_units_per_si":1e-6,"vessel_index":0,"area_relative_range":null,
+        "anatomy_provenance":"synthetic tube and path","coordinate_frame":"synthetic millimetres","acquisition_phase":"synthetic","resistance_units":"test units"});
+    fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    let run = |out: &std::path::Path, include_line: bool| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_hemo-sim"));
+        cmd.arg("prepare-vessel")
+            .arg("--surface")
+            .arg(&surface)
+            .arg("--config")
+            .arg(&config_path)
+            .arg("--case")
+            .arg(&case)
+            .arg("--output")
+            .arg(out);
+        if include_line {
+            cmd.arg("--centerline").arg(&centerline);
+        }
+        cmd.output().unwrap()
+    };
+    let out = dir.path().join("prepared");
+    let result = run(&out, true);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(out.join("geometry.json")).unwrap()).unwrap();
+    assert_eq!(report["schema"], "heart-vessel-preparation-v3");
+    assert_eq!(
+        report["centerline_source"]["selected_indices"],
+        serde_json::json!([0, 3, 4])
+    );
+    assert_eq!(
+        report["centerline_source"]["selected_points_m"],
+        serde_json::json!([[0., 0., 0.], [0., 0., 0.03], [0., 0., 0.04]])
+    );
+    assert_eq!(report["sections"].as_array().unwrap().len(), 4);
+    assert!(!out.join("case-low-resistance.json").exists());
+    let bad = dir.path().join("bad");
+    assert!(!run(&bad, false).status.success());
+    assert!(!bad.exists());
+    config["centerline_end_index"] = serde_json::json!(5);
+    fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(!run(&bad, true).status.success());
+    assert!(!bad.exists());
+}
