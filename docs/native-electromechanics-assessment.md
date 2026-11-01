@@ -57,6 +57,64 @@ The [evidence record](evidence/svmultiphysics-electromechanics-native.json)
 retains source/build/run identities, original gate results, failed stopping
 checks and controls, with an [exact native Regazzoni output](evidence/svmultiphysics-electromechanics-regazzoni.vtu).
 
+## Measured stopping behavior
+
+A separately identified, observation-only native derivative now records the
+assembled force residual before Jacobi scaling, the scaled residual, a direct
+sparse `K*x-b` evaluation and the displacement correction. It changes two source
+files only by adding observations and file output; it changes no numerical
+formula or stopping rule. The [patch](evidence/svmultiphysics-force-observations.patch)
+and [seven-control evidence record](evidence/svmultiphysics-electromechanics-force-diagnostic.json)
+are retained. The diagnostic binary is **not** admitted as a pristine or
+production solver build.
+
+All three unchanged diagnostic outputs are byte-identical to their pristine
+native outputs. Turning observations off also leaves the Regazzoni output
+byte-identical. The pristine source and binary still match their original build
+record. These controls support treating the added measurements as observations
+of the original calculation.
+
+| Model | Default final free-force L2 norm (N) | Tight-control final free-force L2 norm (N) | Tight-control final displacement correction (m) |
+| --- | --- | --- | --- |
+| Regazzoni | 6.601e-15 | 1.064e-15 | 6.707e-20 |
+| Nash–Panfilov | 6.690e-15 | 1.052e-15 | 5.485e-20 |
+| Land–Niederer | 6.478e-15 | 1.238e-15 | 8.275e-20 |
+
+Each tight control changes the structural iteration cap from 6 to 20 and the
+linear absolute tolerance from 1e-14 to 1e-18. The nonlinear tolerance stays at
+1e-12. All thirteen reference field gates still pass; **all structural stopping
+gates still fail**. Their last printed relative residuals are 1.910e-11,
+4.905e-11 and 1.052e-4, respectively.
+
+In the default runs, the final scaled right-hand-side norms are below the linear
+absolute tolerance. GMRES returns a zero correction, so later Newton iterations
+cannot improve the solution. Tightening that tolerance removes this particular
+zero-correction stop, but the assembled force norms then stagnate near 1e-15 N
+with the tiny corrections above. Floating-point assembly error is a plausible
+remaining limit; its precise source has not been proved. The raw force is
+measured from the native assembly, not independently derived continuum balance.
+Fixed-face residuals are reported separately and must not be treated as free
+force imbalance. The direct and recurrence-based linear residual norms are both
+retained, including their small differences near cancellation.
+
+The source also explains the quiet completion: `Integrator.cpp` sets `eq.ok`
+when `iteration >= maxIterations`, while `output.cpp` warns only when
+`iteration > maxIterations`. Thus a capped, unconverged step can finish with
+exit zero and no nonlinear warning. Heart's independent log check continues to
+reject these cases. No upstream stopping behavior was patched in this study.
+
+For comparison, [PETSc's standard nonlinear convergence test](https://petsc.org/release/manualpages/SNES/SNESConvergedDefault/)
+provides absolute residual, relative residual and solution-step tolerances.
+That is a useful design reference for the next solver-status work, rather than
+evidence for accepting any particular force threshold here. A revised physical
+criterion needs an explicit force/displacement error budget, checks under
+refinement and separate reporting of convergence versus iteration exhaustion.
+
+This diagnosis does not need to hold up a bounded research interface: a Rust
+activation experiment can expose the three native models, fields and failed
+stopping status. Predictive contraction acceptance remains a separate open
+milestone.
+
 ## Independent local active-stress check
 
 The reference is the authors' [RDQ20-MF C++ implementation](https://github.com/FrancescoRegazzoni/cardiac-activation/tree/26f05df28891df7b3c69f16bb136cdced6b63c4d),
@@ -132,9 +190,32 @@ comparator exits nonzero if either reference fields or structural stopping
 fails. Native limits are 90 CPU seconds, 120 wall seconds, 8 GiB address space
 and 128 MiB per file. These are resource bounds, not privilege isolation.
 
-Next are diagnosing structural stopping with an independently justified force
-scale, validating propagation and contraction transients on finer time/spatial
-grids, and then exposing a general Rust electromechanics adapter. The separate
+To reproduce the force diagnostic from an existing verified source/build and
+case cache:
+
+```sh
+python3 scripts/build_svmp_force_diagnostic.py \
+  ../validation/svmultiphysics-source-build-v1/source \
+  ../validation/svmultiphysics-source-build-v1/build.json \
+  /tmp/new-force-build --jobs 3
+python3 scripts/run_svmp_force_diagnostic.py \
+  /tmp/new-force-build ../validation/lv-coupled-release-v3 \
+  ../validation/electromechanics-slab-preflight-v1/input \
+  /tmp/new-force-run --model Regazzoni --iterations 20 --linear-absolute 1e-18
+```
+
+The aggregate audit and its corruption controls use the retained validation
+directory layout named in their source:
+
+```sh
+python3 scripts/audit_svmp_force_floor.py ../validation /tmp/new-force-audit.json
+python3 scripts/test_svmp_force_diagnostic.py ../validation
+```
+
+Next are a bounded Rust activation-experiment interface with explicit numerical
+status, a physically justified stopping contract, and propagation/contraction
+comparisons on finer time/spatial grids. A general accepted electromechanics
+adapter remains pending. The separate
 CEPS tissue package remains available for a later independent solver comparison.
 Active tissue is not yet connected to the LV/circulation feature or reviewed
 patient anatomy; medical applications remain unvalidated.

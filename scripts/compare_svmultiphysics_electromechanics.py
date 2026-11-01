@@ -55,7 +55,7 @@ def hexahedral_fields(points, cells, displacement):
     return {'minimum': minimum, 'maximum': maximum, 'positive_at_eight_gauss_points': minimum > 0}, projected/mass
 
 
-def structural_log(raw, steps=1):
+def structural_log(raw, steps=1, maximum_iterations=6):
     rows = {}
     warnings = []
     for line in raw.decode().splitlines():
@@ -68,7 +68,7 @@ def structural_log(raw, steps=1):
         step, iteration = map(int, tokens[1].rstrip('s').split('-'))
         ratios = [float(tokens[5]),float(tokens[6])]
         assert all(math.isfinite(v) and v >= 0 for v in ratios)
-        assert 1 <= step <= steps and 1 <= iteration <= 6
+        assert 1 <= step <= steps and 1 <= iteration <= maximum_iterations
         entries = rows.setdefault(step, [])
         assert len(entries)+1 == iteration and not any(x['saved'] for x in entries)
         entries.append({'iteration': iteration, 'minimum_printed_relative_residual': min(ratios),
@@ -81,7 +81,7 @@ def structural_log(raw, steps=1):
             'scope': 'printed native structural stopping criterion; not independent momentum balance or proof of linear-solve accuracy'}
 
 
-def compare(model, reference_raw, actual_raw, native_log):
+def compare(model, reference_raw, actual_raw, native_log, maximum_iterations=6):
     expected_sha, expected_size = REFERENCES[model]
     assert len(reference_raw) == expected_size and sha(reference_raw) == expected_sha
     reference = InlineVtk(reference_raw,maximum_input_bytes=2_000_000,maximum_decoded_bytes=64_000_000)
@@ -95,7 +95,7 @@ def compare(model, reference_raw, actual_raw, native_log):
     # The native case uses milliseconds; raw TimeValue=1 means 0.001 seconds.
     time = {({'observed_s':'observed_ms','expected_s':'expected_ms'}.get(k,k)):v
             for k,v in timing(actual,1.).items()}
-    stopped = structural_log(native_log)
+    stopped = structural_log(native_log,maximum_iterations=maximum_iterations)
     reference_passed = all(f['failed_components'] == 0 for f in fields.values()) and time['passed'] and geometry['positive_at_eight_gauss_points']
     return {'schema': 'heart-native-electromechanics-comparison-v1', 'model': model,
             'reference_fields_passed': reference_passed, 'structural_convergence_passed': stopped['structural_convergence_passed'],
