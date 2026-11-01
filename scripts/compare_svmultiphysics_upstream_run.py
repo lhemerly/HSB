@@ -121,7 +121,10 @@ def native_build_context(receipt_path, actual_raw, *, case_manifest_filename='sv
             or build.get('source', {}).get('files_verified') != len(source['files'])
             or build.get('source', {}).get('bytes_verified') != sum(x['size'] for x in source['files'])):
         raise ValueError('native output, run record and source-build identities do not match')
-    for name, item in {**case['files'], reference_name+'.vtu': case[reference_name]}.items():
+    retained = dict(case['files'])
+    if reference_name is not None:
+        retained[reference_name+'.vtu'] = case[reference_name]
+    for name, item in retained.items():
         path = receipt_path.parent / input_directory / name
         if path.stat().st_size != item['size'] or sha(path.read_bytes()) != item['sha256']:
             raise ValueError('retained pinned input changed: ' + name)

@@ -1,0 +1,70 @@
+{
+  "files": {
+    "cep/ttp_parameters/ttp_epicardium_parameters.xml": {
+      "git_blob_sha1": "eadc1314af56125da79e16735880846ec442bced",
+      "sha256": "f6c2af0fac081d21827c2df2f16edbf8b8618e3a25c97755c7143ad540a85d9f",
+      "size": 2300
+    },
+    "electromechanics/slab/README.md": {
+      "git_blob_sha1": "d5167435a8817062916fe5a3546de73772451fe1",
+      "sha256": "1b7141d6a7b786d5092683ac1d739ca540ad653de9a9223c8a09ef923654e155",
+      "size": 7458
+    },
+    "electromechanics/slab/mesh/X0.vtp": {
+      "git_blob_sha1": "eaebcc0eb132b68c3d74dc15e1138903e01e2aa7",
+      "lfs": true,
+      "sha256": "3c0889ad4a8a4659996309b5bba825c1ac5c3f03d2faca2e84e48f1e035ca240",
+      "size": 5219
+    },
+    "electromechanics/slab/mesh/X1.vtp": {
+      "git_blob_sha1": "07ad82435b32de120ecf03a81a0b7a17aa908939",
+      "lfs": true,
+      "sha256": "8248936f54f9537dcad8e2344beb804485d0f5cbfb960f0a8b025310e1af99ae",
+      "size": 5128
+    },
+    "electromechanics/slab/mesh/volume.vtu": {
+      "git_blob_sha1": "dd12aca89c3b0189a579f006a4706765f8fdd3f0",
+      "lfs": true,
+      "sha256": "2d9c504f6d9dc221739d107e19414233cdda640d73647eba03902a1605274149",
+      "size": 421967
+    },
+    "electromechanics/slab/result_LandNiederer_001.vtu": {
+      "git_blob_sha1": "1af9d63e55ed6c93fd6c369d5048b94c29052445",
+      "lfs": true,
+      "sha256": "804a6ecf2b5bacb1a8e55392a6302138652e58f883a17ee10c99e4397cad334d",
+      "size": 1470461
+    },
+    "electromechanics/slab/result_NashPanfilov_001.vtu": {
+      "git_blob_sha1": "218eb39764a70506d198e34e081a03f906fc69cc",
+      "lfs": true,
+      "sha256": "21118d35f6feef67ca5def7ec4b963216841cfd434d7471fedc3de8707ff8627",
+      "size": 1447264
+    },
+    "electromechanics/slab/result_Regazzoni_001.vtu": {
+      "git_blob_sha1": "e327f6d18e356c06e7a99fd500142e7053fb1a66",
+      "lfs": true,
+      "sha256": "7fc5f9fa247860346783ef5ac147f1adc0072b744281d4aa85e87251d4f98867",
+      "size": 1476088
+    },
+    "electromechanics/slab/solver_LandNiederer.xml": {
+      "git_blob_sha1": "016e7b86a0caf43ad5d3e548004928174d54a63d",
+      "sha256": "6a20ee548fbe49aa0424a45deed5c137af74beafbab7166105cca7aa39639c90",
+      "size": 6839
+    },
+    "electromechanics/slab/solver_NashPanfilov.xml": {
+      "git_blob_sha1": "528cd0739b23e0e416324a4bfd452a523cabb7ac",
+      "sha256": "fe7e27066374ba7953eff3ac0ee73c9baee143ac0297b53b3218559ccdd8c9a2",
+      "size": 6028
+    },
+    "electromechanics/slab/solver_Regazzoni.xml": {
+      "git_blob_sha1": "a55af97634434e99b42875b2688618655913c9f9",
+      "sha256": "3a602ebc6a101ce9f5241a94cffa6b2ff695cb66678b1707c889b64f9fb3c5d7",
+      "size": 6292
+    }
+  },
+  "repository": "SimVascular/svMultiPhysics",
+  "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "schema": "heart-native-electromechanics-inputs-v1",
+  "scope": "unchanged three-model coupled electromechanics startup; 1ms; reference agreement does not establish nonlinear convergence or medical acceptance",
+  "upstream_prefix": "tests/cases/"
+}
