@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heart · Native LV inflation</title>
+<style>:root{color-scheme:dark;font:16px system-ui;background:#0c1420;color:#e4edf5}body{margin:auto;max-width:1200px;padding:24px}h1{font-size:26px}p{color:#bdcdd9;line-height:1.5}section{background:#142334;border:1px solid #294055;border-radius:12px;padding:18px;margin:20px 0}canvas{width:100%;height:520px;background:#101e2c;border-radius:8px;touch-action:none}label{display:inline-flex;gap:10px;align-items:center;margin:10px 20px 10px 0}input{width:170px}button{padding:8px 14px;background:#21445b;color:white;border:1px solid #47718a;border-radius:6px}a{color:#8cd8f5}small{color:#a6bccd}.note{color:#e9c887}#stats{font-variant-numeric:tabular-nums}</style>
+<h1>Passive left-ventricle inflation</h1>
+<p>Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure.</p>
+<p class="note">Research example on idealized geometry. Five startup steps cover 0.05 seconds. Full inflation, a cardiac cycle and medical use are unvalidated. Reference-field acceptance is a separate audit.</p>
+<section><div id="stats"></div><p id="material"></p>
+<label>Frame <input id="frame" aria-label="Frame" type="range" min="1" max="5" value="5"><output id="frameValue">5 / 5</output></label><button id="play">Play</button>
+<label>Displacement scale <input id="scale" aria-label="Displacement scale" type="range" min="0" max="100" step="0.1" value="1"><output id="scaleValue">1×</output></label><button id="fit">Fit deformation</button> <button id="reset">Reset view</button>
+<p><span style="color:#8196a7">Grey: original surface</span> · <span style="color:#47ccca">Teal: deformed surface</span></p>
+<canvas id="view" aria-label="Rotatable idealized ventricle deformation" role="img"></canvas>
+<small>Drag to rotate; scroll to zoom. Magnification changes the drawing only. Frame times and pressures are scheduled values from the pinned input.</small></section>
+<section><p id="jacobian"></p><p><a href="execution.json">Execution record</a> · <a href="deformation.json">Decoded frames</a> · <a href="solver.log">Solver log</a> · <a href="case/solver.xml">Original solver input</a> · <a href="case/1-procs/result_005.vtu">Final native VTU</a></p><p>Coordinates and displacement are metres. This case's raw native velocity is cm/s and raw stress is dyne/cm²; they must be converted explicitly before use in SI calculations.</p><small id="identity"></small></section>
+<script type="application/json" id="data">__HEART_LV_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent),canvas=document.getElementById('view'),ctx=canvas.getContext('2d'),p=d.positions_m,faces=d.boundary_faces;
+const min=p[0].slice(),max=p[0].slice();for(const q of p)for(let k=0;k<3;k++){min[k]=Math.min(min[k],q[k]);max[k]=Math.max(max[k],q[k]);}
+const centre=min.map((x,k)=>(x+max[k])/2),span=Math.max(...max.map((x,k)=>x-min[k]));
+let yaw=-.6,pitch=.3,zoom=.7,scale=1,selected=4,drag=null,timer=null;
+const slider=document.getElementById('scale'),frame=document.getElementById('frame');
+document.getElementById('material').textContent=`E = ${d.material.young_modulus_pa.toLocaleString()} Pa · ν = ${d.material.poisson_ratio} · density = ${d.material.density_kg_m3} kg/m³`;
+document.getElementById('identity').textContent=`Native executable SHA-256: ${d.solver_sha256}`;
+function draw(){const state=d.frames[selected],u=state.displacement_m,w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio||1;canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,w,h);
+ document.getElementById('stats').textContent=`${d.vertices} vertices · ${d.tetrahedra} tetrahedra · scheduled t = ${state.scheduled_time_s.toFixed(2)} s · pressure = ${state.scheduled_pressure_pa} Pa · max displacement = ${state.maximum_displacement_m.toExponential(4)} m`;
+ document.getElementById('jacobian').textContent=`Reconstructed P1 Jacobian range: ${state.p1_jacobian_min.toFixed(6)} to ${state.p1_jacobian_max.toFixed(6)}. Positive elements are a geometric sanity check, not an accuracy certificate.`;
+ document.getElementById('frameValue').textContent=`${selected+1} / ${d.frames.length}`;
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+ function project(q,v,s){let x=(q[0]-centre[0]+s*v[0])/span,y=(q[1]-centre[1]+s*v[1])/span,z=(q[2]-centre[2]+s*v[2])/span,a=cy*x+sy*z,b=-sy*x+cy*z;return[w/2+a*Math.min(w,h)*zoom,h/2-(cp*y-sp*b)*Math.min(w,h)*zoom];}
+ const original=p.map(q=>project(q,[0,0,0],0)),deformed=p.map((q,i)=>project(q,u[i],scale));
+ function edges(points,color){ctx.strokeStyle=color;ctx.lineWidth=.75;ctx.beginPath();for(const f of faces){const a=points[f[0]],b=points[f[1]],c=points[f[2]];ctx.moveTo(...a);ctx.lineTo(...b);ctx.lineTo(...c);ctx.lineTo(...a);}ctx.stroke();}
+ edges(original,'#8196a755');edges(deformed,'#47cccaaa');
+}
+function setScale(v){scale=v;slider.value=v;document.getElementById('scaleValue').textContent=`${Number(v).toPrecision(3)}×`;draw();}
+slider.addEventListener('input',()=>setScale(Number(slider.value)));frame.addEventListener('input',()=>{selected=Number(frame.value)-1;draw();});
+document.getElementById('fit').onclick=()=>{const m=d.frames[selected].maximum_displacement_m;setScale(m>0?Math.min(100,span*.12/m):1);};
+document.getElementById('reset').onclick=()=>{yaw=-.6;pitch=.3;zoom=.7;setScale(1);};
+document.getElementById('play').onclick=()=>{if(timer!==null){clearInterval(timer);timer=null;document.getElementById('play').textContent='Play';}else{timer=setInterval(()=>{selected=(selected+1)%d.frames.length;frame.value=selected+1;draw();},350);document.getElementById('play').textContent='Pause';}};
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.008;pitch+=(e.clientY-drag[1])*.008;drag=[e.clientX,e.clientY];draw();}};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.05,Math.min(10,zoom*Math.exp(-e.deltaY*.001)));draw();},{passive:false});window.addEventListener('resize',draw);draw();
+</script></html>

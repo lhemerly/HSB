@@ -31,6 +31,14 @@ The finer mesh has 18,785 vertices and 98,304 tetrahedra. This accepts one
 idealized static linear-elastic case, not nonlinear tissue, dynamics, anatomy
 or medical use.
 
+The [native passive LV feature](svmultiphysics-lv.md) now executes the pinned
+five-step NeoHookean/ST91 startup with bundled public inputs. Exact geometry,
+all eight upstream fields (21,630 components) and output time pass unchanged
+gates. A separate audit verifies all five displayed frames and build/run
+identities. This is one idealized nonlinear regression; full inflation,
+spatial/time convergence, anisotropic/active tissue, anatomical workflows and
+medical validation remain open. Browser appearance is still unverified.
+
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.
 The [earlier engineering checkpoint](checkpoint-2026-10-27.md) is retained.

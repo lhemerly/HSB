@@ -80,7 +80,8 @@ def compare(reference_raw, actual_raw):
                             'No Heart/upstream field comparison, convergence or clinical validation']}
 
 
-def native_build_context(receipt_path, actual_raw):
+def native_build_context(receipt_path, actual_raw, *, case_manifest_filename='svmultiphysics-pipe-reference.json',
+                         run_schema='heart-svmultiphysics-pipe-cli-v1'):
     # Optional source-build binding needs the checkout's manifests and helper;
     # the standalone/default comparator remains portable with NumPy + VTK codec.
     from verify_upstream_build_source import unique
@@ -95,12 +96,12 @@ def native_build_context(receipt_path, actual_raw):
     root = Path(__file__).resolve().parents[1]
     source_raw = (root / 'docs/evidence/svmultiphysics-build-source-manifest.json').read_bytes()
     source = json.loads(source_raw)
-    case_raw = (root / 'docs/evidence/svmultiphysics-pipe-reference.json').read_bytes()
+    case_raw = (root / 'docs/evidence' / case_manifest_filename).read_bytes()
     case = json.loads(case_raw)
     context = run.get('source_build', {})
     with (receipt_path.parent / 'solver.log').open('rb') as stream:
         log_raw = stream.read(128 * 1024 * 1024 + 1)
-    if (run.get('schema') != 'heart-svmultiphysics-pipe-cli-v1'
+    if (run.get('schema') != run_schema
             or run.get('status') != 'completed_unvalidated' or run.get('exit_code') != 0
             or len(log_raw) > 128 * 1024 * 1024 or sha(log_raw) != run.get('solver_log_sha256')
             or run.get('case_manifest_sha256') != sha(case_raw)
@@ -123,7 +124,7 @@ def native_build_context(receipt_path, actual_raw):
     for name, item in {**case['files'], 'result_005.vtu': case['result_005']}.items():
         path = receipt_path.parent / 'case' / name
         if path.stat().st_size != item['size'] or sha(path.read_bytes()) != item['sha256']:
-            raise ValueError('retained pipe input changed: ' + name)
+            raise ValueError('retained pinned input changed: ' + name)
     return {'run_receipt_sha256': sha(raw), 'build_record_sha256': sha(build_raw),
             'source_revision': source['revision'], 'source_manifest_sha256': sha(source_raw),
             'solver_sha256': run['solver_sha256'], 'source_files_verified_in_record': len(source['files']),

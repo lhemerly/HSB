@@ -88,10 +88,9 @@ remains unverified under the existing local-file browser policy restriction.
 
 This accepts one static linear-elastic curved load case at the stated mesh and
 tolerances. It does not accept native full-stress recovery, nonlinear cardiac
-tissue, dynamics, patient anatomy or medical use. Next is a native nonlinear
-tissue benchmark, followed by reviewed anatomical boundaries and loading.
-
-The [upstream idealized NeoHookean LV inputs and reference](evidence/svmultiphysics-lv-preflight.json)
-have been downloaded at the pinned solver revision and checked against Git/LFS
-hashes. That nonlinear benchmark has not been executed yet; its upstream CGS
-units must be preserved for reproduction.
+tissue, dynamics, patient anatomy or medical use. The subsequent
+[native passive NeoHookean LV example](svmultiphysics-lv.md) reproduces a pinned
+five-step nonlinear startup and delivers a separate deformation view. Full
+inflation, nonlinear refinement, anisotropy/activation and reviewed anatomical
+boundaries remain open. The [download preflight](evidence/svmultiphysics-lv-preflight.json)
+is retained as a historical preparation checkpoint.

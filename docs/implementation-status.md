@@ -25,6 +25,13 @@ the predeclared n=4/8/16 follow-up passes unchanged accuracy/balance limits.
 This evidence does not accept general anatomy, nonlinear cardiac tissue,
 dynamics or medical applications.
 
+A [native passive NeoHookean LV command](svmultiphysics-lv.md) now reproduces
+the fixed five-step upstream benchmark with bundled public data and an offline
+deformation view. All eight field/time gates pass with no failed components;
+all displayed frames and retained identities are checked independently. This
+does not accept full inflation, general nonlinear convergence, anisotropic or
+active myocardium, patient-specific anatomy or medical use.
+
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.

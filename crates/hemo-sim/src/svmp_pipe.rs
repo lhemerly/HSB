@@ -1,9 +1,11 @@
-//! Execute the pinned public pipe benchmark with a trusted native svMultiPhysics.
+//! Execute pinned public pipe/LV cases with a trusted native svMultiPhysics.
 //! Process completion is explicitly separate from numerical benchmark acceptance.
 use super::*;
 use std::ffi::OsString;
 
 const MANIFEST: &[u8] = include_bytes!("../../../docs/evidence/svmultiphysics-pipe-reference.json");
+const LV_MANIFEST: &[u8] =
+    include_bytes!("../../../docs/evidence/svmultiphysics-lv-reference.json");
 const BUILD_SOURCE_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
 
@@ -38,7 +40,7 @@ fn checked_input(source: &Path, descriptor: &Value) -> Result<Vec<u8>> {
     if descriptor["size"].as_u64() != Some(bytes.len() as u64)
         || descriptor["sha256"].as_str() != Some(digest(&bytes).as_str())
     {
-        return Err(format!("pinned pipe input mismatch: {}", source.display()).into());
+        return Err(format!("pinned case input mismatch: {}", source.display()).into());
     }
     Ok(bytes)
 }
@@ -53,14 +55,29 @@ fn save_receipt(output: &Path, receipt: &Value) -> Result<()> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
+    run_pinned(args, false)
+}
+
+pub(super) fn run_lv(args: &[OsString]) -> Result<()> {
+    run_pinned(args, true)
+}
+
+fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
+    let command_name = if lv { "run-3d-lv" } else { "run-3d-pipe" };
+    let description = if lv {
+        "hash-pinned public five-step passive NeoHookean LV"
+    } else {
+        "hash-pinned public five-step FSI pipe"
+    };
+    let manifest_bytes = if lv { LV_MANIFEST } else { MANIFEST };
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim run-3d-pipe --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nRuns only the hash-pinned public five-step FSI pipe. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. An optional build record must match the pinned source profile and executable hash. Completion does not mean benchmark acceptance: independently compare the retained VTU with the reference. Source units and clinical validity unverified."
+            "Usage: hemo-sim {command_name} --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nRuns only the {description}. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. An optional build record must match the pinned source profile and executable hash. Process completion is separate from numerical benchmark acceptance. LV retains upstream CGS input, with explicit output-unit mapping and an offline deformation view. No anatomical or medical acceptance."
         );
         return Ok(());
     }
     if !cfg!(target_os = "linux") {
-        return Err("run-3d-pipe requires Linux".into());
+        return Err(format!("{command_name} requires Linux").into());
     }
     let mut opts = HashMap::new();
     let mut libraries = Vec::new();
@@ -87,7 +104,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             .iter()
             .all(|k| opts.contains_key(k))
     {
-        return Err("see hemo-sim run-3d-pipe --help".into());
+        return Err(format!("see hemo-sim {command_name} --help").into());
     }
     let solver = Path::new(opts["--solver"]).canonicalize()?;
     // The official statically VTK-linked binary exceeds the 0D runner's 64 MiB
@@ -107,7 +124,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     let library_path = env::join_paths(&libraries)?;
     let source = Path::new(opts["--case-dir"]).canonicalize()?;
-    let manifest: Value = serde_json::from_slice(MANIFEST)?;
+    let manifest: Value = serde_json::from_slice(manifest_bytes)?;
     let mut inputs = Vec::new();
     for (name, descriptor) in manifest["files"]
         .as_object()
@@ -139,7 +156,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         builder.create(path.parent().ok_or("invalid built-in path")?)?;
         private_file(&path)?.write_all(bytes)?;
     }
-    let mut receipt = json!({"schema":"heart-svmultiphysics-pipe-cli-v1","status":"running","scope":"pinned synthetic upstream five-step 3D FSI pipe; no Heart or clinical validation","benchmark_acceptance":"not_evaluated","units":"unverified","case_revision":manifest["commit"],"case_manifest_sha256":digest(MANIFEST),"solver_sha256":solver_hash,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    let mut receipt = json!({"schema":if lv{"heart-svmultiphysics-lv-cli-v1"}else{"heart-svmultiphysics-pipe-cli-v1"},"status":"running","scope":format!("{description}; no Heart or clinical validation"),"benchmark_acceptance":"not_evaluated","units":if lv{"upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"}else{"unverified"},"case_revision":manifest["commit"],"case_manifest_sha256":digest(manifest_bytes),"solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    if lv {
+        receipt["output_units"] = manifest["output_units"].clone();
+    }
     if let Some(context) = source_build {
         receipt["source_build"] = context;
         receipt["limitations"] = json!(
@@ -211,6 +231,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         if result.is_empty() {
             return Err("native solver produced an empty result".into());
         }
+        if lv {
+            receipt["presentation"] = super::svmp_lv_view::write(&output, &case_dir, &solver_hash)?;
+        }
         Ok(
             json!({"file":"case/1-procs/result_005.vtu","bytes":result.len(),"sha256":digest(&result),"validation":"presence and identity only; fields, output time, convergence and accuracy require separate audit"}),
         )
@@ -227,10 +250,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     save_receipt(&output, &receipt)?;
     if receipt["status"] != "completed_unvalidated" {
-        return Err("pipe execution failed; inspect execution.json and solver.log".into());
+        return Err("pinned case execution failed; inspect execution.json and solver.log".into());
     }
     println!(
-        "Native pipe process completed: {}. Benchmark acceptance not evaluated; compare retained fields and time independently.",
+        "Native {description} process completed: {}. Benchmark acceptance not evaluated; compare retained fields and time independently.",
         output.display()
     );
     Ok(())

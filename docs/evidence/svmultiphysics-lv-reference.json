@@ -1,0 +1,56 @@
+{
+  "schema": "heart-svmultiphysics-lv-reference-v1",
+  "repository": "SimVascular/svMultiPhysics",
+  "commit": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "case": "tests/cases/struct/LV_NeoHookean_passive",
+  "files": {
+    "endo_pressure.dat": {
+      "size": 22,
+      "sha256": "3b2d4b24ddefba1359ed39aa892ab35b510a78259fe1caefa1bdf6e77f997955"
+    },
+    "mesh/mesh-complete.mesh.vtu": {
+      "size": 27192,
+      "sha256": "9b7c72acb6c365fae7c33091f8d932c95863d95ffee7fed934a2f832aeba976d"
+    },
+    "mesh/mesh-surfaces/endo.vtp": {
+      "size": 10038,
+      "sha256": "4028808552b03a2854ce33bf5016243c6b994e62a61928625691b72938f1480d"
+    },
+    "mesh/mesh-surfaces/epi.vtp": {
+      "size": 11982,
+      "sha256": "f125c7001fc4a5ad90313fcff8ef24749ccd054a6b045521dfc3d06169160a09"
+    },
+    "mesh/mesh-surfaces/top.vtp": {
+      "size": 3940,
+      "sha256": "2050d191642b719f651de6587571a7021eff67801eddd97c0fec397f3e9b62cd"
+    },
+    "solver.xml": {
+      "size": 3222,
+      "sha256": "6e54d6fadb515035f24e47f42b017e52dfda7c99b558e3b9106b66798c41c15a"
+    },
+    "README.md": {
+      "size": 165,
+      "sha256": "8f0f292ff0d0ca82fae3f7221f99d61e8a245c399600fdc20a82d472a3e37640"
+    },
+    "LICENSE.svMultiPhysics.txt": {
+      "size": 1531,
+      "sha256": "5a1f2984414bddb0ba0f8dbd16efb6658ff5c8f732a52430e953da2a9173cb1e"
+    }
+  },
+  "result_005": {
+    "size": 248997,
+    "sha256": "cd5872272d06cd92c9a9bc9e3d2ee10cfd77ac75bddd6979ad0ee03b53cd4266"
+  },
+  "output_units": {
+    "Points": "m",
+    "Displacement": "m",
+    "Velocity": "cm/s",
+    "Stress": "dyne/cm^2",
+    "Cauchy_stress": "dyne/cm^2",
+    "VonMises_stress": "dyne/cm^2",
+    "Strain": "dimensionless",
+    "Jacobian": "dimensionless",
+    "Def_grad": "dimensionless"
+  },
+  "scope": "pinned five-step idealized passive NeoHookean LV startup; no anatomical or medical validation"
+}

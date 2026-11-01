@@ -1,0 +1,320 @@
+{
+  "schema": "heart-svmultiphysics-lv-native-evidence-v1",
+  "status": "pinned_five_step_reference_passed",
+  "comparison": {
+    "schema": "heart-svmultiphysics-lv-comparison-v1",
+    "reproduction_passed": true,
+    "reference_sha256": "cd5872272d06cd92c9a9bc9e3d2ee10cfd77ac75bddd6979ad0ee03b53cd4266",
+    "native_output_sha256": "989c0bf1edd4e5e1bb3447d16aec0f2f5c39df36ab398bc441f144686264bd4a",
+    "vertices": 618,
+    "tetrahedra": 1977,
+    "matching_geometry_and_connectivity": true,
+    "fields": {
+      "Cauchy_stress": {
+        "max_absolute_error": 4.305320544517599e-10,
+        "rms_absolute_error": 8.639410550802301e-11,
+        "failed_components": 0,
+        "components": 3708,
+        "absolute_and_relative_tolerance": 0.0001
+      },
+      "Def_grad": {
+        "max_absolute_error": 1.7763568394002505e-15,
+        "rms_absolute_error": 1.8032982525239035e-16,
+        "failed_components": 0,
+        "components": 5562,
+        "absolute_and_relative_tolerance": 1e-10
+      },
+      "Displacement": {
+        "max_absolute_error": 7.331917191433224e-18,
+        "rms_absolute_error": 1.6929055092554148e-18,
+        "failed_components": 0,
+        "components": 1854,
+        "absolute_and_relative_tolerance": 1e-10
+      },
+      "Jacobian": {
+        "max_absolute_error": 1.5543122344752192e-15,
+        "rms_absolute_error": 2.855778683437511e-16,
+        "failed_components": 0,
+        "components": 618,
+        "absolute_and_relative_tolerance": 1e-10
+      },
+      "Stress": {
+        "max_absolute_error": 4.334310688136611e-10,
+        "rms_absolute_error": 8.642011985707657e-11,
+        "failed_components": 0,
+        "components": 3708,
+        "absolute_and_relative_tolerance": 0.0001
+      },
+      "Strain": {
+        "max_absolute_error": 3.454268121538817e-16,
+        "rms_absolute_error": 8.487005411480496e-17,
+        "failed_components": 0,
+        "components": 3708,
+        "absolute_and_relative_tolerance": 1e-10
+      },
+      "Velocity": {
+        "max_absolute_error": 3.2807090377673376e-13,
+        "rms_absolute_error": 7.511388382431557e-14,
+        "failed_components": 0,
+        "components": 1854,
+        "absolute_and_relative_tolerance": 1e-07
+      },
+      "VonMises_stress": {
+        "max_absolute_error": 2.864908310584724e-11,
+        "rms_absolute_error": 9.432483041152286e-12,
+        "failed_components": 0,
+        "components": 618,
+        "absolute_and_relative_tolerance": 0.001
+      }
+    },
+    "field_tolerances_passed": true,
+    "time_metadata": {
+      "passed": true,
+      "status": "checked",
+      "observed_s": 0.05,
+      "expected_s": 0.05,
+      "relative_tolerance": 1e-12,
+      "absolute_tolerance": 0
+    },
+    "p1_jacobian": {
+      "minimum": 0.9965433022094107,
+      "maximum": 1.0058702082977977,
+      "positive": true
+    },
+    "scope": "one five-step upstream idealized passive NeoHookean LV startup; no full inflation, convergence, anatomical or medical validation",
+    "units": "unchanged upstream raw fields; coordinates/displacement m, velocity cm/s, stresses dyne/cm^2, strain/Jacobian/deformation gradient dimensionless",
+    "reference_source": "https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_NeoHookean_passive",
+    "native_source_build": {
+      "run_receipt_sha256": "2462ea1b0c60c0e42849a356c912726e3a192bead35a4aa3253bc54840ad8ed4",
+      "build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "source_manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "source_files_verified_in_record": 1097,
+      "identity_limits": "records and hashes match; not authenticated source provenance or loaded-library verification"
+    },
+    "offline_presentation": {
+      "frames_verified": [
+        {
+          "step": 1,
+          "sha256": "7d214076dfc1ad73c3e3b8975cbf5aff0b6359dfc94901549234c6f721a7e4b4",
+          "actual_time_s": 0.01,
+          "maximum_displacement_m": 3.671888296186345e-05,
+          "p1_jacobian": {
+            "minimum": 0.9993421901528398,
+            "maximum": 1.000903757363633,
+            "positive": true
+          }
+        },
+        {
+          "step": 2,
+          "sha256": "dbdba15097322e14a8bbad990e924f09457c734d868dab3dd3641b72216c56bc",
+          "actual_time_s": 0.02,
+          "maximum_displacement_m": 0.00012901079880282249,
+          "p1_jacobian": {
+            "minimum": 0.9982622411008255,
+            "maximum": 1.0026988530609777,
+            "positive": true
+          }
+        },
+        {
+          "step": 3,
+          "sha256": "4d8fc1a8449c1fe52f32a8c54154ebd3014ade9619026fad25c6e76b84d1c87c",
+          "actual_time_s": 0.03,
+          "maximum_displacement_m": 0.00022857796389495972,
+          "p1_jacobian": {
+            "minimum": 0.9974204407338361,
+            "maximum": 1.0043149106357392,
+            "positive": true
+          }
+        },
+        {
+          "step": 4,
+          "sha256": "38b12d44ac43bbef1e5b61f5ca663eb13ddcdfb7f339033a3304ad72530002d2",
+          "actual_time_s": 0.04,
+          "maximum_displacement_m": 0.0002810398355906959,
+          "p1_jacobian": {
+            "minimum": 0.9970171985200971,
+            "maximum": 1.0051996888783394,
+            "positive": true
+          }
+        },
+        {
+          "step": 5,
+          "sha256": "989c0bf1edd4e5e1bb3447d16aec0f2f5c39df36ab398bc441f144686264bd4a",
+          "actual_time_s": 0.05,
+          "maximum_displacement_m": 0.00030201586692409614,
+          "p1_jacobian": {
+            "minimum": 0.9965433022094107,
+            "maximum": 1.0058702082977977,
+            "positive": true
+          }
+        }
+      ],
+      "report_sha256": "3d60869b2c3a75fba5399295859d5f5a2813c0a8540ae9840324e989473538cb",
+      "deformation_json_sha256": "ed120edb35d31b30bd7d04fd1038d0573e0a663974a5b61ab315f219e0aa2e6d",
+      "scope": "all embedded displacement values, frame hashes/times and positive P1 Jacobians checked independently; not browser appearance or physics validation"
+    }
+  },
+  "upstream_gates": {
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "source_sha256": {
+      "test_struct": "bd7955194ad572c40d11eb61487e832fb8fcf3fd98a8a7d45519e5b07f37a1af",
+      "conftest": "3333a8f3cba50cfe157c101d7245d9a36145dfd3efacc9f15f96f2def5e2f368"
+    },
+    "field_limits": {
+      "Cauchy_stress": 0.0001,
+      "Def_grad": 1e-10,
+      "Displacement": 1e-10,
+      "Jacobian": 1e-10,
+      "Stress": 0.0001,
+      "Strain": 1e-10,
+      "Velocity": 1e-07,
+      "VonMises_stress": 0.001
+    },
+    "time_relative_tolerance": 1e-12,
+    "deduplicated_upstream_jacobian_entry": true
+  },
+  "execution": {
+    "benchmark_acceptance": "not_evaluated",
+    "case_manifest_sha256": "552bbc9a6f0f41a5c97fc1925366baa2eef2281fff11c3014644f484d61bee15",
+    "case_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "elapsed_seconds": 0.901875453,
+    "exit_code": 0,
+    "launch": "direct singleton MPI process; one rank",
+    "library_directories_asserted": [
+      "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/lib",
+      "/home/luizh/Projects/heart/validation/vtk-install-4f02ae8/lib"
+    ],
+    "limitations": "Source-build record matches the pinned profile and executable hash; records are not authenticated and dynamic library loading is not certified. Process completion is separate from benchmark acceptance.",
+    "limits": {
+      "address_space_bytes": 8589934592,
+      "cpu_seconds": 90,
+      "file_bytes": 134217728,
+      "wall_seconds": 120
+    },
+    "output_units": {
+      "Cauchy_stress": "dyne/cm^2",
+      "Def_grad": "dimensionless",
+      "Displacement": "m",
+      "Jacobian": "dimensionless",
+      "Points": "m",
+      "Strain": "dimensionless",
+      "Stress": "dyne/cm^2",
+      "Velocity": "cm/s",
+      "VonMises_stress": "dyne/cm^2"
+    },
+    "presentation": {
+      "deformation_json_sha256": "ed120edb35d31b30bd7d04fd1038d0573e0a663974a5b61ab315f219e0aa2e6d",
+      "frames": [
+        {
+          "bytes": 248548,
+          "file": "case/1-procs/result_001.vtu",
+          "sha256": "7d214076dfc1ad73c3e3b8975cbf5aff0b6359dfc94901549234c6f721a7e4b4"
+        },
+        {
+          "bytes": 248912,
+          "file": "case/1-procs/result_002.vtu",
+          "sha256": "dbdba15097322e14a8bbad990e924f09457c734d868dab3dd3641b72216c56bc"
+        },
+        {
+          "bytes": 249164,
+          "file": "case/1-procs/result_003.vtu",
+          "sha256": "4d8fc1a8449c1fe52f32a8c54154ebd3014ade9619026fad25c6e76b84d1c87c"
+        },
+        {
+          "bytes": 249276,
+          "file": "case/1-procs/result_004.vtu",
+          "sha256": "38b12d44ac43bbef1e5b61f5ca663eb13ddcdfb7f339033a3304ad72530002d2"
+        },
+        {
+          "bytes": 249248,
+          "file": "case/1-procs/result_005.vtu",
+          "sha256": "989c0bf1edd4e5e1bb3447d16aec0f2f5c39df36ab398bc441f144686264bd4a"
+        }
+      ],
+      "html_sha256": "3d60869b2c3a75fba5399295859d5f5a2813c0a8540ae9840324e989473538cb",
+      "validation": "finite decoded displacement; unchanged coordinates and declared native local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"
+    },
+    "result": {
+      "bytes": 249248,
+      "file": "case/1-procs/result_005.vtu",
+      "sha256": "989c0bf1edd4e5e1bb3447d16aec0f2f5c39df36ab398bc441f144686264bd4a",
+      "validation": "presence and identity only; fields, output time, convergence and accuracy require separate audit"
+    },
+    "runner_sha256": "bde2f09d10d0062b72050ee67258d64e2c8d33cd12c8c5250c701299a2c2f345",
+    "runtime_prefix_asserted": "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+    "runtime_relocation": [
+      "OPAL_PREFIX",
+      "PMIX_PREFIX",
+      "PRTE_PREFIX"
+    ],
+    "schema": "heart-svmultiphysics-lv-cli-v1",
+    "scope": "hash-pinned public five-step passive NeoHookean LV; no Heart or clinical validation",
+    "solver_log_sha256": "ed38fbf80020e3d171d73a49c630183a5b6f07f7c9ca8a665e446db0a05ed76d",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+    "source_build": {
+      "files_verified_in_record": 1097,
+      "identity_limits": "record and binary hashes match; records are not authenticated and do not prove dynamic library loading or simulation accuracy",
+      "record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "source_manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14"
+    },
+    "status": "completed_unvalidated",
+    "units": "upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"
+  },
+  "source_build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+  "source_profile": {
+    "schema": "heart-upstream-build-source-verification-v1",
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "files_verified": 1097,
+    "bytes_verified": 17770875,
+    "copy_scope": "only listed verified blobs; no unlisted source files copied",
+    "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation"
+  },
+  "source_profile_after_build": {
+    "schema": "heart-upstream-build-source-verification-v1",
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "files_verified": 1097,
+    "bytes_verified": 17770875,
+    "copy_scope": "only listed verified blobs; no unlisted source files copied",
+    "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation"
+  },
+  "native_result": {
+    "file": "docs/evidence/svmultiphysics-lv-native-result.vtu",
+    "sha256": "989c0bf1edd4e5e1bb3447d16aec0f2f5c39df36ab398bc441f144686264bd4a",
+    "bytes": 249248
+  },
+  "checks": {
+    "rust_tests_passed": 45,
+    "rust_tests_ignored_in_default_run": 1,
+    "pipe_opt_in_fake_solver_test": "executed separately and passed",
+    "current_clippy": "hemo-sim all-targets --no-deps -D warnings passed",
+    "rust_msrv": "Rust 1.88 hemo-sim check passed",
+    "python_comparison_controls": "five LV tests pass including raw/reference identity, re-encoding, field/geometry/time changes and inverted deformation; seven existing pipe comparator tests pass",
+    "native_context_controls": "actual source/build/input/output/log and report values verified; changed context and rebound changed displayed values reject; existing pipe context controls pass",
+    "report_logic": "actual embedded frame data and retained links, frame/play/pause/scale/rotation/zoom logic pass under a non-browser DOM/canvas stub",
+    "browser_appearance": "unverified; existing local-file browser policy restriction remains"
+  },
+  "implementation_sha256": {
+    "crates/hemo-sim/src/main.rs": "49da018a60f682b7e328935a90e519362f572c4e196a107b8fb8f24b9df5c269",
+    "crates/hemo-sim/src/svmp_pipe.rs": "49bd57441d8f0468e2aa99658b64893e8b2af8247efc1bff4cab52c3f268c166",
+    "crates/hemo-sim/src/svmp_solid.rs": "71dc07bdd7547f1ea7edaae28a782146a43a05eb573650385b1f8c872e35f174",
+    "crates/hemo-sim/src/svmp_lv_view.rs": "11aa7075b3dd96e549ac768b783b9444c21b1ec41d69685071684cd33350383d",
+    "crates/hemo-sim/src/lv.html": "2c1332da0de0dabce0a86866d449eebd3eb94cc6e428d3561644369a825abbe3",
+    "crates/hemo-sim/tests/svmp_lv.rs": "899794e52b2653c797d4f3e15bebff54e42c44de0ed5e02d93708f9c1f74a939",
+    "scripts/compare_svmultiphysics_lv.py": "5efc0ec42a42077655b2716c551570030921260dd74f2a2185ca08c689ceaee7",
+    "scripts/compare_svmultiphysics_upstream_run.py": "24e327b142c7c3c82fd20f122ca746fae8a217aad207d6a205b7ad7e646e859e",
+    "scripts/test_svmultiphysics_lv.py": "2c2dd7f479acd445bfcc3cea0cab601da9d1adc92eb6677f74680993f931aabc",
+    "scripts/test_svmultiphysics_lv_context.py": "ab028b84e59af1e32ddd42a78079450c37befb12757288c21f941173c28ebb7c",
+    "scripts/test_svmultiphysics_lv_report.js": "2d8f3ddb1e136a4f3d4ff2805ea6f370ad28b56abc984dfcf0bd7a2764d29445"
+  },
+  "retention": "Repository includes pinned public LV input/reference files with full upstream license, this evidence and exact final native VTU. Complete native run, other four raw outputs and build record remain local validation artifacts. No patient data or solver binaries are bundled.",
+  "scope": "one five-step idealized passive isotropic NeoHookean/ST91 LV startup; no full pressure ramp, convergence, anatomical, coupled-heart or medical acceptance"
+}

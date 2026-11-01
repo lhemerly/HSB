@@ -69,7 +69,7 @@ fn key(mut face: [u32; 3]) -> [u32; 3] {
     face
 }
 
-fn native_cell_order(mesh: &TetrahedralMesh) -> Vec<[u32; 4]> {
+pub(super) fn native_cell_order(mesh: &TetrahedralMesh) -> Vec<[u32; 4]> {
     mesh.cells()
         .iter()
         .map(|c| {
