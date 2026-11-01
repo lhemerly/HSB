@@ -1,0 +1,9 @@
+{
+  "schema": "heart-seeded-segmentation-v1",
+  "roi_min": [1, 2, 1],
+  "roi_max": [30, 29, 22],
+  "seed": [16, 16, 12],
+  "threshold_low": 200,
+  "threshold_high": 300,
+  "max_selected_voxels": 10000
+}

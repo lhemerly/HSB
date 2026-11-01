@@ -14,7 +14,7 @@ fn usage() -> ! {
 }
 
 fn help() -> &'static str {
-    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
 }
 
 #[derive(Clone, Copy)]
@@ -26,6 +26,9 @@ enum OutputKind {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args_os().skip(1);
     let first = args.next().unwrap_or_else(|| usage());
+    if first == "segment" {
+        return segment::run(&args.collect::<Vec<_>>());
+    }
     if first == "--help" || first == "-h" {
         if args.next().is_some() {
             usage();
@@ -166,9 +169,40 @@ fn render_paths(
     kind: OutputKind,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let limits = Limits::default();
+    let instances = load_paths(&paths, selected_code, limits)?;
+    let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
+    match kind {
+        OutputKind::Viewer => {
+            let html = hemo_viewer::render(&slices, limits)?;
+            write_new(output, html.as_bytes())?;
+        }
+        OutputKind::Nrrd => {
+            let volume = NativeDicomParser.parse_series(&slices, limits)?;
+            if !volume.biped_patient_coordinates() {
+                return Err("NRRD LPS export requires BIPED patient coordinates".into());
+            }
+            write_new_with(output, |file| {
+                let mut writer = BufWriter::new(file);
+                hemo_viewer::nrrd::write_nrrd(&volume, &mut writer)?;
+                writer.flush()
+            })?;
+        }
+    }
+    eprintln!(
+        "Saved {}. The file contains image data; store and share it accordingly. Research use only.",
+        output.display()
+    );
+    Ok(())
+}
+
+fn load_paths(
+    paths: &[(PathBuf, bool)],
+    selected_code: Option<&str>,
+    limits: Limits,
+) -> Result<Vec<Zeroizing<Vec<u8>>>, Box<dyn std::error::Error>> {
     let mut total = 0usize;
     let mut instances = Vec::with_capacity(paths.len());
-    for (path, from_directory) in &paths {
+    for (path, from_directory) in paths {
         if *from_directory {
             let mut header = [0u8; 132];
             let mut file = File::open(path)?;
@@ -195,29 +229,7 @@ fn render_paths(
     if instances.is_empty() {
         return Err("no DICOM Part 10 files found".into());
     }
-    let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
-    match kind {
-        OutputKind::Viewer => {
-            let html = hemo_viewer::render(&slices, limits)?;
-            write_new(output, html.as_bytes())?;
-        }
-        OutputKind::Nrrd => {
-            let volume = NativeDicomParser.parse_series(&slices, limits)?;
-            if !volume.biped_patient_coordinates() {
-                return Err("NRRD LPS export requires BIPED patient coordinates".into());
-            }
-            write_new_with(output, |file| {
-                let mut writer = BufWriter::new(file);
-                hemo_viewer::nrrd::write_nrrd(&volume, &mut writer)?;
-                writer.flush()
-            })?;
-        }
-    }
-    eprintln!(
-        "Saved {}. The file contains image data; store and share it accordingly. Research use only.",
-        output.display()
-    );
-    Ok(())
+    Ok(instances)
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
@@ -248,6 +260,7 @@ fn main() {
     }
 }
 mod discover;
+mod segment;
 
 #[cfg(test)]
 mod tests {

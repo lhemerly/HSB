@@ -2158,6 +2158,7 @@ dependencies = [
  "dicom-object",
  "dicom-pixeldata",
  "hemo-core",
+ "hemo-geom",
  "hemo-io",
  "serde",
  "serde_json",
