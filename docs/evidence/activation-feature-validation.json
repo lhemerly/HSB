@@ -1,0 +1,66 @@
+{
+  "checks": {
+    "browser_visual_review": "not_performed",
+    "cargo_1_88_check_hemo_sim_hemo_io": "passed",
+    "cargo_clippy_selected_crates_all_targets_no_deps_deny_warnings": "passed",
+    "cargo_fmt_check": "passed",
+    "cargo_test_hemo_sim_hemo_io": "passed; 54 hemo-sim and 45 hemo-io tests; three existing ignored tests retained"
+  },
+  "cli_controls_sha256": "c8ae640d22cd2eabd1aa6d7bfe2b746ab4da293cbc165332d40a4c86d07b94ae",
+  "default_runs_audit_sha256": "339d0e1d3cb4482a496e965e4b2ded1a07cf68eeafb83abdee354c9b6cfba70b",
+  "page_controls_sha256": "8dcdcb4c77b51fad00f511f106e47dabace4bcb6e4427753dad0d95120f0367f",
+  "runner_sha256": "9d7a5dd028e4174f9991bed7dafbea44f7ea1f53292c0f3563c1bd85a848f674",
+  "schema": "heart-activation-feature-validation-v1",
+  "scope": "source feature and local native execution; not distributed binaries or predictive/medical acceptance",
+  "source_sha256": {
+    "crates/hemo-io/src/vtu.rs": "82af7f73cc2739c0968a18e8f4f996d9ba4710af7ffd58b1dba55f123a2d64c5",
+    "crates/hemo-io/tests/vtu.rs": "7565300154ec6383860f9fb5c254555d5829876c81f416686ba8f10b0f749d75",
+    "crates/hemo-sim/src/activation.html": "21d451d3b55894bad0444e7f93e24be6e19e08dac76705cb0497671592174f03",
+    "crates/hemo-sim/src/main.rs": "0b945bb38c49341eb4f7d5dee76533585180b317d2135eb3b5424c3dd6b0aca8",
+    "crates/hemo-sim/src/svmp_activation.rs": "08a81b77f8433fc834a447a6d1ad4e191bbe74e182a080d6bca953f1b658b31b",
+    "crates/hemo-sim/src/svmp_pipe.rs": "cbcb6a4c65237043f154a9c1b152f80d2b15b6ae01141c584d39a6c886471abd",
+    "scripts/audit_activation_feature.py": "74ec00f756a577c6a32efa59a7eac6aab8e3adcf940c28e3e121ae4953459853",
+    "scripts/check_activation_page.cjs": "8d94805c822d95a0dd6afc5802710a57f8ec3d1f4cd438194992b8d53763259d",
+    "scripts/test_activation_feature.py": "25710a23d92a1e065b38e00e834e169e83538620811b7368c24360f835dcec44"
+  },
+  "startup_duration_control": {
+    "all_displayed_values_match_native": true,
+    "converged_steps": 0,
+    "duration_ms": 1,
+    "execution_sha256": "4d09361560c6496f9014e4007e0725a2164919433f9c11ff640cf04ec83c0976",
+    "final_ranges": {
+      "calcium_umol_l": [
+        0.12582241125030477,
+        0.12587989757014534
+      ],
+      "membrane_potential_mv": [
+        -85.23133978735599,
+        -51.202681191495415
+      ],
+      "total_active_tension_pa": [
+        21.497283047994074,
+        21.49899060302955
+      ]
+    },
+    "first_step_reference_fields_passed": true,
+    "frames": [
+      {
+        "positive_reconstructed_gauss_jacobians": {
+          "maximum": 0.9999946564438356,
+          "minimum": 0.9999933296284406,
+          "positive_at_eight_gauss_points": true
+        },
+        "sha256": "b6c113f940c8b3caaa47cf224397e3774f0a77d547ca96412f30fcbeb7468569",
+        "step": 1
+      }
+    ],
+    "html_sha256": "b345d522138924eb7756236d4094c60fc2ddd335b54d0e0b0c9ae07e53db817d",
+    "iteration_limit_steps": 1,
+    "model": "Regazzoni",
+    "presentation_json_sha256": "355512ad3eb3c836bde47f446e389285e5201795d65e65ff8b23668332366bc7",
+    "runner_sha256": "9d7a5dd028e4174f9991bed7dafbea44f7ea1f53292c0f3563c1bd85a848f674",
+    "scope": "native fields, conversions, decoded payload, identities, Gauss Jacobians and retained printed status checked; no visual or medical acceptance",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+    "structural_stopping_accepted": false
+  }
+}

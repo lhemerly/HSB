@@ -35,6 +35,25 @@ fn read(s: &str) -> hemo_core::Result<TetrahedralSource> {
 }
 
 #[test]
+fn h8_is_a_separate_decoder_with_checked_topology_and_source_time() {
+    let data = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><FieldData><DataArray type="Float64" Name="TimeValue" NumberOfTuples="1">20</DataArray></FieldData><Piece NumberOfPoints="8" NumberOfCells="1"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 1 1 0 0 1 0 0 0 1 1 0 1 1 1 1 0 1 1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 4 5 6 7</DataArray><DataArray type="Int32" Name="offsets">8</DataArray><DataArray type="UInt8" Name="types">12</DataArray></Cells></Piece></UnstructuredGrid></VTKFile>"#;
+    let decode = |s: &str| read_hexahedral(s.as_bytes(), &[], VtuLimits::default(), || false);
+    let source = decode(data).unwrap();
+    assert_eq!(source.cells(), &[[0, 1, 2, 3, 4, 5, 6, 7]]);
+    assert_eq!(source.time_value_source_units(), Some(20.0));
+    assert!(read_tetrahedral(data.as_bytes(), &[], VtuLimits::default(), || false).is_err());
+    for (old, new) in [
+        ("0 1 2 3 4 5 6 7", "0 1 2 3 4 5 6 6"),
+        ("offsets\">8", "offsets\">4"),
+        ("types\">12", "types\">10"),
+        ("NumberOfTuples=\"1\"", "NumberOfTuples=\"2\""),
+        (">20</DataArray>", ">NaN</DataArray>"),
+    ] {
+        assert!(decode(&data.replace(old, new)).is_err(), "{old}");
+    }
+}
+
+#[test]
 fn explicit_si_admission_preserves_order_and_does_not_scale_fields() {
     let source = read(&ascii()).unwrap();
     assert_eq!(source.positions_source_units()[1], [10.0, 0.0, 0.0]);

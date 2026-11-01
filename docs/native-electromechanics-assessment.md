@@ -110,10 +110,9 @@ evidence for accepting any particular force threshold here. A revised physical
 criterion needs an explicit force/displacement error budget, checks under
 refinement and separate reporting of convergence versus iteration exhaustion.
 
-This diagnosis does not need to hold up a bounded research interface: a Rust
-activation experiment can expose the three native models, fields and failed
-stopping status. Predictive contraction acceptance remains a separate open
-milestone.
+The bounded Rust [activation experiment](activation-slab.md) exposes the three
+native models, fields and failed stopping status. Predictive contraction
+acceptance remains a separate open milestone.
 
 ## Independent local active-stress check
 
@@ -212,9 +211,10 @@ python3 scripts/audit_svmp_force_floor.py ../validation /tmp/new-force-audit.jso
 python3 scripts/test_svmp_force_diagnostic.py ../validation
 ```
 
-Next are a bounded Rust activation-experiment interface with explicit numerical
-status, a physically justified stopping contract, and propagation/contraction
-comparisons on finer time/spatial grids. A general accepted electromechanics
+The bounded Rust [activation-experiment interface](activation-slab.md) now
+reports explicit numerical status. Next are a physically justified stopping
+contract and propagation/contraction comparisons on finer time/spatial grids.
+A general accepted electromechanics
 adapter remains pending. The separate
 CEPS tissue package remains available for a later independent solver comparison.
 Active tissue is not yet connected to the LV/circulation feature or reviewed

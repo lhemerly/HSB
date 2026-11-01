@@ -8,6 +8,8 @@ const LV_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-lv-reference.json");
 const COUPLED_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-lv-coupled-reference.json");
+const ACTIVATION_MANIFEST: &[u8] =
+    include_bytes!("../../../docs/evidence/svmultiphysics-electromechanics-reference.json");
 const BUILD_SOURCE_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
 
@@ -38,7 +40,11 @@ pub(super) fn build_context(bytes: &[u8], solver_hash: &str) -> Result<Value> {
 }
 
 fn checked_input(source: &Path, descriptor: &Value) -> Result<Vec<u8>> {
-    let bytes = bounded_file(source, MAX_INPUT)?;
+    checked_input_limit(source, descriptor, MAX_INPUT)
+}
+
+fn checked_input_limit(source: &Path, descriptor: &Value, limit: u64) -> Result<Vec<u8>> {
+    let bytes = bounded_file(source, limit)?;
     if descriptor["size"].as_u64() != Some(bytes.len() as u64)
         || descriptor["sha256"].as_str() != Some(digest(&bytes).as_str())
     {
@@ -74,6 +80,9 @@ pub(super) fn couple_lv(args: &[OsString]) -> Result<()> {
 pub(super) fn fill_lv(args: &[OsString]) -> Result<()> {
     run_pinned(args, Kind::Filling)
 }
+pub(super) fn activation(args: &[OsString]) -> Result<()> {
+    run_pinned(args, Kind::Activation)
+}
 
 #[derive(PartialEq, Eq)]
 enum Kind {
@@ -82,6 +91,7 @@ enum Kind {
     Inflation,
     Coupled,
     Filling,
+    Activation,
 }
 
 fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
@@ -101,12 +111,15 @@ fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
 }
 
 fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
-    let lv = kind != Kind::Pipe;
+    let activation = kind == Kind::Activation;
+    let lv = kind != Kind::Pipe && !activation;
     let full = kind == Kind::Inflation;
     let filling = kind == Kind::Filling;
     let coupled = kind == Kind::Coupled || filling;
-    let changed = full || coupled;
-    let command_name = if filling {
+    let changed = full || coupled || activation;
+    let command_name = if activation {
+        "activation-slab"
+    } else if filling {
         "fill-lv"
     } else if coupled {
         "couple-lv"
@@ -117,7 +130,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "run-3d-pipe"
     };
-    let description = if filling {
+    let description = if activation {
+        "fixed TTP / active-stress cardiac slab experiment"
+    } else if filling {
         "one-second finite-pressure passive LV filling"
     } else if coupled {
         "three-step native passive LV / svZeroDSolver coupling"
@@ -128,7 +143,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "hash-pinned public five-step FSI pipe"
     };
-    let manifest_bytes = if coupled {
+    let manifest_bytes = if activation {
+        ACTIVATION_MANIFEST
+    } else if coupled {
         COUPLED_MANIFEST
     } else if lv {
         LV_MANIFEST
@@ -136,6 +153,12 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         MANIFEST
     };
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        if activation {
+            println!(
+                "Usage: hemo-sim activation-slab --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir VERIFIED_CASE_ROOT --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--model Regazzoni|NashPanfilov|LandNiederer] [--duration-ms 1..20]\nFixed 4305-node public slab, 1 ms steps; defaults Regazzoni and 20 ms. Linux, trusted native runtime, no Python runtime. Retains electrical/calcium/tension/deformation fields, all native results, first-step reference comparison and every structural stopping status. Iteration exhaustion is reported explicitly; process completion does not imply convergence, a heartbeat or medical validation."
+            );
+            return Ok(());
+        }
         println!(
             "Usage: hemo-sim {command_name} --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nRuns only the {description}. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. An optional build record must match the pinned source profile and executable hash. Process completion is separate from numerical benchmark acceptance. LV retains upstream CGS input, with explicit output-unit mapping and an offline deformation view. No anatomical or medical acceptance."
         );
@@ -195,7 +218,8 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                     "--resistance-pa-s-m3",
                 ]
                 .contains(key))
-            || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key)))
+            || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key))
+            || (activation && ["--model", "--duration-ms"].contains(key)))
     }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()
@@ -203,6 +227,14 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     {
         return Err(format!("see hemo-sim {command_name} --help").into());
     }
+    if activation && !opts.contains_key("--build-record") {
+        return Err("activation-slab requires the pinned native --build-record".into());
+    }
+    let activation_parameters = if activation {
+        Some(super::svmp_activation::Parameters::parse(&opts)?)
+    } else {
+        None
+    };
     if coupled && !opts.contains_key("--zero-d-library") {
         return Err("couple-lv requires --zero-d-library".into());
     }
@@ -245,14 +277,23 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         .as_object()
         .ok_or("invalid built-in manifest")?
     {
-        inputs.push((name.clone(), checked_input(&source.join(name), descriptor)?));
+        inputs.push((
+            name.clone(),
+            checked_input_limit(
+                &source.join(name),
+                descriptor,
+                if activation { 2_000_000 } else { MAX_INPUT },
+            )?,
+        ));
     }
     let reference_name = if coupled { "result_003" } else { "result_005" };
     let reference_file = format!("{reference_name}.vtu");
-    inputs.push((
-        reference_file.clone(),
-        checked_input(&source.join(&reference_file), &manifest[reference_name])?,
-    ));
+    if !activation {
+        inputs.push((
+            reference_file.clone(),
+            checked_input(&source.join(&reference_file), &manifest[reference_name])?,
+        ));
+    }
     let originals = inputs.clone();
     if let Some(p) = inflation {
         inputs = p.effective_inputs(&originals)?;
@@ -263,11 +304,23 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if let Some(p) = filling_parameters {
         inputs = p.effective_inputs(&inputs)?;
     }
+    if let Some(p) = &activation_parameters {
+        inputs = p.effective_inputs(&originals)?;
+    }
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
     let output = output.canonicalize()?;
     let case_dir = output.join("case");
     private_dir(&case_dir)?;
+    let working_dir = if activation {
+        case_dir.join("electromechanics/slab")
+    } else {
+        case_dir.clone()
+    };
+    let configuration = activation_parameters
+        .as_ref()
+        .map(|p| format!("solver_{}.xml", p.model))
+        .unwrap_or_else(|| "solver.xml".into());
     if let Some(bytes) = &build_record {
         private_file(&output.join("build-record.json"))?.write_all(bytes)?;
     }
@@ -305,6 +358,22 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         receipt["duration_s"] = json!(1.0);
         receipt["experiment"] = serde_json::to_value(p)?;
     }
+    if let Some(p) = &activation_parameters {
+        receipt["schema"] = json!("heart-native-activation-slab-v1");
+        receipt["experiment"] = serde_json::to_value(p)?;
+        receipt["units"] = json!(
+            "native mm, ms, g; report explicitly converts lengths to m, tension to Pa and calcium to micromol/L; membrane potential stays mV"
+        );
+        receipt["case_revision"] = manifest["revision"].clone();
+        receipt["benchmark_acceptance"] =
+            json!("first-step fields checked separately from structural stopping");
+        receipt["effective_inputs"] = json!(
+            inputs
+                .iter()
+                .map(|(name, b)| json!({"file":name,"bytes":b.len(),"sha256":digest(b)}))
+                .collect::<Vec<_>>()
+        );
+    }
     if let Some(context) = source_build {
         receipt["source_build"] = context;
         receipt["limitations"] = json!(
@@ -326,8 +395,8 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 "--",
             ])
             .arg(&solver)
-            .arg("solver.xml")
-            .current_dir(&case_dir)
+            .arg(&configuration)
+            .current_dir(&working_dir)
             .env_clear()
             .env("PATH", "/usr/bin:/bin")
             .env("LC_ALL", "C")
@@ -379,15 +448,22 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             let limit = if name == "libsvzero_interface.so" {
                 MAX_OUTPUT
             } else {
-                MAX_INPUT
+                if activation { 2_000_000 } else { MAX_INPUT }
             };
             if bounded_file(&case_dir.join(name), limit)? != *expected {
                 return Err("solver changed a pinned input".into());
             }
         }
+        if activation && digest(&bounded_file(&solver, MAX_OUTPUT)?) != solver_hash {
+            return Err("native solver executable changed during the experiment".into());
+        }
         if changed {
             for (name, expected) in &originals {
-                if bounded_file(&output.join("original-case").join(name), MAX_INPUT)? != *expected {
+                if bounded_file(
+                    &output.join("original-case").join(name),
+                    if activation { 2_000_000 } else { MAX_INPUT },
+                )? != *expected
+                {
                     return Err("solver changed a retained original LV input".into());
                 }
             }
@@ -395,13 +471,24 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         let end_step = inflation
             .map(|p| p.steps())
             .or_else(|| filling_parameters.map(|p| p.steps()))
+            .or_else(|| activation_parameters.as_ref().map(|p| p.duration_ms))
             .unwrap_or(if coupled { 3 } else { 5 });
-        let result_file = format!("case/1-procs/result_{end_step:03}.vtu");
+        let result_file = format!(
+            "{}1-procs/result_{end_step:03}.vtu",
+            if activation {
+                "case/electromechanics/slab/"
+            } else {
+                "case/"
+            }
+        );
         let result = bounded_file(&output.join(&result_file), MAX_OUTPUT)?;
         if result.is_empty() {
             return Err("native solver produced an empty result".into());
         }
-        if coupled {
+        if let Some(p) = &activation_parameters {
+            receipt["presentation"] = super::svmp_activation::write(&output, p)?;
+            receipt["numerical_status"] = receipt["presentation"]["structural_stopping"].clone();
+        } else if coupled {
             let library = zero_d.as_ref().ok_or("missing admitted 0D library")?;
             library.recheck()?;
             let log = bounded_file(&output.join("solver.log"), MAX_OUTPUT)?;
@@ -441,10 +528,18 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if receipt["status"] != "completed_unvalidated" {
         return Err("pinned case execution failed; inspect execution.json and solver.log".into());
     }
-    println!(
-        "Native {description} process completed: {}. Benchmark acceptance not evaluated; compare retained fields and time independently.",
-        output.display()
-    );
+    if activation {
+        println!(
+            "Activation report: {}/index.html. Structural stopping status: {}. This run remains numerically unaccepted.",
+            output.display(),
+            receipt["numerical_status"]["status"]
+        );
+    } else {
+        println!(
+            "Native {description} process completed: {}. Benchmark acceptance not evaluated; compare retained fields and time independently.",
+            output.display()
+        );
+    }
     Ok(())
 }
 

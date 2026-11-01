@@ -1,4 +1,4 @@
-//! Bounded serial linear-tetrahedron VTU ingestion with explicit field selection.
+//! Bounded serial linear-volume VTU decoding with separate tetrahedron/H8 entrypoints.
 //! Coordinates and selected values retain source units. No units, timestamps,
 //! anatomical labels or pressure reference are inferred from names or ranges.
 use crate::{
@@ -65,22 +65,32 @@ impl Drop for PointArray {
 }
 
 #[derive(Debug)]
-pub struct TetrahedralSource {
+pub struct LinearVolumeSource<const N: usize> {
     positions: Vec<[f64; 3]>,
-    cells: Vec<[u32; 4]>,
+    cells: Vec<[u32; N]>,
     arrays: Vec<PointArray>,
+    time_value: Option<f64>,
 }
-impl TetrahedralSource {
+pub type TetrahedralSource = LinearVolumeSource<4>;
+/// Decoded H8 topology and fields; this is not geometric or mechanical admission.
+pub type HexahedralSource = LinearVolumeSource<8>;
+impl<const N: usize> LinearVolumeSource<N> {
     pub fn positions_source_units(&self) -> &[[f64; 3]] {
         &self.positions
     }
-    pub fn cells(&self) -> &[[u32; 4]] {
+    pub fn cells(&self) -> &[[u32; N]] {
         &self.cells
     }
     pub fn point_arrays(&self) -> &[PointArray] {
         &self.arrays
     }
+    /// H8 reader's optional TimeValue, in unchanged source units.
+    pub fn time_value_source_units(&self) -> Option<f64> {
+        self.time_value
+    }
+}
 
+impl TetrahedralSource {
     /// The caller declares the coordinate unit conversion. This does not certify
     /// its provenance or convert field values. Full geometric/topological mesh
     /// admission occurs here, preserving point and cell order.
@@ -117,7 +127,7 @@ impl TetrahedralSource {
         })
     }
 }
-impl Drop for TetrahedralSource {
+impl<const N: usize> Drop for LinearVolumeSource<N> {
     fn drop(&mut self) {
         self.positions.zeroize();
         self.cells.zeroize();
@@ -146,6 +156,29 @@ pub fn read_tetrahedral(
     limits: VtuLimits,
     cancelled: impl Fn() -> bool,
 ) -> Result<TetrahedralSource> {
+    read_linear_volume::<4>(bytes, requested, limits, cancelled, 10)
+}
+
+/// Decode only linear VTK_HEXAHEDRON (type 12), preserving native ordering.
+/// Optional dataset TimeValue is decoded without inferring its units. Geometry,
+/// Jacobians, surfaces and suitability for simulation require a separate audit.
+/// The tetrahedral API continues to reject H8 and mixed-cell inputs.
+pub fn read_hexahedral(
+    bytes: &[u8],
+    requested: &[PointArrayRequest<'_>],
+    limits: VtuLimits,
+    cancelled: impl Fn() -> bool,
+) -> Result<HexahedralSource> {
+    read_linear_volume::<8>(bytes, requested, limits, cancelled, 12)
+}
+
+fn read_linear_volume<const N: usize>(
+    bytes: &[u8],
+    requested: &[PointArrayRequest<'_>],
+    limits: VtuLimits,
+    cancelled: impl Fn() -> bool,
+    cell_type: u8,
+) -> Result<LinearVolumeSource<N>> {
     let check = || {
         if cancelled() {
             Err(Error::Cancelled)
@@ -193,7 +226,7 @@ pub fn read_tetrahedral(
     if n > limits.vertices || n > u32::MAX as usize || c > limits.cells || c > u32::MAX as usize {
         return Err(Error::ResourceLimit("VTU point or cell count"));
     }
-    if n < 4 || c == 0 {
+    if n < N || c == 0 {
         return Err(malformed());
     }
     let node = child(child(piece, "Points")?, "DataArray")?;
@@ -223,18 +256,20 @@ pub fn read_tetrahedral(
         Ok(result)
     };
     let types = read_indices("types", c)?;
-    if types.iter().any(|&t| t != 10.0) {
-        return Err(Error::Unsupported(
-            "VTU cells must all be linear tetrahedra",
-        ));
+    if types.iter().any(|&t| t != f64::from(cell_type)) {
+        return Err(Error::Unsupported(if cell_type == 10 {
+            "VTU cells must all be linear tetrahedra"
+        } else {
+            "VTU cells must all be linear hexahedra"
+        }));
     }
     drop(types);
     let ends = read_indices("offsets", c)?;
-    let count = product(c, 4, limits.decoded_bytes / 8)?;
+    let count = product(c, N, limits.decoded_bytes / 8)?;
     if ends
         .iter()
         .enumerate()
-        .any(|(i, &end)| end != (4 * (i + 1)) as f64)
+        .any(|(i, &end)| end != (N * (i + 1)) as f64)
     {
         return Err(malformed());
     }
@@ -242,8 +277,8 @@ pub fn read_tetrahedral(
     check()?;
     let connectivity = read_indices("connectivity", count)?;
     let mut cells = Vec::with_capacity(c);
-    for ids in connectivity.as_chunks::<4>().0 {
-        let mut cell = [0; 4];
+    for ids in connectivity.as_chunks::<N>().0 {
+        let mut cell = [0; N];
         for (i, &id) in ids.iter().enumerate() {
             cell[i] = index(id, n - 1)? as u32;
         }
@@ -282,9 +317,37 @@ pub fn read_tetrahedral(
         }
     }
     check()?;
-    Ok(TetrahedralSource {
+    let time_value = if cell_type == 12
+        && child(root, "UnstructuredGrid")?
+            .children()
+            .any(|n| n.has_tag_name("FieldData"))
+    {
+        let field = child(child(root, "UnstructuredGrid")?, "FieldData")?;
+        if field
+            .children()
+            .any(|n| n.attribute("Name") == Some("TimeValue"))
+        {
+            let node = named_array(field, "TimeValue")?;
+            if !matches!(node.attribute("type"), Some("Float32" | "Float64"))
+                || node.attribute("NumberOfTuples").is_some_and(|v| v != "1")
+            {
+                return Err(malformed());
+            }
+            let time = arrays.read(node, 1)?;
+            if time.len() != 1 {
+                return Err(malformed());
+            }
+            Some(time[0])
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+    Ok(LinearVolumeSource {
         positions,
         cells,
         arrays: selected,
+        time_value,
     })
 }

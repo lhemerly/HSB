@@ -1,0 +1,640 @@
+{
+  "auditor_sha256": "74ec00f756a577c6a32efa59a7eac6aab8e3adcf940c28e3e121ae4953459853",
+  "runs": [
+    {
+      "all_displayed_values_match_native": true,
+      "converged_steps": 0,
+      "duration_ms": 20,
+      "execution_sha256": "9bfc5d80338542c6986ccf4b2c49b8c430c56382cf4b4332a8214b29cc9ae7e6",
+      "final_ranges": {
+        "calcium_umol_l": [
+          0.12273505484255028,
+          0.7582487481963779
+        ],
+        "membrane_potential_mv": [
+          -85.26668925860315,
+          87.55826426636352
+        ],
+        "total_active_tension_pa": [
+          1141.7219868061056,
+          2437.083631212573
+        ]
+      },
+      "first_step_reference_fields_passed": true,
+      "frames": [
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999946564438356,
+            "minimum": 0.9999933296284406,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "b6c113f940c8b3caaa47cf224397e3774f0a77d547ca96412f30fcbeb7468569",
+          "step": 1
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999851410551553,
+            "minimum": 0.9999748869733126,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "fd70f4534b25b1d3e936070fe4ccf45ff3d401e505b82d391bd098c4a0b02558",
+          "step": 2
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999762586954505,
+            "minimum": 0.999944787011579,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d75d5c59f482c4ca5d2193aef1faae19594af2536973613378b34ee97e681379",
+          "step": 3
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999674650137937,
+            "minimum": 0.9999050984860087,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d1006a2a41a8cf738b59f489b6295f9079c031a4ae6307d06661960dbb81629a",
+          "step": 4
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999603880879765,
+            "minimum": 0.9998556412980893,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "df721b3274f01595258f594b1ac3d23084da7b3e16d260dd7362ae1d799b67f5",
+          "step": 5
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999577386080635,
+            "minimum": 0.9997964505032169,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "5e51da4fd63c6b802e660ab9060eb4eeb7b82d45b7bace84ebdea385f586de5f",
+          "step": 6
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999581972361495,
+            "minimum": 0.9997276666256107,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "35188cb601b164c64fa2838ad05474382811f38f2b6617baf6530aaa854de65f",
+          "step": 7
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999617062217294,
+            "minimum": 0.999649068090458,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a3bd3894adb9c9a494e5a3fb0a3961f6166870532abc5240260f0ce9ccab561a",
+          "step": 8
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999677830653554,
+            "minimum": 0.9995597675570599,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "310bd3e04a52b176e53e6448291b06c5e3bd5440b3b634933cee1a86ca7523be",
+          "step": 9
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999757195113484,
+            "minimum": 0.9994581196622302,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "92beed122256fb6504bfe1017d8cbdeabc5f6b538e020384782889e1181aabd8",
+          "step": 10
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.999984856267233,
+            "minimum": 0.9993417695048997,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "66d2ec5e82a8848a80bd75fae1fddd85c544327fa208f0fc29c94f3e18161dc7",
+          "step": 11
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999946942151687,
+            "minimum": 0.9992076696070883,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "ac270d3e7e9d81cf378602c16d05e887bce597481baddeaef85e3cb1f38e2cca",
+          "step": 12
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000049479324598,
+            "minimum": 0.9990521048735158,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "1940d4b1026c9b44b34cfe87f65a6320ab1b33d6dfed780caaa30ad421cfc412",
+          "step": 13
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000155832254807,
+            "minimum": 0.9988707082288889,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "cb27fd8f942602cb44252859534cd1572c6c49a2058ad5614334f4d458d43065",
+          "step": 14
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.000026853652824,
+            "minimum": 0.998658472228955,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "7dbb2f1a69d0de8808876d35f358fae656c7d6b4461bf3408a79e41108c5d7ae",
+          "step": 15
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000393469188533,
+            "minimum": 0.9984097867912554,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d7d326fda197c174f36173afe6b634f597eab61fcfd7bb99df1c71dd9776854f",
+          "step": 16
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000540229486428,
+            "minimum": 0.998118490569252,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "491f6e96fb590df444a058f8157505b37041951b441bf04780164c408d99e420",
+          "step": 17
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000722386739536,
+            "minimum": 0.9977779268985593,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "65f125f6622854c1ff0c2fc585780ca0126ee4e33fa573753f55778c635b8ac1",
+          "step": 18
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.00009576192134,
+            "minimum": 0.9973810133285211,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "5635bdc57a750448671b9dabd8299dde86ef0c7048c7e51a91be105bca24f44a",
+          "step": 19
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0001267692074853,
+            "minimum": 0.996920337379234,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "05cae25fefa5c1d44dd3eb1cbed7ff506d0a22faa7e6a1c4d28f1b4846fefab2",
+          "step": 20
+        }
+      ],
+      "html_sha256": "c5af26a8286ceee982528415049de6c73cf7dbee6e3b9ac40bc396a60645359f",
+      "iteration_limit_steps": 20,
+      "model": "Regazzoni",
+      "presentation_json_sha256": "6d6ad6d9966819d943102cfda7a3d57f4efd00479b52f144d3a1e8b161445833",
+      "runner_sha256": "9d7a5dd028e4174f9991bed7dafbea44f7ea1f53292c0f3563c1bd85a848f674",
+      "scope": "native fields, conversions, decoded payload, identities, Gauss Jacobians and retained printed status checked; no visual or medical acceptance",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "structural_stopping_accepted": false
+    },
+    {
+      "all_displayed_values_match_native": true,
+      "converged_steps": 0,
+      "duration_ms": 20,
+      "execution_sha256": "3b958f04521661e7b90221ab0ef37d69408e940738b322376038568ed4754fad",
+      "final_ranges": {
+        "calcium_umol_l": [
+          0.12273505484255028,
+          0.7582487481963779
+        ],
+        "membrane_potential_mv": [
+          -85.26668925860315,
+          87.55826426636352
+        ],
+        "total_active_tension_pa": [
+          -113.34965020195972,
+          50501.30462419132
+        ]
+      },
+      "first_step_reference_fields_passed": true,
+      "frames": [
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999979245746345,
+            "minimum": 0.9999972433076746,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d69eca34e2836f65f715ea12c3ef369fd9e90f11fd74d2d696f73cfbc6762e02",
+          "step": 1
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999956187946346,
+            "minimum": 0.9999908704579406,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "f92ce04127f791af227a95675822fa60840b0e66cecf1da11b01e09eb1597b9c",
+          "step": 2
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999948245431353,
+            "minimum": 0.9999825407231265,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d42dddfd560b16cc8cbb7db6e2987e70f458b3c906f712531db3a3a54c0667d1",
+          "step": 3
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999947063507522,
+            "minimum": 0.9999732947740292,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a791d21f8225f919388b5db417bd673715e9b4cb6253e2b12f9d126214fcd1be",
+          "step": 4
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999950051044161,
+            "minimum": 0.9999630149250903,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a9d1f872ccd0ae9f18b1e85bf7587793b267658a6a73ba9847da0a91ae575964",
+          "step": 5
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.999995926573363,
+            "minimum": 0.9999498628514228,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "bea5dcca60743a1e4985917d0f863f8d344b637ebf2e38f1c431486dfe9adec7",
+          "step": 6
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999975173019061,
+            "minimum": 0.9999201964951667,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a670d030c3ef1dd238e6e23d9d67b371be57932a06df29f762a5e6425f64801d",
+          "step": 7
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.000001986172197,
+            "minimum": 0.9997743009898591,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "8ec153f552533b7bc0741545986776c3668f36abe924d0af0fd8680d7a10c745",
+          "step": 8
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000101620193471,
+            "minimum": 0.9993653833674999,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "cc7b63fb1603d57cf667a40cbe83733c4d084651ac2524816a31116cd99364df",
+          "step": 9
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000306345194663,
+            "minimum": 0.9986053731410564,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "ca719985e01a456c1aa748bc685a03fcd59cbef0cd16bb3b25c44ce44c55929e",
+          "step": 10
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000854560802908,
+            "minimum": 0.997427074931098,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "46916699b0517e42f3590c4dd1423bfc27bc904b4fc4a525e5c722aee14a7896",
+          "step": 11
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0001783379087532,
+            "minimum": 0.9957521851833363,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "0278ce5df48b7e0640e5902a96bb2b8da70a4e2734eff396b291dfbd9263196c",
+          "step": 12
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0002204195750002,
+            "minimum": 0.9934871897771789,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "7b94734520e711b2d930bab1802f7becd5e08468a8cad209fe2f7d7eb3303eae",
+          "step": 13
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0001656205122718,
+            "minimum": 0.9904900064578409,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "b7f82d23ab9103f0a88d6ba94b97ac42143c91323ba31fce5ec6655626d184f3",
+          "step": 14
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0002440216816124,
+            "minimum": 0.9865745944361541,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "cc81e8231c346d6fe2d1e0459c4daf3bce3755a6ca89197c8abbb0afc63461dc",
+          "step": 15
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.000348585072488,
+            "minimum": 0.9815298612860754,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "792b634991ed5798a527a4d04982f9087192d63fe78fb54b126cdc438bc83dcc",
+          "step": 16
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.000489903913114,
+            "minimum": 0.9751568623854551,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "30ac354d3eeb7b19b075187b9f11c2b553e1d71f528e3725469ee5f956b60b30",
+          "step": 17
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.00058917921342,
+            "minimum": 0.967338147268788,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "b938b71fe99b3ff51919ce192cc1aa3e2fab2ba4126bb09eebd26d09bbabd72c",
+          "step": 18
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0007315609734617,
+            "minimum": 0.9581144522704347,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "ad0a13bacb80f884e6fa91ccab66c2cbb926621db673327ad4f4d6446aa8dc1f",
+          "step": 19
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0008618668793763,
+            "minimum": 0.9477128361599357,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "007f34887b88b0a4f026b7cd2eafe51b187d14b767feb7291a740eaba0fee33a",
+          "step": 20
+        }
+      ],
+      "html_sha256": "d3b875f279e5ef9eb92e53403150a18f114466e15998197e800db3bb1e6ed694",
+      "iteration_limit_steps": 20,
+      "model": "NashPanfilov",
+      "presentation_json_sha256": "9106260ae3b50e06f643aa8d8285602201c6abf9ba0ca64e60ad31acfe73826d",
+      "runner_sha256": "9d7a5dd028e4174f9991bed7dafbea44f7ea1f53292c0f3563c1bd85a848f674",
+      "scope": "native fields, conversions, decoded payload, identities, Gauss Jacobians and retained printed status checked; no visual or medical acceptance",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "structural_stopping_accepted": false
+    },
+    {
+      "all_displayed_values_match_native": true,
+      "converged_steps": 0,
+      "duration_ms": 20,
+      "execution_sha256": "8aeb6f3f78652f50e1faa2af736091a13d798426980e901bbd0f9db5c582035c",
+      "final_ranges": {
+        "calcium_umol_l": [
+          0.12273505484255028,
+          0.7582487481963778
+        ],
+        "membrane_potential_mv": [
+          -85.26668925860315,
+          87.55826397589323
+        ],
+        "total_active_tension_pa": [
+          1.0126338607333685,
+          116.04454467299425
+        ]
+      },
+      "first_step_reference_fields_passed": true,
+      "frames": [
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999999988658,
+            "minimum": 0.999999999998583,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "9e05843de87c11fc1442e973eaab804c827074ca1b95fec37b3414c439fb54d1",
+          "step": 1
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999999754562,
+            "minimum": 0.9999999999684959,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "44073597075053650b5b410521023f1a3c279d54fed6983563780ece4fd82733",
+          "step": 2
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999998309632,
+            "minimum": 0.9999999997672331,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "2929399bcde1bc23074f14ec48490ba7b0424ef9f42d03f217aaf11cfa61125a",
+          "step": 3
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999993541497,
+            "minimum": 0.999999998980175,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "909aae7c1c9c0863f32729105e4911d585673b838e51b86a93625ee9dc0822ba",
+          "step": 4
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999982510681,
+            "minimum": 0.999999996819543,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "9e485a9ee3dd7d8d535b042179accbc3b7eb38e5cad9a74067147296abeb1a0a",
+          "step": 5
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999962021634,
+            "minimum": 0.9999999921173456,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "f7ca02b0a1d8a74b26165faf5119a96c7a8e8e13730d18c094b67fe6623a960d",
+          "step": 6
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999928870634,
+            "minimum": 0.9999999833582557,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "4168aed0053fb53f574f0fa26f7ad8e1f9702f400ecf109a683f0d19c98794bf",
+          "step": 7
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999879256708,
+            "minimum": 0.9999999686315101,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "3850a87a34f7a25061af48439f0b228630bd31775d7539bde55882ba5d8a2163",
+          "step": 8
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999804981129,
+            "minimum": 0.9999999450199792,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "e54ce53f84056d1c4f4f8c41f16b1ed2d03034a40bf6baf139474705a60a575b",
+          "step": 9
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999693331675,
+            "minimum": 0.999999906334065,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "7fc0499fbfdecd5721479d482760569817d26a6aedb69af5e08f178e710f4fd5",
+          "step": 10
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999563237187,
+            "minimum": 0.9999998374138676,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a8bdea8589c24b94f3c217ed53040ff246ab3fe794ea77b91d9484d700cd6e01",
+          "step": 11
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999394853253,
+            "minimum": 0.9999997018023762,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "d50c72c3c4b45cbf2fc9f0dfc876d6cf8e62217400a380df95b5870f4cf40b3a",
+          "step": 12
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999230871494,
+            "minimum": 0.9999994173402511,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "ab5c63a1fc9d08e59c69a7c882044433942f914e3895ffffa91eed849b4bab2f",
+          "step": 13
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999120014683,
+            "minimum": 0.9999988128352947,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a29caa5a1232c91b75f73877483575f6a83bf2a641bdd245dfd6a7554232e567",
+          "step": 14
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.999999913967167,
+            "minimum": 0.9999975590342784,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "a22c87ad3381506573648163f5c7085ee347eb0669b28e034304a82c7f55b73d",
+          "step": 15
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 0.9999999419215028,
+            "minimum": 0.9999950693699454,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "f2a30a53cc3aac4a0685dd3ec4848ba1faefacbc9679ec65d4d40063bfcf54b6",
+          "step": 16
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000000154966575,
+            "minimum": 0.9999903283244029,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "8d0b119eabf6121214096a5b2abbea28fe9fe8566aceaa8664dfdaa5ff2d7acb",
+          "step": 17
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000001611905158,
+            "minimum": 0.9999814154175264,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "369b3538ff1778eae3759d3c9caceeb591a8de4f29fb73a54cebeccd98acc2af",
+          "step": 18
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000004155859448,
+            "minimum": 0.9999645813080419,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "303a3c93b246080c0b2fe9c37f15293eec249ae85a984346a71c1f51abd0cb18",
+          "step": 19
+        },
+        {
+          "positive_reconstructed_gauss_jacobians": {
+            "maximum": 1.0000008361542503,
+            "minimum": 0.9999334253773046,
+            "positive_at_eight_gauss_points": true
+          },
+          "sha256": "3f1e2425908cb734b61499ff6c9f1d4490826ac36bd8c65eab18eb0c100c60b5",
+          "step": 20
+        }
+      ],
+      "html_sha256": "027d992b33d3d7ee5363c4df6c1bf4638c80b3a2509a0fd29cc4f9989d964bda",
+      "iteration_limit_steps": 20,
+      "model": "LandNiederer",
+      "presentation_json_sha256": "a17c1edf213d831d6477eb66d326dbf4d649442e1c67bda6d46f218cf605b26c",
+      "runner_sha256": "9d7a5dd028e4174f9991bed7dafbea44f7ea1f53292c0f3563c1bd85a848f674",
+      "scope": "native fields, conversions, decoded payload, identities, Gauss Jacobians and retained printed status checked; no visual or medical acceptance",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "structural_stopping_accepted": false
+    }
+  ],
+  "schema": "heart-activation-feature-audit-v1",
+  "scope": "bounded Rust research feature; all original failed stopping gates retained"
+}
