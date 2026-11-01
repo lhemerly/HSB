@@ -1,0 +1,24 @@
+{
+  "audit_mutation": "An altered cycle CSV was rejected by its hash check.",
+  "forward_flow_integral": 267.4027810569925,
+  "limitations": "Synthetic four-chamber model with unverified units; numerical report is not physiological or clinical validation. Earlier 30-cycle cross-solver endpoint gate remains failed.",
+  "net_flow_integral": 264.5968126177784,
+  "reverse_flow_integral_magnitude": 2.8059684392141078,
+  "samples": 689,
+  "scope": "synthetic 0D model in unverified units; not physiological or clinical validation",
+  "sha256": {
+    "audit": "5a31554ee0114d659211b16997c1b0b2442446f1cd500685069b12ef5223507a",
+    "case": "ed4459a34252c2c270f8d7b33c91cba13ceef9728d216128f3a8c6885a12daf6",
+    "cycle_csv": "6e7a2cdbeea26c6ce4a71f386475b3720264c0e164af64d2c5c5e61af22e9f93",
+    "cycle_report": "97f94b7569a57a59113958ef762ccf79c1f4578b03e060d5ca9f22b0ed1c6aec",
+    "run_receipt": "41ad7ed45098314b0853b884288584412a1f4a82f56ac2d15ccc0ff1421803dd",
+    "runner": "241a72b7a03a6b5a1b0a99fb721fd5af831692c73fee6eb7e65ffcc737912822",
+    "solver": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+    "solver_csv": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+    "solver_sidecar": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3"
+  },
+  "status": "passed",
+  "svzerod_source_commit": "62aecfece16302879257dc4b6a8a93ea19ebf19d",
+  "volume_swing": 296.2763393041991,
+  "volume_swing_fraction_percent": 86.11995921407541
+}
