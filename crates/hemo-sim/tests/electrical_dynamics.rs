@@ -38,6 +38,27 @@ fn run_circulation(
         .output()
         .unwrap()
 }
+fn run_measurement(
+    mesh: &Path,
+    electric: &Path,
+    cfg: &Path,
+    out: &Path,
+    data: &Path,
+) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .args(["electrical-dynamics", "--mesh"])
+        .arg(mesh)
+        .arg("--electrical-run")
+        .arg(electric)
+        .arg("--config")
+        .arg(cfg)
+        .arg("--output")
+        .arg(out)
+        .arg("--pressure-data")
+        .arg(data)
+        .output()
+        .unwrap()
+}
 #[test]
 fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
     let d = tempfile::tempdir().unwrap();
@@ -299,6 +320,104 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
         .as_object_mut()
         .unwrap()
         .remove("circulation_traction");
+    let measurement = root.join("measurements.csv");
+    let measurement_bytes = b"time,value,stddev\n0,10,1\n1,20,2\n2,0,3\n";
+    fs::write(&measurement, measurement_bytes).unwrap();
+    config["measurement_traction"] = serde_json::json!({
+        "box_min_m": [-1e-12,-1e-12,-1e-12], "box_max_m": [0.0011,0.0011,1e-12],
+        "direction": [1.,0.,0.], "time_scale_s_per_unit": 0.001, "time_offset_s": 0.,
+        "pressure_scale_pa_per_unit": 2., "pressure_offset_pa": 0.,
+        "source_time_unit_asserted": "synthetic ms", "source_pressure_unit_asserted": "synthetic pressure",
+        "source_provenance_asserted": "fabricated test measurements"
+    });
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let measured = root.join("measurement-loaded");
+    let result = run_measurement(&mesh, &electric, &cfg, &measured, &measurement);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    for name in ["trace.csv", "diagnostics.csv", "load_trace.csv"] {
+        assert_eq!(
+            fs::read(measured.join(name)).unwrap(),
+            fs::read(coupled.join(name)).unwrap()
+        );
+    }
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(measured.join("run.json")).unwrap()).unwrap();
+    assert_eq!(
+        report["measurement_traction"]["source_csv_sha256"],
+        hash(measurement_bytes)
+    );
+    assert_eq!(report["measurement_traction"]["source_samples"], 3);
+    assert_eq!(
+        report["measurement_traction"]["source_standard_deviation_present"],
+        true
+    );
+    assert_eq!(
+        report["measurement_traction"]["source_standard_deviation_range"],
+        serde_json::json!([1.0, 3.0])
+    );
+    fs::write(&measurement, b"time,value\n0,10\n1,20\n2,0\n").unwrap();
+    let no_uncertainty = root.join("measurement-no-stddev");
+    assert!(
+        run_measurement(&mesh, &electric, &cfg, &no_uncertainty, &measurement)
+            .status
+            .success()
+    );
+    let no_uncertainty_report: serde_json::Value =
+        serde_json::from_slice(&fs::read(no_uncertainty.join("run.json")).unwrap()).unwrap();
+    assert_eq!(
+        no_uncertainty_report["measurement_traction"]["source_standard_deviation_present"],
+        false
+    );
+    assert!(
+        no_uncertainty_report["measurement_traction"]["source_standard_deviation_range"].is_null()
+    );
+    assert_eq!(
+        fs::read(no_uncertainty.join("load_trace.csv")).unwrap(),
+        fs::read(coupled.join("load_trace.csv")).unwrap()
+    );
+    // Ten accumulated 0.1 ms steps may end microscopically above exactly 1 ms.
+    fs::write(&measurement, b"time,value\n0,10\n1,20\n").unwrap();
+    let exact_endpoint = root.join("measurement-exact-endpoint");
+    assert!(
+        run_measurement(&mesh, &electric, &cfg, &exact_endpoint, &measurement)
+            .status
+            .success()
+    );
+    fs::write(&measurement, b"time,value\n0,10\n0.9999999,20\n").unwrap();
+    let short_endpoint = root.join("measurement-short-endpoint");
+    assert!(
+        !run_measurement(&mesh, &electric, &cfg, &short_endpoint, &measurement)
+            .status
+            .success()
+    );
+    assert!(!short_endpoint.exists());
+    let invalid_measurement = root.join("invalid-measurement");
+    assert!(
+        !run(&mesh, &electric, &cfg, &invalid_measurement)
+            .status
+            .success()
+    );
+    for bad_data in [
+        "time,value\n0,1\n0,2\n",
+        "time,value,stddev\n0,1,0\n2,2,1\n",
+        "time,value\n1,1\n2,2\n",
+    ] {
+        fs::write(&measurement, bad_data).unwrap();
+        assert!(
+            !run_measurement(&mesh, &electric, &cfg, &invalid_measurement, &measurement)
+                .status
+                .success()
+        );
+        assert!(!invalid_measurement.exists());
+    }
+    config
+        .as_object_mut()
+        .unwrap()
+        .remove("measurement_traction");
     fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     fs::write(electric.join("activation.csv"), b"tampered").unwrap();
     assert!(!run(&mesh, &electric, &cfg, &bad).status.success());

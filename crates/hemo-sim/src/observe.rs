@@ -6,9 +6,9 @@ const HELP: &str = "Usage: hemo-sim compare-data --run RUN_DIR --data OBSERVATIO
 
 #[derive(Clone, Copy)]
 pub(super) struct Observation {
-    time: f64,
-    value: f64,
-    stddev: Option<f64>,
+    pub(super) time: f64,
+    pub(super) value: f64,
+    pub(super) stddev: Option<f64>,
 }
 
 pub(super) fn parse_data(data: &[u8]) -> Result<Vec<Observation>> {

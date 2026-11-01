@@ -1,0 +1,117 @@
+{
+  "schema": "heart-measured-pressure-mechanics-evidence-v1",
+  "scope": "fabricated pressure input and synthetic 0D-derived source; not real patient data or clinical validation",
+  "mesh_sha256": "91135e30b2102eaf8e2f7f74722c5204a8ab4d9e6e4b9f105cdb7a1f5d16d21f",
+  "electrical_receipt_sha256": "40a0e9e237cdbcef7a38b74967265540cb2c258a633c70e17e8de80b1616b810",
+  "electrical_activation_sha256": "8daefb2220b3d2bf60c1f941a784ab733285c9a1ebe2f49fc7353e900166babe",
+  "runner_sha256": "1c2ca544138c544539a037e5b60f7032ff96eaf27b4e651d69db322ca34c4abe",
+  "audit_sha256": "4ca2ed4ab3ce9152159338d8035b0b86cf00fedd652898411b610b7d59a91f5e",
+  "comparison_sha256": "f3b2c39537a87240beef3eb8dfe8a13efa0d5ee018b1866eb64be2fec7bba630",
+  "fabricated_source_sha256": "9f65f5674225a2487436969af4668374966415245f2ee3b654b4f7983115a564",
+  "derived_source_sha256": "5d38dfaa9616d4e59e7af5d8be4900b017e1f1b337d14bef9a15596f1f755720",
+  "derived_from_synthetic_0d_receipt_sha256": "045b00a8302a9d6c8526f0299719122c1faf3b63d5f846db515a6685a092acf8",
+  "runs": {
+    "fabricated": {
+      "config_sha256": "17c68a4d2f23a97c2e14ecc946bfee96dc4d99f7dbb2317689269c645b933732",
+      "run_sha256": "04166241dc496c7cc062e7982a60194843413863365209dc88ad63d96283fb3a",
+      "trace_sha256": "f78e29e49695d73b226fd8622676c227b77e2f742741da95ee8b86882421599c",
+      "diagnostics_sha256": "46f64d625c7254f170882b61dec12c898ed143344100e3e5c7dfc56278190151",
+      "load_trace_sha256": "b1d3d8cbec1666501be07f3011b0ef96dd6df00e6ab09a70ff4a34babd906db8",
+      "series_sha256": "35cbb4cb6af55454b2c62594ad8f7097f1b66bf169780695a40790e90f72c4f3",
+      "max_free_residual_norm_n": 2.5176135295270156e-15,
+      "measurement_traction": {
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "faces": 32,
+        "interpolation": "piecewise linear; no extrapolation",
+        "interpretation": "recorded pressure scaled to fixed-direction reference traction; no feedback",
+        "load_trace_sha256": "b1d3d8cbec1666501be07f3011b0ef96dd6df00e6ab09a70ff4a34babd906db8",
+        "pressure_offset_pa": 0.0,
+        "pressure_scale_pa_per_unit": 2.0,
+        "reference_area_m2": 1.0000000000000002e-06,
+        "resultant_n_per_pa": [
+          1.0000000000000002e-06,
+          0.0,
+          0.0
+        ],
+        "source_csv_sha256": "9f65f5674225a2487436969af4668374966415245f2ee3b654b4f7983115a564",
+        "source_pressure_unit_asserted": "synthetic pressure units",
+        "source_provenance_asserted": "fabricated synthetic waveform, not a patient measurement",
+        "source_samples": 5,
+        "source_standard_deviation_present": true,
+        "source_standard_deviation_range": [
+          0.1,
+          0.15
+        ],
+        "source_time_unit_asserted": "synthetic milliseconds",
+        "time_offset_s": 0.0,
+        "time_scale_s_per_unit": 0.001,
+        "uncertainty": "source standard deviations are not propagated into mechanics"
+      }
+    },
+    "derived": {
+      "config_sha256": "536f493bc2343a2ffd7c650f6c5a2395a77e6b102a93442cc79d88c2366cca1c",
+      "run_sha256": "e08d9f43be080fb946f2dc42c275c36093bb0a698802be24effb9202fde0f37d",
+      "trace_sha256": "72df0134b5d78be6cc6e188ec8e29e0146d40570e892cdb05718bde36dd3ea3c",
+      "diagnostics_sha256": "0d1a734abdd3fda64b3fa587630dcce0ae751cdaa60011c4b168cddbe1b87f6e",
+      "load_trace_sha256": "cfcb553fee35d178cc6d63132f8ce5f94d3923e7cfe386c2a0ca65a1d10afbb0",
+      "series_sha256": "35cbb4cb6af55454b2c62594ad8f7097f1b66bf169780695a40790e90f72c4f3",
+      "max_free_residual_norm_n": 2.65937118678736e-15,
+      "measurement_traction": {
+        "direction": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "faces": 32,
+        "interpolation": "piecewise linear; no extrapolation",
+        "interpretation": "recorded pressure scaled to fixed-direction reference traction; no feedback",
+        "load_trace_sha256": "cfcb553fee35d178cc6d63132f8ce5f94d3923e7cfe386c2a0ca65a1d10afbb0",
+        "pressure_offset_pa": 0.0,
+        "pressure_scale_pa_per_unit": 0.0001,
+        "reference_area_m2": 1.0000000000000002e-06,
+        "resultant_n_per_pa": [
+          1.0000000000000002e-06,
+          0.0,
+          0.0
+        ],
+        "source_csv_sha256": "5d38dfaa9616d4e59e7af5d8be4900b017e1f1b337d14bef9a15596f1f755720",
+        "source_pressure_unit_asserted": "unverified source pressure units",
+        "source_provenance_asserted": "synthetic 0D-derived values with fabricated standard deviations",
+        "source_samples": 101,
+        "source_standard_deviation_present": true,
+        "source_standard_deviation_range": [
+          10.0,
+          10.0
+        ],
+        "source_time_unit_asserted": "unverified source time units",
+        "time_offset_s": 0.0,
+        "time_scale_s_per_unit": 1.0,
+        "uncertainty": "source standard deviations are not propagated into mechanics"
+      }
+    }
+  },
+  "fabricated_independent_audit": {
+    "frames": 101,
+    "maximum_free_residual_n": 2.5176065461631617e-15,
+    "maximum_kinetic_difference_j": 1.2924697071141057e-26,
+    "maximum_passive_energy_difference_j": 4.9820547072379e-22,
+    "maximum_active_work_difference_j": 1.357093192469811e-25,
+    "maximum_external_work_difference_j": 3.2311742677852644e-27,
+    "final_energy_j": 7.855081661862303e-12,
+    "total_active_work_j": -8.911057710578708e-12,
+    "total_external_work_j": 1.6764935155268416e-11,
+    "cumulative_energy_residual_j": 1.2042171725930743e-15,
+    "maximum_loaded_minus_unloaded_probe_displacement_m": 5.270931134498363e-06
+  },
+  "controls": {
+    "synthetic_0d_derived": "load, motion, diagnostics byte-identical to 0D replay; same numerical waveform",
+    "altered_source": "independent audit rejected mismatched source hash",
+    "endpoint": "initial exact endpoint run failed from accumulated time rounding; corrected endpoint snap, 1e-10 s short source still rejected",
+    "stddev": "source range recorded in input units; not propagated",
+    "bad_inputs": "CLI tests reject duplicate times, invalid standard deviations, missing source, and short coverage"
+  }
+}

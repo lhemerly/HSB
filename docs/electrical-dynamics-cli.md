@@ -26,7 +26,7 @@ A `surface_traction` object can prescribe a uniform traction vector in pascals o
 
 Use the command above with `--config examples/electrical/br77-traction-dynamics.json` and a new output directory. `diagnostics.csv` records both `active_work_j` and `external_work_j` for each step, and `run.json` includes their totals and the selected area and resultant. The configured absolute force tolerance is enforced without an added relative term. The [loaded-slab experiment](electrical-dynamics-traction-plan.md) independently checked force and work but failed its initial time-step sensitivity gate; an informed [full-interval finer-grid follow-up](electrical-dynamics-traction-full-refinement.md) passes its declared saved-field checks. This configuration is a synthetic research example, not a validated cardiovascular loading case.
 
-A separate [0D pressure replay](circulation-electrical-mechanics-cli.md) can drive a fixed-direction reference traction from a completed svZeroDSolver run. It remains one-way and requires explicit, caller-asserted units and phase.
+A separate [0D pressure replay](circulation-electrical-mechanics-cli.md) or [pressure measurement input](measured-pressure-mechanics-cli.md) can drive a fixed-direction reference traction. Both remain one-way and require explicit, caller-asserted units and phase.
 
 ## What was checked
 
