@@ -4,6 +4,34 @@ use super::*;
 use std::ffi::OsString;
 
 const MANIFEST: &[u8] = include_bytes!("../../../docs/evidence/svmultiphysics-pipe-reference.json");
+const BUILD_SOURCE_MANIFEST: &[u8] =
+    include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
+
+fn build_context(bytes: &[u8], solver_hash: &str) -> Result<Value> {
+    let record = serde_json::from_slice::<Unique>(bytes)?.0;
+    let source_manifest: Value = serde_json::from_slice(BUILD_SOURCE_MANIFEST)?;
+    let files = source_manifest["files"]
+        .as_array()
+        .ok_or("invalid built-in build manifest")?;
+    let total: u64 = files.iter().map(|v| v["size"].as_u64().unwrap_or(0)).sum();
+    if record["schema"] != "heart-svmultiphysics-source-build-v1"
+        || record["status"] != "completed"
+        || record["solver_sha256"] != solver_hash
+        || record["source"]["repository"] != source_manifest["repository"]
+        || record["source"]["revision"] != source_manifest["revision"]
+        || record["source"]["manifest_sha256"] != digest(BUILD_SOURCE_MANIFEST)
+        || record["source"]["files_verified"].as_u64() != Some(files.len() as u64)
+        || record["source"]["bytes_verified"].as_u64() != Some(total)
+        || record["source_after_build"] != record["source"]
+    {
+        return Err(
+            "source-build record does not match the pinned source profile and executable".into(),
+        );
+    }
+    Ok(
+        json!({"record_sha256":digest(bytes),"source_revision":source_manifest["revision"],"source_manifest_sha256":digest(BUILD_SOURCE_MANIFEST),"files_verified_in_record":files.len(),"solver_sha256":solver_hash,"identity_limits":"record and binary hashes match; records are not authenticated and do not prove dynamic library loading or simulation accuracy"}),
+    )
+}
 
 fn checked_input(source: &Path, descriptor: &Value) -> Result<Vec<u8>> {
     let bytes = bounded_file(source, MAX_INPUT)?;
@@ -27,7 +55,7 @@ fn save_receipt(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim run-3d-pipe --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY\nRuns only the hash-pinned public five-step FSI pipe. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. Completion does not mean benchmark acceptance: independently compare the retained VTU with the reference. Source units and clinical validity unverified."
+            "Usage: hemo-sim run-3d-pipe --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nRuns only the hash-pinned public five-step FSI pipe. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. An optional build record must match the pinned source profile and executable hash. Completion does not mean benchmark acceptance: independently compare the retained VTU with the reference. Source units and clinical validity unverified."
         );
         return Ok(());
     }
@@ -53,7 +81,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("duplicate option".into());
         }
     }
-    if opts.len() != 4
+    if opts.len() != 4 + usize::from(opts.contains_key("--build-record"))
         || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()
@@ -65,6 +93,14 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     // The official statically VTK-linked binary exceeds the 0D runner's 64 MiB
     // executable limit. This command separately admits at most 128 MiB.
     let solver_hash = digest(&bounded_file(&solver, MAX_OUTPUT)?);
+    let build_record = opts
+        .get("--build-record")
+        .map(|path| bounded_file(Path::new(path), MAX_INPUT))
+        .transpose()?;
+    let source_build = build_record
+        .as_deref()
+        .map(|bytes| build_context(bytes, &solver_hash))
+        .transpose()?;
     let runtime = Path::new(opts["--runtime-prefix"]).canonicalize()?;
     if !runtime.is_dir() {
         return Err("runtime prefix must be a directory".into());
@@ -88,6 +124,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let output = output.canonicalize()?;
     let case_dir = output.join("case");
     private_dir(&case_dir)?;
+    if let Some(bytes) = &build_record {
+        private_file(&output.join("build-record.json"))?.write_all(bytes)?;
+    }
     for (name, bytes) in &inputs {
         let path = case_dir.join(name);
         let mut builder = fs::DirBuilder::new();
@@ -101,6 +140,12 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         private_file(&path)?.write_all(bytes)?;
     }
     let mut receipt = json!({"schema":"heart-svmultiphysics-pipe-cli-v1","status":"running","scope":"pinned synthetic upstream five-step 3D FSI pipe; no Heart or clinical validation","benchmark_acceptance":"not_evaluated","units":"unverified","case_revision":manifest["commit"],"case_manifest_sha256":digest(MANIFEST),"solver_sha256":solver_hash,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    if let Some(context) = source_build {
+        receipt["source_build"] = context;
+        receipt["limitations"] = json!(
+            "Source-build record matches the pinned profile and executable hash; records are not authenticated and dynamic library loading is not certified. Process completion is separate from benchmark acceptance."
+        );
+    }
     save_receipt(&output, &receipt)?;
     let result = (|| -> Result<Value> {
         let log = private_file(&output.join("solver.log"))?;
@@ -194,6 +239,19 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn build_record_must_match_binary_and_pinned_profile() {
+        // Generated metadata tests record binding, not an actual source build.
+        let manifest: Value = serde_json::from_slice(BUILD_SOURCE_MANIFEST).unwrap();
+        let files = manifest["files"].as_array().unwrap();
+        let source = json!({"repository":manifest["repository"],"revision":manifest["revision"],"manifest_sha256":digest(BUILD_SOURCE_MANIFEST),"files_verified":files.len(),"bytes_verified":files.iter().map(|x|x["size"].as_u64().unwrap()).sum::<u64>()});
+        let mut record = json!({"schema":"heart-svmultiphysics-source-build-v1","status":"completed","source":source,"source_after_build":source,"solver_sha256":"generated-binary-id"});
+        let encode = |v: &Value| serde_json::to_vec(v).unwrap();
+        assert!(build_context(&encode(&record), "generated-binary-id").is_ok());
+        assert!(build_context(&encode(&record), "different-binary-id").is_err());
+        record["source_after_build"]["revision"] = json!("different");
+        assert!(build_context(&encode(&record), "generated-binary-id").is_err());
+    }
     #[test]
     fn pinned_input_requires_both_length_and_digest() {
         let dir = tempfile::tempdir().unwrap();

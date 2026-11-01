@@ -2,10 +2,12 @@
 
 The [first native pipe run](svmultiphysics-native-pipe.md) used an official-image executable with an unverified source revision and failed its reference field and output-time gates. This workflow builds the exact upstream input revision, retaining the old result as a failed experiment. Source identity and build completion do not by themselves establish simulation accuracy or clinical validity.
 
-The local VTK SDK has compiled and installed successfully, and its selected
-sources still match every pinned blob. The solver's configuration probe also
-passed with that SDK, OpenMPI and host BLAS/LAPACK. At this checkpoint the reusable
-helper is compiling the source-matched solver; no new benchmark result is claimed.
+The local VTK SDK and source-matched solver have compiled successfully. Their
+selected sources still match every pinned blob. Two local runs of the unchanged
+five-step pipe pass the original geometry, displacement, pressure, velocity and
+output-time gates. The [result record](evidence/svmultiphysics-source-pipe.json)
+and [raw VTU](evidence/svmultiphysics-source-pipe-result.vtu) retain this bounded
+regression evidence. The earlier preparation record is a historical checkpoint.
 
 ## Source and dependency identity
 
@@ -41,7 +43,27 @@ The solver builds directly from its verified `Code` directory in Release mode, u
 
 ## Run and compare
 
-After a successful build, use the existing [Rust native pipe runner](svmultiphysics-native-pipe.md), supplying the new executable, its VTK library directory and the matching MPI library directory. Keep each run and comparison in a new destination. Run the existing independent comparator with the **unchanged** stored-reference field tolerances and required output-time check. Preserve both its exit code and report, including failures. A build receipt is not a benchmark result.
+After a successful build, use the existing [Rust native pipe runner](svmultiphysics-native-pipe.md), supplying the new executable, its VTK library directory and the matching MPI library directory. Add `--build-record /private/path/new-source-build/build.json` to bind the run to that build record. The Rust command checks the expected source-manifest identity, before/after source counts, completed status and executable digest before creating the run directory, then retains the exact record as `build-record.json`. These checks match records and bytes; they do not authenticate a record supplied by another party.
+
+Keep each run and comparison in a new destination. Run the independent comparator with the **unchanged** stored-reference field tolerances and required output-time check. For a source-built run, append `--run-receipt /path/to/run/execution.json`. In addition to the field checks, that optional checkout-only path rechecks the retained build record, solver identity, input manifest/files, output and log hashes, and writes a version-3 comparison report. The default standalone comparison remains compatible with the portable bundle. A build receipt alone is not a benchmark result.
+
+## Observed local result
+
+The reusable helper configured and compiled the pinned solver with GCC 16.2.1, CMake 4.4.3, the locally built VTK 9.3.1 SDK and the existing OpenMPI runtime. The resulting executable's SHA-256 is `d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51`. It uses upstream FSILS with host BLAS/LAPACK; the solver sources were checked again after compilation. The SDK build took about 694 seconds with three workers; the solver build about 140 seconds on this host. These are local elapsed observations, not portable performance promises.
+
+The final source-record-bound native run contains exactly matching geometry, connectivity and domain/mesh labels, with all three output fields inside their original limits:
+
+| Field | Maximum absolute error | RMS absolute error | Components outside unchanged limits |
+| --- | --- | --- | --- |
+| Displacement | `1.72801e-16` | `2.36090e-17` | 0 / 7,623 |
+| Pressure | `1.04564e-8` | `1.91917e-9` | 0 / 2,541 |
+| Velocity | `3.21749e-12` | `5.27440e-13` | 0 / 7,623 |
+
+The actual `TimeValue` is exactly `0.0005` in unverified source time units. Both coupled equations appear at every step from 1 through 5 in the retained log. The comparator exits 0. This is one five-step upstream regression, with no field-threshold changes or inserted metadata. It is not a complete cardiac cycle, an independent physical experiment or medical validation.
+
+The source-matched build resolves the field/time gates that failed for the older image-based executable. Source version, compiler and library changes were not isolated, so this does not identify a particular upstream code fix as the cause. The older failure and tighter-stopping control remain unchanged. The result record also hashes 34 initial dynamic dependencies resolved under the declared library paths; it does not certify every runtime-loaded plugin or each dependency's source provenance.
+
+`hemo-sim` tests, Clippy, formatting and Rust 1.88 checks pass. Seven comparator tests and the rebuilt portable bundle's four orchestration tests pass; those fabricated/default tests are separate from the native execution. An opt-in record-binding audit rejects changed build metadata, solver identity, logs, retained inputs and output bytes without modifying the original run. The optional all-in-one VTK-build branch uses the same SDK configuration, but the observed end-to-end helper run used the already-built VTK prefix.
 
 ## Upstream evidence and image selection
 
@@ -49,4 +71,4 @@ The [full upstream test run](https://github.com/SimVascular/svMultiPhysics/actio
 
 The [image build job](https://github.com/SimVascular/svMultiPhysics/actions/runs/41143718595) at that revision published **`simvascular/solver`**, digest `sha256:d75c28349b641332ba2a1f491d25206d0dd03317c1681788751e23920f608bd4`. The earlier Heart image was in **`simvascular/svmultiphysics`**, digest `sha256:742942593acf33f6b91f3cd6f6c9db6714ee1e0dd4ae7d0d5b558ff7f3bd811f`. The former is the newer published target to investigate. However, its Dockerfile clones `main` inside the build rather than checking out an explicit solver commit. The workflow revision and provenance metadata alone do not prove which solver source was cloned; this is why the local build uses verified source files.
 
-No new Docker image has been downloaded or run as part of this source-build protocol. The previous image's failed comparison remains failed. The source-matched local benchmark, refinement/conservation checks, anatomical simulation and application-specific medical validation must each be evidenced separately.
+No new Docker image has been downloaded or run as part of this source-build protocol. The previous image's failed comparison remains failed. The source-matched local five-step regression now passes. Refinement/conservation checks, a matched Heart comparison, anatomical simulation, full coupled cycles and application-specific medical validation remain open.

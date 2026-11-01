@@ -7,10 +7,12 @@ svZeroDSolver/svOneDSolver, with an offline result index and 1D endpoint plots.
 All stages completed locally and their numeric artifacts were checked. Browser
 interaction, supported binary distribution, patient-specific integration and
 clinical validation remain open. The 0D and 1D cases are separate. A subsequent
-[native svMultiPhysics pipe run](svmultiphysics-native-pipe.md) completes all five
-FSI steps after runtime relocation; its stored-reference field gates fail and
-output-time metadata is absent. External execution is now observed, while
-benchmark acceptance and a matched Heart comparison remain open.
+[native svMultiPhysics image-based pipe run](svmultiphysics-native-pipe.md)
+completes all five FSI steps after runtime relocation but fails field/time gates.
+The later [source-matched build](svmultiphysics-source-build.md) passes the
+unchanged geometry, three-field and output-time checks with linked build/run
+records. This accepts one bounded upstream regression; refinement, conservation,
+anatomical/full-cycle validation and a matched Heart comparison remain open.
 
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.

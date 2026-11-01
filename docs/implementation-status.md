@@ -6,8 +6,10 @@ collects existing native 0D/1D runs and reports into one synthetic experiment se
 it does not add cross-model coupling or medical validation. The detailed research
 history below is not a feature-release acceptance claim. A subsequent
 [native svMultiPhysics runner](svmultiphysics-native-pipe.md) executes the pinned
-five-step external FSI case; its field and output-time comparison fails. Process
-completion does not establish benchmark acceptance or a verified 3D integration.
+five-step external FSI case. The image-based attempt fails, but a subsequent
+[source-matched build](svmultiphysics-source-build.md) passes unchanged geometry,
+field and output-time gates. This bounded regression is distinct from general
+3D acceptance, a matched Heart comparison and medical validation.
 
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 

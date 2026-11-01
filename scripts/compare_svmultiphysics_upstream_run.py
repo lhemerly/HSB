@@ -80,13 +80,71 @@ def compare(reference_raw, actual_raw):
                             'No Heart/upstream field comparison, convergence or clinical validation']}
 
 
+def native_build_context(receipt_path, actual_raw):
+    # Optional source-build binding needs the checkout's manifests and helper;
+    # the standalone/default comparator remains portable with NumPy + VTK codec.
+    from verify_upstream_build_source import unique
+    def read(path):
+        with path.open('rb') as stream:
+            data = stream.read(1_000_001)
+        if len(data) > 1_000_000:
+            raise ValueError('build/run record size limit')
+        return data, json.loads(data, object_pairs_hook=unique)
+    raw, run = read(receipt_path)
+    build_raw, build = read(receipt_path.parent / 'build-record.json')
+    root = Path(__file__).resolve().parents[1]
+    source_raw = (root / 'docs/evidence/svmultiphysics-build-source-manifest.json').read_bytes()
+    source = json.loads(source_raw)
+    case_raw = (root / 'docs/evidence/svmultiphysics-pipe-reference.json').read_bytes()
+    case = json.loads(case_raw)
+    context = run.get('source_build', {})
+    with (receipt_path.parent / 'solver.log').open('rb') as stream:
+        log_raw = stream.read(128 * 1024 * 1024 + 1)
+    if (run.get('schema') != 'heart-svmultiphysics-pipe-cli-v1'
+            or run.get('status') != 'completed_unvalidated' or run.get('exit_code') != 0
+            or len(log_raw) > 128 * 1024 * 1024 or sha(log_raw) != run.get('solver_log_sha256')
+            or run.get('case_manifest_sha256') != sha(case_raw)
+            or run.get('case_revision') != source['revision']
+            or run.get('result', {}).get('sha256') != sha(actual_raw)
+            or build.get('schema') != 'heart-svmultiphysics-source-build-v1'
+            or build.get('status') != 'completed'
+            or build.get('solver_sha256') != run.get('solver_sha256')
+            or context.get('solver_sha256') != run.get('solver_sha256')
+            or context.get('record_sha256') != sha(build_raw)
+            or context.get('source_revision') != source['revision']
+            or context.get('source_manifest_sha256') != sha(source_raw)
+            or build.get('source', {}).get('manifest_sha256') != sha(source_raw)
+            or build.get('source', {}).get('revision') != source['revision']
+            or build.get('source', {}).get('repository') != source['repository']
+            or build.get('source_after_build') != build.get('source')
+            or build.get('source', {}).get('files_verified') != len(source['files'])
+            or build.get('source', {}).get('bytes_verified') != sum(x['size'] for x in source['files'])):
+        raise ValueError('native output, run record and source-build identities do not match')
+    for name, item in {**case['files'], 'result_005.vtu': case['result_005']}.items():
+        path = receipt_path.parent / 'case' / name
+        if path.stat().st_size != item['size'] or sha(path.read_bytes()) != item['sha256']:
+            raise ValueError('retained pipe input changed: ' + name)
+    return {'run_receipt_sha256': sha(raw), 'build_record_sha256': sha(build_raw),
+            'source_revision': source['revision'], 'source_manifest_sha256': sha(source_raw),
+            'solver_sha256': run['solver_sha256'], 'source_files_verified_in_record': len(source['files']),
+            'identity_limits': 'records and hashes match; not authenticated source provenance or loaded-library verification'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reference', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('new_report', type=Path)
+    parser.add_argument('--run-receipt', type=Path,
+                        help='bind a source-built native run using its retained build record')
     args = parser.parse_args()
-    result = compare(args.reference.read_bytes(), args.output.read_bytes())
+    actual_raw = args.output.read_bytes()
+    result = compare(args.reference.read_bytes(), actual_raw)
+    if args.run_receipt:
+        result['native_source_build'] = native_build_context(args.run_receipt, actual_raw)
+        result['schema'] = 'heart-svmultiphysics-upstream-reproduction-v3'
+        result['limitations'] = ['Matched native build/run records are not authenticated and do not certify loaded library identities',
+                                 'One five-step upstream regression; no Heart field comparison, refinement, independent physical or clinical validation']
     with args.new_report.open('x') as stream:
         json.dump(result, stream, indent=2, sort_keys=True, allow_nan=False)
         stream.write('\n')

@@ -1,9 +1,11 @@
 # Reproducing the upstream 3D FSI pipe
 
-November 1 update: a [relocated native single-rank run](svmultiphysics-native-pipe.md)
-now completes the unchanged five-step case through a Rust runner. Its reference
-field gates fail and its output lacks `TimeValue`; no reproduction is accepted.
-The Docker-specific protocol below has not been executed here.
+November 1 update: the [relocated native image-based run](svmultiphysics-native-pipe.md)
+completes the unchanged five-step case but fails field/time gates. A subsequent
+[source-matched native build](svmultiphysics-source-build.md) passes the original
+geometry, three-field and output-time checks. The Docker-specific protocol below
+has not been executed here; the passing source-build result is a separate bounded
+regression, not a matched Heart or medical validation.
 
 This protocol runs svMultiPhysics itself on its published pipe regression;
 it is a prerequisite for an external comparison, not yet a comparison with
@@ -68,8 +70,9 @@ We independently verified the image manifest and selected PETSc executable
 and library layers, then attempted a local launch. MPI initialization failed
 when the execution sandbox rejected its socket calls; [the receipt](evidence/svmultiphysics-local-launch.json)
 records that original result. The later [native follow-up](svmultiphysics-native-pipe.md)
-fixes runtime relocation and home lookup and executes the case; its numerical
-acceptance remains failed. The repository's
+fixes runtime relocation and home lookup and executes the case; that image-based
+attempt remains failed. A subsequent source-matched build passes the original
+field/time gates as described above. The repository's
 GitHub Actions page showed its existing workflow disabled; the last displayed
 [run](https://github.com/lhemerly/heart/actions/runs/40370102438) failed to
 start on 2026-10-26 because GitHub reported an account payment or spending

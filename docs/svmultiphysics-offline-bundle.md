@@ -1,8 +1,9 @@
 # Portable upstream pipe regression
 
 A later [native Rust runner](svmultiphysics-native-pipe.md) uses this verified case
-without Docker. Its observed five-step run completes, but fails the stored-reference
-field and output-time gates. The Docker execution path below remains unverified.
+without Docker. Its image-based run fails the reference gates, while the subsequent
+[source-matched build](svmultiphysics-source-build.md) passes the unchanged field
+and output-time checks. The Docker execution path below remains unverified.
 
 The portable bundle contains the pinned public svMultiPhysics pipe case, stored reference, license and comparison scripts. It verifies every case file against the pinned manifest before a run and again after copying it to the output directory. The bundle contains no solver image or patient data. The official upstream project documents container execution with the Trilinos-built solver; see its [Docker instructions](https://github.com/SimVascular/svMultiPhysics/blob/main/README.md#docker). The image in this bundle is pinned by digest, but the exact source revision used to build it has not been established.
 

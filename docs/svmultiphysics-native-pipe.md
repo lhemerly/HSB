@@ -1,6 +1,6 @@
 # Native external 3D pipe execution
 
-On November 1, 2026, the official-image PETSc-build svMultiPhysics executable completed the pinned public five-step fluid–structure pipe case locally. A Rust command now reproduces the native launch and retains its inputs, log and output identity. **The stored-reference comparison fails**; this is an experimental execution feature, not an accepted 3D simulation benchmark or a patient model.
+On November 1, 2026, the official-image PETSc-build svMultiPhysics executable completed the pinned public five-step fluid–structure pipe case locally. A Rust command reproduces the native launch and retains its inputs, log and output identity. **That image-based comparison fails**, as retained below. A subsequent [source-matched build](svmultiphysics-source-build.md) passes the unchanged field and output-time gates. This accepts one bounded regression, not a general 3D engine or patient model.
 
 ## What changed in the launch
 
@@ -21,6 +21,8 @@ target/release/hemo-sim run-3d-pipe \
   --library-dir /path/to/petsc/lib \
   --output /tmp/heart-native-pipe
 ```
+
+For a verified-profile source build, append `--build-record /path/to/source-build/build.json`. Its binary digest and source-manifest identity must match; the exact record is retained alongside the run. The separate comparator can bind those records using `--run-receipt /path/to/run/execution.json` from a full checkout. Records and hashes are not authentication, and field/time acceptance remains a separate check.
 
 Library directories must exist; at most eight distinct directories are accepted. Additional required system libraries must already be available. In the tested extracted installation, LAPACK/BLAS resolve through the host system; the `lapack` extraction is a directory of libraries, not a directory containing `lib/`. Runtime compatibility on other hosts remains unverified. Native code runs with the caller's privileges; only use trusted binaries and libraries.
 
@@ -55,7 +57,7 @@ These are unverified source units. Pressure differences have standard deviation 
 
 A separate control was declared before execution: retain all geometry and physical settings, tighten all four equation/linear tolerances from `1e-12` to `1e-14`, increase both nonlinear iteration caps from 7 to 12, and apply the original reference gates. It completed, but had the same failed-component counts and essentially unchanged reference errors. That scoped observation makes further stopping-tolerance tuning a poor next step; it does not prove a general error source. This is a modified-input control, not the original regression. Neither it nor the original run passes the output-time gate.
 
-The official image manifest and executable hashes are known, but their source commit is not. **Next: establish a source-matched build and reproduce this exact case before diagnosing remaining model/discretization differences.** The successful execution removes the MPI-startup blocker. Reference agreement, verified output time, refinement/conservation checks, a matched Heart comparison and medical validation remain open. No mechanics was run on the MRI-derived mesh.
+The official image manifest and executable hashes are known, but their source commit is not. This led to the subsequent [source-matched build](svmultiphysics-source-build.md), which passes the unchanged reference and output-time gates. The image-based failure above remains failed; compiler, dependency and source-version changes were not isolated. Refinement/conservation checks, a matched Heart comparison and medical validation remain open. No mechanics was run on the MRI-derived mesh.
 
 The [aggregate record](evidence/svmultiphysics-native-pipe.json) retains original/control errors, runtime and implementation identities and the failed acceptance state. An exact raw result is retained as [base64-encoded VTU](evidence/svmultiphysics-native-pipe-result.vtu.base64), with its digest in the record; decode it with `base64 --decode` before independent comparison. It is an idealized public pipe computation, not patient data. The upstream [BSD-3-Clause license](https://github.com/SimVascular/svMultiPhysics/blob/100b5ac4ea54e501e7750efb669339c63963fc14/LICENSE.txt) applies to upstream materials.
 
