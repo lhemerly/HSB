@@ -1,0 +1,423 @@
+{
+  "schema": "heart-fda-nozzle-inlet-piv-v1",
+  "dataset_commit": "76cdd3423845a398fc75f8121be4130caca4de90",
+  "dataset_git_blob": "040e3f66f552badf7639931c9a2cc53a069d012e",
+  "archive_sha256": "c33d8d604c072edd0298890274e9b8d625bb39281e2b691c51dac639aaf95d58",
+  "binary_sha256": "c284a373831d7052c8cc04d2e2c32d00f00da21bfa74bcb74cd82b72ce232cea",
+  "sources_sha256": {
+    "crates/hemo-solver-3d/examples/fda_nozzle_inlet.rs": "ea5697bb72fc20162f56929cf9f3dd41cf2a0f46bda5ecc344b3c63a8553b84b",
+    "crates/hemo-solver-3d/src/voxel.rs": "f00201911ae319197ebabd8b4fe3bf6fa35e4b6925e41a1c042051668235cd5f",
+    "crates/hemo-solver-3d/src/lib.rs": "28d62891a2a834449340fe42340dc6a883b8fda3bce46efe91193a042a4cd3bf",
+    "scripts/compare_fda_nozzle_inlet.py": "89f6d66256202645efb3b4c4059a2441f827f012673153e76ee4a41ebb186341"
+  },
+  "initial": {
+    "status": "computed",
+    "scope": "idealized steady periodic straight inlet tube versus published profiles; not full nozzle, independent lab assignment, patient or clinical validation",
+    "measurement_archive_sha256": "c33d8d604c072edd0298890274e9b8d625bb39281e2b691c51dac639aaf95d58",
+    "unit_interpretation": "SI interpretation of metadata and profile values; raw file does not explicitly label each column; verify primary documentation before treating as validated",
+    "included_axial_station_m": -0.088,
+    "included_abs_radial_limit_m": 0.0045,
+    "profile_codes_sorted": [
+      "243",
+      "297",
+      "468",
+      "763",
+      "999"
+    ],
+    "grids": {
+      "32": {
+        "run_sha256": "9676a038d212dcea601256e9d1d2817be800dad07941e4051454541be68fd527",
+        "profile_sha256": "400b41da665e519654527477218f5c78f762225e275ff4dcc3811b1c60032972",
+        "relative_final_block_change": 0.002285124620041451,
+        "relative_nominal_flow_error": 0.00705419441186101,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0007471962259470571,
+          "bias_m_s": -0.0007281135360037977,
+          "max_abs_m_s": 0.0009806680850929506
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.002199687179498134,
+            "bias_m_s": 0.002054637628918313,
+            "max_abs_m_s": 0.0032863614670455843
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.00648879587508791,
+            "bias_m_s": 0.006361752021466545,
+            "max_abs_m_s": 0.008159576731718049
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0012456549198932917,
+            "bias_m_s": -0.0011922971400085219,
+            "max_abs_m_s": 0.001739931668325187
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0025586068465644216,
+            "bias_m_s": 0.0023687657359638768,
+            "max_abs_m_s": 0.003810002193179493
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.006659902504757194,
+            "bias_m_s": 0.006510747563468151,
+            "max_abs_m_s": 0.008218775933869035
+          }
+        }
+      },
+      "48": {
+        "run_sha256": "140c17e962d5999a754ca8c50f55bd53e73587811ef715fbe30e9243e57a14f6",
+        "profile_sha256": "eaaecd9304b7fa4d526f91bf00482fc676e745d95608a225d41f73ff3fa5f16a",
+        "relative_final_block_change": 0.0061236908878148045,
+        "relative_nominal_flow_error": -0.032855953205951145,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0012392870796959163,
+          "bias_m_s": -0.0012138891393391788,
+          "max_abs_m_s": 0.0016296382672102427
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.001931040753007341,
+            "bias_m_s": 0.0015662298310571132,
+            "max_abs_m_s": 0.0031185702446362012
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.006095442865486768,
+            "bias_m_s": 0.005877149591537882,
+            "max_abs_m_s": 0.008023893821167888
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0016999188503176493,
+            "bias_m_s": -0.0016759499145198437,
+            "max_abs_m_s": 0.0023634356864210768
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0022796054196557313,
+            "bias_m_s": 0.0018896956807763824,
+            "max_abs_m_s": 0.003549757943063378
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.006267986048579014,
+            "bias_m_s": 0.006020341391526531,
+            "max_abs_m_s": 0.008113762423638302
+          }
+        }
+      }
+    }
+  },
+  "posthoc_equal": {
+    "status": "computed",
+    "scope": "idealized steady periodic straight inlet tube versus published profiles; not full nozzle, independent lab assignment, patient or clinical validation",
+    "measurement_archive_sha256": "c33d8d604c072edd0298890274e9b8d625bb39281e2b691c51dac639aaf95d58",
+    "unit_interpretation": "SI interpretation of metadata and profile values; raw file does not explicitly label each column; verify primary documentation before treating as validated",
+    "included_axial_station_m": -0.088,
+    "included_abs_radial_limit_m": 0.0045,
+    "profile_codes_sorted": [
+      "243",
+      "297",
+      "468",
+      "763",
+      "999"
+    ],
+    "grids": {
+      "32": {
+        "run_sha256": "9676a038d212dcea601256e9d1d2817be800dad07941e4051454541be68fd527",
+        "profile_sha256": "400b41da665e519654527477218f5c78f762225e275ff4dcc3811b1c60032972",
+        "relative_final_block_change": 0.002285124620041451,
+        "relative_nominal_flow_error": 0.00705419441186101,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0007471962259470571,
+          "bias_m_s": -0.0007281135360037977,
+          "max_abs_m_s": 0.0009806680850929506
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.002199687179498134,
+            "bias_m_s": 0.002054637628918313,
+            "max_abs_m_s": 0.0032863614670455843
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.00648879587508791,
+            "bias_m_s": 0.006361752021466545,
+            "max_abs_m_s": 0.008159576731718049
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0012456549198932917,
+            "bias_m_s": -0.0011922971400085219,
+            "max_abs_m_s": 0.001739931668325187
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0025586068465644216,
+            "bias_m_s": 0.0023687657359638768,
+            "max_abs_m_s": 0.003810002193179493
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.006659902504757194,
+            "bias_m_s": 0.006510747563468151,
+            "max_abs_m_s": 0.008218775933869035
+          }
+        }
+      },
+      "48": {
+        "run_sha256": "1a300f83c1c0a384d38c2fd62be6a6d5eb3a4115bf12969b40f8737dd07a17ed",
+        "profile_sha256": "05e94a19ff6949e932462c8067b38a184875ed9db6e01287faebd969a3030e81",
+        "relative_final_block_change": 0.0073852424931492655,
+        "relative_nominal_flow_error": -0.03800265495824202,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0016137379647717673,
+          "bias_m_s": -0.0016030125288138725,
+          "max_abs_m_s": 0.0019045082860347437
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.0015855932534645093,
+            "bias_m_s": 0.0011774355559922092,
+            "max_abs_m_s": 0.002663469802971788
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.005701672944039679,
+            "bias_m_s": 0.005487518583869677,
+            "max_abs_m_s": 0.00756651234768152
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.002082891790110409,
+            "bias_m_s": -0.002066392884508476,
+            "max_abs_m_s": 0.002623103882653806
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0019276948024292806,
+            "bias_m_s": 0.0015001419496764668,
+            "max_abs_m_s": 0.0031015526153270745
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.005875875752773931,
+            "bias_m_s": 0.005632468732319608,
+            "max_abs_m_s": 0.007656292465662684
+          }
+        }
+      },
+      "64": {
+        "run_sha256": "ebac58b3b3184195bd7bd17c8ead41c999f0b368f634a68aed8952a2835b9bac",
+        "profile_sha256": "7ca2713303669f8f58931e18ece2f436fb47b0b4104072c2af21a1fedb657a70",
+        "relative_final_block_change": 0.00099018621895924,
+        "relative_nominal_flow_error": -0.0056948500538207825,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0004246793086829893,
+          "bias_m_s": -0.000423434662115481,
+          "max_abs_m_s": 0.00048067092696532643
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.0025261447283471843,
+            "bias_m_s": 0.0023589018521348874,
+            "max_abs_m_s": 0.0036428696692466095
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.006810867458956288,
+            "bias_m_s": 0.0066671567739346555,
+            "max_abs_m_s": 0.008453774619372426
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0009265660143465489,
+            "bias_m_s": -0.0008866249464386552,
+            "max_abs_m_s": 0.0012924422647997424
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0028764591342013684,
+            "bias_m_s": 0.002673987072560776,
+            "max_abs_m_s": 0.004079708851521174
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.00698124291139351,
+            "bias_m_s": 0.006814088490035481,
+            "max_abs_m_s": 0.008574748966309262
+          }
+        }
+      }
+    }
+  },
+  "posthoc_long": {
+    "status": "computed",
+    "scope": "idealized steady periodic straight inlet tube versus published profiles; not full nozzle, independent lab assignment, patient or clinical validation",
+    "measurement_archive_sha256": "c33d8d604c072edd0298890274e9b8d625bb39281e2b691c51dac639aaf95d58",
+    "unit_interpretation": "SI interpretation of metadata and profile values; raw file does not explicitly label each column; verify primary documentation before treating as validated",
+    "included_axial_station_m": -0.088,
+    "included_abs_radial_limit_m": 0.0045,
+    "profile_codes_sorted": [
+      "243",
+      "297",
+      "468",
+      "763",
+      "999"
+    ],
+    "grids": {
+      "32": {
+        "run_sha256": "d93670ac89f9fcfb2d66a8321b0cf0db8e94b270c5bc21c8af766c0c4b5f7501",
+        "profile_sha256": "a66c90b1e80b8cf2d3fad74fe570fc8c9e9eb3efc5dd05b09679e7591134530f",
+        "relative_final_block_change": 0.0031087694318682746,
+        "relative_nominal_flow_error": 0.00990677795618361,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0005236873712561669,
+          "bias_m_s": -0.000505309319341321,
+          "max_abs_m_s": 0.0007075599778512964
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.0024267341324958392,
+            "bias_m_s": 0.0022772257795263743,
+            "max_abs_m_s": 0.0035725535277832954
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.006718111621033197,
+            "bias_m_s": 0.006584899746870814,
+            "max_abs_m_s": 0.008445762701472709
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.001023231099130922,
+            "bias_m_s": -0.0009686155310126206,
+            "max_abs_m_s": 0.001474619106772726
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.002783679973604776,
+            "bias_m_s": 0.0025918347622743095,
+            "max_abs_m_s": 0.0040861941849378025
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.0068884854366258515,
+            "bias_m_s": 0.006732724442900199,
+            "max_abs_m_s": 0.00850496222198524
+          }
+        }
+      },
+      "48": {
+        "run_sha256": "c16f464a631f9a2ff4a5fca87078ce4d8ce451abedfdc3617e1bd2d7e375d27e",
+        "profile_sha256": "fae6226c8dcbf22f89a9f26965463568b6d842276a3c9480d52f830990af69e1",
+        "relative_final_block_change": 0.009702900185439237,
+        "relative_nominal_flow_error": -0.046466386242961226,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.002290209071874074,
+          "bias_m_s": -0.0022889175068809323,
+          "max_abs_m_s": 0.002401938383535543
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.0010165668486286652,
+            "bias_m_s": 0.0004922375514419961,
+            "max_abs_m_s": 0.0017849646377383205
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.0049932670570909336,
+            "bias_m_s": 0.004800522552471381,
+            "max_abs_m_s": 0.006673767040806744
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0027692944567252855,
+            "bias_m_s": -0.0027550762132744107,
+            "max_abs_m_s": 0.0032246134773364216
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0013265032927631628,
+            "bias_m_s": 0.0008133454989387947,
+            "max_abs_m_s": 0.002257789257318246
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.005170146681463087,
+            "bias_m_s": 0.004949204297758546,
+            "max_abs_m_s": 0.006763044362254209
+          }
+        }
+      },
+      "64": {
+        "run_sha256": "be1964abd3cd107f354e035faaba3589280a975169a429fc17edc8ff0e9d6d08",
+        "profile_sha256": "749e3bbf852a7101c4c761682cd5aeb0a54e201afa335207f54dc24caf03a11e",
+        "relative_final_block_change": 0.0012956316499456485,
+        "relative_nominal_flow_error": -0.006848776277514455,
+        "model_vs_analytic": {
+          "count": 310,
+          "rmse_m_s": 0.0005164476712156808,
+          "bias_m_s": -0.0005153825502068558,
+          "max_abs_m_s": 0.0005602996594815807
+        },
+        "experimental_profiles": {
+          "243": {
+            "count": 49,
+            "rmse_m_s": 0.0024322986866515428,
+            "bias_m_s": 0.002267044461488597,
+            "max_abs_m_s": 0.0035247591401877804
+          },
+          "297": {
+            "count": 89,
+            "rmse_m_s": 0.006716064850389315,
+            "bias_m_s": 0.006575064908828049,
+            "max_abs_m_s": 0.008334522926443183
+          },
+          "468": {
+            "count": 41,
+            "rmse_m_s": 0.0010178130272783953,
+            "bias_m_s": -0.0009789396244618642,
+            "max_abs_m_s": 0.0013955145244430311
+          },
+          "763": {
+            "count": 48,
+            "rmse_m_s": 0.0027831237822553254,
+            "bias_m_s": 0.0025819280680233,
+            "max_abs_m_s": 0.00396950733490084
+          },
+          "999": {
+            "count": 83,
+            "rmse_m_s": 0.006886750207539091,
+            "bias_m_s": 0.006722487006235246,
+            "max_abs_m_s": 0.008455598111937315
+          }
+        }
+      }
+    }
+  },
+  "checks": [
+    "cargo +1.88.0 test -p hemo-solver-3d --locked",
+    "tampered FDA archive rejected",
+    "N32 and N48 earlier results replayed byte-for-byte using final binary",
+    "model fluid mask and flow reconstructed from saved profile"
+  ],
+  "limits": "assumed SI; periodic fully developed inlet approximation; nonmonotonic refinement; no full nozzle or clinical validation"
+}
