@@ -11,6 +11,7 @@ mod one_d_inlet;
 mod one_d_observe;
 mod one_d_outlet;
 mod prepare_one_d;
+mod prepared_fit;
 mod vessel;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};

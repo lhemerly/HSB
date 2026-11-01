@@ -21,6 +21,8 @@ cargo build --release -p hemo-viewer -p hemo-sim --locked
 
 The final step requires a trusted native svZeroDSolver as described in [the simulation runner instructions](svzerod-cli.md). The model's path, length, viscosity, unit conversion and boundary conditions are explicit synthetic assumptions. It is a 0D equivalent-resistance example, not a simulation of an anatomical heart.
 
+The [linked imaging-to-fit workflow](imaging-to-multifield-fit.md) can carry this segmentation and its prepared vessel case into the 0D fitting preview with checked file identities.
+
 ## Segment a series
 
 List available CT/MR series and independently confirm the intended series:

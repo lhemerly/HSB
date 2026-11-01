@@ -76,7 +76,7 @@ fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER --case CASE.json --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR) --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -98,16 +98,30 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("duplicate option".into());
         }
     }
-    if opts.len() != 4
+    let direct = opts.len() == 4 && opts.contains_key("--case");
+    let prepared =
+        opts.len() == 5 && opts.contains_key("--prepared") && opts.contains_key("--segmentation");
+    if !(direct || prepared)
         || data_paths.is_empty()
         || data_paths.len() > 4
-        || !["--solver", "--case", "--config", "--output"]
+        || !["--solver", "--config", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))
     {
         return Err(HELP.into());
     }
-    let source = bounded_file(Path::new(opts["--case"]), MAX_INPUT)?;
+    let prepared_input = if prepared {
+        Some(prepared_fit::load(
+            Path::new(opts["--prepared"]),
+            Path::new(opts["--segmentation"]),
+        )?)
+    } else {
+        None
+    };
+    let source = match &prepared_input {
+        Some(input) => input.case.clone(),
+        None => bounded_file(Path::new(opts["--case"]), MAX_INPUT)?,
+    };
     let data_files: Vec<Vec<u8>> = data_paths
         .iter()
         .map(|path| bounded_file(Path::new(path), MAX_INPUT))
@@ -238,6 +252,16 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     private_dir(output)?;
     let output = output.canonicalize()?;
     private_file(&output.join("source.json"))?.write_all(&source)?;
+    let prepared_provenance = if let Some(input) = &prepared_input {
+        let varied = cfg.pointer == input.pointer
+            || cfg
+                .second_parameter
+                .as_ref()
+                .is_some_and(|p| p.pointer == input.pointer);
+        Some(input.persist(&output, varied)?)
+    } else {
+        None
+    };
     private_file(&output.join("observations.csv"))?.write_all(data)?;
     for (i, extra) in data_files.iter().enumerate().skip(1) {
         private_file(&output.join(format!("observations-{i:03}.csv")))?.write_all(extra)?;
@@ -391,6 +415,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         summary["limitations"] = json!(
             "finite grid, caller-selected score band and measurement uncertainties; no confidence interval, posterior, model discrepancy, independent validation or clinical inference"
         );
+    }
+    if let Some(provenance) = prepared_provenance {
+        summary["prepared_input_provenance"] = provenance;
     }
     write_json(&output.join("fit.json.partial"), &summary)?;
     fs::rename(output.join("fit.json.partial"), output.join("fit.json"))?;

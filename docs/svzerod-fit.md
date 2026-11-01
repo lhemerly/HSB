@@ -2,6 +2,8 @@
 
 `hemo-sim fit-0d` runs a **trusted, separately supplied svZeroDSolver executable** for each value in a caller-specified finite grid, compares one output field with a local observation CSV, and records every candidate and its score. The runner is Rust; Python is not required for fitting. This is an experimental research tool, not patient calibration or a clinical decision system.
 
+For a case derived from a seeded DICOM segmentation, the [linked imaging-to-fit input](imaging-to-multifield-fit.md) verifies and retains its preparation records.
+
 ## Configure and run
 
 Start with [rcr-fit.json](../examples/svzerod/rcr-fit.json). Its `pointer` is a JSON Pointer to one existing numeric value in the source case; `candidates` must be 2–12 finite, strictly increasing values in the **case's own asserted units**. For this v1 configuration the command changes only that value in each candidate case. Other values, initial conditions, observation timing, field and solver remain unchanged. The trusted solver and source case must satisfy the [0D runner's input and resource limits](svzerod-cli.md).
