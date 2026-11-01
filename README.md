@@ -12,6 +12,8 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 
 A [review of an external reduced-order workflow](docs/external-rom-assessment.md) identifies a possible route to branched image-derived networks; it has not yet been run or integrated.
 
+A [published laboratory pressure-and-flow dataset](docs/macsim-reference-assessment.md) is a candidate for a peripheral-vessel benchmark. Its download was blocked in this environment, and no comparison has been run; matching its measurement locations and boundary conditions is still required.
+
 The imaging and circulation modules are research previews. They do not yet form an end-to-end patient-data workflow and must not be used for diagnosis or treatment. Prefer mature solvers where they meet a module's needs; custom numerical components and integrations remain subject to comparison and validation.
 
 ## First module: DICOM viewer
