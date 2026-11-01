@@ -12,7 +12,7 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 
 A [review of an external reduced-order workflow](docs/external-rom-assessment.md) identifies a possible route to branched image-derived networks; it has not yet been run or integrated.
 
-A [published mouse pressure–volume pilot](docs/colebank-mouse-reference.md) runs a simplified LV–aorta model through svZeroDSolver and reports errors against later cycles from the same animal. It is an animal research comparison, not independent-patient or clinical validation.
+A [published mouse pressure–volume pilot](docs/colebank-mouse-reference.md) runs a simplified LV–aorta model through svZeroDSolver. A subsequent [three-channel fit](docs/colebank-mouse-fit.md) reduces error on previously inspected later cycles from the same animal. Both are animal research comparisons, not independent-patient or clinical validation.
 
 A [published laboratory pressure-and-flow dataset](docs/macsim-reference-assessment.md) is a candidate for a peripheral-vessel benchmark. Its download was blocked in this environment, and no comparison has been run; matching its measurement locations and boundary conditions is still required.
 

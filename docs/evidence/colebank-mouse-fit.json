@@ -1,0 +1,141 @@
+{
+  "schema": "heart-colebank-mouse-fit-evidence-v1",
+  "article": "https://doi.org/10.1152/ajpheart.00766.2023",
+  "dataset": "https://github.com/mjcolebank/AJP_Guidelines/tree/4bbb4e6495a76251b1d9ba71ddaeabdd69d3a4d8",
+  "scripts_sha256": {
+    "scripts/prepare_colebank_mouse.py": "9c7b9f9c4704497b575c1aa22b99c295ce63068be36376da23110ce85385fb8b",
+    "scripts/prepare_colebank_mouse_fit.py": "8e817254e5f00cccb0d652477bec7e5613a1e5cd2c7520432d3b4e3242c08de2",
+    "scripts/audit_colebank_mouse_fit.py": "3433ab1d2a8959a52e33b4d589dc32681e2cd446f83a6290a894294a152b7b2f"
+  },
+  "prepared_file_sha256": {
+    "training-plv.csv": "78a4e5156a8372e8d58168d68d66dbed3e5345743ec38967e5e71d6453bacbeb",
+    "evaluation-plv.csv": "957e120ecf0c54af1c0d76190f9bdad189a183e7e8b05a5adb4661e02adb077e",
+    "training-pao.csv": "006badb317d1fc1393a61869da22aff6c01b99f81c56eb835edfdf1fbcb5f2c6",
+    "evaluation-pao.csv": "a198da9c656800556d74006881f72c0d7c93ce96d1482c750b22593db8e22862",
+    "training-vlv.csv": "ae8941f44c596bbd2a681cd0eeeee8365c9acbfb0633673af26751bd18ed7dea",
+    "evaluation-vlv.csv": "8c114d3e72374bae676fd42ee96381c49a5aaa39fdcef7f9b586670b75f0f4ac",
+    "fit.json": "01170b36deb68ae3a60f9b611c8a6c97db778a6619d10ce9d0ec4e4ca00edd31",
+    "preparation.json": "35cfc7778e913eb86de8495e41d6062c57e280c577bbeb31209a96c1e8803621"
+  },
+  "audit": {
+    "status": "computed",
+    "scope": "exploratory finite grid; previously inspected same-animal evaluation cycles; nonclinical",
+    "fit_receipt_sha256": "0da972b3c402192f4143c97e09b55604003b73f639e0344dd8a9337b3fad00f0",
+    "source_sha256": "10de468a14f151ab7270711d47e05789c27ff8d68ef7798c45ebeee256cf0735",
+    "solver_sha256": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+    "candidate_count": 25,
+    "baseline_index": 12,
+    "best_index": 13,
+    "best_Epass": 0.14582927790697983,
+    "best_arterial_R": 0.2950587202793208,
+    "near_best_indices": [
+      7,
+      13
+    ],
+    "maximum_score_replay_difference": 8.881784197001252e-16,
+    "selected": {
+      "12": {
+        "training": {
+          "pooled_weighted_rmse": 0.428533802480062,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 3.5583304458762743,
+              "bias": -3.301401814120563
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 3.2461500680819837,
+              "bias": -1.9589029335937547
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.8237014773983957,
+              "bias": -0.9160948815822086
+            }
+          }
+        },
+        "evaluation": {
+          "pooled_weighted_rmse": 0.42807664269341206,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 3.4882358463501877,
+              "bias": -3.2457541636255054
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 3.160562433775247,
+              "bias": -1.8220700419564784
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.864347193879665,
+              "bias": -0.9883984742704356
+            }
+          }
+        }
+      },
+      "13": {
+        "training": {
+          "pooled_weighted_rmse": 0.3771375003946293,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 2.6921362489437493,
+              "bias": -2.360814331050869
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 2.8015641359488064,
+              "bias": 0.6043938874475102
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.6255213325386064,
+              "bias": -0.5159474347281952
+            }
+          }
+        },
+        "evaluation": {
+          "pooled_weighted_rmse": 0.37970278489453835,
+          "channels": {
+            "plv": {
+              "unit": "mmHg",
+              "rmse": 2.6445598895814864,
+              "bias": -2.305166680555812
+            },
+            "pao": {
+              "unit": "mmHg",
+              "rmse": 2.8282738781373524,
+              "bias": 0.7412267790847865
+            },
+            "vlv": {
+              "unit": "uL",
+              "rmse": 2.65798002803177,
+              "bias": -0.5882510274164219
+            }
+          }
+        }
+      }
+    }
+  },
+  "rust_comparisons": {
+    "plv": {
+      "sha256": "a87b20a63ab6f7c04c65887cf8797cef7c877a22d65c8ff262eb4d7b886f7d0e",
+      "rmse": 2.6445598895814713,
+      "bias": -2.305166680555833
+    },
+    "pao": {
+      "sha256": "77365ff0827deb6cbbfd3db7be0434422f02b7207fbdace269dc227ce54352f0",
+      "rmse": 2.8282738781373573,
+      "bias": 0.741226779084787
+    },
+    "vlv": {
+      "sha256": "29c92f8141ffc074013252c8cec5c47675dc36e3bc2a7ac554748d04c8fa7072",
+      "rmse": 2.657980028031773,
+      "bias": -0.5882510274164232
+    }
+  },
+  "scope": "previously inspected evaluation half of one processed mouse record; not blinded, independent-subject, human, or clinical validation"
+}
