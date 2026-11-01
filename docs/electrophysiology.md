@@ -1,5 +1,7 @@
 # Experimental electrical activation
 
+The [electrical mesh runner](electrical-cli.md) exposes the experimental BR77 tissue model for bounded serial VTU inputs and synthetic examples. It does not provide a validated human model or external-solver comparison.
+
 `hemo-electrophysiology` provides CPU reaction–diffusion models on the
 existing immutable tetrahedral mesh, including experimental
 [Beeler–Reuter mammalian tissue](beeler-reuter-tissue-plan.md). These are

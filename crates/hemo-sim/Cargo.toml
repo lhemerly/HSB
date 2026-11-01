@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [dependencies]
+hemo-electrophysiology = { path = "../hemo-electrophysiology" }
 hemo-geom.workspace = true
 hemo-io.workspace = true
 serde.workspace = true
