@@ -99,6 +99,9 @@ elif measured is not None:
     ref = receipt['measurement_traction']
     for key in ('time_scale_s_per_unit', 'time_offset_s', 'pressure_scale_pa_per_unit', 'pressure_offset_pa', 'source_time_unit_asserted', 'source_pressure_unit_asserted', 'source_provenance_asserted', 'direction'):
         assert ref[key] == measured[key]
+    multiplier = measured.get('pressure_sigma_multiplier', 0.0)
+    assert np.isfinite(multiplier) and abs(multiplier) <= 3
+    assert ref.get('pressure_sigma_multiplier', 0.0) == multiplier
     assert sha(pressure_source) == ref['source_csv_sha256']
     assert sha(run / 'load_trace.csv') == ref['load_trace_sha256']
     load_rows = csv_rows(run / 'load_trace.csv')
@@ -115,9 +118,10 @@ elif measured is not None:
         assert np.isfinite(sigmas).all() and (sigmas > 0).all()
         assert ref['source_standard_deviation_range'] == [float(sigmas.min()), float(sigmas.max())]
     else:
+        assert multiplier == 0
         assert ref['source_standard_deviation_range'] is None
     pressure_times = np.array([float(row['time']) * measured['time_scale_s_per_unit'] + measured['time_offset_s'] for row in source_rows])
-    pressure_values = np.array([float(row['value']) * measured['pressure_scale_pa_per_unit'] + measured['pressure_offset_pa'] for row in source_rows])
+    pressure_values = np.array([(float(row['value']) + multiplier * float(row.get('stddev', 0))) * measured['pressure_scale_pa_per_unit'] + measured['pressure_offset_pa'] for row in source_rows])
     assert np.isfinite(pressure_times).all() and np.isfinite(pressure_values).all()
     assert np.all(np.diff(pressure_times) > 0)
     assert pressure_times[0] <= 0 and pressure_times[-1] >= cfg['steps'] * cfg['dt_s']

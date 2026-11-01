@@ -76,6 +76,8 @@ struct MeasurementTraction {
     source_time_unit_asserted: String,
     source_pressure_unit_asserted: String,
     source_provenance_asserted: String,
+    #[serde(default)]
+    pressure_sigma_multiplier: f64,
 }
 impl MeasurementTraction {
     fn mapping(&self) -> CirculationTraction {
@@ -175,18 +177,30 @@ impl PressureWave {
         if cfg.source_provenance_asserted.trim().is_empty()
             || cfg.source_provenance_asserted.len() > 256
             || cfg.source_provenance_asserted.chars().any(char::is_control)
+            || !cfg.pressure_sigma_multiplier.is_finite()
+            || cfg.pressure_sigma_multiplier.abs() > 3.0
         {
             return Err("invalid pressure measurement provenance".into());
         }
         let data = bounded_file(path, MAX_INPUT)?;
         let samples = observe::parse_data(&data)?;
+        if cfg.pressure_sigma_multiplier != 0.0 && samples.iter().any(|v| v.stddev.is_none()) {
+            return Err("pressure sensitivity requires source standard deviations".into());
+        }
         let times: Vec<_> = samples
             .iter()
             .map(|v| v.time * cfg.time_scale_s_per_unit + cfg.time_offset_s)
             .collect();
         let pressures: Vec<_> = samples
             .iter()
-            .map(|v| v.value * cfg.pressure_scale_pa_per_unit + cfg.pressure_offset_pa)
+            .map(|v| {
+                let value = if cfg.pressure_sigma_multiplier == 0.0 {
+                    v.value
+                } else {
+                    v.value + cfg.pressure_sigma_multiplier * v.stddev.unwrap_or(0.0)
+                };
+                value * cfg.pressure_scale_pa_per_unit + cfg.pressure_offset_pa
+            })
             .collect();
         Self::validate_samples(&times, &pressures)?;
         let standard_deviation_range = samples[0].stddev.map(|_| {
@@ -694,8 +708,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .collect::<Vec<_>>();
     let surface = cfg.surface_traction.as_ref().map(|load| json!({"faces":load_faces,"reference_area_m2":load_area,"full_resultant_n":resultant,"ramp_duration_s":load.ramp_duration_s,"interpretation":"fixed reference-area traction vector, not follower pressure"}));
     let circulation = cfg.circulation_traction.as_ref().zip(pressure_wave.as_ref()).map(|(load, wave)| json!({"field":load.field,"source_time_unit_asserted":load.source_time_unit_asserted,"source_pressure_unit_asserted":load.source_pressure_unit_asserted,"time_scale_s_per_unit":load.time_scale_s_per_unit,"time_offset_s":load.time_offset_s,"pressure_scale_pa_per_unit":load.pressure_scale_pa_per_unit,"pressure_offset_pa":load.pressure_offset_pa,"direction":load.direction,"faces":load_faces,"reference_area_m2":load_area,"resultant_n_per_pa":resultant,"source_receipt_sha256":wave.receipt_hash,"source_case_sha256":wave.source_receipt["case_sha256"],"source_solver_sha256":wave.source_receipt["solver_sha256"],"source_csv_sha256":wave.source_receipt["result"]["csv_sha256"],"load_trace_sha256":digest(&load_trace),"interpolation":"piecewise linear; no extrapolation","interpretation":"prescribed 0D pressure scaled to fixed-direction reference traction; no feedback"}));
-    let measurement = cfg.measurement_traction.as_ref().zip(pressure_wave.as_ref()).map(|(load, wave)| json!({"source_time_unit_asserted":load.source_time_unit_asserted,"source_pressure_unit_asserted":load.source_pressure_unit_asserted,"source_provenance_asserted":load.source_provenance_asserted,"time_scale_s_per_unit":load.time_scale_s_per_unit,"time_offset_s":load.time_offset_s,"pressure_scale_pa_per_unit":load.pressure_scale_pa_per_unit,"pressure_offset_pa":load.pressure_offset_pa,"direction":load.direction,"faces":load_faces,"reference_area_m2":load_area,"resultant_n_per_pa":resultant,"source_csv_sha256":wave.receipt_hash,"source_samples":wave.times.len(),"source_standard_deviation_present":wave.standard_deviation_present,"source_standard_deviation_range":wave.standard_deviation_range,"uncertainty":"source standard deviations are not propagated into mechanics","load_trace_sha256":digest(&load_trace),"interpolation":"piecewise linear; no extrapolation","interpretation":"recorded pressure scaled to fixed-direction reference traction; no feedback"}));
-    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"circulation_traction":circulation,"measurement_traction":measurement,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"maximum_total_cell_applications":work_limit,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional prescribed reference traction is not follower pressure; measurement uncertainty is not propagated; no mechanical feedback to circulation, damping or feedback to electrical activation; no independent electromechanical or clinical validation"});
+    let measurement = cfg.measurement_traction.as_ref().zip(pressure_wave.as_ref()).map(|(load, wave)| json!({"source_time_unit_asserted":load.source_time_unit_asserted,"source_pressure_unit_asserted":load.source_pressure_unit_asserted,"source_provenance_asserted":load.source_provenance_asserted,"time_scale_s_per_unit":load.time_scale_s_per_unit,"time_offset_s":load.time_offset_s,"pressure_scale_pa_per_unit":load.pressure_scale_pa_per_unit,"pressure_offset_pa":load.pressure_offset_pa,"direction":load.direction,"faces":load_faces,"reference_area_m2":load_area,"resultant_n_per_pa":resultant,"source_csv_sha256":wave.receipt_hash,"source_samples":wave.times.len(),"source_standard_deviation_present":wave.standard_deviation_present,"source_standard_deviation_range":wave.standard_deviation_range,"pressure_sigma_multiplier":load.pressure_sigma_multiplier,"uncertainty":"coherent source-standard-deviation shift only; no statistical uncertainty propagation","load_trace_sha256":digest(&load_trace),"interpolation":"piecewise linear; no extrapolation","interpretation":"recorded pressure scaled to fixed-direction reference traction; no feedback"}));
+    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"circulation_traction":circulation,"measurement_traction":measurement,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"maximum_total_cell_applications":work_limit,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional prescribed reference traction is not follower pressure; no statistical uncertainty propagation; no mechanical feedback to circulation, damping or feedback to electrical activation; no independent electromechanical or clinical validation"});
     write_json(&output.join("run.json.partial"), &result)?;
     fs::rename(output.join("run.json.partial"), output.join("run.json"))?;
     println!(

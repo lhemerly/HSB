@@ -359,7 +359,117 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
         report["measurement_traction"]["source_standard_deviation_range"],
         serde_json::json!([1.0, 3.0])
     );
+    assert_eq!(
+        report["measurement_traction"]["pressure_sigma_multiplier"],
+        0.0
+    );
+    for (label, multiplier, expected_pressure) in [("lower", -1.0, 18.0), ("upper", 1.0, 22.0)] {
+        config["measurement_traction"]["pressure_sigma_multiplier"] = serde_json::json!(multiplier);
+        fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+        let scenario = root.join(label);
+        let output = run_measurement(&mesh, &electric, &cfg, &scenario, &measurement);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let receipt: serde_json::Value =
+            serde_json::from_slice(&fs::read(scenario.join("run.json")).unwrap()).unwrap();
+        assert_eq!(
+            receipt["measurement_traction"]["pressure_sigma_multiplier"],
+            multiplier
+        );
+        let trace = fs::read_to_string(scenario.join("load_trace.csv")).unwrap();
+        let pressure: f64 = trace
+            .lines()
+            .nth(1)
+            .unwrap()
+            .split(',')
+            .nth(2)
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert!((pressure - expected_pressure).abs() < 1e-12);
+    }
+    let make_report = |output: &Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .arg("pressure-sensitivity")
+            .arg("--lower")
+            .arg(root.join("lower"))
+            .arg("--nominal")
+            .arg(&measured)
+            .arg("--upper")
+            .arg(root.join("upper"))
+            .arg("--pressure-data")
+            .arg(&measurement)
+            .arg("--output")
+            .arg(output)
+            .output()
+            .unwrap()
+    };
+    let sensitivity = root.join("sensitivity");
+    let result = make_report(&sensitivity);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let summary: serde_json::Value =
+        serde_json::from_slice(&fs::read(sensitivity.join("sensitivity.json")).unwrap()).unwrap();
+    assert_eq!(
+        summary["sigma_multipliers"],
+        serde_json::json!({"lower":-1.0,"nominal":0.0,"upper":1.0})
+    );
+    assert!(
+        summary["maximum_displacement_difference_m"]["lower"]["value"]
+            .as_f64()
+            .unwrap()
+            > 0.0
+    );
+    assert_eq!(
+        fs::read_to_string(sensitivity.join("probe_scenarios.csv"))
+            .unwrap()
+            .lines()
+            .count(),
+        4
+    );
+    fs::write(&measurement, b"time,value,stddev\n0,10,1\n1,20,2\n2,1,3\n").unwrap();
+    let rejected_report = root.join("sensitivity-invalid");
+    assert!(!make_report(&rejected_report).status.success());
+    assert!(!rejected_report.exists());
+    fs::write(&measurement, measurement_bytes).unwrap();
+    fs::write(root.join("lower/trace.csv"), b"tampered").unwrap();
+    assert!(!make_report(&rejected_report).status.success());
+    assert!(!rejected_report.exists());
+    config["measurement_traction"]["pressure_sigma_multiplier"] = serde_json::json!(3.01);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_measurement(
+            &mesh,
+            &electric,
+            &cfg,
+            &root.join("excess-sigma"),
+            &measurement
+        )
+        .status
+        .success()
+    );
     fs::write(&measurement, b"time,value\n0,10\n1,20\n2,0\n").unwrap();
+    config["measurement_traction"]["pressure_sigma_multiplier"] = serde_json::json!(1.0);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_measurement(
+            &mesh,
+            &electric,
+            &cfg,
+            &root.join("missing-sigma"),
+            &measurement
+        )
+        .status
+        .success()
+    );
+    config["measurement_traction"]["pressure_sigma_multiplier"] = serde_json::json!(0.0);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     let no_uncertainty = root.join("measurement-no-stddev");
     assert!(
         run_measurement(&mesh, &electric, &cfg, &no_uncertainty, &measurement)

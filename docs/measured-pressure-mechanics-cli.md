@@ -29,7 +29,7 @@ Copy the example configuration and set `measurement_traction`:
 
 Use `--pressure-data` with `measurement_traction`; do not combine it with `--circulation-run`, `circulation_traction`, or `surface_traction`. The source is read and validated before output creation, and is not copied into the result. Keep the original privately for reproduction. `run.json` records its SHA-256, number of samples, unit and provenance assertions, transform, whether standard deviations were supplied, and their minimum and maximum **in source pressure units**. Hashes detect changes but do not authenticate the data. `load_trace.csv` records the nominal interpolated pressure and total resultant per step, with its own hash.
 
-The supplied standard deviations are not propagated to motion, do not account for temporal correlation or model error, and must not be interpreted as confidence intervals for the result. Mechanical material, anatomy, registration, activation, initial state, phase and pressure direction are also uncertain caller choices. The computation and output bounds in [the dynamic runner](electrical-dynamics-cli.md) continue to apply.
+The default run does not propagate supplied standard deviations into motion. Optional [coherent pressure-shift scenarios](measured-pressure-sensitivity-cli.md) show the effect of selected perturbations, but do not establish a probability distribution or confidence intervals and do not account for temporal correlation or model error. Mechanical material, anatomy, registration, activation, initial state, phase and pressure direction are also uncertain caller choices. The computation and output bounds in [the dynamic runner](electrical-dynamics-cli.md) continue to apply.
 
 ## Evidence
 
