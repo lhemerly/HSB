@@ -81,7 +81,7 @@ def compare(reference_raw, actual_raw):
 
 
 def native_build_context(receipt_path, actual_raw, *, case_manifest_filename='svmultiphysics-pipe-reference.json',
-                         run_schema='heart-svmultiphysics-pipe-cli-v1'):
+                         run_schema='heart-svmultiphysics-pipe-cli-v1', input_directory='case'):
     # Optional source-build binding needs the checkout's manifests and helper;
     # the standalone/default comparator remains portable with NumPy + VTK codec.
     from verify_upstream_build_source import unique
@@ -122,7 +122,7 @@ def native_build_context(receipt_path, actual_raw, *, case_manifest_filename='sv
             or build.get('source', {}).get('bytes_verified') != sum(x['size'] for x in source['files'])):
         raise ValueError('native output, run record and source-build identities do not match')
     for name, item in {**case['files'], 'result_005.vtu': case['result_005']}.items():
-        path = receipt_path.parent / 'case' / name
+        path = receipt_path.parent / input_directory / name
         if path.stat().st_size != item['size'] or sha(path.read_bytes()) != item['sha256']:
             raise ValueError('retained pinned input changed: ' + name)
     return {'run_receipt_sha256': sha(raw), 'build_record_sha256': sha(build_raw),

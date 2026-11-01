@@ -55,16 +55,53 @@ fn save_receipt(output: &Path, receipt: &Value) -> Result<()> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    run_pinned(args, false)
+    run_pinned(args, Kind::Pipe)
 }
 
 pub(super) fn run_lv(args: &[OsString]) -> Result<()> {
-    run_pinned(args, true)
+    run_pinned(args, Kind::Lv)
 }
 
-fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
-    let command_name = if lv { "run-3d-lv" } else { "run-3d-pipe" };
-    let description = if lv {
+pub(super) fn inflate_lv(args: &[OsString]) -> Result<()> {
+    run_pinned(args, Kind::Inflation)
+}
+
+#[derive(PartialEq, Eq)]
+enum Kind {
+    Pipe,
+    Lv,
+    Inflation,
+}
+
+fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
+    for (name, bytes) in inputs {
+        let path = parent.join(name);
+        let mut builder = fs::DirBuilder::new();
+        builder.recursive(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            builder.mode(0o700);
+        }
+        builder.create(path.parent().ok_or("invalid built-in path")?)?;
+        private_file(&path)?.write_all(bytes)?;
+    }
+    Ok(())
+}
+
+fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
+    let lv = kind != Kind::Pipe;
+    let full = kind == Kind::Inflation;
+    let command_name = if full {
+        "inflate-lv"
+    } else if lv {
+        "run-3d-lv"
+    } else {
+        "run-3d-pipe"
+    };
+    let description = if full {
+        "one-second idealized passive LV inflation"
+    } else if lv {
         "hash-pinned public five-step passive NeoHookean LV"
     } else {
         "hash-pinned public five-step FSI pipe"
@@ -74,6 +111,11 @@ fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
         println!(
             "Usage: hemo-sim {command_name} --solver SVMULTIPHYSICS --case-dir PINNED_PUBLIC_CASE --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nRuns only the {description}. Linux; trusted native executable and runtime required. One singleton MPI rank. No Python runtime required. An optional build record must match the pinned source profile and executable hash. Process completion is separate from numerical benchmark acceptance. LV retains upstream CGS input, with explicit output-unit mapping and an offline deformation view. No anatomical or medical acceptance."
         );
+        if full {
+            println!(
+                "Experiment options: [--time-step 0.01|0.005|0.0025|0.00125] [--end-pressure-pa 250..2000] [--young-modulus-pa 5000..20000]. Defaults: 0.01 s, 1000 Pa, E=10000 Pa. Fixed one-second ramp on pinned idealized geometry. Original and effective inputs retained; twenty frames. Nonlinear step residuals checked; physical accuracy and temporal convergence require a separate audit."
+            );
+        }
         return Ok(());
     }
     if !cfg!(target_os = "linux") {
@@ -98,14 +140,29 @@ fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
             return Err("duplicate option".into());
         }
     }
-    if opts.len() != 4 + usize::from(opts.contains_key("--build-record"))
-        || libraries.is_empty()
+    let experiment_options = ["--time-step", "--end-pressure-pa", "--young-modulus-pa"];
+    if opts.keys().any(|key| {
+        !([
+            "--solver",
+            "--case-dir",
+            "--runtime-prefix",
+            "--output",
+            "--build-record",
+        ]
+        .contains(key)
+            || (full && experiment_options.contains(key)))
+    }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))
     {
         return Err(format!("see hemo-sim {command_name} --help").into());
     }
+    let inflation = if full {
+        Some(super::lv_inflation::Parameters::parse(&opts)?)
+    } else {
+        None
+    };
     let solver = Path::new(opts["--solver"]).canonicalize()?;
     // The official statically VTK-linked binary exceeds the 0D runner's 64 MiB
     // executable limit. This command separately admits at most 128 MiB.
@@ -136,6 +193,10 @@ fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
         "result_005.vtu".into(),
         checked_input(&source.join("result_005.vtu"), &manifest["result_005"])?,
     ));
+    let originals = inputs.clone();
+    if let Some(p) = inflation {
+        inputs = p.effective_inputs(&originals)?;
+    }
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
     let output = output.canonicalize()?;
@@ -144,19 +205,23 @@ fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
     if let Some(bytes) = &build_record {
         private_file(&output.join("build-record.json"))?.write_all(bytes)?;
     }
-    for (name, bytes) in &inputs {
-        let path = case_dir.join(name);
-        let mut builder = fs::DirBuilder::new();
-        builder.recursive(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::DirBuilderExt;
-            builder.mode(0o700);
-        }
-        builder.create(path.parent().ok_or("invalid built-in path")?)?;
-        private_file(&path)?.write_all(bytes)?;
+    retain_inputs(&case_dir, &inputs)?;
+    if full {
+        let original_dir = output.join("original-case");
+        private_dir(&original_dir)?;
+        retain_inputs(&original_dir, &originals)?;
     }
-    let mut receipt = json!({"schema":if lv{"heart-svmultiphysics-lv-cli-v1"}else{"heart-svmultiphysics-pipe-cli-v1"},"status":"running","scope":format!("{description}; no Heart or clinical validation"),"benchmark_acceptance":"not_evaluated","units":if lv{"upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"}else{"unverified"},"case_revision":manifest["commit"],"case_manifest_sha256":digest(manifest_bytes),"solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    let mut receipt = json!({"schema":if full{"heart-svmultiphysics-lv-inflation-v1"}else if lv{"heart-svmultiphysics-lv-cli-v1"}else{"heart-svmultiphysics-pipe-cli-v1"},"status":"running","scope":format!("{description}; no Heart or clinical validation"),"benchmark_acceptance":if full{"not_applicable_modified_inputs"}else{"not_evaluated"},"units":if lv{"upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"}else{"unverified"},"case_revision":manifest["commit"],"case_manifest_sha256":digest(manifest_bytes),"solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    if let Some(p) = inflation {
+        receipt["experiment"] = serde_json::to_value(p)?;
+        receipt["duration_s"] = json!(1.0);
+        receipt["effective_inputs"] = json!(
+            inputs
+                .iter()
+                .map(|(name, b)| json!({"file":name,"bytes":b.len(),"sha256":digest(b)}))
+                .collect::<Vec<_>>()
+        );
+    }
     if lv {
         receipt["output_units"] = manifest["output_units"].clone();
     }
@@ -222,20 +287,38 @@ fn run_pinned(args: &[OsString], lv: bool) -> Result<()> {
         if !status.success() {
             return Err("native solver failed; inspect solver.log".into());
         }
+        if let Some(p) = inflation {
+            let raw = bounded_file(&output.join("solver.log"), MAX_OUTPUT)?;
+            receipt["native_residual_gate"] = super::lv_inflation::log_summary(
+                std::str::from_utf8(&raw)?,
+                p.steps(),
+                p.save_interval(),
+            )?;
+        }
         for (name, expected) in &inputs {
             if bounded_file(&case_dir.join(name), MAX_INPUT)? != *expected {
                 return Err("solver changed a pinned input".into());
             }
         }
-        let result = bounded_file(&case_dir.join("1-procs/result_005.vtu"), MAX_OUTPUT)?;
+        if full {
+            for (name, expected) in &originals {
+                if bounded_file(&output.join("original-case").join(name), MAX_INPUT)? != *expected {
+                    return Err("solver changed a retained original LV input".into());
+                }
+            }
+        }
+        let end_step = inflation.map(|p| p.steps()).unwrap_or(5);
+        let result_file = format!("case/1-procs/result_{end_step:03}.vtu");
+        let result = bounded_file(&output.join(&result_file), MAX_OUTPUT)?;
         if result.is_empty() {
             return Err("native solver produced an empty result".into());
         }
         if lv {
-            receipt["presentation"] = super::svmp_lv_view::write(&output, &case_dir, &solver_hash)?;
+            receipt["presentation"] =
+                super::svmp_lv_view::write(&output, &case_dir, &solver_hash, inflation.as_ref())?;
         }
         Ok(
-            json!({"file":"case/1-procs/result_005.vtu","bytes":result.len(),"sha256":digest(&result),"validation":"presence and identity only; fields, output time, convergence and accuracy require separate audit"}),
+            json!({"file":result_file,"bytes":result.len(),"sha256":digest(&result),"validation":"presence and identity only; fields, output time, convergence and accuracy require separate audit"}),
         )
     })();
     match result {

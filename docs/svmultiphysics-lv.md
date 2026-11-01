@@ -9,7 +9,9 @@ launch behind the FSI pipe runner.
 The delivered input is one **fixed idealized LV benchmark**, with 618 vertices
 and 1,977 tetrahedra. It is not an importer for arbitrary nonlinear patient
 models. Its five startup steps cover 0.05 s of the one-second pressure ramp;
-it does not reach full inflation or a cardiac cycle. General nonlinear tissue,
+it does not reach full inflation or a cardiac cycle. A separate
+[one-second inflation command](lv-inflation.md) now provides pressure/stiffness
+experiments; its temporal studies fail and remain unaccepted. General nonlinear tissue,
 anatomical workflows and medical validation remain open.
 
 ## Run it
@@ -118,7 +120,8 @@ changed even with rebound report hashes. The shared pipe comparator and its
 retained source-context controls continue to pass.
 
 This supports the decision to integrate the mature native solver for nonlinear
-heart mechanics. It is one startup regression on idealized geometry. Next are
-the full pressure ramp, spatial/time convergence, anisotropic/active tissue,
-circulation coupling and reviewed image-derived models. Independent medical
+heart mechanics. It is one startup regression on idealized geometry. The full prescribed ramp
+is now executable through the separate experiment command. Spatial/time
+acceptance, anisotropic/active tissue, circulation coupling and reviewed
+image-derived models remain open. Independent medical
 validation and matched patient data remain separate requirements.

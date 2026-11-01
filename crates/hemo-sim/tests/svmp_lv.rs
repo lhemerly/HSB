@@ -59,3 +59,48 @@ fn pinned_lv_rejects_no_result_changed_input_and_existing_destination() {
     assert!(!run(&case, &absent).status.success());
     assert!(!absent.exists());
 }
+
+#[test]
+#[cfg(target_os = "linux")]
+fn inflation_rejects_invalid_controls_and_retains_original_effective_inputs() {
+    let root = tempfile::tempdir().unwrap();
+    let case = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../examples/svmultiphysics-lv");
+    let run = |dt: &str, target: &Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .args(["inflate-lv", "--solver", "/usr/bin/true", "--case-dir"])
+            .arg(&case)
+            .arg("--runtime-prefix")
+            .arg(root.path())
+            .arg("--library-dir")
+            .arg(root.path())
+            .args([
+                "--time-step",
+                dt,
+                "--end-pressure-pa",
+                "500",
+                "--young-modulus-pa",
+                "20000",
+                "--output",
+            ])
+            .arg(target)
+            .output()
+            .unwrap()
+    };
+    let bad = root.path().join("bad");
+    assert!(!run("0.02", &bad).status.success());
+    assert!(!bad.exists());
+    let output = root.path().join("run");
+    assert!(!run("0.005", &output).status.success());
+    let receipt: Value =
+        serde_json::from_slice(&fs::read(output.join("execution.json")).unwrap()).unwrap();
+    assert_eq!(receipt["status"], "failed");
+    assert_eq!(receipt["exit_code"], 0);
+    assert_eq!(receipt["schema"], "heart-svmultiphysics-lv-inflation-v1");
+    assert_eq!(
+        fs::read(output.join("original-case/solver.xml")).unwrap(),
+        fs::read(case.join("solver.xml")).unwrap()
+    );
+    let effective = fs::read_to_string(output.join("case/solver.xml")).unwrap();
+    assert!(effective.contains("<Elasticity_modulus> 200000 </Elasticity_modulus>"));
+    assert!(!output.join("index.html").exists());
+}

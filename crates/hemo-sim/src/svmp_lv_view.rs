@@ -21,7 +21,12 @@ fn decode(
     )?)
 }
 
-pub(super) fn write(output: &Path, case: &Path, solver_hash: &str) -> Result<Value> {
+pub(super) fn write(
+    output: &Path,
+    case: &Path,
+    solver_hash: &str,
+    inflation: Option<&super::lv_inflation::Parameters>,
+) -> Result<Value> {
     let original = bounded_file(&case.join("mesh/mesh-complete.mesh.vtu"), MAX_INPUT)?;
     let admitted = decode(&original, &[])?.into_si(
         1.0,
@@ -37,7 +42,14 @@ pub(super) fn write(output: &Path, case: &Path, solver_hash: &str) -> Result<Val
     let native_cells = super::svmp_solid::native_cell_order(mesh);
     let mut frames = Vec::new();
     let mut artifacts = Vec::new();
-    for step in 1..=5 {
+    let steps = inflation
+        .map(|p| p.saved_steps())
+        .unwrap_or_else(|| (1..=5).collect());
+    let end_step = *steps.last().ok_or("empty LV frame schedule")?;
+    let dt = inflation.map(|p| p.time_step_s).unwrap_or(0.01);
+    let pressure = inflation.map(|p| p.end_pressure_pa).unwrap_or(1000.0);
+    let modulus = inflation.map(|p| p.young_modulus_pa).unwrap_or(10000.0);
+    for step in steps {
         let relative = format!("case/1-procs/result_{step:03}.vtu");
         let raw = bounded_file(&output.join(&relative), MAX_INPUT)?;
         let source = decode(
@@ -86,15 +98,65 @@ pub(super) fn write(output: &Path, case: &Path, solver_hash: &str) -> Result<Val
             jmin = jmin.min(determinant);
             jmax = jmax.max(determinant);
         }
-        frames.push(json!({"step":step,"scheduled_time_s":step as f64*0.01,"scheduled_pressure_pa":step as f64*10.0,"displacement_m":displacement.chunks_exact(3).collect::<Vec<_>>(),"maximum_displacement_m":maximum,"p1_jacobian_min":jmin,"p1_jacobian_max":jmax}));
+        frames.push(json!({"step":step,"scheduled_time_s":step as f64*dt,"scheduled_pressure_pa":step as f64*dt*pressure,"displacement_m":displacement.chunks_exact(3).collect::<Vec<_>>(),"maximum_displacement_m":maximum,"p1_jacobian_min":jmin,"p1_jacobian_max":jmax}));
         artifacts.push(json!({"file":relative,"sha256":digest(&raw),"bytes":raw.len()}));
     }
-    let data = json!({"schema":"heart-svmultiphysics-lv-view-v1","positions_m":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"frames":frames,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"solver_sha256":solver_hash,"material":{"young_modulus_pa":10000,"poisson_ratio":0.483333,"density_kg_m3":1000,"type":"isotropic NeoHookean with ST91 dilational penalty"},"scope":"pinned idealized LV five-step startup; scheduled times/pressures from unchanged input; independent benchmark acceptance is separate; no full inflation, cardiac cycle, anatomy or medical validation"});
+    let scope = if inflation.is_some() {
+        "One-second pressure ramp on idealized LV geometry. Modified-duration/material/load experiment; temporal convergence is currently unaccepted; inspect the separate refinement report. Cardiac cycles, anatomy and medical use are unvalidated."
+    } else {
+        "Five startup steps cover 0.05 seconds on idealized geometry. Full inflation, a cardiac cycle and medical use are unvalidated. Reference-field acceptance is a separate audit."
+    };
+    let data = json!({"schema":"heart-svmultiphysics-lv-view-v1","scenario":if inflation.is_some(){"one_second_inflation"}else{"reference_startup"},"description":scope,"time_step_s":dt,"positions_m":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"frames":frames,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"solver_sha256":solver_hash,"material":{"young_modulus_pa":modulus,"poisson_ratio":0.483333,"density_kg_m3":1000,"type":"isotropic NeoHookean with ST91 dilational penalty"},"scope":scope});
     write_json(&output.join("deformation.json"), &data)?;
     let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
-    let html = include_str!("lv.html").replace("__HEART_LV_DATA__", &encoded);
+    let html = include_str!("lv.html")
+        .replace("__HEART_LV_DATA__", &encoded)
+        .replace(
+            "__HEART_LV_FINAL_RESULT__",
+            &format!("case/1-procs/result_{end_step:03}.vtu"),
+        );
     private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;
     Ok(
-        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),MAX_INPUT)?),"frames":artifacts,"validation":"finite decoded displacement; unchanged coordinates and declared native local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
+        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),5_000_000)?),"frames":artifacts,"validation":"finite decoded displacement; unchanged coordinates and declared native local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    #[ignore = "requires retained native 800-step run via HEART_LV_INFLATION_RUN"]
+    fn render_retained_native_fine_frames_binds_final_download() {
+        let source = PathBuf::from(
+            env::var_os("HEART_LV_INFLATION_RUN").expect("set actual native inflation run"),
+        );
+        let out = tempfile::tempdir().unwrap();
+        let case = out.path().join("case");
+        let p = super::super::lv_inflation::Parameters {
+            time_step_s: 0.00125,
+            end_pressure_pa: 1000.0,
+            young_modulus_pa: 10000.0,
+        };
+        let mut files = vec!["mesh/mesh-complete.mesh.vtu".to_string()];
+        files.extend(
+            p.saved_steps()
+                .iter()
+                .map(|i| format!("1-procs/result_{i:03}.vtu")),
+        );
+        for relative in files {
+            let target = case.join(&relative);
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::copy(source.join("case").join(relative), target).unwrap();
+        }
+        let report = write(out.path(), &case, "actual-retained-native-test", Some(&p)).unwrap();
+        let html = fs::read_to_string(out.path().join("index.html")).unwrap();
+        assert!(html.contains("href=\"case/1-procs/result_800.vtu\""));
+        assert!(!html.contains("__HEART_LV_FINAL_RESULT__"));
+        assert_eq!(report["html_sha256"], digest(html.as_bytes()));
+        let data: Value =
+            serde_json::from_slice(&fs::read(out.path().join("deformation.json")).unwrap())
+                .unwrap();
+        assert_eq!(data["frames"].as_array().unwrap().len(), 20);
+        assert_eq!(data["frames"][19]["scheduled_time_s"], 1.0);
+    }
 }

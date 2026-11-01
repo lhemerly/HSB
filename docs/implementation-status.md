@@ -32,6 +32,13 @@ all displayed frames and retained identities are checked independently. This
 does not accept full inflation, general nonlinear convergence, anisotropic or
 active myocardium, patient-specific anatomy or medical use.
 
+A [one-second native LV experiment command](lv-inflation.md) now varies end
+pressure, Young's modulus and time step on that fixed idealized geometry.
+Twenty frames and original/effective inputs are retained; native residual and
+integrity checks pass. Both temporal studies remain failed, including a 30.5%
+velocity difference on the finer pair. This implements experiments without
+accepting predictive dynamics or a medical application.
+
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.

@@ -35,9 +35,17 @@ The [native passive LV feature](svmultiphysics-lv.md) now executes the pinned
 five-step NeoHookean/ST91 startup with bundled public inputs. Exact geometry,
 all eight upstream fields (21,630 components) and output time pass unchanged
 gates. A separate audit verifies all five displayed frames and build/run
-identities. This is one idealized nonlinear regression; full inflation,
+identities. This is one idealized nonlinear regression; accepted full-inflation dynamics,
 spatial/time convergence, anisotropic/active tissue, anatomical workflows and
 medical validation remain open. Browser appearance is still unverified.
+
+The [one-second LV inflation feature](lv-inflation.md) now exposes bounded
+pressure, stiffness and time-step controls with twenty-frame output. All four
+100–800-step native runs and the two parameter examples complete their residual,
+identity and saved-frame checks. The original and finer temporal studies both
+fail their fixed reduction gates; finer-pair velocity difference is 30.5%.
+No temporal/physical acceptance is claimed. The runnable research feature and
+the unresolved scientific validation remain separate.
 
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.
