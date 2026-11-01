@@ -21,6 +21,7 @@ mod pressure_sensitivity;
 mod suite;
 mod svmp_pipe;
 mod svmp_solid;
+mod svmp_solid_cylinder;
 mod vessel;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};

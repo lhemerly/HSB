@@ -3,7 +3,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]);
-for(const name of ['coarse','medium','fine','stiffness','reverse']){
+const names=fs.existsSync(path.join(root,'coarse-run'))?['coarse','medium','fine','stiffness','reverse']:fs.existsSync(path.join(root,'n2-run'))?['n2','n4','n8']:['n4','n8','n16'];
+for(const name of names){
  const run=path.join(root,name+'-run'),html=fs.readFileSync(path.join(run,'index.html'),'utf8');
  const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);assert.equal(scripts.length,2);
  const embedded=JSON.parse(scripts[0]),retained=JSON.parse(fs.readFileSync(path.join(run,'displacement.json'),'utf8'));

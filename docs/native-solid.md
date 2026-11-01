@@ -39,7 +39,10 @@ execution record are retained. All output directories must be new.
 
 The demo is a 1 cm cube with symmetry constraints and a 100 Pa outward traction.
 It defaults to E=100,000 Pa and nu=0.3. `--young-modulus-pa` and `--traction-pa`
-change the experiment; `--divisions` accepts 2, 4 or 8. The
+change the experiment; `--divisions` accepts 2, 4 or 8 for the cube. A
+[pressure-cylinder shape](native-solid-cylinder.md) also accepts 16 and has a
+separate non-affine refinement study with a retained original failure and
+passing finer follow-up. The
 [committed coarse case](../examples/native-solid/case.json) is another runnable
 input. The cube is synthetic material, not a tissue model.
 
@@ -147,7 +150,7 @@ checks embedded data, links and interaction logic without rendering a browser.
 
 Browser visual verification is pending: the connected browser policy blocked
 opening local-file previews. Automated drawing/interaction checks do not replace
-visual review. The package's 43 Rust tests pass (one separate pipe test remains
+visual review. The initial feature's 43 Rust tests passed (one separate pipe test remains
 opt-in), its Rust 1.88 check passes, and current-toolchain Clippy passes for
 `hemo-sim` with `--no-deps`. A broader Clippy invocation stopped on an existing
 dependency lint; Rust 1.88 Clippy also rejects existing newer lint names.
@@ -156,5 +159,7 @@ These affine controls reproduce a field representable on every tested mesh.
 They do **not** establish a convergence order, dynamics, nonlinear tissue,
 anatomical accuracy or medical reliability. Process receipts remain
 `completed_unvalidated`; numerical acceptance belongs to the separate scoped
-audit. Next are a non-affine refinement case, finite-strain tissue acceptance,
-reviewed anatomical boundary preparation and coupling to circulation/activation.
+audit. A subsequent [non-affine pressure-cylinder study](native-solid-cylinder.md)
+passes its finer n=4/8/16 gates; the original n=2/4/8 stress failure stays failed.
+Next are finite-strain tissue acceptance, reviewed anatomical boundary
+preparation and coupling to circulation/activation.

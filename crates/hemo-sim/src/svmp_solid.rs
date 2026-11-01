@@ -611,7 +611,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
 pub(super) fn demo(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim prepare-solid-demo --output NEW_DIRECTORY [--divisions 2|4|8] [--young-modulus-pa NUMBER] [--traction-pa NUMBER]\nGenerate a 1 cm cube with symmetry constraints and outward x traction. Defaults: 4 divisions, E=100000 Pa, nu=0.3, T=100 Pa. Synthetic analytical control, not heart tissue."
+            "Usage: hemo-sim prepare-solid-demo --output NEW_DIRECTORY [--shape cube|cylinder] [--divisions 2|4|8 (also 16 for cylinder)] [--young-modulus-pa NUMBER] [--traction-pa NUMBER (cube) | --pressure-pa NUMBER (cylinder)]\nGenerate an analytical research case: a 1 cm traction cube (default), or a quarter thick cylinder with 5/10 mm inner/outer radii and 5 mm length, plane strain and internal pressure. Defaults: 4 radial divisions, E=100000 Pa, nu=0.3, traction/pressure=100 Pa. Cylinder angular/axial divisions are 4n/n. Synthetic controls, not heart tissue."
         );
         return Ok(());
     }
@@ -625,6 +625,8 @@ pub(super) fn demo(args: &[OsString]) -> Result<()> {
             "--divisions",
             "--young-modulus-pa",
             "--traction-pa",
+            "--pressure-pa",
+            "--shape",
         ]
         .contains(&k)
             || opts.insert(k, v).is_some()
@@ -642,8 +644,8 @@ pub(super) fn demo(args: &[OsString]) -> Result<()> {
         })
         .transpose()?
         .unwrap_or(4);
-    if ![2, 4, 8].contains(&n) {
-        return Err("divisions must be 2, 4 or 8".into());
+    if ![2, 4, 8, 16].contains(&n) {
+        return Err("divisions must be 2, 4, 8 or 16 (cylinder only)".into());
     }
     let number = |key: &str, default: f64| -> Result<f64> {
         Ok(opts
@@ -658,6 +660,31 @@ pub(super) fn demo(args: &[OsString]) -> Result<()> {
             .unwrap_or(default))
     };
     let e = number("--young-modulus-pa", 100000.0)?;
+    let shape = opts
+        .get("--shape")
+        .map(|s| s.to_str().ok_or("invalid shape"))
+        .transpose()?
+        .unwrap_or("cube");
+    if (shape == "cube" && n == 16)
+        || !["cube", "cylinder"].contains(&shape)
+        || (shape == "cube" && opts.contains_key("--pressure-pa"))
+        || (shape == "cylinder" && opts.contains_key("--traction-pa"))
+    {
+        return Err(
+            "shape must be cube (traction) or cylinder (pressure); see prepare-solid-demo --help"
+                .into(),
+        );
+    }
+    if shape == "cylinder" {
+        let pressure = number("--pressure-pa", 100.0)?;
+        let (mesh, value, analytical) = super::svmp_solid_cylinder::case(n, e, pressure, limits())?;
+        return save_prepared(
+            Path::new(opts.get("--output").ok_or("--output required")?),
+            &mesh,
+            &value,
+            &analytical,
+        );
+    }
     let t = number("--traction-pa", 100.0)?;
     let index = |i: usize, j: usize, k: usize| ((k * (n + 1) + j) * (n + 1) + i) as u32;
     let mut points = Vec::new();
@@ -725,16 +752,23 @@ pub(super) fn demo(args: &[OsString]) -> Result<()> {
         .collect();
     boundaries.push(json!({"faces":faces,"type":"normal_traction","outward_pa":t}));
     let value = json!({"schema":"heart-native-solid-case-v1","mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":e,"poisson_ratio":0.3,"boundaries":boundaries});
-    let case: Case = serde_json::from_value(value.clone())?;
-    admit(&case, &mesh)?;
     let output = Path::new(opts.get("--output").ok_or("--output required")?);
+    let analytical = json!({"schema":"heart-solid-traction-analytical-v1","length_m":0.01,"young_modulus_pa":e,"poisson_ratio":0.3,"outward_traction_pa":t,"displacement":"[T*x/E, -nu*T*y/E, -nu*T*z/E]","stress_pa":[t,0,0,0,0,0],"strain_energy_j":0.5*t*t/e*1e-6,"divisions":n,"scope":"affine static patch; not spatial convergence order, dynamics, heart tissue or clinical validation"});
+    save_prepared(output, &mesh, &value, &analytical)
+}
+
+fn save_prepared(
+    output: &Path,
+    mesh: &TetrahedralMesh,
+    value: &Value,
+    analytical: &Value,
+) -> Result<()> {
+    let case: Case = serde_json::from_value(value.clone())?;
+    admit(&case, mesh)?;
     private_dir(output)?;
-    private_file(&output.join("mesh.vtu"))?.write_all(mesh_xml(&mesh).as_bytes())?;
-    write_json(&output.join("case.json"), &value)?;
-    write_json(
-        &output.join("analytical.json"),
-        &json!({"schema":"heart-solid-traction-analytical-v1","length_m":0.01,"young_modulus_pa":e,"poisson_ratio":0.3,"outward_traction_pa":t,"displacement":"[T*x/E, -nu*T*y/E, -nu*T*z/E]","stress_pa":[t,0,0,0,0,0],"strain_energy_j":0.5*t*t/e*1e-6,"divisions":n,"scope":"affine static patch; not spatial convergence order, dynamics, heart tissue or clinical validation"}),
-    )?;
+    private_file(&output.join("mesh.vtu"))?.write_all(mesh_xml(mesh).as_bytes())?;
+    write_json(&output.join("case.json"), value)?;
+    write_json(&output.join("analytical.json"), analytical)?;
     println!(
         "Prepared native solid analytical case: {}",
         output.display()
@@ -785,6 +819,58 @@ mod tests {
                 .to_string()
                 .contains("rigid modes")
         );
+    }
+
+    #[test]
+    fn cylinder_has_pressure_faces_and_plane_strain_constraints() {
+        let root = tempfile::tempdir().unwrap();
+        let output = root.path().join("cylinder");
+        demo(&[
+            "--shape".into(),
+            "cylinder".into(),
+            "--divisions".into(),
+            "2".into(),
+            "--output".into(),
+            output.as_os_str().into(),
+        ])
+        .unwrap();
+        let value: Value =
+            serde_json::from_slice(&fs::read(output.join("case.json")).unwrap()).unwrap();
+        let mesh = decode_mesh(&fs::read(output.join("mesh.vtu")).unwrap(), &[])
+            .unwrap()
+            .into_si(1.0, limits(), || false)
+            .unwrap()
+            .mesh;
+        let groups = admit(&serde_json::from_value(value.clone()).unwrap(), &mesh).unwrap();
+        assert_eq!(mesh.vertices_m().len(), 81);
+        assert_eq!(mesh.cells().len(), 192);
+        assert_eq!(
+            groups.iter().map(Vec::len).collect::<Vec<_>>(),
+            vec![8, 8, 32, 32, 32]
+        );
+        assert_eq!(value["boundaries"][4]["outward_pa"], -100.0);
+        for f in &groups[4] {
+            let p = mesh.vertices_m()[f.vertices()[0] as usize];
+            let normal = f.outward_normal();
+            assert!(p.x * normal[0] + p.y * normal[1] < 0.0);
+        }
+        let area_volume: f64 = mesh.cell_geometry().iter().map(|g| g.volume_m3()).sum();
+        let expected = 8.0 * (std::f64::consts::PI / 16.0).sin() / 2.0
+            * (0.01_f64.powi(2) - 0.005_f64.powi(2))
+            * 0.005;
+        assert!((area_volume - expected).abs() < 1e-18);
+        assert!(
+            demo(&[
+                "--shape".into(),
+                "cylinder".into(),
+                "--traction-pa".into(),
+                "100".into(),
+                "--output".into(),
+                root.path().join("bad").into_os_string()
+            ])
+            .is_err()
+        );
+        assert!(!root.path().join("bad").exists());
     }
 
     #[test]

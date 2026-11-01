@@ -1,0 +1,52 @@
+{
+  "schema": "heart-svmultiphysics-lv-download-v1",
+  "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "files": [
+    {
+      "path": "endo_pressure.dat",
+      "bytes": 22,
+      "sha256": "3b2d4b24ddefba1359ed39aa892ab35b510a78259fe1caefa1bdf6e77f997955"
+    },
+    {
+      "path": "mesh/mesh-complete.mesh.vtu",
+      "bytes": 27192,
+      "sha256": "9b7c72acb6c365fae7c33091f8d932c95863d95ffee7fed934a2f832aeba976d"
+    },
+    {
+      "path": "mesh/mesh-surfaces/endo.vtp",
+      "bytes": 10038,
+      "sha256": "4028808552b03a2854ce33bf5016243c6b994e62a61928625691b72938f1480d"
+    },
+    {
+      "path": "mesh/mesh-surfaces/epi.vtp",
+      "bytes": 11982,
+      "sha256": "f125c7001fc4a5ad90313fcff8ef24749ccd054a6b045521dfc3d06169160a09"
+    },
+    {
+      "path": "mesh/mesh-surfaces/top.vtp",
+      "bytes": 3940,
+      "sha256": "2050d191642b719f651de6587571a7021eff67801eddd97c0fec397f3e9b62cd"
+    },
+    {
+      "path": "result_005.vtu",
+      "bytes": 248997,
+      "sha256": "cd5872272d06cd92c9a9bc9e3d2ee10cfd77ac75bddd6979ad0ee03b53cd4266"
+    },
+    {
+      "path": "solver.xml",
+      "git_blob_sha1": "d69797993902266d238cd4e31b3a65f1602e3e98",
+      "sha256": "6e54d6fadb515035f24e47f42b017e52dfda7c99b558e3b9106b66798c41c15a",
+      "bytes": 3222
+    },
+    {
+      "path": "README.md",
+      "git_blob_sha1": "0516e92c7cb41f8a6a2f7c94cde8f31830949686",
+      "sha256": "8f0f292ff0d0ca82fae3f7221f99d61e8a245c399600fdc20a82d472a3e37640",
+      "bytes": 165
+    }
+  ],
+  "status": "downloaded_and_lfs_hashes_verified_not_executed",
+  "scope": "Downloaded pinned idealized NeoHookean LV inflation regression; not executed, no nonlinear or medical acceptance.",
+  "case_units": "Upstream declares CGS: mesh coordinates metres scaled by 100 to cm, density g/cm^3, modulus/pressure dyne/cm^2. Preserve original inputs for reproduction; do not silently reinterpret as SI.",
+  "runtime": "Source-matched native solver already built; this case has not been run."
+}

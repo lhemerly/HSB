@@ -15,9 +15,15 @@ A [native static-solid adapter](native-solid.md) now runs supplied tetrahedral
 volumes with explicit SI material/load data and fixed boundary directions through
 svMultiPhysics. It produces retained outputs and an offline deformation view.
 Five affine controls pass independent displacement, reconstructed stress, energy
-and force gates. This does not accept non-affine convergence, native full-stress
+and force gates. This does not accept general spatial convergence, native full-stress
 recovery, dynamics, nonlinear cardiac tissue or anatomical/medical use; browser
 visual review also remains open.
+
+The native [pressure-cylinder generator and refinement](native-solid-cylinder.md)
+adds one non-affine static case: original n=2/4/8 stress acceptance fails, while
+the predeclared n=4/8/16 follow-up passes unchanged accuracy/balance limits.
+This evidence does not accept general anatomy, nonlinear cardiac tissue,
+dynamics or medical applications.
 
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 

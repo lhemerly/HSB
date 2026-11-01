@@ -20,8 +20,16 @@ normal traction. It retains native results and an offline deformation page.
 Five affine traction controls pass unchanged displacement, reconstructed stress,
 energy and force gates after correcting native load sign, tolerance and declared
 encoding conventions. Earlier attempts remain failed. Browser visual review,
-non-affine convergence, nonlinear tissue, anatomical simulation and medical
+broader convergence, nonlinear tissue, anatomical simulation and medical
 validation remain open.
+
+A [pressure-cylinder shape and non-affine refinement](native-solid-cylinder.md)
+now extend that native feature. The original n=2/4/8 study fails its stress gate;
+a predeclared n=4/8/16 follow-up passes all unchanged displacement, reconstructed
+stress, energy and force gates, and a fresh driver run reproduces that result.
+The finer mesh has 18,785 vertices and 98,304 tetrahedra. This accepts one
+idealized static linear-elastic case, not nonlinear tissue, dynamics, anatomy
+or medical use.
 
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.
