@@ -51,6 +51,7 @@ pub(super) fn load(
     prepared: &Path,
     segmented: &Path,
     labelmap: Option<&Path>,
+    centerline: Option<&Path>,
 ) -> Result<PreparedInput> {
     let geometry = bounded_file(&prepared.join("geometry.json"), MAX_INPUT)?;
     let setup = bounded_file(&prepared.join("setup.json"), MAX_INPUT)?;
@@ -139,6 +140,17 @@ pub(super) fn load(
     check_hash(&prep["setup_sha256"], &setup)?;
     check_hash(&prep["source_case_sha256"], &original)?;
     check_hash(&prep["prepared_case_sha256"], &case)?;
+    let centerline_hash = if prep["schema"] == "heart-vessel-preparation-v3" {
+        let path = centerline.ok_or("v3 vessel preparation requires the original --centerline")?;
+        let bytes = bounded_file(path, hemo_io::Limits::default().input_bytes as u64)?;
+        vessel::verify_centerline_selection(&setup, &bytes, &prep["centerline_source"])?;
+        Some(digest(&bytes))
+    } else {
+        if centerline.is_some() || !prep["centerline_source"].is_null() {
+            return Err("--centerline is only valid for v3 vessel preparation".into());
+        }
+        None
+    };
     let changes = prep["changes"]
         .as_array()
         .filter(|v| v.len() == 1)
@@ -181,13 +193,15 @@ pub(super) fn load(
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         })
         .ok_or("invalid DICOM content-set digest")?;
-    let mut summary = json!({"schema":"heart-prepared-fit-input-v1","segmentation_record_sha256":digest(&segmentation),"segmentation_config_sha256":segmentation_config.as_ref().map(|v|digest(v)),"dicom_content_set_sha256_asserted":source_digest,"surface_sha256":digest(&surface),"mask_sha256":digest(&mask),"vessel_preparation_record_sha256":digest(&geometry),"vessel_setup_sha256":digest(&setup),"vessel_source_case_sha256":digest(&original),"prepared_case_sha256":digest(&case),"geometry_parameter_pointer":pointer,"centerline_source_asserted":prep["centerline_source"],"limitations":"hash links and numeric case change checked; DICOM source, centerline source, segmentation correctness, geometry and clinical meaning not independently verified"});
+    let mut summary = json!({"schema":"heart-prepared-fit-input-v1","segmentation_record_sha256":digest(&segmentation),"segmentation_config_sha256":segmentation_config.as_ref().map(|v|digest(v)),"dicom_content_set_sha256_asserted":source_digest,"surface_sha256":digest(&surface),"mask_sha256":digest(&mask),"vessel_preparation_record_sha256":digest(&geometry),"vessel_setup_sha256":digest(&setup),"vessel_source_case_sha256":digest(&original),"prepared_case_sha256":digest(&case),"geometry_parameter_pointer":pointer,"centerline_source_asserted":prep["centerline_source"],"limitations":"hash links and numeric case change checked; DICOM source, segmentation correctness, geometry and clinical meaning not independently verified"});
+    summary["centerline_sha256_verified"] = json!(centerline_hash);
+    summary["centerline_selection_replayed"] = json!(centerline_hash.is_some());
     if imported {
         summary["segmentation_record_kind"] = json!("imported-labelmap");
         summary["labelmap_sha256"] = json!(labelmap_hash);
         summary["selected_label_asserted"] = seg["label"].clone();
         summary["limitations"] = json!(
-            "labelmap and output hash links and numeric case change checked; DICOM source, labelmap-to-image registration, centerline source, segmentation correctness, geometry and clinical meaning not independently verified"
+            "labelmap and output hash links and numeric case change checked; DICOM source, labelmap-to-image registration, segmentation correctness, geometry and clinical meaning not independently verified"
         );
     }
     Ok(PreparedInput {
@@ -264,20 +278,20 @@ mod tests {
         ] {
             fs::write(p, bytes).unwrap();
         }
-        let loaded = load(&prep, &seg, None).unwrap();
+        let loaded = load(&prep, &seg, None, None).unwrap();
         assert_eq!(loaded.case, case);
         assert_eq!(
             loaded.pointer,
             "/vessels/0/zero_d_element_values/R_poiseuille"
         );
         fs::write(seg.join("surface.vtp"), b"tampered").unwrap();
-        assert!(load(&prep, &seg, None).is_err());
+        assert!(load(&prep, &seg, None, None).is_err());
         fs::write(seg.join("surface.vtp"), surface).unwrap();
         fs::write(prep.join("case.json"), b"{}").unwrap();
-        assert!(load(&prep, &seg, None).is_err());
+        assert!(load(&prep, &seg, None, None).is_err());
         fs::write(prep.join("case.json"), case).unwrap();
         fs::write(seg.join("mask.nrrd"), b"tampered").unwrap();
-        assert!(load(&prep, &seg, None).is_err());
+        assert!(load(&prep, &seg, None, None).is_err());
         fs::write(seg.join("mask.nrrd"), mask).unwrap();
         fs::remove_file(seg.join("segmentation.json")).unwrap();
         let labelmap = tmp.path().join("original.nrrd");
@@ -288,8 +302,8 @@ mod tests {
             serde_json::to_vec(&imported).unwrap(),
         )
         .unwrap();
-        assert!(load(&prep, &seg, None).is_err());
-        let imported_input = load(&prep, &seg, Some(&labelmap)).unwrap();
+        assert!(load(&prep, &seg, None, None).is_err());
+        let imported_input = load(&prep, &seg, Some(&labelmap), None).unwrap();
         let out = tmp.path().join("output");
         fs::create_dir(&out).unwrap();
         let summary = imported_input.persist(&out, false).unwrap();
@@ -305,9 +319,54 @@ mod tests {
         );
         assert!(stream_hash(&labelmap, 3).is_err());
         fs::write(&labelmap, b"tampered").unwrap();
-        assert!(load(&prep, &seg, Some(&labelmap)).is_err());
+        assert!(load(&prep, &seg, Some(&labelmap), None).is_err());
         fs::write(&labelmap, b"external synthetic labelmap").unwrap();
+        let line_path = tmp.path().join("centerline.vtp");
+        let line = include_bytes!("../../../examples/svzerod/synthetic-centerline.vtp");
+        fs::write(&line_path, line).unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap), Some(&line_path)).is_err());
+        let mut v3: Value = serde_json::from_slice(include_bytes!(
+            "../../../examples/svzerod/synthetic-vtp-vessel-setup.json"
+        ))
+        .unwrap();
+        v3["surface_format"] = json!("vtp");
+        let v3_bytes = serde_json::to_vec(&v3).unwrap();
+        fs::write(prep.join("setup.json"), &v3_bytes).unwrap();
+        let mut v3_report = prep_report.clone();
+        v3_report["schema"] = json!("heart-vessel-preparation-v3");
+        v3_report["setup_sha256"] = json!(digest(&v3_bytes));
+        v3_report["centerline_source"] = json!({
+            "sha256":digest(line),"format":"VTK PolyData line", "line_index":0,
+            "line_point_count":5,"start_index":0,"end_index_inclusive":4,
+            "stride":1,"end_always_included":true,"selected_indices":[0,1,2,3,4],
+            "scale_to_m":0.001,
+            "selected_points_m":[[0.0,0.0,0.0],[0.0,0.0,10.0_f64*0.001],[0.0,0.0,20.0_f64*0.001],[0.0,0.0,30.0_f64*0.001],[0.0,0.0,40.0_f64*0.001]]
+        });
+        fs::write(
+            prep.join("geometry.json"),
+            serde_json::to_vec(&v3_report).unwrap(),
+        )
+        .unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap), None).is_err());
+        let checked = load(&prep, &seg, Some(&labelmap), Some(&line_path)).unwrap();
+        let out_v3 = tmp.path().join("out-v3");
+        fs::create_dir(&out_v3).unwrap();
+        let result = checked.persist(&out_v3, false).unwrap();
+        assert_eq!(result["centerline_sha256_verified"], digest(line));
+        assert_eq!(result["centerline_selection_replayed"], true);
+        let mut modified = line.to_vec();
+        modified.push(b' ');
+        fs::write(&line_path, modified).unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap), Some(&line_path)).is_err());
+        fs::write(&line_path, line).unwrap();
+        v3_report["centerline_source"]["selected_indices"] = json!([0, 4]);
+        fs::write(
+            prep.join("geometry.json"),
+            serde_json::to_vec(&v3_report).unwrap(),
+        )
+        .unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap), Some(&line_path)).is_err());
         fs::write(seg.join("segmentation.json"), b"{}").unwrap();
-        assert!(load(&prep, &seg, Some(&labelmap)).is_err());
+        assert!(load(&prep, &seg, Some(&labelmap), None).is_err());
     }
 }

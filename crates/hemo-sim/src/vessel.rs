@@ -192,6 +192,25 @@ fn import_centerline(
     Ok((points, metadata))
 }
 
+/// Reapply a saved VTP selection against its original setup and compare every
+/// recorded selected index and coordinate. This does not validate anatomy.
+pub(super) fn verify_centerline_selection(
+    setup_bytes: &[u8],
+    centerline_bytes: &[u8],
+    recorded: &Value,
+) -> Result<()> {
+    let setup: Setup = serde_json::from_value(serde_json::from_slice::<Unique>(setup_bytes)?.0)?;
+    validate_setup(&setup)?;
+    if setup.schema != "heart-vessel-setup-v3" {
+        return Err("centerline selection requires a v3 setup".into());
+    }
+    let (_, actual) = import_centerline(&setup, centerline_bytes, Limits::default())?;
+    if &actual != recorded {
+        return Err("centerline identity or selected path differs from vessel receipt".into());
+    }
+    Ok(())
+}
+
 fn sections(surface: &HalfEdgeMesh, setup: &Setup) -> Result<Vec<Sample>> {
     let options = SectionOptions {
         tolerance_m: setup.section_tolerance_m,

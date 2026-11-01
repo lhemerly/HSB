@@ -76,7 +76,7 @@ fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd]) [--inlet INLET_DIR] --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd] [--centerline ORIGINAL.vtp]) [--inlet INLET_DIR] --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -99,9 +99,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         }
     }
     let inlet_count = usize::from(opts.contains_key("--inlet"));
+    let labelmap_count = usize::from(opts.contains_key("--labelmap"));
+    let centerline_count = usize::from(opts.contains_key("--centerline"));
     let direct = opts.len() == 4 + inlet_count && opts.contains_key("--case");
-    let prepared = (opts.len() == 5 + inlet_count
-        || (opts.len() == 6 + inlet_count && opts.contains_key("--labelmap")))
+    let prepared = opts.len() == 5 + inlet_count + labelmap_count + centerline_count
         && opts.contains_key("--prepared")
         && opts.contains_key("--segmentation");
     if !(direct || prepared)
@@ -118,6 +119,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             Path::new(opts["--prepared"]),
             Path::new(opts["--segmentation"]),
             opts.get("--labelmap").map(Path::new),
+            opts.get("--centerline").map(Path::new),
         )?)
     } else {
         None

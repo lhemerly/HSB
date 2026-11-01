@@ -1,0 +1,20 @@
+{
+  "schema": "heart-vessel-setup-v3",
+  "surface_format": "vtp",
+  "surface_scale_to_m": 1.0,
+  "maximum_segment_length_m": 0.003,
+  "section_tolerance_m": 1e-10,
+  "viscosity_pa_s": 0.004,
+  "resistance_case_units_per_si": 1e-06,
+  "vessel_index": 0,
+  "area_relative_range": 0.1,
+  "anatomy_provenance": "synthetic DICOM viewer demo ellipsoid",
+  "coordinate_frame": "synthetic DICOM LPS coordinates in metres",
+  "acquisition_phase": "synthetic; no acquisition",
+  "resistance_units": "arbitrary synthetic R-RCR numerical units",
+  "centerline_line_index": 0,
+  "centerline_start_index": 0,
+  "centerline_end_index": 1,
+  "centerline_stride": 1,
+  "centerline_scale_to_m": 1.0
+}

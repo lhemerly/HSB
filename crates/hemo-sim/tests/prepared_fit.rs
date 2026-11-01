@@ -152,4 +152,70 @@ fn fit_binds_preparation_and_segmentation_and_rejects_tampering() {
     fs::write(&labelmap, b"changed").unwrap();
     assert!(!imported_run(&bad).status.success());
     assert!(!bad.exists());
+    fs::write(&labelmap, b"synthetic original labelmap").unwrap();
+    let line = include_bytes!("../../../examples/svzerod/synthetic-centerline.vtp");
+    let line_path = base.join("centerline.vtp");
+    fs::write(&line_path, line).unwrap();
+    let mut setup_v3: serde_json::Value = serde_json::from_slice(include_bytes!(
+        "../../../examples/svzerod/synthetic-vtp-vessel-setup.json"
+    ))
+    .unwrap();
+    setup_v3["surface_format"] = serde_json::json!("vtp");
+    let setup_bytes = serde_json::to_vec(&setup_v3).unwrap();
+    fs::write(prep.join("setup.json"), &setup_bytes).unwrap();
+    let mut geom_v3 = geom.clone();
+    geom_v3["schema"] = serde_json::json!("heart-vessel-preparation-v3");
+    geom_v3["setup_sha256"] = serde_json::json!(hash(&setup_bytes));
+    geom_v3["centerline_source"] = serde_json::json!({"sha256":hash(line),"format":"VTK PolyData line","line_index":0,"line_point_count":5,"start_index":0,"end_index_inclusive":4,"stride":1,"end_always_included":true,"selected_indices":[0,1,2,3,4],"scale_to_m":0.001,"selected_points_m":[[0.0,0.0,0.0],[0.0,0.0,10.0_f64*0.001],[0.0,0.0,20.0_f64*0.001],[0.0,0.0,30.0_f64*0.001],[0.0,0.0,40.0_f64*0.001]]});
+    fs::write(
+        prep.join("geometry.json"),
+        serde_json::to_vec(&geom_v3).unwrap(),
+    )
+    .unwrap();
+    let run_v3 = |path: &std::path::Path, supply: bool| {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_hemo-sim"));
+        command
+            .args(["fit-0d", "--solver"])
+            .arg(&solver)
+            .arg("--prepared")
+            .arg(&prep)
+            .arg("--segmentation")
+            .arg(&seg)
+            .arg("--labelmap")
+            .arg(&labelmap);
+        if supply {
+            command.arg("--centerline").arg(&line_path);
+        }
+        command
+            .arg("--data")
+            .arg(&data)
+            .arg("--config")
+            .arg(&cfg)
+            .arg("--output")
+            .arg(path)
+            .output()
+            .unwrap()
+    };
+    assert!(!run_v3(&bad, false).status.success());
+    assert!(!bad.exists());
+    let v3_out = base.join("v3-fit");
+    let result = run_v3(&v3_out, true);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(v3_out.join("fit.json")).unwrap()).unwrap();
+    assert_eq!(
+        report["prepared_input_provenance"]["centerline_sha256_verified"],
+        hash(line)
+    );
+    assert_eq!(
+        report["prepared_input_provenance"]["centerline_selection_replayed"],
+        true
+    );
+    fs::write(&line_path, b"altered").unwrap();
+    assert!(!run_v3(&bad, true).status.success());
+    assert!(!bad.exists());
 }
