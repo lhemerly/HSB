@@ -6,15 +6,16 @@ use hemo_io::vtu::{PointArrayRequest, VtuLimits, read_tetrahedral};
 fn decode(
     bytes: &[u8],
     fields: &[PointArrayRequest<'_>],
+    active: bool,
 ) -> Result<hemo_io::vtu::TetrahedralSource> {
     Ok(read_tetrahedral(
         bytes,
         fields,
         VtuLimits {
-            input_bytes: 1_000_000,
+            input_bytes: if active { 3_000_000 } else { 1_000_000 },
             decoded_bytes: 16_000_000,
-            vertices: 1000,
-            cells: 5000,
+            vertices: if active { 5000 } else { 1000 },
+            cells: if active { 20000 } else { 5000 },
             selected_arrays: 2,
         },
         || false,
@@ -27,7 +28,7 @@ pub(super) fn write(
     solver_hash: &str,
     inflation: Option<&super::lv_inflation::Parameters>,
 ) -> Result<Value> {
-    write_profile(output, case, solver_hash, inflation, None, None)
+    write_profile(output, case, solver_hash, inflation, None, None, None)
 }
 
 pub(super) fn write_coupled(
@@ -36,7 +37,7 @@ pub(super) fn write_coupled(
     solver_hash: &str,
     circuit: &Value,
 ) -> Result<Value> {
-    write_profile(output, case, solver_hash, None, Some(circuit), None)
+    write_profile(output, case, solver_hash, None, Some(circuit), None, None)
 }
 
 pub(super) fn write_filling(
@@ -46,7 +47,24 @@ pub(super) fn write_filling(
     circuit: &Value,
     p: super::lv_coupling::FillingParameters,
 ) -> Result<Value> {
-    write_profile(output, case, solver_hash, None, Some(circuit), Some(p))
+    write_profile(
+        output,
+        case,
+        solver_hash,
+        None,
+        Some(circuit),
+        Some(p),
+        None,
+    )
+}
+
+pub(super) fn write_contraction(
+    output: &Path,
+    case: &Path,
+    solver_hash: &str,
+    p: super::lv_contraction::Parameters,
+) -> Result<Value> {
+    write_profile(output, case, solver_hash, None, None, None, Some(p))
 }
 
 fn write_profile(
@@ -56,14 +74,15 @@ fn write_profile(
     inflation: Option<&super::lv_inflation::Parameters>,
     circuit: Option<&Value>,
     filling: Option<super::lv_coupling::FillingParameters>,
+    contraction: Option<super::lv_contraction::Parameters>,
 ) -> Result<Value> {
     let original = bounded_file(&case.join("mesh/mesh-complete.mesh.vtu"), MAX_INPUT)?;
-    let admitted = decode(&original, &[])?.into_si(
+    let admitted = decode(&original, &[], contraction.is_some())?.into_si(
         1.0,
         VolumeLimits {
-            maximum_vertices: 1000,
-            maximum_cells: 5000,
-            maximum_face_records: 20000,
+            maximum_vertices: if contraction.is_some() { 5000 } else { 1000 },
+            maximum_cells: if contraction.is_some() { 20000 } else { 5000 },
+            maximum_face_records: if contraction.is_some() { 80000 } else { 20000 },
             ..VolumeLimits::default()
         },
         || false,
@@ -75,23 +94,33 @@ fn write_profile(
     let steps = inflation
         .map(|p| p.saved_steps())
         .or_else(|| filling.map(|p| p.saved_steps()))
+        .or_else(|| contraction.map(|p| p.saved_steps()))
         .unwrap_or_else(|| (1..=if circuit.is_some() { 3 } else { 5 }).collect());
     let end_step = *steps.last().ok_or("empty LV frame schedule")?;
     let dt = inflation
         .map(|p| p.time_step_s)
         .or_else(|| filling.map(|p| p.time_step_s))
+        .or_else(|| contraction.map(|p| p.time_step_s))
         .unwrap_or(0.01);
     let pressure = inflation.map(|p| p.end_pressure_pa).unwrap_or(1000.0);
     let modulus = inflation.map(|p| p.young_modulus_pa).unwrap_or(10000.0);
     for step in steps {
         let relative = format!("case/1-procs/result_{step:03}.vtu");
-        let raw = bounded_file(&output.join(&relative), MAX_INPUT)?;
+        let raw = bounded_file(
+            &output.join(&relative),
+            if contraction.is_some() {
+                3_000_000
+            } else {
+                MAX_INPUT
+            },
+        )?;
         let source = decode(
             &raw,
             &[PointArrayRequest {
                 name: "Displacement",
                 components: 3,
             }],
+            contraction.is_some(),
         )?;
         if source.cells() != native_cells
             || source.positions_source_units().len() != mesh.vertices_m().len()
@@ -99,7 +128,13 @@ fn write_profile(
                 .positions_source_units()
                 .iter()
                 .zip(mesh.vertices_m())
-                .any(|(p, q)| *p != [q.x, q.y, q.z])
+                .any(|(p, q)| {
+                    *p != if contraction.is_some() {
+                        [q.x as f32 as f64, q.y as f32 as f64, q.z as f32 as f64]
+                    } else {
+                        [q.x, q.y, q.z]
+                    }
+                })
         {
             return Err("LV output changed pinned mesh coordinates or ordering".into());
         }
@@ -133,7 +168,18 @@ fn write_profile(
             jmax = jmax.max(determinant);
         }
         let mut frame = json!({"step":step,"scheduled_time_s":step as f64*dt,"displacement_m":displacement.chunks_exact(3).collect::<Vec<_>>(),"maximum_displacement_m":maximum,"p1_jacobian_min":jmin,"p1_jacobian_max":jmax});
-        if let Some(c) = circuit {
+        if contraction.is_some() {
+            frame["scheduled_pressure_pa"] = json!(super::lv_contraction::table_value(
+                case,
+                "pressure.dat",
+                step as f64 * dt
+            )?);
+            frame["active_tension_pa"] = json!(super::lv_contraction::table_value(
+                case,
+                "LV_stress.dat",
+                step as f64 * dt
+            )?);
+        } else if let Some(c) = circuit {
             frame["pressure_pa"] = c["samples"][step - 1]["lv_pressure_pa"].clone();
             frame["flow_m3_s"] = c["samples"][step - 1]["lv_flow_m3_s"].clone();
         } else {
@@ -142,7 +188,9 @@ fn write_profile(
         frames.push(frame);
         artifacts.push(json!({"file":relative,"sha256":digest(&raw),"bytes":raw.len()}));
     }
-    let scope = if filling.is_some() {
+    let scope = if contraction.is_some() {
+        "One-second prescribed-pressure and active-tension experiment on the published idealized LV, with anisotropic Holzapfel-Ogden tissue and Robin support. Loading is deliberately nonphysiological. This is not electrical/circuit coupling, a patient-specific prediction or medical validation."
+    } else if filling.is_some() {
         "One-second passive filling through a finite-resistance circuit on idealized LV geometry. Source pressure and resistance are chosen synthetic research parameters. Inspect independent refinement and volume-balance audits. Full cardiac cycles, active tissue, patient-specific and medical use are unvalidated."
     } else if circuit.is_some() {
         "Three native coupled steps cover 0.03 seconds on idealized LV geometry with a pressure source and resistor. Native initial-iteration linear warnings are retained. This is a startup regression; full cycles, coupling convergence and medical use are unvalidated."
@@ -152,6 +200,12 @@ fn write_profile(
         "Five startup steps cover 0.05 seconds on idealized geometry. Full inflation, a cardiac cycle and medical use are unvalidated. Reference-field acceptance is a separate audit."
     };
     let data = json!({"schema":"heart-svmultiphysics-lv-view-v1","scenario":if filling.is_some(){"finite_pressure_filling"}else if circuit.is_some(){"native_circuit_coupling"}else if inflation.is_some(){"one_second_inflation"}else{"reference_startup"},"description":scope,"time_step_s":dt,"positions_m":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"frames":frames,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"solver_sha256":solver_hash,"circuit":circuit,"experiment":filling,"material":{"young_modulus_pa":modulus,"poisson_ratio":0.483333,"density_kg_m3":1000,"type":"isotropic NeoHookean with ST91 dilational penalty"},"scope":scope});
+    let mut data = data;
+    if let Some(p) = contraction {
+        data["scenario"] = json!("published_active_lv");
+        data["experiment"] = serde_json::to_value(p)?;
+        data["material"] = json!({"description":"Modified-anisotropy Holzapfel–Ogden / ST91 · density 1000 kg/m³ · potential viscosity 100 Pa·s · epicardial and basal Robin support","density_kg_m3":1000,"type":"HolzapfelOgden-ModifiedAnisotropy","a_pa":59,"b":8.023,"a4f_pa":18472,"b4f":16.026,"a4s_pa":2481,"b4s":11.12,"afs_pa":216,"bfs":11.436,"bulk_penalty_pa":1e6});
+    }
     write_json(&output.join("deformation.json"), &data)?;
     let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
     let circuit_html = if let Some(c) = circuit {
@@ -189,22 +243,62 @@ fn write_profile(
     let html = include_str!("lv.html")
         .replace("__HEART_LV_DATA__", &encoded)
         .replace("__HEART_LV_CIRCUIT__",&circuit_html)
-        .replace("__HEART_LV_TITLE__",if filling.is_some(){"Passive LV filling"}else if circuit.is_some(){"Passive LV / circulation coupling"}else{"Passive left-ventricle inflation"})
-        .replace("__HEART_LV_SUBTITLE__",if circuit.is_some(){"Native svMultiPhysics + svZeroDSolver · fixed base · endocardial follower pressure from the circuit."}else{"Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure."})
-        .replace("__HEART_LV_TIME_NOTE__",if circuit.is_some(){"Frame time is the input step end; displayed pressure comes from the printed circuit state."}else{"Frame times and pressures are scheduled values from the pinned input."})
+        .replace("__HEART_LV_TITLE__",if contraction.is_some(){"Active left-ventricle contraction"}else if filling.is_some(){"Passive LV filling"}else if circuit.is_some(){"Passive LV / circulation coupling"}else{"Passive left-ventricle inflation"})
+        .replace("__HEART_LV_SUBTITLE__",if contraction.is_some(){"Native svMultiPhysics · published anisotropic LV benchmark · prescribed fiber tension and pressure · Robin support."}else if circuit.is_some(){"Native svMultiPhysics + svZeroDSolver · fixed base · endocardial follower pressure from the circuit."}else{"Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure."})
+        .replace("__HEART_LV_TIME_NOTE__",if contraction.is_some(){"Pressure and tension are samples of the supplied loading tables. Native Fourier loading and numerical acceptance are checked separately."}else if circuit.is_some(){"Frame time is the input step end; displayed pressure comes from the printed circuit state."}else{"Frame times and pressures are scheduled values from the pinned input."})
+        .replace("__HEART_LV_UNITS__",if contraction.is_some(){"Coordinates and displacement are metres; native velocity is m/s and stress is Pa. Stored coordinates use native Float32 serialization, while deformation gradients use the original admitted mesh."}else{"Coordinates and displacement are metres. This case's raw native velocity is cm/s and raw stress is dyne/cm²; they must be converted explicitly before use in SI calculations."})
         .replace(
             "__HEART_LV_FINAL_RESULT__",
             &format!("case/1-procs/result_{end_step:03}.vtu"),
         );
     private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;
     Ok(
-        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),5_000_000)?),"frames":artifacts,"validation":"finite decoded displacement; unchanged coordinates and declared native local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
+        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),if contraction.is_some(){16_000_000}else{5_000_000})?),"frames":artifacts,"validation":"finite decoded displacement; pinned native coordinate serialization and local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
     )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "requires verified public active-LV cache via HEART_ACTIVE_LV_CASE"]
+    fn native_active_mesh_and_coordinate_serialization_match() {
+        let root = PathBuf::from(env::var_os("HEART_ACTIVE_LV_CASE").expect("set active LV case"));
+        let source = decode(
+            &fs::read(root.join("mesh/mesh-complete.mesh.vtu")).unwrap(),
+            &[],
+            true,
+        )
+        .unwrap();
+        let mesh = source
+            .into_si(
+                1.0,
+                VolumeLimits {
+                    maximum_vertices: 5000,
+                    maximum_cells: 20000,
+                    maximum_face_records: 80000,
+                    ..VolumeLimits::default()
+                },
+                || false,
+            )
+            .unwrap()
+            .mesh;
+        let native = decode(&fs::read(root.join("result_001.vtu")).unwrap(), &[], true).unwrap();
+        assert_eq!(
+            native.cells(),
+            super::super::svmp_solid::native_cell_order(&mesh)
+        );
+        for (p, q) in native
+            .positions_source_units()
+            .iter()
+            .zip(mesh.vertices_m())
+        {
+            assert_eq!(
+                *p,
+                [q.x as f32 as f64, q.y as f32 as f64, q.z as f32 as f64]
+            );
+        }
+    }
     #[test]
     #[ignore = "requires retained native 800-step run via HEART_LV_INFLATION_RUN"]
     fn render_retained_native_fine_frames_binds_final_download() {

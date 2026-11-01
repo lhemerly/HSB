@@ -11,7 +11,7 @@
 <canvas id="view" aria-label="Rotatable idealized ventricle deformation" role="img"></canvas>
 <small>Drag to rotate; scroll to zoom. Magnification changes the drawing only. __HEART_LV_TIME_NOTE__</small></section>
 __HEART_LV_CIRCUIT__
-<section><p id="jacobian"></p><p><a href="execution.json">Execution record</a> · <a href="deformation.json">Decoded frames</a> · <a href="solver.log">Solver log</a> · <a href="case/solver.xml">Effective solver input</a> · <a href="__HEART_LV_FINAL_RESULT__">Final native VTU</a></p><p>Coordinates and displacement are metres. This case's raw native velocity is cm/s and raw stress is dyne/cm²; they must be converted explicitly before use in SI calculations.</p><small id="identity"></small></section>
+<section><p id="jacobian"></p><p><a href="execution.json">Execution record</a> · <a href="deformation.json">Decoded frames</a> · <a href="solver.log">Solver log</a> · <a href="case/solver.xml">Effective solver input</a> · <a href="__HEART_LV_FINAL_RESULT__">Final native VTU</a></p><p>__HEART_LV_UNITS__</p><small id="identity"></small></section>
 <script type="application/json" id="data">__HEART_LV_DATA__</script>
 <script>
 'use strict';
@@ -21,10 +21,10 @@ const centre=min.map((x,k)=>(x+max[k])/2),span=Math.max(...max.map((x,k)=>x-min[
 let yaw=-.6,pitch=.3,zoom=.7,scale=1,selected=d.frames.length-1,drag=null,timer=null;
 const slider=document.getElementById('scale'),frame=document.getElementById('frame');
 frame.max=d.frames.length;frame.value=d.frames.length;document.getElementById('scope').textContent=d.description;
-document.getElementById('material').textContent=`E = ${d.material.young_modulus_pa.toLocaleString()} Pa · ν = ${d.material.poisson_ratio} · density = ${d.material.density_kg_m3} kg/m³`;
+document.getElementById('material').textContent=d.material.description ?? `E = ${d.material.young_modulus_pa.toLocaleString()} Pa · ν = ${d.material.poisson_ratio} · density = ${d.material.density_kg_m3} kg/m³`;
 document.getElementById('identity').textContent=`Native executable SHA-256: ${d.solver_sha256}`;
 function draw(){const state=d.frames[selected],u=state.displacement_m,w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio||1;canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,w,h);
- document.getElementById('stats').textContent=`${d.vertices} vertices · ${d.tetrahedra} tetrahedra · step t = ${state.scheduled_time_s.toFixed(2)} s · pressure = ${state.pressure_pa ?? state.scheduled_pressure_pa} Pa · max displacement = ${state.maximum_displacement_m.toExponential(4)} m`;
+ document.getElementById('stats').textContent=`${d.vertices} vertices · ${d.tetrahedra} tetrahedra · step t = ${state.scheduled_time_s.toFixed(2)} s · pressure = ${state.pressure_pa ?? state.scheduled_pressure_pa} Pa · max displacement = ${state.maximum_displacement_m.toExponential(4)} m${state.active_tension_pa === undefined ? '' : ` · prescribed active tension = ${state.active_tension_pa} Pa`}`;
  document.getElementById('jacobian').textContent=`Reconstructed P1 Jacobian range: ${state.p1_jacobian_min.toFixed(6)} to ${state.p1_jacobian_max.toFixed(6)}. Positive elements are a geometric sanity check, not an accuracy certificate.`;
  document.getElementById('frameValue').textContent=`${selected+1} / ${d.frames.length}`;
  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);

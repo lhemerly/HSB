@@ -50,7 +50,8 @@ def main():
         cfg.write_text(text.replace(old,'<Time_step_size> 0.005 </Time_step_size>'))
     shutil.copyfile(build/'build.json',out/'build-record.json')
     shutil.copyfile(Path(__file__),out/'runner-source.py')
-    cpu=1800 if a.steps>1 else 90;wall=2100 if a.steps>1 else 120
+    cpu=5400 if a.steps==1000 else 1800 if a.steps>1 else 90
+    wall=5700 if a.steps==1000 else 2100 if a.steps>1 else 120
     receipt={'schema':'heart-native-active-lv-run-v1','status':'running','steps':a.steps,'time_step_s':dt,'duration_s':a.steps*dt,'case_manifest_sha256':sha(MANIFEST),'solver_sha256':sha(solver),'native_build_record_sha256':sha(out/'build-record.json'),'runner_sha256':sha(Path(__file__)),'runtime_prefix_asserted':runtime['runtime_prefix_asserted'],'library_directories_asserted':runtime['library_directories_asserted'],'effective_xml_sha256':sha(cfg),'limits':{'cpu_s':cpu,'wall_s':wall,'address_space_bytes':8589934592,'per_file_bytes':134217728},'scope':'published idealized anisotropic active-tension LV with prescribed nonphysiological pressure and Robin support; no electrical/circuit/patient coupling or medical acceptance'}
     (out/'execution.json').write_text(json.dumps(receipt,indent=2)+'\n');start=time.monotonic()
     try:

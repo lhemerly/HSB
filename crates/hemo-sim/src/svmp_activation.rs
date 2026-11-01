@@ -136,6 +136,15 @@ fn field(source: &HexahedralSource, name: &str) -> Result<Vec<f64>> {
 }
 
 fn structural_status(log: &str, steps: usize) -> Result<Value> {
+    structural_status_config(log, steps, 6, 1e-12)
+}
+
+pub(super) fn structural_status_config(
+    log: &str,
+    steps: usize,
+    maximum: usize,
+    tolerance: f64,
+) -> Result<Value> {
     let mut finals: BTreeMap<usize, Value> = BTreeMap::new();
     let mut warnings = Vec::new();
     for line in log.lines() {
@@ -171,7 +180,7 @@ fn structural_status(log: &str, steps: usize) -> Result<Value> {
         let r0: f64 = t[6].parse()?;
         if step == 0
             || step > steps
-            || !(1..=6).contains(&iteration)
+            || !(1..=maximum).contains(&iteration)
             || !r1.is_finite()
             || !r0.is_finite()
             || r1 < 0.0
@@ -186,8 +195,8 @@ fn structural_status(log: &str, steps: usize) -> Result<Value> {
         } else if step != finals.len() + 1 || iteration != 1 {
             return Err("missing native structural step".into());
         }
-        let converged = r1.min(r0) <= 1e-12;
-        finals.insert(step, json!({"step":step,"iteration":iteration,"minimum_printed_relative_residual":r1.min(r0),"linear_success":t[9]=="[","saved":saved,"status":if converged {"converged"} else if iteration==6 {"iteration_limit"} else {"unconverged"}}));
+        let converged = r1.min(r0) <= tolerance;
+        finals.insert(step, json!({"step":step,"iteration":iteration,"minimum_printed_relative_residual":r1.min(r0),"linear_success":t[9]=="[","saved":saved,"status":if converged {"converged"} else if iteration==maximum {"iteration_limit"} else {"unconverged"}}));
     }
     if finals.len() != steps || finals.values().any(|v| v["saved"] != true) {
         return Err("incomplete native structural log".into());
@@ -202,7 +211,7 @@ fn structural_status(log: &str, steps: usize) -> Result<Value> {
         .count();
     let linear_ok = finals.values().all(|v| v["linear_success"] == true);
     Ok(
-        json!({"status":if converged==steps && warnings.is_empty() && linear_ok {"converged"}else{"unaccepted"},"steps":finals.values().collect::<Vec<_>>(),"converged_steps":converged,"iteration_limit_steps":capped,"requested_relative_tolerance":1e-12,"warnings":warnings,"scope":"printed native structural status; completion, reference agreement and medical validation are separate"}),
+        json!({"status":if converged==steps && warnings.is_empty() && linear_ok {"converged"}else{"unaccepted"},"steps":finals.values().collect::<Vec<_>>(),"converged_steps":converged,"iteration_limit_steps":capped,"requested_relative_tolerance":tolerance,"warnings":warnings,"scope":"printed native structural status; completion, reference agreement and medical validation are separate"}),
     )
 }
 

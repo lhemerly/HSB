@@ -10,6 +10,8 @@ const COUPLED_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-lv-coupled-reference.json");
 const ACTIVATION_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-electromechanics-reference.json");
+const CONTRACTION_MANIFEST: &[u8] =
+    include_bytes!("../../../docs/evidence/svmultiphysics-active-lv-reference.json");
 const BUILD_SOURCE_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
 
@@ -83,6 +85,9 @@ pub(super) fn fill_lv(args: &[OsString]) -> Result<()> {
 pub(super) fn activation(args: &[OsString]) -> Result<()> {
     run_pinned(args, Kind::Activation)
 }
+pub(super) fn contract_lv(args: &[OsString]) -> Result<()> {
+    run_pinned(args, Kind::Contraction)
+}
 
 #[derive(PartialEq, Eq)]
 enum Kind {
@@ -92,6 +97,7 @@ enum Kind {
     Coupled,
     Filling,
     Activation,
+    Contraction,
 }
 
 fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
@@ -112,12 +118,15 @@ fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
 
 fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     let activation = kind == Kind::Activation;
+    let contraction = kind == Kind::Contraction;
     let lv = kind != Kind::Pipe && !activation;
     let full = kind == Kind::Inflation;
     let filling = kind == Kind::Filling;
     let coupled = kind == Kind::Coupled || filling;
-    let changed = full || coupled || activation;
-    let command_name = if activation {
+    let changed = full || coupled || activation || contraction;
+    let command_name = if contraction {
+        "contract-lv"
+    } else if activation {
         "activation-slab"
     } else if filling {
         "fill-lv"
@@ -130,7 +139,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "run-3d-pipe"
     };
-    let description = if activation {
+    let description = if contraction {
+        "one-second published anisotropic active LV experiment"
+    } else if activation {
         "fixed TTP / active-stress cardiac slab experiment"
     } else if filling {
         "one-second finite-pressure passive LV filling"
@@ -143,7 +154,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "hash-pinned public five-step FSI pipe"
     };
-    let manifest_bytes = if activation {
+    let manifest_bytes = if contraction {
+        CONTRACTION_MANIFEST
+    } else if activation {
         ACTIVATION_MANIFEST
     } else if coupled {
         COUPLED_MANIFEST
@@ -153,6 +166,12 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         MANIFEST
     };
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        if contraction {
+            println!(
+                "Usage: hemo-sim contract-lv --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir PINNED_ACTIVE_LV --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--time-step 0.005|0.001] [--active-scale 0..1.5] [--pressure-scale 0.5..1.5]\nOne second on the published idealized anisotropic LV, using prescribed tension, nonphysiological pressure and Robin support. Defaults: 5ms tissue step, scale factors 1. All native steps retained; twenty deformation frames. Linux, trusted native runtime, no Python runtime. CPU/wall limits: 1800/2100s at 5ms, 5400/5700s at 1ms; 8GiB address space. Reports convergence separately; independent displacement accuracy remains unaccepted; no electrical/circuit/patient or medical acceptance."
+            );
+            return Ok(());
+        }
         if activation {
             println!(
                 "Usage: hemo-sim activation-slab --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir VERIFIED_CASE_ROOT --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--model Regazzoni|NashPanfilov|LandNiederer] [--duration-ms 1..20] [--ionic-step-ms 0.01|0.1|1]\nFixed 4305-node public slab, 1 ms steps; defaults Regazzoni, 20 ms and 0.01 ms ionic integration. Use ionic step 1 only to reproduce the original reference. Linux, trusted native runtime, no Python runtime. Retains electrical/calcium/tension/deformation fields, all native results, first-step reference comparison and every structural stopping status. Iteration exhaustion is reported explicitly; process completion does not imply convergence, a heartbeat or medical validation."
@@ -219,7 +238,8 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 ]
                 .contains(key))
             || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key))
-            || (activation && ["--model", "--duration-ms", "--ionic-step-ms"].contains(key)))
+            || (activation && ["--model", "--duration-ms", "--ionic-step-ms"].contains(key))
+            || (contraction && ["--time-step", "--active-scale", "--pressure-scale"].contains(key)))
     }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()
@@ -227,9 +247,17 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     {
         return Err(format!("see hemo-sim {command_name} --help").into());
     }
-    if activation && !opts.contains_key("--build-record") {
-        return Err("activation-slab requires the pinned native --build-record".into());
+    if (activation || contraction) && !opts.contains_key("--build-record") {
+        return Err(format!("{command_name} requires the pinned native --build-record").into());
     }
+    let contraction_parameters = if contraction {
+        Some(super::lv_contraction::Parameters::parse(&opts)?)
+    } else {
+        None
+    };
+    let contraction_fine = contraction_parameters.is_some_and(|p| p.steps() == 1000);
+    let contraction_cpu = if contraction_fine { 5400 } else { 1800 };
+    let contraction_wall = if contraction_fine { 5700 } else { 2100 };
     let activation_parameters = if activation {
         Some(super::svmp_activation::Parameters::parse(&opts)?)
     } else {
@@ -282,13 +310,19 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             checked_input_limit(
                 &source.join(name),
                 descriptor,
-                if activation { 2_000_000 } else { MAX_INPUT },
+                if contraction {
+                    3_000_000
+                } else if activation {
+                    2_000_000
+                } else {
+                    MAX_INPUT
+                },
             )?,
         ));
     }
     let reference_name = if coupled { "result_003" } else { "result_005" };
     let reference_file = format!("{reference_name}.vtu");
-    if !activation {
+    if !activation && !contraction {
         inputs.push((
             reference_file.clone(),
             checked_input(&source.join(&reference_file), &manifest[reference_name])?,
@@ -305,6 +339,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         inputs = p.effective_inputs(&inputs)?;
     }
     if let Some(p) = &activation_parameters {
+        inputs = p.effective_inputs(&originals)?;
+    }
+    if let Some(p) = contraction_parameters {
         inputs = p.effective_inputs(&originals)?;
     }
     let output = Path::new(opts["--output"]);
@@ -374,6 +411,24 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 .collect::<Vec<_>>()
         );
     }
+    if let Some(p) = contraction_parameters {
+        receipt["schema"] = json!("heart-native-lv-contraction-v1");
+        receipt["experiment"] = serde_json::to_value(p)?;
+        receipt["units"] =
+            json!("SI: metre, second, kg, Pa; raw displacement m, velocity m/s and stress Pa");
+        receipt["output_units"] =
+            json!({"coordinates":"m","displacement":"m","velocity":"m/s","stress":"Pa","time":"s"});
+        receipt["case_revision"] = manifest["revision"].clone();
+        receipt["duration_s"] = json!(1.0);
+        receipt["effective_inputs"] = json!(
+            inputs
+                .iter()
+                .map(|(n, b)| json!({"file":n,"bytes":b.len(),"sha256":digest(b)}))
+                .collect::<Vec<_>>()
+        );
+        receipt["limits"]["cpu_seconds"] = json!(contraction_cpu);
+        receipt["limits"]["wall_seconds"] = json!(contraction_wall);
+    }
     if let Some(context) = source_build {
         receipt["source_build"] = context;
         receipt["limitations"] = json!(
@@ -386,8 +441,16 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         let errlog = log.try_clone()?;
         let mut command = Command::new("prlimit");
         command
+            .arg(if contraction {
+                if contraction_fine {
+                    "--cpu=5400"
+                } else {
+                    "--cpu=1800"
+                }
+            } else {
+                "--cpu=90"
+            })
             .args([
-                "--cpu=90",
                 "--as=8589934592",
                 "--fsize=134217728",
                 "--nofile=256",
@@ -420,7 +483,13 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             if let Some(status) = child.try_wait()? {
                 break status;
             }
-            if start.elapsed() >= Duration::from_secs(WALL_SECS) {
+            if start.elapsed()
+                >= Duration::from_secs(if contraction {
+                    contraction_wall
+                } else {
+                    WALL_SECS
+                })
+            {
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err("svMultiPhysics exceeded wall-time limit".into());
@@ -448,7 +517,13 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             let limit = if name == "libsvzero_interface.so" {
                 MAX_OUTPUT
             } else {
-                if activation { 2_000_000 } else { MAX_INPUT }
+                if contraction {
+                    3_000_000
+                } else if activation {
+                    2_000_000
+                } else {
+                    MAX_INPUT
+                }
             };
             if bounded_file(&case_dir.join(name), limit)? != *expected {
                 return Err("solver changed a pinned input".into());
@@ -461,7 +536,13 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             for (name, expected) in &originals {
                 if bounded_file(
                     &output.join("original-case").join(name),
-                    if activation { 2_000_000 } else { MAX_INPUT },
+                    if contraction {
+                        3_000_000
+                    } else if activation {
+                        2_000_000
+                    } else {
+                        MAX_INPUT
+                    },
                 )? != *expected
                 {
                     return Err("solver changed a retained original LV input".into());
@@ -472,6 +553,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             .map(|p| p.steps())
             .or_else(|| filling_parameters.map(|p| p.steps()))
             .or_else(|| activation_parameters.as_ref().map(|p| p.duration_ms))
+            .or_else(|| contraction_parameters.map(|p| p.steps()))
             .unwrap_or(if coupled { 3 } else { 5 });
         let result_file = format!(
             "{}1-procs/result_{end_step:03}.vtu",
@@ -485,7 +567,17 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         if result.is_empty() {
             return Err("native solver produced an empty result".into());
         }
-        if let Some(p) = &activation_parameters {
+        if let Some(p) = contraction_parameters {
+            let raw = bounded_file(&output.join("solver.log"), MAX_OUTPUT)?;
+            receipt["numerical_status"] = super::svmp_activation::structural_status_config(
+                std::str::from_utf8(&raw)?,
+                p.steps(),
+                10,
+                1e-9,
+            )?;
+            receipt["presentation"] =
+                super::svmp_lv_view::write_contraction(&output, &case_dir, &solver_hash, p)?;
+        } else if let Some(p) = &activation_parameters {
             receipt["presentation"] = super::svmp_activation::write(&output, p)?;
             receipt["numerical_status"] = receipt["presentation"]["structural_stopping"].clone();
         } else if coupled {

@@ -1,6 +1,6 @@
 # Published active-ventricle benchmark
 
-The next integration uses the existing svMultiPhysics
+The Rust `contract-lv` command uses the existing svMultiPhysics
 [active Holzapfel–Ogden LV case](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active),
 associated with case 1A of Aróstica et al.,
 [A software benchmark for cardiac elastodynamics](https://doi.org/10.1016/j.cma.2024.117485).
@@ -13,7 +13,7 @@ All eleven original files are [bundled](../examples/svmultiphysics-active-lv/inp
 and identified by the [source manifest](evidence/svmultiphysics-active-lv-reference.json),
 pinned to revision `100b5ac4ea54e501e7750efb669339c63963fc14`.
 This avoids rebuilding a ventricular model from scratch or requiring a Python
-preparation step for the eventual runtime interface. The native executable and
+preparation step for the runtime interface. The native executable and
 its MPI/VTK runtime remain separate trusted dependencies.
 
 The geometry has 4,577 vertices and 17,625 linear tetrahedra. Native inputs and
@@ -61,11 +61,57 @@ substitution or time adjustment. The declared per-probe comparison limits are
 5% relative vector-trace L2 and 0.5 mm maximum vector difference. Inter-solver
 envelopes are descriptive and do not represent measurement uncertainty.
 
-One-second native experiments use 200 steps at 5 ms as a practical initial
-time grid; the original 1 ms setting is also available for a finer run. Full
-cycle execution, independent trajectory agreement and the Rust contraction
-feature remain under assessment. Temporal/spatial refinement and medical
-validation remain open even if the trajectory comparison passes.
+The one-second default run completed through Rust: 200 native steps at 5 ms,
+20 displayed deformation frames, no native warnings and all final printed
+nonlinear residuals below 1e-9. All 200 native VTUs are byte-identical to a
+separate development run. Every step has finite selected fields, correct native
+time and positive reconstructed P1 Jacobians (minimum 0.560589). All displayed
+coordinates, displacement values, loading samples, displacement maxima and
+Jacobian ranges were independently checked against the native inputs/outputs.
+Canvas/DOM controls pass a Node test; actual browser appearance is unverified.
+
+**Independent displacement comparison fails.** At p0/p1 the relative trace L2
+errors are 8.94%/9.75% and maximum vector differences are 6.88/4.37 mm. Both
+exceed the declared limits. The [Rust-run comparison](evidence/active-lv-rust-cycle-comparison.json)
+retains the complete trajectories, native-output hashes and failed gates.
+The [delivery record](evidence/active-lv-feature.json) binds the observed runner,
+execution record and report checks. This is a delivered research experiment
+runner; predictive contraction accuracy is unaccepted. The original 1 ms time
+grid is under investigation separately; no result is claimed for that run.
+Temporal/spatial refinement, electrical/circuit coupling and medical validation
+remain open.
+
+## Run the Rust feature
+
+```sh
+cargo build --release -p hemo-sim --locked
+target/release/hemo-sim contract-lv \
+  --solver /path/to/svmultiphysics \
+  --build-record /path/to/verified-build.json \
+  --case-dir examples/svmultiphysics-active-lv/input \
+  --runtime-prefix /path/to/openmpi \
+  --library-dir /path/to/openmpi/lib \
+  --library-dir /path/to/vtk/lib \
+  --output /tmp/new-heart-contraction
+```
+
+Open `/tmp/new-heart-contraction/index.html`. The destination must be new.
+`--active-scale 0..1.5` and `--pressure-scale 0.5..1.5` scale the supplied loading
+tables; both default to 1. Their times, fiber/sheet fields, material and supports
+remain fixed. Native loading uses the upstream Fourier representation; the view
+labels its displayed table samples explicitly. Waveform scaling is checked on
+all 1,001 rows; changed-load contraction runs have not yet been observed.
+`--time-step 0.001` selects the original finer grid. Only 5 ms full-cycle Rust
+execution is verified so far. The default run took about 23 minutes on this
+machine; timing and accuracy are not guaranteed on other machines.
+
+No Python interpreter is required by the feature. Python scripts perform
+separate development audits and reference-data preparation. A matching pinned
+source-build record is required. Inputs, original/effective copies, executable
+identity, solver logs, native outputs and the report are retained. CPU/wall
+limits are 1,800/2,100 s at 5 ms and 5,400/5,700 s at 1 ms; address space is 8 GiB
+and individual files are limited to 128 MiB. These bounds are not isolation.
+A process can complete while its numerical or independent accuracy gates fail.
 
 ## Reproduce the development run
 
@@ -80,6 +126,6 @@ python3 scripts/run_active_lv_benchmark.py \
 
 The runtime baseline supplies trusted local MPI/VTK paths. Original/effective
 inputs, solver/build identity, all native outputs, logs and a receipt are
-retained. Full-cycle bounds are 1,800 CPU seconds, 2,100 wall seconds, 8 GiB
-address space and 128 MiB per file; at least 8 GB free disk is required. These
+retained. Full-cycle CPU/wall bounds follow the grid-dependent values above; at least
+8 GB free disk is required by the development launcher. These
 are computation bounds, not process isolation or physical acceptance.
