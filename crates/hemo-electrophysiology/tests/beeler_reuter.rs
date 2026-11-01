@@ -122,3 +122,42 @@ fn invalid_states_and_unstable_candidates_are_rejected() {
     ));
     assert_eq!(initial, State::default());
 }
+
+#[test]
+fn ceps_rounded_gate_variant_matches_upstream_equations_at_a_probe() {
+    let cell = State {
+        voltage_mv: -20.0,
+        m: 0.7,
+        h: 0.2,
+        j: 0.3,
+        calcium: 0.0005,
+        d: 0.2,
+        f: 0.6,
+        x1: 0.3,
+    };
+    // Evaluated independently using the pinned CEPS-distributed BR77.py.
+    let expected = [
+        15.645265896467025,
+        7.161311922589874,
+        -0.18736416628689834,
+        -0.06916721109770456,
+        0.00010886726500414337,
+        0.011685071113168011,
+        -0.0017702294846928764,
+        0.00044471585772683285,
+    ];
+    let ceps = br::rates_with_variant(cell, 0.123, br::EquationVariant::CepsRoundedRates)
+        .unwrap()
+        .0;
+    for (actual, reference) in ceps.iter().zip(expected) {
+        assert!((actual - reference).abs() < 1e-11);
+    }
+    let default = br::rates(cell, 0.123).unwrap().0;
+    let explicit_default = br::rates_with_variant(cell, 0.123, br::EquationVariant::Cellml)
+        .unwrap()
+        .0;
+    assert_eq!(default, explicit_default);
+    assert_ne!(default[5], ceps[5]);
+    assert_ne!(default[6], ceps[6]);
+    assert_ne!(default[7], ceps[7]);
+}

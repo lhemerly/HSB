@@ -519,3 +519,35 @@ fn paced_slab_spatial_refinement_projected() {
 fn paced_slab_spatial_refinement_projected_finer() {
     spatial_study(true, [2, 4, 8]);
 }
+
+#[test]
+fn tissue_uses_the_selected_gate_variant() {
+    let mesh = single_tetra();
+    let diffusion =
+        DiffusionModel::new(&mesh, &[conductivity()], None, Default::default(), || false).unwrap();
+    let tissue =
+        TissueModel::new_with_variant(&diffusion, br::EquationVariant::CepsRoundedRates).unwrap();
+    let cell = CellState {
+        voltage_mv: -20.0,
+        m: 0.7,
+        h: 0.2,
+        j: 0.3,
+        calcium: 0.0005,
+        d: 0.2,
+        f: 0.6,
+        x1: 0.3,
+    };
+    let old = tissue
+        .initial_state(&[cell; 4], -40., None, || false)
+        .unwrap();
+    let result = tissue
+        .step(&old, 5e-7, &[0.123; 4], limits(&mesh), || false)
+        .unwrap();
+    let expected =
+        br::step_with_variant(cell, 0.0005, 0.123, br::EquationVariant::CepsRoundedRates).unwrap();
+    for observed in result.cells() {
+        for (actual, reference) in observed.values().iter().zip(expected.values()) {
+            assert!((actual - reference).abs() < 1e-11);
+        }
+    }
+}

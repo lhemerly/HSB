@@ -17,6 +17,7 @@ pub struct WorkLimits {
 /// Tissue model bound to an existing diffusion-only model.
 pub struct Model<'a, 'm> {
     diffusion: &'a DiffusionModel<'m>,
+    variant: beeler_reuter::EquationVariant,
 }
 
 /// Immutable, model-bound candidate with synchronized ionic and voltage fields.
@@ -30,12 +31,20 @@ pub struct State<'t, 'a, 'm> {
 impl<'a, 'm> Model<'a, 'm> {
     /// The supplied diffusion model must not also enable FitzHugh–Nagumo kinetics.
     pub fn new(diffusion: &'a DiffusionModel<'m>) -> Result<Self> {
+        Self::new_with_variant(diffusion, beeler_reuter::EquationVariant::Cellml)
+    }
+
+    /// Select the cell gate-rate convention explicitly; tissue remains experimental.
+    pub fn new_with_variant(
+        diffusion: &'a DiffusionModel<'m>,
+        variant: beeler_reuter::EquationVariant,
+    ) -> Result<Self> {
         if diffusion.reaction.is_some() {
             return Err(Error::InvalidInput(
                 "Beeler–Reuter tissue reaction conflict",
             ));
         }
-        Ok(Self { diffusion })
+        Ok(Self { diffusion, variant })
     }
 
     /// Project a piecewise-constant current density per tetrahedron to nodal
@@ -120,7 +129,7 @@ impl<'a, 'm> Model<'a, 'm> {
             if i % 1024 == 0 && cancelled() {
                 return Err(Error::Cancelled);
             }
-            beeler_reuter::rates(*cell, 0.0)?;
+            beeler_reuter::rates_with_variant(*cell, 0.0, self.variant)?;
             voltage.push(cell.voltage_mv);
         }
         let recovery = vec![0.0; cells.len()];
@@ -185,7 +194,7 @@ impl<'a, 'm> Model<'a, 'm> {
             if cell.voltage_mv != old.electrical.voltage()[i] {
                 return Err(Error::InvalidInput("Beeler–Reuter tissue voltage mismatch"));
             }
-            let rates = beeler_reuter::rates(cell, stimulus)?;
+            let rates = beeler_reuter::rates_with_variant(cell, stimulus, self.variant)?;
             source_mv_per_s.push(1000.0 * rates.0[0]);
             cells.push(beeler_reuter::step_with_rates(cell, dt_ms, rates)?);
         }

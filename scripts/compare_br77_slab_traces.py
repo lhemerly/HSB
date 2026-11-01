@@ -19,7 +19,8 @@ manifest=json.loads((heart/'run.json').read_text())
 csv.field_size_limit(4096)
 if (manifest.get('schema')!='heart-br77-slab-traces-v1' or manifest.get('status')!='completed'
         or manifest.get('probes')!=27 or manifest.get('samples_per_probe')!=201
-        or manifest.get('sample_period_ms')!=.1 or manifest.get('end_time_ms')!=20.):
+        or manifest.get('sample_period_ms')!=.1 or manifest.get('end_time_ms')!=20.
+        or manifest.get('equation_variant') not in (None, 'cellml', 'ceps-rounded')):
     raise SystemExit('invalid Heart run manifest')
 
 def rows(path,header):
@@ -84,6 +85,7 @@ for probe in range(27):
                        'other_sampled_activation_ms':right,
                        'other_minus_heart_ms':None if left is None or right is None else right-left})
 print(json.dumps({'scope':'numeric comparison of supplied aligned samples only',
+                  'heart_equation_variant':manifest.get('equation_variant', 'legacy-unrecorded'),
                   'physical_setup_verified':False,'external_solver_provenance_verified':False,
                   'clinical_validation':False,'samples':len(errors),'probes':27,
                   'max_abs_voltage_difference_mv':max(abs(x) for x in errors),

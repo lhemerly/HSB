@@ -1,12 +1,12 @@
 //! Bounded Heart-side BR77 slab traces, not an external solver comparison.
-//! Usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR].
-//! Refinement is 1, 2 or 4; optional time factor is 1 (default) or 2.
+//! Usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR [VARIANT]].
+//! Refinement is 1, 2 or 4; time factor is 1 or 2; variant is cellml or ceps-rounded.
 #[path = "../tests/common/br77_slab.rs"]
 mod br77_slab;
 
 use hemo_electrophysiology::{
     Conductivity, Model as DiffusionModel,
-    beeler_reuter::State as CellState,
+    beeler_reuter::{EquationVariant, State as CellState},
     beeler_reuter_tissue::{Model as TissueModel, WorkLimits},
 };
 use std::{
@@ -23,14 +23,16 @@ const BASE_PULSE_STEPS: usize = 2_000;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
-    if !(2..=3).contains(&args.len()) {
-        return Err("usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR]".into());
+    if !(2..=4).contains(&args.len()) {
+        return Err(
+            "usage: run_br77_slab REFINEMENT NEW_OUTPUT_DIRECTORY [TIME_FACTOR [VARIANT]]".into(),
+        );
     }
     let refinement: usize = args[0].to_str().ok_or("invalid refinement")?.parse()?;
     if ![1, 2, 4].contains(&refinement) {
         return Err("refinement must be 1, 2 or 4".into());
     }
-    let time_factor: usize = if args.len() == 3 {
+    let time_factor: usize = if args.len() >= 3 {
         args[2].to_str().ok_or("invalid time factor")?.parse()?
     } else {
         1
@@ -38,6 +40,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if ![1, 2].contains(&time_factor) {
         return Err("time factor must be 1 or 2".into());
     }
+    let (variant, variant_name) = match args.get(3).and_then(|v| v.to_str()) {
+        None if args.len() == 2 || args.len() == 3 => (EquationVariant::Cellml, "cellml"),
+        Some("cellml") => (EquationVariant::Cellml, "cellml"),
+        Some("ceps-rounded") => (EquationVariant::CepsRoundedRates, "ceps-rounded"),
+        _ => return Err("variant must be cellml or ceps-rounded".into()),
+    };
     let dt_ms = BASE_DT_MS / time_factor as f64;
     let steps = BASE_STEPS * time_factor;
     let sample_every = BASE_SAMPLE_EVERY * time_factor;
@@ -72,7 +80,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if dt_ms / 1000. > diffusion.diffusion_step_limit_s() {
         return Err("diffusion time bound".into());
     }
-    let tissue = TissueModel::new(&diffusion)?;
+    let tissue = TissueModel::new_with_variant(&diffusion, variant)?;
     let mut state =
         tissue.initial_state(&vec![CellState::default(); node_count], -40., None, || {
             false
@@ -201,7 +209,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest = format!(
         concat!(
             "{{\n  \"schema\": \"heart-br77-slab-traces-v1\",\n",
-            "  \"status\": \"completed\",\n  \"mesh_fixture\": \"br77-slab-v1\",\n  \"refinement\": {},\n",
+            "  \"status\": \"completed\",\n  \"mesh_fixture\": \"br77-slab-v1\",\n  \"equation_variant\": \"{}\",\n  \"refinement\": {},\n",
             "  \"nodes\": {},\n  \"tetrahedra\": {},\n  \"probes\": {},\n  \"samples_per_probe\": {},\n",
             "  \"time_step_ms\": {:.17e},\n  \"time_factor\": {},\n  \"steps\": {},\n  \"sample_period_ms\": 0.1,\n  \"end_time_ms\": 20.0,\n",
             "  \"pulse_duration_ms\": 1.0,\n  \"pulse_ua_mm2\": 0.5,\n  \"threshold_mv\": -40.0,\n",
@@ -210,6 +218,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "  \"source_integral_ua_mm2_m3\": {:.17e},\n  \"activated_nodes\": {},\n",
             "  \"node_work\": {},\n  \"cell_work\": {},\n  \"external_solver_run\": false\n}}\n"
         ),
+        variant_name,
         refinement,
         node_count,
         cell_count,

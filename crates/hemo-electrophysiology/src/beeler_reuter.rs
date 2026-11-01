@@ -67,8 +67,27 @@ impl State {
 #[derive(Clone, Copy, Debug)]
 pub struct Rates(pub [f64; 8]);
 
+/// Choice of gate-rate constants. The default retains the published CellML
+/// exposure; CEPS uses rounded coefficients in three exponents. Matching
+/// these coefficients alone does not establish agreement with CEPS tissue.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum EquationVariant {
+    #[default]
+    Cellml,
+    CepsRoundedRates,
+}
+
 /// Compute cell derivatives. Positive stimulus denotes inward depolarizing current.
 pub fn rates(state: State, stimulus_ua_mm2: f64) -> Result<Rates> {
+    rates_with_variant(state, stimulus_ua_mm2, EquationVariant::Cellml)
+}
+
+/// Compute rates using an explicitly chosen gate-rate convention.
+pub fn rates_with_variant(
+    state: State,
+    stimulus_ua_mm2: f64,
+    variant: EquationVariant,
+) -> Result<Rates> {
     state.validate()?;
     if !stimulus_ua_mm2.is_finite() {
         return Err(Error::InvalidInput("Beeler–Reuter stimulus"));
@@ -85,11 +104,17 @@ pub fn rates(state: State, stimulus_ua_mm2: f64) -> Result<Rates> {
     let bh = 1.7 / (1.0 + (-0.082 * (v + 22.5)).exp());
     let aj = 0.055 * (-0.25 * (v + 78.0)).exp() / (1.0 + (-0.2 * (v + 78.0)).exp());
     let bj = 0.3 / (1.0 + (-0.1 * (v + 32.0)).exp());
-    let ad = 0.095 * (-(v - 5.0) / 100.0).exp() / (1.0 + (-(v - 5.0) / 13.89).exp());
+    let (ad_exponent, af_exponent, ax_exponent) = match variant {
+        EquationVariant::Cellml => (-(v - 5.0) / 13.89, (v + 28.0) / 6.67, (v + 50.0) / 17.5),
+        EquationVariant::CepsRoundedRates => {
+            (-(v - 5.0) * 0.072, (v + 28.0) * 0.15, (v + 50.0) * 0.057)
+        }
+    };
+    let ad = 0.095 * (-(v - 5.0) / 100.0).exp() / (1.0 + ad_exponent.exp());
     let bd = 0.07 * (-(v + 44.0) / 59.0).exp() / (1.0 + ((v + 44.0) / 20.0).exp());
-    let af = 0.012 * (-(v + 28.0) / 125.0).exp() / (1.0 + ((v + 28.0) / 6.67).exp());
+    let af = 0.012 * (-(v + 28.0) / 125.0).exp() / (1.0 + af_exponent.exp());
     let bf = 0.0065 * (-(v + 30.0) / 50.0).exp() / (1.0 + (-(v + 30.0) / 5.0).exp());
-    let ax = 0.0005 * ((v + 50.0) / 12.1).exp() / (1.0 + ((v + 50.0) / 17.5).exp());
+    let ax = 0.0005 * ((v + 50.0) / 12.1).exp() / (1.0 + ax_exponent.exp());
     let bx = 0.0013 * (-(v + 20.0) / 16.67).exp() / (1.0 + (-(v + 20.0) / 25.0).exp());
     let reversal_s = -82.3 - 13.0287 * (state.calcium * 0.001).ln();
     let i_s = 0.0009 * state.d * state.f * (v - reversal_s);
@@ -124,10 +149,20 @@ pub fn rates(state: State, stimulus_ua_mm2: f64) -> Result<Rates> {
 /// Explicit Euler candidate. Failure leaves the supplied state unchanged;
 /// the caller must select a time step appropriate for these stiff kinetics.
 pub fn step(old: State, dt_ms: f64, stimulus_ua_mm2: f64) -> Result<State> {
+    step_with_variant(old, dt_ms, stimulus_ua_mm2, EquationVariant::Cellml)
+}
+
+/// Explicit Euler candidate with an explicitly selected gate-rate convention.
+pub fn step_with_variant(
+    old: State,
+    dt_ms: f64,
+    stimulus_ua_mm2: f64,
+    variant: EquationVariant,
+) -> Result<State> {
     if !dt_ms.is_finite() || dt_ms <= 0.0 {
         return Err(Error::InvalidInput("Beeler–Reuter time step"));
     }
-    let derivative = rates(old, stimulus_ua_mm2)?;
+    let derivative = rates_with_variant(old, stimulus_ua_mm2, variant)?;
     step_with_rates(old, dt_ms, derivative)
 }
 

@@ -10,6 +10,8 @@ values in Heart's isolated-cell implementation. That agreement is an input
 check, not evidence that the implementations or outputs agree. No CEPS run,
 field comparison or independent tissue validation has been completed.
 
+An [upstream single-cell trace comparison](ceps-br77-cell-reference.md) identified three gate-rate convention differences. HEART now offers an explicit CEPS-rounded option for a better-matched future tissue experiment; the original CellML convention remains the default. This is not a CEPS tissue run.
+
 ## Candidate continuous-model mapping
 
 CEPS documents `sigma_i = lambda sigma_e` and monodomain diffusion
