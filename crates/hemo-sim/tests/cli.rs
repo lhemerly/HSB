@@ -166,6 +166,96 @@ fn runs_trusted_solver_and_records_success_and_failure() {
         0o600
     );
     assert!(!compare(&comparison).status.success());
+
+    let observations = dir.path().join("observations.csv");
+    fs::write(&observations, "time,value,stddev\n1,16,2\n2,17,1\n5,33,4\n").unwrap();
+    let data_output = dir.path().join("observation-comparison");
+    let compare_data = |input: &std::path::Path, dest: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .arg("compare-data")
+            .arg("--run")
+            .arg(&baseline)
+            .arg("--data")
+            .arg(input)
+            .arg("--field")
+            .arg("a")
+            .arg("--output")
+            .arg(dest)
+            .args([
+                "--time-scale",
+                "2",
+                "--time-offset",
+                "1",
+                "--value-scale",
+                "10",
+                "--value-offset",
+                "5",
+                "--time-unit",
+                "s",
+                "--value-unit",
+                "test units",
+                "--role",
+                "validation",
+                "--provenance",
+                "synthetic test",
+            ])
+            .output()
+            .unwrap()
+    };
+    let compared = compare_data(&observations, &data_output);
+    assert!(
+        compared.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compared.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(data_output.join("comparison.json")).unwrap()).unwrap();
+    let metrics = &report["result"];
+    assert_eq!(metrics["sample_count"], 3);
+    assert_eq!(metrics["pairs"][1]["prediction"], 20.0);
+    assert_eq!(metrics["pairs"][1]["residual"], 3.0);
+    assert!((metrics["bias"].as_f64().unwrap() - 4.0 / 3.0).abs() < 1e-14);
+    assert_eq!(metrics["mean_absolute_error"], 2.0);
+    assert!(
+        (metrics["root_mean_square_error"].as_f64().unwrap() - (14.0_f64 / 3.0).sqrt()).abs()
+            < 1e-14
+    );
+    assert!(
+        (metrics["standardized_rmse"].as_f64().unwrap() - (9.5_f64 / 3.0).sqrt()).abs() < 1e-14
+    );
+    assert_eq!(report["role_asserted"], "validation");
+    assert_eq!(
+        fs::read(data_output.join("observations.csv")).unwrap(),
+        fs::read(&observations).unwrap()
+    );
+    assert_eq!(
+        fs::metadata(data_output.join("comparison.json"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert!(!compare_data(&observations, &data_output).status.success());
+    let bad_data = dir.path().join("out-of-range.csv");
+    fs::write(&bad_data, "time,value\n0,1\n").unwrap();
+    let bad_output = dir.path().join("bad-observation-comparison");
+    assert!(!compare_data(&bad_data, &bad_output).status.success());
+    assert!(!bad_output.exists());
+
+    fs::write(
+        baseline.join("output.csv"),
+        b"name,time,y\na,0,99\na,1,99\na,2,99\n",
+    )
+    .unwrap();
+    let tampered_data_run = dir.path().join("tampered-data-run");
+    assert!(
+        !compare_data(&observations, &tampered_data_run)
+            .status
+            .success()
+    );
+    assert!(!tampered_data_run.exists());
+
     fs::write(output.join("case.json"), b"{}").unwrap();
     let tampered = dir.path().join("tampered");
     assert!(!compare(&tampered).status.success());

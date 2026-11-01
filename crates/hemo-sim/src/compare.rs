@@ -4,10 +4,10 @@ use std::ffi::OsString;
 
 const TEMPLATE: &str = include_str!("comparison.html");
 
-struct Run {
-    receipt: Value,
-    receipt_hash: String,
-    plot: PlotData,
+pub(crate) struct Run {
+    pub(crate) receipt: Value,
+    pub(crate) receipt_hash: String,
+    pub(crate) plot: PlotData,
 }
 
 fn get_text<'a>(v: &'a Value, key: &str) -> Result<&'a str> {
@@ -21,7 +21,7 @@ fn valid_sha256(value: &str) -> bool {
             .bytes()
             .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
 }
-fn read_run(directory: &Path) -> Result<Run> {
+pub(crate) fn read_run(directory: &Path) -> Result<Run> {
     let bytes = bounded_file(&directory.join("execution.json"), MAX_INPUT)?;
     let receipt = serde_json::from_slice::<Unique>(&bytes)?.0;
     if receipt["schema"] != "heart-svzerod-cli-v1"

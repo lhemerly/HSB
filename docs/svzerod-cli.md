@@ -49,6 +49,41 @@ Both runs must include the `source.json` and change records written by the param
 
 These checks catch mismatches and accidental changes; receipts and hashes are not authenticated and do not establish which dynamic libraries actually ran. The comparison is not a sensitivity or uncertainty analysis, and it does not establish physiological accuracy, clinical benefit or a treatment recommendation. The files contain both runs' data and must be protected accordingly.
 
+## Compare a run with observations
+
+`compare-data` compares one named solver field with a local CSV of externally supplied observations. The file contains strictly increasing observation times and either `time,value` or `time,value,stddev` as its exact header; each later row is numeric. A supplied `stddev` must be positive and is treated only as the caller's observation standard deviation. For example:
+
+```sh
+./target/release/hemo-sim compare-data \
+  --run /private/path/run --data /private/path/observations.csv \
+  --field 'pressure:INFLOW:branch0_seg0' --output /private/path/data-comparison \
+  --time-scale 1 --time-offset 0 --value-scale 1 --value-offset 0 \
+  --time-unit 'source time units' --value-unit 'source value units' \
+  --role validation --provenance 'Synthetic independent reference'
+```
+
+The four numeric transform arguments are mandatory: **observation-time units = solver time × time-scale + time-offset**, and **observation-value units = solver value × value-scale + value-offset**. The time scale must be positive; value scale must be nonzero. Choose the transforms and field based on known units, phase, measurement location and sign convention; the tool cannot establish them. The runner's underlying solver units remain unverified. The observation unit labels, role (`calibration`, `validation` or `unspecified`) and provenance are caller assertions, not verified metadata. A validation label does not establish that observations are independent of model fitting or parameter selection.
+
+The command rechecks the run receipt, input and output hashes, then linearly interpolates the transformed solver trace at every observation time. It rejects extrapolation, repeated or unsorted observation times, missing fields, nonfinite values and transformed time grids that collapse. It saves the exact input CSV and a report in a new owner-only directory on Unix. The report includes individual pairs, residuals (**prediction minus observation**), bias, mean and maximum absolute error, root-mean-square error, input hashes and transforms. When standard deviations are supplied, each pair includes its standardized residual and the report includes standardized RMSE. These are descriptive calculations; the standard deviations are not verified, and the calculation does not include simulation uncertainty, correlated errors, model discrepancy or an acceptance threshold. All times, values, provenance text and copied data may be sensitive. This is not an approved identifiable-patient-data workflow or clinical validation.
+
+The command was exercised against the included [synthetic R–RCR case](../examples/svzerod/rcr.json), adapted from the upstream v3.2 regression case under its [BSD-3-Clause license](../examples/svzerod/LICENSE-svZeroDSolver.txt). The runner's native svZeroDSolver used 200 intervals per cycle for ten cycles. An independently calculated piecewise-exact capacitor solution supplied 4,001 synthetic reference points at twice the solver sampling rate, with a fixed arbitrary standard deviation of 5 source units and a time transform to shifted milliseconds. A separate Python arithmetic audit checked every interpolated prediction and residual and independently recomputed the metrics: maximum difference in paired arithmetic was `1.82e-12`, and RMSE against the exact trace was `0.120709` in unverified source numerical units. This compares a synthetic mathematical model to the same modeled system; it is neither an independent patient measurement nor validation of clinical predictions. Interpolation contributes to the difference.
+
+To reproduce with the native solver build described below, choose new paths for `RUN`, `DATA` and `COMPARISON`:
+
+```sh
+./target/release/hemo-sim --solver "$SV_SOLVER" --case examples/svzerod/rcr.json \
+  --output "$RUN" --units unverified --provenance 'Synthetic R-RCR example'
+python3 scripts/validate_observation_comparison.py generate examples/svzerod/rcr.json "$DATA"
+./target/release/hemo-sim compare-data --run "$RUN" --data "$DATA" \
+  --field 'pressure:INFLOW:branch0_seg0' --output "$COMPARISON" \
+  --time-scale 1000 --time-offset 5000 --value-scale 1 --value-offset 0 \
+  --time-unit 'synthetic milliseconds' --value-unit 'unverified source numerical units' \
+  --role validation --provenance 'synthetic piecewise-exact R-RCR mathematical reference'
+python3 scripts/validate_observation_comparison.py audit "$RUN" "$DATA" "$COMPARISON/comparison.json"
+```
+
+Python is used only by the synthetic reference generator and independent audit, not by the runner or comparison feature.
+
 The runner accepts only `unverified` units and requires variable-based output, all cycles, every time point, fixed cycle count and no derivative or mean-only output. It checks the input size, duplicate JSON keys and cycle/sample bounds, and checks the returned CSV for finite values, complete equal time grids, field and row limits. These checks establish output shape and numerical finiteness only: they do not establish physical units, intended period, convergence, physiological accuracy or clinical validity. The output directory and a failure receipt remain after a solver failure. On Linux the process has 90 CPU seconds, 120 wall seconds, 3 GiB address space and 128 MiB per-file limits, via `prlimit`. These limits are not a security sandbox; native code runs with the caller's privileges. Only use trusted executables and cases.
 
 ## Tested native solver build

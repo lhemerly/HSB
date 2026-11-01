@@ -1,5 +1,6 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
 mod compare;
+mod observe;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json};
@@ -370,7 +371,7 @@ fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }
@@ -380,6 +381,9 @@ fn run() -> Result<()> {
     }
     if arguments.first().is_some_and(|arg| arg == "compare") {
         return compare::run(&arguments[1..]);
+    }
+    if arguments.first().is_some_and(|arg| arg == "compare-data") {
+        return observe::run(&arguments[1..]);
     }
     if !cfg!(target_os = "linux") {
         return Err("the bounded external solver runner requires Linux".into());
