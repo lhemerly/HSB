@@ -8,6 +8,8 @@ The caller selects the volume, pressure and flow fields and a chamber label. The
 
 Flow integrals use piecewise-linear interpolation, splitting intervals at zero. Positive and negative flow are called forward and reverse **according to the selected field's sign convention**. Integral units are the asserted flow unit multiplied by the asserted time unit. There is no unit conversion or automatic equivalence to the volume unit. Forward flow need not equal the volume swing, especially with reverse flow or simultaneous inflow. Confirm field orientation and units independently.
 
+A separate [volume-balance report](cardiac-balance.md) can compare the selected volume and outflow with one caller-selected inflow and expose local as well as total residuals.
+
 The command rechecks the source case and output hashes using the existing [0D run reader](svzerod-cli.md), then writes `cycle.csv` (`time,volume,pressure,flow`) and `cardiac-cycle.json` with source hashes, field selections, labels, interval and numerical summaries. Unit labels and provenance are caller assertions, and hashes do not authenticate data or executable identity. The new directory and files are owner-only on Unix; outputs can contain sensitive data and are not de-identified. This preview is not an approved identifiable-patient-data workflow.
 
 ## Synthetic four-chamber example

@@ -1,0 +1,25 @@
+{
+  "audit_mutation": "An altered interval CSV was rejected by its hash check.",
+  "endpoint_residual": 4.547473508864641e-13,
+  "intervals": 688,
+  "limitations": "Synthetic sampled balance; assumed unit factor; no solver-stage or patient validation; prior four-chamber cross-solver endpoint gate remains failed.",
+  "max_absolute_cumulative_residual": 0.008922285456764975,
+  "max_absolute_interval_residual": 0.008699384416863826,
+  "scope": "synthetic sampled 0D balance, caller-assumed units; not physiological or clinical validation",
+  "sha256": {
+    "audit": "0c8226a998d55b9ba5c31a54d35dcbc249f884750892d7daa46966a9a3ecb743",
+    "balance_csv": "e3195440ae7522a8db5afd2a965eac538ceba1c5f2a433fd590f581845e65729",
+    "balance_report": "fb52506c59c304a7a0378c6c2622d72578b3e7ff0206d98efcd9c797f7be72ea",
+    "case": "ed4459a34252c2c270f8d7b33c91cba13ceef9728d216128f3a8c6885a12daf6",
+    "cycle_csv": "6e7a2cdbeea26c6ce4a71f386475b3720264c0e164af64d2c5c5e61af22e9f93",
+    "cycle_report": "871d017e56401a6a836127f4262c1a3d1167087ab7311f0124a0ec2802b1bbec",
+    "run_receipt": "e5827752842cf61aa3a7ba4bccecf3874c625a7281fbcfda5dad800cdca418f5",
+    "runner": "9faad070031102cb80f1ff1067f592657b1015892c7b9d412f889cbcb568ecdd",
+    "solver": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+    "solver_csv": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+    "solver_sidecar": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3"
+  },
+  "status": "passed",
+  "sum_absolute_interval_residuals": 0.051228373654570045,
+  "svzerod_source_commit": "62aecfece16302879257dc4b6a8a93ea19ebf19d"
+}

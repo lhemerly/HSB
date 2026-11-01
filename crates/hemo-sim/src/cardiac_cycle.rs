@@ -3,14 +3,14 @@ use super::*;
 use std::ffi::OsString;
 
 #[derive(Clone, Copy)]
-struct Point {
-    time: f64,
-    volume: f64,
-    pressure: f64,
-    flow: f64,
+pub(super) struct Point {
+    pub(super) time: f64,
+    pub(super) volume: f64,
+    pub(super) pressure: f64,
+    pub(super) flow: f64,
 }
 
-fn interpolate(times: &[f64], values: &[f64], time: f64) -> Result<f64> {
+pub(super) fn interpolate(times: &[f64], values: &[f64], time: f64) -> Result<f64> {
     let upper = times.partition_point(|&t| t < time);
     if upper == 0 {
         return Ok(values[0]);
@@ -32,7 +32,7 @@ fn interpolate(times: &[f64], values: &[f64], time: f64) -> Result<f64> {
     Ok(value)
 }
 
-fn window(
+pub(super) fn window(
     plot: &PlotData,
     vf: &str,
     pf: &str,
@@ -166,6 +166,22 @@ fn summarize(points: &[Point]) -> Result<Value> {
     )
 }
 
+pub(super) fn encode_cycle(points: &[Point]) -> Result<Vec<u8>> {
+    let mut csv = Vec::new();
+    writeln!(csv, "time,volume,pressure,flow")?;
+    for p in points {
+        writeln!(
+            csv,
+            "{:.17e},{:.17e},{:.17e},{:.17e}",
+            p.time, p.volume, p.pressure, p.flow
+        )?;
+    }
+    if csv.len() as u64 > MAX_OUTPUT {
+        return Err("cycle output size limit".into());
+    }
+    Ok(csv)
+}
+
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     const HELP: &str = "Usage: hemo-sim cardiac-cycle --run RUN_DIR --chamber LABEL --volume-field FIELD --pressure-field FIELD --flow-field FIELD --start TIME --time-unit LABEL --volume-unit LABEL --pressure-unit LABEL --flow-unit LABEL --provenance LABEL --output NEW_DIRECTORY\nSummarizes one input cardiac-period window. Fields and units are caller assertions; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
@@ -219,18 +235,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .ok_or("case must have a numeric cardiac_period")?;
     let (points, end_requested) = window(&run.plot, vf, pf, ff, start, period)?;
     let metrics = summarize(&points)?;
-    let mut csv = Vec::new();
-    writeln!(csv, "time,volume,pressure,flow")?;
-    for p in &points {
-        writeln!(
-            csv,
-            "{:.17e},{:.17e},{:.17e},{:.17e}",
-            p.time, p.volume, p.pressure, p.flow
-        )?;
-    }
-    if csv.len() as u64 > MAX_OUTPUT {
-        return Err("cycle output size limit".into());
-    }
+    let csv = encode_cycle(&points)?;
     let result = json!({"schema":"heart-cardiac-cycle-report-v1","scope":"sampled 0D model summary; research only; not clinical validation","chamber_asserted":chamber,"fields_asserted":{"volume":vf,"pressure":pf,"flow":ff},"units_asserted":{"time":text("--time-unit")?,"volume":text("--volume-unit")?,"pressure":text("--pressure-unit")?,"flow":text("--flow-unit")?},"provenance_asserted":text("--provenance")?,"run_receipt_sha256":run.receipt_hash,"case_sha256":run.receipt["case_sha256"],"solver_sha256":run.receipt["solver_sha256"],"output_sha256":run.receipt["result"]["csv_sha256"],"cycle_csv_sha256":digest(&csv),"cycle_start":start,"case_cardiac_period":period,"requested_cycle_end":end_requested,"actual_cycle_end":points[points.len()-1].time,"sampling":"linear interpolation at window boundaries; extrema are sampled values, not exact continuous extrema","flow_integrals":"piecewise-linear signed flow, split at zero; units are asserted flow multiplied by asserted time","volume_fraction_interpretation":"(maximum - minimum) / maximum; a model summary, not automatically clinical ejection fraction","result":metrics});
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
