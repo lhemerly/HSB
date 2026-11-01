@@ -31,6 +31,7 @@ struct Config {
     absolute_force_tolerance_n: f64,
     relative_energy_residual: f64,
     absolute_energy_residual_j: f64,
+    maximum_total_cell_applications: Option<u64>,
     surface_traction: Option<SurfaceTraction>,
     assume_no_reactivation_after_electrical_run: bool,
     provenance: String,
@@ -72,6 +73,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let mesh_bytes = bounded_file(Path::new(opts["--mesh"]), MAX_ARTIFACT)?;
     let config = bounded_file(Path::new(opts["--config"]), MAX_INPUT)?;
     let cfg: Config = serde_json::from_value(serde_json::from_slice::<Unique>(&config)?.0)?;
+    let work_limit = cfg
+        .maximum_total_cell_applications
+        .unwrap_or(20_000_000_000);
     let duration = cfg.dt_s * cfg.steps as f64;
     if cfg.schema != "heart-electrical-dynamics-v1"
         || !cfg.dt_s.is_finite()
@@ -97,6 +101,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         || !(0.0..=0.1).contains(&cfg.relative_energy_residual)
         || !cfg.absolute_energy_residual_j.is_finite()
         || cfg.absolute_energy_residual_j < 0.0
+        || work_limit == 0
+        || work_limit > 60_000_000_000
         || cfg.provenance.trim().is_empty()
         || cfg.provenance.len() > 256
         || cfg.provenance.chars().any(char::is_control)
@@ -278,7 +284,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .maximum_step_cell_applications()
         .checked_mul(cfg.steps)
         .ok_or("dynamic work overflow")?;
-    if reserved_work as u64 > 20_000_000_000u64 {
+    if reserved_work as u64 > work_limit {
         return Err("dynamic cumulative work limit".into());
     }
     let acceptance = Acceptance {
@@ -414,7 +420,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .map(|axis| full_load.iter().map(|f| f[axis]).sum::<f64>())
         .collect::<Vec<_>>();
     let surface = cfg.surface_traction.as_ref().map(|load| json!({"faces":load_faces,"reference_area_m2":load_area,"full_resultant_n":resultant,"ramp_duration_s":load.ramp_duration_s,"interpretation":"fixed reference-area traction vector, not follower pressure"}));
-    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional reference traction is not follower pressure; no circulation coupling, damping or feedback; no independent electromechanical or clinical validation"});
+    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"maximum_total_cell_applications":work_limit,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional reference traction is not follower pressure; no circulation coupling, damping or feedback; no independent electromechanical or clinical validation"});
     write_json(&output.join("run.json.partial"), &result)?;
     fs::rename(output.join("run.json.partial"), output.join("run.json"))?;
     println!(

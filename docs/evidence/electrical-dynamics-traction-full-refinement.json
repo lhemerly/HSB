@@ -1,0 +1,98 @@
+{
+  "schema": "heart-full-traction-refinement-evidence-v1",
+  "scope": "informed synthetic fixed-reference traction, not clinical validation or external solver comparison",
+  "source_mesh_sha256": "91135e30b2102eaf8e2f7f74722c5204a8ab4d9e6e4b9f105cdb7a1f5d16d21f",
+  "electrical_activation_sha256": "8daefb2220b3d2bf60c1f941a784ab733285c9a1ebe2f49fc7353e900166babe",
+  "electrical_receipt_sha256": "40a0e9e237cdbcef7a38b74967265540cb2c258a633c70e17e8de80b1616b810",
+  "runner_sha256": "3ea39b135812e5c6137e9fd331ccb67f106aaca438f265901d3a735f48209bd7",
+  "force_and_energy_audit_sha256": "b5b7ab3a808de31bbfffd5b445fb71fae70506750c2f6c2684cb40bb7463757e",
+  "full_field_comparison_sha256": "7b1c3aeba0ee79940d7f490c28c55e3946a0cd16fa5737ca32dda2cc951de344",
+  "force_control_comparison_sha256": "34c1da301dd11dd5911aa9b523745da56be93b0d47b43dc881921be95ff6266f",
+  "runs": {
+    "coarse": {
+      "config_sha256": "cbf542635a3ad2e1436b91a23c208d8c65b86a53821c173a9be8e8d3069d8ba5",
+      "run_sha256": "effc310c64658ad447e8756ab5ab0c7e7952e4cdb26045370b0dad311f133d62",
+      "trace_sha256": "f44d1c51a6d7c9bbd916a1f18fadda07cd807fcd6084143f3b5f449418336034",
+      "diagnostics_sha256": "734213f56e180dda6b6b401306809c74233c4c4b76f508009d0f13cc22cfadce",
+      "series_sha256": "bf0ce2caf53f152628e79cae8fb271c2795c5368d173a64733c7d91069ec0c31",
+      "dt_s": 0.0005,
+      "steps": 240,
+      "frame_count": 13,
+      "force_tolerance_n": 1e-12,
+      "maximum_total_cell_applications": 60000000000,
+      "reserved_cell_applications": 14070620160,
+      "max_free_residual_norm_n": 3.8540569652882044e-16,
+      "max_absolute_step_energy_residual_j": 2.268205669558038e-16,
+      "total_external_work_j": 4.2520500795633814e-10
+    },
+    "medium": {
+      "config_sha256": "9f2c0199fef8c1cb3c91baeeded786dcbaea30f580f29dc25fe8e0ff98557f82",
+      "run_sha256": "994df9e06c2beecb7a983d75e1ce9c0ba173e647d7e6ceff295060e05c32a506",
+      "trace_sha256": "18ed94565900bb604ef62857fcdf87b12dde98db1a2cc693b81756983ff9ce30",
+      "diagnostics_sha256": "015592bd9404a6133cf614ec500222715c5d3ea435c90669767ac78324d91170",
+      "series_sha256": "5b4baa9a97977e2ab9f1240637c2145f81af1f52235f3ff6d2940771b8761ee6",
+      "dt_s": 0.00025,
+      "steps": 480,
+      "frame_count": 13,
+      "force_tolerance_n": 1e-12,
+      "maximum_total_cell_applications": 60000000000,
+      "reserved_cell_applications": 28141240320,
+      "max_free_residual_norm_n": 9.139771246437282e-13,
+      "max_absolute_step_energy_residual_j": 2.9474636038966117e-17,
+      "total_external_work_j": 4.1117753795484523e-10
+    },
+    "fine": {
+      "config_sha256": "a3bde0e3d2a0548310e55b9f9e8e03d1e8ca7b1a3360b3e39522a3132fb9e6be",
+      "run_sha256": "89caddce2e1f2c0cb6272c4af25893f9e0eefdb771387181a6499c92c75dc7ce",
+      "trace_sha256": "4f2f8f74749c4b13a905185974ed1e2e3bf5a89c45f171641c7efccc9a84f9c4",
+      "diagnostics_sha256": "7ce2f6cf163e9855f710947090ea9c4ad638b18ae469f473c61f2989a7601945",
+      "series_sha256": "5b4baa9a97977e2ab9f1240637c2145f81af1f52235f3ff6d2940771b8761ee6",
+      "dt_s": 0.000125,
+      "steps": 960,
+      "frame_count": 13,
+      "force_tolerance_n": 1e-12,
+      "maximum_total_cell_applications": 60000000000,
+      "reserved_cell_applications": 56282480640,
+      "max_free_residual_norm_n": 9.950859336156368e-13,
+      "max_absolute_step_energy_residual_j": 3.505569680503386e-18,
+      "total_external_work_j": 4.0280725310413114e-10
+    },
+    "force-control": {
+      "config_sha256": "b5ea2a55bed1a5c02bcbbfe70cffd940a72d646ee2d0062e8bf2b7da1e1e5a69",
+      "run_sha256": "e660bcb82d3ccf4ccff92d21899c9390cebf270fac6fe78bb9f12cc307431c9b",
+      "trace_sha256": "05757cb9e42910ff8900eb8ae15dbf9da5ba3e3a0d779e199f9ead68a6c3c32d",
+      "diagnostics_sha256": "342bb34abb075791bec35fa6fcbe38446a6143921dd00fbaaf3cd1579063c7dd",
+      "series_sha256": "5b4baa9a97977e2ab9f1240637c2145f81af1f52235f3ff6d2940771b8761ee6",
+      "dt_s": 0.000125,
+      "steps": 960,
+      "frame_count": 13,
+      "force_tolerance_n": 1e-14,
+      "maximum_total_cell_applications": 60000000000,
+      "reserved_cell_applications": 56282480640,
+      "max_free_residual_norm_n": 2.838027706685754e-17,
+      "max_absolute_step_energy_residual_j": 3.505470548076851e-18,
+      "total_external_work_j": 4.028072508081988e-10
+    }
+  },
+  "maximum_independent_free_residual_n": {
+    "coarse": 3.5863542232109634e-16,
+    "medium": 7.97539814067433e-17,
+    "fine": 8.486121492916926e-13,
+    "force-control": 2.2532773788594825e-17
+  },
+  "full_field_maximum_euclidean_differences": {
+    "displacement_medium_coarse_m": 1.3896520894832903e-06,
+    "displacement_fine_medium_m": 3.46917352424099e-07,
+    "velocity_medium_coarse_m_s": 0.0012673093994914615,
+    "velocity_fine_medium_m_s": 0.00036819803557344027
+  },
+  "force_control_maximum_euclidean_differences": {
+    "displacement_m": 8.214400433944021e-12,
+    "velocity_m_s": 3.3636020037754947e-09
+  },
+  "controls": {
+    "default_work_limit": "rejected 960-step configuration with no output directory",
+    "tampered_frame": "rejected 1 mm displacement change even after receipt frame hash was updated"
+  },
+  "earlier_coarser_grid_status": "failed; see electrical-dynamics-traction.json"
+}

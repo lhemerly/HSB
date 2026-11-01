@@ -1,7 +1,7 @@
 """Independently check the predeclared synthetic dynamic slab experiment.
 
-Requires NumPy. Usage: python3 scripts/audit_electrical_dynamics_demo.py
-  SOURCE.vtu ELECTRICAL_RUN COARSE_RUN MEDIUM_RUN FINE_RUN
+Requires NumPy. Pass SOURCE.vtu ELECTRICAL_RUN and either one run or three
+coarse, medium, fine runs. Three-run mode checks probe-grid refinement.
 """
 import csv
 import hashlib
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import numpy as np
 
-if len(sys.argv) != 6 or not __debug__:
-    raise SystemExit('usage: audit_electrical_dynamics_demo.py SOURCE ELECTRICAL COARSE MEDIUM FINE (without -O)')
+if len(sys.argv) not in (4, 6) or not __debug__:
+    raise SystemExit('usage: audit_electrical_dynamics_demo.py SOURCE ELECTRICAL RUN [MEDIUM FINE] (without -O)')
 source, electrical, *runs = map(Path, sys.argv[1:])
 
 def arr(element, dtype=float):
@@ -37,8 +37,16 @@ vol = np.abs(np.linalg.det(B)) / 6
 grad = np.concatenate((-inv.sum(axis=1)[:, None, :], inv), axis=1)
 traces = []
 frame_counts = []
+configuration = None
+time_steps = []
 for run in runs:
     cfg = json.loads((run / 'config.json').read_text())
+    comparable = {k: v for k, v in cfg.items() if k not in ('dt_s', 'steps', 'save_every_steps', 'maximum_total_cell_applications')}
+    if configuration is None:
+        configuration = comparable
+    else:
+        assert comparable == configuration, 'simulation configurations differ beyond the time grid or work limit'
+    time_steps.append(cfg['dt_s'])
     receipt = json.loads((run / 'run.json').read_text())
     assert receipt['mesh_sha256'] == sha(source)
     assert receipt['activation_sha256'] == sha(electrical / 'activation.csv')
@@ -93,12 +101,14 @@ for run in runs:
         assert np.array_equal(arr(p.find('./Points/DataArray')).reshape(-1, 3), x)
         assert np.array_equal(arr(p.find('./Cells/DataArray[@Name="connectivity"]'), int).reshape(-1, 4), cells)
         u, v, a = [arr(p.find('./PointData/DataArray[@Name="' + name + '"]')).reshape(-1, 3) for name in ('displacement_m', 'velocity_m_s', 'acceleration_m_s2')]
+        assert np.isfinite(u).all() and np.isfinite(v).all() and np.isfinite(a).all()
         assert np.all(u[fixed] == 0) and np.all(v[fixed] == 0) and np.all(a[fixed] == 0)
         for row, node in zip(trace[index * 3:(index + 1) * 3], cfg['probe_nodes']):
             assert abs(float(row['time_s']) - frame['time_s']) < 1e-12
             for vector, names in ((u, ('ux_m', 'uy_m', 'uz_m')), (v, ('vx_m_s', 'vy_m_s', 'vz_m_s')), (a, ('ax_m_s2', 'ay_m_s2', 'az_m_s2'))):
                 assert np.array_equal(np.array([float(row[k]) for k in names]), vector[node])
         t = arr(p.find('./CellData/DataArray[@Name="active_tension_pa"]'))
+        assert np.isfinite(t).all()
         elapsed = frame['time_s'] - activation[cells]
         expected = np.where((elapsed >= 0) & (elapsed < cfg['pulse_duration_s']), cfg['peak_tension_pa'] * np.sin(np.pi * elapsed / cfg['pulse_duration_s']) ** 2, 0).sum(axis=1) / 4
         assert np.allclose(t, expected, rtol=1e-13, atol=1e-11)
@@ -116,7 +126,7 @@ for run in runs:
         external = full_force * (min(frame['time_s'] / load['ramp_duration_s'], 1.0) if load else 0.0)
         residual = np.linalg.norm((assembled + mass[:, None] * a - external)[~fixed])
         max_residual = max(max_residual, residual)
-        assert residual <= 2e-12, (run, index, residual)
+        assert residual <= min(2e-12, 2 * cfg['absolute_force_tolerance_n']), (run, index, residual)
     previous_energy = 0.0
     diagnostics = rows(run / 'diagnostics.csv')
     assert len(diagnostics) == cfg['steps']
@@ -132,6 +142,11 @@ for run in runs:
     traces.append(np.array([[float(r[k]) for k in ('ux_m', 'uy_m', 'uz_m')] for r in trace]))
     print(run, 'independent max free residual N:', max_residual, 'steps:', len(diagnostics))
 assert len(set(frame_counts)) == 1
+if len(runs) == 1:
+    print('single-run independent checks passed')
+    raise SystemExit(0)
+assert np.isclose(time_steps[0], 2 * time_steps[1], rtol=1e-12, atol=0)
+assert np.isclose(time_steps[1], 2 * time_steps[2], rtol=1e-12, atol=0)
 coarse_difference = np.linalg.norm(traces[1] - traces[0], axis=1).max()
 fine_difference = np.linalg.norm(traces[2] - traces[1], axis=1).max()
 print('maximum medium-coarse displacement difference m:', coarse_difference)

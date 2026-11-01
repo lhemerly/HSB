@@ -142,6 +142,25 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
     assert!(!run(&mesh, &electric, &cfg, &clamped_load).status.success());
     assert!(!clamped_load.exists());
     config.as_object_mut().unwrap().remove("surface_traction");
+    for limit in [0_u64, 1, 60_000_000_001] {
+        config["maximum_total_cell_applications"] = serde_json::json!(limit);
+        fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+        let denied = root.join(format!("denied-{limit}"));
+        assert!(!run(&mesh, &electric, &cfg, &denied).status.success());
+        assert!(!denied.exists());
+    }
+    config["maximum_total_cell_applications"] = serde_json::json!(60_000_000_000_u64);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let larger_budget = root.join("larger-budget");
+    assert!(run(&mesh, &electric, &cfg, &larger_budget).status.success());
+    assert_eq!(
+        fs::read(out.join("trace.csv")).unwrap(),
+        fs::read(larger_budget.join("trace.csv")).unwrap()
+    );
+    config
+        .as_object_mut()
+        .unwrap()
+        .remove("maximum_total_cell_applications");
     config["steps"] = serde_json::json!(25);
     fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     let bad = root.join("bad");
