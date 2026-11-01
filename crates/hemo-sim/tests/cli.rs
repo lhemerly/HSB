@@ -243,6 +243,55 @@ fn runs_trusted_solver_and_records_success_and_failure() {
     assert!(!compare_data(&bad_data, &bad_output).status.success());
     assert!(!bad_output.exists());
 
+    let roundoff_data = dir.path().join("roundoff.csv");
+    fs::write(&roundoff_data, "time,value\n5.000000000000001,25\n").unwrap();
+    let strict_output = dir.path().join("strict-roundoff");
+    assert!(
+        !compare_data(&roundoff_data, &strict_output)
+            .status
+            .success()
+    );
+    let snapped_output = dir.path().join("snapped-roundoff");
+    let snapped = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .args(["compare-data", "--run"])
+        .arg(&baseline)
+        .arg("--data")
+        .arg(&roundoff_data)
+        .args(["--field", "a", "--output"])
+        .arg(&snapped_output)
+        .args([
+            "--time-scale",
+            "2",
+            "--time-offset",
+            "1",
+            "--value-scale",
+            "10",
+            "--value-offset",
+            "5",
+            "--time-unit",
+            "s",
+            "--value-unit",
+            "test units",
+            "--role",
+            "unspecified",
+            "--provenance",
+            "roundoff test",
+            "--endpoint-time-tolerance",
+            "1e-12",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        snapped.status.success(),
+        "{}",
+        String::from_utf8_lossy(&snapped.stderr)
+    );
+    let snapped_report: serde_json::Value =
+        serde_json::from_slice(&fs::read(snapped_output.join("comparison.json")).unwrap()).unwrap();
+    assert_eq!(snapped_report["endpoint_time_tolerance"], 1e-12);
+    assert_eq!(snapped_report["result"]["endpoint_snap_count"], 1);
+    assert_eq!(snapped_report["result"]["pairs"][0]["evaluation_time"], 5.0);
+
     fs::write(
         baseline.join("output.csv"),
         b"name,time,y\na,0,99\na,1,99\na,2,99\n",

@@ -2,7 +2,7 @@
 use super::*;
 use std::ffi::OsString;
 
-const HELP: &str = "Usage: hemo-sim compare-data --run RUN_DIR --data OBSERVATIONS.csv --field FIELD --output NEW_DIRECTORY --time-scale NUMBER --time-offset NUMBER --value-scale NUMBER --value-offset NUMBER --time-unit LABEL --value-unit LABEL --role calibration|validation|unspecified --provenance LABEL\nCSV header: time,value or time,value,stddev. Transform solver time/value into observation units with scale*x+offset. No extrapolation. Research use only.";
+const HELP: &str = "Usage: hemo-sim compare-data --run RUN_DIR --data OBSERVATIONS.csv --field FIELD --output NEW_DIRECTORY --time-scale NUMBER --time-offset NUMBER --value-scale NUMBER --value-offset NUMBER --time-unit LABEL --value-unit LABEL --role calibration|validation|unspecified --provenance LABEL [--endpoint-time-tolerance NUMBER]\nCSV header: time,value or time,value,stddev. Transform solver time/value into observation units with scale*x+offset. Optional tolerance snaps nearby outside observations to a solver endpoint; default zero. No extrapolation. Research use only.";
 
 #[derive(Clone, Copy)]
 pub(super) struct Observation {
@@ -75,6 +75,16 @@ pub(super) fn calculate(
     observations: &[Observation],
     transform: Transform,
 ) -> Result<Value> {
+    calculate_with_endpoint_tolerance(plot, field, observations, transform, 0.0)
+}
+
+fn calculate_with_endpoint_tolerance(
+    plot: &PlotData,
+    field: &str,
+    observations: &[Observation],
+    transform: Transform,
+    tolerance: f64,
+) -> Result<Value> {
     let values = &plot
         .fields
         .iter()
@@ -92,21 +102,36 @@ pub(super) fn calculate(
     if times.iter().any(|x| !x.is_finite()) || times.windows(2).any(|w| w[1] <= w[0]) {
         return Err("time transform overflows or collapses the solver grid".into());
     }
+    let last = times.len() - 1;
+    if !tolerance.is_finite()
+        || tolerance < 0.0
+        || tolerance > 0.5 * (times[1] - times[0]).min(times[last] - times[last - 1])
+    {
+        return Err("invalid endpoint time tolerance".into());
+    }
     let mut pairs = Vec::with_capacity(observations.len());
     let mut max_abs = 0.0_f64;
     let mut errors = Vec::with_capacity(observations.len());
     let mut normalized = Vec::new();
+    let mut snapped_count = 0;
+    let mut max_snap = 0.0_f64;
     for obs in observations {
-        if obs.time < times[0] || obs.time > times[times.len() - 1] {
+        let evaluation_time = obs.time.clamp(times[0], times[last]);
+        let snap = (evaluation_time - obs.time).abs();
+        if snap > tolerance {
             return Err("observation is outside the transformed solver time range".into());
         }
-        let upper = times.partition_point(|t| *t < obs.time);
-        let raw = if upper == 0 || times[upper] == obs.time {
+        if snap > 0.0 {
+            snapped_count += 1;
+            max_snap = max_snap.max(snap);
+        }
+        let upper = times.partition_point(|t| *t < evaluation_time);
+        let raw = if upper == 0 || times[upper] == evaluation_time {
             values[upper]
         } else {
             let lower = upper - 1;
             let denominator = times[upper] - times[lower];
-            let alpha = (obs.time - times[lower]) / denominator;
+            let alpha = (evaluation_time - times[lower]) / denominator;
             if !denominator.is_finite() || !alpha.is_finite() || !(0.0..=1.0).contains(&alpha) {
                 return Err("invalid interpolation interval".into());
             }
@@ -126,7 +151,7 @@ pub(super) fn calculate(
         }
         max_abs = max_abs.max(residual.abs());
         errors.push(residual);
-        pairs.push(json!({"time":obs.time,"observed":obs.value,"prediction":prediction,"residual":residual,"stddev":obs.stddev,"standardized_residual":z}));
+        pairs.push(json!({"time":obs.time,"evaluation_time":evaluation_time,"observed":obs.value,"prediction":prediction,"residual":residual,"stddev":obs.stddev,"standardized_residual":z}));
     }
     let (bias, mae, rmse) = scaled_metrics(&errors, max_abs)?;
     let normalized_rmse = if normalized.is_empty() {
@@ -136,7 +161,7 @@ pub(super) fn calculate(
         Some(scaled_metrics(&normalized, scale)?.2)
     };
     Ok(
-        json!({"sample_count":pairs.len(),"bias":bias,"mean_absolute_error":mae,"root_mean_square_error":rmse,"max_absolute_error":max_abs,"standardized_rmse":normalized_rmse,"pairs":pairs}),
+        json!({"sample_count":pairs.len(),"endpoint_snap_count":snapped_count,"maximum_endpoint_snap":max_snap,"bias":bias,"mean_absolute_error":mae,"root_mean_square_error":rmse,"max_absolute_error":max_abs,"standardized_rmse":normalized_rmse,"pairs":pairs}),
     )
 }
 
@@ -194,7 +219,11 @@ pub fn run(args: &[OsString]) -> Result<()> {
         "--role",
         "--provenance",
     ];
-    if options.len() != keys.len() || !keys.iter().all(|key| options.contains_key(key)) {
+    if !keys.iter().all(|key| options.contains_key(key))
+        || options
+            .keys()
+            .any(|key| !keys.contains(key) && *key != "--endpoint-time-tolerance")
+    {
         return Err(HELP.into());
     }
     let text = |key: &str| -> Result<&str> {
@@ -231,8 +260,14 @@ pub fn run(args: &[OsString]) -> Result<()> {
     let data = bounded_file(Path::new(options["--data"]), MAX_INPUT)?;
     let observations = parse_data(&data)?;
     let run = compare::read_run(Path::new(options["--run"]))?;
-    let stats = calculate(&run.plot, field, &observations, transform)?;
-    let report = json!({"schema":"heart-observation-comparison-v1","scope":"research only; no clinical or physiological validation","role_asserted":role,"observation_provenance_asserted":provenance,"observation_sha256":digest(&data),"run_receipt_sha256":run.receipt_hash,"run_case_sha256":run.receipt["case_sha256"],"run_output_sha256":run.receipt["result"]["csv_sha256"],"solver_sha256":run.receipt["solver_sha256"],"field":field,"solver_units":"unverified","time_unit_asserted":time_unit,"value_unit_asserted":value_unit,"transform_solver_to_observation":{"time_scale":transform.time_scale,"time_offset":transform.time_offset,"value_scale":transform.value_scale,"value_offset":transform.value_offset},"interpolation":"piecewise linear; no extrapolation","residual_convention":"prediction minus observation","result":stats});
+    let tolerance = if options.contains_key("--endpoint-time-tolerance") {
+        number("--endpoint-time-tolerance")?
+    } else {
+        0.0
+    };
+    let stats =
+        calculate_with_endpoint_tolerance(&run.plot, field, &observations, transform, tolerance)?;
+    let report = json!({"schema":"heart-observation-comparison-v1","scope":"research only; no clinical or physiological validation","role_asserted":role,"observation_provenance_asserted":provenance,"observation_sha256":digest(&data),"run_receipt_sha256":run.receipt_hash,"run_case_sha256":run.receipt["case_sha256"],"run_output_sha256":run.receipt["result"]["csv_sha256"],"solver_sha256":run.receipt["solver_sha256"],"field":field,"solver_units":"unverified","time_unit_asserted":time_unit,"value_unit_asserted":value_unit,"transform_solver_to_observation":{"time_scale":transform.time_scale,"time_offset":transform.time_offset,"value_scale":transform.value_scale,"value_offset":transform.value_offset},"endpoint_time_tolerance":tolerance,"interpolation":"piecewise linear; no extrapolation; outside observations within the declared tolerance evaluate at the nearest endpoint","residual_convention":"prediction minus observation","result":stats});
     let directory = Path::new(options["--output"]);
     private_dir(directory)?;
     private_file(&directory.join("observations.csv"))?.write_all(&data)?;
@@ -262,6 +297,50 @@ mod tests {
             assert!(parse_data(input.as_bytes()).is_err(), "{input:?}");
         }
         assert!(parse_data(b"time,value\r\n1,2\r\n2,3\r\n").is_ok());
+    }
+
+    #[test]
+    fn endpoint_snap_is_explicit_bounded_and_reported() {
+        let plot = PlotData {
+            times: vec![0.0, 1.0],
+            fields: vec![PlotField {
+                name: "p".into(),
+                values: vec![2.0, 4.0],
+            }],
+        };
+        let transform = Transform {
+            time_scale: 1.0,
+            time_offset: 0.0,
+            value_scale: 1.0,
+            value_offset: 0.0,
+        };
+        let outside = [
+            Observation {
+                time: -1e-13,
+                value: 1.0,
+                stddev: None,
+            },
+            Observation {
+                time: 1.0 + 1e-13,
+                value: 5.0,
+                stddev: None,
+            },
+        ];
+        assert!(calculate(&plot, "p", &outside, transform).is_err());
+        let report =
+            calculate_with_endpoint_tolerance(&plot, "p", &outside, transform, 1e-12).unwrap();
+        assert_eq!(report["endpoint_snap_count"], 2);
+        assert!(report["maximum_endpoint_snap"].as_f64().unwrap() <= 1e-12);
+        assert_eq!(report["pairs"][0]["evaluation_time"], 0.0);
+        assert_eq!(report["pairs"][1]["evaluation_time"], 1.0);
+        assert_eq!(report["pairs"][0]["prediction"], 2.0);
+        assert_eq!(report["pairs"][1]["prediction"], 4.0);
+        assert!(calculate_with_endpoint_tolerance(&plot, "p", &outside, transform, 1e-14).is_err());
+        assert!(calculate_with_endpoint_tolerance(&plot, "p", &outside, transform, -1.0).is_err());
+        assert!(calculate_with_endpoint_tolerance(&plot, "p", &outside, transform, 0.51).is_err());
+        assert!(
+            calculate_with_endpoint_tolerance(&plot, "p", &outside, transform, f64::NAN).is_err()
+        );
     }
 
     #[test]

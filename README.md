@@ -16,6 +16,8 @@ A [published mouse pressure–volume pilot](docs/colebank-mouse-reference.md) ru
 
 A [human 4D-flow MRI-derived pilot](docs/human-4d-flow-circulation.md) uses published processed valve flow as a boundary for the existing 0D solver and compares its output to ascending-aortic flow from the same acquisition. This is a single, simplified research case; raw MRI, image-to-model generation and independent clinical validation remain unavailable.
 
+A [fixed ten-case follow-up](docs/human-flow-cohort.md) completed six subjects after a documented endpoint-rounding fix; four exceeded the pilot's inlet-discontinuity limit and were not simulated. The reported errors describe only those six same-acquisition research comparisons.
+
 The same [pilot notes](docs/human-4d-flow-circulation.md#candidate-for-image-to-flow-work) identify a separate research dataset with matched anatomy and phase-contrast images as a candidate for the next integration step. It has not yet been downloaded or tested, and its noncommercial terms limit reuse.
 
 A [limited FDA nozzle inlet comparison](docs/fda-nozzle-inlet-piv.md) exercises the voxel flow model against measured laboratory profiles. A [wall-mask control](docs/fda-nozzle-voxel-wall-diagnostic.md) identifies rasterization sensitivity, but the non-monotonic grid result remains unresolved; this idealized periodic inlet tube is not a full nozzle or clinical validation.

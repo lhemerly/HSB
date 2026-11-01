@@ -12,7 +12,7 @@ The measured waveform includes samples at both 0 and T and its endpoints differ.
 
 ## Run locally
 
-Install/build the [0D runner and a trusted svZeroDSolver](svzerod-cli.md) first. Python 3 from the standard library is needed only to extract this pinned MATLAB file; the simulation runner is Rust and invokes the existing native solver. The preparation script accepts only the exact published file identified above. Download the linked file separately, review its applicable usage terms, and place it at a local path. Its input and outputs are subject-level research data: keep them in a private directory and do not commit them. The following requires new output directories and uses `/tmp` for illustration; use encrypted private storage if your policy requires it.
+Install/build the [0D runner and a trusted svZeroDSolver](svzerod-cli.md) first. Python 3 from the standard library is needed only to extract the MATLAB file; the simulation runner is Rust and invokes the existing native solver. By default the preparation script accepts only the exact published P1 file identified above. For another compatible file, supply its expected SHA-256 using `--source-sha256` and its provenance using `--source-url`; the URL is a caller assertion, not independently verified. Download the linked file separately, review its applicable usage terms, and place it at a local path. Its input and outputs are subject-level research data: keep them in a private directory and do not commit them. The following requires new output directories and uses `/tmp` for illustration; use encrypted private storage if your policy requires it.
 
 ```sh
 SOURCE=/path/to/inputdata_avatarmodel_P1.mat

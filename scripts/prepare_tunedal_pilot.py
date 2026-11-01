@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare one pinned, public processed-MRI research case; not a general MAT reader."""
+"""Prepare a hash-identified published processed-MRI research case; not a general MAT reader."""
 import argparse
 import csv
 import hashlib
@@ -63,7 +63,10 @@ def read_structs(raw):
         if len(names) != len(parts) - 5 or len(set(names)) != len(names):
             raise ValueError('invalid struct fields')
         fields = {}
+        required = {'data': {'AV', 'AC', 'time', 'SBP', 'DBP'}, 'paramdata': {'T', 'AV_Flow', 'Caa'}}
         for field_name, (matrix_kind, matrix) in zip(names, parts[5:]):
+            if field_name not in required.get(name, set()):
+                continue
             if matrix_kind != 14:
                 raise ValueError('expected field matrix')
             child = list(elements(matrix))
@@ -86,10 +89,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path, help='new private output directory')
+    parser.add_argument('--source-sha256', help='expected SHA-256; default is the original P1 file')
+    parser.add_argument('--source-url', help='caller-asserted source URL, recorded in the receipt')
     args = parser.parse_args()
+    if (args.source_sha256 is None) != (args.source_url is None):
+        raise ValueError('source SHA-256 and URL must be supplied together')
+    if args.source_sha256 is None:
+        args.source_sha256, args.source_url = SHA256, SOURCE
+    if len(args.source_sha256) != 64 or any(c not in '0123456789abcdef' for c in args.source_sha256):
+        raise ValueError('expected lowercase hexadecimal SHA-256')
     raw = args.source.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != SHA256:
-        raise ValueError('source SHA-256 differs from pinned published file')
+    if hashlib.sha256(raw).hexdigest() != args.source_sha256:
+        raise ValueError('source SHA-256 differs from expected file')
     structs = read_structs(raw)
     data, params = structs['data'], structs['paramdata']
     def scalar(fields, name):
@@ -110,7 +121,7 @@ def main():
     period = scalar(params, 'T')
     if t != t_out or abs(t[0]) > 1e-12 or abs(t[-1] - period) > 1e-10:
         raise ValueError('waveform time does not span the declared cycle')
-    if data['time'][1] != t or params['AV_Flow'][1] != inlet:
+    if data['time'][0] != (1, 40) or params['AV_Flow'][0] != (1, 40) or data['time'][1] != t or params['AV_Flow'][1] != inlet:
         raise ValueError('source waveform consistency check failed')
     sbp, dbp = scalar(data, 'SBP'), scalar(data, 'DBP')
     caa = scalar(params, 'Caa')
@@ -126,7 +137,7 @@ def main():
         'simulation_parameters': {'number_of_cardiac_cycles': 10, 'number_of_time_pts_per_cardiac_cycle': 801, 'output_all_cycles': True, 'absolute_tolerance': 1e-9, 'output_variable_based': True},
         'vessels': [{'boundary_conditions': {'inlet': 'INFLOW', 'outlet': 'OUT'}, 'vessel_id': 0, 'vessel_length': 1.0, 'vessel_name': 'branch0_seg0', 'zero_d_element_type': 'BloodVessel', 'zero_d_element_values': {'R_poiseuille': .01, 'C': caa}}]}
     config = {'schema': 'heart-0d-inlet-setup-v2', 'boundary_name': 'INFLOW', 'periodicity': 'repeat', 'time_case_units_per_data_unit': 1.0, 'time_offset_case_units': 0.0, 'flow_case_units_per_data_unit': 1.0, 'flow_offset_case_units': 0.0, 'endpoint_tolerance_case_units': 15.0, 'data_time_unit': 's', 'data_flow_unit': 'mL/s', 'case_time_unit': 's', 'case_flow_unit': 'mL/s', 'provenance': 'Published processed 4D-flow MRI valve waveform; retrospective endpoints differ; research only', 'solver_rho_infty': 0.0}
-    receipt = {'source': SOURCE, 'source_sha256': SHA256, 'samples': 40, 'period_s': period, 'comparison_time_offset_s': -9 * period, 'endpoint_difference_ml_per_s': inlet[-1] - inlet[0], 'note': 'Same acquisition for inlet and comparison. Assumptions are not clinically validated.'}
+    receipt = {'source': args.source_url, 'source_sha256': args.source_sha256, 'samples': 40, 'period_s': period, 'comparison_time_offset_s': -9 * period, 'endpoint_difference_ml_per_s': inlet[-1] - inlet[0], 'note': 'Source URL is caller-asserted; same acquisition for inlet and comparison. Assumptions are not clinically validated.'}
     os.mkdir(args.output, 0o700)
     os.chmod(args.output, 0o700)
     def write(name, contents):
