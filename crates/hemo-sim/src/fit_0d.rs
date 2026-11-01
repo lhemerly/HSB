@@ -76,7 +76,7 @@ fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd]) --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd]) [--inlet INLET_DIR] --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -98,8 +98,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("duplicate option".into());
         }
     }
-    let direct = opts.len() == 4 && opts.contains_key("--case");
-    let prepared = (opts.len() == 5 || (opts.len() == 6 && opts.contains_key("--labelmap")))
+    let inlet_count = usize::from(opts.contains_key("--inlet"));
+    let direct = opts.len() == 4 + inlet_count && opts.contains_key("--case");
+    let prepared = (opts.len() == 5 + inlet_count
+        || (opts.len() == 6 + inlet_count && opts.contains_key("--labelmap")))
         && opts.contains_key("--prepared")
         && opts.contains_key("--segmentation");
     if !(direct || prepared)
@@ -120,10 +122,17 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     } else {
         None
     };
-    let source = match &prepared_input {
+    let base_source = match &prepared_input {
         Some(input) => input.case.clone(),
         None => bounded_file(Path::new(opts["--case"]), MAX_INPUT)?,
     };
+    let inlet_input = opts
+        .get("--inlet")
+        .map(|dir| inlet_0d::InletInput::load(Path::new(dir), &base_source))
+        .transpose()?;
+    let source = inlet_input
+        .as_ref()
+        .map_or_else(|| base_source.clone(), |input| input.case.clone());
     let data_files: Vec<Vec<u8>> = data_paths
         .iter()
         .map(|path| bounded_file(Path::new(path), MAX_INPUT))
@@ -261,6 +270,15 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 .as_ref()
                 .is_some_and(|p| p.pointer == input.pointer);
         Some(input.persist(&output, varied)?)
+    } else {
+        None
+    };
+    let inlet_provenance = if let Some(input) = &inlet_input {
+        let mut pointers = vec![cfg.pointer.as_str()];
+        if let Some(second) = &cfg.second_parameter {
+            pointers.push(second.pointer.as_str());
+        }
+        Some(input.persist(&output, &pointers, &data_files)?)
     } else {
         None
     };
@@ -420,6 +438,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     if let Some(provenance) = prepared_provenance {
         summary["prepared_input_provenance"] = provenance;
+    }
+    if let Some(provenance) = inlet_provenance {
+        summary["inlet_input_provenance"] = provenance;
     }
     write_json(&output.join("fit.json.partial"), &summary)?;
     fs::rename(output.join("fit.json.partial"), output.join("fit.json"))?;

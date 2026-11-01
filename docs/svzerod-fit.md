@@ -2,7 +2,7 @@
 
 `hemo-sim fit-0d` runs a **trusted, separately supplied svZeroDSolver executable** for each value in a caller-specified finite grid, compares one output field with a local observation CSV, and records every candidate and its score. The runner is Rust; Python is not required for fitting. This is an experimental research tool, not patient calibration or a clinical decision system.
 
-For a case derived from a seeded DICOM segmentation, the [linked imaging-to-fit input](imaging-to-multifield-fit.md) verifies and retains its preparation records.
+For a case derived from an imaging segmentation, the [linked imaging-to-fit input](imaging-to-multifield-fit.md) verifies and retains its preparation records. A [supplied 0D inlet waveform](svzerod-inlet.md) can also be linked into the fit.
 
 ## Configure and run
 

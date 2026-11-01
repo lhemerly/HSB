@@ -1,0 +1,15 @@
+{
+  "schema": "heart-0d-inlet-setup-v1",
+  "boundary_name": "INFLOW",
+  "periodicity": "repeat",
+  "time_case_units_per_data_unit": 0.001,
+  "time_offset_case_units": 0.0,
+  "flow_case_units_per_data_unit": 1.0,
+  "flow_offset_case_units": 0.0,
+  "endpoint_tolerance_case_units": 0.0,
+  "data_time_unit": "synthetic milliseconds",
+  "data_flow_unit": "synthetic mL/s",
+  "case_time_unit": "source numerical time units",
+  "case_flow_unit": "source numerical flow units",
+  "provenance": "invented waveform; conversion to case units is an unverified assertion"
+}

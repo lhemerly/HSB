@@ -21,6 +21,8 @@ The output's `input-provenance` directory contains snapshots of the two reports 
 
 A second [synthetic labelmap-to-fit check](labelmap-to-multifield-fit-plan.md) uses an independently written NRRD, though the label data still came from the same synthetic mask.
 
+An optional [supplied 0D inlet waveform](svzerod-inlet.md) can be linked after the prepared vessel case; the fitter checks its source, conversion and case bytes before running. The synthetic combined workflow retains a failed first-cycle flow gate.
+
 ## Synthetic demonstration
 
 A complete example is specified in [the integration protocol](imaging-to-multifield-fit-plan.md). It runs synthetic DICOM segmentation, a three-section vessel approximation, two-field fitting of the RCR boundary resistances using the established solver, and separate synthetic holdout comparisons. On the local run the analytic generator used the same prepared resistance and idealized RCR model; the source case's numerical unit conversion was arbitrary. This shows the connection and provenance checks working, not patient-specific calibration or medical validity.
