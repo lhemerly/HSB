@@ -13,7 +13,7 @@ from compare_svmultiphysics_lv import compare, load, native_build_context, p1_ja
 from vtk_inline_reference import InlineVtk
 
 
-def native_residuals(raw, steps, interval):
+def native_residuals(raw, steps, interval, maximum_iterations=10):
     number = r'([+\-0-9.eE]+)'
     pattern = re.compile(r'^\s*ST\s+(\d+)-(\d+)(s?)\s+'+number+r'\s+[\[!]\s*-?\d+\s+'+number+r'\s+'+number+r'\s+'+number+r'[\]!]\s+([\[!])\s+\d+\s+-?\d+\s+[-0-9]+[\]!]\s*$')
     rows = {}
@@ -26,7 +26,7 @@ def native_residuals(raw, steps, interval):
         step, iteration = int(m[1]), int(m[2])
         ratios = [float(m[5]), float(m[6])]
         assert all(math.isfinite(r) and r >= 0 for r in ratios) and m[8] == '['
-        assert 1 <= step <= steps and 1 <= iteration <= 10
+        assert 1 <= step <= steps and 1 <= iteration <= maximum_iterations
         entries = rows.setdefault(step, [])
         assert iteration == len(entries)+1 and not any(x[2] for x in entries)
         entries.append((iteration, min(ratios), bool(m[3])))

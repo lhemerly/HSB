@@ -127,8 +127,9 @@ Python and Node are development checks only.
 
 - Resolve initial linear warnings and investigate the effective coupling solve
   before asserting robustness on larger or longer cases.
-- Extend through accepted time-step/spatial refinement and integrated volume
-  balance, then full filling/ejection cycles with justified circuit parameters.
+- Extend the separate finite-pressure filling checks through accepted temporal
+  and spatial refinement, then full filling/ejection cycles with justified
+  circuit parameters. One-second filling now has scoped integrated volume checks.
 - Add active/anisotropic tissue, valves and electrical coupling using established
   solver capabilities and their own reproduced references.
 - Map reviewed anatomy, boundaries and measurements into the native path and
@@ -137,3 +138,5 @@ Python and Node are development checks only.
 The failed prescribed-inflation [temporal studies](lv-inflation.md) remain
 failed. This separate startup regression does not resolve them or establish
 medical reliability.
+
+The separate [finite-pressure filling command](lv-filling.md) now runs one second with pressure/resistance controls, all-step interface and integrated volume checks. It uses a different source/resistance case; the original stiff-circuit warnings remain unresolved, and filling temporal acceptance still fails velocity reduction.

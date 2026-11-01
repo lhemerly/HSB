@@ -1,0 +1,126 @@
+{
+  "implementation_sha256": "3490177de1db43b7f73f0d2577fa3df812445f325f2693930a6d9220399618b6",
+  "plan": {
+    "acceptance": "original eight reference gates/time/positive Jacobian and final nonlinear residuals; no linear warnings",
+    "allowed_changes": [
+      "shared-library location",
+      "Krylov_space_dimension"
+    ],
+    "baseline_receipt_sha256": "fecbc57aa540d17402fc4d4265e7bb2d8da4317fbe867cbac05a015b094cc8c0",
+    "krylov_dimensions": [
+      100,
+      200
+    ],
+    "library_sha256": "27f6588c8953117ec1bcc5c3c389c66bb6bdf3f0e11f5c6b1c89da4cea0a99b3",
+    "schema": "heart-lv-coupled-krylov-control-v1",
+    "scope": "fixed three-step native solver configuration control, not general physical validation",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51"
+  },
+  "results": [
+    {
+      "elapsed_s": 44.65878220502054,
+      "exit_code": 0,
+      "krylov_dimension": 100,
+      "nonlinear_steps": {
+        "final_relative_residuals": [
+          1.303e-11,
+          8.037e-11,
+          1.046e-10
+        ],
+        "initial_iteration_linear_warnings": 3,
+        "scope": "final nonlinear residuals only; first-iteration linear failures preserved, not accepted as accurate solves",
+        "steps": 3
+      },
+      "reference": {
+        "fields": {
+          "Cauchy_stress": {
+            "absolute_and_relative_tolerance": 0.0001,
+            "components": 3708,
+            "failed_components": 0,
+            "max_absolute_error": 6.728441803716123e-09,
+            "rms_absolute_error": 5.182764734037916e-10
+          },
+          "Def_grad": {
+            "absolute_and_relative_tolerance": 1e-10,
+            "components": 5562,
+            "failed_components": 0,
+            "max_absolute_error": 5.964534964021662e-14,
+            "rms_absolute_error": 4.022207959099888e-15
+          },
+          "Displacement": {
+            "absolute_and_relative_tolerance": 1e-10,
+            "components": 1854,
+            "failed_components": 0,
+            "max_absolute_error": 9.178042440632916e-16,
+            "rms_absolute_error": 1.0352041204827197e-16
+          },
+          "Jacobian": {
+            "absolute_and_relative_tolerance": 1e-10,
+            "components": 618,
+            "failed_components": 0,
+            "max_absolute_error": 6.8833827526759706e-15,
+            "rms_absolute_error": 7.757176039872162e-16
+          },
+          "Strain": {
+            "absolute_and_relative_tolerance": 1e-10,
+            "components": 3708,
+            "failed_components": 0,
+            "max_absolute_error": 2.5387569650703323e-14,
+            "rms_absolute_error": 2.333487630249719e-15
+          },
+          "Stress": {
+            "absolute_and_relative_tolerance": 0.0001,
+            "components": 3708,
+            "failed_components": 0,
+            "max_absolute_error": 6.727702839270933e-09,
+            "rms_absolute_error": 5.181689100626988e-10
+          },
+          "Velocity": {
+            "absolute_and_relative_tolerance": 1e-07,
+            "components": 1854,
+            "failed_components": 0,
+            "max_absolute_error": 5.875244735165097e-12,
+            "rms_absolute_error": 6.074295820420918e-13
+          },
+          "VonMises_stress": {
+            "absolute_and_relative_tolerance": 0.001,
+            "components": 618,
+            "failed_components": 0,
+            "max_absolute_error": 2.7630733256955864e-09,
+            "rms_absolute_error": 3.1140674022305697e-10
+          }
+        },
+        "native_output_sha256": "8b2bb8691d5d0fda623a8d67c34ff2dc7a2fded9fa29d399111ffef885a58784",
+        "p1_jacobian": {
+          "maximum": 1.0010262748420784,
+          "minimum": 0.9993514704653824,
+          "positive": true
+        },
+        "passed": true,
+        "reference_sha256": "3f7d1f326990e28a5561fdd71e1c4cdac04b4047943ea6e86d44fbb55e5ba6b6",
+        "scope": "unchanged eight upstream final-field gates on one three-step coupled startup",
+        "time_metadata": {
+          "absolute_tolerance": 0,
+          "expected_s": 0.03,
+          "observed_s": 0.03,
+          "passed": true,
+          "relative_tolerance": 1e-12,
+          "status": "checked"
+        }
+      },
+      "solver_log_sha256": "81d68d7a6070c45e1f813b05260d55b44ff90e250bf3f60e67e336271c989844",
+      "solver_xml_sha256": "1f5815434af6dac54a97eab66027b4c39de1a43f6f6f8118acf85e259b2b8e0b",
+      "status": "failed"
+    },
+    {
+      "elapsed_s": 90.20412775501609,
+      "error": "",
+      "exit_code": -9,
+      "krylov_dimension": 200,
+      "solver_log_sha256": "25acdc62eb6a070902d0deb5c5f68813760baa5edd95e70986df2f93379a6805",
+      "solver_xml_sha256": "ebfc09be70c2106519c368cebfb2fbe54f4d6b53565933adbfd779ee44f08f2d",
+      "status": "failed"
+    }
+  ],
+  "scope": "Configuration controls on the original stiff three-step case; dimension100 preserves three warnings, dimension200 was killed after90.2s. Neither fixes the original warnings. Separate finite-pressure filling uses changed circuit parameters, not a changed numerical tolerance or solver source."
+}

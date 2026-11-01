@@ -71,6 +71,9 @@ pub(super) fn inflate_lv(args: &[OsString]) -> Result<()> {
 pub(super) fn couple_lv(args: &[OsString]) -> Result<()> {
     run_pinned(args, Kind::Coupled)
 }
+pub(super) fn fill_lv(args: &[OsString]) -> Result<()> {
+    run_pinned(args, Kind::Filling)
+}
 
 #[derive(PartialEq, Eq)]
 enum Kind {
@@ -78,6 +81,7 @@ enum Kind {
     Lv,
     Inflation,
     Coupled,
+    Filling,
 }
 
 fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
@@ -99,9 +103,12 @@ fn retain_inputs(parent: &Path, inputs: &[(String, Vec<u8>)]) -> Result<()> {
 fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     let lv = kind != Kind::Pipe;
     let full = kind == Kind::Inflation;
-    let coupled = kind == Kind::Coupled;
+    let filling = kind == Kind::Filling;
+    let coupled = kind == Kind::Coupled || filling;
     let changed = full || coupled;
-    let command_name = if coupled {
+    let command_name = if filling {
+        "fill-lv"
+    } else if coupled {
         "couple-lv"
     } else if full {
         "inflate-lv"
@@ -110,7 +117,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "run-3d-pipe"
     };
-    let description = if coupled {
+    let description = if filling {
+        "one-second finite-pressure passive LV filling"
+    } else if coupled {
         "three-step native passive LV / svZeroDSolver coupling"
     } else if full {
         "one-second idealized passive LV inflation"
@@ -135,7 +144,11 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 "Experiment options: [--time-step 0.01|0.005|0.0025|0.00125] [--end-pressure-pa 250..2000] [--young-modulus-pa 5000..20000]. Defaults: 0.01 s, 1000 Pa, E=10000 Pa. Fixed one-second ramp on pinned idealized geometry. Original and effective inputs retained; twenty frames. Nonlinear step residuals checked; physical accuracy and temporal convergence require a separate audit."
             );
         }
-        if coupled {
+        if filling {
+            println!(
+                "Required: --zero-d-library LIBSVZERO_INTERFACE.so. Optional: --zero-d-build-record BUILD.json, --time-step 0.01|0.005|0.0025, --source-pressure-pa 500..2000, --resistance-pa-s-m3 1e7..5e7. Defaults: 0.01 s, 1000 Pa, 2e7 Pa·s/m³. Chosen synthetic parameters, not patient values. Fixed one-second duration and 0.1-second source ramp. All native steps retained; twenty displayed frames. Strict final nonlinear residuals and no linear warnings required. Independent physical acceptance requires a separate audit."
+            );
+        } else if coupled {
             println!(
                 "Required: --zero-d-library LIBSVZERO_INTERFACE.so. Optional: --zero-d-build-record BUILD.json. Runs the pinned 0.03-second LV/resistor coupling regression. Only the shared-library location changes. Retains original/effective inputs, circuit pressure/flow in SI, three deformation frames and all native warnings. No cardiac cycle or general coupling accuracy acceptance."
             );
@@ -175,6 +188,13 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         ]
         .contains(key)
             || (full && experiment_options.contains(key))
+            || (filling
+                && [
+                    "--time-step",
+                    "--source-pressure-pa",
+                    "--resistance-pa-s-m3",
+                ]
+                .contains(key))
             || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key)))
     }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
@@ -193,6 +213,11 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     };
     let inflation = if full {
         Some(super::lv_inflation::Parameters::parse(&opts)?)
+    } else {
+        None
+    };
+    let filling_parameters = if filling {
+        Some(super::lv_coupling::FillingParameters::parse(&opts)?)
     } else {
         None
     };
@@ -235,6 +260,9 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if let Some(library) = &zero_d {
         inputs = library.effective_inputs(&originals)?;
     }
+    if let Some(p) = filling_parameters {
+        inputs = p.effective_inputs(&inputs)?;
+    }
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
     let output = output.canonicalize()?;
@@ -249,7 +277,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         private_dir(&original_dir)?;
         retain_inputs(&original_dir, &originals)?;
     }
-    let mut receipt = json!({"schema":if coupled{"heart-svmultiphysics-lv-coupled-v1"}else if full{"heart-svmultiphysics-lv-inflation-v1"}else if lv{"heart-svmultiphysics-lv-cli-v1"}else{"heart-svmultiphysics-pipe-cli-v1"},"status":"running","scope":format!("{description}; no Heart or clinical validation"),"benchmark_acceptance":if full{"not_applicable_modified_inputs"}else{"not_evaluated"},"units":if lv{"upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"}else{"unverified"},"case_revision":manifest["commit"],"case_manifest_sha256":digest(manifest_bytes),"solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
+    let mut receipt = json!({"schema":if filling{"heart-svmultiphysics-lv-filling-v1"}else if coupled{"heart-svmultiphysics-lv-coupled-v1"}else if full{"heart-svmultiphysics-lv-inflation-v1"}else if lv{"heart-svmultiphysics-lv-cli-v1"}else{"heart-svmultiphysics-pipe-cli-v1"},"status":"running","scope":format!("{description}; no Heart or clinical validation"),"benchmark_acceptance":if full || filling{"not_applicable_modified_inputs"}else{"not_evaluated"},"units":if lv{"upstream CGS input; output coordinates/displacement in original mesh metres; explicit output_units retained"}else{"unverified"},"case_revision":manifest["commit"],"case_manifest_sha256":digest(manifest_bytes),"solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"runtime_relocation":["OPAL_PREFIX","PMIX_PREFIX","PRTE_PREFIX"],"launch":"direct singleton MPI process; one rank","limits":{"wall_seconds":WALL_SECS,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"limitations":"Executable and inputs are hashed; dynamic library identities and executable source revision are not established. Process completion does not certify output physics or benchmark agreement."});
     if let Some(p) = inflation {
         receipt["experiment"] = serde_json::to_value(p)?;
         receipt["duration_s"] = json!(1.0);
@@ -272,6 +300,10 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 .collect::<Vec<_>>()
         );
         receipt["duration_s"] = json!(0.03);
+    }
+    if let Some(p) = filling_parameters {
+        receipt["duration_s"] = json!(1.0);
+        receipt["experiment"] = serde_json::to_value(p)?;
     }
     if let Some(context) = source_build {
         receipt["source_build"] = context;
@@ -362,6 +394,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         }
         let end_step = inflation
             .map(|p| p.steps())
+            .or_else(|| filling_parameters.map(|p| p.steps()))
             .unwrap_or(if coupled { 3 } else { 5 });
         let result_file = format!("case/1-procs/result_{end_step:03}.vtu");
         let result = bounded_file(&output.join(&result_file), MAX_OUTPUT)?;
@@ -374,15 +407,18 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
             let log = bounded_file(&output.join("solver.log"), MAX_OUTPUT)?;
             receipt["native_residual_gate"] = super::lv_inflation::log_summary_policy(
                 std::str::from_utf8(&log)?,
-                3,
+                filling_parameters.map(|p| p.steps()).unwrap_or(3),
                 1,
                 20,
-                true,
+                !filling,
             )?;
-            let circuit = super::lv_coupling::write_circuit(&output)?;
+            let circuit = super::lv_coupling::write_circuit(&output, filling_parameters)?;
             receipt["circuit"] = circuit.clone();
-            receipt["presentation"] =
-                super::svmp_lv_view::write_coupled(&output, &case_dir, &solver_hash, &circuit)?;
+            receipt["presentation"] = if let Some(p) = filling_parameters {
+                super::svmp_lv_view::write_filling(&output, &case_dir, &solver_hash, &circuit, p)?
+            } else {
+                super::svmp_lv_view::write_coupled(&output, &case_dir, &solver_hash, &circuit)?
+            };
         } else if lv {
             receipt["presentation"] =
                 super::svmp_lv_view::write(&output, &case_dir, &solver_hash, inflation.as_ref())?;

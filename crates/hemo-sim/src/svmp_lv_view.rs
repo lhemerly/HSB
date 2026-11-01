@@ -27,7 +27,7 @@ pub(super) fn write(
     solver_hash: &str,
     inflation: Option<&super::lv_inflation::Parameters>,
 ) -> Result<Value> {
-    write_profile(output, case, solver_hash, inflation, None)
+    write_profile(output, case, solver_hash, inflation, None, None)
 }
 
 pub(super) fn write_coupled(
@@ -36,7 +36,17 @@ pub(super) fn write_coupled(
     solver_hash: &str,
     circuit: &Value,
 ) -> Result<Value> {
-    write_profile(output, case, solver_hash, None, Some(circuit))
+    write_profile(output, case, solver_hash, None, Some(circuit), None)
+}
+
+pub(super) fn write_filling(
+    output: &Path,
+    case: &Path,
+    solver_hash: &str,
+    circuit: &Value,
+    p: super::lv_coupling::FillingParameters,
+) -> Result<Value> {
+    write_profile(output, case, solver_hash, None, Some(circuit), Some(p))
 }
 
 fn write_profile(
@@ -45,6 +55,7 @@ fn write_profile(
     solver_hash: &str,
     inflation: Option<&super::lv_inflation::Parameters>,
     circuit: Option<&Value>,
+    filling: Option<super::lv_coupling::FillingParameters>,
 ) -> Result<Value> {
     let original = bounded_file(&case.join("mesh/mesh-complete.mesh.vtu"), MAX_INPUT)?;
     let admitted = decode(&original, &[])?.into_si(
@@ -63,9 +74,13 @@ fn write_profile(
     let mut artifacts = Vec::new();
     let steps = inflation
         .map(|p| p.saved_steps())
+        .or_else(|| filling.map(|p| p.saved_steps()))
         .unwrap_or_else(|| (1..=if circuit.is_some() { 3 } else { 5 }).collect());
     let end_step = *steps.last().ok_or("empty LV frame schedule")?;
-    let dt = inflation.map(|p| p.time_step_s).unwrap_or(0.01);
+    let dt = inflation
+        .map(|p| p.time_step_s)
+        .or_else(|| filling.map(|p| p.time_step_s))
+        .unwrap_or(0.01);
     let pressure = inflation.map(|p| p.end_pressure_pa).unwrap_or(1000.0);
     let modulus = inflation.map(|p| p.young_modulus_pa).unwrap_or(10000.0);
     for step in steps {
@@ -127,14 +142,16 @@ fn write_profile(
         frames.push(frame);
         artifacts.push(json!({"file":relative,"sha256":digest(&raw),"bytes":raw.len()}));
     }
-    let scope = if circuit.is_some() {
+    let scope = if filling.is_some() {
+        "One-second passive filling through a finite-resistance circuit on idealized LV geometry. Source pressure and resistance are chosen synthetic research parameters. Inspect independent refinement and volume-balance audits. Full cardiac cycles, active tissue, patient-specific and medical use are unvalidated."
+    } else if circuit.is_some() {
         "Three native coupled steps cover 0.03 seconds on idealized LV geometry with a pressure source and resistor. Native initial-iteration linear warnings are retained. This is a startup regression; full cycles, coupling convergence and medical use are unvalidated."
     } else if inflation.is_some() {
         "One-second pressure ramp on idealized LV geometry. Modified-duration/material/load experiment; temporal convergence is currently unaccepted; inspect the separate refinement report. Cardiac cycles, anatomy and medical use are unvalidated."
     } else {
         "Five startup steps cover 0.05 seconds on idealized geometry. Full inflation, a cardiac cycle and medical use are unvalidated. Reference-field acceptance is a separate audit."
     };
-    let data = json!({"schema":"heart-svmultiphysics-lv-view-v1","scenario":if circuit.is_some(){"native_circuit_coupling"}else if inflation.is_some(){"one_second_inflation"}else{"reference_startup"},"description":scope,"time_step_s":dt,"positions_m":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"frames":frames,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"solver_sha256":solver_hash,"circuit":circuit,"material":{"young_modulus_pa":modulus,"poisson_ratio":0.483333,"density_kg_m3":1000,"type":"isotropic NeoHookean with ST91 dilational penalty"},"scope":scope});
+    let data = json!({"schema":"heart-svmultiphysics-lv-view-v1","scenario":if filling.is_some(){"finite_pressure_filling"}else if circuit.is_some(){"native_circuit_coupling"}else if inflation.is_some(){"one_second_inflation"}else{"reference_startup"},"description":scope,"time_step_s":dt,"positions_m":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"frames":frames,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"solver_sha256":solver_hash,"circuit":circuit,"experiment":filling,"material":{"young_modulus_pa":modulus,"poisson_ratio":0.483333,"density_kg_m3":1000,"type":"isotropic NeoHookean with ST91 dilational penalty"},"scope":scope});
     write_json(&output.join("deformation.json"), &data)?;
     let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
     let circuit_html = if let Some(c) = circuit {
@@ -145,6 +162,13 @@ fn write_profile(
             .as_array()
             .ok_or("missing native circuit samples")?
         {
+            if filling.is_some_and(|p| {
+                sample["step"]
+                    .as_u64()
+                    .is_some_and(|s| !(s as usize).is_multiple_of(p.steps() / 20))
+            }) {
+                continue;
+            }
             table.push_str(&format!(
                 "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 sample["state_time_s"],
@@ -153,7 +177,11 @@ fn write_profile(
                 sample["lv_flow_m3_s"]
             ));
         }
-        table.push_str("</tbody></table><p>The native writer labels advanced states one step early. The raw table is preserved; displayed step-end times add 0.01 seconds, following the pinned source.</p><p><a href=\"circuit.json\">Circuit states in SI</a> · <a href=\"case/1-procs/svZeroD_data\">Raw native circuit table</a> · <a href=\"case/svzerod_3Dcoupling.json\">Circuit input</a></p><p class=\"note\">Initial-iteration linear-solver warnings occurred in the observed upstream regression. Inspect the solver log. Final nonlinear residual and reference-field checks are separate from general coupling accuracy.</p></section>");
+        table.push_str("</tbody></table><p>The native writer labels advanced states one step early. The raw table is preserved; displayed step-end times add the declared time step, following the pinned source. All states are retained; longer experiments display twenty samples here.</p><p><a href=\"circuit.json\">Circuit states in SI</a> · <a href=\"case/1-procs/svZeroD_data\">Raw native circuit table</a> · <a href=\"case/svzerod_3Dcoupling.json\">Circuit input</a></p><p class=\"note\">Initial-iteration linear-solver warnings occurred in the observed upstream regression. Inspect the solver log. Final nonlinear residual and reference-field checks are separate from general coupling accuracy.</p></section>");
+        if filling.is_some() {
+            table=table.replace("This synthetic source uses a large upstream pressure to approximate prescribed flow.","A prescribed pressure source and finite resistance drive passive filling; these parameters are chosen research values.");
+            table=table.replace("Initial-iteration linear-solver warnings occurred in the observed upstream regression. Inspect the solver log. Final nonlinear residual and reference-field checks are separate from general coupling accuracy.","Finite-pressure filling requires final nonlinear residuals below the unchanged tolerance and no native linear warnings. Refinement and volume-balance acceptance require independent audits.");
+        }
         table
     } else {
         String::new()
@@ -161,7 +189,7 @@ fn write_profile(
     let html = include_str!("lv.html")
         .replace("__HEART_LV_DATA__", &encoded)
         .replace("__HEART_LV_CIRCUIT__",&circuit_html)
-        .replace("__HEART_LV_TITLE__",if circuit.is_some(){"Passive LV / circulation coupling"}else{"Passive left-ventricle inflation"})
+        .replace("__HEART_LV_TITLE__",if filling.is_some(){"Passive LV filling"}else if circuit.is_some(){"Passive LV / circulation coupling"}else{"Passive left-ventricle inflation"})
         .replace("__HEART_LV_SUBTITLE__",if circuit.is_some(){"Native svMultiPhysics + svZeroDSolver · fixed base · endocardial follower pressure from the circuit."}else{"Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure."})
         .replace("__HEART_LV_TIME_NOTE__",if circuit.is_some(){"Frame time is the input step end; displayed pressure comes from the printed circuit state."}else{"Frame times and pressures are scheduled values from the pinned input."})
         .replace(
