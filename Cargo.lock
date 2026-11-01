@@ -2157,6 +2157,7 @@ dependencies = [
  "base64 0.22.1",
  "dicom-object",
  "dicom-pixeldata",
+ "flate2",
  "hemo-core",
  "hemo-geom",
  "hemo-io",

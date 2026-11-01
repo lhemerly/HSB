@@ -28,11 +28,11 @@ struct Config {
     max_selected_voxels: usize,
 }
 
-fn sha(bytes: &[u8]) -> String {
+pub(super) fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-fn source_digest(instances: &[Zeroizing<Vec<u8>>]) -> String {
+pub(super) fn source_digest(instances: &[Zeroizing<Vec<u8>>]) -> String {
     let mut hashes: Vec<_> = instances
         .iter()
         .map(|v| Sha256::digest(v.as_slice()))
@@ -47,7 +47,7 @@ fn source_digest(instances: &[Zeroizing<Vec<u8>>]) -> String {
     format!("{:x}", h.finalize())
 }
 
-fn mask_nrrd(geometry: &GridGeometry, values: &[u8]) -> io::Result<Vec<u8>> {
+pub(super) fn mask_nrrd(geometry: &GridGeometry, values: &[u8]) -> io::Result<Vec<u8>> {
     let dims = geometry.dimensions();
     if values.len() != geometry.voxel_count() {
         return Err(io::Error::new(
@@ -70,7 +70,7 @@ fn mask_nrrd(geometry: &GridGeometry, values: &[u8]) -> io::Result<Vec<u8>> {
     Ok(data)
 }
 
-fn create_private_dir(path: &Path) -> io::Result<()> {
+pub(super) fn create_private_dir(path: &Path) -> io::Result<()> {
     let mut dir = fs::DirBuilder::new();
     #[cfg(unix)]
     {

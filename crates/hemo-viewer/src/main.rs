@@ -14,7 +14,7 @@ fn usage() -> ! {
 }
 
 fn help() -> &'static str {
-    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --demo-labelmap --output NEW_LABEL.nrrd\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer list-labels --help\n  hemo-viewer import-labelmap --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
 }
 
 #[derive(Clone, Copy)]
@@ -29,6 +29,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if first == "segment" {
         return segment::run(&args.collect::<Vec<_>>());
     }
+    if first == "import-labelmap" {
+        return labelmap::run(&args.collect::<Vec<_>>());
+    }
+    if first == "list-labels" {
+        return labelmap::list(&args.collect::<Vec<_>>());
+    }
     if first == "--help" || first == "-h" {
         if args.next().is_some() {
             usage();
@@ -41,6 +47,32 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             usage();
         }
         println!("hemo-viewer {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if first == "--demo-labelmap" {
+        if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+            usage();
+        }
+        let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
+        if args.next().is_some() {
+            usage();
+        }
+        let images = hemo_viewer::demo::demo_images();
+        let slices: Vec<_> = images.iter().map(Vec::as_slice).collect();
+        let volume = NativeDicomParser.parse_series(&slices, Limits::default())?;
+        let mask = Zeroizing::new(
+            volume
+                .voxels()
+                .iter()
+                .map(|v| u8::from(*v == 250.0))
+                .collect::<Vec<_>>(),
+        );
+        let data = Zeroizing::new(segment::mask_nrrd(volume.scalar_grid()?.geometry(), &mask)?);
+        write_new(&output, &data)?;
+        eprintln!(
+            "Saved {}. This labelmap contains synthetic data only. Research use only.",
+            output.display()
+        );
         return Ok(());
     }
     if first == "--demo" {
@@ -260,6 +292,7 @@ fn main() {
     }
 }
 mod discover;
+mod labelmap;
 mod segment;
 
 #[cfg(test)]

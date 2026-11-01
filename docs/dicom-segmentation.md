@@ -41,6 +41,8 @@ Successful output contains:
 
 The output directory and files are owner-only on Unix; other operating systems use their normal permission defaults. Outputs are not de-identified and may contain sensitive geometry or linkable hashes. This is not an approved identifiable-patient-data workflow. Existing output directories are not overwritten. If a write fails after directory creation, a partial directory may remain; do not treat it as a completed result.
 
+If a segmentation has already been created in another tool, the separate [labelmap import workflow](dicom-labelmap.md) checks its full grid against the DICOM before extracting a surface. It does not resample or validate the segmentation.
+
 ## Evidence and limitations
 
 On the synthetic DICOM ellipsoid, an independent voxel calculation matched all mask values, and tests matched the physical mask and surface coordinates on a regularly tilted stack. The synthetic mask selected 4,184 voxels and produced an 11,304-triangle surface. Three sections of that surface were used to prepare and run a native svZeroDSolver case for 2,001 samples; the pressure-drop equation's maximum residual was `3.38e-12` in the case's unverified numerical units. Hashes link the surface to preparation and the prepared case to the run. These are numerical pipeline checks, not evidence of anatomical or clinical accuracy.
