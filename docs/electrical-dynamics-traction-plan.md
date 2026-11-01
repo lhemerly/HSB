@@ -47,3 +47,5 @@ python3 scripts/audit_electrical_dynamics_demo.py examples/electrical/br77-slab-
 ```
 
 To compare loaded and unloaded runs, make a copy of `br77-dynamic-mechanics.json` with `steps = 100` and `save_every_steps = 1`, run it on the same electrical input in a new directory, then call `python3 scripts/compare_electrical_dynamics_load.py UNLOADED_RUN /tmp/traction-allframes-run`. The audit and comparison scripts require NumPy where imported; the runner does not.
+
+The independent energy audit requires NumPy with at least a 63-bit `longdouble` mantissa for its extended-precision strain-energy reconstruction. The Rust simulation runner has no NumPy dependency.

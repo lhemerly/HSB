@@ -14,7 +14,7 @@ fn usage() -> ! {
 }
 
 fn help() -> &'static str {
-    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --demo-labelmap --output NEW_LABEL.nrrd\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer list-labels --help\n  hemo-viewer import-labelmap --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --demo-labelmap --output NEW_LABEL.nrrd\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer list-labels --help\n  hemo-viewer import-labelmap --help\n  hemo-viewer mesh-mask --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
 }
 
 #[derive(Clone, Copy)]
@@ -31,6 +31,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if first == "import-labelmap" {
         return labelmap::run(&args.collect::<Vec<_>>());
+    }
+    if first == "mesh-mask" {
+        return mask_mesh::run(&args.collect::<Vec<_>>());
     }
     if first == "list-labels" {
         return labelmap::list(&args.collect::<Vec<_>>());
@@ -293,6 +296,7 @@ fn main() {
 }
 mod discover;
 mod labelmap;
+mod mask_mesh;
 mod segment;
 
 #[cfg(test)]

@@ -57,3 +57,5 @@ python3 scripts/audit_electrical_dynamics_energy.py examples/electrical/br77-sla
 ```
 
 The `loaded-solid-run` in the comparison is the **0D-driven** mechanics output from the referenced instructions, not the fabricated direct-input example. The audit requires Python 3 and NumPy; the runner is Rust. No real patient data were used in this study.
+
+The independent energy audit requires NumPy with at least a 63-bit `longdouble` mantissa for its extended-precision strain-energy reconstruction. The Rust simulation runner has no NumPy dependency.

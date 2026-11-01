@@ -18,10 +18,10 @@ const MAX_ROI: usize = 2_000_000;
 const GEOMETRY_TOLERANCE_M: f64 = 1e-5;
 const HELP: &str = "Usage:\n  hemo-viewer import-labelmap --input DICOM_DIRECTORY --series CODE --labelmap LABEL.nrrd --label POSITIVE_INTEGER --labelmap-scale-to-m NUMBER --output NEW_DIRECTORY\n  hemo-viewer import-labelmap --demo --labelmap LABEL.nrrd --label POSITIVE_INTEGER --labelmap-scale-to-m NUMBER --output NEW_DIRECTORY\nImports one scalar label from a 3D NRRD whose complete grid matches the DICOM. Research use only.";
 
-struct Labelmap {
-    dims: [usize; 3],
-    origin_m: [f64; 3],
-    axes_m: [[f64; 3]; 3],
+pub(super) struct Labelmap {
+    pub(super) dims: [usize; 3],
+    pub(super) origin_m: [f64; 3],
+    pub(super) axes_m: [[f64; 3]; 3],
     data: Zeroizing<Vec<u8>>,
     width: usize,
     signed: bool,
@@ -245,7 +245,7 @@ fn parse(
 }
 
 impl Labelmap {
-    fn value(&self, i: usize) -> i64 {
+    pub(super) fn value(&self, i: usize) -> i64 {
         let p = &self.data[i * self.width..(i + 1) * self.width];
         match (self.width, self.signed, self.little) {
             (1, false, _) => i64::from(p[0]),
@@ -263,9 +263,9 @@ impl Labelmap {
     }
 }
 
-type EncodedLabelmap = (Zeroizing<Vec<u8>>, Labelmap);
+pub(super) type EncodedLabelmap = (Zeroizing<Vec<u8>>, Labelmap);
 
-fn read_map(
+pub(super) fn read_map(
     path: &Path,
     scale: f64,
     limits: Limits,

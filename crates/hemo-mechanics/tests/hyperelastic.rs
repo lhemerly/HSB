@@ -37,6 +37,43 @@ fn mul(a: [[f64; 3]; 3], b: [[f64; 3]; 3]) -> [[f64; 3]; 3] {
 }
 
 #[test]
+fn tiny_shear_retains_its_analytical_energy() {
+    let mat = material();
+    let mu = mat.young_modulus_pa / (2.0 * (1.0 + mat.poisson_ratio));
+    for shear in [1e-10_f64, 1e-8, 1e-5, 0.000999999, 0.001000001] {
+        let response =
+            material_response(mat, [[1.0, shear, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]).unwrap();
+        close(
+            response.energy_density_j_m3,
+            0.5 * mu * shear * shear,
+            2e-9,
+            0.0,
+        );
+        close(response.first_piola_pa[0][1], mu * shear, 1e-12, 0.0);
+    }
+}
+
+#[test]
+fn tiny_uniform_dilation_retains_volumetric_energy() {
+    let mat = material();
+    let bulk = mat.young_modulus_pa / (3.0 * (1.0 - 2.0 * mat.poisson_ratio));
+    let stretch = 1.0_f64 + 1e-6;
+    let h = stretch - 1.0;
+    let delta_j = 3.0 * h + 3.0 * h * h + h * h * h;
+    let expected = bulk * delta_j * delta_j * (0.5 - delta_j / 3.0 + delta_j * delta_j / 4.0);
+    let response = material_response(
+        mat,
+        [
+            [stretch, 0.0, 0.0],
+            [0.0, stretch, 0.0],
+            [0.0, 0.0, stretch],
+        ],
+    )
+    .unwrap();
+    close(response.energy_density_j_m3, expected, 1e-8, 1e-18);
+}
+
+#[test]
 fn stress_is_energy_gradient_and_tangent_is_stress_derivative() {
     for f in [
         [[1.2, 0.15, -0.05], [0.02, 0.9, 0.12], [0.03, -0.04, 1.1]],

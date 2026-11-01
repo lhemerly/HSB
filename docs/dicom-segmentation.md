@@ -60,3 +60,5 @@ python3 scripts/validate_seeded_mask.py /private/path/volume.nrrd \
 ```
 
 The earlier [synthetic CT refinement study](ct-to-1d-phantom-plan.md) retains a failed predeclared segmentation-area refinement gate. This feature does not resolve that failure. External-tool segmentation and inspection, robust anatomy-specific segmentation, centerline identification and registration, patient measurements, uncertainty and validation all remain open.
+
+A bounded [mask-to-volume research converter](mask-to-volume-cli.md) can turn the saved binary mask into a staircase tetrahedral volume. Coarsening changes geometry; it does not establish anatomical or clinical validity.

@@ -33,3 +33,5 @@ The new owner-only directory on Unix contains the supplied `config.json`, `trace
 ## Remaining evidence
 
 The current environment does not have the CEPS/OpenCARP and MPI/PETSc dependencies needed for the proposed independent comparison. The [CEPS candidate](ceps-br77-comparison.md) documents the mapping and unexecuted comparison package. Its configuration and stimulus mapping have not been verified by a CEPS run. Independent electrophysiology-solver agreement, human-relevant ionic models, realistic tissue fibers, patient data, electromechanical feedback, convergence on relevant anatomies and application-specific clinical validation remain open.
+
+A separate [mask-to-volume converter](mask-to-volume-cli.md) can provide a bounded staircase tetrahedral mesh from the viewer's segmentation output. Its synthetic image-to-electrical demonstration does not establish anatomical or physiological accuracy.

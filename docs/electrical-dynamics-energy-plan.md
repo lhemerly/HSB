@@ -25,3 +25,5 @@ python3 scripts/audit_electrical_dynamics_energy.py \
 ```
 
 For the negative control, set both energy acceptance values to zero in another copy and require the runner to fail without creating its output directory. These scripts require Python and NumPy; the simulation runner is Rust.
+
+The independent energy audit requires NumPy with at least a 63-bit `longdouble` mantissa for its extended-precision strain-energy reconstruction. The Rust simulation runner has no NumPy dependency.

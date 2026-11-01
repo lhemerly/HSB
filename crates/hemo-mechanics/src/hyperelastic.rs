@@ -148,13 +148,28 @@ fn terms(material: Material, f: Matrix3<f64>, minimum_jacobian: f64) -> Result<T
 }
 
 fn response(t: &Terms) -> Result<MaterialResponse> {
-    let iso = t.isochoric_scale * t.invariant - 3.0;
+    // Near the reference configuration, subtracting 3 from the isochoric
+    // invariant loses the small positive strain energy. Expand det(I + H)
+    // and use expm1/log1p so the leading terms are evaluated before the
+    // cancellation. The material law, stress and tangent are unchanged.
+    let h = t.f - Matrix3::identity();
+    let small = h.iter().all(|value| value.abs() < 1e-3);
+    let (iso, volume_change) = if small {
+        let trace = h.trace();
+        let trace_h_squared = (h * h).trace();
+        let delta_j = trace + 0.5 * (trace * trace - trace_h_squared) + h.determinant();
+        let delta_i = 2.0 * trace + contraction(&h, &h);
+        let delta_scale = (-2.0 / 3.0 * delta_j.ln_1p()).exp_m1();
+        (3.0 * delta_scale + (1.0 + delta_scale) * delta_i, delta_j)
+    } else {
+        (t.isochoric_scale * t.invariant - 3.0, t.jacobian - 1.0)
+    };
     if !iso.is_finite()
         || iso < -64.0 * f64::EPSILON * (t.isochoric_scale * t.invariant).abs().max(3.0)
     {
         return Err(Error::Numerical("hyperelastic isochoric energy"));
     }
-    let energy = 0.5 * t.mu * iso.max(0.0) + t.bulk * miehe_volume_energy(t.jacobian - 1.0);
+    let energy = 0.5 * t.mu * iso.max(0.0) + t.bulk * miehe_volume_energy(volume_change);
     let stress = t.mu * t.isochoric_scale * (t.f - t.inverse_transpose * (t.invariant / 3.0))
         + t.bulk * (t.jacobian - 1.0) * t.inverse_transpose;
     if !energy.is_finite() || energy < 0.0 || !finite(&stress) {

@@ -13,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
+if np.finfo(np.longdouble).nmant < 63:
+    raise SystemExit('this audit requires an extended-precision NumPy longdouble')
+
 if len(sys.argv) not in (4, 5) or not __debug__:
     raise SystemExit('usage: audit_electrical_dynamics_energy.py SOURCE ELECTRICAL RUN [PRESSURE_SOURCE] (without -O)')
 source, electrical, run = map(Path, sys.argv[1:4])
@@ -55,6 +58,14 @@ B = np.transpose(x[cells[:, 1:]] - x[cells[:, 0, None]], (0, 2, 1))
 inv = np.linalg.inv(B)
 vol = np.abs(np.linalg.det(B)) / 6
 grad = np.concatenate((-inv.sum(axis=1)[:, None, :], inv), axis=1)
+# Independently assemble the energy in extended precision. The ordinary
+# double-precision stress calculation below remains a separate force check.
+ld = np.longdouble
+xl = x.astype(ld)
+Bl = np.transpose(xl[cells[:, 1:]] - xl[cells[:, 0, None]], (0, 2, 1))
+det_bl = np.einsum('ni,ni->n', Bl[:, :, 0], np.cross(Bl[:, :, 1], Bl[:, :, 2]))
+invl = np.stack((np.cross(Bl[:, :, 1], Bl[:, :, 2]), np.cross(Bl[:, :, 2], Bl[:, :, 0]), np.cross(Bl[:, :, 0], Bl[:, :, 1])), axis=1) / det_bl[:, None, None]
+voll = np.abs(det_bl) / 6
 mass = np.zeros(len(x))
 for j in range(4):
     np.add.at(mass, cells[:, j], cfg['density_kg_m3'] * vol / 4)
@@ -207,8 +218,12 @@ for step, (frame, entry) in enumerate(zip(frames, series)):
     assert residual <= 2e-12, (step, residual)
     max_force_error = max(max_force_error, residual)
     kinetic = 0.5 * np.sum(mass[:, None] * v * v)
-    # Miehe volumetric term uses log1p to minimize cancellation near J=1.
-    strain = np.sum(vol * (0.5 * mu * np.maximum(J ** (-2 / 3) * invariant - 3, 0) + bulk * ((J - 1) - np.log1p(J - 1))))
+    ul = u.astype(ld)
+    Fl = np.eye(3, dtype=ld) + np.einsum('nij,njk->nik', np.transpose(ul[cells[:, 1:]] - ul[cells[:, 0, None]], (0, 2, 1)), invl)
+    Jl = np.einsum('ni,ni->n', Fl[:, 0, :], np.cross(Fl[:, 1, :], Fl[:, 2, :]))
+    Il = (Fl * Fl).sum(axis=(1, 2))
+    assert np.isfinite(Jl).all() and (Jl > 0).all()
+    strain = np.sum(voll * (ld('.5') * ld(mu) * np.maximum(np.exp(-ld(2) / 3 * np.log(Jl)) * Il - 3, 0) + ld(bulk) * ((Jl - 1) - np.log1p(Jl - 1))))
     energy = kinetic + strain
     if step == 0:
         first_energy = energy
@@ -241,6 +256,7 @@ logged_residual = sum(float(row['energy_residual_j']) for row in diagnostics)
 independent_residual = last_energy - first_energy - total_work - total_external_work
 assert close(independent_residual, logged_residual, 4e-20, 1e-7), (independent_residual, logged_residual)
 print('frames:', len(frames), 'independent max free residual N:', max_force_error)
+print('NumPy longdouble decimal precision:', np.finfo(np.longdouble).precision)
 print('max kinetic, passive strain, active-work, external-work absolute differences J:', max_kinetic_error, max_strain_error, max_work_error, max_external_work_error)
 print('reassembled final energy J:', last_energy, 'total active work J:', total_work, 'total external work J:', total_external_work)
 print('reassembled cumulative residual J:', independent_residual, 'logged residual J:', logged_residual)

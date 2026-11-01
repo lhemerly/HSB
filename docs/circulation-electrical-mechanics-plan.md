@@ -18,3 +18,5 @@ python3 scripts/audit_electrical_dynamics_energy.py examples/electrical/br77-sla
 ```
 
 For the unloaded control, copy `br77-dynamic-mechanics.json`, set `steps` to `100` and `save_every_steps` to `1`, run the same electrical input without a traction or 0D run, and use `python3 scripts/compare_electrical_dynamics_load.py UNLOADED_RUN LOADED_RUN`. The scripts require Python 3 and NumPy where imported; the simulation runner is Rust. The example's time and pressure transformations were chosen only to exercise the software and have no established physical meaning.
+
+The independent energy audit requires NumPy with at least a 63-bit `longdouble` mantissa for its extended-precision strain-energy reconstruction. The Rust simulation runner has no NumPy dependency.

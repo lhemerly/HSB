@@ -21,3 +21,5 @@ python3 scripts/audit_pressure_sensitivity.py examples/electrical/synthetic-pres
 ```
 
 The runner and report command are Rust; the independent energy audit requires Python and NumPy, and the report audit uses the Python standard library.
+
+The independent energy audit requires NumPy with at least a 63-bit `longdouble` mantissa for its extended-precision strain-energy reconstruction. The Rust simulation runner has no NumPy dependency.

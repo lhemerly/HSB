@@ -1,0 +1,34 @@
+{
+  "schema": "heart-br77-mesh-run-v1",
+  "mesh_scale_to_m": 1.0,
+  "mesh_units_asserted": "metres, synthetic DICOM demo voxel-block ellipsoid",
+  "fiber": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "longitudinal_diffusion_m2_s": 0.000115,
+  "transverse_diffusion_m2_s": 1.5e-05,
+  "time_step_ms": 0.0005,
+  "steps": 40000,
+  "sample_every_steps": 200,
+  "pulse_steps": 2000,
+  "stimulus_ua_mm2": 0.5,
+  "stimulus_box_min_m": [
+    0,
+    0,
+    0
+  ],
+  "stimulus_box_max_m": [
+    0.04,
+    0.04,
+    0.04
+  ],
+  "activation_threshold_mv": -40.0,
+  "probe_nodes": [
+    0,
+    410,
+    819
+  ],
+  "provenance": "synthetic DICOM demo mask mesh; all-volume stimulus, not patient tissue"
+}
