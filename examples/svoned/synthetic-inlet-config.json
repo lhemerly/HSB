@@ -1,0 +1,14 @@
+{
+  "schema": "heart-1d-inlet-setup-v1",
+  "periodicity": "repeat",
+  "time_case_units_per_data_unit": 0.001,
+  "time_offset_case_units": 0.0,
+  "flow_case_units_per_data_unit": 1.0,
+  "flow_offset_case_units": 0.0,
+  "endpoint_tolerance_case_units": 0.0,
+  "data_time_unit": "milliseconds",
+  "data_flow_unit": "mL/s",
+  "case_time_unit": "seconds",
+  "case_flow_unit": "cm3/s",
+  "provenance": "Synthetic waveform for the cgs bifurcation example; not a patient measurement"
+}

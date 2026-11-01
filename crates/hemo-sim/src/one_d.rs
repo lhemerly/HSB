@@ -144,6 +144,10 @@ fn field(
     }
     Ok((rows, hash))
 }
+pub(super) fn timing(raw: &[u8]) -> Result<(f64, usize)> {
+    let case = case(raw)?;
+    Ok((case.step, (case.samples - 1) * case.stride))
+}
 pub(super) fn sampling(raw: &[u8], segment: &str) -> Result<(f64, usize, usize, usize)> {
     let case = case(raw)?;
     let selected = case

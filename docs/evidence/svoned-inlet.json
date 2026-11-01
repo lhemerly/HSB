@@ -1,0 +1,27 @@
+{
+  "audit_mutation": "One altered positive-time raw inlet-flow value was rejected.",
+  "comparison_rmse_including_initial": 4.472136318104907,
+  "initial_flow": 0.0,
+  "initial_waveform_flow": 10.0,
+  "limitations": "Synthetic boundary data used in the same case; periodicity and units asserted; not independent patient or clinical validation.",
+  "max_inlet_flow_error_cm3_s": 2.0073942508247455e-12,
+  "saved_inlet_samples_checked": 200,
+  "scope": "synthetic prescribed boundary; not independent physiological or clinical validation",
+  "sha256": {
+    "audit": "c56373c30a76cd83326605e49ae3822c4131a060014857d14666e408b248fba6",
+    "comparison": "9fe459a5daeaaa28629aa92e66a4497a7e4ff6276c9b4c48c2f461e5679b1cae",
+    "config": "45ce7c06e8d65994974761f8439011c889ca5bf2bf094640d3d1b4dcd3d83298",
+    "native_inlet_flow": "c368529167a266bcb75fec71accd5f1b5735bd68205b85e23480fb7ed59f82a7",
+    "preparation_receipt": "771ff42b5866aa359ae156bac259bda1623c5baf5e6828cf41be0f8a23e0ab45",
+    "prepared_case": "104f4c6c6614c5fde29a1da9766ca4d0efaded5925534fb79ec114b2d32976c0",
+    "run_csv": "d5dd52e994d94fde0326ee4469d6eb969fb046078c38ac113dcb0e2c86569ee3",
+    "run_log": "1a905144b26f358aa2c0d2a5daa41b06b0eaafab99cb0f7cd5e9ad8ac1f31225",
+    "run_receipt": "4f420d311d5c72640da52f74975be96805962b3f93bb63ad78e8e46770636bdc",
+    "runner": "490fac4525ec56ca0e970d3f328583170dc176d8c6632af75de14a33af5d0497",
+    "solver": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "source_case": "1474ef28a4932b2d243b150bb0411d264bc365447747c7406a27028fb6029048",
+    "waveform": "08d894b8df9839749ffb369a3a580b1a3ae579c9ffa97d07829e7a664bb8424b"
+  },
+  "status": "passed",
+  "svoned_source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8"
+}
