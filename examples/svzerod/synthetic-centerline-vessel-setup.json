@@ -1,0 +1,27 @@
+{
+  "schema": "heart-vessel-setup-v2",
+  "surface_format": "stl",
+  "surface_scale_to_m": 0.001,
+  "section_tolerance_m": 1e-10,
+  "viscosity_pa_s": 0.004,
+  "resistance_case_units_per_si": 1e-06,
+  "vessel_index": 0,
+  "area_relative_range": 0.1,
+  "anatomy_provenance": "synthetic 32-sided tube",
+  "coordinate_frame": "synthetic millimetre coordinates",
+  "acquisition_phase": "synthetic; no acquisition",
+  "resistance_units": "arbitrary synthetic R-RCR numerical units",
+  "centerline_points_m": [
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0.04
+    ]
+  ],
+  "maximum_segment_length_m": 0.0100000001
+}

@@ -1,4 +1,4 @@
-//! Explicit single-section vessel approximation for an existing 0D case.
+//! Explicit section-based vessel approximation for an existing 0D case.
 use super::*;
 use hemo_geom::{
     HalfEdgeMesh, Point3, Vector3,
@@ -7,7 +7,7 @@ use hemo_geom::{
 use hemo_io::{BufferMeshParser, GeometryUnits, Limits, MeshFormat, MeshParser, ParseOptions};
 use std::ffi::OsString;
 
-const HELP: &str = "Usage: hemo-sim prepare-vessel --surface SURFACE --config SETUP.json --case CASE.json --output NEW_DIRECTORY\nMeasures a caller-selected surface section and replaces one existing BloodVessel R_poiseuille using a circular-tube approximation. Explicit scale, geometry, viscosity, units and provenance are required in SETUP.json. Research use only.";
+const HELP: &str = "Usage: hemo-sim prepare-vessel --surface SURFACE --config SETUP.json --case CASE.json --output NEW_DIRECTORY\nMeasures explicitly selected surface sections and replaces one existing BloodVessel R_poiseuille using a circular-tube approximation. Explicit scale, geometry, viscosity, units and provenance are required in SETUP.json. Research use only.";
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -15,10 +15,12 @@ struct Setup {
     schema: String,
     surface_format: String,
     surface_scale_to_m: f64,
-    plane_origin_m: [f64; 3],
-    plane_normal: [f64; 3],
+    plane_origin_m: Option<[f64; 3]>,
+    plane_normal: Option<[f64; 3]>,
     section_tolerance_m: f64,
-    vessel_length_m: f64,
+    vessel_length_m: Option<f64>,
+    centerline_points_m: Option<Vec<[f64; 3]>>,
+    maximum_segment_length_m: Option<f64>,
     viscosity_pa_s: f64,
     resistance_case_units_per_si: f64,
     vessel_index: usize,
@@ -30,8 +32,10 @@ struct Setup {
 }
 
 fn validate_setup(s: &Setup) -> Result<MeshFormat> {
-    if s.schema != "heart-vessel-setup-v1" {
-        return Err("unknown vessel setup schema".into());
+    match s.schema.as_str() {
+        "heart-vessel-setup-v1" if s.plane_origin_m.is_some() && s.plane_normal.is_some() && s.vessel_length_m.is_some() && s.centerline_points_m.is_none() && s.maximum_segment_length_m.is_none() => {},
+        "heart-vessel-setup-v2" if s.plane_origin_m.is_none() && s.plane_normal.is_none() && s.vessel_length_m.is_none() && s.centerline_points_m.is_some() && s.maximum_segment_length_m.is_some() => {},
+        _ => return Err("setup schema requires either one explicit plane and length (v1) or a centerline and maximum segment length (v2)".into()),
     }
     let format = match s.surface_format.as_str() {
         "stl" => MeshFormat::Stl,
@@ -41,7 +45,6 @@ fn validate_setup(s: &Setup) -> Result<MeshFormat> {
     };
     for number in [
         s.surface_scale_to_m,
-        s.vessel_length_m,
         s.viscosity_pa_s,
         s.resistance_case_units_per_si,
     ] {
@@ -51,6 +54,13 @@ fn validate_setup(s: &Setup) -> Result<MeshFormat> {
                     .into(),
             );
         }
+    }
+    if s.vessel_length_m
+        .is_some_and(|n| !n.is_finite() || n <= 0.0)
+        || s.maximum_segment_length_m
+            .is_some_and(|n| !n.is_finite() || n <= 0.0)
+    {
+        return Err("lengths must be finite and positive".into());
     }
     if s.area_relative_range
         .is_some_and(|v| !v.is_finite() || !(0.0..1.0).contains(&v))
@@ -103,6 +113,72 @@ fn resistance(
     Ok((si, case))
 }
 
+struct Sample {
+    length_m: f64,
+    section: hemo_geom::cross_section::CrossSection,
+}
+
+fn sections(surface: &HalfEdgeMesh, setup: &Setup) -> Result<Vec<Sample>> {
+    let options = SectionOptions {
+        tolerance_m: setup.section_tolerance_m,
+        ..SectionOptions::default()
+    };
+    if let (Some(origin), Some(normal), Some(length)) = (
+        setup.plane_origin_m,
+        setup.plane_normal,
+        setup.vessel_length_m,
+    ) {
+        return Ok(vec![Sample {
+            length_m: length,
+            section: measure(
+                surface,
+                Point3::from(origin),
+                Vector3::from(normal),
+                options,
+            )?,
+        }]);
+    }
+    let points = setup
+        .centerline_points_m
+        .as_ref()
+        .ok_or("missing centerline")?;
+    let max_length = setup
+        .maximum_segment_length_m
+        .ok_or("missing maximum segment length")?;
+    if !(2..=129).contains(&points.len())
+        || points
+            .iter()
+            .flatten()
+            .any(|x| !x.is_finite() || x.abs() > 1e6)
+    {
+        return Err("centerline must have 2 to 129 finite points within coordinate limits".into());
+    }
+    let mut samples = Vec::new();
+    for pair in points.windows(2) {
+        let from = Point3::from(pair[0]);
+        let delta = Point3::from(pair[1]) - from;
+        let length = delta.norm();
+        if !length.is_finite() || length <= 1e-12 {
+            return Err("centerline has a repeated or too-short edge".into());
+        }
+        let needed = (length / max_length).ceil();
+        if !needed.is_finite() || needed > (128 - samples.len()) as f64 {
+            return Err("centerline section limit (128) exceeded".into());
+        }
+        let count = (needed as usize).max(1);
+        for i in 0..count {
+            let origin = from + delta * ((i as f64 + 0.5) / count as f64);
+            let section = measure(surface, origin, delta, options)
+                .map_err(|e| format!("section {} rejected: {e}", samples.len()))?;
+            samples.push(Sample {
+                length_m: length / count as f64,
+                section,
+            });
+        }
+    }
+    Ok(samples)
+}
+
 pub fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && args[0] == "--help" {
         println!("{HELP}");
@@ -142,55 +218,91 @@ pub fn run(args: &[OsString]) -> Result<()> {
         .map(|p| Point3::from(p.coords * setup.surface_scale_to_m))
         .collect();
     let surface_mesh = HalfEdgeMesh::new(parsed.with_vertices(vertices)?)?;
-    let section = measure(
-        &surface_mesh,
-        Point3::from(setup.plane_origin_m),
-        Vector3::from(setup.plane_normal),
-        SectionOptions {
-            tolerance_m: setup.section_tolerance_m,
-            ..SectionOptions::default()
-        },
-    )?;
-    let (r_si, r_case) = resistance(
-        section.area_m2,
-        setup.vessel_length_m,
-        setup.viscosity_pa_s,
-        setup.resistance_case_units_per_si,
-    )?;
+    let samples = sections(&surface_mesh, &setup)?;
+    let mut r_si = 0.0;
+    let mut total_length = 0.0;
+    for sample in &samples {
+        r_si += resistance(
+            sample.section.area_m2,
+            sample.length_m,
+            setup.viscosity_pa_s,
+            setup.resistance_case_units_per_si,
+        )?
+        .0;
+        total_length += sample.length_m;
+    }
+    let r_case = r_si * setup.resistance_case_units_per_si;
+    if !r_si.is_finite()
+        || r_si <= 0.0
+        || !r_case.is_finite()
+        || r_case <= 0.0
+        || !total_length.is_finite()
+    {
+        return Err("integrated resistance or length overflow".into());
+    }
     let mut range_cases = None;
     let sensitivity = match setup.area_relative_range {
         None => Value::Null,
         Some(range) => {
-            let lo_area = section.area_m2 * (1.0 - range);
-            let hi_area = section.area_m2 * (1.0 + range);
-            let (low_si, low_case) = resistance(
-                hi_area,
-                setup.vessel_length_m,
-                setup.viscosity_pa_s,
-                setup.resistance_case_units_per_si,
-            )?;
-            let (high_si, high_case) = resistance(
-                lo_area,
-                setup.vessel_length_m,
-                setup.viscosity_pa_s,
-                setup.resistance_case_units_per_si,
-            )?;
+            let (mut low_si, mut high_si) = (0.0, 0.0);
+            for sample in &samples {
+                low_si += resistance(
+                    sample.section.area_m2 * (1.0 + range),
+                    sample.length_m,
+                    setup.viscosity_pa_s,
+                    setup.resistance_case_units_per_si,
+                )?
+                .0;
+                high_si += resistance(
+                    sample.section.area_m2 * (1.0 - range),
+                    sample.length_m,
+                    setup.viscosity_pa_s,
+                    setup.resistance_case_units_per_si,
+                )?
+                .0;
+            }
+            let low_case = low_si * setup.resistance_case_units_per_si;
+            let high_case = high_si * setup.resistance_case_units_per_si;
+            if !low_si.is_finite()
+                || !high_si.is_finite()
+                || !low_case.is_finite()
+                || !high_case.is_finite()
+                || low_case <= 0.0
+                || high_case <= 0.0
+            {
+                return Err("area range resistance overflow".into());
+            }
             let (low_bytes, _) = edit_case(&source, &[format!("{pointer}={low_case:.17e}")])?;
             let (high_bytes, _) = edit_case(&source, &[format!("{pointer}={high_case:.17e}")])?;
-            let result = json!({"area_relative_range_asserted":range,"area_min_m2":lo_area,"area_max_m2":hi_area,"resistance_min_si":low_si,"resistance_max_si":high_si,"resistance_min_case_units":low_case,"resistance_max_case_units":high_case,"low_resistance_case_sha256":digest(&low_bytes),"high_resistance_case_sha256":digest(&high_bytes),"interpretation":"one-at-a-time assumed area range, not a confidence interval"});
+            let single_area = if setup.schema == "heart-vessel-setup-v1" {
+                Some(samples[0].section.area_m2)
+            } else {
+                None
+            };
+            let result = json!({"area_relative_range_asserted":range,"area_min_m2":single_area.map(|a|a*(1.0-range)),"area_max_m2":single_area.map(|a|a*(1.0+range)),"resistance_min_si":low_si,"resistance_max_si":high_si,"resistance_min_case_units":low_case,"resistance_max_case_units":high_case,"low_resistance_case_sha256":digest(&low_bytes),"high_resistance_case_sha256":digest(&high_bytes),"interpretation":"same assumed relative area change at every section, not a confidence interval"});
             range_cases = Some((low_bytes, high_bytes));
             result
         }
     };
     let (case, changes) = edit_case(&source, &[format!("{pointer}={r_case:.17e}")])?;
+    let section_data: Vec<Value> = samples.iter().map(|sample| {
+        let s = &sample.section;
+        json!({"origin_m":[s.origin_m.x,s.origin_m.y,s.origin_m.z],"unit_normal":[s.unit_normal.x,s.unit_normal.y,s.unit_normal.z],"length_m":sample.length_m,"area_m2":s.area_m2,"perimeter_m":s.perimeter_m,"equivalent_radius_m":s.equivalent_radius_m,"contour_count":s.contour_count,"selected_segments":s.selected_segments})
+    }).collect();
+    let single = if setup.schema == "heart-vessel-setup-v1" {
+        Some(&samples[0].section)
+    } else {
+        None
+    };
     let report = json!({
-        "schema":"heart-vessel-preparation-v1", "scope":"single uniform equivalent circular tube; research only; not patient or clinical validation",
+        "schema":if single.is_some() {"heart-vessel-preparation-v1"} else {"heart-vessel-preparation-v2"}, "scope":"series of locally uniform equivalent circular tubes; research only; not patient or clinical validation",
         "surface_sha256":digest(&surface),"setup_sha256":digest(&setup_bytes),"source_case_sha256":digest(&source),"prepared_case_sha256":digest(&case),
         "source_assertions":{"anatomy_provenance":setup.anatomy_provenance,"coordinate_frame":setup.coordinate_frame,"acquisition_phase":setup.acquisition_phase,"resistance_units":setup.resistance_units},
         "surface_format":setup.surface_format,"surface_scale_to_m":setup.surface_scale_to_m,
-        "plane_origin_m":setup.plane_origin_m,"plane_unit_normal":[section.unit_normal.x,section.unit_normal.y,section.unit_normal.z],"section_tolerance_m":setup.section_tolerance_m,
-        "section":{"area_m2":section.area_m2,"perimeter_m":section.perimeter_m,"equivalent_radius_m":section.equivalent_radius_m,"contour_count":section.contour_count,"selected_segments":section.selected_segments},
-        "assumptions":{"vessel_length_m":setup.vessel_length_m,"viscosity_pa_s":setup.viscosity_pa_s,"resistance_case_units_per_si":setup.resistance_case_units_per_si,"formula":"8*pi*viscosity*length/area^2"},
+        "plane_origin_m":setup.plane_origin_m,"plane_unit_normal":single.map(|s|[s.unit_normal.x,s.unit_normal.y,s.unit_normal.z]),"section_tolerance_m":setup.section_tolerance_m,
+        "section":single.map(|s|json!({"area_m2":s.area_m2,"perimeter_m":s.perimeter_m,"equivalent_radius_m":s.equivalent_radius_m,"contour_count":s.contour_count,"selected_segments":s.selected_segments})),
+        "sections":section_data,
+        "assumptions":{"vessel_length_m":total_length,"viscosity_pa_s":setup.viscosity_pa_s,"resistance_case_units_per_si":setup.resistance_case_units_per_si,"formula":"sum(8*pi*viscosity*segment_length/area^2)"},
         "resistance_si_pa_s_per_m3":r_si,"resistance_in_case_units":r_case,"changes":changes,"area_range_sensitivity":sensitivity
     });
     let directory = Path::new(options["--output"]);

@@ -7,11 +7,15 @@ use std::{
 };
 
 fn cylinder_stl(n: usize) -> String {
+    tapered_stl(n, 5.0, 5.0)
+}
+
+fn tapered_stl(n: usize, radius_first: f64, radius_last: f64) -> String {
     let mut vertices = Vec::new();
-    for z in [0.0, 40.0] {
+    for (z, radius) in [(0.0, radius_first), (40.0, radius_last)] {
         for i in 0..n {
             let t = TAU * i as f64 / n as f64;
-            vertices.push([5.0 * t.cos(), 5.0 * t.sin(), z]);
+            vertices.push([radius * t.cos(), radius * t.sin(), z]);
         }
     }
     let mut mesh = String::from("solid synthetic\n");
@@ -124,6 +128,100 @@ fn prepares_case_from_surface_and_rejects_ambiguous_setup() {
     assert!(!bad.exists());
     config["plane_origin_m"] = serde_json::json!([0, 0, 0.02]);
     config["area_relative_range"] = serde_json::json!(1.0);
+    fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(!run(&bad).status.success());
+    assert!(!bad.exists());
+}
+
+#[test]
+fn centerline_sections_converge_for_a_tapered_polygonal_tube() {
+    let dir = tempfile::tempdir().unwrap();
+    let surface = dir.path().join("tapered.stl");
+    fs::write(&surface, tapered_stl(32, 5.0, 2.5)).unwrap();
+    let case_path = dir.path().join("case.json");
+    fs::write(
+        &case_path,
+        include_bytes!("../../../examples/svzerod/rcr.json"),
+    )
+    .unwrap();
+    let config_path = dir.path().join("setup.json");
+    let mut config = serde_json::json!({"schema":"heart-vessel-setup-v2", "surface_format":"stl", "surface_scale_to_m":0.001,
+        "centerline_points_m":[[0,0,0],[0,0,0.04]],"maximum_segment_length_m":0.01,"section_tolerance_m":1e-10,
+        "viscosity_pa_s":0.004,"resistance_case_units_per_si":1e-6,"vessel_index":0,"area_relative_range":0.1,
+        "anatomy_provenance":"synthetic tapered tube","coordinate_frame":"synthetic frame","acquisition_phase":"synthetic","resistance_units":"test units"});
+    let run = |dest: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .args(["prepare-vessel", "--surface"])
+            .arg(&surface)
+            .arg("--config")
+            .arg(&config_path)
+            .arg("--case")
+            .arg(&case_path)
+            .arg("--output")
+            .arg(dest)
+            .output()
+            .unwrap()
+    };
+    let shape = 16.0 * (TAU / 32.0).sin();
+    let r0: f64 = 0.005;
+    let r1: f64 = 0.0025;
+    let slope = (r1 - r0) / 0.04;
+    let exact =
+        8.0 * PI * 0.004 / (shape * shape) * (1.0 / r0.powi(3) - 1.0 / r1.powi(3)) / (3.0 * slope);
+    let mut errors = Vec::new();
+    for n in [4, 8, 16, 32] {
+        config["maximum_segment_length_m"] = serde_json::json!(0.04 / n as f64 * (1.0 + 1e-10));
+        fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+        let out = dir.path().join(format!("sections-{n}"));
+        let result = run(&out);
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let report: serde_json::Value =
+            serde_json::from_slice(&fs::read(out.join("geometry.json")).unwrap()).unwrap();
+        assert_eq!(report["schema"], "heart-vessel-preparation-v2");
+        assert_eq!(report["sections"].as_array().unwrap().len(), n);
+        let r = report["resistance_si_pa_s_per_m3"].as_f64().unwrap();
+        errors.push((r - exact).abs() / exact);
+        assert!((report["assumptions"]["vessel_length_m"].as_f64().unwrap() - 0.04).abs() < 1e-14);
+        for key in ["case-low-resistance.json", "case-high-resistance.json"] {
+            assert!(out.join(key).exists());
+        }
+    }
+    assert!(errors.windows(2).all(|x| x[1] < x[0] / 3.5), "{errors:?}");
+    assert!(errors[3] < 0.001, "{errors:?}");
+    println!("Tapered-tube relative errors for 4, 8, 16, 32 sections: {errors:?}");
+    let forward: serde_json::Value =
+        serde_json::from_slice(&fs::read(dir.path().join("sections-32/geometry.json")).unwrap())
+            .unwrap();
+    config["centerline_points_m"] = serde_json::json!([[0, 0, 0.04], [0, 0, 0]]);
+    fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    let reverse_path = dir.path().join("reversed");
+    let reversed = run(&reverse_path);
+    assert!(
+        reversed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&reversed.stderr)
+    );
+    let reverse: serde_json::Value =
+        serde_json::from_slice(&fs::read(reverse_path.join("geometry.json")).unwrap()).unwrap();
+    assert!(
+        (reverse["resistance_si_pa_s_per_m3"].as_f64().unwrap()
+            / forward["resistance_si_pa_s_per_m3"].as_f64().unwrap()
+            - 1.0)
+            .abs()
+            < 1e-12
+    );
+    config["centerline_points_m"] = serde_json::json!([[0, 0, 0], [0, 0, 0.04]]);
+    config["maximum_segment_length_m"] = serde_json::json!(0.00001);
+    fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
+    let bad = dir.path().join("bad");
+    assert!(!run(&bad).status.success());
+    assert!(!bad.exists());
+    config["maximum_segment_length_m"] = serde_json::json!(0.01);
+    config["centerline_points_m"] = serde_json::json!([[0, 0, 0.01], [0, 0, 0.01]]);
     fs::write(&config_path, serde_json::to_vec(&config).unwrap()).unwrap();
     assert!(!run(&bad).status.success());
     assert!(!bad.exists());
