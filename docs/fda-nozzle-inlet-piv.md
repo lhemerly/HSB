@@ -32,6 +32,8 @@ At 3.259 s the flow errors were `+0.99%`, `-4.65%` and `-0.68%`, respectively. T
 
 The independently checked comparison reassembles each simulated fluid mask and integrated flow from its saved field, validates the pinned archive hash, accepts either radial ordering, and rejects modified archive bytes. Earlier N=32 and N=48 outputs were replayed byte for byte using the final executable. [Evidence](evidence/fda-nozzle-inlet-piv.json) records hashes, initial and follow-up results. The experiment represents an idealized periodic inlet tube initialized with an analytical profile, not the whole FDA nozzle, not a resolved inlet/outlet or pressure calculation, and not medical validation.
 
+A [subsequent independent wall-mask control](fda-nozzle-voxel-wall-diagnostic.md) supports rasterization as a contributing factor but does not resolve the non-monotonic result.
+
 ## Reproduce
 
 Obtain the FDA archive from the pinned link above and verify its SHA-256 `c33d8d604c072edd0298890274e9b8d625bb39281e2b691c51dac639aaf95d58`. Paths must not already exist. The example and comparator use Rust and Python's standard library; the FDA archive is not redistributed here.

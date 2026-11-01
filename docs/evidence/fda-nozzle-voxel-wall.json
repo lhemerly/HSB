@@ -1,0 +1,223 @@
+{
+  "schema": "heart-fda-voxel-wall-diagnostic-v1",
+  "source_sha256": {
+    "scripts/audit_fda_inlet_voxel_wall.py": "34a7f405d2caa547458ba3edab786d0fffc479f1db930dca352bb331d4af0c34",
+    "scripts/fda_inlet_grid_shift.py": "58d84f2484e12c617933550a44d6d1f5aefc2be58436c4ae751fa9c000ec7061"
+  },
+  "original_case_evidence_sha256": "fd8ea06be90bac042746dbe83582a1d86ab528e9c5225354809acd914b67c1a1",
+  "poisson": {
+    "status": "computed",
+    "scope": "post-hoc five-point scalar Poisson model of raster wall; not exact D3Q19 wall or clinical validation",
+    "results": {
+      "32": {
+        "nodes": 208,
+        "voxel_vs_poisson_short_rmse_m_s": 0.0025093118525979148,
+        "voxel_vs_poisson_long_rmse_m_s": 0.002379997320059431,
+        "area_error_percent": 3.450713009731965,
+        "analytic_initial_midpoint_flow_error_percent": 0.09353842888730757,
+        "halfway_wall_poisson_flow_error_percent": 6.1604635737092295,
+        "poisson_relative_residual": 3.2257611669672486e-14,
+        "boundary_links": 64,
+        "voxel_short_flow_error_percent": 0.7054194411860948,
+        "voxel_long_flow_error_percent": 0.9906777956183666,
+        "short_duration_s": 1.6292564623783081,
+        "long_duration_s": 3.2585129247566162,
+        "short_run_sha256": "9676a038d212dcea601256e9d1d2817be800dad07941e4051454541be68fd527",
+        "short_field_sha256": "400b41da665e519654527477218f5c78f762225e275ff4dcc3811b1c60032972",
+        "long_run_sha256": "d93670ac89f9fcfb2d66a8321b0cf0db8e94b270c5bc21c8af766c0c4b5f7501",
+        "long_field_sha256": "a66c90b1e80b8cf2d3fad74fe570fc8c9e9eb3efc5dd05b09679e7591134530f"
+      },
+      "48": {
+        "nodes": 448,
+        "voxel_vs_poisson_short_rmse_m_s": 0.0005616149757454281,
+        "voxel_vs_poisson_long_rmse_m_s": 0.0007615848423723425,
+        "area_error_percent": -0.970257631709559,
+        "analytic_initial_midpoint_flow_error_percent": 0.012180288610785794,
+        "halfway_wall_poisson_flow_error_percent": -3.1285981900199267,
+        "poisson_relative_residual": 8.360223304809395e-14,
+        "boundary_links": 96,
+        "voxel_short_flow_error_percent": -3.8002654958242066,
+        "voxel_long_flow_error_percent": -4.646638624296118,
+        "short_duration_s": 1.629256462378308,
+        "long_duration_s": 3.258512924756616,
+        "short_run_sha256": "1a300f83c1c0a384d38c2fd62be6a6d5eb3a4115bf12969b40f8737dd07a17ed",
+        "short_field_sha256": "05e94a19ff6949e932462c8067b38a184875ed9db6e01287faebd969a3030e81",
+        "long_run_sha256": "c16f464a631f9a2ff4a5fca87078ce4d8ce451abedfdc3617e1bd2d7e375d27e",
+        "long_field_sha256": "fae6226c8dcbf22f89a9f26965463568b6d842276a3c9480d52f830990af69e1"
+      },
+      "64": {
+        "nodes": 812,
+        "voxel_vs_poisson_short_rmse_m_s": 0.0007679776203023417,
+        "voxel_vs_poisson_long_rmse_m_s": 0.000818492774635973,
+        "area_error_percent": 0.9639170239211126,
+        "analytic_initial_midpoint_flow_error_percent": 0.025540101150278716,
+        "halfway_wall_poisson_flow_error_percent": 1.053270768150849,
+        "poisson_relative_residual": 1.6490573442346588e-13,
+        "boundary_links": 128,
+        "voxel_short_flow_error_percent": -0.5694850053820755,
+        "voxel_long_flow_error_percent": -0.6848776277514457,
+        "short_duration_s": 1.6292564623783081,
+        "long_duration_s": 3.2585129247566162,
+        "short_run_sha256": "ebac58b3b3184195bd7bd17c8ead41c999f0b368f634a68aed8952a2835b9bac",
+        "short_field_sha256": "7ca2713303669f8f58931e18ece2f436fb47b0b4104072c2af21a1fedb657a70",
+        "long_run_sha256": "be1964abd3cd107f354e035faaba3589280a975169a429fc17edc8ff0e9d6d08",
+        "long_field_sha256": "749e3bbf852a7101c4c761682cd5aeb0a54e201afa335207f54dc24caf03a11e"
+      }
+    }
+  },
+  "grid_shift": {
+    "status": "computed",
+    "scope": "post-hoc scalar Poisson sensitivity to lattice placement, not D3Q19 or clinical validation",
+    "results": {
+      "32": [
+        {
+          "offset_cells": [
+            0.0,
+            0.0
+          ],
+          "fluid_cells": 208,
+          "area_error_percent": 3.450713009731965,
+          "poisson_flow_error_percent": 6.1604635737092295,
+          "poisson_relative_residual": 3.2257611669672486e-14,
+          "boundary_links": 64
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.0
+          ],
+          "fluid_cells": 202,
+          "area_error_percent": 0.46655782675892876,
+          "poisson_flow_error_percent": -0.751194043958292,
+          "poisson_relative_residual": 2.3213421481913845e-14,
+          "boundary_links": 64
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.25
+          ],
+          "fluid_cells": 203,
+          "area_error_percent": 0.9639170239211126,
+          "poisson_flow_error_percent": 0.5243155794790955,
+          "poisson_relative_residual": 2.0801637431844875e-14,
+          "boundary_links": 64
+        },
+        {
+          "offset_cells": [
+            0.5,
+            0.5
+          ],
+          "fluid_cells": 193,
+          "area_error_percent": -4.009674947700626,
+          "poisson_flow_error_percent": -9.153698647759324,
+          "poisson_relative_residual": 2.2610475469396602e-14,
+          "boundary_links": 60
+        }
+      ],
+      "48": [
+        {
+          "offset_cells": [
+            0.0,
+            0.0
+          ],
+          "fluid_cells": 448,
+          "area_error_percent": -0.970257631709559,
+          "poisson_flow_error_percent": -3.1285981900199267,
+          "poisson_relative_residual": 8.360223304809395e-14,
+          "boundary_links": 96
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.0
+          ],
+          "fluid_cells": 454,
+          "area_error_percent": 0.3560335607229126,
+          "poisson_flow_error_percent": -0.5868789872805369,
+          "poisson_relative_residual": 8.360223304809395e-14,
+          "boundary_links": 96
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.25
+          ],
+          "fluid_cells": 451,
+          "area_error_percent": -0.30711203549332877,
+          "poisson_flow_error_percent": -1.8329139079126922,
+          "poisson_relative_residual": 7.817571893543876e-14,
+          "boundary_links": 96
+        },
+        {
+          "offset_cells": [
+            0.5,
+            0.5
+          ],
+          "fluid_cells": 437,
+          "area_error_percent": -3.4017914845024144,
+          "poisson_flow_error_percent": -7.337208045342159,
+          "poisson_relative_residual": 6.834016210625123e-14,
+          "boundary_links": 92
+        }
+      ],
+      "64": [
+        {
+          "offset_cells": [
+            0.0,
+            0.0
+          ],
+          "fluid_cells": 812,
+          "area_error_percent": 0.9639170239211126,
+          "poisson_flow_error_percent": 1.053270768150849,
+          "poisson_relative_residual": 1.6490573442346588e-13,
+          "boundary_links": 128
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.0
+          ],
+          "fluid_cells": 806,
+          "area_error_percent": 0.21787822817787017,
+          "poisson_flow_error_percent": -0.5639112567470739,
+          "poisson_relative_residual": 2.3243568782539707e-13,
+          "boundary_links": 128
+        },
+        {
+          "offset_cells": [
+            0.25,
+            0.25
+          ],
+          "fluid_cells": 807,
+          "area_error_percent": 0.34221802746841057,
+          "poisson_flow_error_percent": -0.4854558872331549,
+          "poisson_relative_residual": 2.1314141542484529e-13,
+          "boundary_links": 128
+        },
+        {
+          "offset_cells": [
+            0.5,
+            0.5
+          ],
+          "fluid_cells": 793,
+          "area_error_percent": -1.3985391625992105,
+          "poisson_flow_error_percent": -3.5399977874380206,
+          "poisson_relative_residual": 1.7455287062374177e-13,
+          "boundary_links": 124
+        }
+      ]
+    }
+  },
+  "environment": {
+    "python": "3.14.7",
+    "numpy": "2.5.3",
+    "openblas_num_threads": 1
+  },
+  "checks": [
+    "one and two fluid-cell analytical controls",
+    "modified input field rejected by flow reconstruction",
+    "original model output identities and mask reconstructed"
+  ],
+  "limits": "post-hoc scalar steady Poisson control is not algebraically identical to D3Q19; no independent tissue, patient or clinical validation"
+}

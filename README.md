@@ -14,7 +14,7 @@ A [review of an external reduced-order workflow](docs/external-rom-assessment.md
 
 A [published mouse pressure–volume pilot](docs/colebank-mouse-reference.md) runs a simplified LV–aorta model through svZeroDSolver. A subsequent [three-channel fit](docs/colebank-mouse-fit.md) reduces error on previously inspected later cycles from the same animal. Both are animal research comparisons, not independent-patient or clinical validation.
 
-A [limited FDA nozzle inlet comparison](docs/fda-nozzle-inlet-piv.md) exercises the voxel flow model against measured laboratory profiles. A non-monotonic grid result remains unresolved; the model is an idealized periodic inlet tube, not a full nozzle or clinical validation.
+A [limited FDA nozzle inlet comparison](docs/fda-nozzle-inlet-piv.md) exercises the voxel flow model against measured laboratory profiles. A [wall-mask control](docs/fda-nozzle-voxel-wall-diagnostic.md) identifies rasterization sensitivity, but the non-monotonic grid result remains unresolved; this idealized periodic inlet tube is not a full nozzle or clinical validation.
 
 A [published laboratory pressure-and-flow dataset](docs/macsim-reference-assessment.md) is a candidate for a peripheral-vessel benchmark. Its download was blocked in this environment, and no comparison has been run; matching its measurement locations and boundary conditions is still required.
 
