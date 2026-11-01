@@ -1,0 +1,23 @@
+{
+  "schema": "heart-image-fit-workflow-evidence-v1",
+  "scope": "synthetic research workflow integration; no clinical validation",
+  "binary_sha256": "bc5f586f984ca7432f05d76d29e91e8342d015d5f53dfa41a31f2bc480e2fde2",
+  "solver_sha256": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+  "seeded_workflow_sha256": "af3a659971054ad270e0e7a625304da38f2c0b7a3ca57a2188839d0d01a24a5a",
+  "seeded_fit_sha256": "970654fd1da0006c775ca9bb839c262430dc041ce13ac5b8feaad9f00998fc5f",
+  "seeded_best_candidate": "candidate-012",
+  "seeded_best_score": 0.10627008590785857,
+  "seeded_independent_score_and_holdout_audit": "passed",
+  "seeded_independent_path_and_workflow_audits": "passed",
+  "imported_with_inlet_workflow_sha256": "85fe415a60fb14c4ee9d3d207c50417389c9baf556b005290cf10536ccb32634",
+  "imported_with_inlet_fit_sha256": "3d616425e15903cd2d2ecc71e39fa366e4fa73970b8d6d8cb34b7b313afddbc9",
+  "imported_with_inlet_best_score": 22854.637516042418,
+  "imported_with_inlet_note": "observations intentionally mismatched to inlet waveform; wiring check only, not a valid fit",
+  "inline_path_workflow_sha256": "9bb906739191a9b0dc339cafdc85be921308084bb1ff4be33c4155f18201f2a1",
+  "candidate_count_each": 25,
+  "manual_comparison": "25 candidate cases, solver outputs, execution receipts, comparisons and fit reports byte-identical for seeded and imported cases",
+  "failure_controls": "unknown, duplicate and incomplete options, vessel/inlet/fit failure receipts, existing output preserved",
+  "audit_negative_controls": "changed candidate CSV and altered best-candidate record rejected",
+  "hemo_sim_tests": "passed on stable and Rust 1.88.0",
+  "limitations": "synthetic sources, assumed numerical units, no segmentation or anatomical validation, no independent patient data or clinical validation"
+}
