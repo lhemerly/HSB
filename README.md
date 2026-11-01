@@ -6,7 +6,7 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 
 | Module | Current delivery | What is still missing |
 | --- | --- | --- |
-| Imaging | A local CT/MR [DICOM viewer](docs/dicom-viewer.md) produces slice views and a sampled 3D preview. | Browser interaction, broader scan compatibility, segmentation and clinical validation. |
+| Imaging | A local CT/MR [DICOM viewer](docs/dicom-viewer.md) produces slice views and a sampled 3D preview, and exports full volumes to NRRD for other imaging tools. | Browser interaction and downstream-tool verification, broader scan compatibility, segmentation and clinical validation. |
 | Circulation | A local Rust [simulation runner](docs/svzerod-cli.md) uses the established svZeroDSolver for caller-supplied 0D circuits. It records numeric changes and can compare matching runs with trace plots and difference metrics. A synthetic four-chamber example runs for 30 cycles. | Visual verification of plots, a full case editor, verified units and model parameters, patient-specific calibration and independent clinical validation. |
 | 1D and 3D physics | Research solvers and bounded comparisons exist, including experimental external-solver coupling. | Robust general coupling, complete heart mechanics and electrical interaction, convergence across anatomy, and validation for medical applications. |
 
@@ -31,6 +31,7 @@ First-module status:
 - [ ] Provide verified, downloadable binaries for supported platforms.
 - [ ] Run and visually check the Windows build on Windows. A local x86-64 cross-build succeeded; Wine could not start in the build sandbox.
 - [x] Discover and select CT or MR series from nested DICOM exports using the [command-line workflow](docs/dicom-viewer.md#view-a-dicom-series).
+- [x] Export full spatial DICOM volumes to [NRRD](docs/dicom-viewer.md#export-a-volume-for-other-imaging-tools), preserving BIPED patient geometry and decoded values; 3D Slicer interoperability still needs direct verification.
 - [x] Carry MONOCHROME1/2 polarity into slice display; windowing remains a simple manual research preview.
 - [x] Limit the 3D preview to a user-selected region, with an outline on crossing slices; numeric extraction is tested, but browser interaction remains unverified.
 - [x] Derive approximate patient-direction cues for BIPED geometry; visual and clinical verification remain open.

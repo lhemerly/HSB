@@ -227,6 +227,143 @@ fn cli_loads_directory_and_refuses_to_overwrite() {
 }
 
 #[test]
+fn nrrd_export_preserves_voxels_and_tilted_patient_affine() {
+    use hemo_io::dicom::{DicomSeriesParser, NativeDicomParser};
+    let dir = tempfile::tempdir().unwrap();
+    let input = dir.path().join("series");
+    fs::create_dir(&input).unwrap();
+    let mut images: Vec<_> = demo::demo_images().into_iter().take(8).collect();
+    let tag = [0x20, 0, 0x32, 0, b'D', b'S'];
+    for (z, image) in images.iter_mut().enumerate() {
+        let offset = image.windows(tag.len()).position(|v| v == tag).unwrap() + 8;
+        assert_eq!(&image[offset..offset + 4], b"0\\0\\");
+        image[offset] = b'1' + z as u8;
+        image[offset + 2] = b'2';
+        fs::write(input.join(format!("{z:03}.dcm")), image).unwrap();
+    }
+    let references: Vec<_> = images.iter().rev().map(Vec::as_slice).collect();
+    let volume = NativeDicomParser
+        .parse_series(&references, Limits::default())
+        .unwrap();
+    let path = dir.path().join("volume.nrrd");
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+            .args(["--export-nrrd", "--output"])
+            .arg(&path)
+            .arg(&input)
+            .output()
+            .unwrap()
+    };
+    let result = run();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let saved = fs::read(&path).unwrap();
+    let offset = saved.windows(2).position(|v| v == b"\n\n").unwrap() + 2;
+    let header = std::str::from_utf8(&saved[..offset]).unwrap();
+    assert!(header.starts_with("NRRD0005\n"));
+    assert!(header.contains("space: left-posterior-superior\n"));
+    assert!(header.contains("sizes: 32 32 8\n"));
+    assert!(!header.contains("ViewerCanary"));
+    let directions = header
+        .lines()
+        .find_map(|line| line.strip_prefix("space directions: "))
+        .unwrap();
+    let vectors: Vec<Vec<f64>> = directions
+        .split_whitespace()
+        .map(|part| {
+            part.trim_matches(['(', ')'])
+                .split(',')
+                .map(|n| n.parse().unwrap())
+                .collect()
+        })
+        .collect();
+    assert_eq!(vectors.len(), 3);
+    for (i, axis) in volume.voxel_axes_m().iter().enumerate() {
+        for k in 0..3 {
+            assert!((vectors[i][k] - axis[k] * 1000.0).abs() < 1e-12);
+        }
+    }
+    assert_eq!(vectors[2], vec![1.0, 0.0, 1.0]);
+    let origin = header
+        .lines()
+        .find_map(|line| line.strip_prefix("space origin: "))
+        .unwrap();
+    let coordinates: Vec<f64> = origin
+        .trim_matches(['(', ')'])
+        .split(',')
+        .map(|n| n.parse().unwrap())
+        .collect();
+    let expected = volume.origin_m();
+    for k in 0..3 {
+        assert!((coordinates[k] - expected[k] * 1000.0).abs() < 1e-12);
+    }
+    assert_eq!(coordinates, vec![1.0, 2.0, 0.0]);
+    let data = &saved[offset..];
+    assert_eq!(data.len(), volume.voxels().len() * 4);
+    for (chunk, &voxel) in data.chunks_exact(4).zip(volume.voxels()) {
+        assert_eq!(
+            f32::from_le_bytes(chunk.try_into().unwrap()).to_bits(),
+            voxel.to_bits()
+        );
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(
+            fs::metadata(&path).unwrap().permissions().mode() & 0o777,
+            0o600
+        );
+    }
+    assert!(!run().status.success());
+    assert_eq!(fs::read(&path).unwrap(), saved);
+}
+
+#[test]
+fn nrrd_export_rejects_missing_geometry_and_non_biped_coordinates() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut image = demo::demo_images().remove(0);
+    let tag = [0x20, 0, 0x37, 0];
+    let offset = image.windows(4).position(|v| v == tag).unwrap();
+    let length = u16::from_le_bytes([image[offset + 6], image[offset + 7]]) as usize;
+    image.drain(offset..offset + 8 + length);
+    let input = dir.path().join("missing.dcm");
+    fs::write(&input, &image).unwrap();
+    let output = dir.path().join("missing.nrrd");
+    let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+        .args(["--export-nrrd", "--output"])
+        .arg(&output)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!run.status.success());
+    assert!(!output.exists());
+
+    let mut image = demo::demo_images().remove(0);
+    let tag = [0x10, 0, 0x10, 0, b'P', b'N'];
+    let offset = image.windows(tag.len()).position(|v| v == tag).unwrap();
+    let length = u16::from_le_bytes([image[offset + 6], image[offset + 7]]) as usize;
+    image[offset + 2] = 0x10;
+    image[offset + 3] = 0x22;
+    image[offset + 4..offset + 6].copy_from_slice(b"CS");
+    image[offset + 8..offset + 8 + length].fill(b' ');
+    image[offset + 8..offset + 17].copy_from_slice(b"QUADRUPED");
+    let input = dir.path().join("quadruped.dcm");
+    fs::write(&input, image).unwrap();
+    let output = dir.path().join("quadruped.nrrd");
+    let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+        .args(["--export-nrrd", "--output"])
+        .arg(&output)
+        .arg(&input)
+        .output()
+        .unwrap();
+    assert!(!run.status.success());
+    assert!(!output.exists());
+}
+
+#[test]
 fn cli_discovers_nested_series_and_loads_the_selected_one() {
     let dir = tempfile::tempdir().unwrap();
     let first = dir.path().join("study/series-a");
@@ -286,6 +423,20 @@ fn cli_discovers_nested_series_and_loads_the_selected_one() {
             payload(&html)["dimensions"],
             serde_json::json!([32, 32, 24])
         );
+        let nrrd = dir.path().join(format!("volume-{index}.nrrd"));
+        let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))
+            .args(["--series", code, "--export-nrrd", "--output"])
+            .arg(&nrrd)
+            .arg(dir.path())
+            .output()
+            .unwrap();
+        assert!(
+            run.status.success(),
+            "{}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        let volume = fs::read(nrrd).unwrap();
+        assert!(volume.starts_with(b"NRRD0005\n"));
     }
     let missing = dir.path().join("missing.html");
     let run = Command::new(env!("CARGO_BIN_EXE_hemo-viewer"))

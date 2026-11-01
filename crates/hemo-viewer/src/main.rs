@@ -1,8 +1,9 @@
 use hemo_io::Limits;
+use hemo_io::dicom::{DicomSeriesParser, NativeDicomParser};
 use std::{
     env,
     fs::{self, File, OpenOptions},
-    io::{self, Read, Write},
+    io::{self, BufWriter, Read, Write},
     path::{Path, PathBuf},
 };
 use zeroize::Zeroizing;
@@ -13,7 +14,13 @@ fn usage() -> ! {
 }
 
 fn help() -> &'static str {
-    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE --output NEW_VIEWER.html DICOM_DIRECTORY\n  hemo-viewer --output NEW_VIEWER.html DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer --help | --version\nThe generated HTML contains image data. This research viewer is not for clinical use."
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
+}
+
+#[derive(Clone, Copy)]
+enum OutputKind {
+    Viewer,
+    Nrrd,
 }
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -86,9 +93,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         {
             return Err("series code must be the 16-character lowercase code from --list".into());
         }
-        if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
-            usage();
-        }
+        let next = args.next().unwrap_or_else(|| usage());
+        let kind = if next == "--export-nrrd" {
+            if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+                usage();
+            }
+            OutputKind::Nrrd
+        } else if next == "--output" {
+            OutputKind::Viewer
+        } else {
+            usage()
+        };
         let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
         let directory = args.next().unwrap_or_else(|| usage());
         if args.next().is_some() {
@@ -104,11 +119,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .into_iter()
             .map(|path| (path, false))
             .collect();
-        return render_paths(&output, paths, Some(code));
+        return render_paths(&output, paths, Some(code), kind);
     }
-    if first != "--output" {
-        usage();
-    }
+    let kind = if first == "--export-nrrd" {
+        if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
+            usage();
+        }
+        OutputKind::Nrrd
+    } else if first == "--output" {
+        OutputKind::Viewer
+    } else {
+        usage()
+    };
     let output = PathBuf::from(args.next().unwrap_or_else(|| usage()));
     let mut paths = Vec::new();
     for arg in args {
@@ -134,13 +156,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if paths.len() > 10_000 {
         return Err("too many input files".into());
     }
-    render_paths(&output, paths, None)
+    render_paths(&output, paths, None, kind)
 }
 
 fn render_paths(
     output: &Path,
     paths: Vec<(PathBuf, bool)>,
     selected_code: Option<&str>,
+    kind: OutputKind,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let limits = Limits::default();
     let mut total = 0usize;
@@ -173,8 +196,23 @@ fn render_paths(
         return Err("no DICOM Part 10 files found".into());
     }
     let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
-    let html = hemo_viewer::render(&slices, limits)?;
-    write_new(output, html.as_bytes())?;
+    match kind {
+        OutputKind::Viewer => {
+            let html = hemo_viewer::render(&slices, limits)?;
+            write_new(output, html.as_bytes())?;
+        }
+        OutputKind::Nrrd => {
+            let volume = NativeDicomParser.parse_series(&slices, limits)?;
+            if !volume.biped_patient_coordinates() {
+                return Err("NRRD LPS export requires BIPED patient coordinates".into());
+            }
+            write_new_with(output, |file| {
+                let mut writer = BufWriter::new(file);
+                hemo_viewer::nrrd::write_nrrd(&volume, &mut writer)?;
+                writer.flush()
+            })?;
+        }
+    }
     eprintln!(
         "Saved {}. The file contains image data; store and share it accordingly. Research use only.",
         output.display()
@@ -183,6 +221,10 @@ fn render_paths(
 }
 
 fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    write_new_with(path, |file| file.write_all(bytes))
+}
+
+fn write_new_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>) -> io::Result<()> {
     let mut options = OpenOptions::new();
     options.write(true).create_new(true);
     #[cfg(unix)]
@@ -191,7 +233,7 @@ fn write_new(path: &Path, bytes: &[u8]) -> io::Result<()> {
         options.mode(0o600);
     }
     let mut file = options.open(path)?;
-    if let Err(error) = file.write_all(bytes).and_then(|_| file.flush()) {
+    if let Err(error) = write(&mut file).and_then(|_| file.flush()) {
         drop(file);
         let _ = fs::remove_file(path);
         return Err(error);
@@ -206,3 +248,19 @@ fn main() {
     }
 }
 mod discover;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn partial_export_is_removed_after_write_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("partial.nrrd");
+        let result = write_new_with(&path, |file| {
+            file.write_all(b"partial")?;
+            Err(io::Error::other("simulated write failure"))
+        });
+        assert!(result.is_err());
+        assert!(!path.exists());
+    }
+}

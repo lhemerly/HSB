@@ -51,6 +51,26 @@ The list shows a stable code, modality, number of files and image matrix per ser
 
 When passing a directory directly without `--series`, only immediate files with a DICOM Part 10 header are considered. Mixed series, inconsistent geometry and unsupported transfer syntaxes are rejected; see [DICOM input details](io-formats.md#dicom-volumes). No physiological phase is inferred. Inputs are bounded by the existing DICOM reader limits.
 
+## Export a volume for other imaging tools
+
+To pass the full decoded volume to tools that accept [NRRD](https://teem.sourceforge.net/nrrd/format.html), such as 3D Slicer, choose a new private output path:
+
+```sh
+./target/release/hemo-viewer --export-nrrd --output /private/path/volume.nrrd /path/to/dicom-series
+```
+
+For an export with multiple nested series, first use `--list` and select the code:
+
+```sh
+./target/release/hemo-viewer --series CODE --export-nrrd --output /private/path/volume.nrrd /path/to/dicom-export
+```
+
+The attached, uncompressed NRRD stores the full decoded volume as little-endian float32 modality-rescaled values, without the viewer's display downsampling. Its patient-space origin and voxel-axis vectors are in millimetres in the DICOM BIPED left-posterior-superior coordinate system; regular gantry tilt is retained. Missing or inconsistent geometry and non-BIPED coordinate conventions are rejected. A frame-only fallback cannot be exported as a spatial volume. Downstream tools may handle tilted or oblique volumes differently; verify alignment before use.
+
+The NRRD includes image-derived data and the patient-space origin, even though it does not copy DICOM tags or file names. **It is not de-identified**. On Unix it is created with owner-only permissions; existing files are never overwritten and a failed write attempts to remove the partial file. The file can be large: it uses four bytes per voxel plus a header. This is a research interchange step, not a segmentation, a patient-specific simulation or a validated medical workflow.
+
+The exported 107-slice public cardiac CT was read using the independently authored pynrrd 1.1.3 source reader, with a local exception-class shim because its exception module could not be downloaded. All 28,049,408 values matched the previously independent-decoder-checked DICOM viewer payload, and its voxel axes matched; a separate Rust DICOM reader also matched the NRRD origin to the first physical slice. Synthetic tests cover a nonzero origin and regular tilt. This is a limited format and data check: **3D Slicer itself has not been run or visually checked**.
+
 For one CT or MR DICOM file that lacks required spatial geometry, the viewer can instead show its frames in stored order. It labels spatial geometry as unavailable and disables the 3D view: frames may represent time or another dimension, and no spacing or anatomical orientation is inferred. This fallback is limited to a single monochrome file; inconsistent or missing geometry across multiple files still fails.
 
 For display, each volume axis is sampled with an integer stride to at most 512 voxels. The embedded pixels are bounded to 66 MB before encoding; larger volumes are sampled further, prioritizing full in-plane resolution. Integer pixels that fit in 16 bits are stored without value loss; other finite pixels are stored as 32-bit floats. The original and displayed dimensions and stride are shown in the viewer. The 3D view applies an additional sampling step to keep it responsive, so small structures may be missed. The 2D canvas does not reslice oblique data. This is not a diagnostic viewer, a validated segmentation, or evidence of simulation accuracy.

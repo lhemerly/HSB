@@ -2,12 +2,20 @@
 //! No patient metadata, images, or coordinates are printed.
 use base64::{Engine, engine::general_purpose::STANDARD};
 use dicom_pixeldata::PixelDecoder;
-use std::{env, fs, io::Cursor};
+use std::{
+    env, fs,
+    io::{BufRead, BufReader, Cursor},
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let directory = env::args_os()
-        .nth(1)
-        .ok_or("usage: verify_series DIRECTORY")?;
+    let mut args = env::args_os().skip(1);
+    let directory = args
+        .next()
+        .ok_or("usage: verify_series DIRECTORY [NRRD_FILE]")?;
+    let nrrd = args.next();
+    if args.next().is_some() {
+        return Err("usage: verify_series DIRECTORY [NRRD_FILE]".into());
+    }
     let mut files = Vec::new();
     let mut bytes_read = 0usize;
     for entry in fs::read_dir(directory)? {
@@ -101,6 +109,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     frames.sort_by(|a, b| a.0.total_cmp(&b.0));
     if frames.windows(2).any(|pair| pair[0].0 >= pair[1].0) {
         return Err("duplicate frame positions".into());
+    }
+    if let Some(path) = nrrd {
+        let mut input = BufReader::new(fs::File::open(path)?);
+        let mut line = String::new();
+        let mut header_bytes = 0usize;
+        let mut found = None;
+        loop {
+            line.clear();
+            if input.read_line(&mut line)? == 0 {
+                return Err("truncated NRRD header".into());
+            }
+            header_bytes += line.len();
+            if header_bytes > 8192 {
+                return Err("oversized NRRD header".into());
+            }
+            if line == "\n" || line == "\r\n" {
+                break;
+            }
+            if let Some(raw) = line.strip_prefix("space origin: ") {
+                if found.is_some() {
+                    return Err("duplicate NRRD origin".into());
+                }
+                let values = raw
+                    .trim()
+                    .trim_matches(['(', ')'])
+                    .split(',')
+                    .map(str::parse::<f64>)
+                    .collect::<Result<Vec<_>, _>>()?;
+                if values.len() != 3 || values.iter().any(|n| !n.is_finite()) {
+                    return Err("invalid NRRD origin".into());
+                }
+                found = Some(values);
+            }
+        }
+        let origin = found.ok_or("missing NRRD origin")?;
+        if (0..3).any(|k| (origin[k] - frames[0].1[k]).abs() > 1e-6) {
+            return Err("NRRD origin differs from source DICOM".into());
+        }
+        println!("NRRD origin matches the first physical DICOM slice.");
     }
     for (k, &actual) in axes[2].iter().enumerate() {
         let z = (frames[1].1[k] - frames[0].1[k]) * 0.001 * stride[2] as f64;

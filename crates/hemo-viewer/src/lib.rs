@@ -1,5 +1,6 @@
 //! Local, offline DICOM volume viewer generation. Not for clinical use.
 pub mod demo;
+pub mod nrrd;
 
 use base64::{Engine, engine::general_purpose::STANDARD};
 use dicom_pixeldata::PixelDecoder;
