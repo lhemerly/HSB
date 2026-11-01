@@ -5,6 +5,7 @@ Requires NumPy. Usage: python3 scripts/audit_electrical_dynamics_demo.py
 """
 import csv
 import hashlib
+import itertools
 import json
 import sys
 import xml.etree.ElementTree as ET
@@ -35,6 +36,7 @@ inv = np.linalg.inv(B)
 vol = np.abs(np.linalg.det(B)) / 6
 grad = np.concatenate((-inv.sum(axis=1)[:, None, :], inv), axis=1)
 traces = []
+frame_counts = []
 for run in runs:
     cfg = json.loads((run / 'config.json').read_text())
     receipt = json.loads((run / 'run.json').read_text())
@@ -43,7 +45,10 @@ for run in runs:
     for name, key in [('config.json', 'config_sha256'), ('trace.csv', 'trace_sha256'), ('diagnostics.csv', 'diagnostics_sha256'), ('series.pvd', 'series_sha256')]:
         assert sha(run / name) == receipt[key], (run, name)
     series = ET.parse(run / 'series.pvd').getroot().findall('./Collection/DataSet')
-    assert len(series) == len(receipt['frames']) == 13
+    frame_count = cfg['steps'] // cfg['save_every_steps'] + 1
+    assert cfg['steps'] % cfg['save_every_steps'] == 0
+    assert len(series) == len(receipt['frames']) == frame_count
+    frame_counts.append(frame_count)
     fixed = np.logical_and(x >= cfg['clamp_box_min_m'], x <= cfg['clamp_box_max_m']).all(axis=1)
     mass = np.zeros(len(x))
     for j in range(4):
@@ -51,10 +56,33 @@ for run in runs:
     E, nu = cfg['young_modulus_pa'], cfg['poisson_ratio']
     mu, bulk = E / (2 * (1 + nu)), E / (3 * (1 - 2 * nu))
     fiber = np.array(cfg['fiber'])
+    full_force = np.zeros_like(x)
+    load = cfg.get('surface_traction')
+    if load is not None:
+        counts = {}
+        for cell in cells:
+            for face in itertools.combinations(map(int, cell), 3):
+                key = tuple(sorted(face))
+                counts[key] = counts.get(key, 0) + 1
+        total_area = 0.0
+        face_count = 0
+        for face, count in counts.items():
+            points = x[list(face)]
+            if count == 1 and np.logical_and(points >= load['box_min_m'], points <= load['box_max_m']).all():
+                area = np.linalg.norm(np.cross(points[1] - points[0], points[2] - points[0])) / 2
+                total_area += area
+                face_count += 1
+                for node in face:
+                    full_force[node] += area * np.array(load['traction_pa']) / 3
+        assert face_count == receipt['surface_traction']['faces'] and face_count > 0
+        assert abs(total_area - 1e-6) < 1e-16
+        assert np.allclose(full_force.sum(axis=0), [3e-5, 0, 0], rtol=0, atol=1e-14)
+    else:
+        assert receipt.get('surface_traction') is None
     max_residual = 0.0
     trace = rows(run / 'trace.csv')
-    assert len(trace) == 13 * 3
-    assert [int(r['node_id']) for r in trace] == cfg['probe_nodes'] * 13
+    assert len(trace) == frame_count * 3
+    assert [int(r['node_id']) for r in trace] == cfg['probe_nodes'] * frame_count
     for index, (frame, entry) in enumerate(zip(receipt['frames'], series)):
         assert entry.attrib['file'] == frame['file']
         assert abs(float(entry.attrib['timestep']) - frame['time_s']) < 1e-12
@@ -85,7 +113,8 @@ for run in runs:
         assembled = np.zeros_like(x)
         for j in range(4):
             np.add.at(assembled, cells[:, j], local[:, j])
-        residual = np.linalg.norm((assembled + mass[:, None] * a)[~fixed])
+        external = full_force * (min(frame['time_s'] / load['ramp_duration_s'], 1.0) if load else 0.0)
+        residual = np.linalg.norm((assembled + mass[:, None] * a - external)[~fixed])
         max_residual = max(max_residual, residual)
         assert residual <= 2e-12, (run, index, residual)
     previous_energy = 0.0
@@ -94,14 +123,15 @@ for run in runs:
     for index, row in enumerate(diagnostics, 1):
         assert int(row['step']) == index
         energy = float(row['kinetic_energy_j']) + float(row['passive_strain_energy_j'])
-        work, residual = float(row['active_work_j']), float(row['energy_residual_j'])
-        assert abs((energy - previous_energy - work) - residual) < 1e-20
-        assert abs(residual) <= max(cfg['absolute_energy_residual_j'], cfg['relative_energy_residual'] * max(abs(previous_energy), abs(energy), abs(work)))
+        work, external_work, residual = float(row['active_work_j']), float(row.get('external_work_j', 0)), float(row['energy_residual_j'])
+        assert abs((energy - previous_energy - work - external_work) - residual) < 1e-20
+        assert abs(residual) <= max(cfg['absolute_energy_residual_j'], cfg['relative_energy_residual'] * max(abs(previous_energy), abs(energy), abs(work), abs(external_work)))
         assert float(row['free_residual_norm_n']) <= cfg['absolute_force_tolerance_n']
         assert float(row['minimum_jacobian']) > 0
         previous_energy = energy
     traces.append(np.array([[float(r[k]) for k in ('ux_m', 'uy_m', 'uz_m')] for r in trace]))
     print(run, 'independent max free residual N:', max_residual, 'steps:', len(diagnostics))
+assert len(set(frame_counts)) == 1
 coarse_difference = np.linalg.norm(traces[1] - traces[0], axis=1).max()
 fine_difference = np.linalg.norm(traces[2] - traces[1], axis=1).max()
 print('maximum medium-coarse displacement difference m:', coarse_difference)

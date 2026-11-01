@@ -1,0 +1,54 @@
+{
+  "schema": "heart-electrical-dynamics-v1",
+  "dt_s": 0.001,
+  "steps": 120,
+  "save_every_steps": 10,
+  "pulse_duration_s": 0.1,
+  "peak_tension_pa": 100.0,
+  "fiber": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "young_modulus_pa": 10000.0,
+  "poisson_ratio": 0.3,
+  "density_kg_m3": 1000.0,
+  "clamp_box_min_m": [
+    -1e-14,
+    -1e-14,
+    -1e-14
+  ],
+  "clamp_box_max_m": [
+    1e-14,
+    0.00100000000001,
+    0.00100000000001
+  ],
+  "probe_nodes": [
+    600,
+    612,
+    624
+  ],
+  "absolute_force_tolerance_n": 1e-12,
+  "relative_energy_residual": 0.01,
+  "absolute_energy_residual_j": 1e-21,
+  "assume_no_reactivation_after_electrical_run": true,
+  "provenance": "synthetic slab; illustrative material, traction and no-reactivation assumption",
+  "surface_traction": {
+    "box_min_m": [
+      0.00599999999999,
+      -1e-14,
+      -1e-14
+    ],
+    "box_max_m": [
+      0.00600000000001,
+      0.00100000000001,
+      0.00100000000001
+    ],
+    "traction_pa": [
+      30,
+      0,
+      0
+    ],
+    "ramp_duration_s": 0.02
+  }
+}

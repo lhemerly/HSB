@@ -99,6 +99,49 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
     assert!(!rejected.exists());
     config["relative_energy_residual"] = serde_json::json!(0.1);
     config["absolute_energy_residual_j"] = serde_json::json!(1e-13);
+    config["surface_traction"] = serde_json::json!({
+        "box_min_m": [-1e-12,-1e-12,-1e-12],
+        "box_max_m": [0.0011,0.0011,1e-12],
+        "traction_pa": [10.0,0.0,0.0],
+        "ramp_duration_s": 0.0005
+    });
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let loaded = root.join("loaded");
+    let load_result = run(&mesh, &electric, &cfg, &loaded);
+    assert!(
+        load_result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&load_result.stderr)
+    );
+    let loaded_receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(loaded.join("run.json")).unwrap()).unwrap();
+    assert_eq!(loaded_receipt["surface_traction"]["faces"], 1);
+    assert!(
+        (loaded_receipt["surface_traction"]["full_resultant_n"][0]
+            .as_f64()
+            .unwrap()
+            - 5e-6)
+            .abs()
+            < 1e-18
+    );
+    assert!(
+        loaded_receipt["total_external_work_j"]
+            .as_f64()
+            .unwrap()
+            .abs()
+            > 0.0
+    );
+    let diagnostics = fs::read_to_string(loaded.join("diagnostics.csv")).unwrap();
+    for row in diagnostics.lines().skip(1) {
+        let residual: f64 = row.split(',').nth(7).unwrap().parse().unwrap();
+        assert!(residual <= 1e-12);
+    }
+    config["surface_traction"]["box_max_m"] = serde_json::json!([1e-12, 0.0011, 0.0011]);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let clamped_load = root.join("clamped-load");
+    assert!(!run(&mesh, &electric, &cfg, &clamped_load).status.success());
+    assert!(!clamped_load.exists());
+    config.as_object_mut().unwrap().remove("surface_traction");
     config["steps"] = serde_json::json!(25);
     fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     let bad = root.join("bad");

@@ -31,8 +31,18 @@ struct Config {
     absolute_force_tolerance_n: f64,
     relative_energy_residual: f64,
     absolute_energy_residual_j: f64,
+    surface_traction: Option<SurfaceTraction>,
     assume_no_reactivation_after_electrical_run: bool,
     provenance: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SurfaceTraction {
+    box_min_m: [f64; 3],
+    box_max_m: [f64; 3],
+    traction_pa: [f64; 3],
+    ramp_duration_s: f64,
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
@@ -176,8 +186,61 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     if clamped == 0 || clamped == nodes {
         return Err("clamp must contain some but not all nodes".into());
     }
+    // Dead (reference-configuration) traction. A uniform vector integrates
+    // exactly as area/3 per vertex of each selected P1 boundary triangle.
+    let mut full_load = vec![[0.0_f64; 3]; nodes];
+    let mut load_faces = 0usize;
+    let mut load_area = 0.0_f64;
+    if let Some(load) = &cfg.surface_traction {
+        if !load.ramp_duration_s.is_finite()
+            || load.ramp_duration_s <= 0.0
+            || load.ramp_duration_s > 0.5
+            || load
+                .box_min_m
+                .iter()
+                .chain(&load.box_max_m)
+                .chain(&load.traction_pa)
+                .any(|v| !v.is_finite())
+            || (0..3)
+                .any(|i| load.box_min_m[i] > load.box_max_m[i] || load.traction_pa[i].abs() > 1e6)
+            || load.traction_pa.iter().all(|&v| v == 0.0)
+        {
+            return Err("invalid surface traction".into());
+        }
+        for face in mesh.boundary_faces() {
+            let vertices = face.vertices();
+            if vertices.iter().all(|&id| {
+                let p = mesh.vertices_m()[id as usize];
+                (0..3).all(|i| p[i] >= load.box_min_m[i] && p[i] <= load.box_max_m[i])
+            }) {
+                load_faces += 1;
+                load_area += face.area_m2();
+                for id in vertices {
+                    for i in 0..3 {
+                        full_load[id as usize][i] += face.area_m2() * load.traction_pa[i] / 3.0;
+                    }
+                }
+            }
+        }
+        if load_faces == 0
+            || !load_area.is_finite()
+            || load_area <= 0.0
+            || full_load.iter().flatten().any(|v| !v.is_finite())
+            || full_load.iter().enumerate().all(|(id, force)| {
+                let p = mesh.vertices_m()[id];
+                let constrained = (0..3)
+                    .all(|i| p[i] >= cfg.clamp_box_min_m[i] && p[i] <= cfg.clamp_box_max_m[i]);
+                constrained || force.iter().all(|&v| v == 0.0)
+            })
+        {
+            return Err("surface traction selects no free boundary load".into());
+        }
+    }
     let options = Options {
         absolute_tolerance_n: cfg.absolute_force_tolerance_n,
+        // The CLI promises an absolute free-force bound, including with
+        // nonzero surface loads. The library default adds a relative term.
+        relative_tolerance: 0.0,
         maximum_cell_applications: 100_000_000,
         ..Options::default()
     };
@@ -232,11 +295,12 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let mut diagnostics = Vec::new();
     writeln!(
         diagnostics,
-        "step,time_s,kinetic_energy_j,passive_strain_energy_j,active_work_j,energy_residual_j,free_residual_norm_n,minimum_jacobian,newton_iterations,linear_iterations"
+        "step,time_s,kinetic_energy_j,passive_strain_energy_j,active_work_j,external_work_j,energy_residual_j,free_residual_norm_n,minimum_jacobian,newton_iterations,linear_iterations"
     )?;
     let mut max_residual = 0.0_f64;
     let mut max_energy_residual = 0.0_f64;
     let mut active_work = 0.0_f64;
+    let mut external_work = 0.0_f64;
     let mut min_j = 1.0_f64;
     for step in 0..=cfg.steps {
         if step > 0 {
@@ -254,21 +318,31 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 cfg.pulse_duration_s,
                 cfg.peak_tension_pa,
             )?;
-            let trial = state.trial_step(cfg.dt_s, &zero, &next_tension, cancelled)?;
+            let multiplier = cfg
+                .surface_traction
+                .as_ref()
+                .map_or(0.0, |load| (next_time / load.ramp_duration_s).min(1.0));
+            let force: Vec<[f64; 3]> = full_load
+                .iter()
+                .map(|f| f.map(|v| v * multiplier))
+                .collect();
+            let trial = state.trial_step(cfg.dt_s, &force, &next_tension, cancelled)?;
             let d = trial.diagnostics();
             max_residual = max_residual.max(d.free_residual_norm_n);
             max_energy_residual = max_energy_residual.max(d.energy_residual_j.abs());
             active_work += d.active_work_j;
+            external_work += d.external_work_j;
             min_j = min_j.min(d.minimum_jacobian);
-            if !active_work.is_finite() {
+            if !active_work.is_finite() || !external_work.is_finite() {
                 return Err("dynamic work overflow".into());
             }
             writeln!(
                 diagnostics,
-                "{step},{next_time:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{},{}",
+                "{step},{next_time:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{:.17e},{},{}",
                 d.final_kinetic_energy_j,
                 d.final_passive_strain_energy_j,
                 d.active_work_j,
+                d.external_work_j,
                 d.energy_residual_j,
                 d.free_residual_norm_n,
                 d.minimum_jacobian,
@@ -336,7 +410,11 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     writeln!(collection, "</Collection></VTKFile>")?;
     private_file(&output.join("series.pvd"))?.write_all(&collection)?;
-    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, no pressure, damping or feedback; no independent electromechanical or clinical validation"});
+    let resultant = (0..3)
+        .map(|axis| full_load.iter().map(|f| f[axis]).sum::<f64>())
+        .collect::<Vec<_>>();
+    let surface = cfg.surface_traction.as_ref().map(|load| json!({"faces":load_faces,"reference_area_m2":load_area,"full_resultant_n":resultant,"ramp_duration_s":load.ramp_duration_s,"interpretation":"fixed reference-area traction vector, not follower pressure"}));
+    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional reference traction is not follower pressure; no circulation coupling, damping or feedback; no independent electromechanical or clinical validation"});
     write_json(&output.join("run.json.partial"), &result)?;
     fs::rename(output.join("run.json.partial"), output.join("run.json"))?;
     println!(

@@ -1,0 +1,13 @@
+# Informed shorter loaded-slab time refinement
+
+The original [loaded slab](electrical-dynamics-traction-plan.md#initial-result-temporal-check-failed) failed its 0.12 s maximum probe refinement gate. Before examining additional results, retain all parameters but test time steps `0.0005`, `0.00025`, and `0.000125 s` on the shorter 0.04 s interval, retaining all three probes every 0.01 s. This is a follow-up informed by the earlier failure, not a replacement or revision of that result. The shorter horizon keeps the finest configuration within the runner's cumulative-work bound.
+
+Require the same independently reconstructed common-frame force, geometry, activation and energy-identity checks, and require the maximum fine–medium displacement difference to be smaller than medium–coarse. Report both differences regardless of outcome. Passing on a shorter interval would not establish full 0.12 s convergence, spatial convergence, realistic pressure, or clinical validity. The no-reactivation assumption still applies after 0.02 s.
+
+## First attempt: force-contract failure and correction
+
+The first three shorter-interval simulations completed, and their common-frame independently reconstructed free-force norms were at most `2.51e-16`, `7.35e-17`, while the finest run was rejected during the subsequent per-step diagnostics check. However, the audit rejected the finest run because two *unsampled* solver steps exceeded the configured `1e-12 N` absolute force limit, with maximum recorded residual `1.04114e-12 N`. The underlying static solver used `absolute + 1e-8 * free external force norm` as its stopping target. The dynamic CLI had advertised the configured value as an absolute limit, so this was a command-contract bug. The command now explicitly sets the relative term to zero. The original first attempt and earlier failed 0.12 s temporal gate remain failures; the same three shorter configurations are rerun below after the fix.
+
+## After the force-contract correction
+
+All three corrected runs completed and passed the common-frame checks. Maximum logged free-force norms across all steps were `3.86e-16`, `9.14e-13` and `9.96e-13 N`, each within the configured `1e-12 N` bound. The independently reconstructed common-frame free-force maxima were `2.51e-16`, `7.35e-17` and `8.49e-13 N`. Maximum medium–coarse probe displacement difference was `2.898e-7 m`; fine–medium was `8.964e-8 m`, so this shorter informed check passed. It does not resolve the earlier failed full-interval gate. The [evidence record](evidence/electrical-dynamics-traction.json) retains the two results, force-contract failure and hashes.
