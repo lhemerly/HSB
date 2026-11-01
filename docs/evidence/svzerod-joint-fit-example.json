@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "scope": "synthetic same-model numerical ambiguity check, not a confidence interval or clinical validation",
+  "candidate_count": 25,
+  "near_best_score_delta": 0.01,
+  "near_best_indices": [
+    4,
+    8,
+    12,
+    16,
+    20
+  ],
+  "near_best_pairs": [
+    [
+      80.0,
+      1020.0
+    ],
+    [
+      90.0,
+      1010.0
+    ],
+    [
+      100.0,
+      1000.0
+    ],
+    [
+      110.0,
+      990.0
+    ],
+    [
+      120.0,
+      980.0
+    ]
+  ],
+  "near_best_scores": [
+    0.10581539437519873,
+    0.10581539437530918,
+    0.10581539437518964,
+    0.10581539437515308,
+    0.10581539437512706
+  ],
+  "reported_best_pair": [
+    120.0,
+    980.0
+  ],
+  "true_pair_outlet_standardized_rmse": 0.10672284024867923,
+  "compensating_pair_outlet_standardized_rmse": 56.461771250776074,
+  "fit_receipt_sha256": "2923b4954a2115a50cdddd6a33fbce57dff28eebb23be0a0cecc3542bf0e5bd1",
+  "calibration_sha256": "e5a45f71373b3b64f58f4180bef47f49b88c0921a1e0164c367b5c66ef6d8350",
+  "holdout_sha256": "2915f21e486456a361d015dd76981cc74473479127e44203a978fbb8b8270e6a",
+  "true_holdout_receipt_sha256": "8a7ed2d42ed2b7a55cc404f11877ed330c4f640872f6a3f0f3ce5a575530e50d",
+  "compensating_holdout_receipt_sha256": "8c41771199ee1f0ea2c2eb793137b00468df8e7c2e0ac23cede5cd7fd4045445"
+}
