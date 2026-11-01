@@ -8,6 +8,7 @@ mod electrical_mechanics;
 mod fit_0d;
 mod image_case_report;
 mod image_fit;
+mod image_fit_validation;
 mod inlet_0d;
 mod observe;
 mod one_d;

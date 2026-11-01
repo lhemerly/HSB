@@ -2,7 +2,7 @@
 use super::*;
 use std::ffi::{OsStr, OsString};
 
-const HELP: &str = "Usage: hemo-sim image-fit --segmentation DIR --vessel-config JSON --case JSON --solver SVZERODSOLVER --fit-config JSON --data CSV [--data CSV ...] --output NEW_DIRECTORY [--centerline VTP] [--labelmap NRRD] [--inlet-data CSV --inlet-config JSON]\nRuns vessel preparation, optional inlet preparation and a bounded 0D grid fit. Research only.";
+const HELP: &str = "Usage: hemo-sim image-fit --segmentation DIR --vessel-config JSON --case JSON --solver SVZERODSOLVER --fit-config JSON --data CSV [--data CSV ...] --output NEW_DIRECTORY [--centerline VTP] [--labelmap NRRD] [--inlet-data CSV --inlet-config JSON] [--validation-config JSON --validation-data CSV ...]\nRuns vessel preparation, optional inlet, a bounded 0D fit and optional holdout comparisons. Research only.";
 
 fn argument(args: &mut Vec<OsString>, name: &str, value: &OsStr) {
     args.push(name.into());
@@ -34,12 +34,15 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     let mut opts = HashMap::new();
     let mut observations = Vec::new();
+    let mut validation_data = Vec::new();
     let mut items = args.iter();
     while let Some(key) = items.next() {
         let key = key.to_str().ok_or("invalid option")?;
         let value = items.next().ok_or("missing option value")?;
         if key == "--data" {
             observations.push(value);
+        } else if key == "--validation-data" {
+            validation_data.push(value);
         } else if opts.insert(key, value).is_some() {
             return Err("duplicate option".into());
         }
@@ -63,15 +66,28 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         "--labelmap",
         "--inlet-data",
         "--inlet-config",
+        "--validation-config",
     ];
     if !required.iter().all(|key| opts.contains_key(key))
         || opts.keys().any(|key| !allowed.contains(key))
         || observations.is_empty()
         || observations.len() > 4
         || (opts.contains_key("--inlet-data") != opts.contains_key("--inlet-config"))
+        || (opts.contains_key("--validation-config") != !validation_data.is_empty())
     {
         return Err(HELP.into());
     }
+    let holdout = opts
+        .get("--validation-config")
+        .map(|path| {
+            image_fit_validation::Plan::preflight(
+                Path::new(path),
+                &validation_data,
+                &observations,
+                opts.get("--inlet-data").copied(),
+            )
+        })
+        .transpose()?;
     let output = Path::new(opts["--output"]);
     private_dir(output)?;
     let vessel_dir = output.join("vessel");
@@ -189,6 +205,22 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         Ok(v) => v,
         Err(e) => return failure(output, "verification", e),
     };
+    let mut result = result;
+    if let Some(plan) = holdout {
+        let name = result["best_candidate"]
+            .as_str()
+            .ok_or("invalid best candidate")?;
+        let candidate_hash = result["best_run_receipt_sha256"]
+            .as_str()
+            .ok_or("missing best receipt hash")?;
+        let fit_hash = result["fit_sha256"].as_str().ok_or("missing fit hash")?;
+        match plan.run(output, &fit_dir.join(name), candidate_hash, fit_hash) {
+            Ok(record) => result["validation"] = record,
+            Err(error) => return failure(output, "validation", error),
+        }
+    } else {
+        result["validation"] = Value::Null;
+    }
     if let Err(e) = write_json(&output.join("workflow.json.partial"), &result) {
         return failure(output, "receipt", e);
     }

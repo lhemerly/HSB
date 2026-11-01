@@ -1,0 +1,25 @@
+{
+  "schema": "heart-image-fit-validation-v1",
+  "channels": [
+    {
+      "field": "pressure:INFLOW:branch0_seg0",
+      "time_scale": 1.0,
+      "time_offset": 0.0,
+      "value_scale": 1.0,
+      "value_offset": 0.0,
+      "time_unit": "source numerical time units",
+      "value_unit": "source numerical pressure units",
+      "provenance": "synthetic same-model inlet holdout"
+    },
+    {
+      "field": "pressure:branch0_seg0:OUT",
+      "time_scale": 1.0,
+      "time_offset": 0.0,
+      "value_scale": 1.0,
+      "value_offset": 0.0,
+      "time_unit": "source numerical time units",
+      "value_unit": "source numerical pressure units",
+      "provenance": "synthetic same-model outlet holdout"
+    }
+  ]
+}

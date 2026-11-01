@@ -47,4 +47,37 @@ assert rows[best]['score']==f['best_score']==w['best_score']==min(row['score'] f
 assert w['best_run_receipt_sha256']==rows[best]['run_receipt_sha256']
 assert w['best_comparison_sha256']==rows[best]['comparison_sha256']
 assert w['best_value']==f['best_value'] and w['best_second_value']==f.get('best_second_value')
-print(json.dumps({'status':'passed','workflow_sha256':sha(root/'workflow.json'),'candidate_count':len(rows),'best_candidate':w['best_candidate'],'best_score':w['best_score'],'inlet_used':w['inlet'] is not None,'scope':'identity and recorded candidate-score checks only; no clinical validation'},indent=2))
+validation = w.get('validation')
+if validation is None:
+    assert not (root/'validation').exists()
+    validation_count = 0
+else:
+    assert validation['config_sha256'] == sha(root/'validation/config.json')
+    cfg = read(root/'validation/config.json')
+    assert cfg['schema'] == 'heart-image-fit-validation-v1'
+    channels = validation['channels']
+    assert 1 <= len(channels) == len(cfg['channels']) <= 4
+    forbidden = [f['observations_sha256']]+[v['sha256'] for v in f.get('additional_observation_files',[])]
+    if w['inlet'] is not None:
+        forbidden.append(read(root/'inlet/inlet-preparation.json')['waveform_sha256'])
+    hashes = []
+    for index,(item,configured) in enumerate(zip(channels,cfg['channels'])):
+        name=f'channel-{index:03}'
+        assert item['directory']==name and item['field']==configured['field']
+        directory=root/'validation'/name
+        assert item['comparison_sha256']==sha(directory/'comparison.json')
+        report=read(directory/'comparison.json')
+        assert report['schema']=='heart-observation-comparison-v1' and report['role_asserted']=='validation'
+        assert report['run_receipt_sha256']==w['best_run_receipt_sha256']
+        assert report['field']==configured['field'] and report['observation_provenance_asserted']==configured['provenance']
+        assert report['time_unit_asserted']==configured['time_unit'] and report['value_unit_asserted']==configured['value_unit']
+        assert report['transform_solver_to_observation']=={key:configured[key] for key in ('time_scale','time_offset','value_scale','value_offset')}
+        assert item['observation_sha256']==sha(directory/'observations.csv')==report['observation_sha256']
+        assert item['observation_sha256'] not in forbidden
+        assert item['sample_count']==report['result']['sample_count']
+        assert item['root_mean_square_error']==report['result']['root_mean_square_error']
+        assert item['standardized_rmse']==report['result']['standardized_rmse']
+        hashes.append(item['observation_sha256'])
+    assert validation['duplicate_holdout_bytes']==(len(set(hashes))!=len(hashes))
+    validation_count=len(channels)
+print(json.dumps({'status':'passed','workflow_sha256':sha(root/'workflow.json'),'candidate_count':len(rows),'best_candidate':w['best_candidate'],'best_score':w['best_score'],'inlet_used':w['inlet'] is not None,'validation_channels':validation_count,'scope':'identity and recorded candidate/holdout summary checks only; no clinical validation'},indent=2))

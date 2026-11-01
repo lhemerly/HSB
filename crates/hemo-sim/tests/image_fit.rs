@@ -85,4 +85,150 @@ fn workflow_runs_existing_stages_and_records_failure() {
     assert!(!failed.join("workflow.json").exists());
     assert!(!run(&output, &data).status.success());
     assert!(output.join("workflow.json").exists());
+    let validation_config = root.join("validation-config.json");
+    let validation = serde_json::json!({"schema":"heart-image-fit-validation-v1","channels":[{"field":"a","time_scale":1.0,"time_offset":0.0,"value_scale":1.0,"value_offset":0.0,"time_unit":"synthetic","value_unit":"synthetic","provenance":"synthetic holdout"}]});
+    fs::write(&validation_config, serde_json::to_vec(&validation).unwrap()).unwrap();
+    let holdout = root.join("holdout.csv");
+    fs::write(&holdout, "time,value,stddev\n0.5,0.5,1\n1.5,1.5,1\n").unwrap();
+    let run_holdout = |dest: &Path, obs: &Path, config: &Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .args(["image-fit", "--segmentation"])
+            .arg(&seg)
+            .arg("--vessel-config")
+            .arg(&setup)
+            .arg("--case")
+            .arg(&case)
+            .arg("--solver")
+            .arg(&solver)
+            .arg("--fit-config")
+            .arg(&fit)
+            .arg("--data")
+            .arg(&data)
+            .arg("--validation-config")
+            .arg(config)
+            .arg("--validation-data")
+            .arg(obs)
+            .arg("--output")
+            .arg(dest)
+            .output()
+            .unwrap()
+    };
+    let valid = root.join("validated");
+    let result = run_holdout(&valid, &holdout, &validation_config);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(valid.join("workflow.json")).unwrap()).unwrap();
+    assert_eq!(
+        receipt["validation"]["channels"][0]["observation_sha256"],
+        hash(&fs::read(&holdout).unwrap())
+    );
+    assert_eq!(
+        receipt["validation"]["channels"][0]["standardized_rmse"],
+        0.0
+    );
+    let report: serde_json::Value = serde_json::from_slice(
+        &fs::read(valid.join("validation/channel-000/comparison.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(report["role_asserted"], "validation");
+    assert_eq!(
+        report["run_receipt_sha256"],
+        receipt["best_run_receipt_sha256"]
+    );
+    let mut repeated_config = validation.clone();
+    let repeated_channel = repeated_config["channels"][0].clone();
+    repeated_config["channels"]
+        .as_array_mut()
+        .unwrap()
+        .push(repeated_channel);
+    fs::write(
+        &validation_config,
+        serde_json::to_vec(&repeated_config).unwrap(),
+    )
+    .unwrap();
+    let repeated = root.join("repeated-holdout");
+    let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .args(["image-fit", "--segmentation"])
+        .arg(&seg)
+        .arg("--vessel-config")
+        .arg(&setup)
+        .arg("--case")
+        .arg(&case)
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--fit-config")
+        .arg(&fit)
+        .arg("--data")
+        .arg(&data)
+        .arg("--validation-config")
+        .arg(&validation_config)
+        .arg("--validation-data")
+        .arg(&holdout)
+        .arg("--validation-data")
+        .arg(&holdout)
+        .arg("--output")
+        .arg(&repeated)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let repeated_receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(repeated.join("workflow.json")).unwrap()).unwrap();
+    assert_eq!(
+        repeated_receipt["validation"]["duplicate_holdout_bytes"],
+        true
+    );
+    fs::write(&validation_config, serde_json::to_vec(&validation).unwrap()).unwrap();
+    let duplicate = root.join("duplicate-holdout");
+    let copied_calibration = root.join("same-bytes-different-name.csv");
+    fs::write(&copied_calibration, fs::read(&data).unwrap()).unwrap();
+    assert!(
+        !run_holdout(&duplicate, &copied_calibration, &validation_config)
+            .status
+            .success()
+    );
+    assert!(!duplicate.exists());
+    let mut mismatch = validation.clone();
+    let extra_channel = mismatch["channels"][0].clone();
+    mismatch["channels"]
+        .as_array_mut()
+        .unwrap()
+        .push(extra_channel);
+    fs::write(&validation_config, serde_json::to_vec(&mismatch).unwrap()).unwrap();
+    let mismatch_out = root.join("validation-count-mismatch");
+    assert!(
+        !run_holdout(&mismatch_out, &holdout, &validation_config)
+            .status
+            .success()
+    );
+    assert!(!mismatch_out.exists());
+    let mut invalid = validation.clone();
+    invalid["channels"][0]["time_scale"] = serde_json::json!(0.0);
+    fs::write(&validation_config, serde_json::to_vec(&invalid).unwrap()).unwrap();
+    let bad_config = root.join("bad-validation-config");
+    assert!(
+        !run_holdout(&bad_config, &holdout, &validation_config)
+            .status
+            .success()
+    );
+    assert!(!bad_config.exists());
+    fs::write(&validation_config, serde_json::to_vec(&validation).unwrap()).unwrap();
+    fs::write(&holdout, "time,value\n5,5\n").unwrap();
+    let outside = root.join("outside-validation");
+    assert!(
+        !run_holdout(&outside, &holdout, &validation_config)
+            .status
+            .success()
+    );
+    let failure: serde_json::Value =
+        serde_json::from_slice(&fs::read(outside.join("workflow-failure.json")).unwrap()).unwrap();
+    assert_eq!(failure["stage"], "validation");
+    assert!(!outside.join("workflow.json").exists());
 }
