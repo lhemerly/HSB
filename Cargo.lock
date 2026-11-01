@@ -2078,6 +2078,8 @@ dependencies = [
 name = "hemo-sim"
 version = "0.1.0"
 dependencies = [
+ "hemo-geom",
+ "hemo-io",
  "serde",
  "serde_json",
  "sha2",
