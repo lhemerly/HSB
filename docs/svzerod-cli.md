@@ -34,6 +34,21 @@ The source file is not modified. Each pointer and its old and new value are reco
 
 The example change above was run on the bundled synthetic four-chamber case. A separate comparison confirmed that no other parsed JSON values changed, and its native solver output was byte-identical to the same input run through the svZeroDSolver v3.2 wheel. This checks parameter forwarding and regression for one case; both paths use the same solver implementation and provide no independent physiological validation.
 
+## Compare two runs
+
+After creating a baseline and a changed run from the same source case, compare them into a new directory:
+
+```sh
+./target/release/hemo-sim compare \
+  --baseline /private/path/baseline-run \
+  --candidate /private/path/changed-run \
+  --output /private/path/comparison
+```
+
+Both runs must include the `source.json` and change records written by the parameter-change-capable runner; older runs without them must be rerun. The command rechecks each run's source, effective case, recorded changes and CSV hashes. It requires matching source and recorded solver identities, unit declarations, field names and exact time grids; it does not interpolate. A successful comparison contains `comparison.json` with maximum absolute, mean, root-mean-square and final differences for every field, and `comparison.html` with baseline and candidate traces. Differences are **candidate minus baseline** across all output samples, in unverified source numerical units. The offline plot contains all paired values and has not been visually verified in this environment.
+
+These checks catch mismatches and accidental changes; receipts and hashes are not authenticated and do not establish which dynamic libraries actually ran. The comparison is not a sensitivity or uncertainty analysis, and it does not establish physiological accuracy, clinical benefit or a treatment recommendation. The files contain both runs' data and must be protected accordingly.
+
 The runner accepts only `unverified` units and requires variable-based output, all cycles, every time point, fixed cycle count and no derivative or mean-only output. It checks the input size, duplicate JSON keys and cycle/sample bounds, and checks the returned CSV for finite values, complete equal time grids, field and row limits. These checks establish output shape and numerical finiteness only: they do not establish physical units, intended period, convergence, physiological accuracy or clinical validity. The output directory and a failure receipt remain after a solver failure. On Linux the process has 90 CPU seconds, 120 wall seconds, 3 GiB address space and 128 MiB per-file limits, via `prlimit`. These limits are not a security sandbox; native code runs with the caller's privileges. Only use trusted executables and cases.
 
 ## Tested native solver build
@@ -52,7 +67,7 @@ Use trusted, verified inputs and keep `libsvzero_interface.so` beside the execut
 
 ## Observed result and remaining work
 
-The native executable and Rust runner completed the included 30-cycle, 689-points-per-cycle synthetic case. The result contains 48 fields and 20,641 samples per field; the CSV SHA-256 was `7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d`. It matched the earlier independently distributed svZeroDSolver v3.2 Python-wheel output byte for byte for that input. A separate numeric check matched all 990,768 values in the plot data against the CSV; it did not visually verify rendering. The upstream source executable and wheel share the svZeroDSolver implementation, so this is a regression check, not independent physiological validation. An invalid synthetic model produced a failure receipt. The earlier [Heart vs svZeroDSolver 30-cycle comparison](svzerod-four-chamber-30-cycle-plan.md) still fails its declared 2% endpoint gate.
+The native executable and Rust runner completed the included 30-cycle, 689-points-per-cycle synthetic case. The result contains 48 fields and 20,641 samples per field; the CSV SHA-256 was `7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d`. It matched the earlier independently distributed svZeroDSolver v3.2 Python-wheel output byte for byte for that input. A separate numeric check matched all 990,768 values in the plot data against the CSV; it did not visually verify rendering. The baseline and 10%-changed resistance example were also compared across all 990,768 paired values, with a separate calculation matching the reported difference metrics and embedded plot values. The upstream source executable and wheel share the svZeroDSolver implementation, so this is a regression check, not independent physiological validation. An invalid synthetic model produced a failure receipt. The earlier [Heart vs svZeroDSolver 30-cycle comparison](svzerod-four-chamber-30-cycle-plan.md) still fails its declared 2% endpoint gate.
 
 Still needed: visual verification of the plot, a convenient case editor, verified physical units and parameter provenance; independent patient measurements and calibration; broader solver/model verification; secure patient-data lifecycle; integration with imaging, 1D/3D, mechanics and electrical activation; and clinical validation for each intended use. `hemo-sim` does not yet provide these. A full system and validated medical application remain open.
 

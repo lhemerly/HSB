@@ -1,4 +1,5 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
+mod compare;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
 use serde_json::{Map, Value, json};
@@ -7,7 +8,7 @@ use std::{
     collections::{HashMap, HashSet},
     env, fmt,
     fs::{self, File, OpenOptions},
-    io::{self, BufRead, BufReader, Read, Write},
+    io::{self, BufRead, BufReader, Cursor, Read, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     thread,
@@ -229,11 +230,12 @@ struct ValidatedOutput {
 }
 
 fn validate_output(path: &Path, samples: usize) -> Result<ValidatedOutput> {
-    let file = File::open(path)?;
-    if !file.metadata()?.is_file() || file.metadata()?.len() > MAX_OUTPUT {
-        return Err("output size limit".into());
-    }
-    let mut reader = BufReader::new(file);
+    let data = bounded_file(path, MAX_OUTPUT)?;
+    validate_output_bytes(&data, samples)
+}
+
+fn validate_output_bytes(data: &[u8], samples: usize) -> Result<ValidatedOutput> {
+    let mut reader = BufReader::new(Cursor::new(data));
     let mut line = String::new();
     reader.read_line(&mut line)?;
     if line.trim_end_matches(['\r', '\n']) != "name,time,y" {
@@ -368,13 +370,16 @@ fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage: hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\nRuns a trusted native svZeroDSolver circuit locally. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }
     if arguments.len() == 1 && arguments[0] == "--version" {
         println!("hemo-sim {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
+    }
+    if arguments.first().is_some_and(|arg| arg == "compare") {
+        return compare::run(&arguments[1..]);
     }
     if !cfg!(target_os = "linux") {
         return Err("the bounded external solver runner requires Linux".into());

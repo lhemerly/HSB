@@ -9,7 +9,7 @@ fn runs_trusted_solver_and_records_success_and_failure() {
     let solver = dir.path().join("solver");
     fs::write(
         &solver,
-        "#!/bin/sh\nprintf 'name,time,y\\na,0,1\\na,1,2\\na,2,3\\n' > \"$2\"\n",
+        "#!/bin/sh\nif grep -q '12.5' \"$1\"; then\n  printf 'name,time,y\\na,0,1\\na,1,3\\na,2,5\\n' > \"$2\"\nelse\n  printf 'name,time,y\\na,0,1\\na,1,2\\na,2,3\\n' > \"$2\"\nfi\n",
     )
     .unwrap();
     fs::set_permissions(&solver, fs::Permissions::from_mode(0o700)).unwrap();
@@ -107,6 +107,69 @@ fn runs_trusted_solver_and_records_success_and_failure() {
         .unwrap();
     assert!(!result.status.success());
     assert!(!invalid.exists());
+
+    let baseline = dir.path().join("baseline");
+    let baseline_run = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&case)
+        .arg("--output")
+        .arg(&baseline)
+        .args([
+            "--units",
+            "unverified",
+            "--provenance",
+            "synthetic baseline",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        baseline_run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&baseline_run.stderr)
+    );
+    let comparison = dir.path().join("comparison");
+    let compare = |dest: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .arg("compare")
+            .arg("--baseline")
+            .arg(&baseline)
+            .arg("--candidate")
+            .arg(&output)
+            .arg("--output")
+            .arg(dest)
+            .output()
+            .unwrap()
+    };
+    let result = compare(&comparison);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let result: serde_json::Value =
+        serde_json::from_slice(&fs::read(comparison.join("comparison.json")).unwrap()).unwrap();
+    assert_eq!(result["fields"][0]["max_absolute_difference"], 2.0);
+    assert_eq!(result["fields"][0]["mean_difference"], 1.0);
+    assert_eq!(result["fields"][0]["final_difference"], 2.0);
+    assert!(
+        (result["fields"][0]["rms_difference"].as_f64().unwrap() - (5.0_f64 / 3.0).sqrt()).abs()
+            < 1e-14
+    );
+    assert_eq!(
+        fs::metadata(comparison.join("comparison.html"))
+            .unwrap()
+            .permissions()
+            .mode()
+            & 0o777,
+        0o600
+    );
+    assert!(!compare(&comparison).status.success());
+    fs::write(output.join("case.json"), b"{}").unwrap();
+    let tampered = dir.path().join("tampered");
+    assert!(!compare(&tampered).status.success());
+    assert!(!tampered.exists());
 
     fs::write(&solver, "#!/bin/sh\nexit 7\n").unwrap();
     let failed = dir.path().join("failed");
