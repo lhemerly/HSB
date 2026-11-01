@@ -1,0 +1,61 @@
+{
+  "schema": "heart-electrical-dynamics-v1",
+  "dt_s": 0.001,
+  "steps": 100,
+  "save_every_steps": 1,
+  "pulse_duration_s": 0.1,
+  "peak_tension_pa": 100.0,
+  "fiber": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "young_modulus_pa": 10000.0,
+  "poisson_ratio": 0.3,
+  "density_kg_m3": 1000.0,
+  "clamp_box_min_m": [
+    0.004499999999,
+    0,
+    0
+  ],
+  "clamp_box_max_m": [
+    0.004500000001,
+    0.04,
+    0.04
+  ],
+  "probe_nodes": [
+    0,
+    410,
+    819
+  ],
+  "absolute_force_tolerance_n": 1e-12,
+  "relative_energy_residual": 0.01,
+  "absolute_energy_residual_j": 1e-21,
+  "assume_no_reactivation_after_electrical_run": true,
+  "provenance": "synthetic DICOM demo block ellipsoid and fabricated pressure; no reactivation",
+  "measurement_traction": {
+    "box_min_m": [
+      0.026499999999,
+      0,
+      0
+    ],
+    "box_max_m": [
+      0.026500000001,
+      0.04,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "time_scale_s_per_unit": 0.001,
+    "time_offset_s": 0.0,
+    "pressure_scale_pa_per_unit": 2.0,
+    "pressure_offset_pa": 0.0,
+    "source_time_unit_asserted": "synthetic milliseconds",
+    "source_pressure_unit_asserted": "synthetic pressure units",
+    "source_provenance_asserted": "fabricated synthetic waveform, not a patient measurement",
+    "pressure_sigma_multiplier": 0
+  }
+}

@@ -160,8 +160,11 @@ if load is not None:
     assert abs(selected_area - reference['reference_area_m2']) <= 1e-16
     resultant_key = 'resultant_n_per_pa' if circ is not None or measured is not None else 'full_resultant_n'
     assert np.allclose(full_force.sum(axis=0), reference[resultant_key], rtol=0, atol=1e-14)
-    assert abs(selected_area - 1e-6) <= 1e-16
-    assert np.allclose(full_force.sum(axis=0), [1e-6 if circ is not None or measured is not None else 3e-5, 0, 0], rtol=0, atol=1e-14)
+    assert np.allclose(full_force.sum(axis=0), selected_area * np.array(load['traction_pa']), rtol=1e-12, atol=1e-16)
+    # Preserve the original fixed slab gate in its historical study.
+    if sha(source) == '91135e30b2102eaf8e2f7f74722c5204a8ab4d9e6e4b9f105cdb7a1f5d16d21f':
+        assert abs(selected_area - 1e-6) <= 1e-16
+        assert np.allclose(full_force.sum(axis=0), [1e-6 if circ is not None or measured is not None else 3e-5, 0, 0], rtol=0, atol=1e-14)
 else:
     assert receipt.get('surface_traction') is None
 frames = receipt['frames']
