@@ -76,7 +76,7 @@ fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
 }
 
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR) --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER (--case CASE.json | --prepared PREPARED_DIR --segmentation SEGMENTED_DIR [--labelmap ORIGINAL.nrrd]) --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -99,8 +99,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         }
     }
     let direct = opts.len() == 4 && opts.contains_key("--case");
-    let prepared =
-        opts.len() == 5 && opts.contains_key("--prepared") && opts.contains_key("--segmentation");
+    let prepared = (opts.len() == 5 || (opts.len() == 6 && opts.contains_key("--labelmap")))
+        && opts.contains_key("--prepared")
+        && opts.contains_key("--segmentation");
     if !(direct || prepared)
         || data_paths.is_empty()
         || data_paths.len() > 4
@@ -114,6 +115,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         Some(prepared_fit::load(
             Path::new(opts["--prepared"]),
             Path::new(opts["--segmentation"]),
+            opts.get("--labelmap").map(Path::new),
         )?)
     } else {
         None

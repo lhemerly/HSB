@@ -95,4 +95,61 @@ fn fit_binds_preparation_and_segmentation_and_rejects_tampering() {
     let bad = base.join("bad");
     assert!(!run(&bad).status.success());
     assert!(!bad.exists());
+    fs::write(seg.join("mask.nrrd"), mask).unwrap();
+    fs::remove_file(seg.join("segmentation.json")).unwrap();
+    let labelmap = base.join("labelmap.nrrd");
+    fs::write(&labelmap, b"synthetic original labelmap").unwrap();
+    let import = serde_json::json!({"schema":"heart-imported-labelmap-result-v1","input":{"content_set_sha256":hash(b"synthetic DICOM")},"labelmap_sha256":hash(b"synthetic original labelmap"),"label":2,"surface":{"file":"surface.vtp","units":"metres","sha256":hash(surface)},"mask":{"file":"mask.nrrd","sha256":hash(mask)}});
+    fs::write(
+        seg.join("import.json"),
+        serde_json::to_vec(&import).unwrap(),
+    )
+    .unwrap();
+    assert!(!run(&bad).status.success());
+    assert!(!bad.exists());
+    let imported_out = base.join("imported-fit");
+    let imported_run = |path: &std::path::Path| {
+        Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .arg("fit-0d")
+            .arg("--solver")
+            .arg(&solver)
+            .arg("--prepared")
+            .arg(&prep)
+            .arg("--segmentation")
+            .arg(&seg)
+            .arg("--labelmap")
+            .arg(&labelmap)
+            .arg("--data")
+            .arg(&data)
+            .arg("--config")
+            .arg(&cfg)
+            .arg("--output")
+            .arg(path)
+            .output()
+            .unwrap()
+    };
+    let result = imported_run(&imported_out);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let imported_report: serde_json::Value =
+        serde_json::from_slice(&fs::read(imported_out.join("fit.json")).unwrap()).unwrap();
+    assert_eq!(
+        imported_report["prepared_input_provenance"]["segmentation_record_kind"],
+        "imported-labelmap"
+    );
+    assert_eq!(
+        imported_report["prepared_input_provenance"]["labelmap_sha256"],
+        hash(b"synthetic original labelmap")
+    );
+    assert_eq!(
+        imported_report["prepared_input_provenance"]["selected_label_asserted"],
+        2
+    );
+    assert!(imported_out.join("input-provenance/import.json").exists());
+    fs::write(&labelmap, b"changed").unwrap();
+    assert!(!imported_run(&bad).status.success());
+    assert!(!bad.exists());
 }

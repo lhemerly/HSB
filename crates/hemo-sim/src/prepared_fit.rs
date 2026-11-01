@@ -1,4 +1,4 @@
-//! Bind a seeded segmentation and surface-derived vessel case to a fit.
+//! Bind a seeded segmentation or imported labelmap and vessel case to a fit.
 use super::*;
 
 pub(super) struct PreparedInput {
@@ -7,7 +7,8 @@ pub(super) struct PreparedInput {
     setup: Vec<u8>,
     original: Vec<u8>,
     segmentation: Vec<u8>,
-    segmentation_config: Vec<u8>,
+    segmentation_config: Option<Vec<u8>>,
+    record_name: &'static str,
     summary: Value,
     pub pointer: String,
 }
@@ -19,32 +20,83 @@ fn check_hash(value: &Value, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn load(prepared: &Path, segmented: &Path) -> Result<PreparedInput> {
+fn stream_hash(path: &Path, limit: u64) -> Result<String> {
+    let mut file = File::open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err("labelmap must be a regular file".into());
+    }
+    let mut hasher = Sha256::new();
+    let mut buffer = [0u8; 65_536];
+    let mut count = 0u64;
+    loop {
+        let n = file.read(&mut buffer)?;
+        if n == 0 {
+            break;
+        }
+        count = count
+            .checked_add(n as u64)
+            .ok_or("labelmap size overflow")?;
+        if count > limit {
+            return Err("labelmap input size limit".into());
+        }
+        hasher.update(&buffer[..n]);
+    }
+    if count == 0 {
+        return Err("empty labelmap".into());
+    }
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
+pub(super) fn load(
+    prepared: &Path,
+    segmented: &Path,
+    labelmap: Option<&Path>,
+) -> Result<PreparedInput> {
     let geometry = bounded_file(&prepared.join("geometry.json"), MAX_INPUT)?;
     let setup = bounded_file(&prepared.join("setup.json"), MAX_INPUT)?;
     let original = bounded_file(&prepared.join("source-case.json"), MAX_INPUT)?;
     let case = bounded_file(&prepared.join("case.json"), MAX_INPUT)?;
-    let segmentation = bounded_file(&segmented.join("segmentation.json"), MAX_INPUT)?;
-    let segmentation_config = bounded_file(&segmented.join("config.json"), MAX_INPUT)?;
+    let seeded = segmented.join("segmentation.json").try_exists()?;
+    let imported = segmented.join("import.json").try_exists()?;
+    if seeded == imported {
+        return Err("segmentation directory must contain exactly one supported receipt".into());
+    }
+    let record_name = if seeded {
+        "segmentation.json"
+    } else {
+        "import.json"
+    };
+    let segmentation = bounded_file(&segmented.join(record_name), MAX_INPUT)?;
+    let segmentation_config = if seeded {
+        Some(bounded_file(&segmented.join("config.json"), MAX_INPUT)?)
+    } else {
+        None
+    };
     let surface = bounded_file(&segmented.join("surface.vtp"), MAX_ARTIFACT)?;
     let mask = bounded_file(&segmented.join("mask.nrrd"), MAX_ARTIFACT)?;
     let prep = serde_json::from_slice::<Unique>(&geometry)?.0;
     let seg = serde_json::from_slice::<Unique>(&segmentation)?.0;
     // Parse copied JSON too, rejecting duplicate keys before retaining it.
     let setup_value = serde_json::from_slice::<Unique>(&setup)?.0;
-    let segment_value = serde_json::from_slice::<Unique>(&segmentation_config)?.0;
+    let segment_value = segmentation_config
+        .as_ref()
+        .map(|bytes| serde_json::from_slice::<Unique>(bytes).map(|x| x.0))
+        .transpose()?;
     if ![
         "heart-vessel-preparation-v1",
         "heart-vessel-preparation-v2",
         "heart-vessel-preparation-v3",
     ]
     .contains(&prep["schema"].as_str().unwrap_or(""))
-        || seg["schema"] != "heart-seeded-segmentation-result-v1"
+        || (seeded && seg["schema"] != "heart-seeded-segmentation-result-v1")
+        || (imported && seg["schema"] != "heart-imported-labelmap-result-v1")
         || seg["surface"]["file"] != "surface.vtp"
         || seg["surface"]["units"] != "metres"
         || seg["mask"]["file"] != "mask.nrrd"
         || prep["surface_format"] != "vtp"
-        || segment_value["schema"] != "heart-seeded-segmentation-v1"
+        || (seeded
+            && segment_value.as_ref().map(|v| &v["schema"])
+                != Some(&json!("heart-seeded-segmentation-v1")))
         || !matches!(
             (prep["schema"].as_str(), setup_value["schema"].as_str()),
             (
@@ -61,7 +113,26 @@ pub(super) fn load(prepared: &Path, segmented: &Path) -> Result<PreparedInput> {
     {
         return Err("unsupported segmentation or vessel preparation receipt".into());
     }
-    check_hash(&seg["config_sha256"], &segmentation_config)?;
+    if let Some(config) = &segmentation_config {
+        if labelmap.is_some() {
+            return Err("--labelmap is only valid for imported labelmaps".into());
+        }
+        check_hash(&seg["config_sha256"], config)?;
+    }
+    let labelmap_hash = if imported {
+        let path = labelmap.ok_or("imported segmentation requires the original --labelmap")?;
+        let actual = stream_hash(path, hemo_io::Limits::default().input_bytes as u64)?;
+        if seg["labelmap_sha256"].as_str() != Some(actual.as_str())
+            || seg["label"]
+                .as_u64()
+                .is_none_or(|v| v == 0 || v > u32::MAX as u64)
+        {
+            return Err("labelmap identity or selected label mismatch".into());
+        }
+        Some(actual)
+    } else {
+        None
+    };
     check_hash(&seg["surface"]["sha256"], &surface)?;
     check_hash(&seg["mask"]["sha256"], &mask)?;
     check_hash(&prep["surface_sha256"], &surface)?;
@@ -110,7 +181,15 @@ pub(super) fn load(prepared: &Path, segmented: &Path) -> Result<PreparedInput> {
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         })
         .ok_or("invalid DICOM content-set digest")?;
-    let summary = json!({"schema":"heart-prepared-fit-input-v1","segmentation_record_sha256":digest(&segmentation),"segmentation_config_sha256":digest(&segmentation_config),"dicom_content_set_sha256_asserted":source_digest,"surface_sha256":digest(&surface),"mask_sha256":digest(&mask),"vessel_preparation_record_sha256":digest(&geometry),"vessel_setup_sha256":digest(&setup),"vessel_source_case_sha256":digest(&original),"prepared_case_sha256":digest(&case),"geometry_parameter_pointer":pointer,"centerline_source_asserted":prep["centerline_source"],"limitations":"hash links and numeric case change checked; DICOM source, centerline source, segmentation correctness, geometry and clinical meaning not independently verified"});
+    let mut summary = json!({"schema":"heart-prepared-fit-input-v1","segmentation_record_sha256":digest(&segmentation),"segmentation_config_sha256":segmentation_config.as_ref().map(|v|digest(v)),"dicom_content_set_sha256_asserted":source_digest,"surface_sha256":digest(&surface),"mask_sha256":digest(&mask),"vessel_preparation_record_sha256":digest(&geometry),"vessel_setup_sha256":digest(&setup),"vessel_source_case_sha256":digest(&original),"prepared_case_sha256":digest(&case),"geometry_parameter_pointer":pointer,"centerline_source_asserted":prep["centerline_source"],"limitations":"hash links and numeric case change checked; DICOM source, centerline source, segmentation correctness, geometry and clinical meaning not independently verified"});
+    if imported {
+        summary["segmentation_record_kind"] = json!("imported-labelmap");
+        summary["labelmap_sha256"] = json!(labelmap_hash);
+        summary["selected_label_asserted"] = seg["label"].clone();
+        summary["limitations"] = json!(
+            "labelmap and output hash links and numeric case change checked; DICOM source, labelmap-to-image registration, centerline source, segmentation correctness, geometry and clinical meaning not independently verified"
+        );
+    }
     Ok(PreparedInput {
         case,
         geometry,
@@ -118,6 +197,7 @@ pub(super) fn load(prepared: &Path, segmented: &Path) -> Result<PreparedInput> {
         original,
         segmentation,
         segmentation_config,
+        record_name,
         summary,
         pointer,
     })
@@ -128,13 +208,15 @@ impl PreparedInput {
         let directory = output.join("input-provenance");
         private_dir(&directory)?;
         for (name, bytes) in [
-            ("segmentation.json", &self.segmentation),
-            ("segmentation-config.json", &self.segmentation_config),
+            (self.record_name, &self.segmentation),
             ("vessel-geometry.json", &self.geometry),
             ("vessel-setup.json", &self.setup),
             ("vessel-source-case.json", &self.original),
         ] {
             private_file(&directory.join(name))?.write_all(bytes)?;
+        }
+        if let Some(config) = &self.segmentation_config {
+            private_file(&directory.join("segmentation-config.json"))?.write_all(config)?;
         }
         let mut result = self.summary.clone();
         result["fit_varies_geometry_parameter"] = json!(varied);
@@ -182,19 +264,50 @@ mod tests {
         ] {
             fs::write(p, bytes).unwrap();
         }
-        let loaded = load(&prep, &seg).unwrap();
+        let loaded = load(&prep, &seg, None).unwrap();
         assert_eq!(loaded.case, case);
         assert_eq!(
             loaded.pointer,
             "/vessels/0/zero_d_element_values/R_poiseuille"
         );
         fs::write(seg.join("surface.vtp"), b"tampered").unwrap();
-        assert!(load(&prep, &seg).is_err());
+        assert!(load(&prep, &seg, None).is_err());
         fs::write(seg.join("surface.vtp"), surface).unwrap();
         fs::write(prep.join("case.json"), b"{}").unwrap();
-        assert!(load(&prep, &seg).is_err());
+        assert!(load(&prep, &seg, None).is_err());
         fs::write(prep.join("case.json"), case).unwrap();
         fs::write(seg.join("mask.nrrd"), b"tampered").unwrap();
-        assert!(load(&prep, &seg).is_err());
+        assert!(load(&prep, &seg, None).is_err());
+        fs::write(seg.join("mask.nrrd"), mask).unwrap();
+        fs::remove_file(seg.join("segmentation.json")).unwrap();
+        let labelmap = tmp.path().join("original.nrrd");
+        fs::write(&labelmap, b"external synthetic labelmap").unwrap();
+        let imported = json!({"schema":"heart-imported-labelmap-result-v1","input":{"content_set_sha256":digest(b"DICOM")},"labelmap_sha256":digest(b"external synthetic labelmap"),"label":2,"surface":{"file":"surface.vtp","units":"metres","sha256":digest(surface)},"mask":{"file":"mask.nrrd","sha256":digest(mask)}});
+        fs::write(
+            seg.join("import.json"),
+            serde_json::to_vec(&imported).unwrap(),
+        )
+        .unwrap();
+        assert!(load(&prep, &seg, None).is_err());
+        let imported_input = load(&prep, &seg, Some(&labelmap)).unwrap();
+        let out = tmp.path().join("output");
+        fs::create_dir(&out).unwrap();
+        let summary = imported_input.persist(&out, false).unwrap();
+        assert_eq!(
+            summary["labelmap_sha256"],
+            digest(b"external synthetic labelmap")
+        );
+        assert_eq!(summary["selected_label_asserted"], 2);
+        assert!(out.join("input-provenance/import.json").exists());
+        assert!(
+            !out.join("input-provenance/segmentation-config.json")
+                .exists()
+        );
+        assert!(stream_hash(&labelmap, 3).is_err());
+        fs::write(&labelmap, b"tampered").unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap)).is_err());
+        fs::write(&labelmap, b"external synthetic labelmap").unwrap();
+        fs::write(seg.join("segmentation.json"), b"{}").unwrap();
+        assert!(load(&prep, &seg, Some(&labelmap)).is_err());
     }
 }

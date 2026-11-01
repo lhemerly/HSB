@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "scope": "synthetic labelmap and DICOM to same-model two-field numerical fit; no clinical validation",
+  "candidate_count": 25,
+  "geometry_resistance_case_units": 0.008204303935991388,
+  "import_record_sha256": "c7a59ffa6eaf58d2010a5fcadf7e5716b4918e1e54e7577861dcca0d3a404a97",
+  "labelmap_sha256": "926e7b65669a64713a442a6682ecf9253be1b5bf528bcb2c20c26a3c538a8055",
+  "geometry_record_sha256": "b23a8ab7f3b80cdd8857ac5570a1ca32ef2ba22c67fe604b29979273535ec035",
+  "calibration_counts": [
+    20,
+    20
+  ],
+  "holdout_counts": [
+    20,
+    20
+  ],
+  "selected_pair": [
+    1000,
+    1000
+  ],
+  "combined_standardized_rmse": 0.10627008590785855,
+  "runner_up_standardized_rmse": 16.595067860149488,
+  "near_best_indices": [
+    12
+  ],
+  "holdout_standardized_rmse": [
+    0.10672284025336297,
+    0.10672284025320604
+  ],
+  "fit_receipt_sha256": "713462d0a86bd2761f538cb4de15a79f8ec63d96cad96bf0cd7f11472c5a8242",
+  "inlet_calibration_sha256": "7af4a210ceefbafd32de27c1f5b332f96b126c2df7365cd687afa32879a231f0",
+  "outlet_calibration_sha256": "2915f21e486456a361d015dd76981cc74473479127e44203a978fbb8b8270e6a",
+  "inlet_holdout_sha256": "84c5a8584ababc024271cafb8966797cb2081524aef443f3da99f4cc3839a60b",
+  "outlet_holdout_sha256": "c6d04ecf1047a152ef6abb6ad179b00eade83bbd6d60701dd9d0bc21a563a757"
+}
