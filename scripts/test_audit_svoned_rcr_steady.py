@@ -12,10 +12,16 @@ UPSTREAM=Path(sys.argv[1]);HEART=Path(sys.argv[2])
 class SvOneDAuditTests(unittest.TestCase):
     def test_reference_and_mutations(self):
         baseline=audit.compare(UPSTREAM,HEART,matched=True)
+        self.assertFalse(baseline['upstream_log_gates']['no_solver_error_lines'])
+        self.assertEqual(baseline['upstream_error_line_count'],27)
+        self.assertTrue(baseline['upstream_log_gates']['completed'])
         self.assertTrue(all(baseline['upstream_endpoint_gates'].values()))
         self.assertTrue(all(baseline['comparison_gates'].values()))
         with tempfile.TemporaryDirectory() as temp:
             d=Path(temp);work=d/'reference';shutil.copytree(UPSTREAM,work)
+            log=work/'oned.log';original_log=log.read_text();log.write_text('\n'.join(line for line in original_log.splitlines() if not line.lstrip().lower().startswith('error:')))
+            self.assertTrue(audit.compare(work,HEART,True)['upstream_log_gates']['no_solver_error_lines'])
+            log.write_text(original_log)
             heart=d/'heart.log';original=HEART.read_text();heart.write_text(original)
             marker='SVONED_HEART '
             lines=original.splitlines();idx=next(i for i,line in enumerate(lines) if marker in line)

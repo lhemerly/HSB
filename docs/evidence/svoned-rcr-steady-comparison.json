@@ -1,5 +1,11 @@
 {
   "base_commit": "7e10c427b43481757691c806446d68aaf3f583a4",
+  "convergence_qualification": {
+    "error_line_count": 27,
+    "reason": "The retained upstream log contains 27 Newton nonconvergence error lines despite a zero exit; prior endpoint and profile gates do not establish converged solver agreement.",
+    "status": "failed",
+    "upstream_log_sha256": "c5c0e9d355991ca5c6eea82fed5b18d397702d9af8ad05a955674950e8b65d82"
+  },
   "first_audit_failure": {
     "reason": "Binary SI conversion caused a false failure against the upstream 1e-16 relative flow tolerance; corrected by checking native cgs with the upstream 1e-8 absolute floor.",
     "report_sha256": "1b96f1aa208ed2af5d7bbfb731cc53e6acf6e3184ba6804c12864ff52f5ef12b"

@@ -1,0 +1,7 @@
+{
+  "schema": "heart-prepare-1d-v1",
+  "length_case_units_per_m": 100.0,
+  "area_case_units_per_m2": 10000.0,
+  "unit_assertion": "Centimetres and square centimetres asserted for the upstream cgs tube example; boundary values remain synthetic.",
+  "provenance": "Synthetic polygonal tube; assumed example settings, not patient data"
+}

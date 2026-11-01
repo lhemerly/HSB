@@ -1,0 +1,28 @@
+{
+  "analytic_inlet_pressure": 10008.204303935992,
+  "equivalent_area_cm2": 3.2462224785845377,
+  "inlet_pressure": 10008.2034418,
+  "length_cm": 0.86,
+  "original_tube_newton_error_count": 27,
+  "relative_error": 8.614292493272214e-08,
+  "rows": 102,
+  "runner_status": "passed bounded shape and log checks, not convergence or clinical validation",
+  "scope": "synthetic plumbing and quasi-rigid analytic check; not patient or clinical validation",
+  "sections": 3,
+  "sha256": {
+    "case": "8b5b0edb43628375d7940fbfdd46afc9287e91eebf961e9b0e338bc5f1c3c025",
+    "csv": "d0381cc5c7e897e56d743a6af0bea4e3511d18dd921933b174bae33b60f4dc10",
+    "geometry": "072f230ff763fbcd5803c70c44e45c4a5d869a1612c9bd3b04e24b3c9a0a4f7a",
+    "old_upstream_log": "c5c0e9d355991ca5c6eea82fed5b18d397702d9af8ad05a955674950e8b65d82",
+    "preparation": "ee52c3d9e9ca48787e4b61881bd3028d3c14c7c4f5f181c313b9922ddfd530a5",
+    "run_receipt": "f432b9f76403417f72d5ef22cbc1170171e55289ac27abbdec4c1dcb9667649b",
+    "segmentation": "10cc1e7eb5c44aaecee7eb8e733606ff63c5663cdf7b0cf21233a203dc11cca4",
+    "solver": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f",
+    "solver_log": "bb4e1299980d0aae8b3dc26fde392621842ab2e10e4d5c9f6c5bd78e09d71d98",
+    "surface": "0b43bbb458e0e27fd2abd440729ec086dc4a508c63f3a059d5866e88e174516c"
+  },
+  "status": "passed",
+  "template": "examples/svoned/tube_rcr_tolerance_1e-6.in",
+  "time_steps": 1000,
+  "upstream_source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8"
+}

@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 
@@ -15,6 +16,9 @@ def field(path):
 
 
 def compare(directory,heart_log,matched=False):
+    log=(directory/'oned.log').read_text()
+    error_count=sum(1 for line in log.splitlines() if re.match(r'^\s*error:',line,re.I))
+    log_gates={'no_solver_error_lines':error_count==0,'completed': 'Completed!' in log}
     prefix='results_tube_rcr_seg0_'
     p=[v*0.1 for v in field(directory/(prefix+'pressure.dat'))]
     q_cgs=field(directory/(prefix+'flow.dat'))
@@ -43,7 +47,7 @@ def compare(directory,heart_log,matched=False):
             'capacitor':abs(h['capacitor_pressure']-500.)/500.,'volume_balance_m3':abs(h['volume_balance'])}
     gates={k:v<0.01 for k,v in errors.items() if k!='volume_balance_m3'}
     gates['volume_balance_m3']=errors['volume_balance_m3']<1e-13
-    return {'upstream_endpoint_gates':upstream,'comparison_gates':gates,'errors':errors,
+    return {'upstream_log_gates':log_gates,'upstream_error_line_count':error_count,'upstream_endpoint_gates':upstream,'comparison_gates':gates,'errors':errors,
             'upstream_endpoints_si':{'inlet_pressure_pa':p[0],'outlet_pressure_pa':p[-1],'outlet_flow_m3_s':q[-1]},
             'heart_terminal':{k:h[k] for k in ('time','capacitor_pressure','outlet_pressure','outlet_flow','steps','attempts')},
             'upstream_output_columns':'initial and final saved states; not time coordinates'}
@@ -55,6 +59,6 @@ def main():
     a=parser.parse_args();result=compare(a.upstream_output,a.heart_log,a.matched)
     with a.new_report.open('x') as f:json.dump(result,f,indent=2,sort_keys=True,allow_nan=False);f.write('\n')
     print(json.dumps(result,sort_keys=True))
-    if not all(result['upstream_endpoint_gates'].values()) or not all(result['comparison_gates'].values()):raise SystemExit('comparison failed')
+    if not all(result['upstream_log_gates'].values()) or not all(result['upstream_endpoint_gates'].values()) or not all(result['comparison_gates'].values()):raise SystemExit('comparison failed')
 
 if __name__=='__main__':main()

@@ -39,6 +39,13 @@ fn runs_and_validates_outputs_and_rejects_bad_cases() {
         serde_json::from_slice(&fs::read(bad.join("execution.json")).unwrap()).unwrap();
     assert_eq!(receipt["status"], "failed");
     assert!(!bad.join("results.csv").exists());
+    fs::write(&solver, "#!/bin/sh\nfor field in pressure flow area; do printf '1 2\\n3 4\\n5 6\\n' > m_seg0_${field}.dat; done\nprintf 'Error: Newton not converged, exceed max iterations\\n'\n").unwrap();
+    let nonconverged = tmp.path().join("nonconverged");
+    assert!(!run(&nonconverged).status.success());
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(nonconverged.join("execution.json")).unwrap()).unwrap();
+    assert_eq!(receipt["status"], "failed");
+    assert!(!nonconverged.join("results.csv").exists());
     for (i, invalid) in [
         INPUT.replace("MODEL m_", "MODEL ../bad"),
         INPUT.replace("OUTPUT TEXT", "OUTPUT VTK"),

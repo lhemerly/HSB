@@ -144,6 +144,9 @@ fn field(
     }
     Ok((rows, hash))
 }
+pub(super) fn validate_case(raw: &[u8]) -> Result<()> {
+    case(raw).map(|_| ())
+}
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
@@ -227,6 +230,22 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         receipt["exit_code"] = json!(status.code());
         if !status.success() {
             return Err("solver failed; inspect solver.log".into());
+        }
+        // svOneDSolver can log numerical errors and still exit successfully.
+        let mut log_bytes = Vec::new();
+        File::open(output.join("solver.log"))?
+            .take(MAX_OUTPUT + 1)
+            .read_to_end(&mut log_bytes)?;
+        if log_bytes.len() as u64 > MAX_OUTPUT {
+            return Err("solver log size limit".into());
+        }
+        let log_text = String::from_utf8_lossy(&log_bytes);
+        if log_text.lines().any(|line| {
+            line.trim_start()
+                .get(..6)
+                .is_some_and(|prefix| prefix.eq_ignore_ascii_case("error:"))
+        }) {
+            return Err("solver reported an error; inspect solver.log".into());
         }
         let mut csv = Vec::new();
         writeln!(csv, "segment,node_index,saved_index,pressure,flow,area")?;
