@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "scope": "synthetic RCR inverse test; same exact mathematical model generates calibration and holdout; no patient or clinical validation",
+  "calibration_count": 20,
+  "holdout_count": 20,
+  "candidate_standardized_rmse": [
+    [
+      80.0,
+      56.418981272020915
+    ],
+    [
+      90.0,
+      28.202209949191364
+    ],
+    [
+      100.0,
+      0.10581539437518964
+    ],
+    [
+      110.0,
+      28.231916343226743
+    ],
+    [
+      120.0,
+      56.44868781963012
+    ]
+  ],
+  "best_value": 100,
+  "holdout_standardized_rmse": 0.10672284024789896,
+  "calibration_sha256": "e5a45f71373b3b64f58f4180bef47f49b88c0921a1e0164c367b5c66ef6d8350",
+  "holdout_sha256": "5e1970e3a870349b9f3a01ae517beb183139ffb42f1daa0ca134f8838df90e12",
+  "fit_receipt_sha256": "50754bfed4a55fe2b69c0a6c717808eff30c491f75230d0364f1486efc5ecc3e",
+  "holdout_receipt_sha256": "ac8d55d205588e737cf9c83cced78b1d92216f090e0555708a28263901160505"
+}

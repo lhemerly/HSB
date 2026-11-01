@@ -4,6 +4,7 @@ mod cardiac_cycle;
 mod compare;
 mod electrical;
 mod electrical_mechanics;
+mod fit_0d;
 mod observe;
 mod one_d;
 mod one_d_inlet;
@@ -379,15 +380,21 @@ fn write_json(path: &Path, value: &Value) -> Result<()> {
 }
 fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
+    run_arguments(arguments)
+}
+fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim fit-0d --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }
     if arguments.len() == 1 && arguments[0] == "--version" {
         println!("hemo-sim {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
+    }
+    if arguments.first().is_some_and(|arg| arg == "fit-0d") {
+        return fit_0d::run(&arguments[1..]);
     }
     if arguments
         .first()

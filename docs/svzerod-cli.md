@@ -4,6 +4,8 @@
 
 The included [four-chamber example](../examples/svzerod/four-chamber.json) is adapted from the upstream `piecewise_Chamber_and_Valve.json` regression input; only variable-based, all-cycle output settings were enabled. The upstream [BSD-3-Clause license](../examples/svzerod/LICENSE-svZeroDSolver.txt) applies to the example and solver. The circuit has four chambers, simplified valves and vessels; it is not a 3D anatomical heart or a patient-specific model. Its input units have not been independently established.
 
+A [bounded one-parameter grid search](svzerod-fit.md) can compare candidate solver runs against supplied observations, with explicit transforms and complete candidate records. It is not validated patient calibration.
+
 An optional [cardiac-cycle report](cardiac-cycle.md) extracts a selected chamber’s pressure, volume and flow for one modeled period and computes sampled summaries with caller-asserted fields and units.
 
 An optional [surface-to-vessel preparation step](surface-vessel-case.md) can replace one existing vessel resistance using caller-selected surface sections and explicit circular-tube assumptions. This is a research approximation, not automatic segmentation or patient calibration.
