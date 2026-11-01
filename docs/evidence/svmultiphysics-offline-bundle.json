@@ -1,0 +1,17 @@
+{
+  "schema": "heart-svmultiphysics-offline-bundle-evidence-v1",
+  "bundle_sha256": "8e0241f9eb19b92af7200570fb076e5aff59de23d73db1e01fa33baea797593a",
+  "bundle_bytes": 290307,
+  "pinned_manifest_sha256": "340fb7b196e1024302052ca83d02abc49795caec3979b38d322853170712a411",
+  "upstream_license_git_blob": "f105717f53d19ef44871da9beeb58c527777621f",
+  "image_digest": "sha256:742942593acf33f6b91f3cd6f6c9db6714ee1e0dd4ae7d0d5b558ff7f3bd811f",
+  "public_case_files_verified": 12,
+  "extracted_archive_tests": "passed with fake Docker",
+  "comparator_unit_tests": "7 passed",
+  "real_svmultiphysics_execution": "not performed",
+  "scientific_acceptance": false,
+  "clinical_validation": false,
+  "limitations": "container source revision unproven; reference TimeValue absent; no matched Heart comparison",
+  "fake_docker_integration_tests": "4 passed including corrupted manifest, extra file and symlink",
+  "local_actual_runner": "exited 2: docker is required, before output directory creation"
+}

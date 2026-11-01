@@ -12,6 +12,8 @@ faces and reference result are downloaded and hash-verified before use.
 
 ## Run on a Docker-capable Linux host
 
+A [portable input bundle](svmultiphysics-offline-bundle.md) is also available when the pinned case files have already been prepared; it needs only the pinned image to be pulled. It has not been tested with a real Docker solver in this environment.
+
 Install Docker and Python 3 with NumPy, ensure Docker is running and the
 current user can use it, then run from this checkout:
 
