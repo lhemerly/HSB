@@ -22,6 +22,8 @@ The Rust [native activation experiment](docs/activation-slab.md) adds selectable
 
 Delivery checklist:
 
+- [x] Bundle the published anisotropic [active-LV case](docs/active-lv-benchmark.md) and reproduce its unchanged one-step native regression: all eight field/time gates pass. This startup has zero active tension; full-cycle execution/comparison and the Rust contraction feature remain under assessment.
+
 - [x] Run established native 0D and 1D solvers through Rust, retain inputs/logs/receipts, and compare parameter changes.
 - [x] Deliver one-command synthetic circulation experiments with an offline result index and 1D endpoint plots.
 - [x] Independently check cycle/balance arithmetic, artifact hashes and the numerical values embedded in the 1D plot.

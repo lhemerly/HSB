@@ -1,0 +1,15 @@
+{
+  "schema": "heart-active-lv-comparison-protocol-v1",
+  "published_record": "https://zenodo.org/records/14260459",
+  "phase": "monoventricular_nonblinded_step_1",
+  "independent_groups": ["4c", "ambit", "carpentry", "cheart", "chimera", "comsol", "lifex", "simula"],
+  "excluded_from_independent_reference": "all simvascular variants",
+  "reference": "componentwise median across the eight independent groups at each shared time",
+  "shared_times_s": "0.01, 0.02, ..., 0.99; no temporal interpolation or time fit",
+  "endpoint_policy": "exclude 0 and 1 seconds because some supplied curves use 0.001 and 0.999 instead",
+  "probes_m": {"p0": [0.025, 0.03, 0.0], "p1": [0.0, 0.03, 0.0]},
+  "native_sampling": "linear tetrahedral interpolation at the exact probe in the original admitted mesh; no nearest-node substitution",
+  "criteria_per_probe": {"relative_vector_trace_l2_maximum": 0.05, "maximum_vector_error_m": 0.0005},
+  "dispersion": "report inter-solver min/max envelopes descriptively; they are not measurement uncertainty or ground truth",
+  "scope": "project comparison criterion for two displacement trajectories in the published idealized benchmark; not paper-prescribed acceptance, spatial/temporal refinement, independent force balance, physiological or medical validation"
+}

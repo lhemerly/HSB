@@ -13,6 +13,7 @@ Assessment as of November 1, 2026. The full medical heart-simulation suite is un
 
 ## Delivery order
 
+- [x] Reuse the published [anisotropic active-LV case](active-lv-benchmark.md): bundle its inputs and reproduce all eight original startup fields and time. Full contraction-cycle execution/comparison and the Rust runtime feature remain under assessment.
 - [x] Consolidate the proven circulation commands into a single runnable feature with one result index, numerical reports and diagnostics.
 - [x] Add 1D endpoint plots and independently compare their complete embedded values with solver output.
 - [ ] Verify browser interaction and publish supported binaries with reproducible builds and complete distribution notices. Source functionality and local native execution are delivered; public binary distribution is pending.

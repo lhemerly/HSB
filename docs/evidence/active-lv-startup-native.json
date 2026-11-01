@@ -1,0 +1,235 @@
+{
+  "case_manifest_sha256": "e560002ff0d25e6b8a8866418fd97fb7bd4f37156962e8dbb0b9d94a017bd1d9",
+  "comparison": {
+    "field_gates_passed": true,
+    "fields": {
+      "Cauchy_stress": {
+        "absolute_and_relative_tolerance": 0.0001,
+        "components": 27462,
+        "failed_components": 0,
+        "max_absolute_error": 2.7063862262366456e-10,
+        "rms_absolute_error": 3.8774618731713574e-11
+      },
+      "Def_grad": {
+        "absolute_and_relative_tolerance": 1e-10,
+        "components": 41193,
+        "failed_components": 0,
+        "max_absolute_error": 1.3322676295501878e-15,
+        "rms_absolute_error": 1.155155489775749e-16
+      },
+      "Displacement": {
+        "absolute_and_relative_tolerance": 1e-10,
+        "components": 13731,
+        "failed_components": 0,
+        "max_absolute_error": 8.014916914495808e-19,
+        "rms_absolute_error": 1.270293099932016e-19
+      },
+      "Jacobian": {
+        "absolute_and_relative_tolerance": 1e-10,
+        "components": 4577,
+        "failed_components": 0,
+        "max_absolute_error": 9.992007221626409e-16,
+        "rms_absolute_error": 2.10712642033561e-16
+      },
+      "Strain": {
+        "absolute_and_relative_tolerance": 1e-10,
+        "components": 27462,
+        "failed_components": 0,
+        "max_absolute_error": 1.5325356526760215e-16,
+        "rms_absolute_error": 2.1289526088339464e-17
+      },
+      "Stress": {
+        "absolute_and_relative_tolerance": 0.0001,
+        "components": 27462,
+        "failed_components": 0,
+        "max_absolute_error": 2.7065105712154036e-10,
+        "rms_absolute_error": 3.8774504483746694e-11
+      },
+      "Velocity": {
+        "absolute_and_relative_tolerance": 1e-07,
+        "components": 13731,
+        "failed_components": 0,
+        "max_absolute_error": 1.5027990787550016e-15,
+        "rms_absolute_error": 2.381798647223224e-16
+      },
+      "VonMises_stress": {
+        "absolute_and_relative_tolerance": 0.001,
+        "components": 4577,
+        "failed_components": 0,
+        "max_absolute_error": 3.484323940483591e-11,
+        "rms_absolute_error": 5.6695727544016554e-12
+      }
+    },
+    "native_file_sha256": "94865874ff4f97da0cd977c4742034d82805ea5ad7b5c0121b483fb9523942d9",
+    "schema": "heart-active-lv-startup-reference-v1",
+    "scope": "one 1ms step, tension still zero; not contraction-cycle acceptance",
+    "source_profile": "original upstream conftest.py tolerances; duplicate Jacobian tested once",
+    "time": {
+      "absolute_tolerance": 0,
+      "expected_s": 0.001,
+      "observed_s": 0.001,
+      "passed": true,
+      "relative_tolerance": 1e-12,
+      "status": "checked"
+    }
+  },
+  "run": {
+    "case_manifest_sha256": "e560002ff0d25e6b8a8866418fd97fb7bd4f37156962e8dbb0b9d94a017bd1d9",
+    "duration_s": 0.001,
+    "effective_xml_sha256": "475d54a1824a3f5be05b22d2fa0b7e8c365cc60af9f5fb340420fcc13223bafd",
+    "elapsed_s": 4.372173465031665,
+    "exit_code": 0,
+    "library_directories_asserted": [
+      "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/lib",
+      "/home/luizh/Projects/heart/validation/vtk-install-4f02ae8/lib"
+    ],
+    "limits": {
+      "address_space_bytes": 8589934592,
+      "cpu_s": 90,
+      "per_file_bytes": 134217728,
+      "wall_s": 120
+    },
+    "native_build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+    "results": [
+      {
+        "bytes": 2151342,
+        "file": "case/1-procs/result_001.vtu",
+        "sha256": "94865874ff4f97da0cd977c4742034d82805ea5ad7b5c0121b483fb9523942d9",
+        "step": 1
+      }
+    ],
+    "runner_sha256": "bee41d83365fb555669792d9fb81e64d15dc0e6d3e53a897f06c51715b8190b3",
+    "runtime_prefix_asserted": "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+    "schema": "heart-native-active-lv-run-v1",
+    "scope": "published idealized anisotropic active-tension LV with prescribed nonphysiological pressure and Robin support; no electrical/circuit/patient coupling or medical acceptance",
+    "solver_log_sha256": "367486542393920b4b672ec3dcb52dc1b0e416397fa5399cfb3cab9101048b13",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+    "status": "completed_unvalidated",
+    "steps": 1,
+    "time_step_s": 0.001
+  },
+  "schema": "heart-active-lv-startup-evidence-v1",
+  "scope": "one native 1ms regression; tension remains zero; no contraction-cycle or medical acceptance",
+  "source_build": {
+    "binary_relative_path": "build/bin/svmultiphysics",
+    "cmake_cache_sha256": "6d71d15132f0c64d9536fd88c221907f3139122b7cb62ae3391a5546f98b0ae1",
+    "identity_limits": "build records and hashes are not authenticated; external library source and actual runtime loading require separate evidence",
+    "limits": {
+      "parallel_jobs": 3,
+      "wall_seconds_per_stage": 1800
+    },
+    "mpi_prefix_asserted": "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+    "schema": "heart-svmultiphysics-source-build-v1",
+    "scope": "source identity and native build; no simulation or clinical acceptance",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+    "source": {
+      "bytes_verified": 17770875,
+      "copy_scope": "only listed verified blobs; no unlisted source files copied",
+      "files_verified": 1097,
+      "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation",
+      "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+      "repository": "SimVascular/svMultiPhysics",
+      "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "schema": "heart-upstream-build-source-verification-v1"
+    },
+    "source_after_build": {
+      "bytes_verified": 17770875,
+      "copy_scope": "only listed verified blobs; no unlisted source files copied",
+      "files_verified": 1097,
+      "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation",
+      "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+      "repository": "SimVascular/svMultiPhysics",
+      "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "schema": "heart-upstream-build-source-verification-v1"
+    },
+    "stages": [
+      {
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "timeout",
+          "--signal=TERM",
+          "--kill-after=30s",
+          "120s",
+          "cmake",
+          "-S",
+          "/home/luizh/Projects/heart/validation/svmultiphysics-source-build-v1/source/Code",
+          "-B",
+          "/home/luizh/Projects/heart/validation/svmultiphysics-source-build-v1/build",
+          "-G",
+          "Unix Makefiles",
+          "-DCMAKE_BUILD_TYPE=Release",
+          "-DSV_USE_TRILINOS=OFF",
+          "-DSV_PETSC_DIR:STRING=",
+          "-DENABLE_UNIT_TEST=OFF",
+          "-DENABLE_COVERAGE=OFF",
+          "-DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=TRUE",
+          "-DSV_LOCAL_VTK_PATH:PATH=/home/luizh/Projects/heart/validation/vtk-install-4f02ae8",
+          "-DMPI_HOME:PATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+          "-DMPI_C_COMPILER:FILEPATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicc",
+          "-DMPI_CXX_COMPILER:FILEPATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicxx"
+        ],
+        "elapsed_seconds": 1.3483847429743037,
+        "exit_code": 0,
+        "log_sha256": "1ca7d6268459671303480aa52ade528b2431b26e8cbebad473c4187c0bced1e0",
+        "stage": "solver-configure"
+      },
+      {
+        "command": [
+          "nice",
+          "-n",
+          "10",
+          "timeout",
+          "--signal=TERM",
+          "--kill-after=30s",
+          "1800s",
+          "cmake",
+          "--build",
+          "/home/luizh/Projects/heart/validation/svmultiphysics-source-build-v1/build",
+          "--parallel",
+          "3"
+        ],
+        "elapsed_seconds": 140.06356249400415,
+        "exit_code": 0,
+        "log_sha256": "6de344959f192f78c3bc2eeb743f0ec09839eff844526f7645760aa6282c7018",
+        "stage": "solver-build"
+      }
+    ],
+    "status": "completed",
+    "tool_versions": {
+      "c++": [
+        "c++ (GCC) 16.2.1 20260810",
+        "Copyright (C) 2026 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO"
+      ],
+      "cc": [
+        "cc (GCC) 16.2.1 20260810",
+        "Copyright (C) 2026 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO"
+      ],
+      "cmake": [
+        "cmake version 4.4.3",
+        "",
+        "CMake suite maintained and supported by Kitware (kitware.com/cmake)."
+      ],
+      "make": [
+        "GNU Make 4.4.1",
+        "Built for x86_64-pc-linux-gnu",
+        "Copyright (C) 1988-2023 Free Software Foundation, Inc."
+      ]
+    },
+    "vtk_prefix_asserted": "/home/luizh/Projects/heart/validation/vtk-install-4f02ae8",
+    "vtk_source": null
+  },
+  "upstream_test_sources": {
+    "conftest": {
+      "git_blob_sha1": "de199f7df9c3f098d5fca01cfbab6441671e187b",
+      "sha256": "3333a8f3cba50cfe157c101d7245d9a36145dfd3efacc9f15f96f2def5e2f368"
+    },
+    "struct": {
+      "git_blob_sha1": "5f2f0265b1c5f9790848e47841d6badf881673a3",
+      "sha256": "bd7955194ad572c40d11eb61487e832fb8fcf3fd98a8a7d45519e5b07f37a1af"
+    }
+  }
+}

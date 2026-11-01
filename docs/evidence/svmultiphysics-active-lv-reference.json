@@ -1,0 +1,86 @@
+{
+  "case": "tests/cases/struct/LV_HolzapfelOgden_active",
+  "files": {
+    "LV_stress.dat": {
+      "git_blob_bytes": 130,
+      "git_blob_sha1": "2bd2d303848ba117e05aa07d2ea21d7611dd2d4a",
+      "sha256": "18f506b3429a491b57ee8073631ba698cf4b79b5fc68a19ededefe12b5b52f6f",
+      "size": 20239,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/LV_stress.dat"
+    },
+    "README.md": {
+      "git_blob_bytes": 1648,
+      "git_blob_sha1": "d6438600bc04a0ab942751c3bac72abbab1e9253",
+      "sha256": "d56a5fcaee19557b390cc1092eea722fa2b0b1897d2edb4216fbc449db04f252",
+      "size": 1648,
+      "source_url": "https://raw.githubusercontent.com/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/README.md"
+    },
+    "mesh/fibersLong.vtu": {
+      "git_blob_bytes": 131,
+      "git_blob_sha1": "28e2d5cf40d09d1dafa5983058c03bacc6ccc5ae",
+      "sha256": "9c6570939679034cdbba8a2577d5c84baa68339aa8b38da3e2960356bbfcc5d9",
+      "size": 868063,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/fibersLong.vtu"
+    },
+    "mesh/fibersSheet.vtu": {
+      "git_blob_bytes": 131,
+      "git_blob_sha1": "425397698ecdb394e89d3edb024cb64169ea1fe4",
+      "sha256": "1939854b0527c6f78353b12b25aee37c0b82a1202c40e10f4f48d0d2c46ca7a2",
+      "size": 868763,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/fibersSheet.vtu"
+    },
+    "mesh/mesh-complete.mesh.vtu": {
+      "git_blob_bytes": 131,
+      "git_blob_sha1": "451bf197a8bf90ee31b3bdf3d2e95a8baddc3631",
+      "sha256": "17f70504f6760f7e836373181fc3487ecc35312bc286fe9b2962e877fe55e517",
+      "size": 834394,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/mesh-complete.mesh.vtu"
+    },
+    "mesh/mesh-surfaces/endo.vtp": {
+      "git_blob_bytes": 130,
+      "git_blob_sha1": "8bf3ef6964cd0432915fdbfb8e1a899d6159c8ac",
+      "sha256": "eefb1443d58a90414d3c94b0e6128fc8b3698dc8c25ea33ffeeb573b263de023",
+      "size": 68199,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/mesh-surfaces/endo.vtp"
+    },
+    "mesh/mesh-surfaces/epi.vtp": {
+      "git_blob_bytes": 130,
+      "git_blob_sha1": "ae626668de17dc2c01cd17f43b11c03a1558ec34",
+      "sha256": "f08544d5b0cf276d05e999e6116986bea26442506ae51904ce386530a38cf5d1",
+      "size": 91341,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/mesh-surfaces/epi.vtp"
+    },
+    "mesh/mesh-surfaces/top.vtp": {
+      "git_blob_bytes": 129,
+      "git_blob_sha1": "40eb6411ce29cbb8b0bc86ce8aa3447250123cca",
+      "sha256": "685fe50130b4f5b2a8a3f4b66cbd381a1741b4bc0f3b5e46168a21553b32215f",
+      "size": 8884,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/mesh/mesh-surfaces/top.vtp"
+    },
+    "pressure.dat": {
+      "git_blob_bytes": 130,
+      "git_blob_sha1": "680a13c978b1e68cd624e01ffb82cf99308e4e38",
+      "sha256": "564f6e7c91faa9a4f9234f1d7f4d0ae96997c5b36a072879b6523668dcfd555d",
+      "size": 20059,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/pressure.dat"
+    },
+    "result_001.vtu": {
+      "git_blob_bytes": 132,
+      "git_blob_sha1": "9c2f7a2c5ed74e2144d45acd8376f6f7a341b6f8",
+      "sha256": "65cc7072b264e7c4fd01519a9b5d081fe55bb5c7fb3849f50e46628538f39dbf",
+      "size": 2151274,
+      "source_url": "https://media.githubusercontent.com/media/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/result_001.vtu"
+    },
+    "solver.xml": {
+      "git_blob_bytes": 4177,
+      "git_blob_sha1": "91c3cc3fc65808b8653ffe0164eb012778ae1e88",
+      "sha256": "475d54a1824a3f5be05b22d2fa0b7e8c365cc60af9f5fb340420fcc13223bafd",
+      "size": 4177,
+      "source_url": "https://raw.githubusercontent.com/SimVascular/svMultiPhysics/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/struct/LV_HolzapfelOgden_active/solver.xml"
+    }
+  },
+  "repository": "SimVascular/svMultiPhysics",
+  "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "schema": "heart-active-lv-inputs-v1",
+  "scope": "published idealized anisotropic active LV, prescribed pressure/tension, Robin support; no circuit or electrical coupling"
+}
