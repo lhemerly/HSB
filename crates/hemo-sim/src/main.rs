@@ -18,6 +18,7 @@ mod one_d_outlet;
 mod prepare_one_d;
 mod prepared_fit;
 mod pressure_sensitivity;
+mod suite;
 mod vessel;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};
@@ -348,13 +349,25 @@ fn validate_output_bytes(data: &[u8], samples: usize) -> Result<ValidatedOutput>
 }
 
 fn write_plot(path: &Path, data: &PlotData) -> Result<String> {
+    write_axis_plot(path, data, false)
+}
+
+fn write_axis_plot(path: &Path, data: &PlotData, saved_index: bool) -> Result<String> {
     // A field name can contain HTML syntax. Escaping '<' prevents an embedded
     // JSON string from terminating its script element.
     let encoded = serde_json::to_string(data)?.replace('<', "\\u003c");
     if encoded.len() as u64 > MAX_OUTPUT {
         return Err("plot data size limit".into());
     }
-    let html = PLOT_TEMPLATE.replace("__HEART_TRACE_DATA__", &encoded);
+    let html = PLOT_TEMPLATE
+        .replace("__HEART_AXIS__", if saved_index { "Saved index" } else { "Time" })
+        .replace("__HEART_CSV__", if saved_index { "results.csv" } else { "output.csv" })
+        .replace("__HEART_AXIS_NOTICE__", if saved_index {
+            "The horizontal axis is the saved column index, not elapsed time. Only segment endpoints are plotted; results.csv contains every admitted node. Field values retain unverified solver units."
+        } else {
+            "Both axes use the original solver numerical units. Time and field values have not been converted or validated."
+        })
+        .replace("__HEART_TRACE_DATA__", &encoded);
     let hash = digest(html.as_bytes());
     private_file(path)?.write_all(html.as_bytes())?;
     Ok(hash)
@@ -390,6 +403,9 @@ fn run() -> Result<()> {
     run_arguments(arguments)
 }
 fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
+    if arguments.first().is_some_and(|arg| arg == "demo-suite") {
+        return suite::run(&arguments[1..]);
+    }
     if arguments.first().is_some_and(|arg| arg == "image-fit") {
         return image_fit::run(&arguments[1..]);
     }
@@ -401,7 +417,7 @@ fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
     }
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim demo-suite --help\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }

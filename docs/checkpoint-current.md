@@ -1,7 +1,15 @@
 # Current engineering checkpoint
 
-For a concise summary of the latest checkpoint, see
-[Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md).
+For the November 1 delivery assessment and next milestones, see
+[delivery plan](delivery-plan.md). The [circulation workbench](circulation-workbench.md)
+now runs six synthetic stages through existing Rust commands and native
+svZeroDSolver/svOneDSolver, with an offline result index and 1D endpoint plots.
+All stages completed locally and their numeric artifacts were checked. Browser
+interaction, supported binary distribution, external 3D execution, patient-specific
+integration and clinical validation remain open. The 0D and 1D cases are separate.
+
+The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
+and the following research history are retained.
 The [earlier engineering checkpoint](checkpoint-2026-10-27.md) is retained.
 
 The cardiovascular digital twin is substantially implemented but incomplete. No

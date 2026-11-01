@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Heart · circulation workbench</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10161d;color:#eef4f7}body{max-width:1000px;margin:auto;padding:28px}h1{font-size:28px}p{line-height:1.6;color:#c6d5df}.notice{padding:14px;background:#493b1c;border-radius:8px;color:#ffdc96}a{color:#70dfc6}table{width:100%;border-collapse:collapse;margin:24px 0}td,th{text-align:left;padding:14px 8px;border-bottom:1px solid #3b4a54}th{color:#c6d5df}.completed{color:#70dfc6}.failed{color:#ffac95}pre{white-space:pre-wrap}dl{display:grid;grid-template-columns:2fr 1fr;gap:12px;padding:18px;background:#192630}dd{margin:0}
+</style></head><body>
+<h1>Circulation workbench</h1>
+<p class="notice">Synthetic research examples. Units are unverified. These results are not for diagnosis or treatment.</p>
+<p>Native svZeroDSolver runs the four-chamber circulation and its resistance variation. Native svOneDSolver runs a separate vascular bifurcation. The two models are not coupled.</p>
+<p id="status" role="status"></p><table><thead><tr><th>Experiment</th><th>Execution</th><th>Result</th></tr></thead><tbody id="stages"></tbody></table>
+<h2>Selected numerical summaries</h2><p>Final modeled left-ventricle cycle, using the bundled example's selected fields and an assumed flow × time to volume factor of 1. No physiological acceptance threshold is applied.</p><dl id="metrics"></dl>
+<p><a href="suite.json">Suite status, solver hashes and artifact manifest</a>. Each run directory retains exact inputs, numerical outputs and execution records. A completed stage means its command succeeded; it does not establish physical accuracy.</p>
+<p>Next: verify physical units and model parameters, connect matched imaging and measurements, run external 3D mechanics and electrical benchmarks, and validate each medical application independently.</p>
+<script type="application/json" id="suite-data">__HEART_SUITE_DATA__</script><script>
+'use strict';
+const data=JSON.parse(document.getElementById('suite-data').textContent);
+document.getElementById('status').textContent=`Suite execution: ${data.status}. Reload this file to see a later saved checkpoint.`;
+for(const stage of data.stages){const row=document.createElement('tr');for(const text of [stage.label,stage.status]){const cell=document.createElement('td');cell.textContent=text;cell.className=stage.status;row.append(cell)}const cell=document.createElement('td');if(stage.status==='completed'){const link=document.createElement('a');link.href=stage.link;link.textContent='Open result';cell.append(link)}else cell.textContent=stage.error||'—';row.append(cell);document.getElementById('stages').append(row)}
+for(const [label,value] of [['Volume swing (unverified volume)',data.cycle_summary?.volume_swing],['Net selected outflow integral (unverified flow × time)',data.cycle_summary?.net_flow_integral],['Whole-cycle balance residual (unverified volume)',data.balance_summary?.endpoint_residual],['Maximum interval balance residual (unverified volume)',data.balance_summary?.max_absolute_interval_residual]]){const term=document.createElement('dt'),description=document.createElement('dd');term.textContent=label;description.textContent=Number.isFinite(value)?value.toPrecision(7):'Not available';document.getElementById('metrics').append(term,description)}
+</script></body></html>

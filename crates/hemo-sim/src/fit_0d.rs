@@ -115,7 +115,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     if !(direct || prepared)
         || data_paths.is_empty()
         || data_paths.len() > 4
-        || (validation_count == 1) != !validation_paths.is_empty()
+        || (validation_count == 1) == validation_paths.is_empty()
         || !["--solver", "--config", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))

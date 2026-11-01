@@ -264,6 +264,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         let mut csv = Vec::new();
         writeln!(csv, "segment,node_index,saved_index,pressure,flow,area")?;
         let mut summaries = Vec::new();
+        let mut endpoint_fields = Vec::new();
         for segment in &case.segments {
             let path = |suffix: &str| {
                 output.join(format!("{}{}_{}.dat", case.model, segment.name, suffix))
@@ -272,6 +273,14 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 field(&path("pressure"), segment.nodes, case.samples, false)?;
             let (flow, flow_hash) = field(&path("flow"), segment.nodes, case.samples, false)?;
             let (area, area_hash) = field(&path("area"), segment.nodes, case.samples, true)?;
+            for node in [0, segment.nodes - 1] {
+                for (name, values) in [("pressure", &pressure), ("flow", &flow), ("area", &area)] {
+                    endpoint_fields.push(PlotField {
+                        name: format!("{} node {} {}", segment.name, node, name),
+                        values: values[node].clone(),
+                    });
+                }
+            }
             for node in 0..segment.nodes {
                 for sample in 0..case.samples {
                     writeln!(
@@ -293,7 +302,15 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         }
         let csv_hash = digest(&csv);
         private_file(&output.join("results.csv"))?.write_all(&csv)?;
-        let summary = json!({"segments":summaries,"csv_sha256":csv_hash,"units":"unverified","time_semantics":"saved column indices only; no timestamps supplied","validation":"shape, finite values and positive area only; no convergence or physiological validation"});
+        let plot_hash = write_axis_plot(
+            &output.join("plot.html"),
+            &PlotData {
+                times: (0..case.samples).map(|i| i as f64).collect(),
+                fields: endpoint_fields,
+            },
+            true,
+        )?;
+        let summary = json!({"segments":summaries,"csv_sha256":csv_hash,"plot_sha256":plot_hash,"plot_scope":"segment endpoints only; all admitted nodes are in results.csv","units":"unverified","time_semantics":"saved column indices only; no timestamps supplied","validation":"shape, finite values and positive area only; no convergence or physiological validation"});
         write_json(&output.join("summary.json"), &summary)?;
         Ok(summary)
     })();

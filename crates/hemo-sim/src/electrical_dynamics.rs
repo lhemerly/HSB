@@ -316,7 +316,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         || cfg.steps == 0
         || cfg.steps > 1000
         || cfg.save_every_steps == 0
-        || cfg.steps % cfg.save_every_steps != 0
+        || !cfg.steps.is_multiple_of(cfg.save_every_steps)
         || cfg.steps / cfg.save_every_steps + 1 > 101
         || !duration.is_finite()
         || duration > 0.5

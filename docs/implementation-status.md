@@ -1,5 +1,11 @@
 # Specification coverage and acceptance tracker
 
+The November 1 [delivery assessment](delivery-plan.md) separates current runnable
+features from the full specification. The [circulation workbench](circulation-workbench.md)
+collects existing native 0D/1D runs and reports into one synthetic experiment set;
+it does not add cross-model coupling or medical validation. The detailed research
+history below is not a feature-release acceptance claim.
+
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.

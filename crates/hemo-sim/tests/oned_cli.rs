@@ -31,6 +31,29 @@ fn runs_and_validates_outputs_and_rejects_bad_cases() {
     let receipt: serde_json::Value =
         serde_json::from_slice(&fs::read(good.join("execution.json")).unwrap()).unwrap();
     assert_eq!(receipt["status"], "passed");
+    let html = fs::read_to_string(good.join("plot.html")).unwrap();
+    assert!(html.contains("Saved index from"));
+    assert!(html.contains("not elapsed time"));
+    assert!(!html.contains("__HEART_"));
+    let embedded = html
+        .split("id=\"trace-data\">")
+        .nth(1)
+        .unwrap()
+        .split("</script>")
+        .next()
+        .unwrap();
+    let plotted: serde_json::Value = serde_json::from_str(embedded).unwrap();
+    assert_eq!(plotted["times"], serde_json::json!([0.0, 1.0]));
+    assert_eq!(plotted["fields"].as_array().unwrap().len(), 6);
+    assert_eq!(
+        plotted["fields"][0]["values"],
+        serde_json::json!([1.0, 2.0])
+    );
+    assert_eq!(
+        plotted["fields"][3]["values"],
+        serde_json::json!([5.0, 6.0])
+    );
+    assert_eq!(plotted["fields"][3]["name"], "seg0 node 2 pressure");
     assert!(!run(&good).status.success());
     fs::write(&solver, "#!/bin/sh\nfor field in pressure flow area; do printf '1 2\\n3 4\\n5 0\\n' > m_seg0_${field}.dat; done\n").unwrap();
     let bad = tmp.path().join("bad");

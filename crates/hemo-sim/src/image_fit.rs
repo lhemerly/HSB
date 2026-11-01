@@ -73,7 +73,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         || observations.is_empty()
         || observations.len() > 4
         || (opts.contains_key("--inlet-data") != opts.contains_key("--inlet-config"))
-        || (opts.contains_key("--validation-config") != !validation_data.is_empty())
+        || (opts.contains_key("--validation-config") == validation_data.is_empty())
     {
         return Err(HELP.into());
     }

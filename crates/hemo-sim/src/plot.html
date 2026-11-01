@@ -23,13 +23,13 @@
 <div class="notice">Research preview only — not for diagnosis or treatment. Units and clinical validity are unverified. This file contains simulation data.</div>
 <div class="controls">
   <label>Field <select id="field"></select></label>
-  <label>Time from <input id="from" type="number" step="any"></label>
-  <label>Time to <input id="to" type="number" step="any"></label>
-  <button id="plot" type="button">Update plot</button><button id="reset" type="button">Full time range</button>
+  <label>__HEART_AXIS__ from <input id="from" type="number" step="any"></label>
+  <label>__HEART_AXIS__ to <input id="to" type="number" step="any"></label>
+  <button id="plot" type="button">Update plot</button><button id="reset" type="button">Full range</button>
 </div>
-<canvas id="chart" width="1000" height="480" role="img" aria-label="Selected simulation field over time"></canvas>
+<canvas id="chart" width="1000" height="480" role="img" aria-label="Selected simulation field over the saved horizontal grid"></canvas>
 <p id="status" role="status"></p>
-<p>Both axes use the original solver numerical units. Time and field values have not been converted or validated. The full values are also in output.csv.</p>
+<p>__HEART_AXIS_NOTICE__ The full values are also in __HEART_CSV__.</p>
 <script type="application/json" id="trace-data">__HEART_TRACE_DATA__</script>
 <script>
 'use strict';
@@ -37,19 +37,19 @@
   const data = JSON.parse(document.getElementById('trace-data').textContent);
   const field = document.getElementById('field'), from = document.getElementById('from'), to = document.getElementById('to');
   const chart = document.getElementById('chart'), ctx = chart.getContext('2d'), status = document.getElementById('status');
-  if (!ctx) { status.textContent = 'A 2D canvas is required to display traces. The full data remains in output.csv.'; return; }
+  if (!ctx) { status.textContent = 'A 2D canvas is required to display traces. The full data remains in __HEART_CSV__.'; return; }
   for (const [index, series] of data.fields.entries()) { const option = document.createElement('option'); option.value = index; option.textContent = series.name; field.append(option); }
   function reset() { from.value = data.times[0]; to.value = data.times[data.times.length-1]; }
   function draw() {
     const lo = from.value === '' ? NaN : Number(from.value), hi = to.value === '' ? NaN : Number(to.value);
-    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status.textContent = 'Enter a valid time range; the previous plot remains displayed.'; return; }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) { status.textContent = 'Enter a valid horizontal range; the previous plot remains displayed.'; return; }
     const series = data.fields[Number(field.value)], values = series.values, times = data.times;
     let min = Infinity, max = -Infinity, count = 0;
     for (let i=0; i<times.length; i++) if (times[i]>=lo && times[i]<=hi) { min=Math.min(min,values[i]); max=Math.max(max,values[i]); count++; }
-    if (!count) { status.textContent = 'No samples in that time range; the previous plot remains displayed.'; return; }
+    if (!count) { status.textContent = 'No samples in that range; the previous plot remains displayed.'; return; }
     const xscale=Math.max(Math.abs(lo),Math.abs(hi),1), yscale=Math.max(Math.abs(min),Math.abs(max),1);
     const xl=lo/xscale, xspan=hi/xscale-xl, yl=min/yscale, yspan=max/yscale-yl;
-    if (!(xspan>0)) { status.textContent = 'The selected time range is too narrow to plot; the previous plot remains displayed.'; return; }
+    if (!(xspan>0)) { status.textContent = 'The selected range is too narrow to plot; the previous plot remains displayed.'; return; }
     const left=95, right=970, top=35, bottom=420;
     ctx.clearRect(0,0,chart.width,chart.height); ctx.fillStyle='#192630'; ctx.fillRect(0,0,chart.width,chart.height);
     ctx.strokeStyle='#859aa6'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(left,top); ctx.lineTo(left,bottom); ctx.lineTo(right,bottom); ctx.stroke();

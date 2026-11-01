@@ -4,6 +4,28 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 
 ## What can be used now
 
+The current deliverable is a **local circulation research workbench**, alongside the imaging module. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. It needs no Python at runtime:
+
+```sh
+cargo build --release -p hemo-sim --locked
+target/release/hemo-sim demo-suite \
+  --solver-0d /path/to/svzerodsolver \
+  --solver-1d /path/to/OneDSolver \
+  --output /tmp/heart-circulation-demo
+```
+
+Open `/tmp/heart-circulation-demo/index.html`. The destination must be new. Native solvers are separate trusted dependencies; this command runs synthetic examples with unverified units. The 0D and 1D cases run separately. See the [workbench instructions](docs/circulation-workbench.md) and [delivery assessment and next milestones](docs/delivery-plan.md).
+
+Delivery checklist:
+
+- [x] Run established native 0D and 1D solvers through Rust, retain inputs/logs/receipts, and compare parameter changes.
+- [x] Deliver one-command synthetic circulation experiments with an offline result index and 1D endpoint plots.
+- [x] Independently check cycle/balance arithmetic, artifact hashes and the numerical values embedded in the 1D plot.
+- [ ] Visually verify the new workbench and publish supported-platform binaries. Local execution is verified; a downloadable cross-platform release is not delivered.
+- [ ] Reproduce an external 3D mechanics/FSI case; the recorded local svMultiPhysics launch fails during MPI initialization before reading inputs.
+- [ ] Simulate the admitted real MRI-derived mesh with justified boundary labels, tissue properties and loads; geometry admission alone is complete.
+- [ ] Complete matched patient imaging/measurement workflows, coupled heart physics and validation for each medical use.
+
 | Module | Current delivery | What is still missing |
 | --- | --- | --- |
 | Imaging | A local CT/MR [DICOM viewer](docs/dicom-viewer.md) produces slice views and a sampled 3D preview, exports volumes to NRRD, creates a [seeded research mask](docs/dicom-segmentation.md), and [imports aligned scalar labelmaps](docs/dicom-labelmap.md). | Browser interaction and downstream-tool verification, broader scan compatibility, robust anatomy-specific segmentation and clinical validation. |

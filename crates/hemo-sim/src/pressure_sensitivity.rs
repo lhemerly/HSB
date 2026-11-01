@@ -79,7 +79,7 @@ fn load(dir: &Path, source_hash: &str) -> Result<Scenario> {
     if probes.is_empty()
         || probes.len() > 16
         || probes.iter().collect::<HashSet<_>>().len() != probes.len()
-        || steps % cadence != 0
+        || !steps.is_multiple_of(cadence)
         || steps / cadence + 1 > 101
     {
         return Err("invalid sample grid".into());
