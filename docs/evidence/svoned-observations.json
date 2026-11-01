@@ -1,0 +1,27 @@
+{
+  "limitation": "Synthetic observations derived from the same prescribed inlet; arbitrary uncertainty is not measured. Not physiological or clinical validation.",
+  "max_pair_arithmetic_error": 4.263256414560601e-14,
+  "metrics": {
+    "bias": 0.0002367942611654723,
+    "max_absolute_error": 0.2594301529245655,
+    "mean_absolute_error": 0.05686321820003457,
+    "root_mean_square_error": 0.08630667222006497
+  },
+  "samples": 99,
+  "scope": "synthetic same-input waveform; not independent patient or clinical validation",
+  "sha256": {
+    "audit": "b5aeff18c78bd02da6e778d6487a5a7ad4fc1a7f15e3646d158171a03ce6d098",
+    "comparison": "6eebb3ee5a50faadb79c03e7936674da87f6d77e3a7ce9767fcdfeae176692e1",
+    "generator": "9f329c89a40cf5a445cafb26d5b30cbb1ec769a5da2f48d88169c8799fd4df3e",
+    "input": "1474ef28a4932b2d243b150bb0411d264bc365447747c7406a27028fb6029048",
+    "observations": "f20da138d32e1bc1728984dbd628182fd72bdc1121cbe502a9abcbc4a60e217e",
+    "run_csv": "0e97318365c6bcc4053e78815d21247ee3b3514dd5d27b68afe7ced7b3de2768",
+    "run_log": "ae2c93244d03d17afcd5d0ac533a7e47afaae1002c744af2e59c34c4fede1f3c",
+    "run_receipt": "2769c434fafa0803a30a489a80cfb57df8c29ba0eb37f0013c986261da0b7003",
+    "runner": "610264254ebab83c88026a6ed4c63bb9cdc0fd5747af7c44348d91660b755f07",
+    "solver": "a49e538fcdd582c6892eb6a50ae893e8f9fce086e871b012d1538f4e7b58dc7f"
+  },
+  "status": "passed",
+  "svoned_source_commit": "8939eed9f21820f3caa551fa22a9eb8b4972a1a8",
+  "time_grid": "inferred from input step and save interval, independently checked against formatted solver log"
+}

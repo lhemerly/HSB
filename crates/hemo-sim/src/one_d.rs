@@ -144,6 +144,15 @@ fn field(
     }
     Ok((rows, hash))
 }
+pub(super) fn sampling(raw: &[u8], segment: &str) -> Result<(f64, usize, usize, usize)> {
+    let case = case(raw)?;
+    let selected = case
+        .segments
+        .iter()
+        .find(|s| s.name == segment)
+        .ok_or("segment not in source case")?;
+    Ok((case.step, case.stride, case.samples, selected.nodes))
+}
 pub(super) fn validate_case(raw: &[u8]) -> Result<()> {
     case(raw).map(|_| ())
 }
@@ -239,6 +248,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         if log_bytes.len() as u64 > MAX_OUTPUT {
             return Err("solver log size limit".into());
         }
+        receipt["solver_log_sha256"] = json!(digest(&log_bytes));
         let log_text = String::from_utf8_lossy(&log_bytes);
         if log_text.lines().any(|line| {
             line.trim_start()

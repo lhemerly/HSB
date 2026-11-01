@@ -5,13 +5,13 @@ use std::ffi::OsString;
 const HELP: &str = "Usage: hemo-sim compare-data --run RUN_DIR --data OBSERVATIONS.csv --field FIELD --output NEW_DIRECTORY --time-scale NUMBER --time-offset NUMBER --value-scale NUMBER --value-offset NUMBER --time-unit LABEL --value-unit LABEL --role calibration|validation|unspecified --provenance LABEL\nCSV header: time,value or time,value,stddev. Transform solver time/value into observation units with scale*x+offset. No extrapolation. Research use only.";
 
 #[derive(Clone, Copy)]
-struct Observation {
+pub(super) struct Observation {
     time: f64,
     value: f64,
     stddev: Option<f64>,
 }
 
-fn parse_data(data: &[u8]) -> Result<Vec<Observation>> {
+pub(super) fn parse_data(data: &[u8]) -> Result<Vec<Observation>> {
     let text = std::str::from_utf8(data)?;
     let mut lines = text.lines();
     let sigma = match lines
@@ -62,14 +62,14 @@ fn parse_data(data: &[u8]) -> Result<Vec<Observation>> {
 }
 
 #[derive(Clone, Copy)]
-struct Transform {
-    time_scale: f64,
-    time_offset: f64,
-    value_scale: f64,
-    value_offset: f64,
+pub(super) struct Transform {
+    pub(super) time_scale: f64,
+    pub(super) time_offset: f64,
+    pub(super) value_scale: f64,
+    pub(super) value_offset: f64,
 }
 
-fn calculate(
+pub(super) fn calculate(
     plot: &PlotData,
     field: &str,
     observations: &[Observation],

@@ -2,6 +2,7 @@
 mod compare;
 mod observe;
 mod one_d;
+mod one_d_observe;
 mod prepare_one_d;
 mod vessel;
 use serde::Serialize;
@@ -374,7 +375,7 @@ fn run() -> Result<()> {
     let arguments: Vec<_> = env::args_os().skip(1).collect();
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim run-1d --help\n  hemo-sim prepare-1d --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }
@@ -387,6 +388,12 @@ fn run() -> Result<()> {
     }
     if arguments.first().is_some_and(|arg| arg == "prepare-1d") {
         return prepare_one_d::run(&arguments[1..]);
+    }
+    if arguments
+        .first()
+        .is_some_and(|arg| arg == "compare-1d-data")
+    {
+        return one_d_observe::run(&arguments[1..]);
     }
     if arguments.first().is_some_and(|arg| arg == "run-1d") {
         return one_d::run(&arguments[1..]);
