@@ -33,6 +33,7 @@ struct Config {
     absolute_energy_residual_j: f64,
     maximum_total_cell_applications: Option<u64>,
     surface_traction: Option<SurfaceTraction>,
+    circulation_traction: Option<CirculationTraction>,
     assume_no_reactivation_after_electrical_run: bool,
     provenance: String,
 }
@@ -46,8 +47,101 @@ struct SurfaceTraction {
     ramp_duration_s: f64,
 }
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CirculationTraction {
+    box_min_m: [f64; 3],
+    box_max_m: [f64; 3],
+    direction: [f64; 3],
+    field: String,
+    time_scale_s_per_unit: f64,
+    time_offset_s: f64,
+    pressure_scale_pa_per_unit: f64,
+    pressure_offset_pa: f64,
+    source_time_unit_asserted: String,
+    source_pressure_unit_asserted: String,
+}
+
+struct PressureWave {
+    times: Vec<f64>,
+    pressures: Vec<f64>,
+    receipt_hash: String,
+    source_receipt: Value,
+}
+impl PressureWave {
+    fn read(dir: &Path, cfg: &CirculationTraction) -> Result<Self> {
+        let valid_label =
+            |s: &str| !s.trim().is_empty() && s.len() <= 128 && !s.chars().any(char::is_control);
+        let norm = cfg.direction.iter().map(|v| v * v).sum::<f64>().sqrt();
+        if !valid_label(&cfg.field)
+            || !cfg.field.starts_with("pressure:")
+            || !valid_label(&cfg.source_time_unit_asserted)
+            || !valid_label(&cfg.source_pressure_unit_asserted)
+            || !cfg.time_scale_s_per_unit.is_finite()
+            || cfg.time_scale_s_per_unit <= 0.0
+            || !cfg.time_offset_s.is_finite()
+            || !cfg.pressure_scale_pa_per_unit.is_finite()
+            || cfg.pressure_scale_pa_per_unit <= 0.0
+            || !cfg.pressure_offset_pa.is_finite()
+            || !norm.is_finite()
+            || (norm - 1.0).abs() > 1e-9
+        {
+            return Err("invalid circulation traction mapping".into());
+        }
+        let run = compare::read_run(dir)?;
+        let field = run
+            .plot
+            .fields
+            .iter()
+            .find(|f| f.name == cfg.field)
+            .ok_or("circulation pressure field not found")?;
+        if run.plot.times.len() < 2 || run.plot.times.len() != field.values.len() {
+            return Err("invalid circulation pressure series".into());
+        }
+        let times: Vec<_> = run
+            .plot
+            .times
+            .iter()
+            .map(|t| t * cfg.time_scale_s_per_unit + cfg.time_offset_s)
+            .collect();
+        let pressures: Vec<_> = field
+            .values
+            .iter()
+            .map(|p| p * cfg.pressure_scale_pa_per_unit + cfg.pressure_offset_pa)
+            .collect();
+        if times.iter().any(|t| !t.is_finite())
+            || times.windows(2).any(|w| w[1] <= w[0])
+            || pressures.iter().any(|p| !p.is_finite() || p.abs() > 1e6)
+        {
+            return Err("invalid transformed circulation pressure series".into());
+        }
+        Ok(Self {
+            times,
+            pressures,
+            receipt_hash: run.receipt_hash,
+            source_receipt: run.receipt,
+        })
+    }
+
+    fn sample(&self, time: f64) -> Result<f64> {
+        if !time.is_finite() || time < self.times[0] || time > self.times[self.times.len() - 1] {
+            return Err("mechanics time outside circulation pressure range".into());
+        }
+        let upper = self.times.partition_point(|t| *t < time);
+        if upper == 0 || self.times[upper] == time {
+            return Ok(self.pressures[upper]);
+        }
+        let alpha = (time - self.times[upper - 1]) / (self.times[upper] - self.times[upper - 1]);
+        let pressure = (1.0 - alpha) * self.pressures[upper - 1] + alpha * self.pressures[upper];
+        if !alpha.is_finite() || !(0.0..=1.0).contains(&alpha) || !pressure.is_finite() {
+            return Err("invalid circulation pressure interpolation".into());
+        }
+        Ok(pressure)
+    }
+}
+
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim electrical-dynamics --mesh ORIGINAL.vtu --electrical-run RUN_DIR --config CONFIG.json --output NEW_DIRECTORY\nOne-way activation-driven dynamic solid; research only, not a clinical heart simulation.";
+    const HELP: &str = "Usage: hemo-sim electrical-dynamics --mesh ORIGINAL.vtu --electrical-run RUN_DIR --config CONFIG.json --output NEW_DIRECTORY [--circulation-run RUN_DIR]\nOne-way activation-driven dynamic solid; research only, not a clinical heart simulation.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -63,16 +157,30 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("duplicate option".into());
         }
     }
-    if opts.len() != 4
+    if !(opts.len() == 4 || opts.len() == 5)
         || !["--mesh", "--electrical-run", "--config", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))
+        || (opts.len() == 5 && !opts.contains_key("--circulation-run"))
     {
         return Err(HELP.into());
     }
     let mesh_bytes = bounded_file(Path::new(opts["--mesh"]), MAX_ARTIFACT)?;
     let config = bounded_file(Path::new(opts["--config"]), MAX_INPUT)?;
     let cfg: Config = serde_json::from_value(serde_json::from_slice::<Unique>(&config)?.0)?;
+    if cfg.surface_traction.is_some() && cfg.circulation_traction.is_some()
+        || cfg.circulation_traction.is_some() != opts.contains_key("--circulation-run")
+    {
+        return Err(
+            "circulation traction requires its run and cannot be combined with constant traction"
+                .into(),
+        );
+    }
+    let pressure_wave = cfg
+        .circulation_traction
+        .as_ref()
+        .map(|load| PressureWave::read(Path::new(opts["--circulation-run"]), load))
+        .transpose()?;
     let work_limit = cfg
         .maximum_total_cell_applications
         .unwrap_or(20_000_000_000);
@@ -197,33 +305,41 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let mut full_load = vec![[0.0_f64; 3]; nodes];
     let mut load_faces = 0usize;
     let mut load_area = 0.0_f64;
-    if let Some(load) = &cfg.surface_traction {
+    let selection = if let Some(load) = &cfg.surface_traction {
         if !load.ramp_duration_s.is_finite()
             || load.ramp_duration_s <= 0.0
             || load.ramp_duration_s > 0.5
             || load
-                .box_min_m
+                .traction_pa
                 .iter()
-                .chain(&load.box_max_m)
-                .chain(&load.traction_pa)
-                .any(|v| !v.is_finite())
-            || (0..3)
-                .any(|i| load.box_min_m[i] > load.box_max_m[i] || load.traction_pa[i].abs() > 1e6)
+                .any(|v| !v.is_finite() || v.abs() > 1e6)
             || load.traction_pa.iter().all(|&v| v == 0.0)
         {
             return Err("invalid surface traction".into());
+        }
+        Some((load.box_min_m, load.box_max_m, load.traction_pa))
+    } else {
+        cfg.circulation_traction
+            .as_ref()
+            .map(|load| (load.box_min_m, load.box_max_m, load.direction))
+    };
+    if let Some((box_min, box_max, traction)) = selection {
+        if box_min.iter().chain(&box_max).any(|v| !v.is_finite())
+            || (0..3).any(|i| box_min[i] > box_max[i])
+        {
+            return Err("invalid surface traction box".into());
         }
         for face in mesh.boundary_faces() {
             let vertices = face.vertices();
             if vertices.iter().all(|&id| {
                 let p = mesh.vertices_m()[id as usize];
-                (0..3).all(|i| p[i] >= load.box_min_m[i] && p[i] <= load.box_max_m[i])
+                (0..3).all(|i| p[i] >= box_min[i] && p[i] <= box_max[i])
             }) {
                 load_faces += 1;
                 load_area += face.area_m2();
                 for id in vertices {
-                    for i in 0..3 {
-                        full_load[id as usize][i] += face.area_m2() * load.traction_pa[i] / 3.0;
+                    for (i, value) in traction.iter().enumerate() {
+                        full_load[id as usize][i] += face.area_m2() * value / 3.0;
                     }
                 }
             }
@@ -263,6 +379,29 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     )?;
     let fibers = vec![cfg.fiber; cells];
     let zero = vec![[0.0; 3]; nodes];
+    let load_at = |time: f64| -> Result<(f64, Vec<[f64; 3]>)> {
+        let multiplier = if let Some(wave) = &pressure_wave {
+            wave.sample(time)?
+        } else {
+            cfg.surface_traction
+                .as_ref()
+                .map_or(0.0, |load| (time / load.ramp_duration_s).min(1.0))
+        };
+        let force: Vec<[f64; 3]> = full_load
+            .iter()
+            .map(|f| f.map(|v| v * multiplier))
+            .collect();
+        if force.iter().flatten().any(|v| !v.is_finite()) {
+            return Err("surface load overflow".into());
+        }
+        Ok((multiplier, force))
+    };
+    // Require the requested interval to lie within the source waveform.
+    if let Some(wave) = &pressure_wave {
+        wave.sample(0.0)?;
+        wave.sample(duration)?;
+    }
+    let (initial_pressure, initial_force) = load_at(0.0)?;
     let initial_tension = electrical_mechanics::tension_at(
         mesh,
         &times,
@@ -273,7 +412,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     let mut state = body.initial_active_state(
         &zero,
         &zero,
-        &zero,
+        &initial_force,
         active::Field {
             reference_fibers: &fibers,
             tension_pa: &initial_tension,
@@ -299,6 +438,20 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         "step,time_s,node_id,ux_m,uy_m,uz_m,vx_m_s,vy_m_s,vz_m_s,ax_m_s2,ay_m_s2,az_m_s2"
     )?;
     let mut diagnostics = Vec::new();
+    let mut load_trace = Vec::new();
+    if pressure_wave.is_some() {
+        writeln!(
+            load_trace,
+            "step,time_s,pressure_pa,resultant_x_n,resultant_y_n,resultant_z_n"
+        )?;
+        writeln!(
+            load_trace,
+            "0,0,{initial_pressure:.17e},{:.17e},{:.17e},{:.17e}",
+            initial_force.iter().map(|f| f[0]).sum::<f64>(),
+            initial_force.iter().map(|f| f[1]).sum::<f64>(),
+            initial_force.iter().map(|f| f[2]).sum::<f64>()
+        )?;
+    }
     writeln!(
         diagnostics,
         "step,time_s,kinetic_energy_j,passive_strain_energy_j,active_work_j,external_work_j,energy_residual_j,free_residual_norm_n,minimum_jacobian,newton_iterations,linear_iterations"
@@ -324,14 +477,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 cfg.pulse_duration_s,
                 cfg.peak_tension_pa,
             )?;
-            let multiplier = cfg
-                .surface_traction
-                .as_ref()
-                .map_or(0.0, |load| (next_time / load.ramp_duration_s).min(1.0));
-            let force: Vec<[f64; 3]> = full_load
-                .iter()
-                .map(|f| f.map(|v| v * multiplier))
-                .collect();
+            let (pressure, force) = load_at(next_time)?;
             let trial = state.trial_step(cfg.dt_s, &force, &next_tension, cancelled)?;
             let d = trial.diagnostics();
             max_residual = max_residual.max(d.free_residual_norm_n);
@@ -356,6 +502,15 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 d.linear_iterations
             )?;
             state = trial.commit(acceptance)?;
+            if pressure_wave.is_some() {
+                writeln!(
+                    load_trace,
+                    "{step},{next_time:.17e},{pressure:.17e},{:.17e},{:.17e},{:.17e}",
+                    force.iter().map(|f| f[0]).sum::<f64>(),
+                    force.iter().map(|f| f[1]).sum::<f64>(),
+                    force.iter().map(|f| f[2]).sum::<f64>()
+                )?;
+            }
         }
         if step % cfg.save_every_steps == 0 {
             for &id in &cfg.probe_nodes {
@@ -399,6 +554,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     private_file(&output.join("config.json"))?.write_all(&config)?;
     private_file(&output.join("trace.csv"))?.write_all(&trace)?;
     private_file(&output.join("diagnostics.csv"))?.write_all(&diagnostics)?;
+    if pressure_wave.is_some() {
+        private_file(&output.join("load_trace.csv"))?.write_all(&load_trace)?;
+    }
     let mut collection = Vec::new();
     writeln!(
         collection,
@@ -420,7 +578,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .map(|axis| full_load.iter().map(|f| f[axis]).sum::<f64>())
         .collect::<Vec<_>>();
     let surface = cfg.surface_traction.as_ref().map(|load| json!({"faces":load_faces,"reference_area_m2":load_area,"full_resultant_n":resultant,"ramp_duration_s":load.ramp_duration_s,"interpretation":"fixed reference-area traction vector, not follower pressure"}));
-    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"maximum_total_cell_applications":work_limit,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional reference traction is not follower pressure; no circulation coupling, damping or feedback; no independent electromechanical or clinical validation"});
+    let circulation = cfg.circulation_traction.as_ref().zip(pressure_wave.as_ref()).map(|(load, wave)| json!({"field":load.field,"source_time_unit_asserted":load.source_time_unit_asserted,"source_pressure_unit_asserted":load.source_pressure_unit_asserted,"time_scale_s_per_unit":load.time_scale_s_per_unit,"time_offset_s":load.time_offset_s,"pressure_scale_pa_per_unit":load.pressure_scale_pa_per_unit,"pressure_offset_pa":load.pressure_offset_pa,"direction":load.direction,"faces":load_faces,"reference_area_m2":load_area,"resultant_n_per_pa":resultant,"source_receipt_sha256":wave.receipt_hash,"source_case_sha256":wave.source_receipt["case_sha256"],"source_solver_sha256":wave.source_receipt["solver_sha256"],"source_csv_sha256":wave.source_receipt["result"]["csv_sha256"],"load_trace_sha256":digest(&load_trace),"interpolation":"piecewise linear; no extrapolation","interpretation":"prescribed 0D pressure scaled to fixed-direction reference traction; no feedback"}));
+    let result = json!({"schema":"heart-electrical-dynamics-result-v1","status":"completed","scope":"one-way activation-driven undamped solid dynamics; research only, not clinical","mesh_sha256":digest(&mesh_bytes),"electrical_run_sha256":digest(&record_bytes),"activation_sha256":digest(&activation),"config_sha256":digest(&config),"trace_sha256":digest(&trace),"diagnostics_sha256":digest(&diagnostics),"series_sha256":digest(&collection),"nodes":nodes,"tetrahedra":cells,"clamped_nodes":clamped,"steps":cfg.steps,"dt_s":cfg.dt_s,"final_time_s":state.time_s(),"electrical_end_time_s":end,"extrapolates_beyond_electrical_run":state.time_s()>end,"assume_no_reactivation_after_electrical_run":cfg.assume_no_reactivation_after_electrical_run,"frames":manifest,"max_free_residual_norm_n":max_residual,"max_absolute_step_energy_residual_j":max_energy_residual,"total_active_work_j":active_work,"total_external_work_j":external_work,"surface_traction":surface,"circulation_traction":circulation,"minimum_jacobian":min_j,"force_tolerance_n":cfg.absolute_force_tolerance_n,"energy_acceptance":{"relative":cfg.relative_energy_residual,"absolute_j":cfg.absolute_energy_residual_j},"reserved_cell_applications":reserved_work,"maximum_total_cell_applications":work_limit,"wall_limit_seconds":WALL_SECS,"provenance_asserted":cfg.provenance,"limitations":"first activation only, heuristic tension, uniform fiber, isotropic material, fixed clamp, optional 0D-derived reference traction is not follower pressure; no mechanical feedback to circulation, damping or feedback to electrical activation; no independent electromechanical or clinical validation"});
     write_json(&output.join("run.json.partial"), &result)?;
     fs::rename(output.join("run.json.partial"), output.join("run.json"))?;
     println!(

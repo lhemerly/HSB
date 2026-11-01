@@ -1,7 +1,7 @@
 """Independently reassemble an activation-driven slab run saved at every step.
 
 Requires Python 3 and NumPy. Do not run with -O.
-Usage: python3 scripts/audit_electrical_dynamics_energy.py SOURCE.vtu ELECTRICAL_RUN DYNAMIC_RUN
+Usage: python3 scripts/audit_electrical_dynamics_energy.py SOURCE.vtu ELECTRICAL_RUN DYNAMIC_RUN [CIRCULATION_RUN]
 """
 import csv
 import hashlib
@@ -13,9 +13,10 @@ from pathlib import Path
 
 import numpy as np
 
-if len(sys.argv) != 4 or not __debug__:
-    raise SystemExit('usage: audit_electrical_dynamics_energy.py SOURCE ELECTRICAL RUN (without -O)')
-source, electrical, run = map(Path, sys.argv[1:])
+if len(sys.argv) not in (4, 5) or not __debug__:
+    raise SystemExit('usage: audit_electrical_dynamics_energy.py SOURCE ELECTRICAL RUN [CIRCULATION] (without -O)')
+source, electrical, run = map(Path, sys.argv[1:4])
+circulation_dir = Path(sys.argv[4]) if len(sys.argv) == 5 else None
 
 
 def array(element, dtype=float):
@@ -63,6 +64,35 @@ mu, bulk = E / (2 * (1 + nu)), E / (3 * (1 - 2 * nu))
 fiber = np.array(cfg['fiber'])
 full_force = np.zeros_like(x)
 load = cfg.get('surface_traction')
+circ = cfg.get('circulation_traction')
+assert (circ is not None) == (circulation_dir is not None)
+assert not (load is not None and circ is not None)
+pressure_times = pressure_values = load_rows = None
+if circ is not None:
+    source_receipt = json.loads((circulation_dir / 'execution.json').read_text())
+    assert source_receipt['status'] == 'passed' and source_receipt['units'] == 'unverified'
+    ref = receipt['circulation_traction']
+    for key in ('field', 'time_scale_s_per_unit', 'time_offset_s', 'pressure_scale_pa_per_unit', 'pressure_offset_pa', 'source_time_unit_asserted', 'source_pressure_unit_asserted', 'direction'):
+        assert ref[key] == circ[key]
+    assert sha(circulation_dir / 'execution.json') == ref['source_receipt_sha256']
+    assert sha(circulation_dir / 'case.json') == source_receipt['case_sha256'] == ref['source_case_sha256']
+    assert sha(circulation_dir / 'source.json') == source_receipt['source_sha256']
+    assert sha(circulation_dir / 'output.csv') == source_receipt['result']['csv_sha256'] == ref['source_csv_sha256']
+    assert source_receipt['solver_sha256'] == ref['source_solver_sha256']
+    assert sha(run / 'load_trace.csv') == ref['load_trace_sha256']
+    load_rows = csv_rows(run / 'load_trace.csv')
+    assert len(load_rows) == 101
+    pressure_times, pressure_values = [], []
+    with (circulation_dir / 'output.csv').open(newline='') as f:
+        for row in csv.DictReader(f):
+            if row['name'] == circ['field']:
+                pressure_times.append(float(row['time']) * circ['time_scale_s_per_unit'] + circ['time_offset_s'])
+                pressure_values.append(float(row['y']) * circ['pressure_scale_pa_per_unit'] + circ['pressure_offset_pa'])
+    assert len(pressure_times) >= 2 and np.isfinite(pressure_times).all() and np.isfinite(pressure_values).all()
+    pressure_times, pressure_values = np.asarray(pressure_times), np.asarray(pressure_values)
+    assert np.all(np.diff(pressure_times) > 0)
+    assert pressure_times[0] <= 0 and pressure_times[-1] >= cfg['steps'] * cfg['dt_s']
+    load = {'box_min_m': circ['box_min_m'], 'box_max_m': circ['box_max_m'], 'traction_pa': circ['direction']}
 if load is not None:
     face_counts = {}
     for cell in cells:
@@ -81,12 +111,13 @@ if load is not None:
             selected_faces += 1
             for node in face:
                 full_force[node] += area * np.array(load['traction_pa']) / 3
-    reference = receipt['surface_traction']
+    reference = receipt['circulation_traction'] if circ is not None else receipt['surface_traction']
     assert selected_faces == reference['faces'] and selected_faces > 0
     assert abs(selected_area - reference['reference_area_m2']) <= 1e-16
-    assert np.allclose(full_force.sum(axis=0), reference['full_resultant_n'], rtol=0, atol=1e-14)
+    resultant_key = 'resultant_n_per_pa' if circ is not None else 'full_resultant_n'
+    assert np.allclose(full_force.sum(axis=0), reference[resultant_key], rtol=0, atol=1e-14)
     assert abs(selected_area - 1e-6) <= 1e-16
-    assert np.allclose(full_force.sum(axis=0), [3e-5, 0, 0], rtol=0, atol=1e-14)
+    assert np.allclose(full_force.sum(axis=0), [1e-6 if circ is not None else 3e-5, 0, 0], rtol=0, atol=1e-14)
 else:
     assert receipt.get('surface_traction') is None
 frames = receipt['frames']
@@ -129,7 +160,16 @@ for step, (frame, entry) in enumerate(zip(frames, series)):
     for j in range(4):
         np.add.at(passive_force, cells[:, j], passive_local[:, j])
         np.add.at(active_force, cells[:, j], active_local[:, j])
-    external_force = full_force * (min(frame['time_s'] / load['ramp_duration_s'], 1.0) if load else 0.0)
+    if circ is not None:
+        assert pressure_times[0] <= frame['time_s'] <= pressure_times[-1]
+        pressure = np.interp(frame['time_s'], pressure_times, pressure_values)
+        row = load_rows[step]
+        assert int(row['step']) == step and abs(float(row['time_s']) - frame['time_s']) < 1e-12
+        assert abs(float(row['pressure_pa']) - pressure) <= 1e-10
+        assert np.allclose([float(row[k]) for k in ('resultant_x_n', 'resultant_y_n', 'resultant_z_n')], full_force.sum(axis=0) * pressure, rtol=0, atol=1e-14)
+        external_force = full_force * pressure
+    else:
+        external_force = full_force * (min(frame['time_s'] / load['ramp_duration_s'], 1.0) if load else 0.0)
     residual = np.linalg.norm((passive_force + active_force + mass[:, None] * a - external_force)[~fixed])
     assert residual <= 2e-12, (step, residual)
     max_force_error = max(max_force_error, residual)

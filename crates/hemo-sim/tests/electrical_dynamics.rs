@@ -1,6 +1,6 @@
 #![cfg(target_os = "linux")]
 use sha2::{Digest, Sha256};
-use std::{fs, path::Path, process::Command};
+use std::{fs, os::unix::fs::PermissionsExt, path::Path, process::Command};
 fn hash(b: &[u8]) -> String {
     format!("{:x}", Sha256::digest(b))
 }
@@ -14,6 +14,27 @@ fn run(mesh: &Path, electric: &Path, cfg: &Path, out: &Path) -> std::process::Ou
         .arg(cfg)
         .arg("--output")
         .arg(out)
+        .output()
+        .unwrap()
+}
+fn run_circulation(
+    mesh: &Path,
+    electric: &Path,
+    cfg: &Path,
+    out: &Path,
+    circulation: &Path,
+) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .args(["electrical-dynamics", "--mesh"])
+        .arg(mesh)
+        .arg("--electrical-run")
+        .arg(electric)
+        .arg("--config")
+        .arg(cfg)
+        .arg("--output")
+        .arg(out)
+        .arg("--circulation-run")
+        .arg(circulation)
         .output()
         .unwrap()
 }
@@ -167,6 +188,117 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
     assert!(!run(&mesh, &electric, &cfg, &bad).status.success());
     assert!(!bad.exists());
     config["steps"] = serde_json::json!(10);
+    let solver = root.join("mock-solver");
+    let circuit = root.join("circuit.json");
+    let circulation = root.join("circulation");
+    fs::write(&circuit, br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true}}"#).unwrap();
+    fs::write(&solver, "#!/bin/sh\nprintf 'name,time,y\\npressure:synthetic,0,10\\npressure:synthetic,0.001,20\\npressure:synthetic,0.002,0\\n' > \"$2\"\n").unwrap();
+    fs::set_permissions(&solver, fs::Permissions::from_mode(0o700)).unwrap();
+    let source = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&circuit)
+        .arg("--output")
+        .arg(&circulation)
+        .args([
+            "--units",
+            "unverified",
+            "--provenance",
+            "synthetic pressure source",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        source.status.success(),
+        "{}",
+        String::from_utf8_lossy(&source.stderr)
+    );
+    config["circulation_traction"] = serde_json::json!({
+        "box_min_m": [-1e-12,-1e-12,-1e-12], "box_max_m": [0.0011,0.0011,1e-12],
+        "direction": [1.,0.,0.], "field": "pressure:synthetic",
+        "time_scale_s_per_unit": 1., "time_offset_s": 0.,
+        "pressure_scale_pa_per_unit": 2., "pressure_offset_pa": 0.,
+        "source_time_unit_asserted": "synthetic seconds", "source_pressure_unit_asserted": "synthetic units"
+    });
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let coupled = root.join("circulation-loaded");
+    let observed = run_circulation(&mesh, &electric, &cfg, &coupled, &circulation);
+    assert!(
+        observed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&observed.stderr)
+    );
+    let linked: serde_json::Value =
+        serde_json::from_slice(&fs::read(coupled.join("run.json")).unwrap()).unwrap();
+    assert_eq!(
+        linked["circulation_traction"]["field"],
+        "pressure:synthetic"
+    );
+    assert_eq!(linked["circulation_traction"]["faces"], 1);
+    let load_rows: Vec<_> = fs::read_to_string(coupled.join("load_trace.csv"))
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect();
+    assert_eq!(load_rows.len(), 12);
+    let first_pressure: f64 = load_rows[1].split(',').nth(2).unwrap().parse().unwrap();
+    let middle_pressure: f64 = load_rows[6].split(',').nth(2).unwrap().parse().unwrap();
+    assert!((first_pressure - 20.).abs() < 1e-12 && (middle_pressure - 30.).abs() < 1e-12);
+    let initial_vtk = hemo_io::vtu::read_tetrahedral(
+        &fs::read(coupled.join("frames/frame-000.vtu")).unwrap(),
+        &requests,
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    assert!((initial_vtk.point_arrays()[2].values()[3] - 80.).abs() < 1e-9);
+    let invalid_circulation = root.join("invalid-circulation");
+    config["circulation_traction"]["time_scale_s_per_unit"] = serde_json::json!(0.1);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_circulation(&mesh, &electric, &cfg, &invalid_circulation, &circulation)
+            .status
+            .success()
+    );
+    assert!(!invalid_circulation.exists());
+    config["circulation_traction"]["time_scale_s_per_unit"] = serde_json::json!(1.0);
+    config["circulation_traction"]["direction"] = serde_json::json!([2.0, 0.0, 0.0]);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_circulation(&mesh, &electric, &cfg, &invalid_circulation, &circulation)
+            .status
+            .success()
+    );
+    config["circulation_traction"]["direction"] = serde_json::json!([1.0, 0.0, 0.0]);
+    config["circulation_traction"]["field"] = serde_json::json!("pressure:missing");
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_circulation(&mesh, &electric, &cfg, &invalid_circulation, &circulation)
+            .status
+            .success()
+    );
+    config["circulation_traction"]["field"] = serde_json::json!("pressure:synthetic");
+    config["surface_traction"] = serde_json::json!({"box_min_m":[0.,0.,0.],"box_max_m":[1.,1.,1.],"traction_pa":[1.,0.,0.],"ramp_duration_s":0.1});
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    assert!(
+        !run_circulation(&mesh, &electric, &cfg, &invalid_circulation, &circulation)
+            .status
+            .success()
+    );
+    config.as_object_mut().unwrap().remove("surface_traction");
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    fs::write(circulation.join("output.csv"), b"tampered").unwrap();
+    assert!(
+        !run_circulation(&mesh, &electric, &cfg, &invalid_circulation, &circulation)
+            .status
+            .success()
+    );
+    assert!(!invalid_circulation.exists());
+    config
+        .as_object_mut()
+        .unwrap()
+        .remove("circulation_traction");
     fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     fs::write(electric.join("activation.csv"), b"tampered").unwrap();
     assert!(!run(&mesh, &electric, &cfg, &bad).status.success());

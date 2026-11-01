@@ -11,9 +11,11 @@ if len(sys.argv) != 3 or not __debug__:
 paths = list(map(Path, sys.argv[1:]))
 configs = [json.loads((p / 'config.json').read_text()) for p in paths]
 receipts = [json.loads((p / 'run.json').read_text()) for p in paths]
-assert configs[0].get('surface_traction') is None and configs[1].get('surface_traction') is not None
+assert configs[0].get('surface_traction') is None and configs[0].get('circulation_traction') is None
+assert (configs[1].get('surface_traction') is not None) != (configs[1].get('circulation_traction') is not None)
 for cfg in configs:
     cfg.pop('surface_traction', None)
+    cfg.pop('circulation_traction', None)
     cfg.pop('provenance', None)
 assert configs[0] == configs[1]
 assert configs[0]['steps'] == 100 and configs[0]['dt_s'] == .001 and configs[0]['save_every_steps'] == 1
