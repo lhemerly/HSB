@@ -6,6 +6,10 @@ or Land–Niederer active stress, choose a duration from 1 to 20 ms, and inspect
 voltage, calcium, tension and deformation over time in one offline report.
 No Python interpreter is needed to run the feature.
 
+The ionic step defaults to **0.01 ms**, independently checked against the
+[CEPS-distributed TTP cell reference](native-ttp-reference.md). The tissue and
+mechanics step remains 1 ms. This configures an existing native solver option.
+
 This is a **research experiment on one fixed public slab**, not an accepted
 contraction model or a full heartbeat. The observed native structural solves hit
 their iteration cap without meeting the original relative tolerance. The
@@ -31,7 +35,7 @@ target/release/hemo-sim activation-slab \
   --runtime-prefix /path/to/openmpi \
   --library-dir /path/to/openmpi/lib \
   --library-dir /path/to/vtk/lib \
-  --model Regazzoni --duration-ms 20 \
+  --model Regazzoni --duration-ms 20 --ionic-step-ms 0.01 \
   --output /tmp/heart-activation
 ```
 
@@ -42,10 +46,12 @@ diagnostic build is rejected. Native solvers and runtime libraries are separate
 dependencies, not bundled release binaries.
 
 `--model` also accepts `NashPanfilov` and `LandNiederer`. The default is
-`Regazzoni`; duration defaults to 20 ms. Time step stays at 1 ms. The command
-changes only the selected XML's number of time steps and retains all eleven
+`Regazzoni`; duration defaults to 20 ms. The global step stays at 1 ms;
+`--ionic-step-ms` accepts 0.01 (default), 0.1 or 1 ms. The command changes the
+selected XML's number of time steps and the two electrical domains' ionic step,
+and retains all eleven
 original and effective files. Geometry, stimulus, cell parameters, materials,
-directional tension weights and solver tolerances remain those of the pinned
+directional tension weights, separate active-stress ODE settings and solver tolerances remain those of the pinned
 case. This initial interface offers model/duration experiments, not a general
 case editor.
 
@@ -66,8 +72,11 @@ retention of its numerical failures.
 
 Every native VTU is retained and linked to its hash. Runtime decoding checks
 finite selected fields, H8 connectivity, exact reference geometry/order, native
-time and positive **reported** Jacobians. It compares all thirteen first-step
+time and positive **reported** Jacobians. With `--ionic-step-ms 1`, it compares all thirteen first-step
 fields against the pinned upstream reference using the original field gates.
+For other ionic steps, these gates are marked not applicable and field deltas
+are retained. The original reference uses a 1 ms ionic step; changing an input
+must not appear as a passing regression.
 Later time steps have no upstream field reference in this case. Independent
 Gauss-point geometry, unit conversion and report-value checks are performed by
 the separate development audit; they are not general mechanical validation.
@@ -78,7 +87,16 @@ accept mixed cells in the existing tetrahedral API.
 
 ## Evidence and remaining work
 
-The [activation feature audit](evidence/activation-feature-native.json) records
+The [current ionic-step audit](evidence/activation-ionic-step-native.json)
+checks three 20 ms runs at the 0.01 ms default. Every displayed value matches
+native output; all 60 structural steps remain at the iteration limit. The
+[validation record](evidence/activation-ionic-step-validation.json) also checks
+that explicit original-step mode still passes the thirteen startup field
+gates. Changed-step runs correctly retain field deltas with those original
+gates marked not applicable. Eleven CLI admission/failure controls and page
+logic checks pass; visual browser review remains open.
+
+The [original activation feature audit](evidence/activation-feature-native.json) records
 the observed three-model runs: **20 ms / 20 frames per model**, all thirteen
 startup field gates passed, and **all 60 structural steps at the iteration
 limit**. A separate one-step duration control also completes and preserves its
@@ -90,7 +108,7 @@ the retained stopping failures. The Node check exercises page controls with
 DOM/canvas stubs. **Browser appearance and interaction have not been visually
 verified.**
 
-The 20 ms Nash–Panfilov run includes negative native total active tension
+The original-step 20 ms Nash–Panfilov run includes negative native total active tension
 (minimum approximately -113 Pa). The report retains these values without
 clamping; this requires model/protocol assessment before physiological use.
 
@@ -107,6 +125,8 @@ node scripts/check_activation_page.cjs \
   ../validation/activation-feature-release-v2/Regazzoni/index.html
 python3 scripts/test_activation_feature.py \
   ../validation/activation-feature-release-v2
+python3 scripts/audit_activation_feature.py \
+  ../validation/activation-ionic-step-release-v2 /tmp/new-ionic-step-audit.json
 ```
 
 The [local RDQ20-MF comparison](native-electromechanics-assessment.md#independent-local-active-stress-check)

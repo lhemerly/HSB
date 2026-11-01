@@ -17,7 +17,7 @@ def main():
     controls=[]
     with tempfile.TemporaryDirectory(prefix='heart-activation-admission-') as tmp:
         root=Path(tmp)
-        for key,value in [('--duration-ms','0'),('--duration-ms','21'),('--duration-ms','NaN'),('--model','unsupported')]:
+        for key,value in [('--duration-ms','0'),('--duration-ms','21'),('--duration-ms','NaN'),('--model','unsupported'),('--ionic-step-ms','0'),('--ionic-step-ms','NaN'),('--ionic-step-ms','0.03')]:
             argv=base+([key,value] if key not in base else [])
             if key in base:argv=replace(base,key,value)
             out=root/f'invalid-{len(controls)}';argv=replace(argv,'--output',out)

@@ -1,0 +1,180 @@
+{
+  "auditor_sha256": "aa45142b3451a2affc7185e19746f3dbc59033899bafc4421ec40aee8d61fc67",
+  "ceps_archive_sha256": "3baedc3e3b3da7fc8aee9861cb7879bbc1294834c6282258daad21956fe3670a",
+  "ceps_files_sha256": {
+    "tests/data/ode/TP06EpiRef.dat": "3a8e482091e481abf190e16eaf6feb357471c1cfc1f32902b0edfbf3e17a7f60",
+    "tests/data/ode/cellMlModels/TTP06Epi.py": "ff05da33b1439a32629ed4048063c08713ee6ff43f05a72934d0827542dd8d9b",
+    "tests/ode/TestIonicModels.hpp": "c9b3116b61cbe31ce0788c35988a5cf776d401bdd2baf991b14bfa7219f9bdd1"
+  },
+  "initial_states_identical": true,
+  "limits": "V=15mV removable singularity excluded from sampled-rate gate; neither native nor archived CellML implementation has a regularized exact-point expression here",
+  "native_probe_build_record_sha256": "f398098b9fdac497990285c320518db476f209404849eb88cab377fd9f2e8e32",
+  "native_probe_sha256": "7e639df1122fd85e4707df686c99f336fe9ecc13d7091b178557e868c2f4f03f",
+  "native_source": {
+    "bytes_verified": 17770875,
+    "copy_scope": "only listed verified blobs; no unlisted source files copied",
+    "files_verified": 1097,
+    "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation",
+    "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "schema": "heart-upstream-build-source-verification-v1"
+  },
+  "protocol": "epicardium initial state; -52 pA/pF inward pulse on [10,11) ms; native RK4 plus Rush-Larsen gates; reference archived BDF trajectory; no interpolation or timing fit",
+  "reference_criterion": "discrete first-100ms voltage relative L2 < 0.012, informed by upstream CEPS test; not an exact replay of its quadrature/integrator; full duration reported without a new acceptance threshold",
+  "runs": [
+    {
+      "arguments": [
+        "trace",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/trace-1.csv",
+        "1",
+        "20"
+      ],
+      "elapsed_s": 0.01585735398111865,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "trace-1",
+      "output_sha256": "1afdb1694472a884aae31f9b11eb79f39ef36d56d500697821646e5fa66e91e5"
+    },
+    {
+      "arguments": [
+        "trace",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/trace-0.01.csv",
+        "0.01",
+        "500"
+      ],
+      "elapsed_s": 0.4648142459918745,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "trace-0.01",
+      "output_sha256": "39107de7744f8f5d239494671812be667a6b01c3ee40bde7d11b4fd15c80b433"
+    },
+    {
+      "arguments": [
+        "trace",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/trace-0.005.csv",
+        "0.005",
+        "500"
+      ],
+      "elapsed_s": 0.6150756839779206,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "trace-0.005",
+      "output_sha256": "94a2f3a31c1f639d42610970cca59bb317e11925cf96c22976d9467cef303d4b"
+    },
+    {
+      "arguments": [
+        "trace",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/trace-0.0025.csv",
+        "0.0025",
+        "500"
+      ],
+      "elapsed_s": 0.8168382900184952,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "trace-0.0025",
+      "output_sha256": "ae96485a6c5ba2c64d2230f7617529f2a411db73ffc6a175ce0682be5d2167e1"
+    },
+    {
+      "arguments": [
+        "rates",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/rates.txt",
+        "/home/luizh/Projects/heart/validation/native-ttp-cell-reference-v2/rate-inputs.txt"
+      ],
+      "elapsed_s": 0.01579013402806595,
+      "exit_code": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "rates"
+    }
+  ],
+  "schema": "heart-native-ttp-ceps-reference-v1",
+  "scope": "native model probe versus CEPS-distributed CellML equations and archived voltage; not a CEPS tissue run or propagation/medical validation",
+  "state_rates_and_gate_updates": {
+    "components_per_sample": 19,
+    "criterion": "state rates: 1e-12 + 1e-10*abs(reference); frozen-state 0.01ms gate updates: 1e-13 + 1e-11*abs(reference)",
+    "failed_components": 0,
+    "input_sha256": "d43b0531a2d9da5bef127a2041cdb013d188cccf3217f1160efddeaff920d59c",
+    "max_gate_update_error": 1.1102230246251565e-16,
+    "max_state_rate_error": 7.105427357601002e-15,
+    "output_sha256": "82841d30a0e03d30b679a13a2d572f1b29255caa576b5579f111f6cb43b8fded",
+    "samples": 60
+  },
+  "temporal_voltage_change": {
+    "l2_coarse_pair": 5.626756767419828,
+    "l2_fine_pair": 2.8322684520780075,
+    "passed": true,
+    "predeclared_upper_ratio": 0.7,
+    "reduction_ratio": 0.5033571858797009
+  },
+  "voltage_comparisons": {
+    "0.0025": {
+      "available_prefix_up_to_100ms": {
+        "maximum_absolute_error_mv": 0.7578380860394098,
+        "relative_l2": 0.0008425934494475207
+      },
+      "duration_ms": 500.0,
+      "first_100ms": {
+        "maximum_absolute_error_mv": 0.7578380860394098,
+        "relative_l2": 0.0008425934494475207
+      },
+      "first_100ms_criterion_passed": true,
+      "full_available_duration": {
+        "maximum_absolute_error_mv": 0.7578380860394098,
+        "relative_l2": 0.00023080885890733546
+      },
+      "prefix_duration_ms": 100.0,
+      "trace_sha256": "ae96485a6c5ba2c64d2230f7617529f2a411db73ffc6a175ce0682be5d2167e1"
+    },
+    "0.005": {
+      "available_prefix_up_to_100ms": {
+        "maximum_absolute_error_mv": 1.4883482034395525,
+        "relative_l2": 0.0016558870442122274
+      },
+      "duration_ms": 500.0,
+      "first_100ms": {
+        "maximum_absolute_error_mv": 1.4883482034395525,
+        "relative_l2": 0.0016558870442122274
+      },
+      "first_100ms_criterion_passed": true,
+      "full_available_duration": {
+        "maximum_absolute_error_mv": 1.4883482034395525,
+        "relative_l2": 0.0004473844617642122
+      },
+      "prefix_duration_ms": 100.0,
+      "trace_sha256": "94a2f3a31c1f639d42610970cca59bb317e11925cf96c22976d9467cef303d4b"
+    },
+    "0.01": {
+      "available_prefix_up_to_100ms": {
+        "maximum_absolute_error_mv": 2.9308348266526414,
+        "relative_l2": 0.003271113434221868
+      },
+      "duration_ms": 500.0,
+      "first_100ms": {
+        "maximum_absolute_error_mv": 2.9308348266526414,
+        "relative_l2": 0.003271113434221868
+      },
+      "first_100ms_criterion_passed": true,
+      "full_available_duration": {
+        "maximum_absolute_error_mv": 2.9308348266526414,
+        "relative_l2": 0.0008859970712977354
+      },
+      "prefix_duration_ms": 100.0,
+      "trace_sha256": "39107de7744f8f5d239494671812be667a6b01c3ee40bde7d11b4fd15c80b433"
+    },
+    "1": {
+      "available_prefix_up_to_100ms": {
+        "maximum_absolute_error_mv": 316.0960291228076,
+        "relative_l2": 0.7749968015129896
+      },
+      "duration_ms": 20.0,
+      "first_100ms": null,
+      "first_100ms_criterion_passed": null,
+      "full_available_duration": {
+        "maximum_absolute_error_mv": 316.0960291228076,
+        "relative_l2": 0.7749968015129896
+      },
+      "prefix_duration_ms": 20.0,
+      "trace_sha256": "1afdb1694472a884aae31f9b11eb79f39ef36d56d500697821646e5fa66e91e5"
+    }
+  }
+}

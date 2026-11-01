@@ -11,6 +11,7 @@ const context={document:{getElementById:node,createElement:()=>({textContent:'',
 const script=html.match(/<\/script><script>([\s\S]*?)<\/script>/)[1];
 vm.runInNewContext(script,context,{timeout:10000});
 assert.equal(node('status').children.length,data.frames.length);
+if(data.first_step_reference.comparison_applicable===false) assert.ok(node('reference').textContent.includes('do not apply'));
 assert.ok(node('notice').textContent.includes('stopping checks remain failed'));
 assert.equal(node('frame').max,data.frames.length-1);
 for(const key of ['membrane_potential_mv','calcium_umol_l','total_active_tension_pa']){node('field').value=key;node('field').onchange();node('frame').value=data.frames.length-1;node('frame').oninput();assert.ok(node('stats').textContent.includes(data.frames.at(-1).ranges[key][0].toExponential(4)))}

@@ -155,7 +155,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         if activation {
             println!(
-                "Usage: hemo-sim activation-slab --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir VERIFIED_CASE_ROOT --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--model Regazzoni|NashPanfilov|LandNiederer] [--duration-ms 1..20]\nFixed 4305-node public slab, 1 ms steps; defaults Regazzoni and 20 ms. Linux, trusted native runtime, no Python runtime. Retains electrical/calcium/tension/deformation fields, all native results, first-step reference comparison and every structural stopping status. Iteration exhaustion is reported explicitly; process completion does not imply convergence, a heartbeat or medical validation."
+                "Usage: hemo-sim activation-slab --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir VERIFIED_CASE_ROOT --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--model Regazzoni|NashPanfilov|LandNiederer] [--duration-ms 1..20] [--ionic-step-ms 0.01|0.1|1]\nFixed 4305-node public slab, 1 ms steps; defaults Regazzoni, 20 ms and 0.01 ms ionic integration. Use ionic step 1 only to reproduce the original reference. Linux, trusted native runtime, no Python runtime. Retains electrical/calcium/tension/deformation fields, all native results, first-step reference comparison and every structural stopping status. Iteration exhaustion is reported explicitly; process completion does not imply convergence, a heartbeat or medical validation."
             );
             return Ok(());
         }
@@ -219,7 +219,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 ]
                 .contains(key))
             || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key))
-            || (activation && ["--model", "--duration-ms"].contains(key)))
+            || (activation && ["--model", "--duration-ms", "--ionic-step-ms"].contains(key)))
     }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()

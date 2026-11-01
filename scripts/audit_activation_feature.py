@@ -29,20 +29,26 @@ def audit(root):
     assert receipt['source_build']['solver_sha256']==receipt['solver_sha256']
     original_cfg=root/'original-case/electromechanics/slab'/f'solver_{model}.xml'
     expected_cfg=original_cfg.read_text().replace('<Number_of_time_steps> 1 </Number_of_time_steps>',f'<Number_of_time_steps> {steps} </Number_of_time_steps>')
+    ionic_step=p.get('ionic_step_ms',1.0)
+    if ionic_step!=1.0:
+        old='\n      <ODE_solver> RK4 </ODE_solver>';assert expected_cfg.count(old)==2
+        expected_cfg=expected_cfg.replace(old,f'{old}\n      <Time_step_for_integration> {ionic_step} </Time_step_for_integration>')
     for item in receipt['effective_inputs']:
         q=root/'case'/item['file'];assert q.stat().st_size==item['bytes'] and sha(q)==item['sha256']
         if q.name==f'solver_{model}.xml':assert q.read_text()==expected_cfg
         else:assert q.read_bytes()==(root/'original-case'/item['file']).read_bytes()
     log=(root/'solver.log').read_bytes();stopped=structural_log(log,steps)
-    assert not stopped['structural_convergence_passed']
     native_status=data['structural_stopping'];assert native_status==receipt['numerical_status']==receipt['presentation']['structural_stopping']
-    assert len(native_status['steps'])==steps and native_status['status']=='unaccepted'
-    assert native_status['iteration_limit_steps']==steps and native_status['converged_steps']==0
+    assert len(native_status['steps'])==steps
+    converged=sum(s['minimum_printed_relative_residual']<=1e-12 for s in stopped['steps'])
+    assert native_status['converged_steps']==converged
+    assert native_status['iteration_limit_steps']==sum(s['iteration']==6 and s['minimum_printed_relative_residual']>1e-12 for s in stopped['steps'])
     assert len(data['frames'])==len(receipt['presentation']['native_frames'])==steps
     artifacts=[]
     for frame,item,status,independent in zip(data['frames'],receipt['presentation']['native_frames'],native_status['steps'],stopped['steps']):
         step=frame['step'];assert step==status['step']==independent['step']
-        assert status['status']=='iteration_limit' and status['iteration']==independent['iteration']==6
+        assert status['iteration']==independent['iteration']
+        assert status['status']==('converged' if independent['minimum_printed_relative_residual']<=1e-12 else 'iteration_limit' if independent['iteration']==6 else 'unconverged')
         assert status['minimum_printed_relative_residual']==independent['minimum_printed_relative_residual']
         q=root/item['file'];assert item['sha256']==sha(q) and q.stat().st_size==item['bytes']
         reader=InlineVtk(q.read_bytes());points=reader.array('Points').astype(float);cells=reader.array('Cells','connectivity').reshape(-1,8)
@@ -64,20 +70,20 @@ def audit(root):
     first=root/'case/electromechanics/slab/1-procs/result_001.vtu'
     first_log='\n'.join(s for s in log.decode().splitlines() if re.match(r'^\s*ST\s+1-',s)).encode()
     compared=compare(model,(root/'original-case/electromechanics/slab'/f'result_{model}_001.vtu').read_bytes(),first.read_bytes(),first_log)
-    assert compared['reference_fields_passed'] and data['first_step_reference']==receipt['presentation']['first_step_reference']
-    assert data['first_step_reference']['first_step_reference_fields_passed']
+    assert data['first_step_reference']==receipt['presentation']['first_step_reference']
+    assert data['first_step_reference']['first_step_reference_fields_passed']==(compared['reference_fields_passed'] if ionic_step==1 else None)
     for field,metric in compared['fields'].items():
         actual=data['first_step_reference']['fields'][field]
-        assert actual['failed_components']==metric['failed_components']==0
+        assert actual['failed_components']==metric['failed_components']
         assert actual['components']==metric['components']
         assert actual['maximum_absolute_error']==metric['max_absolute_error']
     html=(root/'index.html').read_text()
     encoded=re.search(r'<script type="application/json" id="data">(.*?)</script>',html,re.S)
     assert encoded and json.loads(encoded.group(1))==data
     assert '<script src=' not in html and 'https://' not in html
-    return {'model':model,'duration_ms':steps,'execution_sha256':sha(root/'execution.json'),'runner_sha256':receipt['runner_sha256'],
+    return {'model':model,'duration_ms':steps,'ionic_step_ms':ionic_step,'execution_sha256':sha(root/'execution.json'),'runner_sha256':receipt['runner_sha256'],
             'solver_sha256':receipt['solver_sha256'],'all_displayed_values_match_native':True,'frames':artifacts,
-            'first_step_reference_fields_passed':True,'structural_stopping_accepted':False,'converged_steps':0,'iteration_limit_steps':steps,
+            'first_step_reference_fields_passed':data['first_step_reference']['first_step_reference_fields_passed'],'structural_stopping_accepted':stopped['structural_convergence_passed'],'converged_steps':converged,'iteration_limit_steps':native_status['iteration_limit_steps'],
             'final_ranges':data['frames'][-1]['ranges'],'html_sha256':sha(root/'index.html'),
             'presentation_json_sha256':sha(root/'activation.json'),'scope':'native fields, conversions, decoded payload, identities, Gauss Jacobians and retained printed status checked; no visual or medical acceptance'}
 
@@ -87,7 +93,7 @@ def main():
     result={'schema':'heart-activation-feature-audit-v1','runs':[audit(a.runs_root/model) for model in ['Regazzoni','NashPanfilov','LandNiederer']],
             'auditor_sha256':sha(Path(__file__)),'scope':'bounded Rust research feature; all original failed stopping gates retained'}
     with a.new_report.open('x') as f:f.write(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n')
-    print(json.dumps({'runs_checked':len(result['runs']),'displayed_fields_checked':True,'structural_acceptance':False}))
+    print(json.dumps({'runs_checked':len(result['runs']),'displayed_fields_checked':True,'printed_structural_stopping_all_passed':all(r['structural_stopping_accepted'] for r in result['runs'])}))
 
 
 if __name__=='__main__':main()

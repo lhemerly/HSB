@@ -23,6 +23,7 @@ const FIELDS: [(&str, usize, f64); 13] = [
 pub(super) struct Parameters {
     pub model: String,
     pub duration_ms: usize,
+    pub ionic_step_ms: f64,
 }
 impl Parameters {
     pub(super) fn parse(opts: &HashMap<&str, &std::ffi::OsString>) -> Result<Self> {
@@ -43,9 +44,19 @@ impl Parameters {
         if !(1..=20).contains(&duration_ms) {
             return Err("duration must be an integer from 1 to 20 ms".into());
         }
+        let ionic_step_ms = opts
+            .get("--ionic-step-ms")
+            .map(|s| s.to_str().ok_or("invalid ionic step"))
+            .transpose()?
+            .unwrap_or("0.01")
+            .parse()?;
+        if ![1.0, 0.1, 0.01].contains(&ionic_step_ms) {
+            return Err("ionic step must be 1, 0.1 or 0.01 ms".into());
+        }
         Ok(Self {
             model: model.into(),
             duration_ms,
+            ionic_step_ms,
         })
     }
     pub(super) fn effective_inputs(
@@ -63,15 +74,27 @@ impl Parameters {
         if text.matches(old).count() != 1 {
             return Err("unknown pinned activation time schedule".into());
         }
-        *cfg = text
-            .replace(
+        let mut effective = text.replace(
+            old,
+            &format!(
+                "<Number_of_time_steps> {} </Number_of_time_steps>",
+                self.duration_ms
+            ),
+        );
+        if self.ionic_step_ms != 1.0 {
+            let old = "\n      <ODE_solver> RK4 </ODE_solver>";
+            if effective.matches(old).count() != 2 {
+                return Err("unknown pinned ionic domain configuration".into());
+            }
+            effective = effective.replace(
                 old,
                 &format!(
-                    "<Number_of_time_steps> {} </Number_of_time_steps>",
-                    self.duration_ms
+                    "{old}\n      <Time_step_for_integration> {} </Time_step_for_integration>",
+                    self.ionic_step_ms
                 ),
-            )
-            .into_bytes();
+            );
+        }
+        *cfg = effective.into_bytes();
         Ok(changed)
     }
 }
@@ -225,7 +248,8 @@ pub(super) fn write(output: &Path, p: &Parameters) -> Result<Value> {
                 metrics.insert(name.to_string(),json!({"components":actual.values().len(),"failed_components":failed,"maximum_absolute_error":maximum,"absolute_and_relative_tolerance":limit}));
             }
             let passed = metrics.values().all(|m| m["failed_components"] == 0);
-            comparison = json!({"first_step_reference_fields_passed":passed,"fields":metrics,"reference_sha256":digest(&original_raw),"actual_sha256":digest(&raw),"scope":"original thirteen field gates at 1 ms; not structural, transient, spatial or medical acceptance"});
+            let applicable = p.ionic_step_ms == 1.0;
+            comparison = json!({"comparison_applicable":applicable,"first_step_reference_fields_passed":if applicable{Some(passed)}else{None},"fields":metrics,"reference_sha256":digest(&original_raw),"actual_sha256":digest(&raw),"scope":if applicable{"original thirteen field gates at 1 ms; not structural, transient, spatial or medical acceptance"}else{"ionic step changed; original startup field gates are not applicable; field deltas are retained without accepting or rejecting the modified experiment"}});
         }
         let mut displacement = field(&source, "Displacement")?;
         for u in &mut displacement {
