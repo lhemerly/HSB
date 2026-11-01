@@ -40,6 +40,8 @@ OFFSET=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["compar
 
 The private output directory contains the prepared case, waveform files, solver result and plot, and each `comparison.json` with per-sample residuals. The preparer sets the output directory to owner-only access; restrict access to its parent and the source file as well. Solver output files can inherit broader file permissions, but are contained in the owner-only directory. The curve measurements and model outputs remain potentially identifying or sensitive even when published under a pseudonym.
 
+For a separate research sensitivity analysis, the preparer supports the mutually exclusive `--acknowledge-discontinuous-inlet` and `--close-inlet-endpoints` options. The first admits the measured endpoint difference without modifying the curve; the second sets both endpoints to their mean and writes `valve-closed.csv` for the inlet while retaining the measured `valve.csv`. The receipt records the policy, endpoint changes and integrated-volume difference. Neither option establishes that the chosen boundary is physiologically valid; see the [ten-case paired study](human-flow-cohort.md#observed-paired-study).
+
 ## Observed pilot result
 
 One local run completed with the pinned source and the v35 Linux research-preview solver. A separate script independently read the solver output and both observation files, reproduced linear interpolation for all 40 points per curve, and agreed with the reported RMSE and bias. Residuals below are prediction minus observation:

@@ -16,7 +16,7 @@ A [published mouse pressure–volume pilot](docs/colebank-mouse-reference.md) ru
 
 A [human 4D-flow MRI-derived pilot](docs/human-4d-flow-circulation.md) uses published processed valve flow as a boundary for the existing 0D solver and compares its output to ascending-aortic flow from the same acquisition. This is a single, simplified research case; raw MRI, image-to-model generation and independent clinical validation remain unavailable.
 
-A [fixed ten-case follow-up](docs/human-flow-cohort.md) completed six subjects after a documented endpoint-rounding fix; four exceeded the pilot's inlet-discontinuity limit and were not simulated. The reported errors describe only those six same-acquisition research comparisons.
+A [fixed ten-case follow-up](docs/human-flow-cohort.md) completed six subjects under the pilot's inlet-discontinuity limit. A subsequent sensitivity study ran all ten with either the measured discontinuities or an explicit symmetric endpoint closure; the closure reduced the observed cycle-boundary differences, but is an unvalidated preprocessing assumption. Both comparisons use measurements from the same acquisition and do not establish clinical accuracy.
 
 The same [pilot notes](docs/human-4d-flow-circulation.md#candidate-for-image-to-flow-work) identify a separate research dataset with matched anatomy and phase-contrast images as a candidate for the next integration step. It has not yet been downloaded or tested, and its noncommercial terms limit reuse.
 

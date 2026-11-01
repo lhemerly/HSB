@@ -68,7 +68,25 @@ def audit(root, field, obs_name, compare_name, offset):
             and sum(x > 0 for x in snaps) == report['endpoint_snap_count']
             and max(snaps) == report['maximum_endpoint_snap']):
         raise ValueError('independent summary mismatch')
-    return {'rmse': rmse, 'bias': bias, 'first_residual': residuals[0], 'last_residual': residuals[-1], 'endpoint_snap_count': sum(x > 0 for x in snaps), 'max_endpoint_snap': max(snaps)}
+    interior_rmse = math.sqrt(sum(x * x for x in residuals[1:-1]) / (len(residuals) - 2))
+    return {'rmse': rmse, 'interior_rmse': interior_rmse, 'bias': bias, 'first_residual': residuals[0], 'last_residual': residuals[-1], 'endpoint_snap_count': sum(x > 0 for x in snaps), 'max_endpoint_snap': max(snaps)}
+
+
+def cycle_repeatability(root, period):
+    fields = {'flow:branch0_seg0:OUT': [], 'pressure:branch0_seg0:OUT': []}
+    with (root / 'run' / 'output.csv').open(newline='') as stream:
+        for row in csv.DictReader(stream):
+            if row['name'] in fields:
+                fields[row['name']].append((float(row['time']), float(row['y'])))
+    result = {}
+    for field, samples in fields.items():
+        if len(samples) != 8001 or any(not math.isfinite(t) or not math.isfinite(v) for t, v in samples):
+            raise ValueError('unexpected cycle sample count or nonfinite value')
+        for i, (t, _) in enumerate(samples):
+            if not math.isclose(t, i * period / 800, rel_tol=1e-10, abs_tol=1e-10):
+                raise ValueError('cycle sample times do not match the specified grid')
+        result[field] = max(abs(samples[9 * 800 + i][1] - samples[8 * 800 + i][1]) for i in range(801))
+    return result
 
 
 def main():
@@ -78,6 +96,9 @@ def main():
     p.add_argument('--solver', required=True, type=Path)
     p.add_argument('--hemo-sim', required=True, type=Path)
     p.add_argument('--output', required=True, type=Path, help='new private directory')
+    policy = p.add_mutually_exclusive_group()
+    policy.add_argument('--acknowledge-discontinuous-inlet', action='store_true', help='research sensitivity study: preserve and allow each source waveform endpoint gap')
+    policy.add_argument('--close-inlet-endpoints', action='store_true', help='research sensitivity study: replace both inlet endpoints by their mean')
     args = p.parse_args()
     source_dir, solver, hemo, out = (x.resolve() for x in (args.source_dir, args.solver, args.hemo_sim, args.output))
     prep = Path(__file__).resolve().with_name('prepare_tunedal_pilot.py')
@@ -94,19 +115,26 @@ def main():
             if completed.returncode:
                 raise RuntimeError(f'{stage} returned {completed.returncode}')
         try:
-            run([sys.executable, str(prep), str(source_dir / f'P{n}.mat'), str(root / 'inputs'), '--source-sha256', digest, '--source-url', SOURCE.format(n)])
+            prep_command = [sys.executable, str(prep), str(source_dir / f'P{n}.mat'), str(root / 'inputs'), '--source-sha256', digest, '--source-url', SOURCE.format(n)]
+            if args.acknowledge_discontinuous_inlet:
+                prep_command.append('--acknowledge-discontinuous-inlet')
+            if args.close_inlet_endpoints:
+                prep_command.append('--close-inlet-endpoints')
+            run(prep_command)
             stage = 'inlet'
-            run([str(hemo), 'prepare-0d-inlet', '--case', str(root / 'inputs/case.json'), '--data', str(root / 'inputs/valve.csv'), '--config', str(root / 'inputs/inlet-config.json'), '--output', str(root / 'inlet')])
+            preparation = json.loads((root / 'inputs/preparation.json').read_text())
+            run([str(hemo), 'prepare-0d-inlet', '--case', str(root / 'inputs/case.json'), '--data', str(root / 'inputs' / preparation['imposed_waveform']), '--config', str(root / 'inputs/inlet-config.json'), '--output', str(root / 'inlet')])
             stage = 'solver'
             run([str(hemo), '--solver', str(solver), '--case', str(root / 'inlet/case.json'), '--output', str(root / 'run'), '--units', 'unverified', '--provenance', 'Published processed MRI flow; simplified research circuit'])
-            offset = json.loads((root / 'inputs/preparation.json').read_text())['comparison_time_offset_s']
+            offset = preparation['comparison_time_offset_s']
             for name, field, observation, role in [('downstream', 'flow:branch0_seg0:OUT', 'ascending-aorta.csv', 'unspecified'), ('inlet-check', 'flow:INFLOW:branch0_seg0', 'valve.csv', 'calibration')]:
                 stage = name
                 run([str(hemo), 'compare-data', '--run', str(root / 'run'), '--data', str(root / 'inputs' / observation), '--field', field, '--output', str(root / name), '--time-scale', '1', '--time-offset', str(offset), '--value-scale', '1', '--value-offset', '0', '--time-unit', 's', '--value-unit', 'mL/s', '--role', role, '--provenance', 'Published MRI-derived flow from same acquisition; research only', '--endpoint-time-tolerance', '1e-12'])
             stage = 'audit'
             downstream = audit(root, 'flow:branch0_seg0:OUT', 'ascending-aorta.csv', 'downstream', offset)
             inlet = audit(root, 'flow:INFLOW:branch0_seg0', 'valve.csv', 'inlet-check', offset)
-            records.append({'case': n, 'status': 'complete', 'downstream': downstream, 'inlet': inlet})
+            repeatability = cycle_repeatability(root, preparation['period_s'])
+            records.append({'case': n, 'status': 'complete', 'inlet_endpoint_gap': abs(preparation['endpoint_difference_ml_per_s']), 'inlet_volume_change': preparation['integrated_inlet_volume_change_ml'], 'downstream': downstream, 'inlet': inlet, 'cycle_max_differences': repeatability})
         except (ValueError, OSError, RuntimeError, KeyError, subprocess.TimeoutExpired) as exc:
             records.append({'case': n, 'status': 'failed', 'stage': stage, 'error': str(exc)})
         print(f'Case {n}: {records[-1]["status"]}' + (f' at {stage}' if records[-1]['status'] != 'complete' else ''), flush=True)
@@ -114,11 +142,18 @@ def main():
     def distribution(values):
         return {'min': min(values), 'median': statistics.median(values), 'max': max(values)} if values else None
     summary = {'selected': len(records), 'completed_and_independently_checked': len(good),
+               'inlet_endpoint_policy': 'symmetric endpoint mean, interior samples unchanged' if args.close_inlet_endpoints else ('acknowledged measured gap, samples unchanged' if args.acknowledge_discontinuous_inlet else 'fixed 15 mL/s pilot limit'),
                'failures_by_stage': dict(Counter(x['stage'] for x in records if x['status'] == 'failed')),
+               'inlet_endpoint_gap': distribution([x['inlet_endpoint_gap'] for x in good]),
+               'inlet_volume_change': distribution([x['inlet_volume_change'] for x in good]),
                'downstream_rmse': distribution([x['downstream']['rmse'] for x in good]),
+               'downstream_interior_rmse': distribution([x['downstream']['interior_rmse'] for x in good]),
                'downstream_bias': distribution([x['downstream']['bias'] for x in good]),
                'inlet_rmse': distribution([x['inlet']['rmse'] for x in good]),
+               'inlet_interior_rmse': distribution([x['inlet']['interior_rmse'] for x in good]),
                'absolute_final_inlet_residual': distribution([abs(x['inlet']['last_residual']) for x in good]),
+               'cycle_flow_max_difference': distribution([x['cycle_max_differences']['flow:branch0_seg0:OUT'] for x in good]),
+               'cycle_pressure_max_difference': distribution([x['cycle_max_differences']['pressure:branch0_seg0:OUT'] for x in good]),
                'records': records}
     (out / 'cohort.json').write_text(json.dumps(summary, indent=2, allow_nan=False) + '\n')
     print('Private cohort results:', out)

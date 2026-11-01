@@ -34,3 +34,42 @@ python3 scripts/run_tunedal_cohort.py \
 ```
 
 The script returns a nonzero status if any case fails, after recording all cases in `cohort.json` and saving private stage logs. It applies the follow-up tolerance above; the original strict run is described separately. The output contains subject-level information and must remain protected. This pilot uses the same publicly released processed curves as the source study, rather than raw MRI or a separate clinical outcome.
+
+## Declared discontinuity sensitivity study
+
+The preceding exclusion threshold was chosen after inspecting P1 and is not a medical cutoff. To assess its consequences, rerun the same ten selected sources and same circuit with an explicit opt-in that sets each case's allowed inlet endpoint gap equal to its measured gap. This is a sensitivity study of the same data, declared after observing which cases failed: no waveform smoothing, fitting or replacement is allowed. Report all failures, the full-cohort result and the distribution of admitted endpoint gaps. A jump remains when the solver repeats the input; its instantaneous boundary value may differ from the recorded last sample. Record the endpoint gap and selected tolerance in each private preparation receipt, and the opt-in in the cohort report. Do not describe this policy as an acceptable error criterion.
+
+For each completed case, verify the full 40-point downstream and inlet comparisons and separately report the RMSE over the 38 interior points as a seam diagnostic, not a replacement for the full score. Compare the solver's ninth and tenth cycles at corresponding stored time samples for downstream flow and outlet pressure, reporting the maximum absolute differences. This checks a final-cycle repeatability indicator only: it is not temporal convergence or clinical validation. Retain the prior strict result unchanged and present the later full-cohort result separately.
+
+## Declared periodic-closure comparison
+
+The discontinuity study completed ten cases and exposed that output at the nominal final cycle boundary can correspond to either end of the supplied waveform. As a separate, post-observation sensitivity study, compare against a symmetric closure policy: replace *both* the first and last inlet flow samples by their arithmetic mean, preserving all 38 interior samples. Keep the original source waveform for comparison, retain the original pressure-derived parameters, topology and all solver settings, and apply the same policy to all ten cases without choosing cases or tuning against downstream measurements. Record the original endpoint gap, applied changes and the change in piecewise-linear integrated inlet volume per cycle. The closure is an illustrative data-processing assumption, not a measurement or a physiologically verified correction. Save both the original and modified waveform locally, identify which one was imposed, compare both solver results to the same original observations, and report paired differences in downstream error and cycle-repeatability indicators. Do not select a winner or assert clinical accuracy from this single dataset.
+
+## Observed paired study
+
+Both policies completed all ten cases. Their original inlet endpoint gaps ranged from 5.93 to 34.52 mL/s; the previously selected 15 mL/s limit excludes four. With the original discontinuities imposed, the inlet output at the nominal 9T and 10T boundaries matched the original first sample at both boundaries in three cases, the last sample at both boundaries in five, and the last then first sample in two. The [upstream v3.2 parameter implementation](https://github.com/SimVascular/svZeroDSolver/blob/62aecfece16302879257dc4b6a8a93ea19ebf19d/src/model/Parameter.cpp) computes periodic time with `fmod`, consistent with sensitivity at a discontinuity. The comparison did not instrument the binary's internal times, so it does not by itself prove the detailed cause for each boundary choice. The local solver executable SHA-256 was `a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a`.
+
+| Quantity | Original discontinuous inlet | Symmetrically closed inlet |
+| --- | --- | --- |
+| Downstream 40-point flow RMSE, median (range), mL/s | 26.76 (18.82–62.25) | 26.69 (18.84–62.42) |
+| Downstream 38-point interior RMSE, median (range), mL/s | 27.31 (19.03–63.64) | 27.28 (18.98–63.62) |
+| Maximum ninth-to-tenth-cycle downstream flow difference, median (range), mL/s | 0.760 (0.0030–7.853) | 0.0036 (0.00085–0.00876) |
+| Maximum ninth-to-tenth-cycle outlet pressure difference, median (range), mmHg | 0.240 (0.128–0.965) | 0.129 (0.053–0.185) |
+
+For each case, closed-minus-original downstream RMSE ranged from -0.110 to +0.168 mL/s, with median -0.0089 mL/s. The measured change in piecewise-linear cycle inlet volume was no more than `1.5e-14` mL in absolute value for these particular time grids. This near-zero result is specific to this data and symmetric edit; the pressure-derived circuit parameters still use the original values. The smaller cycle-to-cycle differences show sensitivity to this preprocessing choice, not temporal convergence or physical correctness. Both comparisons use same-acquisition measurements; no independent clinical outcome or acceptance threshold is available.
+
+The separate audit checks that the two source observation files and solver executables match, the case JSON differs only at the two inlet endpoints, saved solver output matches its receipt, and all 1,600 observation-pair calculations and cycle indicators can be recomputed. It verifies arithmetic and run identity, not biological accuracy or data-use rights. No subject-level files or results are committed.
+
+To reproduce both policies with the same private source directory and solver as above, choose two new output paths and run:
+
+```sh
+python3 scripts/run_tunedal_cohort.py --source-dir /private/path/input \
+  --solver /path/to/svzerodsolver --hemo-sim target/release/hemo-sim \
+  --output /private/path/discontinuous --acknowledge-discontinuous-inlet
+python3 scripts/run_tunedal_cohort.py --source-dir /private/path/input \
+  --solver /path/to/svzerodsolver --hemo-sim target/release/hemo-sim \
+  --output /private/path/closed --close-inlet-endpoints
+python3 scripts/audit_tunedal_closure.py /private/path/discontinuous /private/path/closed
+```
+
+The opt-in flags are mutually exclusive. The default remains the strict 15 mL/s pilot limit. For the closure option, `valve.csv` retains the source measurements and `valve-closed.csv` is imposed on the solver; `preparation.json` records endpoint changes and volume change. All outputs are private research data.

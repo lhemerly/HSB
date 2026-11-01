@@ -91,6 +91,9 @@ def main():
     parser.add_argument('output', type=Path, help='new private output directory')
     parser.add_argument('--source-sha256', help='expected SHA-256; default is the original P1 file')
     parser.add_argument('--source-url', help='caller-asserted source URL, recorded in the receipt')
+    policy = parser.add_mutually_exclusive_group()
+    policy.add_argument('--acknowledge-discontinuous-inlet', action='store_true', help='research only: allow this waveform\'s measured endpoint gap without changing the samples')
+    policy.add_argument('--close-inlet-endpoints', action='store_true', help='research sensitivity only: set the first and last inlet values to their mean')
     args = parser.parse_args()
     if (args.source_sha256 is None) != (args.source_url is None):
         raise ValueError('source SHA-256 and URL must be supplied together')
@@ -127,8 +130,18 @@ def main():
     caa = scalar(params, 'Caa')
     mean = sum(inlet) / len(inlet)
     pp = sbp - dbp
-    if min(period, caa, mean, pp) <= 0 or abs(inlet[-1] - inlet[0]) > 15:
+    gap = abs(inlet[-1] - inlet[0])
+    if min(period, caa, mean, pp) <= 0 or not math.isfinite(gap):
         raise ValueError('source violates pilot assumptions')
+    imposed = list(inlet)
+    if args.close_inlet_endpoints:
+        imposed[0] = imposed[-1] = 0.5 * inlet[0] + 0.5 * inlet[-1]
+    imposed_gap = abs(imposed[-1] - imposed[0])
+    endpoint_tolerance = gap if args.acknowledge_discontinuous_inlet else (0.0 if args.close_inlet_endpoints else 15.0)
+    if imposed_gap > endpoint_tolerance:
+        raise ValueError('inlet endpoint gap exceeds the pilot limit')
+    def integrated_volume(values):
+        return sum((t[i + 1] - t[i]) * (values[i] + values[i + 1]) / 2 for i in range(39))
     rtot = (dbp + (1 / 3 + (60 / period) * .0012) * pp) / mean
     ctot = mean / pp
     case = {'boundary_conditions': [
@@ -136,15 +149,19 @@ def main():
         {'bc_name': 'OUT', 'bc_type': 'RCR', 'bc_values': {'C': ctot, 'Pd': 0.0, 'Rd': .9 * rtot, 'Rp': .1 * rtot}}],
         'simulation_parameters': {'number_of_cardiac_cycles': 10, 'number_of_time_pts_per_cardiac_cycle': 801, 'output_all_cycles': True, 'absolute_tolerance': 1e-9, 'output_variable_based': True},
         'vessels': [{'boundary_conditions': {'inlet': 'INFLOW', 'outlet': 'OUT'}, 'vessel_id': 0, 'vessel_length': 1.0, 'vessel_name': 'branch0_seg0', 'zero_d_element_type': 'BloodVessel', 'zero_d_element_values': {'R_poiseuille': .01, 'C': caa}}]}
-    config = {'schema': 'heart-0d-inlet-setup-v2', 'boundary_name': 'INFLOW', 'periodicity': 'repeat', 'time_case_units_per_data_unit': 1.0, 'time_offset_case_units': 0.0, 'flow_case_units_per_data_unit': 1.0, 'flow_offset_case_units': 0.0, 'endpoint_tolerance_case_units': 15.0, 'data_time_unit': 's', 'data_flow_unit': 'mL/s', 'case_time_unit': 's', 'case_flow_unit': 'mL/s', 'provenance': 'Published processed 4D-flow MRI valve waveform; retrospective endpoints differ; research only', 'solver_rho_infty': 0.0}
-    receipt = {'source': args.source_url, 'source_sha256': args.source_sha256, 'samples': 40, 'period_s': period, 'comparison_time_offset_s': -9 * period, 'endpoint_difference_ml_per_s': inlet[-1] - inlet[0], 'note': 'Source URL is caller-asserted; same acquisition for inlet and comparison. Assumptions are not clinically validated.'}
+    config = {'schema': 'heart-0d-inlet-setup-v2', 'boundary_name': 'INFLOW', 'periodicity': 'repeat', 'time_case_units_per_data_unit': 1.0, 'time_offset_case_units': 0.0, 'flow_case_units_per_data_unit': 1.0, 'flow_offset_case_units': 0.0, 'endpoint_tolerance_case_units': endpoint_tolerance, 'data_time_unit': 's', 'data_flow_unit': 'mL/s', 'case_time_unit': 's', 'case_flow_unit': 'mL/s', 'provenance': 'Published processed 4D-flow MRI valve waveform; retrospective endpoints differ; research only', 'solver_rho_infty': 0.0}
+    endpoint_policy = 'symmetric endpoint mean, interior samples unchanged' if args.close_inlet_endpoints else ('acknowledged measured gap, samples unchanged' if args.acknowledge_discontinuous_inlet else 'fixed pilot limit')
+    receipt = {'source': args.source_url, 'source_sha256': args.source_sha256, 'samples': 40, 'period_s': period, 'comparison_time_offset_s': -9 * period, 'endpoint_difference_ml_per_s': inlet[-1] - inlet[0], 'imposed_endpoint_gap_ml_per_s': imposed_gap, 'first_endpoint_adjustment_ml_per_s': imposed[0] - inlet[0], 'last_endpoint_adjustment_ml_per_s': imposed[-1] - inlet[-1], 'integrated_inlet_volume_change_ml': integrated_volume(imposed) - integrated_volume(inlet), 'imposed_waveform': 'valve-closed.csv' if args.close_inlet_endpoints else 'valve.csv', 'endpoint_tolerance_ml_per_s': endpoint_tolerance, 'endpoint_policy': endpoint_policy, 'note': 'Source URL is caller-asserted; same acquisition for inlet and comparison. Assumptions are not clinically validated.'}
     os.mkdir(args.output, 0o700)
     os.chmod(args.output, 0o700)
     def write(name, contents):
         fd = os.open(args.output / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, 'w', newline='') as stream:
             contents(stream)
-    for name, flow in [('valve.csv', inlet), ('ascending-aorta.csv', outlet)]:
+    curves = [('valve.csv', inlet), ('ascending-aorta.csv', outlet)]
+    if args.close_inlet_endpoints:
+        curves.append(('valve-closed.csv', imposed))
+    for name, flow in curves:
         def emit_csv(stream, flow=flow):
             writer = csv.writer(stream)
             writer.writerow(['time', 'value'])
