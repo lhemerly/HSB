@@ -1,0 +1,8 @@
+{
+  "schema": "heart-prepare-1d-v2",
+  "length_case_units_per_m": 100.0,
+  "area_case_units_per_m2": 10000.0,
+  "elements_per_section": 8,
+  "unit_assertion": "Centimetres and square centimetres asserted for the modified cgs tube example; boundary values remain synthetic.",
+  "provenance": "Synthetic ellipsoid surface and selected centerline; not patient data"
+}
