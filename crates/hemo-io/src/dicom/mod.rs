@@ -37,6 +37,7 @@ pub struct VoxelVolume {
     dimensions: [usize; 3],
     origin_m: Point3<f64>,
     voxel_axes_m: [Vector3<f64>; 3],
+    max_slice_origin_fit_error_m: Option<f64>,
     voxels: Zeroizing<Vec<f32>>,
     modality: Modality,
     photometric: PhotometricInterpretation,
@@ -51,6 +52,11 @@ impl VoxelVolume {
     }
     pub fn voxel_axes_m(&self) -> [Vector3<f64>; 3] {
         self.voxel_axes_m
+    }
+    /// Maximum distance from a source slice origin to the regular affine fit.
+    /// `None` means only one slice was available; this is not a registration uncertainty.
+    pub fn max_slice_origin_fit_error_m(&self) -> Option<f64> {
+        self.max_slice_origin_fit_error_m
     }
     /// Modality-rescaled values, before windowing/VOI or display inversion.
     pub fn voxels(&self) -> &[f32] {
@@ -500,26 +506,33 @@ impl DicomSeriesParser for NativeDicomParser {
                 .total_cmp(&b.origin.coords.dot(&normal))
         });
         let origin = frames[0].origin;
-        let z = if frames.len() > 1 {
-            let step = frames[1].origin - origin;
-            positive(
-                step.dot(&normal),
-                "duplicate or reversed DICOM slice position",
-            )?;
+        let (z, max_slice_origin_fit_error_m) = if frames.len() > 1 {
+            for pair in frames.windows(2) {
+                positive(
+                    (pair[1].origin - pair[0].origin).dot(&normal),
+                    "duplicate or reversed DICOM slice position",
+                )?;
+            }
+            // Use the full stack rather than amplifying decimal rounding in
+            // the first pair across every subsequent slice.
+            let step = (frames[frames.len() - 1].origin - origin) / (frames.len() - 1) as f64;
+            let mut max_error = 0.0_f64;
             for (i, frame) in frames.iter().enumerate() {
-                if (frame.origin - origin - step * i as f64).norm() > step.norm() * 0.001 + 1e-7 {
+                let error = (frame.origin - origin - step * i as f64).norm();
+                if error > step.norm() * 0.001 + 1e-7 {
                     return Err(Error::InvalidInput(
                         "nonuniform DICOM slice spacing needs resampling",
                     ));
                 }
+                max_error = max_error.max(error);
             }
-            step
+            (step, Some(max_error))
         } else {
             positive(
                 frames[0].spacing_hint,
                 "single-plane DICOM needs slice spacing or thickness",
             )?;
-            normal * frames[0].spacing_hint
+            (normal * frames[0].spacing_hint, None)
         };
         let dimensions = [identity.dimensions[0], identity.dimensions[1], frames.len()];
         let mut voxels = Zeroizing::new(Vec::with_capacity(total_voxels));
@@ -530,6 +543,7 @@ impl DicomSeriesParser for NativeDicomParser {
             dimensions,
             origin_m: origin,
             voxel_axes_m: [x, y, z],
+            max_slice_origin_fit_error_m,
             voxels,
             modality: identity.modality,
             photometric: identity.photometric,

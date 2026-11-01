@@ -63,6 +63,7 @@ fn synthetic_series_generates_offline_viewer_without_source_tags() {
     assert_eq!(data["dimensions"], serde_json::json!([32, 32, 24]));
     assert_eq!(data["modality"], "CT");
     assert_eq!(data["biped_patient_coordinates"], true);
+    assert!(data["max_slice_origin_fit_error_m"].as_f64().unwrap() < 1e-12);
     let pixels = STANDARD
         .decode(data["pixels_base64"].as_str().unwrap())
         .unwrap();
@@ -107,6 +108,8 @@ fn missing_spatial_geometry_opens_as_frames_without_3d_geometry() {
     let a = payload(&normal);
     let b = payload(&fallback);
     assert_eq!(a["spatial_geometry_known"], true);
+    assert!(a["max_slice_origin_fit_error_m"].is_null());
+    assert!(b["max_slice_origin_fit_error_m"].is_null());
     assert_eq!(b["spatial_geometry_known"], false);
     assert_eq!(b["biped_patient_coordinates"], false);
     assert!(b["axes_m"].is_null());
@@ -264,6 +267,7 @@ fn nrrd_export_preserves_voxels_and_tilted_patient_affine() {
     let offset = saved.windows(2).position(|v| v == b"\n\n").unwrap() + 2;
     let header = std::str::from_utf8(&saved[..offset]).unwrap();
     assert!(header.starts_with("NRRD0005\n"));
+    assert!(header.contains("# Maximum source slice-origin affine fit residual in mm:"));
     assert!(header.contains("space: left-posterior-superior\n"));
     assert!(header.contains("sizes: 32 32 8\n"));
     assert!(!header.contains("ViewerCanary"));

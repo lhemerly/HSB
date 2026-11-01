@@ -35,6 +35,10 @@ fn demo_dicom_to_mask_and_surface_preserves_geometry_and_source_identity() {
     let volume = NativeDicomParser
         .parse_series(&refs, Limits::default())
         .unwrap();
+    assert_eq!(
+        report["input"]["max_slice_origin_fit_error_m"].as_f64(),
+        volume.max_slice_origin_fit_error_m()
+    );
     let nrrd = fs::read(output.join("mask.nrrd")).unwrap();
     let nrrd_end = nrrd.windows(2).position(|s| s == b"\n\n").unwrap() + 2;
     let header = std::str::from_utf8(&nrrd[..nrrd_end]).unwrap();

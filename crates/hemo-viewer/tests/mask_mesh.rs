@@ -11,16 +11,79 @@ fn mesh(input: &Path, stride: &str, output: &Path) -> std::process::Output {
         .unwrap()
 }
 fn fixture(dir: &Path, data: &[u8]) {
+    fixture_dims(dir, [2, 2, 2], data);
+}
+fn fixture_dims(dir: &Path, dims: [usize; 3], data: &[u8]) {
+    assert_eq!(data.len(), dims.iter().product::<usize>());
     fs::create_dir(dir).unwrap();
-    let mut raw = b"NRRD0005\ntype: uchar\ndimension: 3\nspace: left-posterior-superior\nsizes: 2 2 2\nspace directions: (2,0.1,0) (0,1,0) (0,0,3)\nkinds: domain domain domain\nspace units: \"mm\" \"mm\" \"mm\"\nencoding: raw\nspace origin: (10,20,30)\n\n".to_vec();
+    let mut raw = format!("NRRD0005\ntype: uchar\ndimension: 3\nspace: left-posterior-superior\nsizes: {} {} {}\nspace directions: (2,0.1,0) (0,1,0) (0,0,3)\nkinds: domain domain domain\nspace units: \"mm\" \"mm\" \"mm\"\nencoding: raw\nspace origin: (10,20,30)\n\n", dims[0], dims[1], dims[2]).into_bytes();
     raw.extend_from_slice(data);
     fs::write(dir.join("mask.nrrd"), &raw).unwrap();
-    let receipt = serde_json::json!({"schema":"heart-seeded-segmentation-result-v1","mask":{"file":"mask.nrrd","sha256":format!("{:x}",Sha256::digest(&raw)),"dimensions":[2,2,2],"origin_lps_m":[0.01,0.02,0.03]},"input":{"axes_m":[[0.002,0.0001,0.0],[0.0,0.001,0.0],[0.0,0.0,0.003]],"content_set_sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"selected_voxels":data.iter().filter(|&&b|b==1).count()});
+    let receipt = serde_json::json!({"schema":"heart-seeded-segmentation-result-v1","mask":{"file":"mask.nrrd","sha256":format!("{:x}",Sha256::digest(&raw)),"dimensions":dims,"origin_lps_m":[0.01,0.02,0.03]},"input":{"axes_m":[[0.002,0.0001,0.0],[0.0,0.001,0.0],[0.0,0.0,0.003]],"content_set_sha256":"0000000000000000000000000000000000000000000000000000000000000000"},"selected_voxels":data.iter().filter(|&&b|b==1).count()});
     fs::write(
         dir.join("segmentation.json"),
         serde_json::to_vec(&receipt).unwrap(),
     )
     .unwrap();
+}
+
+#[test]
+fn partial_edge_blocks_keep_real_grid_bounds_and_volume() {
+    let d = tempfile::tempdir().unwrap();
+    let mask = d.path().join("odd-mask");
+    // The last two of the four x-edge voxels are background; the partial
+    // block is exactly half full and must be retained under the tie rule.
+    fixture_dims(&mask, [3, 2, 2], &[1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0]);
+    let out = d.path().join("mesh");
+    let result = mesh(&mask, "2", &out);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let info: serde_json::Value =
+        serde_json::from_slice(&fs::read(out.join("mesh.json")).unwrap()).unwrap();
+    assert_eq!(info["retained_blocks"], 2);
+    assert_eq!(info["retained_block_voxel_volume"], 12);
+    assert_eq!(info["vertices"], 12);
+    assert_eq!(info["tetrahedra"], 12);
+    assert!((info["original_foreground_volume_m3"].as_f64().unwrap() - 60e-9).abs() < 1e-20);
+    assert!((info["block_foreground_volume_m3"].as_f64().unwrap() - 72e-9).abs() < 1e-20);
+    assert!((info["tetrahedral_volume_m3"].as_f64().unwrap() - 72e-9).abs() < 1e-20);
+    assert!((info["block_volume_change_fraction"].as_f64().unwrap() - 0.2).abs() < 1e-14);
+    let imported = hemo_io::vtu::read_tetrahedral(
+        &fs::read(out.join("mesh.vtu")).unwrap(),
+        &[],
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    let max_x = imported
+        .positions_source_units()
+        .iter()
+        .map(|p| p[0])
+        .fold(f64::NEG_INFINITY, f64::max);
+    assert!((max_x - 0.015).abs() < 1e-14); // center at x=2, plus half a voxel
+}
+
+#[test]
+fn partial_blocks_work_on_each_grid_axis() {
+    let d = tempfile::tempdir().unwrap();
+    for (i, dims) in [[3, 2, 2], [2, 3, 2], [2, 2, 3]].into_iter().enumerate() {
+        let mask = d.path().join(format!("mask-{i}"));
+        fixture_dims(&mask, dims, &[1; 12]);
+        let out = d.path().join(format!("mesh-{i}"));
+        let result = mesh(&mask, "2", &out);
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let info: serde_json::Value =
+            serde_json::from_slice(&fs::read(out.join("mesh.json")).unwrap()).unwrap();
+        assert_eq!(info["retained_block_voxel_volume"], 12);
+        assert!((info["tetrahedral_volume_m3"].as_f64().unwrap() - 72e-9).abs() < 1e-20);
+    }
 }
 
 #[test]

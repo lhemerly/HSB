@@ -130,8 +130,8 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err("invalid source identity".into());
     }
-    if map.dims.iter().any(|d| d % stride != 0) {
-        return Err("mask dimensions must be divisible by stride".into());
+    if map.dims.iter().any(|d| *d < stride) {
+        return Err("stride must not exceed any mask dimension".into());
     }
     let started = Instant::now();
     let cancelled = || started.elapsed() > Duration::from_secs(120);
@@ -150,9 +150,9 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     if report["selected_voxels"].as_u64() != Some(original_count as u64) {
         return Err("selected voxel count differs from receipt".into());
     }
-    let dims = map.dims.map(|d| d / stride);
-    let volume_per_block = stride * stride * stride;
+    let dims = map.dims.map(|d| d.div_ceil(stride));
     let mut blocks = Vec::new();
+    let mut retained_voxel_volume = 0usize;
     for z in 0..dims[2] {
         if cancelled() {
             return Err("mask conversion deadline".into());
@@ -160,9 +160,13 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         for y in 0..dims[1] {
             for x in 0..dims[0] {
                 let mut foreground = 0usize;
-                for dz in 0..stride {
-                    for dy in 0..stride {
-                        for dx in 0..stride {
+                let extent = [x, y, z].map(|coordinate| coordinate * stride);
+                let shape: [usize; 3] =
+                    std::array::from_fn(|axis| (map.dims[axis] - extent[axis]).min(stride));
+                let volume_per_block = shape.iter().product::<usize>();
+                for dz in 0..shape[2] {
+                    for dy in 0..shape[1] {
+                        for dx in 0..shape[0] {
                             let index = ((z * stride + dz) * map.dims[1] + y * stride + dy)
                                 * map.dims[0]
                                 + x * stride
@@ -176,6 +180,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                         return Err("tetrahedron count limit".into());
                     }
                     blocks.push([x, y, z]);
+                    retained_voxel_volume += volume_per_block;
                 }
             }
         }
@@ -207,8 +212,8 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
                 let mut pos = map.origin_m;
                 for (axis, &coordinate) in key.iter().enumerate() {
                     for (k, component) in pos.iter_mut().enumerate() {
-                        *component +=
-                            map.axes_m[axis][k] * (coordinate as f64 * stride as f64 - 0.5);
+                        let grid_coordinate = (coordinate * stride).min(map.dims[axis]);
+                        *component += map.axes_m[axis][k] * (grid_coordinate as f64 - 0.5);
                     }
                 }
                 let id = vertices.len() as u32;
@@ -251,7 +256,7 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
     let axes = map.axes_m.map(|a| Point3::new(a[0], a[1], a[2]).coords);
     let voxel_volume = axes[0].dot(&axes[1].cross(&axes[2])).abs();
     let original_volume = original_count as f64 * voxel_volume;
-    let block_volume = blocks.len() as f64 * volume_per_block as f64 * voxel_volume;
+    let block_volume = retained_voxel_volume as f64 * voxel_volume;
     if !original_volume.is_finite() || original_volume <= 0.0 || !block_volume.is_finite() {
         return Err("invalid source or block volume".into());
     }
@@ -313,7 +318,10 @@ pub(super) fn run(args: &[OsString]) -> Result<(), Box<dyn std::error::Error>> {
         return Err("VTU output size limit".into());
     }
     let output = Path::new(opts["--output"]);
-    let info = json!({"schema":"heart-mask-tetrahedra-v1","status":"completed","scope":"voxel-block majority approximation; research only, not anatomy or clinical validation","segmentation_receipt_sha256":segment::sha(&report_bytes),"source_content_set_sha256":content_hash,"mask_sha256":segment::sha(&raw),"mask_dimensions":map.dims,"mask_origin_lps_m":map.origin_m,"mask_axes_lps_m":map.axes_m,"stride":stride,"block_selection":"foreground when at least half of block voxels are selected; ties foreground","original_selected_voxels":original_count,"retained_blocks":blocks.len(),"original_foreground_volume_m3":original_volume,"block_foreground_volume_m3":block_volume,"block_volume_change_fraction":(block_volume-original_volume)/original_volume,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"bounds_min_lps_m":bounds_min,"bounds_max_lps_m":bounds_max,"tetrahedral_volume_m3":volume,"mesh_sha256":segment::sha(&vtk),"coordinate_frame":"DICOM BIPED LPS; metres","limitations":"staircase voxel approximation; no anatomical labels, material, registration or clinical validation; edge/vertex-only contacts may be rejected"});
+    let mut info = json!({"schema":"heart-mask-tetrahedra-v1","status":"completed","scope":"voxel-block majority approximation; research only, not anatomy or clinical validation","segmentation_receipt_sha256":segment::sha(&report_bytes),"source_content_set_sha256":content_hash,"mask_sha256":segment::sha(&raw),"mask_dimensions":map.dims,"mask_origin_lps_m":map.origin_m,"mask_axes_lps_m":map.axes_m,"stride":stride,"block_selection":"foreground when at least half of block voxels are selected; ties foreground","original_selected_voxels":original_count,"retained_blocks":blocks.len(),"original_foreground_volume_m3":original_volume,"block_foreground_volume_m3":block_volume,"block_volume_change_fraction":(block_volume-original_volume)/original_volume,"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"bounds_min_lps_m":bounds_min,"bounds_max_lps_m":bounds_max,"tetrahedral_volume_m3":volume,"mesh_sha256":segment::sha(&vtk),"coordinate_frame":"DICOM BIPED LPS; metres","limitations":"staircase voxel approximation; no anatomical labels, material, registration or clinical validation; edge/vertex-only contacts may be rejected"});
+    info["edge_block_policy"] =
+        json!("partial edge blocks use only in-bounds voxels and retain exact grid extent");
+    info["retained_block_voxel_volume"] = json!(retained_voxel_volume);
     segment::create_private_dir(output)?;
     write_new(&output.join("mesh.vtu"), &vtk)?;
     let mut info_bytes = serde_json::to_vec_pretty(&info)?;

@@ -100,7 +100,7 @@
       const bounds = regionInputs.map(pair => pair.map(input => input.value === '' ? NaN : Number(input.value)));
       return HeartRegion.validate(d, bounds);
     }
-    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')} · stride ${data.stride.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}`;
+    $('metadata').textContent = `${data.modality} · original ${data.original_dimensions.join(' × ')} · displayed ${d.join(' × ')} · stride ${data.stride.join(' × ')}${data.spatial_geometry_known ? '' : ' · spatial geometry unavailable'}${data.max_slice_origin_fit_error_m == null ? '' : ` · max slice-origin fit residual ${(data.max_slice_origin_fit_error_m * 1000).toPrecision(3)} mm`}`;
     const low = $('low'), high = $('high');
     $('invert').checked = data.invert_grayscale;
     low.value = data.modality === 'CT' ? Math.max(data.value_min, -200) : data.value_min;

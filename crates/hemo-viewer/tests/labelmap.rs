@@ -80,6 +80,11 @@ fn imports_gzip_ras_labelmap_and_rejects_misalignment_or_boundary_labels() {
     let report: serde_json::Value =
         serde_json::from_slice(&fs::read(out.join("import.json")).unwrap()).unwrap();
     assert_eq!(report["label"], 2);
+    assert!(
+        report["input"]["max_slice_origin_fit_error_m"]
+            .as_f64()
+            .is_some()
+    );
     assert_eq!(report["selected_voxels"], 4184);
     assert_eq!(
         report["labelmap_sha256"],

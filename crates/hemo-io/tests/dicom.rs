@@ -361,6 +361,45 @@ fn slice_stack_uses_physical_positions_and_supports_regular_gantry_tilt() {
 }
 
 #[test]
+fn rounded_slice_positions_use_bounded_end_to_end_affine() {
+    let encoding = Encoding::ExplicitLittle;
+    let make = |bad_middle: bool, duplicate: bool| -> Vec<Vec<u8>> {
+        (0..20)
+            .map(|i| {
+                let mut z = 5.0 * i as f64;
+                if i == 1 {
+                    z += 0.0006;
+                }
+                if i == 10 && bad_middle {
+                    z += 0.02;
+                }
+                if i == 10 && duplicate {
+                    z = 45.0;
+                }
+                part10(dataset(z, encoding), encoding)
+            })
+            .collect()
+    };
+    let rounded = make(false, false);
+    let inputs: Vec<_> = rounded.iter().rev().map(Vec::as_slice).collect();
+    let volume = NativeDicomParser
+        .parse_series(&inputs, Limits::default())
+        .unwrap();
+    assert_eq!(volume.dimensions(), [2, 2, 20]);
+    assert!((volume.max_slice_origin_fit_error_m().unwrap() - 0.000_000_6).abs() < 1e-12);
+    assert!((volume.voxel_position([0, 0, 19]).unwrap().z - 0.095).abs() < 1e-12);
+    assert!((volume.voxel_position([0, 0, 1]).unwrap().z - 0.005).abs() < 1e-12);
+    for files in [make(true, false), make(false, true)] {
+        let refs: Vec<_> = files.iter().map(Vec::as_slice).collect();
+        assert!(
+            NativeDicomParser
+                .parse_series(&refs, Limits::default())
+                .is_err()
+        );
+    }
+}
+
+#[test]
 fn enhanced_multiframe_shared_geometry_and_per_frame_rescale() {
     for encoding in [Encoding::ExplicitLittle, Encoding::Implicit] {
         let mut root = dataset(0.0, encoding);

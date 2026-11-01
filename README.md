@@ -40,6 +40,7 @@ Open the generated file in a browser. To use a DICOM series, see the [viewer ins
 First-module status:
 
 - [x] Load a public 107-slice cardiac CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
+- [x] Load one [preclinical cardiac MRI phase](docs/dicom-mri-geometry-rounding.md) with bounded slice-origin rounding and report the affine-fit residual. Its public contour-derived mask imports, but coarse volume meshing failed; anatomical and clinical validation remain open.
 - [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.
 - [x] Build a standalone executable with a synthetic demo and command-line help; it does not need Rust at runtime.
 - [ ] Provide verified, downloadable binaries for supported platforms.
@@ -58,7 +59,7 @@ A checked item means that the described, bounded implementation and focused evid
 
 - [x] Core SI quantities, vascular geometry and spatial queries, bounded clinical/mesh/DICOM ingestion, and visualization exports. DICOM ingestion is a library capability, not a REST or MCP creation format. See [geometry](docs/geometry.md) and [IO formats](docs/io-formats.md).
 - [x] A standalone [DICOM viewer](docs/dicom-viewer.md) provides offline slice navigation and a sampled, thresholded 3D preview, with frame-only fallback when one file lacks spatial geometry. It is separate from the simulation services and is not a diagnostic viewer.
-- [x] A bounded [mask-to-tetrahedral-volume converter](docs/mask-to-volume-cli.md) links a synthetic DICOM segmentation to the electrical and solid research runners. It produces a coarse voxel-block approximation; anatomical meshing, patient-specific validation and clinical use remain open.
+- [x] A bounded [mask-to-tetrahedral-volume converter](docs/mask-to-volume-cli.md) links a synthetic DICOM segmentation to the electrical and solid research runners and supports partial blocks on odd-sized grids. It produces a coarse voxel-block approximation; the tested real contour mask still fails mesh checks, and anatomical meshing, patient-specific validation and clinical use remain open.
 - [x] A synthetic [image-to-pressure mechanics workflow](docs/image-pressure-workflow-cli.md) links mask, volume, activation, pressure scenarios and a case identity report. An initial lower-case energy-audit failure was addressed by a [material precision correction](docs/image-pressure-energy-investigation.md); anatomy, real patient data and clinical validation remain open.
 - [x] A synthetic [svZeroDSolver-to-image mechanics workflow](docs/image-circulation-workflow-cli.md) reuses a four-chamber 0D output as a one-way load and checks its case identity. The geometry and unit mappings are illustrative; 3D cross-solver agreement and clinical validation remain open.
 - [x] A Rust [local simulation runner](docs/svzerod-cli.md) runs a trusted native svZeroDSolver executable, validates time-series output and retains a receipt and offline plot. The included synthetic four-chamber case reproduces a previously recorded external-solver CSV; the plot is not visually verified and this does not validate patient or clinical use.

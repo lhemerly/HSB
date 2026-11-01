@@ -29,9 +29,17 @@ pub fn write_nrrd(volume: &VoxelVolume, output: &mut impl Write) -> io::Result<(
     let vector = |v: [f64; 3]| format!("({:.17e},{:.17e},{:.17e})", mm(v[0]), mm(v[1]), mm(v[2]));
     let directions = axes.map(|v| vector([v.x, v.y, v.z]));
     let origin = vector([origin.x, origin.y, origin.z]);
+    writeln!(output, "NRRD0005")?;
+    if let Some(error) = volume.max_slice_origin_fit_error_m() {
+        writeln!(
+            output,
+            "# Maximum source slice-origin affine fit residual in mm: {:.17e}",
+            mm(error)
+        )?;
+    }
     write!(
         output,
-        "NRRD0005\ntype: float\ndimension: 3\nspace: left-posterior-superior\nsizes: {} {} {}\nspace directions: {} {} {}\nkinds: domain domain domain\nspace units: \"mm\" \"mm\" \"mm\"\nendian: little\nencoding: raw\nspace origin: {}\n\n",
+        "type: float\ndimension: 3\nspace: left-posterior-superior\nsizes: {} {} {}\nspace directions: {} {} {}\nkinds: domain domain domain\nspace units: \"mm\" \"mm\" \"mm\"\nendian: little\nencoding: raw\nspace origin: {}\n\n",
         d[0], d[1], d[2], directions[0], directions[1], directions[2], origin
     )?;
     let mut chunk = [0u8; 16 * 1024];
