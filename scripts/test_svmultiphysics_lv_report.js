@@ -2,14 +2,14 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(process.argv[2]),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
-assert.equal(scripts.length,2);const data=JSON.parse(scripts[0]);assert.deepEqual(data,JSON.parse(fs.readFileSync(path.join(root,'deformation.json'),'utf8')));assert.ok([5,20].includes(data.frames.length));const count=data.frames.length;
+assert.equal(scripts.length,2);const data=JSON.parse(scripts[0]);assert.deepEqual(data,JSON.parse(fs.readFileSync(path.join(root,'deformation.json'),'utf8')));assert.ok([3,5,20].includes(data.frames.length));const count=data.frames.length,pressure=frame=>frame.pressure_pa??frame.scheduled_pressure_pa;
 const elements={},listeners={};let lines=0,interval=null,cleared=false;
 const ctx={scale(){},clearRect(){},beginPath(){},stroke(){},moveTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));},lineTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));lines++;}};
 for(const id of ['data','view','stats','material','identity','scale','scaleValue','frame','frameValue','fit','reset','play','jacobian','scope'])elements[id]={textContent:id==='data'?scripts[0]:'',value:id==='frame'?5:1,addEventListener(k,f){listeners[id+':'+k]=f;}};
 Object.assign(elements.view,{clientWidth:900,clientHeight:520,getContext(){return ctx;},setPointerCapture(){}});
 vm.runInNewContext(scripts[1],{document:{getElementById(id){assert.ok(elements[id]);return elements[id];}},window:{addEventListener(){}},devicePixelRatio:1,Math,Number,JSON,setInterval(fn){interval=fn;return 123;},clearInterval(id){assert.equal(id,123);cleared=true;}},{timeout:10000});
-assert.ok(lines>0);assert.ok(elements.stats.textContent.includes(data.frames[count-1].scheduled_time_s.toFixed(2)+' s'));assert.ok(elements.stats.textContent.includes(data.frames[count-1].scheduled_pressure_pa+' Pa'));
-elements.frame.value=1;listeners['frame:input']();assert.equal(elements.frameValue.textContent,'1 / '+count);assert.ok(elements.stats.textContent.includes(data.frames[0].scheduled_time_s.toFixed(2)+' s'));
+assert.ok(lines>0);assert.ok(elements.stats.textContent.includes(data.frames[count-1].scheduled_time_s.toFixed(2)+' s'));assert.ok(elements.stats.textContent.includes(pressure(data.frames[count-1])+' Pa'));
+elements.frame.value=1;listeners['frame:input']();assert.equal(elements.frameValue.textContent,'1 / '+count);assert.ok(elements.stats.textContent.includes(data.frames[0].scheduled_time_s.toFixed(2)+' s'));assert.ok(elements.stats.textContent.includes(pressure(data.frames[0])+' Pa'));
 elements.play.onclick();assert.equal(elements.play.textContent,'Pause');interval();assert.equal(elements.frameValue.textContent,'2 / '+count);elements.play.onclick();assert.ok(cleared);assert.equal(elements.play.textContent,'Play');
 elements.fit.onclick();elements.scale.value=0;listeners['scale:input']();assert.equal(elements.scaleValue.textContent,'0.00×');elements.reset.onclick();assert.equal(elements.scale.value,1);
 elements.view.onpointerdown({pointerId:1,clientX:5,clientY:5});elements.view.onpointermove({clientX:20,clientY:15});elements.view.onpointerup();listeners['view:wheel']({deltaY:20,preventDefault(){}});

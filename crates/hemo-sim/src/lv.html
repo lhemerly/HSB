@@ -1,15 +1,16 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heart · Native LV inflation</title>
 <style>:root{color-scheme:dark;font:16px system-ui;background:#0c1420;color:#e4edf5}body{margin:auto;max-width:1200px;padding:24px}h1{font-size:26px}p{color:#bdcdd9;line-height:1.5}section{background:#142334;border:1px solid #294055;border-radius:12px;padding:18px;margin:20px 0}canvas{width:100%;height:520px;background:#101e2c;border-radius:8px;touch-action:none}label{display:inline-flex;gap:10px;align-items:center;margin:10px 20px 10px 0}input{width:170px}button{padding:8px 14px;background:#21445b;color:white;border:1px solid #47718a;border-radius:6px}a{color:#8cd8f5}small{color:#a6bccd}.note{color:#e9c887}#stats{font-variant-numeric:tabular-nums}</style>
-<h1>Passive left-ventricle inflation</h1>
-<p>Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure.</p>
+<h1>__HEART_LV_TITLE__</h1>
+<p>__HEART_LV_SUBTITLE__</p>
 <p class="note" id="scope">Research example on idealized geometry. Numerical acceptance requires a separate audit.</p>
 <section><div id="stats"></div><p id="material"></p>
 <label>Frame <input id="frame" aria-label="Frame" type="range" min="1" max="5" value="5"><output id="frameValue">5 / 5</output></label><button id="play">Play</button>
 <label>Displacement scale <input id="scale" aria-label="Displacement scale" type="range" min="0" max="100" step="0.1" value="1"><output id="scaleValue">1×</output></label><button id="fit">Fit deformation</button> <button id="reset">Reset view</button>
 <p><span style="color:#8196a7">Grey: original surface</span> · <span style="color:#47ccca">Teal: deformed surface</span></p>
 <canvas id="view" aria-label="Rotatable idealized ventricle deformation" role="img"></canvas>
-<small>Drag to rotate; scroll to zoom. Magnification changes the drawing only. Frame times and pressures are scheduled values from the pinned input.</small></section>
+<small>Drag to rotate; scroll to zoom. Magnification changes the drawing only. __HEART_LV_TIME_NOTE__</small></section>
+__HEART_LV_CIRCUIT__
 <section><p id="jacobian"></p><p><a href="execution.json">Execution record</a> · <a href="deformation.json">Decoded frames</a> · <a href="solver.log">Solver log</a> · <a href="case/solver.xml">Effective solver input</a> · <a href="__HEART_LV_FINAL_RESULT__">Final native VTU</a></p><p>Coordinates and displacement are metres. This case's raw native velocity is cm/s and raw stress is dyne/cm²; they must be converted explicitly before use in SI calculations.</p><small id="identity"></small></section>
 <script type="application/json" id="data">__HEART_LV_DATA__</script>
 <script>
@@ -23,7 +24,7 @@ frame.max=d.frames.length;frame.value=d.frames.length;document.getElementById('s
 document.getElementById('material').textContent=`E = ${d.material.young_modulus_pa.toLocaleString()} Pa · ν = ${d.material.poisson_ratio} · density = ${d.material.density_kg_m3} kg/m³`;
 document.getElementById('identity').textContent=`Native executable SHA-256: ${d.solver_sha256}`;
 function draw(){const state=d.frames[selected],u=state.displacement_m,w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio||1;canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,w,h);
- document.getElementById('stats').textContent=`${d.vertices} vertices · ${d.tetrahedra} tetrahedra · scheduled t = ${state.scheduled_time_s.toFixed(2)} s · pressure = ${state.scheduled_pressure_pa} Pa · max displacement = ${state.maximum_displacement_m.toExponential(4)} m`;
+ document.getElementById('stats').textContent=`${d.vertices} vertices · ${d.tetrahedra} tetrahedra · step t = ${state.scheduled_time_s.toFixed(2)} s · pressure = ${state.pressure_pa ?? state.scheduled_pressure_pa} Pa · max displacement = ${state.maximum_displacement_m.toExponential(4)} m`;
  document.getElementById('jacobian').textContent=`Reconstructed P1 Jacobian range: ${state.p1_jacobian_min.toFixed(6)} to ${state.p1_jacobian_max.toFixed(6)}. Positive elements are a geometric sanity check, not an accuracy certificate.`;
  document.getElementById('frameValue').textContent=`${selected+1} / ${d.frames.length}`;
  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);

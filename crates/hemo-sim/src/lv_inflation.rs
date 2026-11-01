@@ -90,16 +90,34 @@ impl Parameters {
 }
 
 pub(super) fn log_summary(log: &str, steps: usize, save_interval: usize) -> Result<Value> {
+    log_summary_policy(log, steps, save_interval, 10, false)
+}
+
+pub(super) fn log_summary_policy(
+    log: &str,
+    steps: usize,
+    save_interval: usize,
+    max_iterations: usize,
+    allow_initial_warning: bool,
+) -> Result<Value> {
     if steps == 0 || save_interval == 0 {
         return Err("invalid LV log schedule".into());
     }
     let mut final_rows: BTreeMap<usize, (usize, f64, bool)> = BTreeMap::new();
+    let mut warnings = 0;
     for line in log.lines() {
-        if line.contains("WARNING: The linear system solution has not converged") {
+        let warning = line.contains("WARNING: The linear system solution has not converged");
+        if line.contains("WARNING:") && !warning {
+            return Err("unrecognized native LV warning".into());
+        }
+        if warning && !allow_initial_warning {
             return Err("native LV linear solve did not converge".into());
         }
         // Fixed-width negative dB values may touch '[' (for example '[-216').
         let separated = line
+            .split("WARNING:")
+            .next()
+            .unwrap_or(line)
             .replace('[', " [ ")
             .replace(']', " ] ")
             .replace('!', " ! ");
@@ -109,8 +127,8 @@ pub(super) fn log_summary(log: &str, steps: usize, save_interval: usize) -> Resu
         }
         if tokens.len() != 14
             || !["[", "!"].contains(&tokens[3])
-            || tokens[9] != "["
-            || tokens[13] != "]"
+            || tokens[9] != (if warning { "!" } else { "[" })
+            || tokens[13] != (if warning { "!" } else { "]" })
         {
             return Err("unknown or failed native LV solver log row".into());
         }
@@ -126,13 +144,17 @@ pub(super) fn log_summary(log: &str, steps: usize, save_interval: usize) -> Resu
         if step == 0
             || step > steps
             || iteration == 0
-            || iteration > 10
+            || iteration > max_iterations
+            || (warning && (iteration != 1 || saved))
             || !r1.is_finite()
             || !r0.is_finite()
             || r1 < 0.0
             || r0 < 0.0
         {
             return Err("invalid native LV residual or iteration".into());
+        }
+        if warning {
+            warnings += 1;
         }
         if let Some(&(last, _, already_saved)) = final_rows.get(&step) {
             if iteration != last + 1 || already_saved {
@@ -153,7 +175,7 @@ pub(super) fn log_summary(log: &str, steps: usize, save_interval: usize) -> Resu
         return Err("native LV stopped without all requested residual/step gates".into());
     }
     Ok(
-        json!({"steps_checked":steps,"maximum_nonlinear_iterations":final_rows.values().map(|r|r.0).max(),"maximum_final_printed_relative_residual":final_rows.values().map(|r|r.1).fold(0.0_f64,f64::max),"criterion":"min(printed Ri/R1,Ri/R0) strictly below 1e-9 at every final step iteration; minimum three iterations; no linear-solver failure rows","scope":"printed native residual checks; no independent momentum or constitutive validation"}),
+        json!({"steps_checked":steps,"maximum_nonlinear_iterations":final_rows.values().map(|r|r.0).max(),"maximum_final_printed_relative_residual":final_rows.values().map(|r|r.1).fold(0.0_f64,f64::max),"initial_iteration_linear_warnings":warnings,"criterion":if allow_initial_warning {"min(printed Ri/R1,Ri/R0) strictly below 1e-9 at every final step; minimum three iterations; initial-iteration linear warnings retained and permitted for this upstream coupling regression only"}else{"min(printed Ri/R1,Ri/R0) strictly below 1e-9 at every final step iteration; minimum three iterations; no linear-solver failure rows"},"scope":"printed native final nonlinear residual checks; no independent momentum, linear-solve accuracy or constitutive validation"}),
     )
 }
 
@@ -182,6 +204,31 @@ mod tests {
         assert!(log_summary(&good.replace("ST 2-", "ST 3-"), 2, 1).is_err());
         assert!(log_summary(&good.replace("[ 10 -10 0]", "! 10 -10 0!"), 2, 1).is_err());
         assert!(log_summary(&good, 3, 1).is_err());
+    }
+    #[test]
+    fn coupled_policy_keeps_initial_linear_warnings_visible_and_rejects_later_failures() {
+        let good = log();
+        let warning = good
+            .lines()
+            .map(|line| {
+                if line.contains("-1 ") {
+                    line.replace(
+                        "[ 10 -10 0]",
+                        "! 10 -10 0!  WARNING: The linear system solution has not converged",
+                    )
+                } else {
+                    line.to_string()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert!(log_summary(&warning, 2, 1).is_err());
+        let checked = log_summary_policy(&warning, 2, 1, 20, true).unwrap();
+        assert_eq!(checked["initial_iteration_linear_warnings"], 2);
+        assert!(log_summary_policy(&warning.replace("-1 ", "-2 "), 2, 1, 20, true).is_err());
+        assert!(
+            log_summary_policy(&warning.replace("5.000e-10", "1.000e-09"), 2, 1, 20, true).is_err()
+        );
     }
     #[test]
     fn parameters_reject_nonfinite_and_out_of_bounds() {

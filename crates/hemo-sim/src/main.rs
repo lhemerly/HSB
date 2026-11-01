@@ -10,6 +10,7 @@ mod image_case_report;
 mod image_fit;
 mod image_fit_validation;
 mod inlet_0d;
+mod lv_coupling;
 mod lv_inflation;
 mod observe;
 mod one_d;
@@ -408,6 +409,9 @@ fn run() -> Result<()> {
     run_arguments(arguments)
 }
 fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
+    if arguments.first().is_some_and(|arg| arg == "couple-lv") {
+        return svmp_pipe::couple_lv(&arguments[1..]);
+    }
     if arguments.first().is_some_and(|arg| arg == "inflate-lv") {
         return svmp_pipe::inflate_lv(&arguments[1..]);
     }
@@ -440,7 +444,7 @@ fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
     }
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim demo-suite --help\n  hemo-sim run-3d-pipe --help\n  hemo-sim run-3d-lv --help\n  hemo-sim inflate-lv --help\n  hemo-sim prepare-solid-demo --help\n  hemo-sim solid-3d --help\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim demo-suite --help\n  hemo-sim run-3d-pipe --help\n  hemo-sim run-3d-lv --help\n  hemo-sim inflate-lv --help\n  hemo-sim couple-lv --help\n  hemo-sim prepare-solid-demo --help\n  hemo-sim solid-3d --help\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }

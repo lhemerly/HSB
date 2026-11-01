@@ -114,6 +114,6 @@ The native executable and Rust runner completed the included 30-cycle, 689-point
 
 Still needed: visual verification of the plot, a convenient case editor, verified physical units and parameter provenance; independent patient measurements and calibration; broader solver/model verification; secure patient-data lifecycle; general integration with imaging, 1D/3D, mechanics and electrical activation; and clinical validation for each intended use. `hemo-sim` does not yet provide these. A full system and validated medical application remain open.
 
-For later 3D work, [svMultiPhysics documents a direct svZeroDSolver interface](https://simvascular.github.io/documentation/multi_physics.html). That existing coupling is a candidate to evaluate before implementing another solver; it has not been run or validated through this feature.
+For later 3D work, [svMultiPhysics documents a direct svZeroDSolver interface](https://simvascular.github.io/documentation/multi_physics.html). The separate [Rust coupled-LV command](lv-coupling.md) now runs that native interface on the pinned three-step startup, with eight reference-field gates and independent instantaneous wall-flow/circuit checks. This CLI's four-chamber case remains separate, and full-cycle coupling remains pending.
 
 A separate [one-way pressure replay](circulation-electrical-mechanics-cli.md) can use a saved 0D pressure field to prescribe a reference-surface traction on the experimental active solid. It does not feed deformation back to circulation or establish physical units.

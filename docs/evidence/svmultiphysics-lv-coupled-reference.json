@@ -1,0 +1,60 @@
+{
+  "schema": "heart-svmultiphysics-lv-coupled-reference-v1",
+  "repository": "SimVascular/svMultiPhysics",
+  "commit": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "case": "tests/cases/struct/LV_NeoHookean_passive_sv0D",
+  "files": {
+    "LICENSE.svMultiPhysics.txt": {
+      "size": 1531,
+      "sha256": "5a1f2984414bddb0ba0f8dbd16efb6658ff5c8f732a52430e953da2a9173cb1e"
+    },
+    "LICENSE.svZeroDSolver.txt": {
+      "size": 1531,
+      "sha256": "5a1f2984414bddb0ba0f8dbd16efb6658ff5c8f732a52430e953da2a9173cb1e"
+    },
+    "README.md": {
+      "size": 4264,
+      "sha256": "20033588878bd425b4ee78b3d5e02181d0afe1cefe2054c088228a994e75bfbd"
+    },
+    "mesh/mesh-complete.mesh.vtu": {
+      "size": 27192,
+      "sha256": "9b7c72acb6c365fae7c33091f8d932c95863d95ffee7fed934a2f832aeba976d"
+    },
+    "mesh/mesh-surfaces/endo.vtp": {
+      "size": 10038,
+      "sha256": "4028808552b03a2854ce33bf5016243c6b994e62a61928625691b72938f1480d"
+    },
+    "mesh/mesh-surfaces/epi.vtp": {
+      "size": 11982,
+      "sha256": "f125c7001fc4a5ad90313fcff8ef24749ccd054a6b045521dfc3d06169160a09"
+    },
+    "mesh/mesh-surfaces/top.vtp": {
+      "size": 3940,
+      "sha256": "2050d191642b719f651de6587571a7021eff67801eddd97c0fec397f3e9b62cd"
+    },
+    "solver.xml": {
+      "size": 3523,
+      "sha256": "0246202ea0bad43736a3d1ed25f8d0b96558fd1902fcffa250641dbb24c72e40"
+    },
+    "svzerod_3Dcoupling.json": {
+      "size": 1165,
+      "sha256": "8f1e8cddafb9b2e668d6cb087fd869c663d18d6950312bf1aa700c3e7a68fc27"
+    }
+  },
+  "result_003": {
+    "size": 248313,
+    "sha256": "3f7d1f326990e28a5561fdd71e1c4cdac04b4047943ea6e86d44fbb55e5ba6b6"
+  },
+  "output_units": {
+    "Points": "m",
+    "Displacement": "m",
+    "Velocity": "cm/s",
+    "Stress": "dyne/cm^2",
+    "Cauchy_stress": "dyne/cm^2",
+    "VonMises_stress": "dyne/cm^2",
+    "Strain": "dimensionless",
+    "Jacobian": "dimensionless",
+    "Def_grad": "dimensionless"
+  },
+  "scope": "three-step coupled passive LV and pressure-source/resistor circuit; no full cardiac cycle, general physical or medical acceptance"
+}

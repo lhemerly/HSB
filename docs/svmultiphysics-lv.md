@@ -125,3 +125,5 @@ is now executable through the separate experiment command. Spatial/time
 acceptance, anisotropic/active tissue, circulation coupling and reviewed
 image-derived models remain open. Independent medical
 validation and matched patient data remain separate requirements.
+
+The separate [native LV/circulation coupling command](lv-coupling.md) reuses the same idealized mesh with the upstream svZeroDSolver interface. Its three-step startup passes scoped reference and interface checks; full cycles and general coupled accuracy remain pending.
