@@ -1,0 +1,34 @@
+{
+  "schema": "heart-image-svzerod-workflow-evidence-v1",
+  "scope": "synthetic one-way research integration; no patient or clinical validation",
+  "hemo_sim_sha256": "559b170ef4f6508fa7825bb0d91095ea30e271b4f7a5b45bed03ea0164d4672e",
+  "source_run_receipt_sha256": "34b6dfb898571f86c6bd70cb5e39a8c18d0efb0a174cdcd6c00abdc584f13554",
+  "source_solver_sha256": "a394c7c81e94ad992cdeb3c7f9777a9c01d30952862bea9c5e5a5cc9df10a65a",
+  "source_case_sha256": "ed4459a34252c2c270f8d7b33c91cba13ceef9728d216128f3a8c6885a12daf6",
+  "source_csv_sha256": "7d3516c660e32bc4a843cd5105b981c59bdfd49b0f187a981544afa053c3252d",
+  "mechanics_run_sha256": "29734e16bc122185222e6434205b0cd67f13236595baa2678c33a419aaf5c9da",
+  "case_report_sha256": "b57f0342b4373d9916c54c106fd0270d57398d87850e59aad49341d4a767e3a4",
+  "all_frame_audit_log_sha256": "3d7f5ea436921bc8f8d3f364e8e1164eeed32725bf7b94a21b99aeda3af24be4",
+  "all_frame_audit": "passed",
+  "max_free_residual_n": 7.399942639044991e-14,
+  "maximum_probe_displacement_difference_m": 4.367596374345729e-06,
+  "selected_faces": 24,
+  "selected_area_m2": 4.800000000000003e-05,
+  "transformed_pressure_range_pa": [
+    3.6085912101592768,
+    4.01254881826811
+  ],
+  "initial_pressure_pa": 3.6085912101592768,
+  "case_report_negative_controls": [
+    "source",
+    "source csv",
+    "frame",
+    "mechanics config",
+    "field",
+    "time mapping",
+    "simultaneous source options"
+  ],
+  "measurement_case_report_regression": "passed",
+  "hemo_sim_test_suite": "passed",
+  "note": "pressure scale and time scale are illustrative, source physical units are unverified, no feedback or clinical claims"
+}
