@@ -9,6 +9,7 @@ license.workspace = true
 hemo-electrophysiology = { path = "../hemo-electrophysiology" }
 hemo-geom.workspace = true
 hemo-io.workspace = true
+hemo-mechanics = { path = "../hemo-mechanics" }
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10"

@@ -1,0 +1,12 @@
+{
+  "schema": "heart-electrical-mechanics-v1",
+  "sample_time_s": 0.019,
+  "pulse_duration_s": 0.1,
+  "peak_tension_pa": 100.0,
+  "fiber": [1.0, 0.0, 0.0],
+  "young_modulus_pa": 10000.0,
+  "poisson_ratio": 0.3,
+  "clamp_box_min_m": [-1e-14, -1e-14, -1e-14],
+  "clamp_box_max_m": [1e-14, 0.00100000000001, 0.00100000000001],
+  "provenance": "synthetic slab parameters; illustrative only"
+}

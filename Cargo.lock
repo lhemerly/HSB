@@ -2081,6 +2081,7 @@ dependencies = [
  "hemo-electrophysiology",
  "hemo-geom",
  "hemo-io",
+ "hemo-mechanics",
  "serde",
  "serde_json",
  "sha2",

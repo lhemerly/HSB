@@ -1,6 +1,6 @@
 # Experimental electrical activation on a tetrahedral mesh
 
-`hemo-sim electrical` runs Heart's experimental Beeler–Reuter 1977 tissue model on a caller-supplied linear-tetrahedral VTU mesh. This is a historical mammalian ionic model with explicitly configured effective diffusion; it is **not a human-calibrated electrophysiology solver**, a complete heartbeat, or software for medical decisions. It does not run an external solver or couple the electrical result to the 0D/1D circulation or to mechanics.
+`hemo-sim electrical` runs Heart's experimental Beeler–Reuter 1977 tissue model on a caller-supplied linear-tetrahedral VTU mesh. This is a historical mammalian ionic model with explicitly configured effective diffusion; it is **not a human-calibrated electrophysiology solver**, a complete heartbeat, or software for medical decisions. It does not run an external solver or couple the electrical result to 0D/1D circulation. A separate [one-way static mechanics preview](electrical-mechanics-cli.md) can consume its activation output.
 
 ## Synthetic example
 
