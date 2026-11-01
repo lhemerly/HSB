@@ -9,3 +9,5 @@ These are three selected synthetic scenarios, not a confidence interval, general
 ## Observed result
 
 Both scenario shifts exceeded the declared displacement threshold; the independent scenario comparison passed. The nominal and upper independent force, energy, and work audits passed. The lower case passed the per-frame checks but failed the cumulative residual comparison: -1.4716704237308139041e-12 J independently reconstructed versus -1.4716706322123359e-12 J logged, a difference of about 2.08e-19 J. This predeclared check remains failed and its cause is not established. The identity report rejected altered mask, frame, pressure, path and timing inputs. Full hashes and values are in [the evidence](evidence/image-pressure-workflow.json).
+
+A subsequent [precision investigation](image-pressure-energy-investigation.md) reproduced the error in the material-energy calculation, applied a correction, and passed the same audit in all three reruns. The original result above is retained as history.

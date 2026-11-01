@@ -106,6 +106,21 @@ fn miehe_volume_energy(x: f64) -> f64 {
     }
 }
 
+// exp(x) - 1 - x without cancellation for small x.
+fn expm1_minus_x(x: f64) -> f64 {
+    if x.abs() < 0.05 {
+        x * x
+            * (0.5
+                + x * (1.0 / 6.0
+                    + x * (1.0 / 24.0
+                        + x * (1.0 / 120.0
+                            + x * (1.0 / 720.0
+                                + x * (1.0 / 5040.0 + x * (1.0 / 40320.0 + x / 362880.0)))))))
+    } else {
+        x.exp_m1() - x
+    }
+}
+
 struct Terms {
     f: Matrix3<f64>,
     inverse_transpose: Matrix3<f64>,
@@ -148,19 +163,25 @@ fn terms(material: Material, f: Matrix3<f64>, minimum_jacobian: f64) -> Result<T
 }
 
 fn response(t: &Terms) -> Result<MaterialResponse> {
-    // Near the reference configuration, subtracting 3 from the isochoric
-    // invariant loses the small positive strain energy. Expand det(I + H)
-    // and use expm1/log1p so the leading terms are evaluated before the
-    // cancellation. The material law, stress and tangent are unchanged.
+    // Expand around the identity so the linear terms in the isochoric
+    // invariant cancel algebraically, before floating-point evaluation.
+    // Stress and tangent continue to use the original material law.
     let h = t.f - Matrix3::identity();
-    let small = h.iter().all(|value| value.abs() < 1e-3);
+    let small = h.iter().all(|value| value.abs() < 0.05);
     let (iso, volume_change) = if small {
         let trace = h.trace();
-        let trace_h_squared = (h * h).trace();
-        let delta_j = trace + 0.5 * (trace * trace - trace_h_squared) + h.determinant();
-        let delta_i = 2.0 * trace + contraction(&h, &h);
-        let delta_scale = (-2.0 / 3.0 * delta_j.ln_1p()).exp_m1();
-        (3.0 * delta_scale + (1.0 + delta_scale) * delta_i, delta_j)
+        let quadratic_j = 0.5 * (trace * trace - (h * h).trace());
+        let cubic_j = h.determinant();
+        let delta_j = trace + quadratic_j + cubic_j;
+        let norm_squared = contraction(&h, &h);
+        let delta_i = 2.0 * trace + norm_squared;
+        let q = -2.0 / 3.0 * delta_j.ln_1p();
+        let delta_scale = q.exp_m1();
+        let iso = 2.0 * miehe_volume_energy(delta_j) - 2.0 * (quadratic_j + cubic_j)
+            + norm_squared
+            + 3.0 * expm1_minus_x(q)
+            + delta_scale * delta_i;
+        (iso, delta_j)
     } else {
         (t.isochoric_scale * t.invariant - 3.0, t.jacobian - 1.0)
     };

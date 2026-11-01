@@ -53,6 +53,39 @@ fn tiny_shear_retains_its_analytical_energy() {
     }
 }
 
+// Reference energies independently computed from the direct material formula
+// using 65-digit decimal arithmetic and the exact binary64 matrix entries.
+#[test]
+fn mixed_small_strains_match_high_precision_energy() {
+    let cases = [
+        (-0.04, 11.171543573297093),
+        (-0.0079, 0.4254749311661574),
+        (-0.001001, 0.0067972649786251305),
+        (-0.0005, 0.001695316132291065),
+        (0.0005, 0.0016941077097145773),
+        (0.001001, 0.0067875685617517995),
+        (0.0079, 0.4207083278906968),
+        (0.04, 10.55213668480145),
+        (0.049999999, 16.380163259996017),
+        (0.050000001, 16.38016454918413),
+    ];
+    for (d, expected) in cases {
+        let result = material_response(
+            Material {
+                young_modulus_pa: 10000.0,
+                poisson_ratio: 0.3,
+            },
+            [
+                [1.0 + d, 0.3 * d, 0.0],
+                [0.0, 1.0 - 0.7 * d, 0.0],
+                [0.0, 0.0, 1.0 + 0.2 * d],
+            ],
+        )
+        .unwrap();
+        close(result.energy_density_j_m3, expected, 2e-12, 0.0);
+    }
+}
+
 #[test]
 fn tiny_uniform_dilation_retains_volumetric_energy() {
     let mat = material();
