@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "fit_gate": "passed",
+  "pressure_holdout_gate": "passed",
+  "predeclared_flow_gate": "passed",
+  "flow_tolerance": 1e-05,
+  "initial_flow_error": 1.0,
+  "max_positive_time_flow_error": 1.4210854715202004e-13,
+  "post_0_02_flow_max_posthoc": 1.4210854715202004e-13,
+  "inlet_preparation_sha256": "5b34baab12252fd8d2f721e18a70d2e7b59e2e4c996d9824b7da613321ba9166",
+  "waveform_sha256": "08d894b8df9839749ffb369a3a580b1a3ae579c9ffa97d07829e7a664bb8424b",
+  "scope": "synthetic labelmap and supplied flow to same-model numerical fit; no clinical validation",
+  "candidate_count": 25,
+  "geometry_resistance_case_units": 0.008204303935991388,
+  "import_record_sha256": "c7a59ffa6eaf58d2010a5fcadf7e5716b4918e1e54e7577861dcca0d3a404a97",
+  "labelmap_sha256": "926e7b65669a64713a442a6682ecf9253be1b5bf528bcb2c20c26a3c538a8055",
+  "geometry_record_sha256": "67d34d13a53a7f941c6e8a0bc807f5aec846cc49f13cde8c84b22f01ebfefcaf",
+  "calibration_counts": [
+    20,
+    20
+  ],
+  "holdout_counts": [
+    20,
+    20
+  ],
+  "selected_pair": [
+    1000,
+    1000
+  ],
+  "combined_standardized_rmse": 0.010748877028392613,
+  "runner_up_standardized_rmse": 9.595771343931624,
+  "near_best_indices": [
+    12
+  ],
+  "holdout_standardized_rmse": [
+    0.01686841680218732,
+    0.01686841680217598
+  ],
+  "fit_receipt_sha256": "befd698fb1374899901d7f3f4488af72fc4d5b26231c81a8ebaa68e94cb4498c",
+  "inlet_calibration_sha256": "1ac929868d0c3c61cd04757d5ebc5698083385b71d13bf62edd360dcbb09f41e",
+  "outlet_calibration_sha256": "a1bda47ff0a20516b6a5b6354b35595b60e8c4e5d4268123cab782f245eaf834",
+  "inlet_holdout_sha256": "0561b3c57f8453ebb4d539194a4a2d11eff0320e29f029d15601b81b2973f637",
+  "outlet_holdout_sha256": "f2e6307899df29470d7ae491dac74b87dcbbc61e6ecbc8f0a0b6627003190dca"
+}

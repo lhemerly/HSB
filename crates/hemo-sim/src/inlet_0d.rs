@@ -18,6 +18,8 @@ struct Config {
     case_time_unit: String,
     case_flow_unit: String,
     provenance: String,
+    #[serde(default)]
+    solver_rho_infty: Option<f64>,
 }
 fn valid_label(s: &str) -> bool {
     !s.trim().is_empty() && s.len() <= 256 && !s.chars().any(char::is_control)
@@ -32,7 +34,7 @@ fn count_value(value: &Value, needle: &str) -> usize {
 }
 fn make_case(source: &[u8], raw: &[u8], config: &[u8]) -> Result<(Vec<u8>, Value, usize)> {
     let cfg: Config = serde_json::from_value(serde_json::from_slice::<Unique>(config)?.0)?;
-    if cfg.schema != "heart-0d-inlet-setup-v1"
+    if !["heart-0d-inlet-setup-v1", "heart-0d-inlet-setup-v2"].contains(&cfg.schema.as_str())
         || cfg.periodicity != "repeat"
         || ![
             &cfg.boundary_name,
@@ -54,6 +56,16 @@ fn make_case(source: &[u8], raw: &[u8], config: &[u8]) -> Result<(Vec<u8>, Value
         || cfg.endpoint_tolerance_case_units < 0.0
     {
         return Err("invalid 0D inlet configuration".into());
+    }
+    match (cfg.schema.as_str(), cfg.solver_rho_infty) {
+        ("heart-0d-inlet-setup-v1", None) => {}
+        ("heart-0d-inlet-setup-v2", Some(rho)) if rho.is_finite() && (0.0..=1.0).contains(&rho) => {
+        }
+        _ => {
+            return Err(
+                "v2 requires an explicit solver rho_infty in [0,1]; v1 cannot override it".into(),
+            );
+        }
     }
     validate_case(source)?;
     let mut case = serde_json::from_slice::<Unique>(source)?.0;
@@ -155,12 +167,20 @@ fn make_case(source: &[u8], raw: &[u8], config: &[u8]) -> Result<(Vec<u8>, Value
     }
     case["boundary_conditions"][index]["bc_values"]["t"] = json!(times);
     case["boundary_conditions"][index]["bc_values"]["Q"] = json!(values);
+    let previous_rho = case["simulation_parameters"].get("rho_infty").cloned();
+    if let Some(rho) = cfg.solver_rho_infty {
+        case["simulation_parameters"]["rho_infty"] = json!(rho);
+    }
     let edited = serde_json::to_vec(&case)?;
     if edited.len() as u64 > MAX_INPUT {
         return Err("edited case size limit".into());
     }
     validate_case(&edited)?;
-    let record = json!({"schema":"heart-0d-inlet-preparation-v1","scope":"caller-supplied periodic FLOW boundary; research only, not patient or clinical validation","source_sha256":digest(source),"waveform_sha256":digest(raw),"config_sha256":digest(config),"case_sha256":digest(&edited),"boundary_name":cfg.boundary_name,"boundary_index":index,"sample_count":times.len(),"period_case_units":times[times.len()-1],"first_flow_case_units":values[0],"arithmetic_sample_mean_flow_case_units":sample_mean,"endpoint_difference_case_units":gap,"endpoint_tolerance_case_units":cfg.endpoint_tolerance_case_units,"transform":{"time_scale":cfg.time_case_units_per_data_unit,"time_offset":cfg.time_offset_case_units,"flow_scale":cfg.flow_case_units_per_data_unit,"flow_offset":cfg.flow_offset_case_units},"units_asserted":{"data_time":cfg.data_time_unit,"data_flow":cfg.data_flow_unit,"case_time":cfg.case_time_unit,"case_flow":cfg.case_flow_unit},"provenance_asserted":cfg.provenance,"periodicity":"repeat; solver linearly interpolates between supplied points","limitations":"period preserved; boundary location, units, sign, measurement provenance and uncertainty are caller assertions; initialization may differ from the first flow sample; no clinical validation"});
+    let mut record = json!({"schema":"heart-0d-inlet-preparation-v1","scope":"caller-supplied periodic FLOW boundary; research only, not patient or clinical validation","source_sha256":digest(source),"waveform_sha256":digest(raw),"config_sha256":digest(config),"case_sha256":digest(&edited),"boundary_name":cfg.boundary_name,"boundary_index":index,"sample_count":times.len(),"period_case_units":times[times.len()-1],"first_flow_case_units":values[0],"arithmetic_sample_mean_flow_case_units":sample_mean,"endpoint_difference_case_units":gap,"endpoint_tolerance_case_units":cfg.endpoint_tolerance_case_units,"transform":{"time_scale":cfg.time_case_units_per_data_unit,"time_offset":cfg.time_offset_case_units,"flow_scale":cfg.flow_case_units_per_data_unit,"flow_offset":cfg.flow_offset_case_units},"units_asserted":{"data_time":cfg.data_time_unit,"data_flow":cfg.data_flow_unit,"case_time":cfg.case_time_unit,"case_flow":cfg.case_flow_unit},"provenance_asserted":cfg.provenance,"periodicity":"repeat; solver linearly interpolates between supplied points","limitations":"period preserved; boundary location, units, sign, measurement provenance and uncertainty are caller assertions; initialization may differ from the first flow sample; no clinical validation"});
+    if let Some(rho) = cfg.solver_rho_infty {
+        record["schema"] = json!("heart-0d-inlet-preparation-v2");
+        record["integrator_override"] = json!({"parameter":"rho_infty","previous_present":previous_rho.is_some(),"previous":previous_rho,"selected":rho,"note":"explicit caller selection; changes generalized-alpha time integration"});
+    }
     Ok((edited, record, index))
 }
 

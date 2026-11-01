@@ -78,6 +78,13 @@ with (flow_dir/"waveform.csv").open(newline="") as f:
 expected_flow_case=json.loads(json.dumps(prepared_case))
 expected_flow_case["boundary_conditions"][0]["bc_values"]["t"]=[x[0] for x in wave]
 expected_flow_case["boundary_conditions"][0]["bc_values"]["Q"]=[x[1] for x in wave]
+if flow_config["schema"] == "heart-0d-inlet-setup-v2":
+    rho=flow_config["solver_rho_infty"]
+    old=expected_flow_case["simulation_parameters"].get("rho_infty")
+    override=flow_record["integrator_override"]
+    if override["previous_present"] != ("rho_infty" in expected_flow_case["simulation_parameters"]) or override["previous"] != old or override["selected"] != rho:
+        raise ValueError("integrator override receipt mismatch")
+    expected_flow_case["simulation_parameters"]["rho_infty"]=rho
 if flow_case != expected_flow_case:
     raise ValueError("inlet case changed other fields")
 R=prepared_case["vessels"][0]["zero_d_element_values"]["R_poiseuille"]
@@ -138,14 +145,15 @@ if [(x[0],x[1]) for x in results] != expected:
     raise ValueError("incorrect candidate grid")
 minimum = min(x[2] for x in results)
 selected = [i for i,x in enumerate(results) if x[2]-minimum <= cfg["near_best_score_delta"]]
-if selected != [12] or fit["near_best"]["candidate_indices"] != selected or [fit["best_value"],fit["best_second_value"]] != [1000,1000] or minimum >= 0.2 or sorted(x[2] for x in results)[1]-minimum < 1:
-    raise ValueError("declared fit gates failed")
+if fit["near_best"]["candidate_indices"] != selected:
+    raise ValueError("recorded score band differs from reconstructed scores")
+fit_gate = selected == [12] and [fit["best_value"],fit["best_second_value"]] == [1000,1000] and minimum < 0.2 and sorted(x[2] for x in results)[1]-minimum >= 1
 hold_scores = []
 for field,data,directory,name in [(cfg["field"],hold_in,inlet_dir,"holdout-inlet.csv"),(channels[1]["field"],hold_out,outlet_dir,"holdout-outlet.csv")]:
     report = read(directory/"comparison.json")
     calculated = rms(residuals(fit_dir/"candidate-012"/"output.csv",field,data))
-    if (report["observation_sha256"] != sha(obs_dir/name) or report["run_receipt_sha256"] != sha(fit_dir/"candidate-012"/"execution.json") or not math.isclose(calculated,report["result"]["standardized_rmse"],rel_tol=1e-11,abs_tol=1e-11) or calculated >= 0.2):
-        raise ValueError("holdout gate failed")
+    if (report["observation_sha256"] != sha(obs_dir/name) or report["run_receipt_sha256"] != sha(fit_dir/"candidate-012"/"execution.json") or not math.isclose(calculated,report["result"]["standardized_rmse"],rel_tol=1e-11,abs_tol=1e-11)):
+        raise ValueError("holdout identity or score mismatch")
     hold_scores.append(calculated)
 with (fit_dir/"candidate-012"/"output.csv").open(newline="") as f:
     flow_rows=[(float(r["time"]),float(r["y"])) for r in csv.DictReader(f) if r["name"]=="flow:INFLOW:branch0_seg0"]
@@ -155,14 +163,18 @@ def expected_flow(time):
     if j==0 or wave[j][0]==phase: return wave[j][1]
     fraction=(phase-wave[j-1][0])/(wave[j][0]-wave[j-1][0])
     return (1-fraction)*wave[j-1][1]+fraction*wave[j][1]
-if len(flow_rows)!=2001 or flow_rows[0][0]!=0:
+expected_samples=read(fit_dir/"candidate-012"/"execution.json")["expected_samples"]
+if len(flow_rows)!=expected_samples or flow_rows[0][0]!=0:
     raise ValueError("unexpected flow output grid")
 initial_flow_error=flow_rows[0][1]-expected_flow(0)
 positive_errors=[(t,abs(q-expected_flow(t))) for t,q in flow_rows if t>0]
 max_flow_error=max(e for _,e in positive_errors)
 post_start_max=max(e for t,e in positive_errors if t>=0.02)
-flow_gate=max_flow_error<0.1
-print(json.dumps({"status":"passed" if flow_gate else "acceptance_failed","predeclared_flow_gate":"passed" if flow_gate else "failed","initial_flow_error":initial_flow_error,"max_positive_time_flow_error":max_flow_error,"post_0_02_flow_max_posthoc":post_start_max,"inlet_preparation_sha256":sha(flow_dir/"inlet-preparation.json"),"waveform_sha256":sha(flow_dir/"waveform.csv"),"scope":"synthetic labelmap and supplied flow to same-model numerical fit; no clinical validation","candidate_count":len(results),"geometry_resistance_case_units":R,"import_record_sha256":sha(seg_dir/"import.json"),"labelmap_sha256":sha(labelmap),"geometry_record_sha256":sha(prep_dir/"geometry.json"),"calibration_counts":[len(inlet),len(outlet)],"holdout_counts":[len(hold_in),len(hold_out)],"selected_pair":[1000,1000],"combined_standardized_rmse":minimum,"runner_up_standardized_rmse":sorted(x[2] for x in results)[1],"near_best_indices":selected,"holdout_standardized_rmse":hold_scores,"fit_receipt_sha256":sha(fit_dir/"fit.json"),"inlet_calibration_sha256":sha(obs_dir/"calibration-inlet.csv"),"outlet_calibration_sha256":sha(obs_dir/"calibration-outlet.csv"),"inlet_holdout_sha256":sha(obs_dir/"holdout-inlet.csv"),"outlet_holdout_sha256":sha(obs_dir/"holdout-outlet.csv")},indent=2))
+flow_tolerance = 1e-5 if flow_config["schema"] == "heart-0d-inlet-setup-v2" else 0.1
+flow_gate=max_flow_error<flow_tolerance
+holdout_gate=all(score < 0.2 for score in hold_scores)
+passed=flow_gate and fit_gate and holdout_gate
+print(json.dumps({"status":"passed" if passed else "acceptance_failed","fit_gate":"passed" if fit_gate else "failed","pressure_holdout_gate":"passed" if holdout_gate else "failed","predeclared_flow_gate":"passed" if flow_gate else "failed","flow_tolerance":flow_tolerance,"initial_flow_error":initial_flow_error,"max_positive_time_flow_error":max_flow_error,"post_0_02_flow_max_posthoc":post_start_max,"inlet_preparation_sha256":sha(flow_dir/"inlet-preparation.json"),"waveform_sha256":sha(flow_dir/"waveform.csv"),"scope":"synthetic labelmap and supplied flow to same-model numerical fit; no clinical validation","candidate_count":len(results),"geometry_resistance_case_units":R,"import_record_sha256":sha(seg_dir/"import.json"),"labelmap_sha256":sha(labelmap),"geometry_record_sha256":sha(prep_dir/"geometry.json"),"calibration_counts":[len(inlet),len(outlet)],"holdout_counts":[len(hold_in),len(hold_out)],"selected_pair":[1000,1000],"combined_standardized_rmse":minimum,"runner_up_standardized_rmse":sorted(x[2] for x in results)[1],"near_best_indices":selected,"holdout_standardized_rmse":hold_scores,"fit_receipt_sha256":sha(fit_dir/"fit.json"),"inlet_calibration_sha256":sha(obs_dir/"calibration-inlet.csv"),"outlet_calibration_sha256":sha(obs_dir/"calibration-outlet.csv"),"inlet_holdout_sha256":sha(obs_dir/"holdout-inlet.csv"),"outlet_holdout_sha256":sha(obs_dir/"holdout-outlet.csv")},indent=2))
 
-if not flow_gate:
+if not passed:
     raise SystemExit(1)

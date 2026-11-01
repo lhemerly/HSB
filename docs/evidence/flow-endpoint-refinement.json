@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "scope": "informed synthetic final-cycle RCR refinement; original coarse holdout failure remains; not clinical validation",
+  "runs": [
+    {
+      "intervals_per_cycle": 200,
+      "maximum_last_cycle_pressure_error": 8.017896738470881,
+      "maximum_positive_time_flow_error": 1.4921397450962104e-13,
+      "initial_flow_error": 1.0,
+      "fit_receipt_sha256": "ae8856b61d00492ae28254397ea1006a068d64433af4298a8b1dcb5b15b30ccb",
+      "solver_output_sha256": "f819435634278f0482a6ef9132a73057a289f6850ee841b7bdc1265f55f96bba",
+      "fit_audit_sha256": "28d967296d3e98c30be5825161ba1ad3910a899baff874218049531247a8a0fe",
+      "fit_audit_status": "acceptance_failed",
+      "holdout_standardized_rmse": [
+        0.25769292673400174,
+        0.25769292673409144
+      ]
+    },
+    {
+      "intervals_per_cycle": 400,
+      "maximum_last_cycle_pressure_error": 2.2314795300917467,
+      "maximum_positive_time_flow_error": 9.592326932761353e-14,
+      "initial_flow_error": 1.0,
+      "fit_receipt_sha256": "d07d2063477b97eb4a4060d1edb9a4e9c5ed4b84aed55512f3155b6e71a1b79c",
+      "solver_output_sha256": "0d0932a557814536ce1461ba53ea63f258861e9c593d09620ca3dfcf7886ebe0",
+      "fit_audit_sha256": "d253f4257566d8726b240a91bb0bcaae418a066a7103a524a4f05b476ccbcbc5",
+      "fit_audit_status": "passed",
+      "holdout_standardized_rmse": [
+        0.06818103033793688,
+        0.06818103033797482
+      ]
+    },
+    {
+      "intervals_per_cycle": 800,
+      "maximum_last_cycle_pressure_error": 0.595291942525364,
+      "maximum_positive_time_flow_error": 1.3855583347321954e-13,
+      "initial_flow_error": 1.0,
+      "fit_receipt_sha256": "befd698fb1374899901d7f3f4488af72fc4d5b26231c81a8ebaa68e94cb4498c",
+      "solver_output_sha256": "da8a6fe745120db013b642ea0e076ab05ddfa3f621c55f2d2eafe2133a2dd789",
+      "fit_audit_sha256": "cb268daeda0090245012213161d275937ae0e8baae2a4a26a9bd01e3412a821c",
+      "fit_audit_status": "passed",
+      "holdout_standardized_rmse": [
+        0.01686841680218732,
+        0.01686841680217598
+      ]
+    }
+  ]
+}

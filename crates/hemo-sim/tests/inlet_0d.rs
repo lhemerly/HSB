@@ -44,6 +44,62 @@ fn inlet_conversion_and_fit_provenance_reject_invalid_inputs() {
         serde_json::json!([10.0, 30.0, 10.0, -5.0, 10.0])
     );
     assert_eq!(generated["vessels"], source["vessels"]);
+    let mut endpoint_cfg = c.clone();
+    endpoint_cfg["schema"] = serde_json::json!("heart-0d-inlet-setup-v2");
+    endpoint_cfg["solver_rho_infty"] = serde_json::json!(0.0);
+    let endpoint_config = root.join("endpoint-config.json");
+    fs::write(&endpoint_config, serde_json::to_vec(&endpoint_cfg).unwrap()).unwrap();
+    let endpoint = root.join("endpoint");
+    let result = prepare(&case, &data, &endpoint_config, &endpoint);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let endpoint_case: serde_json::Value =
+        serde_json::from_slice(&fs::read(endpoint.join("case.json")).unwrap()).unwrap();
+    assert_eq!(endpoint_case["simulation_parameters"]["rho_infty"], 0.0);
+    assert_eq!(
+        endpoint_case["boundary_conditions"],
+        generated["boundary_conditions"]
+    );
+    let receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(endpoint.join("inlet-preparation.json")).unwrap())
+            .unwrap();
+    assert_eq!(receipt["schema"], "heart-0d-inlet-preparation-v2");
+    assert_eq!(receipt["integrator_override"]["previous_present"], false);
+    assert_eq!(receipt["integrator_override"]["selected"], 0.0);
+    let mut source_with_rho = source.clone();
+    source_with_rho["simulation_parameters"]["rho_infty"] = serde_json::json!(0.5);
+    let case_with_rho = root.join("case-with-rho.json");
+    fs::write(
+        &case_with_rho,
+        serde_json::to_vec(&source_with_rho).unwrap(),
+    )
+    .unwrap();
+    let replaced = root.join("replaced-rho");
+    assert!(
+        prepare(&case_with_rho, &data, &endpoint_config, &replaced)
+            .status
+            .success()
+    );
+    let replaced_receipt: serde_json::Value =
+        serde_json::from_slice(&fs::read(replaced.join("inlet-preparation.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        replaced_receipt["integrator_override"]["previous_present"],
+        true
+    );
+    assert_eq!(replaced_receipt["integrator_override"]["previous"], 0.5);
+    endpoint_cfg["solver_rho_infty"] = serde_json::json!(1.1);
+    fs::write(&endpoint_config, serde_json::to_vec(&endpoint_cfg).unwrap()).unwrap();
+    let invalid_endpoint = root.join("invalid-endpoint");
+    assert!(
+        !prepare(&case, &data, &endpoint_config, &invalid_endpoint)
+            .status
+            .success()
+    );
+    assert!(!invalid_endpoint.exists());
     let solver = root.join("solver");
     fs::write(
         &solver,
