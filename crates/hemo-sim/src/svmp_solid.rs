@@ -1,0 +1,871 @@
+//! Native static linear elasticity with explicit SI inputs and mesh-index faces.
+//! Native process success and output decoding are not physical validation.
+use super::*;
+use hemo_geom::volume::{BoundaryFace, TetrahedralMesh, VolumeLimits};
+use hemo_io::vtu::{PointArrayRequest, VtuLimits, read_tetrahedral};
+use std::{collections::BTreeSet, ffi::OsString, fmt::Write as _};
+
+const MESH_BYTES: u64 = 100_000_000;
+const VERTICES: usize = 100_000;
+const CELLS: usize = 500_000;
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Case {
+    schema: String,
+    mesh: PathBuf,
+    coordinate_units: String,
+    young_modulus_pa: f64,
+    poisson_ratio: f64,
+    boundaries: Vec<Boundary>,
+}
+
+#[derive(serde::Deserialize)]
+struct Boundary {
+    /// Zero-based vertex indices in the source mesh. Winding is reconstructed.
+    faces: Vec<[u32; 3]>,
+    #[serde(flatten)]
+    condition: Condition,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(tag = "type", deny_unknown_fields)]
+enum Condition {
+    #[serde(rename = "zero_displacement")]
+    Fixed { directions: [bool; 3] },
+    #[serde(rename = "normal_traction")]
+    Traction { outward_pa: f64 },
+}
+
+fn limits() -> VolumeLimits {
+    VolumeLimits {
+        maximum_vertices: VERTICES,
+        maximum_cells: CELLS,
+        maximum_face_records: CELLS * 4,
+        ..VolumeLimits::default()
+    }
+}
+
+fn decode_mesh(
+    bytes: &[u8],
+    fields: &[PointArrayRequest<'_>],
+) -> Result<hemo_io::vtu::TetrahedralSource> {
+    Ok(read_tetrahedral(
+        bytes,
+        fields,
+        VtuLimits {
+            input_bytes: MESH_BYTES as usize,
+            decoded_bytes: 250_000_000,
+            vertices: VERTICES,
+            cells: CELLS,
+            selected_arrays: 4,
+        },
+        || false,
+    )?)
+}
+
+fn key(mut face: [u32; 3]) -> [u32; 3] {
+    face.sort_unstable();
+    face
+}
+
+fn native_cell_order(mesh: &TetrahedralMesh) -> Vec<[u32; 4]> {
+    mesh.cells()
+        .iter()
+        .map(|c| {
+            let p = c.map(|v| mesh.vertices_m()[v as usize]);
+            let edge = |i: usize| [p[i].x - p[0].x, p[i].y - p[0].y, p[i].z - p[0].z];
+            let [a, b, d] = [edge(1), edge(2), edge(3)];
+            let determinant = a[0] * (b[1] * d[2] - b[2] * d[1])
+                - a[1] * (b[0] * d[2] - b[2] * d[0])
+                + a[2] * (b[0] * d[1] - b[1] * d[0]);
+            let mut result = *c;
+            if determinant > 0.0 {
+                result.swap(0, 1);
+            }
+            result
+        })
+        .collect()
+}
+
+fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> {
+    if case.schema != "heart-native-solid-case-v1"
+        || case.coordinate_units != "m"
+        || !case.young_modulus_pa.is_finite()
+        || !(1.0..=1e12).contains(&case.young_modulus_pa)
+        || !case.poisson_ratio.is_finite()
+        || !(-0.9..=0.49).contains(&case.poisson_ratio)
+        || case.boundaries.is_empty()
+        || case.boundaries.len() > 64
+    {
+        return Err("invalid static solid schema, SI units, material or boundary count".into());
+    }
+    let boundary: HashMap<_, _> = mesh
+        .boundary_faces()
+        .iter()
+        .map(|f| (key(f.vertices()), *f))
+        .collect();
+    // This first adapter accepts one connected solid. A global rigid-mode check
+    // would miss an unconstrained disconnected component.
+    let mut parent: Vec<_> = (0..mesh.vertices_m().len()).collect();
+    fn root(parent: &mut [usize], mut a: usize) -> usize {
+        while parent[a] != a {
+            parent[a] = parent[parent[a]];
+            a = parent[a];
+        }
+        a
+    }
+    for cell in mesh.cells() {
+        for &v in &cell[1..] {
+            let a = root(&mut parent, cell[0] as usize);
+            let b = root(&mut parent, v as usize);
+            parent[b] = a;
+        }
+    }
+    let component = root(&mut parent, 0);
+    for i in 1..parent.len() {
+        if root(&mut parent, i) != component {
+            return Err("one connected solid with no unused vertices is required".into());
+        }
+    }
+    let mut assigned = BTreeSet::new();
+    let mut fixed = BTreeSet::new();
+    let mut groups = Vec::new();
+    let mut loaded = false;
+    for group in &case.boundaries {
+        if group.faces.is_empty() || group.faces.len() > boundary.len() {
+            return Err("empty or oversized boundary group".into());
+        }
+        match group.condition {
+            Condition::Fixed { directions } => {
+                if !directions.iter().any(|x| *x) {
+                    return Err("zero_displacement needs at least one direction".into());
+                }
+            }
+            Condition::Traction { outward_pa } => {
+                if !outward_pa.is_finite() || outward_pa.abs() > 1e10 || outward_pa == 0.0 {
+                    return Err("nonzero finite traction within 1e10 Pa required".into());
+                }
+                loaded = true;
+            }
+        }
+        let mut faces = Vec::new();
+        for face in &group.faces {
+            let face_key = key(*face);
+            let matched = boundary
+                .get(&face_key)
+                .ok_or("face is not a volume boundary")?;
+            if !assigned.insert(face_key) {
+                return Err("boundary face assigned more than once".into());
+            }
+            if let Condition::Fixed { directions } = group.condition {
+                for &v in face {
+                    for (axis, enabled) in directions.iter().enumerate() {
+                        if *enabled {
+                            fixed.insert((v, axis));
+                        }
+                    }
+                }
+            }
+            faces.push(*matched);
+        }
+        groups.push(faces);
+    }
+    if !loaded || rigid_rank(mesh, &fixed) != 6 {
+        return Err(
+            "a nonzero load and constraints removing all six rigid modes are required".into(),
+        );
+    }
+    Ok(groups)
+}
+
+fn rigid_rank(mesh: &TetrahedralMesh, fixed: &BTreeSet<(u32, usize)>) -> usize {
+    let p0 = mesh.vertices_m()[0];
+    let scale = mesh.vertices_m().iter().fold(0.0_f64, |s, p| {
+        s.max((p.x - p0.x).abs())
+            .max((p.y - p0.y).abs())
+            .max((p.z - p0.z).abs())
+    });
+    let mut basis: Vec<(usize, [f64; 6])> = Vec::new();
+    for &(node, axis) in fixed {
+        let p = mesh.vertices_m()[node as usize];
+        let [x, y, z] = [
+            (p.x - p0.x) / scale,
+            (p.y - p0.y) / scale,
+            (p.z - p0.z) / scale,
+        ];
+        let mut row = match axis {
+            0 => [1.0, 0.0, 0.0, 0.0, z, -y],
+            1 => [0.0, 1.0, 0.0, -z, 0.0, x],
+            _ => [0.0, 0.0, 1.0, y, -x, 0.0],
+        };
+        for &(pivot, b) in &basis {
+            let a = row[pivot];
+            for j in 0..6 {
+                row[j] -= a * b[j];
+            }
+        }
+        if let Some(pivot) = row.iter().position(|x| x.abs() > 1e-10) {
+            let a = row[pivot];
+            for x in &mut row {
+                *x /= a;
+            }
+            basis.push((pivot, row));
+            basis.sort_by_key(|x| x.0);
+        }
+        if basis.len() == 6 {
+            break;
+        }
+    }
+    basis.len()
+}
+
+fn array(
+    xml: &mut String,
+    kind: &str,
+    name: &str,
+    components: usize,
+    values: impl Iterator<Item = String>,
+) {
+    write!(xml, "<DataArray type=\"{kind}\" Name=\"{name}\" NumberOfComponents=\"{components}\" format=\"ascii\">").unwrap();
+    for value in values {
+        write!(xml, "{value} ").unwrap();
+    }
+    xml.push_str("</DataArray>\n");
+}
+
+fn mesh_xml(mesh: &TetrahedralMesh) -> String {
+    let mut xml = format!(
+        "<?xml version=\"1.0\"?><VTKFile type=\"UnstructuredGrid\" version=\"0.1\" byte_order=\"LittleEndian\"><UnstructuredGrid><Piece NumberOfPoints=\"{}\" NumberOfCells=\"{}\"><Points>",
+        mesh.vertices_m().len(),
+        mesh.cells().len()
+    );
+    array(
+        &mut xml,
+        "Float64",
+        "Points",
+        3,
+        mesh.vertices_m()
+            .iter()
+            .flat_map(|p| [p.x.to_string(), p.y.to_string(), p.z.to_string()]),
+    );
+    xml.push_str("</Points><Cells>");
+    array(
+        &mut xml,
+        "Int32",
+        "connectivity",
+        1,
+        mesh.cells().iter().flatten().map(u32::to_string),
+    );
+    array(
+        &mut xml,
+        "Int32",
+        "offsets",
+        1,
+        (1..=mesh.cells().len()).map(|i| (i * 4).to_string()),
+    );
+    array(
+        &mut xml,
+        "UInt8",
+        "types",
+        1,
+        mesh.cells().iter().map(|_| "10".into()),
+    );
+    xml.push_str("</Cells><PointData>");
+    array(
+        &mut xml,
+        "Int32",
+        "GlobalNodeID",
+        1,
+        (1..=mesh.vertices_m().len()).map(|i| i.to_string()),
+    );
+    xml.push_str("</PointData><CellData>");
+    array(
+        &mut xml,
+        "Int32",
+        "GlobalElementID",
+        1,
+        (1..=mesh.cells().len()).map(|i| i.to_string()),
+    );
+    xml.push_str("</CellData></Piece></UnstructuredGrid></VTKFile>\n");
+    xml
+}
+
+fn face_xml(mesh: &TetrahedralMesh, faces: &[BoundaryFace]) -> String {
+    let nodes: BTreeSet<_> = faces.iter().flat_map(BoundaryFace::vertices).collect();
+    let ids: HashMap<_, _> = nodes.iter().enumerate().map(|(i, n)| (*n, i)).collect();
+    let mut xml = format!(
+        "<?xml version=\"1.0\"?><VTKFile type=\"PolyData\" version=\"0.1\" byte_order=\"LittleEndian\"><PolyData><Piece NumberOfPoints=\"{}\" NumberOfPolys=\"{}\" NumberOfVerts=\"0\" NumberOfLines=\"0\" NumberOfStrips=\"0\"><Points>",
+        nodes.len(),
+        faces.len()
+    );
+    array(
+        &mut xml,
+        "Float64",
+        "Points",
+        3,
+        nodes.iter().flat_map(|&n| {
+            let p = mesh.vertices_m()[n as usize];
+            [p.x.to_string(), p.y.to_string(), p.z.to_string()]
+        }),
+    );
+    xml.push_str("</Points><Polys>");
+    array(
+        &mut xml,
+        "Int32",
+        "connectivity",
+        1,
+        faces
+            .iter()
+            .flat_map(BoundaryFace::vertices)
+            .map(|n| ids[&n].to_string()),
+    );
+    array(
+        &mut xml,
+        "Int32",
+        "offsets",
+        1,
+        (1..=faces.len()).map(|i| (i * 3).to_string()),
+    );
+    xml.push_str("</Polys><PointData>");
+    array(
+        &mut xml,
+        "Int32",
+        "GlobalNodeID",
+        1,
+        nodes.iter().map(|n| (n + 1).to_string()),
+    );
+    xml.push_str("</PointData><CellData>");
+    array(
+        &mut xml,
+        "Int32",
+        "GlobalElementID",
+        1,
+        faces.iter().map(|f| (f.cell() + 1).to_string()),
+    );
+    xml.push_str("</CellData></Piece></PolyData></VTKFile>\n");
+    xml
+}
+
+fn solver_xml(case: &Case) -> String {
+    let mut xml = String::from(
+        "<?xml version=\"1.0\"?><svMultiPhysicsFile version=\"0.1\"><GeneralSimulationParameters><Continue_previous_simulation>0</Continue_previous_simulation><Number_of_spatial_dimensions>3</Number_of_spatial_dimensions><Number_of_time_steps>2</Number_of_time_steps><Time_step_size>1</Time_step_size><Spectral_radius_of_infinite_time_step>0</Spectral_radius_of_infinite_time_step><Save_results_to_VTK_format>true</Save_results_to_VTK_format><Name_prefix_of_saved_VTK_files>result</Name_prefix_of_saved_VTK_files><Increment_in_saving_VTK_files>1</Increment_in_saving_VTK_files><Start_saving_after_time_step>1</Start_saving_after_time_step><Increment_in_saving_restart_files>2</Increment_in_saving_restart_files><Verbose>1</Verbose><Warning>1</Warning><Debug>0</Debug></GeneralSimulationParameters><Add_mesh name=\"solid\"><Mesh_file_path>mesh.vtu</Mesh_file_path>",
+    );
+    for i in 0..case.boundaries.len() {
+        write!(
+            xml,
+            "<Add_face name=\"b{i}\"><Face_file_path>face-{i}.vtp</Face_file_path></Add_face>"
+        )
+        .unwrap();
+    }
+    write!(xml,"</Add_mesh><Add_equation type=\"linear_elasticity\"><Coupled>true</Coupled><Min_iterations>1</Min_iterations><Max_iterations>12</Max_iterations><Tolerance>1e-10</Tolerance><Density>0</Density><Elasticity_modulus>{}</Elasticity_modulus><Poisson_ratio>{}</Poisson_ratio><LS type=\"CG\"><Linear_algebra type=\"fsils\"><Preconditioner>fsils</Preconditioner></Linear_algebra><Tolerance>1e-12</Tolerance><Absolute_tolerance>1e-18</Absolute_tolerance><Max_iterations>2000</Max_iterations></LS><Output type=\"Spatial\"><Displacement>true</Displacement><VonMises_stress>true</VonMises_stress></Output>",case.young_modulus_pa,case.poisson_ratio).unwrap();
+    for (i, b) in case.boundaries.iter().enumerate() {
+        write!(xml, "<Add_BC name=\"b{i}\">").unwrap();
+        match b.condition {
+            Condition::Fixed{directions:d} => write!(xml,"<Type>Dir</Type><Value>0</Value><Effective_direction>({}, {}, {})</Effective_direction><Impose_on_state_variable_integral>true</Impose_on_state_variable_integral><Zero_out_perimeter>false</Zero_out_perimeter>",u8::from(d[0]),u8::from(d[1]),u8::from(d[2])).unwrap(),
+            Condition::Traction{outward_pa} => write!(xml,"<Type>Neu</Type><Value>{}</Value></Add_BC>", -outward_pa).unwrap(),
+        }
+        if matches!(b.condition, Condition::Fixed { .. }) {
+            xml.push_str("</Add_BC>");
+        }
+    }
+    xml.push_str("</Add_equation></svMultiPhysicsFile>\n");
+    xml
+}
+
+fn save(output: &Path, receipt: &Value) -> Result<()> {
+    write_json(&output.join("execution.next.json"), receipt)?;
+    fs::rename(
+        output.join("execution.next.json"),
+        output.join("execution.json"),
+    )?;
+    Ok(())
+}
+
+pub(super) fn run(args: &[OsString]) -> Result<()> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        println!(
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints, one connected tetrahedral solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. See docs/native-solid.md."
+        );
+        return Ok(());
+    }
+    if !cfg!(target_os = "linux") {
+        return Err("solid-3d currently requires Linux".into());
+    }
+    let mut options = HashMap::new();
+    let mut libraries = Vec::new();
+    let mut iter = args.iter();
+    while let Some(k) = iter.next() {
+        let k = k.to_str().ok_or("invalid option")?;
+        let v = iter.next().ok_or("missing option value")?;
+        if k == "--library-dir" {
+            let p = Path::new(v).canonicalize()?;
+            if !p.is_dir() || libraries.len() == 8 || libraries.contains(&p) {
+                return Err("invalid or duplicate library directory".into());
+            }
+            libraries.push(p);
+        } else if ![
+            "--solver",
+            "--case",
+            "--runtime-prefix",
+            "--output",
+            "--build-record",
+        ]
+        .contains(&k)
+            || options.insert(k, v).is_some()
+        {
+            return Err("unknown or duplicate option".into());
+        }
+    }
+    if options.len() != 4 + usize::from(options.contains_key("--build-record"))
+        || libraries.is_empty()
+        || !["--solver", "--case", "--runtime-prefix", "--output"]
+            .iter()
+            .all(|k| options.contains_key(k))
+    {
+        return Err("see solid-3d --help".into());
+    }
+    let case_path = Path::new(options["--case"]).canonicalize()?;
+    let case_bytes = bounded_file(&case_path, 16_000_000)?;
+    let unique = serde_json::from_slice::<Unique>(&case_bytes)?.0;
+    let case: Case = serde_json::from_value(unique)?;
+    let mesh_bytes = bounded_file(
+        &case_path
+            .parent()
+            .ok_or("invalid case path")?
+            .join(&case.mesh),
+        MESH_BYTES,
+    )?;
+    let imported = decode_mesh(&mesh_bytes, &[])?.into_si(1.0, limits(), || false)?;
+    let mesh = &imported.mesh;
+    let groups = admit(&case, mesh)?;
+    let solver = Path::new(options["--solver"]).canonicalize()?;
+    let solver_hash = digest(&bounded_file(&solver, MAX_OUTPUT)?);
+    let runtime = Path::new(options["--runtime-prefix"]).canonicalize()?;
+    if !runtime.is_dir() {
+        return Err("runtime prefix must be a directory".into());
+    }
+    let library_path = env::join_paths(&libraries)?;
+    let build = options
+        .get("--build-record")
+        .map(|p| bounded_file(Path::new(p), MAX_INPUT))
+        .transpose()?;
+    let context = build
+        .as_deref()
+        .map(|b| svmp_pipe::build_context(b, &solver_hash))
+        .transpose()?;
+    let output = Path::new(options["--output"]);
+    private_dir(output)?;
+    let output = output.canonicalize()?;
+    private_file(&output.join("case.json"))?.write_all(&case_bytes)?;
+    private_file(&output.join("source.vtu"))?.write_all(&mesh_bytes)?;
+    if let Some(b) = build {
+        private_file(&output.join("build-record.json"))?.write_all(&b)?;
+    }
+    let work = output.join("native");
+    private_dir(&work)?;
+    let mut inputs = vec![
+        ("mesh.vtu".to_string(), mesh_xml(mesh)),
+        ("solver.xml".into(), solver_xml(&case)),
+    ];
+    for (i, faces) in groups.iter().enumerate() {
+        inputs.push((format!("face-{i}.vtp"), face_xml(mesh, faces)));
+    }
+    for (name, data) in &inputs {
+        private_file(&work.join(name))?.write_all(data.as_bytes())?;
+    }
+    let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":"static isotropic small-strain linear elasticity; zero density; pseudo-time only","coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
+    save(&output, &receipt)?;
+    let result = (|| -> Result<Value> {
+        let log = private_file(&output.join("solver.log"))?;
+        let err = log.try_clone()?;
+        let mut command = Command::new("prlimit");
+        command
+            .args([
+                "--cpu=90",
+                "--as=8589934592",
+                "--fsize=134217728",
+                "--nofile=256",
+                "--core=0",
+                "--",
+            ])
+            .arg(&solver)
+            .arg("solver.xml")
+            .current_dir(&work)
+            .env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("LC_ALL", "C")
+            .env("OMP_NUM_THREADS", "1")
+            .env("OPENBLAS_NUM_THREADS", "1")
+            .env("OPAL_PREFIX", &runtime)
+            .env("PMIX_PREFIX", &runtime)
+            .env("PRTE_PREFIX", &runtime)
+            .env("LD_LIBRARY_PATH", library_path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::from(log))
+            .stderr(Stdio::from(err));
+        if let Some(home) = env::var_os("HOME") {
+            command.env("HOME", home);
+        }
+        let mut child = command.spawn()?;
+        let start = Instant::now();
+        let status = loop {
+            if let Some(s) = child.try_wait()? {
+                break s;
+            }
+            if start.elapsed() >= Duration::from_secs(120) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("native solid exceeded wall-time limit".into());
+            }
+            thread::sleep(Duration::from_millis(50));
+        };
+        receipt["elapsed_seconds"] = json!(start.elapsed().as_secs_f64());
+        receipt["exit_code"] = json!(status.code());
+        receipt["solver_log_sha256"] = json!(digest(&bounded_file(
+            &output.join("solver.log"),
+            MAX_OUTPUT
+        )?));
+        if !status.success() {
+            return Err("native solver failed; inspect solver.log".into());
+        }
+        for (p, b) in &inputs {
+            if bounded_file(&work.join(p), MESH_BYTES)? != b.as_bytes() {
+                return Err("native solver changed an input".into());
+            }
+        }
+        let mut results = Vec::new();
+        let mut final_values = Vec::new();
+        for step in [1, 2] {
+            let file = format!("native/1-procs/result_{step:03}.vtu");
+            let bytes = bounded_file(&output.join(&file), MESH_BYTES)?;
+            let decoded = decode_mesh(
+                &bytes,
+                &[PointArrayRequest {
+                    name: "Displacement",
+                    components: 3,
+                }],
+            )?;
+            let positions = decoded.positions_source_units();
+            if positions.len() != mesh.vertices_m().len()
+                || decoded.cells() != native_cell_order(mesh)
+                || positions.iter().zip(mesh.vertices_m()).any(|(p, q)| {
+                    // The pinned upstream writer uses vtkPoints' Float32
+                    // default. Admit only exact source coordinates or their
+                    // exact f32 conversion, never a proximity-based match.
+                    *p != [q.x, q.y, q.z]
+                        && *p
+                            != [
+                                f64::from(q.x as f32),
+                                f64::from(q.y as f32),
+                                f64::from(q.z as f32),
+                            ]
+                })
+            {
+                return Err("native result changed coordinates or connectivity/order".into());
+            }
+            let values = decoded.point_arrays()[0].values();
+            let max = values
+                .chunks_exact(3)
+                .map(|v| v[0].hypot(v[1]).hypot(v[2]))
+                .fold(0.0_f64, f64::max);
+            results.push(json!({"file":file,"sha256":digest(&bytes),"bytes":bytes.len(),"maximum_displacement_m":max}));
+            if step == 2 {
+                final_values = values.to_vec();
+            }
+        }
+        let data = json!({"schema":"heart-solid-displacement-v1","coordinate_units":"m","displacement_units":"m","positions":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"displacement":final_values.chunks_exact(3).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"tetrahedra":mesh.cells().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"solver_sha256":solver_hash});
+        write_json(&output.join("displacement.json"), &data)?;
+        let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
+        let html = include_str!("solid.html").replace("__HEART_SOLID_DATA__", &encoded);
+        private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;
+        receipt["report_sha256"] = json!(digest(html.as_bytes()));
+        receipt["displacement_json_sha256"] = json!(digest(&bounded_file(
+            &output.join("displacement.json"),
+            MESH_BYTES
+        )?));
+        Ok(json!(results))
+    })();
+    match result {
+        Ok(v) => {
+            receipt["status"] = json!("completed_unvalidated");
+            receipt["results"] = v;
+        }
+        Err(e) => {
+            receipt["status"] = json!("failed");
+            receipt["error"] = json!(e.to_string());
+        }
+    }
+    save(&output, &receipt)?;
+    if receipt["status"] != "completed_unvalidated" {
+        return Err("solid execution failed; inspect execution.json and solver.log".into());
+    }
+    println!(
+        "Native solid results: {}. Physical acceptance not evaluated.",
+        output.display()
+    );
+    Ok(())
+}
+
+/// A traction patch with interior vertices. Expected u=(Tx/E,-nu Ty/E,-nu Tz/E).
+pub(super) fn demo(args: &[OsString]) -> Result<()> {
+    if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
+        println!(
+            "Usage: hemo-sim prepare-solid-demo --output NEW_DIRECTORY [--divisions 2|4|8] [--young-modulus-pa NUMBER] [--traction-pa NUMBER]\nGenerate a 1 cm cube with symmetry constraints and outward x traction. Defaults: 4 divisions, E=100000 Pa, nu=0.3, T=100 Pa. Synthetic analytical control, not heart tissue."
+        );
+        return Ok(());
+    }
+    let mut opts = HashMap::new();
+    let mut iter = args.iter();
+    while let Some(k) = iter.next() {
+        let k = k.to_str().ok_or("invalid option")?;
+        let v = iter.next().ok_or("missing option value")?;
+        if ![
+            "--output",
+            "--divisions",
+            "--young-modulus-pa",
+            "--traction-pa",
+        ]
+        .contains(&k)
+            || opts.insert(k, v).is_some()
+        {
+            return Err("unknown or duplicate option".into());
+        }
+    }
+    let n = opts
+        .get("--divisions")
+        .map(|x| {
+            x.to_str()
+                .ok_or("invalid divisions")?
+                .parse::<usize>()
+                .map_err(|_| "invalid divisions")
+        })
+        .transpose()?
+        .unwrap_or(4);
+    if ![2, 4, 8].contains(&n) {
+        return Err("divisions must be 2, 4 or 8".into());
+    }
+    let number = |key: &str, default: f64| -> Result<f64> {
+        Ok(opts
+            .get(key)
+            .map(|s| {
+                s.to_str()
+                    .ok_or("invalid number")?
+                    .parse::<f64>()
+                    .map_err(|_| "invalid number")
+            })
+            .transpose()?
+            .unwrap_or(default))
+    };
+    let e = number("--young-modulus-pa", 100000.0)?;
+    let t = number("--traction-pa", 100.0)?;
+    let index = |i: usize, j: usize, k: usize| ((k * (n + 1) + j) * (n + 1) + i) as u32;
+    let mut points = Vec::new();
+    for k in 0..=n {
+        for j in 0..=n {
+            for i in 0..=n {
+                points.push(hemo_geom::Point3::new(
+                    i as f64 * 0.01 / n as f64,
+                    j as f64 * 0.01 / n as f64,
+                    k as f64 * 0.01 / n as f64,
+                ));
+            }
+        }
+    }
+    let mut cells = Vec::new();
+    for k in 0..n {
+        for j in 0..n {
+            for i in 0..n {
+                let a = index(i, j, k);
+                let b = index(i + 1, j, k);
+                let c = index(i + 1, j + 1, k);
+                let d = index(i, j + 1, k);
+                let e = index(i, j, k + 1);
+                let f = index(i + 1, j, k + 1);
+                let g = index(i + 1, j + 1, k + 1);
+                let h = index(i, j + 1, k + 1);
+                cells.extend([
+                    [a, b, c, g],
+                    [a, c, d, g],
+                    [a, d, h, g],
+                    [a, h, e, g],
+                    [a, e, f, g],
+                    [a, f, b, g],
+                ]);
+            }
+        }
+    }
+    let mesh = TetrahedralMesh::new(points, cells, limits(), || false)?;
+    let mut boundaries = Vec::new();
+    for axis in 0..3 {
+        let faces: Vec<_> = mesh
+            .boundary_faces()
+            .iter()
+            .filter(|f| {
+                f.vertices().iter().all(|&v| {
+                    let p = mesh.vertices_m()[v as usize];
+                    [p.x, p.y, p.z][axis] == 0.0
+                })
+            })
+            .map(BoundaryFace::vertices)
+            .collect();
+        let mut directions = [false; 3];
+        directions[axis] = true;
+        boundaries.push(json!({"faces":faces,"type":"zero_displacement","directions":directions}));
+    }
+    let faces: Vec<_> = mesh
+        .boundary_faces()
+        .iter()
+        .filter(|f| {
+            f.vertices()
+                .iter()
+                .all(|&v| mesh.vertices_m()[v as usize].x == 0.01)
+        })
+        .map(BoundaryFace::vertices)
+        .collect();
+    boundaries.push(json!({"faces":faces,"type":"normal_traction","outward_pa":t}));
+    let value = json!({"schema":"heart-native-solid-case-v1","mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":e,"poisson_ratio":0.3,"boundaries":boundaries});
+    let case: Case = serde_json::from_value(value.clone())?;
+    admit(&case, &mesh)?;
+    let output = Path::new(opts.get("--output").ok_or("--output required")?);
+    private_dir(output)?;
+    private_file(&output.join("mesh.vtu"))?.write_all(mesh_xml(&mesh).as_bytes())?;
+    write_json(&output.join("case.json"), &value)?;
+    write_json(
+        &output.join("analytical.json"),
+        &json!({"schema":"heart-solid-traction-analytical-v1","length_m":0.01,"young_modulus_pa":e,"poisson_ratio":0.3,"outward_traction_pa":t,"displacement":"[T*x/E, -nu*T*y/E, -nu*T*z/E]","stress_pa":[t,0,0,0,0,0],"strain_energy_j":0.5*t*t/e*1e-6,"divisions":n,"scope":"affine static patch; not spatial convergence order, dynamics, heart tissue or clinical validation"}),
+    )?;
+    println!(
+        "Prepared native solid analytical case: {}",
+        output.display()
+    );
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fixture() -> (tempfile::TempDir, PathBuf, Value, TetrahedralMesh) {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("case");
+        demo(&[
+            "--output".into(),
+            dir.as_os_str().into(),
+            "--divisions".into(),
+            "2".into(),
+        ])
+        .unwrap();
+        let value: Value =
+            serde_json::from_slice(&fs::read(dir.join("case.json")).unwrap()).unwrap();
+        let mesh = decode_mesh(&fs::read(dir.join("mesh.vtu")).unwrap(), &[])
+            .unwrap()
+            .into_si(1.0, limits(), || false)
+            .unwrap()
+            .mesh;
+        (root, dir, value, mesh)
+    }
+
+    #[test]
+    fn explicit_faces_remove_rigid_modes_and_keep_interior_vertices() {
+        let (_root, _dir, value, mesh) = fixture();
+        let case: Case = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(mesh.vertices_m().len(), 27);
+        assert_eq!(mesh.cells().len(), 48);
+        assert_eq!(admit(&case, &mesh).unwrap().len(), 4);
+        let mut underconstrained = value;
+        underconstrained["boundaries"]
+            .as_array_mut()
+            .unwrap()
+            .remove(1);
+        let case: Case = serde_json::from_value(underconstrained).unwrap();
+        assert!(
+            admit(&case, &mesh)
+                .unwrap_err()
+                .to_string()
+                .contains("rigid modes")
+        );
+    }
+
+    #[test]
+    fn rejects_unknown_boundary_options_and_invalid_material_units() {
+        let (_root, _dir, mut value, mesh) = fixture();
+        value["boundaries"][0]["ignored_misspelling"] = json!(true);
+        assert!(serde_json::from_value::<Case>(value.clone()).is_err());
+        value["boundaries"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("ignored_misspelling");
+        value["coordinate_units"] = json!("mm");
+        assert!(admit(&serde_json::from_value(value.clone()).unwrap(), &mesh).is_err());
+        value["coordinate_units"] = json!("m");
+        value["poisson_ratio"] = json!(0.5);
+        assert!(admit(&serde_json::from_value(value).unwrap(), &mesh).is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_and_interior_faces() {
+        let (_root, _dir, mut value, mesh) = fixture();
+        value["boundaries"][3]["faces"][0] = value["boundaries"][0]["faces"][0].clone();
+        assert!(
+            admit(&serde_json::from_value(value.clone()).unwrap(), &mesh)
+                .unwrap_err()
+                .to_string()
+                .contains("more than once")
+        );
+        value["boundaries"][3]["faces"][0] = json!([0, 1, 26]);
+        assert!(
+            admit(&serde_json::from_value(value).unwrap(), &mesh)
+                .unwrap_err()
+                .to_string()
+                .contains("not a volume boundary")
+        );
+    }
+
+    #[test]
+    fn rejects_unconstrained_disconnected_solid() {
+        let (_root, _dir, value, mesh) = fixture();
+        let mut vertices = mesh.vertices_m().to_vec();
+        vertices.extend(
+            mesh.vertices_m()
+                .iter()
+                .map(|p| hemo_geom::Point3::new(p.x + 0.02, p.y, p.z)),
+        );
+        let mut cells = mesh.cells().to_vec();
+        cells.extend(mesh.cells().iter().map(|c| c.map(|v| v + 27)));
+        let disconnected = TetrahedralMesh::new(vertices, cells, limits(), || false).unwrap();
+        assert!(
+            admit(&serde_json::from_value(value).unwrap(), &disconnected)
+                .unwrap_err()
+                .to_string()
+                .contains("one connected solid")
+        );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn zero_exit_without_fields_fails_and_existing_output_is_preserved() {
+        let (root, dir, _value, _mesh) = fixture();
+        let output = root.path().join("run");
+        let args = vec![
+            "--solver".into(),
+            "/usr/bin/true".into(),
+            "--case".into(),
+            dir.join("case.json").into_os_string(),
+            "--runtime-prefix".into(),
+            root.path().as_os_str().into(),
+            "--library-dir".into(),
+            root.path().as_os_str().into(),
+            "--output".into(),
+            output.as_os_str().into(),
+        ];
+        assert!(run(&args).is_err());
+        let before = fs::read(output.join("execution.json")).unwrap();
+        let receipt: Value = serde_json::from_slice(&before).unwrap();
+        assert_eq!(receipt["status"], "failed");
+        assert_eq!(receipt["exit_code"], 0);
+        assert!(!output.join("index.html").exists());
+        assert!(run(&args).is_err());
+        assert_eq!(fs::read(output.join("execution.json")).unwrap(), before);
+    }
+}

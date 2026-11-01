@@ -11,6 +11,14 @@ five-step external FSI case. The image-based attempt fails, but a subsequent
 field and output-time gates. This bounded regression is distinct from general
 3D acceptance, a matched Heart comparison and medical validation.
 
+A [native static-solid adapter](native-solid.md) now runs supplied tetrahedral
+volumes with explicit SI material/load data and fixed boundary directions through
+svMultiPhysics. It produces retained outputs and an offline deformation view.
+Five affine controls pass independent displacement, reconstructed stress, energy
+and force gates. This does not accept non-affine convergence, native full-stress
+recovery, dynamics, nonlinear cardiac tissue or anatomical/medical use; browser
+visual review also remains open.
+
 This is an implementation tracker, not a completion certificate. The original scope remains the full supplied specification, with individual scientific case retention replacing ZDR. A checked unit test is evidence only for its stated numerical or software property.
 
 Status: **implemented** = code and focused tests exist; **partial** = some required behavior exists; **pending** = no implementation or insufficient evidence. The complete system is still in progress.

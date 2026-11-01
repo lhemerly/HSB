@@ -7,7 +7,7 @@ const MANIFEST: &[u8] = include_bytes!("../../../docs/evidence/svmultiphysics-pi
 const BUILD_SOURCE_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
 
-fn build_context(bytes: &[u8], solver_hash: &str) -> Result<Value> {
+pub(super) fn build_context(bytes: &[u8], solver_hash: &str) -> Result<Value> {
     let record = serde_json::from_slice::<Unique>(bytes)?.0;
     let source_manifest: Value = serde_json::from_slice(BUILD_SOURCE_MANIFEST)?;
     let files = source_manifest["files"]

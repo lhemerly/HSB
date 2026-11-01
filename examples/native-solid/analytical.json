@@ -1,0 +1,19 @@
+{
+  "displacement": "[T*x/E, -nu*T*y/E, -nu*T*z/E]",
+  "divisions": 2,
+  "length_m": 0.01,
+  "outward_traction_pa": 100.0,
+  "poisson_ratio": 0.3,
+  "schema": "heart-solid-traction-analytical-v1",
+  "scope": "affine static patch; not spatial convergence order, dynamics, heart tissue or clinical validation",
+  "strain_energy_j": 5e-8,
+  "stress_pa": [
+    100.0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "young_modulus_pa": 100000.0
+}

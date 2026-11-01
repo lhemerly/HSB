@@ -14,6 +14,15 @@ unchanged geometry, three-field and output-time checks with linked build/run
 records. This accepts one bounded upstream regression; refinement, conservation,
 anatomical/full-cycle validation and a matched Heart comparison remain open.
 
+The subsequent [native static-solid feature](native-solid.md) accepts an explicit
+tetrahedral mesh, SI elastic properties, zero-displacement face constraints and
+normal traction. It retains native results and an offline deformation page.
+Five affine traction controls pass unchanged displacement, reconstructed stress,
+energy and force gates after correcting native load sign, tolerance and declared
+encoding conventions. Earlier attempts remain failed. Browser visual review,
+non-affine convergence, nonlinear tissue, anatomical simulation and medical
+validation remain open.
+
 The earlier [Research checkpoint update — 2026-10-27](checkpoint-research-update-2026-10-27.md)
 and the following research history are retained.
 The [earlier engineering checkpoint](checkpoint-2026-10-27.md) is retained.
