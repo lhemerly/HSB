@@ -2,7 +2,7 @@
 use super::*;
 use hemo_electrophysiology::{
     Conductivity, Model as DiffusionModel,
-    beeler_reuter::State as CellState,
+    beeler_reuter::{EquationVariant, State as CellState},
     beeler_reuter_tissue::{Model as TissueModel, WorkLimits},
 };
 use hemo_geom::volume::VolumeLimits;
@@ -28,6 +28,31 @@ struct Config {
     activation_threshold_mv: f64,
     probe_nodes: Vec<usize>,
     provenance: String,
+    #[serde(default)]
+    equation_variant: Variant,
+}
+
+#[derive(Clone, Copy, Default, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum Variant {
+    #[default]
+    Cellml,
+    CepsRounded,
+}
+
+impl Variant {
+    fn model(self) -> EquationVariant {
+        match self {
+            Self::Cellml => EquationVariant::Cellml,
+            Self::CepsRounded => EquationVariant::CepsRoundedRates,
+        }
+    }
+    fn label(self) -> &'static str {
+        match self {
+            Self::Cellml => "cellml",
+            Self::CepsRounded => "ceps-rounded",
+        }
+    }
 }
 
 #[allow(clippy::manual_is_multiple_of)] // Preserve workspace MSRV.
@@ -238,7 +263,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     if !dt.is_finite() || dt <= 0.0 || dt > diffusion.diffusion_step_limit_s() {
         return Err("timestep exceeds diffusion limit".into());
     }
-    let tissue = TissueModel::new(&diffusion)?;
+    let tissue = TissueModel::new_with_variant(&diffusion, cfg.equation_variant.model())?;
     let mut state = tissue.initial_state(
         &vec![CellState::default(); nodes],
         cfg.activation_threshold_mv,
@@ -365,7 +390,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     private_file(&output.join("activation.csv"))?.write_all(&activation)?;
     private_file(&output.join("activation.vtu"))?.write_all(&vtu)?;
     private_file(&output.join("stimulus.csv"))?.write_all(&stimulus)?;
-    let record = json!({"schema":"heart-br77-mesh-result-v1","status":"completed","scope":"historical BR77 tissue model, research only; not human-calibrated or clinical validation","mesh_sha256":digest(&mesh_bytes),"config_sha256":digest(&config),"mesh_units_asserted":cfg.mesh_units_asserted,"provenance_asserted":cfg.provenance,"nodes":nodes,"tetrahedra":cells,"stimulated_cells":selected,"activated_nodes":activated,"steps":cfg.steps,"sample_every_steps":cfg.sample_every_steps,"samples_per_probe":cfg.steps/cfg.sample_every_steps+1,"end_time_s":state.time_s(),"diffusion_step_limit_s":diffusion.diffusion_step_limit_s(),"node_work":node_work,"cell_work":cell_work,"wall_limit_seconds":WALL_SECS,"trace_sha256":digest(&trace),"activation_sha256":digest(&activation),"activation_vtu_sha256":digest(&vtu),"stimulus_sha256":digest(&stimulus),"mesh_input_copied":false,"external_solver_run":false,"limitations":"uniform fiber and diffusion; cellwise box stimulus; default BR77 initial state; no external solver validation or clinical use"});
+    let record = json!({"schema":"heart-br77-mesh-result-v1","status":"completed","scope":"historical BR77 tissue model, research only; not human-calibrated or clinical validation","mesh_sha256":digest(&mesh_bytes),"config_sha256":digest(&config),"mesh_units_asserted":cfg.mesh_units_asserted,"provenance_asserted":cfg.provenance,"equation_variant":cfg.equation_variant.label(),"nodes":nodes,"tetrahedra":cells,"stimulated_cells":selected,"activated_nodes":activated,"steps":cfg.steps,"sample_every_steps":cfg.sample_every_steps,"samples_per_probe":cfg.steps/cfg.sample_every_steps+1,"end_time_s":state.time_s(),"diffusion_step_limit_s":diffusion.diffusion_step_limit_s(),"node_work":node_work,"cell_work":cell_work,"wall_limit_seconds":WALL_SECS,"trace_sha256":digest(&trace),"activation_sha256":digest(&activation),"activation_vtu_sha256":digest(&vtu),"stimulus_sha256":digest(&stimulus),"mesh_input_copied":false,"external_solver_run":false,"limitations":"uniform fiber and diffusion; cellwise box stimulus; default BR77 initial state; no external solver validation or clinical use"});
     write_json(&output.join("run.json.partial"), &record)?;
     fs::rename(output.join("run.json.partial"), output.join("run.json"))?;
     println!(

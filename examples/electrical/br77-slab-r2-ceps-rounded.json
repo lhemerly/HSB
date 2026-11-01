@@ -1,0 +1,59 @@
+{
+  "schema": "heart-br77-mesh-run-v1",
+  "mesh_scale_to_m": 1.0,
+  "mesh_units_asserted": "metres, synthetic slab",
+  "fiber": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "longitudinal_diffusion_m2_s": 0.000115,
+  "transverse_diffusion_m2_s": 1.5e-05,
+  "time_step_ms": 0.0005,
+  "steps": 40000,
+  "sample_every_steps": 200,
+  "pulse_steps": 2000,
+  "stimulus_ua_mm2": 0.5,
+  "stimulus_box_min_m": [
+    -1e-14,
+    -1e-14,
+    -1e-14
+  ],
+  "stimulus_box_max_m": [
+    0.00150000000001,
+    0.00100000000001,
+    0.00100000000001
+  ],
+  "activation_threshold_mv": -40.0,
+  "probe_nodes": [
+    0,
+    2,
+    4,
+    10,
+    12,
+    14,
+    20,
+    22,
+    24,
+    300,
+    302,
+    304,
+    310,
+    312,
+    314,
+    320,
+    322,
+    324,
+    600,
+    602,
+    604,
+    610,
+    612,
+    614,
+    620,
+    622,
+    624
+  ],
+  "provenance": "synthetic BR77 slab with CEPS-rounded gate rates; not patient tissue",
+  "equation_variant": "ceps-rounded"
+}

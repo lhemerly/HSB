@@ -151,3 +151,46 @@ fn runs_mesh_with_explicit_bounds_and_rejects_bad_configuration() {
     assert!(!run(&invalid_mesh, &config, &bad).status.success());
     assert!(!bad.exists());
 }
+
+#[test]
+fn selects_and_records_the_electrical_gate_rate_variant() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mesh = root.join("examples/electrical/br77-slab-r2.vtu");
+    let source = root.join("examples/electrical/br77-slab-r2.json");
+    let config = dir.path().join("config.json");
+    let mut c: serde_json::Value = serde_json::from_slice(&fs::read(source).unwrap()).unwrap();
+    c["steps"] = serde_json::json!(4);
+    c["sample_every_steps"] = serde_json::json!(2);
+    c["pulse_steps"] = serde_json::json!(2);
+    c["probe_nodes"] = serde_json::json!([0]);
+    fs::write(&config, serde_json::to_vec(&c).unwrap()).unwrap();
+    let default_dir = dir.path().join("default");
+    assert!(run(&mesh, &config, &default_dir).status.success());
+    let default: serde_json::Value =
+        serde_json::from_slice(&fs::read(default_dir.join("run.json")).unwrap()).unwrap();
+    assert_eq!(default["equation_variant"], "cellml");
+    c["equation_variant"] = serde_json::json!("ceps-rounded");
+    fs::write(&config, serde_json::to_vec(&c).unwrap()).unwrap();
+    let rounded_dir = dir.path().join("rounded");
+    let result = run(&mesh, &config, &rounded_dir);
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let rounded: serde_json::Value =
+        serde_json::from_slice(&fs::read(rounded_dir.join("run.json")).unwrap()).unwrap();
+    assert_eq!(rounded["equation_variant"], "ceps-rounded");
+    assert_ne!(
+        fs::read(default_dir.join("trace.csv")).unwrap(),
+        fs::read(rounded_dir.join("trace.csv")).unwrap()
+    );
+    for invalid in [serde_json::json!("unknown"), serde_json::Value::Null] {
+        c["equation_variant"] = invalid;
+        fs::write(&config, serde_json::to_vec(&c).unwrap()).unwrap();
+        let bad = dir.path().join("bad");
+        assert!(!run(&mesh, &config, &bad).status.success());
+        assert!(!bad.exists());
+    }
+}
