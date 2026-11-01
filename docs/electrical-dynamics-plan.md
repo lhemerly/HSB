@@ -6,6 +6,8 @@ Run time steps 0.002, 0.001 and 0.0005 seconds, retaining common output times ev
 
 ## Observed result
 
+The original run used a 0.1 relative energy limit and `1e-13 J` absolute floor. A later [informed follow-up](electrical-dynamics-energy-plan.md) tightened those limits and checked energy and work independently.
+
 All three runs completed, and the independent reconstruction in `scripts/audit_electrical_dynamics_demo.py` passed the stated checks. The largest reconstructed free-force norms across saved frames were 2.545e-15, 5.186e-16 and 1.366e-16 N for coarse, medium and fine, respectively. The maximum medium-minus-coarse probe displacement difference was 1.181e-7 m; the fine-minus-medium difference was 1.049e-7 m. The latter is smaller, but only modestly, and is not a general convergence guarantee. Every recorded step satisfied the configured force and energy acceptance limits. The medium run's maximum displacement at its three probes was 5.77e-5 m. These figures are specific to the illustrative synthetic inputs.
 
 To reproduce the three runs, build `hemo-sim`, create the electrical run using [its instructions](electrical-cli.md), and run `electrical-dynamics` with the example config for the medium resolution. Copy the example config twice, setting `(dt_s, steps, save_every_steps)` to `(0.002, 60, 5)` and `(0.0005, 240, 20)` for coarse and fine, respectively. Select separate new output directories. Then run:

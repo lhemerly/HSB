@@ -1,0 +1,129 @@
+"""Independently reassemble an activation-driven slab run saved at every step.
+
+Requires Python 3 and NumPy. Do not run with -O.
+Usage: python3 scripts/audit_electrical_dynamics_energy.py SOURCE.vtu ELECTRICAL_RUN DYNAMIC_RUN
+"""
+import csv
+import hashlib
+import json
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import numpy as np
+
+if len(sys.argv) != 4 or not __debug__:
+    raise SystemExit('usage: audit_electrical_dynamics_energy.py SOURCE ELECTRICAL RUN (without -O)')
+source, electrical, run = map(Path, sys.argv[1:])
+
+
+def array(element, dtype=float):
+    assert element is not None
+    return np.fromstring(element.text or '', sep=' ', dtype=dtype)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def csv_rows(path):
+    with path.open(newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def close(actual, expected, absolute, relative):
+    assert np.isfinite(actual) and np.isfinite(expected)
+    return abs(actual - expected) <= absolute + relative * max(abs(actual), abs(expected))
+
+
+cfg = json.loads((run / 'config.json').read_text())
+receipt = json.loads((run / 'run.json').read_text())
+assert receipt['status'] == 'completed' and receipt['mesh_sha256'] == sha(source)
+assert receipt['activation_sha256'] == sha(electrical / 'activation.csv')
+assert receipt['electrical_run_sha256'] == sha(electrical / 'run.json')
+assert cfg['steps'] == 100 and cfg['dt_s'] == 0.001 and cfg['save_every_steps'] == 1
+assert cfg['relative_energy_residual'] == 0.01 and cfg['absolute_energy_residual_j'] == 1e-21
+for name, key in [('config.json', 'config_sha256'), ('trace.csv', 'trace_sha256'), ('diagnostics.csv', 'diagnostics_sha256'), ('series.pvd', 'series_sha256')]:
+    assert sha(run / name) == receipt[key]
+original = ET.parse(source).getroot().find('./UnstructuredGrid/Piece')
+x = array(original.find('./Points/DataArray')).reshape(-1, 3)
+cells = array(original.find('./Cells/DataArray[@Name="connectivity"]'), int).reshape(-1, 4)
+activations = np.array([float(r['activation_s']) if r['activation_s'] else np.nan for r in csv_rows(electrical / 'activation.csv')])
+B = np.transpose(x[cells[:, 1:]] - x[cells[:, 0, None]], (0, 2, 1))
+inv = np.linalg.inv(B)
+vol = np.abs(np.linalg.det(B)) / 6
+grad = np.concatenate((-inv.sum(axis=1)[:, None, :], inv), axis=1)
+mass = np.zeros(len(x))
+for j in range(4):
+    np.add.at(mass, cells[:, j], cfg['density_kg_m3'] * vol / 4)
+fixed = np.logical_and(x >= cfg['clamp_box_min_m'], x <= cfg['clamp_box_max_m']).all(axis=1)
+E, nu = cfg['young_modulus_pa'], cfg['poisson_ratio']
+mu, bulk = E / (2 * (1 + nu)), E / (3 * (1 - 2 * nu))
+fiber = np.array(cfg['fiber'])
+frames = receipt['frames']
+series = ET.parse(run / 'series.pvd').getroot().findall('./Collection/DataSet')
+diagnostics = csv_rows(run / 'diagnostics.csv')
+assert len(frames) == len(series) == 101 and len(diagnostics) == 100
+last_u = last_active = None
+first_energy = last_energy = None
+total_work = 0.0
+max_force_error = max_kinetic_error = max_strain_error = max_work_error = 0.0
+for step, (frame, entry) in enumerate(zip(frames, series)):
+    assert frame['step'] == step and entry.attrib['file'] == frame['file']
+    assert abs(frame['time_s'] - step * cfg['dt_s']) < 1e-12
+    assert abs(float(entry.attrib['timestep']) - frame['time_s']) < 1e-12
+    path = run / frame['file']
+    assert sha(path) == frame['sha256']
+    p = ET.parse(path).getroot().find('./UnstructuredGrid/Piece')
+    assert np.array_equal(array(p.find('./Points/DataArray')).reshape(-1, 3), x)
+    assert np.array_equal(array(p.find('./Cells/DataArray[@Name="connectivity"]'), int).reshape(-1, 4), cells)
+    u, v, a = [array(p.find('./PointData/DataArray[@Name="' + name + '"]')).reshape(-1, 3) for name in ('displacement_m', 'velocity_m_s', 'acceleration_m_s2')]
+    t = array(p.find('./CellData/DataArray[@Name="active_tension_pa"]'))
+    assert np.isfinite(u).all() and np.isfinite(v).all() and np.isfinite(a).all() and np.isfinite(t).all()
+    assert np.all(u[fixed] == 0) and np.all(v[fixed] == 0) and np.all(a[fixed] == 0)
+    elapsed = frame['time_s'] - activations[cells]
+    expected_tension = np.where((elapsed >= 0) & (elapsed < cfg['pulse_duration_s']), cfg['peak_tension_pa'] * np.sin(np.pi * elapsed / cfg['pulse_duration_s']) ** 2, 0).sum(axis=1) / 4
+    assert np.allclose(t, expected_tension, rtol=1e-13, atol=1e-11)
+    F = np.eye(3) + np.einsum('nij,njk->nik', np.transpose(u[cells[:, 1:]] - u[cells[:, 0, None]], (0, 2, 1)), inv)
+    J = np.linalg.det(F)
+    assert np.isfinite(J).all() and (J > 0).all()
+    invT = np.transpose(np.linalg.inv(F), (0, 2, 1))
+    invariant = (F * F).sum(axis=(1, 2))
+    Ppassive = mu * J[:, None, None] ** (-2 / 3) * (F - invT * (invariant / 3)[:, None, None]) + bulk * (J - 1)[:, None, None] * invT
+    Pactive = t[:, None, None] * np.einsum('ni,j->nij', np.einsum('nij,j->ni', F, fiber), fiber)
+    passive_local = vol[:, None, None] * np.einsum('nij,naj->nai', Ppassive, grad)
+    active_local = vol[:, None, None] * np.einsum('nij,naj->nai', Pactive, grad)
+    passive_force, active_force = np.zeros_like(x), np.zeros_like(x)
+    for j in range(4):
+        np.add.at(passive_force, cells[:, j], passive_local[:, j])
+        np.add.at(active_force, cells[:, j], active_local[:, j])
+    residual = np.linalg.norm((passive_force + active_force + mass[:, None] * a)[~fixed])
+    assert residual <= 2e-12, (step, residual)
+    max_force_error = max(max_force_error, residual)
+    kinetic = 0.5 * np.sum(mass[:, None] * v * v)
+    # Miehe volumetric term uses log1p to minimize cancellation near J=1.
+    strain = np.sum(vol * (0.5 * mu * np.maximum(J ** (-2 / 3) * invariant - 3, 0) + bulk * ((J - 1) - np.log1p(J - 1))))
+    energy = kinetic + strain
+    if step == 0:
+        first_energy = energy
+    else:
+        row = diagnostics[step - 1]
+        assert int(row['step']) == step and abs(float(row['time_s']) - frame['time_s']) < 1e-12
+        logged_k, logged_s, logged_work = (float(row[k]) for k in ('kinetic_energy_j', 'passive_strain_energy_j', 'active_work_j'))
+        work = -0.5 * np.sum((last_active + active_force) * (u - last_u))
+        assert close(kinetic, logged_k, 2e-20, 1e-7), (step, kinetic, logged_k)
+        assert close(strain, logged_s, 2e-20, 1e-7), (step, strain, logged_s)
+        assert close(work, logged_work, 1e-22, 1e-7), (step, work, logged_work)
+        max_kinetic_error = max(max_kinetic_error, abs(kinetic - logged_k))
+        max_strain_error = max(max_strain_error, abs(strain - logged_s))
+        max_work_error = max(max_work_error, abs(work - logged_work))
+        total_work += work
+    last_u, last_active, last_energy = u, active_force, energy
+logged_residual = sum(float(row['energy_residual_j']) for row in diagnostics)
+independent_residual = last_energy - first_energy - total_work
+assert close(independent_residual, logged_residual, 4e-20, 1e-7), (independent_residual, logged_residual)
+print('frames:', len(frames), 'independent max free residual N:', max_force_error)
+print('max kinetic, passive strain, active-work absolute differences J:', max_kinetic_error, max_strain_error, max_work_error)
+print('reassembled final energy J:', last_energy, 'total active work J:', total_work)
+print('reassembled cumulative residual J:', independent_residual, 'logged residual J:', logged_residual)
+print('all-frame independent energy checks passed')

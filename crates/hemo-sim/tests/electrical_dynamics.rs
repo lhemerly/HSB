@@ -89,6 +89,16 @@ fn writes_dynamic_fields_and_rejects_unobserved_or_tampered_inputs() {
             .count(),
         11
     );
+    config["relative_energy_residual"] = serde_json::json!(0.0);
+    config["absolute_energy_residual_j"] = serde_json::json!(0.0);
+    fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
+    let rejected = root.join("zero-tolerance");
+    let zero = run(&mesh, &electric, &cfg, &rejected);
+    assert!(!zero.status.success());
+    assert!(String::from_utf8_lossy(&zero.stderr).contains("energy acceptance"));
+    assert!(!rejected.exists());
+    config["relative_energy_residual"] = serde_json::json!(0.1);
+    config["absolute_energy_residual_j"] = serde_json::json!(1e-13);
     config["steps"] = serde_json::json!(25);
     fs::write(&cfg, serde_json::to_vec(&config).unwrap()).unwrap();
     let bad = root.join("bad");
