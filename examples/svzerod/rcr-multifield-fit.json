@@ -1,0 +1,43 @@
+{
+  "schema": "heart-svzerod-grid-fit-v3",
+  "pointer": "/vessels/0/zero_d_element_values/R_poiseuille",
+  "candidates": [
+    80.0,
+    90.0,
+    100.0,
+    110.0,
+    120.0
+  ],
+  "second_parameter": {
+    "pointer": "/boundary_conditions/1/bc_values/Rp",
+    "candidates": [
+      980.0,
+      990.0,
+      1000.0,
+      1010.0,
+      1020.0
+    ]
+  },
+  "near_best_score_delta": 0.01,
+  "field": "pressure:INFLOW:branch0_seg0",
+  "objective": "standardized_rmse",
+  "time_scale": 1.0,
+  "time_offset": 0.0,
+  "value_scale": 1.0,
+  "value_offset": 0.0,
+  "time_unit": "source numerical time units",
+  "value_unit": "source numerical pressure units",
+  "provenance": "synthetic exact RCR data with assumed unit standard deviation",
+  "additional_channels": [
+    {
+      "field": "pressure:branch0_seg0:OUT",
+      "time_scale": 1.0,
+      "time_offset": 0.0,
+      "value_scale": 1.0,
+      "value_offset": 0.0,
+      "time_unit": "source numerical time units",
+      "value_unit": "source numerical pressure units",
+      "provenance": "synthetic exact outlet calibration, assumed unit standard deviation"
+    }
+  ]
+}

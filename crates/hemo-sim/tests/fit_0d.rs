@@ -115,3 +115,87 @@ printf 'name,time,y\na,0,0\na,1,%s\na,2,%s\n' "$V" "$((2 * V))" > "$2"
     assert!(!run(&solver, &case, &data, &config, &bad).status.success());
     assert!(!bad.exists());
 }
+
+#[test]
+fn multiple_fields_change_joint_ranking_and_pool_standardized_residuals() {
+    let d = tempfile::tempdir().unwrap();
+    let case = d.path().join("case.json");
+    fs::write(&case, br#"{"simulation_parameters":{"number_of_cardiac_cycles":1,"number_of_time_pts_per_cardiac_cycle":3,"output_variable_based":true,"output_all_cycles":true},"vessels":[{"R":10.0,"S":20.0}]}"#).unwrap();
+    let solver = d.path().join("solver");
+    fs::write(&solver, r##"#!/bin/sh
+A=$(sed -n 's/.*"R":\([0-9]*\).*/\1/p' "$1")
+B=$(sed -n 's/.*"S":\([0-9]*\).*/\1/p' "$1")
+V=$((A+B))
+printf 'name,time,y\na,0,0\na,1,%s\na,2,%s\nb,0,0\nb,1,%s\nb,2,%s\n' "$V" "$((2 * V))" "$B" "$((2 * B))" > "$2"
+"##).unwrap();
+    fs::set_permissions(&solver, fs::Permissions::from_mode(0o700)).unwrap();
+    let data1 = d.path().join("a.csv");
+    let data2 = d.path().join("b.csv");
+    fs::write(&data1, "time,value,stddev\n0,0,1\n1,30,1\n2,60,1\n").unwrap();
+    fs::write(&data2, "time,value,stddev\n0,0,2\n1,20,2\n").unwrap();
+    let config = d.path().join("config.json");
+    let cfg = serde_json::json!({"schema":"heart-svzerod-grid-fit-v3","pointer":"/vessels/0/R","candidates":[10.0,20.0,30.0],"second_parameter":{"pointer":"/vessels/0/S","candidates":[10.0,20.0,30.0]},"near_best_score_delta":0.0,"field":"a","objective":"standardized_rmse","time_scale":1.0,"time_offset":0.0,"value_scale":1.0,"value_offset":0.0,"time_unit":"synthetic time","value_unit":"synthetic value","provenance":"synthetic primary","additional_channels":[{"field":"b","time_scale":1.0,"time_offset":0.0,"value_scale":1.0,"value_offset":0.0,"time_unit":"synthetic time","value_unit":"synthetic value","provenance":"synthetic secondary"}]});
+    fs::write(&config, serde_json::to_vec(&cfg).unwrap()).unwrap();
+    let output = d.path().join("multi");
+    let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("fit-0d")
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&case)
+        .arg("--data")
+        .arg(&data1)
+        .arg("--data")
+        .arg(&data2)
+        .arg("--config")
+        .arg(&config)
+        .arg("--output")
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let report: serde_json::Value =
+        serde_json::from_slice(&fs::read(output.join("fit.json")).unwrap()).unwrap();
+    assert_eq!(report["schema"], "heart-svzerod-grid-fit-result-v3");
+    assert_eq!(
+        report["near_best"]["candidate_indices"],
+        serde_json::json!([1])
+    );
+    assert_eq!(report["best_value"], 10.0);
+    assert_eq!(report["best_second_value"], 20.0);
+    let alternative = report["candidate_results"][3]["score"].as_f64().unwrap();
+    assert!(
+        (alternative - 5.0_f64.sqrt()).abs() < 1e-12,
+        "{alternative}"
+    );
+    assert_eq!(
+        fs::read(output.join("observations-001.csv")).unwrap(),
+        fs::read(&data2).unwrap()
+    );
+    let bad = d.path().join("bad");
+    assert!(!run(&solver, &case, &data1, &config, &bad).status.success());
+    assert!(!bad.exists());
+    fs::write(&data2, "time,value\n0,0\n1,20\n").unwrap();
+    let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+        .arg("fit-0d")
+        .arg("--solver")
+        .arg(&solver)
+        .arg("--case")
+        .arg(&case)
+        .arg("--data")
+        .arg(&data1)
+        .arg("--data")
+        .arg(&data2)
+        .arg("--config")
+        .arg(&config)
+        .arg("--output")
+        .arg(&bad)
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(!bad.exists());
+}

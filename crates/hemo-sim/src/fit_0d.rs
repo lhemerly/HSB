@@ -21,6 +21,21 @@ struct Config {
     second_parameter: Option<ParameterGrid>,
     #[serde(default)]
     near_best_score_delta: Option<f64>,
+    #[serde(default)]
+    additional_channels: Vec<Channel>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Channel {
+    field: String,
+    time_scale: f64,
+    time_offset: f64,
+    value_scale: f64,
+    value_offset: f64,
+    time_unit: String,
+    value_unit: String,
+    provenance: String,
 }
 
 #[derive(serde::Deserialize)]
@@ -34,8 +49,34 @@ fn valid_label(s: &str) -> bool {
     !s.trim().is_empty() && s.len() <= 256 && !s.chars().any(char::is_control)
 }
 
+fn combined_standardized_rmse(stats: &[Value]) -> Result<f64> {
+    let mut channels = Vec::with_capacity(stats.len());
+    for item in stats {
+        let score = item["standardized_rmse"]
+            .as_f64()
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .ok_or("invalid channel score")?;
+        let count = item["sample_count"]
+            .as_u64()
+            .filter(|v| *v > 0)
+            .ok_or("invalid channel sample count")?;
+        channels.push((score, count as f64));
+    }
+    let scale = channels.iter().fold(0.0_f64, |m, (score, _)| m.max(*score));
+    if scale == 0.0 {
+        return Ok(0.0);
+    }
+    let count: f64 = channels.iter().map(|(_, n)| n).sum();
+    let sum: f64 = channels.iter().map(|(v, n)| n * (v / scale).powi(2)).sum();
+    let result = scale * (sum / count).sqrt();
+    if !result.is_finite() {
+        return Err("combined objective overflow".into());
+    }
+    Ok(result)
+}
+
 pub(super) fn run(args: &[OsString]) -> Result<()> {
-    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER --case CASE.json --data OBSERVATIONS.csv --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
+    const HELP: &str = "Usage: hemo-sim fit-0d --solver SVZERODSOLVER --case CASE.json --data OBSERVATIONS.csv [--data ADDITIONAL.csv ...] --config FIT.json --output NEW_DIRECTORY\nExhaustive one- or two-parameter candidate search against supplied observations; research only.";
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!("{HELP}");
         return Ok(());
@@ -44,28 +85,42 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         return Err("the bounded external solver runner requires Linux".into());
     }
     let mut opts = HashMap::new();
+    let mut data_paths = Vec::new();
     let mut it = args.iter();
     while let Some(key) = it.next() {
         let key = key.to_str().ok_or("invalid option")?;
-        if opts
-            .insert(key, it.next().ok_or("missing option value")?)
-            .is_some()
-        {
+        let value = it.next().ok_or("missing option value")?;
+        if key == "--data" {
+            data_paths.push(value);
+            continue;
+        }
+        if opts.insert(key, value).is_some() {
             return Err("duplicate option".into());
         }
     }
-    if opts.len() != 5
-        || !["--solver", "--case", "--data", "--config", "--output"]
+    if opts.len() != 4
+        || data_paths.is_empty()
+        || data_paths.len() > 4
+        || !["--solver", "--case", "--config", "--output"]
             .iter()
             .all(|k| opts.contains_key(k))
     {
         return Err(HELP.into());
     }
     let source = bounded_file(Path::new(opts["--case"]), MAX_INPUT)?;
-    let data = bounded_file(Path::new(opts["--data"]), MAX_INPUT)?;
+    let data_files: Vec<Vec<u8>> = data_paths
+        .iter()
+        .map(|path| bounded_file(Path::new(path), MAX_INPUT))
+        .collect::<Result<_>>()?;
+    let data = &data_files[0];
     let config = bounded_file(Path::new(opts["--config"]), MAX_INPUT)?;
     let cfg: Config = serde_json::from_value(serde_json::from_slice::<Unique>(&config)?.0)?;
-    if !["heart-svzerod-grid-fit-v1", "heart-svzerod-grid-fit-v2"].contains(&cfg.schema.as_str())
+    if ![
+        "heart-svzerod-grid-fit-v1",
+        "heart-svzerod-grid-fit-v2",
+        "heart-svzerod-grid-fit-v3",
+    ]
+    .contains(&cfg.schema.as_str())
         || !(2..=12).contains(&cfg.candidates.len())
         || cfg.candidates.iter().any(|v| !v.is_finite())
         || cfg.candidates.windows(2).any(|v| v[0] >= v[1])
@@ -84,7 +139,35 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     {
         return Err("invalid fit configuration".into());
     }
-    let joint = cfg.schema == "heart-svzerod-grid-fit-v2";
+    let multi = cfg.schema == "heart-svzerod-grid-fit-v3";
+    let joint = cfg.schema != "heart-svzerod-grid-fit-v1";
+    if multi {
+        if !(1..=3).contains(&cfg.additional_channels.len())
+            || data_files.len() != cfg.additional_channels.len() + 1
+            || cfg.objective != "standardized_rmse"
+        {
+            return Err(
+                "v3 requires 2-4 matching data files and the standardized objective".into(),
+            );
+        }
+        for channel in &cfg.additional_channels {
+            if !valid_label(&channel.field)
+                || !valid_label(&channel.time_unit)
+                || !valid_label(&channel.value_unit)
+                || !valid_label(&channel.provenance)
+                || !channel.time_scale.is_finite()
+                || channel.time_scale <= 0.0
+                || !channel.time_offset.is_finite()
+                || !channel.value_scale.is_finite()
+                || channel.value_scale == 0.0
+                || !channel.value_offset.is_finite()
+            {
+                return Err("invalid additional channel".into());
+            }
+        }
+    } else if !cfg.additional_channels.is_empty() || data_files.len() != 1 {
+        return Err("v1 and v2 require exactly one data file".into());
+    }
     if !joint && (cfg.second_parameter.is_some() || cfg.near_best_score_delta.is_some()) {
         return Err("v1 fit does not support joint parameters or a score band".into());
     }
@@ -92,10 +175,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         let second = cfg
             .second_parameter
             .as_ref()
-            .ok_or("v2 requires a second parameter")?;
+            .ok_or("joint fit requires a second parameter")?;
         let delta = cfg
             .near_best_score_delta
-            .ok_or("v2 requires a score band")?;
+            .ok_or("joint fit requires a score band")?;
         if !(2..=12).contains(&second.candidates.len())
             || second.pointer == cfg.pointer
             || second.pointer.contains('=')
@@ -108,15 +191,20 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("invalid joint fit grid or score band".into());
         }
     }
-    let observations = observe::parse_data(&data)?;
-    if cfg.objective == "standardized_rmse"
-        && std::str::from_utf8(&data)?
-            .lines()
-            .next()
-            .map(|s| s.trim_end_matches('\r'))
-            != Some("time,value,stddev")
-    {
-        return Err("standardized objective requires observation standard deviations".into());
+    let observations: Vec<_> = data_files
+        .iter()
+        .map(|v| observe::parse_data(v))
+        .collect::<Result<_>>()?;
+    for data in &data_files {
+        if cfg.objective == "standardized_rmse"
+            && std::str::from_utf8(data)?
+                .lines()
+                .next()
+                .map(|s| s.trim_end_matches('\r'))
+                != Some("time,value,stddev")
+        {
+            return Err("standardized objective requires observation standard deviations".into());
+        }
     }
     let mut combinations = Vec::new();
     for &value in &cfg.candidates {
@@ -150,7 +238,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     private_dir(output)?;
     let output = output.canonicalize()?;
     private_file(&output.join("source.json"))?.write_all(&source)?;
-    private_file(&output.join("observations.csv"))?.write_all(&data)?;
+    private_file(&output.join("observations.csv"))?.write_all(data)?;
+    for (i, extra) in data_files.iter().enumerate().skip(1) {
+        private_file(&output.join(format!("observations-{i:03}.csv")))?.write_all(extra)?;
+    }
     private_file(&output.join("config.json"))?.write_all(&config)?;
     let transform = observe::Transform {
         time_scale: cfg.time_scale,
@@ -191,15 +282,42 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         {
             return Err("candidate solver or source identity changed during fit".into());
         }
-        let stats = observe::calculate(&run.plot, &cfg.field, &observations, transform)?;
-        let score = stats[score_key]
+        let stats = observe::calculate(&run.plot, &cfg.field, &observations[0], transform)?;
+        let mut all_stats = vec![stats.clone()];
+        let mut extra_reports = Vec::new();
+        for (j, channel) in cfg.additional_channels.iter().enumerate() {
+            let extra_transform = observe::Transform {
+                time_scale: channel.time_scale,
+                time_offset: channel.time_offset,
+                value_scale: channel.value_scale,
+                value_offset: channel.value_offset,
+            };
+            let extra = observe::calculate(
+                &run.plot,
+                &channel.field,
+                &observations[j + 1],
+                extra_transform,
+            )?;
+            extra_reports.push(json!({"field":channel.field,"observations_sha256":digest(&data_files[j+1]),"comparison":extra}));
+            all_stats.push(extra);
+        }
+        let single_score = stats[score_key]
             .as_f64()
             .filter(|x| x.is_finite())
             .ok_or("objective requires observation standard deviations")?;
+        let score = if multi {
+            combined_standardized_rmse(&all_stats)?
+        } else {
+            single_score
+        };
         let mut metrics = json!({"schema":"heart-svzerod-grid-fit-candidate-v1","candidate_index":i,"parameter_value":value,"objective":cfg.objective,"score":score,"run_receipt_sha256":run.receipt_hash,"comparison":stats});
         if joint {
             metrics["schema"] = json!("heart-svzerod-grid-fit-candidate-v2");
             metrics["second_parameter_value"] = json!(second_value);
+        }
+        if multi {
+            metrics["schema"] = json!("heart-svzerod-grid-fit-candidate-v3");
+            metrics["additional_comparisons"] = json!(extra_reports);
         }
         write_json(&candidate_dir.join("fit-comparison.json"), &metrics)?;
         let mut row = json!({"candidate_index":i,"directory":name,"parameter_value":value,"score":score,"comparison_sha256":digest(&bounded_file(&candidate_dir.join("fit-comparison.json"),MAX_OUTPUT)?),"run_receipt_sha256":run.receipt_hash});
@@ -224,7 +342,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .iter()
         .filter(|v| v["score"].as_f64() == Some(minimum))
         .count();
-    let mut summary = json!({"schema":"heart-svzerod-grid-fit-result-v1","status":"completed","scope":"single-parameter finite candidate search; research only, not clinical validation","source_sha256":digest(&source),"observations_sha256":digest(&data),"config_sha256":digest(&config),"solver_sha256":solver_hash,"sidecar_sha256":sidecar_hash,"parameter_pointer":cfg.pointer,"field":cfg.field,"objective":cfg.objective,"best_index":best,"best_value":combinations[best].0,"best_score":minimum,"exact_ties":ties,"candidate_results":results,"observation_role":"calibration","limits":{"maximum_candidates":if joint {25} else {12},"per_run_wall_seconds":WALL_SECS},"limitations":"finite grid, one field and one parameter; no identifiability, uncertainty interval, independent validation or clinical inference"});
+    let mut summary = json!({"schema":"heart-svzerod-grid-fit-result-v1","status":"completed","scope":"single-parameter finite candidate search; research only, not clinical validation","source_sha256":digest(&source),"observations_sha256":digest(data),"config_sha256":digest(&config),"solver_sha256":solver_hash,"sidecar_sha256":sidecar_hash,"parameter_pointer":cfg.pointer,"field":cfg.field,"objective":cfg.objective,"best_index":best,"best_value":combinations[best].0,"best_score":minimum,"exact_ties":ties,"candidate_results":results,"observation_role":"calibration","limits":{"maximum_candidates":if joint {25} else {12},"per_run_wall_seconds":WALL_SECS},"limitations":"finite grid, one field and one parameter; no identifiability, uncertainty interval, independent validation or clinical inference"});
     if let Some(second) = &cfg.second_parameter {
         let delta = cfg.near_best_score_delta.ok_or("missing score band")?;
         let selected: Vec<usize> = results
@@ -259,6 +377,19 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         summary["near_best"] = json!({"score_delta":delta,"candidate_indices":selected,"parameter_ranges":[{"pointer":cfg.pointer,"minimum":first_range.0,"maximum":first_range.1},{"pointer":second.pointer,"minimum":second_range.0,"maximum":second_range.1}]});
         summary["limitations"] = json!(
             "finite grid, one field, caller-selected score band; not a confidence interval, posterior, proof of identifiability, independent validation or clinical inference"
+        );
+    }
+    if multi {
+        summary["schema"] = json!("heart-svzerod-grid-fit-result-v3");
+        summary["scope"] = json!(
+            "two-parameter finite grid fit to multiple fields; research only, not clinical validation"
+        );
+        summary["objective_definition"] = json!(
+            "root mean square of all standardized residuals across all channels; observations weighted equally after standardization"
+        );
+        summary["additional_observation_files"] = json!(cfg.additional_channels.iter().enumerate().map(|(i, channel)| json!({"field":channel.field,"file":format!("observations-{:03}.csv",i+1),"sha256":digest(&data_files[i+1]),"time_unit_asserted":channel.time_unit,"value_unit_asserted":channel.value_unit,"provenance_asserted":channel.provenance})).collect::<Vec<_>>());
+        summary["limitations"] = json!(
+            "finite grid, caller-selected score band and measurement uncertainties; no confidence interval, posterior, model discrepancy, independent validation or clinical inference"
         );
     }
     write_json(&output.join("fit.json.partial"), &summary)?;

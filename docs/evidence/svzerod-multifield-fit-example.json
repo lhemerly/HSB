@@ -1,0 +1,31 @@
+{
+  "status": "passed",
+  "scope": "synthetic same-model two-field numerical fit; no clinical validation",
+  "candidate_count": 25,
+  "calibration_counts": [
+    20,
+    20
+  ],
+  "holdout_counts": [
+    20,
+    20
+  ],
+  "selected_pair": [
+    100,
+    1000
+  ],
+  "combined_standardized_rmse": 0.1062700859073757,
+  "runner_up_standardized_rmse": 19.942116685333318,
+  "near_best_indices": [
+    12
+  ],
+  "holdout_standardized_rmse": [
+    0.10672284025295097,
+    0.10672284025320604
+  ],
+  "fit_receipt_sha256": "85f1e36c78965d5146ae756e7dda17932fd0b667bd11dea47ce4db0730833d0c",
+  "inlet_calibration_sha256": "e5a45f71373b3b64f58f4180bef47f49b88c0921a1e0164c367b5c66ef6d8350",
+  "outlet_calibration_sha256": "2915f21e486456a361d015dd76981cc74473479127e44203a978fbb8b8270e6a",
+  "inlet_holdout_sha256": "e7d2109e53e3ad13aad9c65a5ae4bcbb2bbfbfdc776e2eae05fc91d663250ad1",
+  "outlet_holdout_sha256": "c6d04ecf1047a152ef6abb6ad179b00eade83bbd6d60701dd9d0bc21a563a757"
+}
