@@ -37,6 +37,14 @@ the complete exam-to-patient-heart workflow is not implemented.
 | Inspect simulation results | The workbench connects isolated 3D views, retained trial status and verified report/JSON/VTU downloads. Actual client-module/native protocol and DOM checks pass; browser/network acceptance and physiological time curves remain pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
 
+The immediate delivery target is one supported public exam completing this journey
+with explicitly reviewed external anatomy, a useful passive-mechanics experiment
+and browser-checked results. The synthetic integration is not that acceptance case.
+The [public-data delivery plan](docs/exam-to-simulation-api.md#public-data-acceptance-case)
+separates prepared-heart solver controls from proof of the original exam-to-model
+connection. Existing native solvers remain the implementation route; automatic
+segmentation, richer dynamics and GPU execution can extend the first working case.
+
 ## What can be used now
 
 Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow and independent force/energy checks. Browser rendering/network acceptance and a successful reviewed cardiac MRI simulation remain open. Native execution uses the separately configured 3D backend.

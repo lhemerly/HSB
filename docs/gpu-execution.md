@@ -1,6 +1,8 @@
 # GPU execution status
 
-GPU numerical execution is the next delivery priority. The current measured
+GPU numerical execution remains a requested feature. While device access is
+blocked here, delivery prioritizes a supported image-derived cardiac case and
+browser/network acceptance of the implemented workbench. The current measured
 6.02–8.25% synthetic-LV displacement-trace error is a useful research-release
 baseline; the original tighter benchmark failures remain recorded. Further
 precision work is separate from delivering the existing modules on the GPU.

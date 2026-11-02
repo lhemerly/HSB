@@ -94,3 +94,55 @@ and anatomical validity remain unverified. It can exercise image-to-flow compone
 case also needs appropriate anatomy/model references. Raw source images remain
 outside the repository. Intended clinical applications still require independent
 measurement/outcome validation beyond a successful research workflow.
+
+## Public-data acceptance case
+
+As of 2026-11-02, the actual workbench client/API/native protocol passes on a
+synthetic 15-vertex, 24-tetrahedron anatomy, including independent discrete force
+and energy checks. It does not establish a successful image-derived cardiac case.
+The retained public preclinical MRI prepares an 80,594-vertex, 285,611-tetrahedron
+model, but its FSILS, PETSc GAMG and PETSc ILU native attempts fail. Its source
+segmentation and physiological assumptions also remain unaccepted. The cause of
+linear nonconvergence has not been isolated; positive element volumes alone do
+not establish solver suitability or anatomical validity.
+
+Public models are available for testing a better-supported geometry and setup.
+The [CEMRG model registry](https://cemrg.co.uk/models/) identifies a
+[50-case clinical-CT-derived four-chamber cohort](https://zenodo.org/records/19351401)
+with tetrahedral meshes, fibre orientations and benchmark electrophysiology and
+passive-inflation parameters. The registry describes the models as CC BY 4.0.
+The versioned record lists `CTW6MAJL.zip` at 252.6 MB with publisher MD5
+`8e9e937cfd2059ddfd482f7d0c6e64e1`. This is the selected bounded prepared-model
+candidate, rather than downloading the entire 22.8 GB cohort. Its catalogue has
+been checked; the archive has not been retrieved or accepted in this environment.
+Verify the archive, exact license metadata, units, tissue tags, boundary labels,
+element counts and solver compatibility before treating it as an executable case.
+
+Prepared CT-derived meshes can test mechanics adapters without rebuilding
+segmentation. This record does not establish access to the original CT DICOMs,
+so it cannot alone satisfy the exam-upload acceptance case. Keep those two tests
+separate and retain the existing MRI failures. Reuse compatible published model
+preparation and solver inputs where practical; map their constitutive and loading
+assumptions explicitly rather than silently translating them into linear tissue.
+No identified missing capability currently requires decompiling a closed-source
+suite. The product path stays Rust orchestration plus established native solvers;
+external preparation tools do not require a Python runtime in the API job path.
+
+The next release gate is the following bounded research feature:
+
+- [ ] Select one supported public exam with a traceable same-subject anatomical
+      segmentation, recording source terms, orientation, units and any manual work.
+- [ ] Review that anatomy and its external volume mesh; retain explicit supports,
+      material/load assumptions and the source-to-model identities.
+- [ ] Complete a useful passive-deformation experiment through the owned native
+      API jobs, with independent force/energy checks and retained failure diagnostics.
+      This accepts the declared research model, not patient tissue calibration.
+- [ ] Demonstrate upload, scan/anatomy inspection, setup, execution and 3D results
+      in a real browser/network deployment. A stdio or DOM fixture is insufficient.
+- [ ] Publish the supported-case instructions and package the verified feature
+      alongside the existing circulation modules; state remaining manual steps.
+
+Automatic segmentation, active patient-heart dynamics, richer circulation/valve/
+electrical coupling, GPU execution and application-specific medical validation
+remain separate extensions. They do not prevent delivering this useful first
+research feature, and its completion will not close the full platform objective.
