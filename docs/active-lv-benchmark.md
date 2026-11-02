@@ -76,10 +76,49 @@ exceed the declared limits. The [Rust-run comparison](evidence/active-lv-rust-cy
 retains the complete trajectories, native-output hashes and failed gates.
 The [delivery record](evidence/active-lv-feature.json) binds the observed runner,
 execution record and report checks. This is a delivered research experiment
-runner; predictive contraction accuracy is unaccepted. The original 1 ms time
-grid is under investigation separately; no result is claimed for that run.
+runner; predictive contraction accuracy is unaccepted. The original-load 1 ms run was intentionally stopped after 299 steps when a
+loading-table error was confirmed; its partial data and stop reason are retained.
+It provides no full-cycle or refinement acceptance.
 Temporal/spatial refinement, electrical/circuit coupling and medical validation
 remain open.
+
+## Loading-table correction
+
+The [loading audit](evidence/active-lv-loading-reference.json) identified an
+upstream input error independently of any displacement fit. At 0.160 s the
+original tension table supplies 2,218.885 Pa even though the published activation
+function is negative and the initial tension is zero; the exact tension must
+still be zero. The largest original tension error is about 6,004 Pa. Re-running
+the pinned upstream generator's default RK45 calculation reproduces its tension
+table to within 0.0000005 Pa, the precision of the supplied six-decimal file.
+Changing the tissue step cannot repair this input.
+
+The correction uses the same published loading equations and parameters, solved
+with existing SciPy DOP853 at controlled tolerances and a 0.25 ms maximum step.
+Radau at a separate 0.5 ms maximum step and the independent
+[benchmark author's equations](https://github.com/finsberg/cardiac_benchmark/tree/c7d2d1ba6d680627dc465598dbf6b0363a75d604/src/cardiac_benchmark)
+agree on all 1,001 samples within 0.000003 Pa. The declared loading check is
+0.0001 Pa. Pressure changes by at most 79.574 Pa. These checks accept the
+prescribed input curves only; native displacement accuracy remains separate.
+The original inputs and failed full-cycle comparison remain unchanged.
+
+`--loading-profile published-ode` selects the [bundled corrected tables](../examples/svmultiphysics-active-lv/published-loads/)
+in Rust before applying any amplitude scales. The default remains `upstream`
+for the original regression. The selected profile and loading-reference hash
+are retained in the execution record. Input preparation and every scaled row
+are checked; a corrected-loading native full-cycle experiment is in progress.
+At the previously failing 0.2 s diagnostic time, the [corrected-input run](evidence/active-lv-corrected-partial-diagnostic.json) reduces probe errors from 6.88/4.37 mm to 1.07/0.38 mm. One probe still fails 0.5 mm, so full-cycle accuracy remains unaccepted. Both the 5 ms cycle and a corrected 1 ms cycle are in progress. The eight-group comparison and its original limits are unchanged.
+
+The reproducible development preparation requires NumPy, SciPy 1.16.3 and the
+three exact upstream source files named and hash-checked by the script:
+
+```sh
+python3 scripts/prepare_active_lv_loading_reference.py \
+  /path/to/verified-loading-source \
+  examples/svmultiphysics-active-lv/input /tmp/new-loading-reference
+```
+
+The runtime feature uses fixed bundled tables and needs no SciPy or Python.
 
 ## Run the Rust feature
 
@@ -101,6 +140,7 @@ tables; both default to 1. Their times, fiber/sheet fields, material and support
 remain fixed. Native loading uses the upstream Fourier representation; the view
 labels its displayed table samples explicitly. Waveform scaling is checked on
 all 1,001 rows; changed-load contraction runs have not yet been observed.
+`--loading-profile upstream|published-ode` chooses original or corrected loading.
 `--time-step 0.001` selects the original finer grid. Only 5 ms full-cycle Rust
 execution is verified so far. The default run took about 23 minutes on this
 machine; timing and accuracy are not guaranteed on other machines.
@@ -122,6 +162,7 @@ python3 scripts/run_active_lv_benchmark.py \
   examples/svmultiphysics-active-lv/input /tmp/new-active-lv-startup
 # Add --steps 200 for the one-second 5ms experiment,
 # or --steps 1000 for the original 1ms time grid.
+# Add --loading-profile published-ode for the corrected loading experiment.
 ```
 
 The runtime baseline supplies trusted local MPI/VTK paths. Original/effective

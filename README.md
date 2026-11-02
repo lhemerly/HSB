@@ -25,7 +25,9 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 Delivery checklist:
 
 - [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
-- [ ] Accept independent contraction accuracy: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). Original 1 ms investigation and refinement remain open.
+- [ ] Accept independent contraction accuracy: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. Corrected tables are available through an explicit Rust profile; native accuracy/refinement remain under assessment.
+
+- [x] Reproduce the upstream active-tension input error and verify corrected published-equation loads against two established integrators and a separate author implementation. Preserve original inputs and expose `--loading-profile published-ode`; corrected native dynamics remain under assessment.
 
 - [x] Run established native 0D and 1D solvers through Rust, retain inputs/logs/receipts, and compare parameter changes.
 - [x] Deliver one-command synthetic circulation experiments with an offline result index and 1D endpoint plots.

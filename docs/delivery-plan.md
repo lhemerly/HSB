@@ -14,7 +14,8 @@ Assessment as of November 1, 2026. The full medical heart-simulation suite is un
 ## Delivery order
 
 - [x] Deliver the Rust [anisotropic active-LV contraction experiment](active-lv-benchmark.md): bundled original inputs, all eight startup gates reproduced, complete one-second default run, loading controls and twenty-frame report. All 200 native outputs match the separate development run; report values and all-step numerical/geometry checks pass.
-- [ ] Resolve independent active-LV displacement accuracy: default 5 ms trace errors 8.94–9.75%, maximum differences 4.37–6.88 mm; both probes fail their unchanged comparison limits. The finer original grid is under investigation. The research runner ships with this limitation.
+- [ ] Resolve independent active-LV displacement accuracy: default 5 ms trace errors 8.94–9.75%, maximum differences 4.37–6.88 mm; both probes fail their unchanged comparison limits. The original finer run was stopped at 299 steps after confirming a loading-table error; its partial results remain retained. The research runner ships with this limitation.
+- [x] Identify and reproduce the original active-tension table error. Add an explicit Rust profile using corrected published-equation loads, independently checked by DOP853, Radau and the separate author implementation. Corrected native displacement accuracy is under assessment; comparison limits remain unchanged.
 - [x] Consolidate the proven circulation commands into a single runnable feature with one result index, numerical reports and diagnostics.
 - [x] Add 1D endpoint plots and independently compare their complete embedded values with solver output.
 - [ ] Verify browser interaction and publish supported binaries with reproducible builds and complete distribution notices. Source functionality and local native execution are delivered; public binary distribution is pending.

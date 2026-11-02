@@ -2,11 +2,22 @@
 use super::*;
 use std::ffi::OsString;
 
+pub(super) const LOADING_REFERENCE: &[u8] =
+    include_bytes!("../../../docs/evidence/active-lv-loading-reference.json");
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum LoadingProfile {
+    Upstream,
+    PublishedOde,
+}
+
 #[derive(Clone, Copy, Serialize)]
 pub(super) struct Parameters {
     pub time_step_s: f64,
     pub active_scale: f64,
     pub pressure_scale: f64,
+    pub loading_profile: LoadingProfile,
 }
 impl Parameters {
     pub(super) fn parse(opts: &HashMap<&str, &OsString>) -> Result<Self> {
@@ -23,6 +34,11 @@ impl Parameters {
             time_step_s: read("--time-step", 0.005)?,
             active_scale: read("--active-scale", 1.0)?,
             pressure_scale: read("--pressure-scale", 1.0)?,
+            loading_profile: match opts.get("--loading-profile").map(|v| v.to_str()) {
+                None | Some(Some("upstream")) => LoadingProfile::Upstream,
+                Some(Some("published-ode")) => LoadingProfile::PublishedOde,
+                _ => return Err("loading profile must be upstream or published-ode".into()),
+            },
         };
         if ![0.005, 0.001].contains(&p.time_step_s)
             || !p.active_scale.is_finite()
@@ -45,6 +61,29 @@ impl Parameters {
         inputs: &[(String, Vec<u8>)],
     ) -> Result<Vec<(String, Vec<u8>)>> {
         let mut result = inputs.to_vec();
+        if self.loading_profile == LoadingProfile::PublishedOde {
+            let reference: Value = serde_json::from_slice(LOADING_REFERENCE)?;
+            for (name, bytes) in &mut result {
+                let master: Option<&[u8]> = match name.as_str() {
+                    "LV_stress.dat" => Some(include_bytes!(
+                        "../../../examples/svmultiphysics-active-lv/published-loads/LV_stress.dat"
+                    )),
+                    "pressure.dat" => Some(include_bytes!(
+                        "../../../examples/svmultiphysics-active-lv/published-loads/pressure.dat"
+                    )),
+                    _ => None,
+                };
+                if let Some(master) = master {
+                    if reference["loads"][name.as_str()]["size"].as_u64()
+                        != Some(master.len() as u64)
+                        || reference["loads"][name.as_str()]["sha256"] != digest(master)
+                    {
+                        return Err("published loading master does not match its reference".into());
+                    }
+                    *bytes = master.to_vec();
+                }
+            }
+        }
         for (name, bytes) in &mut result {
             if name == "solver.xml" {
                 let text = std::str::from_utf8(bytes)?;
@@ -141,6 +180,7 @@ mod tests {
             ("--active-scale", "inf"),
             ("--pressure-scale", "0.49"),
             ("--pressure-scale", "1.51"),
+            ("--loading-profile", "fit"),
         ] {
             let value = OsString::from(value);
             assert!(Parameters::parse(&HashMap::from([(key, &value)])).is_err());
@@ -151,6 +191,65 @@ mod tests {
         assert_eq!(
             p.saved_steps(),
             (1..=20).map(|i| i * 50).collect::<Vec<_>>()
+        );
+    }
+
+    #[test]
+    fn published_loading_uses_verified_master_before_scaling() {
+        let profile = OsString::from("published-ode");
+        let scale = OsString::from("1.5");
+        let p = Parameters::parse(&HashMap::from([
+            ("--loading-profile", &profile),
+            ("--active-scale", &scale),
+            ("--pressure-scale", &scale),
+        ]))
+        .unwrap();
+        let original = vec![
+            (
+                "LV_stress.dat".into(),
+                include_bytes!("../../../examples/svmultiphysics-active-lv/input/LV_stress.dat")
+                    .to_vec(),
+            ),
+            (
+                "pressure.dat".into(),
+                include_bytes!("../../../examples/svmultiphysics-active-lv/input/pressure.dat")
+                    .to_vec(),
+            ),
+        ];
+        let output = p.effective_inputs(&original).unwrap();
+        let reference: Value = serde_json::from_slice(LOADING_REFERENCE).unwrap();
+        for (name, bytes) in &output {
+            let text = std::str::from_utf8(bytes).unwrap();
+            assert_eq!(text.lines().count(), 1002);
+            let values = reference["loads"][name.as_str()]["corrected_pa"]
+                .as_array()
+                .unwrap();
+            for (index, (line, expected)) in text.lines().skip(1).zip(values).enumerate() {
+                let fields: Vec<_> = line.split_whitespace().collect();
+                assert!((fields[0].parse::<f64>().unwrap() - index as f64 * 0.001).abs() < 1e-12);
+                assert!(
+                    (fields[1].parse::<f64>().unwrap() - 1.5 * expected.as_f64().unwrap()).abs()
+                        < 1e-6
+                );
+            }
+        }
+        assert_eq!(
+            std::str::from_utf8(&output[0].1)
+                .unwrap()
+                .lines()
+                .nth(161)
+                .unwrap()
+                .split_whitespace()
+                .nth(1)
+                .unwrap()
+                .parse::<f64>()
+                .unwrap(),
+            0.0
+        );
+        assert_ne!(output[0].1, original[0].1);
+        assert_eq!(
+            original[0].1,
+            include_bytes!("../../../examples/svmultiphysics-active-lv/input/LV_stress.dat")
         );
     }
 
@@ -177,6 +276,7 @@ mod tests {
             time_step_s: 0.005,
             active_scale: 1.0,
             pressure_scale: 1.0,
+            loading_profile: LoadingProfile::Upstream,
         };
         let output = default.effective_inputs(&source).unwrap();
         assert_eq!(output[1..], source[1..]);

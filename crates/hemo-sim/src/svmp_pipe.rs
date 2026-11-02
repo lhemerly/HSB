@@ -168,7 +168,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         if contraction {
             println!(
-                "Usage: hemo-sim contract-lv --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir PINNED_ACTIVE_LV --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--time-step 0.005|0.001] [--active-scale 0..1.5] [--pressure-scale 0.5..1.5]\nOne second on the published idealized anisotropic LV, using prescribed tension, nonphysiological pressure and Robin support. Defaults: 5ms tissue step, scale factors 1. All native steps retained; twenty deformation frames. Linux, trusted native runtime, no Python runtime. CPU/wall limits: 1800/2100s at 5ms, 5400/5700s at 1ms; 8GiB address space. Reports convergence separately; independent displacement accuracy remains unaccepted; no electrical/circuit/patient or medical acceptance."
+                "Usage: hemo-sim contract-lv --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir PINNED_ACTIVE_LV --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--time-step 0.005|0.001] [--active-scale 0..1.5] [--pressure-scale 0.5..1.5] [--loading-profile upstream|published-ode]\nOne second on the published idealized anisotropic LV, using prescribed tension, nonphysiological pressure and Robin support. Defaults: 5ms tissue step, scale factors 1, original upstream loads. published-ode uses separately verified solutions of the same published loading equations; its native accuracy is under assessment. All native steps retained; twenty deformation frames. Linux, trusted native runtime, no Python runtime. CPU/wall limits: 1800/2100s at 5ms, 5400/5700s at 1ms; 8GiB address space. Reports convergence separately; independent displacement accuracy remains unaccepted; no electrical/circuit/patient or medical acceptance."
             );
             return Ok(());
         }
@@ -239,7 +239,14 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                 .contains(key))
             || (coupled && ["--zero-d-library", "--zero-d-build-record"].contains(key))
             || (activation && ["--model", "--duration-ms", "--ionic-step-ms"].contains(key))
-            || (contraction && ["--time-step", "--active-scale", "--pressure-scale"].contains(key)))
+            || (contraction
+                && [
+                    "--time-step",
+                    "--active-scale",
+                    "--pressure-scale",
+                    "--loading-profile",
+                ]
+                .contains(key)))
     }) || libraries.is_empty()
         || !["--solver", "--case-dir", "--runtime-prefix", "--output"]
             .iter()
@@ -428,6 +435,11 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         );
         receipt["limits"]["cpu_seconds"] = json!(contraction_cpu);
         receipt["limits"]["wall_seconds"] = json!(contraction_wall);
+        if p.loading_profile == super::lv_contraction::LoadingProfile::PublishedOde {
+            let reference = super::lv_contraction::LOADING_REFERENCE;
+            private_file(&output.join("loading-reference.json"))?.write_all(reference)?;
+            receipt["loading_reference_sha256"] = json!(digest(reference));
+        }
     }
     if let Some(context) = source_build {
         receipt["source_build"] = context;

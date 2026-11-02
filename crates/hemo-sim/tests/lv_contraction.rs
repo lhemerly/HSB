@@ -45,7 +45,7 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
         .unwrap(),
     )
     .unwrap();
-    let run = |target: &Path, record: bool, fine: bool| {
+    let run = |target: &Path, record: bool, fine: bool, profile: &str| {
         let mut command = Command::new(env!("CARGO_BIN_EXE_hemo-sim"));
         command
             .args(["contract-lv", "--solver", "/usr/bin/true", "--case-dir"])
@@ -62,10 +62,11 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
         if fine {
             command.args(["--time-step", "0.001"]);
         }
+        command.args(["--loading-profile", profile]);
         command.output().unwrap()
     };
     let absent = root.path().join("no-record");
-    let no_record = run(&absent, false, false);
+    let no_record = run(&absent, false, false, "upstream");
     assert!(!no_record.status.success());
     assert!(
         String::from_utf8_lossy(&no_record.stderr)
@@ -74,7 +75,7 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
     assert!(!absent.exists());
 
     let output = root.path().join("no-native-result");
-    assert!(!run(&output, true, false).status.success());
+    assert!(!run(&output, true, false, "upstream").status.success());
     let before = fs::read(output.join("execution.json")).unwrap();
     let receipt: Value = serde_json::from_slice(&before).unwrap();
     assert_eq!(receipt["schema"], "heart-native-lv-contraction-v1");
@@ -90,11 +91,11 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
             .unwrap()
             .contains("<Number_of_time_steps> 200 </Number_of_time_steps>")
     );
-    assert!(!run(&output, true, false).status.success());
+    assert!(!run(&output, true, false, "upstream").status.success());
     assert_eq!(fs::read(output.join("execution.json")).unwrap(), before);
 
     let fine = root.path().join("fine-no-native-result");
-    assert!(!run(&fine, true, true).status.success());
+    assert!(!run(&fine, true, true, "upstream").status.success());
     let fine_receipt: Value =
         serde_json::from_slice(&fs::read(fine.join("execution.json")).unwrap()).unwrap();
     assert_eq!(fine_receipt["limits"]["cpu_seconds"], 5400);
@@ -105,11 +106,45 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
             .contains("<Number_of_time_steps> 1000 </Number_of_time_steps>")
     );
 
+    let corrected = root.path().join("published-no-native-result");
+    assert!(
+        !run(&corrected, true, false, "published-ode")
+            .status
+            .success()
+    );
+    let corrected_receipt: Value =
+        serde_json::from_slice(&fs::read(corrected.join("execution.json")).unwrap()).unwrap();
+    assert_eq!(
+        corrected_receipt["experiment"]["loading_profile"],
+        "published-ode"
+    );
+    let reference = fs::read(corrected.join("loading-reference.json")).unwrap();
+    assert_eq!(
+        corrected_receipt["loading_reference_sha256"],
+        format!("{:x}", Sha256::digest(&reference))
+    );
+    for name in ["LV_stress.dat", "pressure.dat"] {
+        assert_eq!(
+            fs::read(corrected.join("case").join(name)).unwrap(),
+            fs::read(
+                repo.join("examples/svmultiphysics-active-lv/published-loads")
+                    .join(name)
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            fs::read(corrected.join("original-case").join(name)).unwrap(),
+            fs::read(case.join(name)).unwrap()
+        );
+    }
+    assert_eq!(corrected_receipt["status"], "failed");
+    assert!(!corrected.join("index.html").exists());
+
     let waveform = case.join("LV_stress.dat");
     let mut bytes = fs::read(&waveform).unwrap();
     bytes[0] = b'9';
     fs::write(waveform, bytes).unwrap();
     let changed = root.path().join("changed-input");
-    assert!(!run(&changed, true, false).status.success());
+    assert!(!run(&changed, true, false, "upstream").status.success());
     assert!(!changed.exists());
 }

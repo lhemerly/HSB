@@ -203,6 +203,15 @@ fn write_profile(
     let mut data = data;
     if let Some(p) = contraction {
         data["scenario"] = json!("published_active_lv");
+        let loading_note = if p.loading_profile
+            == super::lv_contraction::LoadingProfile::PublishedOde
+        {
+            " Prescribed loading uses independently checked solutions of the published equations. Independent mechanical accuracy remains under assessment."
+        } else {
+            " Original upstream loading tables are retained. A confirmed early active-tension error and a failed default displacement comparison remain unresolved for this profile."
+        };
+        data["description"] = json!(format!("{scope}{loading_note}"));
+        data["scope"] = data["description"].clone();
         data["experiment"] = serde_json::to_value(p)?;
         data["material"] = json!({"description":"Modified-anisotropy Holzapfel–Ogden / ST91 · density 1000 kg/m³ · potential viscosity 100 Pa·s · epicardial and basal Robin support","density_kg_m3":1000,"type":"HolzapfelOgden-ModifiedAnisotropy","a_pa":59,"b":8.023,"a4f_pa":18472,"b4f":16.026,"a4s_pa":2481,"b4s":11.12,"afs_pa":216,"bfs":11.436,"bulk_penalty_pa":1e6});
     }

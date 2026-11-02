@@ -1,0 +1,36 @@
+{
+  "displacement_curves_used_for_loading_fit": false,
+  "loading_reference_sha256": "d7be712b030f4f2e89a0d814c016f0238f2f437d7e39919c7e4d387dbd7d5f70",
+  "maximum_pressure_correction_pa": 79.57353959918146,
+  "maximum_tension_correction_pa": 6004.116461940826,
+  "original_case_changed": false,
+  "original_fine_experiment": {
+    "elapsed_s": 1493.7422534539946,
+    "execution_sha256": "e95c7a143a80edb6797e4c1a00e84c12a24ea3fdba283ea96a360c6b4fa911ce",
+    "intentional_stop": true,
+    "native_exit_code": 0,
+    "partial_scope": "no full-cycle or temporal acceptance",
+    "reason": "Independent loading audit reproduced the upstream tension table error; refining the tissue time step cannot correct that input. Preserve this incomplete original-load experiment and prioritize a corrected-loading full cycle.",
+    "requested_steps": 1000,
+    "retained_steps": 299,
+    "stop_record_sha256": "c060ad79f1fd7f35b8f68f2ed21235af460e87f574791f9ca2dfa577641eb492",
+    "wrapper_status": "failed"
+  },
+  "paper": {
+    "doi": "10.1016/j.cma.2024.117485",
+    "local_pdf_sha256": "dbc19c63f3722acd9ea7c3b99e5cdc63731d0bf62f9014b8d9e7fe28a8619a34",
+    "pdf_url": "https://zenodo.org/records/15100769/files/1-s2.0-S0045782524007394-main.pdf?download=1"
+  },
+  "published_parameters_changed": false,
+  "schema": "heart-active-lv-loading-diagnostic-v1",
+  "scipy_package": {
+    "isolated_development_dependency_only": true,
+    "metadata_source": "https://pypi.org/pypi/scipy/1.16.3/json",
+    "version": "1.16.3",
+    "wheel_bytes": 35704729,
+    "wheel_sha256": "d3837938ae715fc0fe3c39c0202de3a8853aff22ca66781ddc2ade7554b7e2cc"
+  },
+  "scope": "Input verification only. Original failed displacement gates retained; corrected native simulation and independent displacement comparison pending.",
+  "status": "input_error_reproduced_corrected_native_accuracy_pending",
+  "upstream_tension_table_default_RK45_reproduced_to_pa": 4.996109055355191e-07
+}

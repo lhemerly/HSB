@@ -13,6 +13,8 @@ from build_svmultiphysics_pinned import ROOT, SVMP_MANIFEST
 from verify_upstream_build_source import verify
 
 MANIFEST=ROOT/'docs/evidence/svmultiphysics-active-lv-reference.json'
+LOADING_REFERENCE=ROOT/'docs/evidence/active-lv-loading-reference.json'
+PUBLISHED_LOADS=ROOT/'examples/svmultiphysics-active-lv/published-loads'
 
 
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -30,7 +32,8 @@ def case_inputs(source):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ['native_build','runtime_baseline','case_input','new_output']:p.add_argument(name,type=Path)
-    p.add_argument('--steps',type=int,choices=[1,200,1000],default=1);a=p.parse_args()
+    p.add_argument('--steps',type=int,choices=[1,200,1000],default=1)
+    p.add_argument('--loading-profile',choices=['upstream','published-ode'],default='upstream');a=p.parse_args()
     dt=.005 if a.steps==200 else .001
     build=a.native_build.resolve();record=json.loads((build/'build.json').read_bytes());assert record['schema']=='heart-svmultiphysics-source-build-v1' and record['status']=='completed'
     assert verify(SVMP_MANIFEST,build/'source')==record['source']==record['source_after_build']
@@ -43,6 +46,14 @@ def main():
     for name,b in inputs:
         for destination in [cwd,original]:
             q=destination/name;q.parent.mkdir(parents=True,exist_ok=True);q.write_bytes(b)
+    expected_inputs=dict(inputs)
+    if a.loading_profile=='published-ode':
+        reference=json.loads(LOADING_REFERENCE.read_bytes())
+        for name in ['LV_stress.dat','pressure.dat']:
+            raw=(PUBLISHED_LOADS/name).read_bytes();entry=reference['loads'][name]
+            assert len(raw)==entry['size'] and hashlib.sha256(raw).hexdigest()==entry['sha256']
+            (cwd/name).write_bytes(raw);expected_inputs[name]=raw
+        shutil.copyfile(LOADING_REFERENCE,out/'loading-reference.json')
     cfg=cwd/'solver.xml';text=cfg.read_text();old='<Number_of_time_steps> 1 </Number_of_time_steps>';assert text.count(old)==1
     cfg.write_text(text.replace(old,f'<Number_of_time_steps> {a.steps} </Number_of_time_steps>'))
     if dt!=.001:
@@ -53,12 +64,15 @@ def main():
     cpu=5400 if a.steps==1000 else 1800 if a.steps>1 else 90
     wall=5700 if a.steps==1000 else 2100 if a.steps>1 else 120
     receipt={'schema':'heart-native-active-lv-run-v1','status':'running','steps':a.steps,'time_step_s':dt,'duration_s':a.steps*dt,'case_manifest_sha256':sha(MANIFEST),'solver_sha256':sha(solver),'native_build_record_sha256':sha(out/'build-record.json'),'runner_sha256':sha(Path(__file__)),'runtime_prefix_asserted':runtime['runtime_prefix_asserted'],'library_directories_asserted':runtime['library_directories_asserted'],'effective_xml_sha256':sha(cfg),'limits':{'cpu_s':cpu,'wall_s':wall,'address_space_bytes':8589934592,'per_file_bytes':134217728},'scope':'published idealized anisotropic active-tension LV with prescribed nonphysiological pressure and Robin support; no electrical/circuit/patient coupling or medical acceptance'}
+    receipt['loading_profile']=a.loading_profile
+    receipt['effective_inputs']=[{'file':name,'sha256':sha(cwd/name)} for name,_ in inputs]
+    if a.loading_profile=='published-ode':receipt['loading_reference_sha256']=sha(out/'loading-reference.json')
     (out/'execution.json').write_text(json.dumps(receipt,indent=2)+'\n');start=time.monotonic()
     try:
         with (out/'solver.log').open('x') as log:r=subprocess.run(['nice','-n','10','prlimit',f'--cpu={cpu}','--as=8589934592','--fsize=134217728','--core=0','--',str(solver),'solver.xml'],cwd=cwd,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=wall)
         receipt.update(exit_code=r.returncode,elapsed_s=time.monotonic()-start,solver_log_sha256=sha(out/'solver.log'));assert r.returncode==0
         case_inputs(original)
-        for name,b in inputs:
+        for name,b in expected_inputs.items():
             if name!='solver.xml':assert (cwd/name).read_bytes()==b
         assert sha(cfg)==receipt['effective_xml_sha256'] and sha(solver)==record['solver_sha256']
         assert verify(SVMP_MANIFEST,build/'source')==record['source']
