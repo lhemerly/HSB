@@ -29,17 +29,17 @@ def copy(source, target):
     target.chmod(0o644)
 
 
-def rust_notices(output):
+def rust_notices(output, source):
     tree = subprocess.check_output(
-        ['cargo', 'tree', '-p', 'hemo-sim', '-p', 'hemo-viewer', '--locked',
-         '--offline', '--edges', 'normal', '--prefix', 'none'], cwd=ROOT, text=True)
+        ['cargo', 'tree', '-p', 'hemo-sim', '-p', 'hemo-viewer', '-p', 'hemo-api', '--locked',
+         '--offline', '--edges', 'normal', '--prefix', 'none'], cwd=source, text=True)
     used = set()
     for line in tree.splitlines():
         match = re.match(r'(\S+) v(\S+)', line)
         if match:
             used.add(match.groups())
     metadata = json.loads(subprocess.check_output(
-        ['cargo', 'metadata', '--locked', '--offline', '--format-version', '1'], cwd=ROOT))
+        ['cargo', 'metadata', '--locked', '--offline', '--format-version', '1'], cwd=source))
     inventory = []
     for package in metadata['packages']:
         if (package['name'], package['version']) not in used or package['source'] is None:
@@ -81,8 +81,23 @@ def main():
     parser.add_argument('--native-dir', type=Path, required=True,
                         help='trusted directory with the recorded 0D/1D binaries and libsvzero_interface.so')
     parser.add_argument('--source-base-commit', required=True)
+    parser.add_argument('--source-root', type=Path, default=ROOT, help='runtime source snapshot; packaging scripts/docs remain those beside this builder')
+    parser.add_argument('--source-verification', type=Path, help='optional independently checked source-file/Git-tree receipt to retain')
+    parser.add_argument('--target-dir', type=Path, help='optional shared Cargo target directory')
     parser.add_argument('--output', type=Path, required=True, help='new package directory; sibling .tar.gz also created')
     args = parser.parse_args()
+    source_root = args.source_root.resolve(strict=True)
+    target_dir = (args.target_dir or source_root / 'target').resolve()
+    build_environment = dict(os.environ, CARGO_TARGET_DIR=str(target_dir))
+    source_record = None
+    if args.source_verification:
+        source_record = json.loads(args.source_verification.read_bytes())
+        if source_record['commit'] != args.source_base_commit:
+            parser.error('source verification commit differs from supplied source base')
+        for file in source_record['files']:
+            relative = Path(file['path'])
+            if relative.is_absolute() or '..' in relative.parts or sha(source_root / relative) != file['sha256']:
+                parser.error('source snapshot differs from verification receipt')
     if platform.system() != 'Linux' or platform.machine() != 'x86_64':
         parser.error('this build profile requires Linux x86-64')
     if not re.fullmatch('[0-9a-f]{40}', args.source_base_commit):
@@ -101,11 +116,11 @@ def main():
     os.umask(0o077)
     output.mkdir(mode=0o700)
     with (output / 'rust-build.log').open('x') as log:
-        subprocess.run(['cargo', 'build', '--release', '-p', 'hemo-sim', '-p', 'hemo-viewer',
-                        '--locked', '--offline'], cwd=ROOT, stdout=log,
+        subprocess.run(['cargo', 'build', '--release', '-p', 'hemo-sim', '-p', 'hemo-viewer', '-p', 'hemo-api',
+                        '--locked', '--offline'], cwd=source_root, stdout=log, env=build_environment,
                        stderr=subprocess.STDOUT, timeout=600, check=True)
-    for name in ['hemo-sim', 'hemo-viewer']:
-        copy(ROOT / 'target/release' / name, output / 'bin' / name)
+    for name in ['hemo-sim', 'hemo-viewer', 'hemo-api']:
+        copy(target_dir / 'release' / name, output / 'bin' / name)
         (output / 'bin' / name).chmod(0o755)
     for name in ['svzerodsolver', 'OneDSolver', 'libsvzero_interface.so']:
         copy(native / name, output / 'bin' / name)
@@ -113,24 +128,32 @@ def main():
     copy(ROOT / 'scripts/preview-launcher.sh', output / 'heart')
     (output / 'heart').chmod(0o755)
     copy(ROOT / 'LICENSE', output / 'LICENSE')
-    copy(ROOT / 'Cargo.lock', output / 'build-inputs/Cargo.lock')
+    copy(source_root / 'Cargo.lock', output / 'build-inputs/Cargo.lock')
+    if source_record is not None:
+        copy(args.source_verification, output / 'build-inputs/application-source.json')
     for name in ['circulation-workbench.md', 'dicom-viewer.md', 'active-lv-benchmark.md',
-                 'svmultiphysics-source-build.md', 'gpu-execution.md', 'linux-preview.md']:
+                 'svmultiphysics-source-build.md', 'gpu-execution.md', 'linux-preview.md',
+                 'api.md', 'workbench.md', 'exam-api.md', 'exam-anatomy-api.md', 'exam-solid-api.md',
+                 'dicom-cine.md', 'label-interface-pressure.md', 'anatomy-solid.md', 'native-solid.md',
+                 'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'openapi.json']:
         copy(ROOT / 'docs' / name, output / 'docs' / name)
-    source = ROOT / 'examples/svmultiphysics-active-lv'
+    source = source_root / 'examples/svmultiphysics-active-lv'
     shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
     for name in ['svZeroDSolver-BSD-3-Clause.txt', 'LICENSE-svOneDSolver.txt',
                  'Eigen-MPL-2.0.txt', 'nlohmann-json-MIT.txt']:
         copy(native / 'licenses' / name, output / 'NOTICES' / name)
-    dependencies = rust_notices(output)
+    dependencies = rust_notices(output, source_root)
     readme = (ROOT / 'docs/linux-preview.md').read_text()
     (output / 'README.txt').write_text(readme)
     binaries = {name: sha(output / 'bin' / name) for name in
-                ['hemo-sim', 'hemo-viewer', 'svzerodsolver', 'OneDSolver', 'libsvzero_interface.so']}
-    record = {'schema': 'heart-local-linux-preview-v1', 'status': 'assembled_unverified',
+                ['hemo-sim', 'hemo-viewer', 'hemo-api', 'svzerodsolver', 'OneDSolver', 'libsvzero_interface.so']}
+    record = {'schema': 'heart-local-linux-preview-v2', 'status': 'assembled_unverified',
               'application_source_base_commit_asserted': args.source_base_commit,
               'builder_sha256': sha(Path(__file__)), 'launcher_sha256': sha(output / 'heart'),
-              'cargo_lock_sha256': sha(ROOT / 'Cargo.lock'), 'binaries_sha256': binaries,
+              'cargo_lock_sha256': sha(source_root / 'Cargo.lock'), 'binaries_sha256': binaries,
+              'source_verification_sha256': sha(args.source_verification) if source_record is not None else None,
+              'source_files_verified_in_receipt': len(source_record['files']) if source_record is not None else 0,
+              'source_files_rechecked_after_build': source_record is not None,
               'host': {'system': platform.system(), 'machine': platform.machine(),
                        'libc': platform.libc_ver()},
               'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),
@@ -143,6 +166,10 @@ def main():
                          'System C/C++ libraries and prlimit remain external dependencies.',
                          'Native 3D binary/runtime are not included; their dependency terms require separate review.',
                          'No GPU execution, patient or medical acceptance.']}
+    if source_record is not None:
+        for file in source_record['files']:
+            if sha(source_root / file['path']) != file['sha256']:
+                raise ValueError('source snapshot changed during build')
     write_json(output / 'release-manifest.json', record)
     files = sorted(p for p in output.rglob('*') if p.is_file())
     (output / 'SHA256SUMS').write_text(''.join(sha(p) + '  ' + str(p.relative_to(output)) + '\n' for p in files))

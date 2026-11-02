@@ -1,6 +1,6 @@
 # Local Linux research preview
 
-This package combines the Rust imaging and simulation tools, native 0D/1D
+This package combines the Rust exam API/workbench, imaging and simulation tools, native 0D/1D
 solvers and the pinned mixed-LV inputs. It needs Linux x86-64, compatible
 system C/C++ libraries and `prlimit` (util-linux). It was assembled on glibc
 2.44; compatibility with older systems is unverified. The installed commands
@@ -20,6 +20,34 @@ synthetic. The circulation workflow runs separate native 0D and 1D examples,
 compares a resistance change and exports cycle, balance and endpoint plots.
 Units and physiological parameters remain unverified. Browser appearance and
 broader platform compatibility remain open.
+
+## Start the exam workbench
+
+The refreshed package includes `hemo-api` and its embedded workbench, cine
+selection and supplied-interface controls. Use private storage outside the
+extracted package and configure an operator-provided bearer token and owner UUID:
+
+```sh
+export HEMO_API_TOKEN=YOUR_PRIVATE_TOKEN_OF_AT_LEAST_32_CHARACTERS
+export HEMO_OWNER_ID=YOUR_OWNER_UUID
+export HEMO_DATA_DIRECTORY=/private/heart-service
+./heart workbench
+```
+
+Open `http://127.0.0.1:3000/workbench` with the default bind address and enter that
+token. `HEMO_BIND_ADDRESS` can select another address. The launcher requires the
+three explicit configuration values; credentials and storage are not bundled.
+For native static-solid jobs, set `HEMO_EXAM_NATIVE_CONFIG` to your external
+runtime JSON and point its `runner` to this package's `bin/hemo-sim`. See
+[the exam API](exam-api.md), [workbench](workbench.md) and
+[native host setup](exam-solid-api.md). Segmentation, matching meshing and model
+assumptions remain explicit inputs. No patient images or models are bundled.
+
+`./heart hemo-api --help`, `--version` and `--print-openapi` work without
+credentials, storage or a listener. The printed contract must match the packaged
+`docs/openapi.json`. `./heart hemo-api` also exposes the existing direct host.
+Server/network and browser acceptance are separate from package metadata,
+launcher and command-line checks; they remain unverified in this restricted host.
 
 For supplied CT/MR series, run `./heart hemo-viewer --help`. The standalone
 Rust commands remain available through `./heart hemo-sim` and
@@ -69,14 +97,15 @@ prior approval; the bundled TetGen source also has separate terms. Do not
 infer distribution permission for those dependencies from svMultiPhysics's
 top-level BSD license. The backend must be obtained and used under its own terms.
 
-GPU execution is unfinished. The PETSc/OpenCL development build and CPU
-startup check are separate from this package's FSILS-based Rust command.
+GPU execution is unfinished. Optional PETSc CPU profiles require the matching
+separately installed native build and recorded libraries. Those binaries/runtime
+are not included, and OpenCL compilation alone does not verify GPU execution.
 This preview has no clinical application acceptance and must not be used for
 diagnosis or treatment.
 
 ## Assemble from the workspace
 
-The development builder rebuilds the two Rust binaries offline and requires the
+The development builder rebuilds all three Rust binaries offline and requires the
 observed 0D/1D binary hashes, their adjacent interface library and notice texts:
 
 ```sh
@@ -89,13 +118,18 @@ python3 scripts/build_linux_preview.py \
 It writes the package directory and a sibling `.tar.gz`; both destinations must
 be new. Assembly does not run or validate a simulation. Verify an extracted copy
 from another directory before describing that package as locally runnable.
+An isolated runtime snapshot can be supplied with `--source-root`; a checked
+file/Git-tree receipt supplied through `--source-verification` is retained and
+its file hashes are checked before and after building. `--target-dir` allows a
+shared Cargo cache outside the immutable source snapshot. Without that receipt,
+the supplied source-base commit remains an assertion.
 
 ```sh
 python3 scripts/verify_linux_preview.py \
   /tmp/new-heart-linux-preview.tar.gz /tmp/new-preview-verification
 ```
 
-The observed local `heart-linux-x86_64-preview-v18.tar.gz` is 13,700,037 bytes,
+The earlier local `heart-linux-x86_64-preview-v18.tar.gz` is 13,700,037 bytes,
 SHA-256 `25555c8a1561aa6a35afad1fbf0366091b55ccdd04e8856e28d368cfe973c014`.
 The [verification record](evidence/linux-preview-verification.json) covers all
 451 packaged files, extraction to a path containing spaces, native six-stage
@@ -104,6 +138,12 @@ circulation, 47 result artifacts, independent cycle/balance checks and all
 changed-checksum rejection and 3D argument forwarding also pass. The argument
 test uses a stub and makes no 3D simulation claim. Browser appearance and
 cross-platform compatibility remain unverified.
+
+That earlier archive predates the exam API/workbench, cine and interface features.
+The updated builder and verifier cover the API-enabled successor; a fresh
+archive identity and scoped verification record are required before claiming
+that successor has passed. Package checks do not establish network/browser,
+patient prediction or medical acceptance.
 
 The [native dependency record](evidence/native-3d-package-dependency-review.json)
 binds the exact retained license files and build flags behind the decision to

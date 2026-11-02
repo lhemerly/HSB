@@ -77,6 +77,9 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [ ] Refresh and verify the [Linux research preview](docs/linux-preview.md)
+  with the current exam API/workbench, cine and supplied-interface features.
+  The earlier v18 archive predates these additions; current source builds include them.
 - [x] Preserve [supplied region interfaces](docs/label-interface-pressure.md)
   through anatomy reports, the workbench and native setup selection. The public
   human case runs a cavity-side 1 Pa unit-load control on 20,640 explicitly tagged

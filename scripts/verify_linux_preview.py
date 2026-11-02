@@ -84,6 +84,25 @@ def check_3d_arguments(package, output, environment):
     return {'passed': True, 'scope': 'Argument forwarding and quoting with a stub; no native 3D simulation.'}
 
 
+def check_workbench_arguments(package, output, environment):
+    """Check package relocation and exact host environment without opening a listener."""
+    stub = output / 'workbench argument check with spaces'
+    (stub / 'bin').mkdir(parents=True)
+    shutil.copyfile(package / 'heart', stub / 'heart')
+    (stub / 'heart').chmod(0o755)
+    executable = stub / 'bin/hemo-api'
+    executable.write_text('#!/bin/sh\nprintf \'%s\\0\' "$HEMO_DATA_DIRECTORY" "$HEMO_OWNER_ID" "$HEMO_BIND_ADDRESS" "$HEMO_EXAM_NATIVE_CONFIG" "$@"\n')
+    executable.chmod(0o755)
+    values = [str(output / 'private exam storage'), '00000000-0000-4000-8000-000000000001',
+              '127.0.0.1:3187', str(output / 'external native config.json')]
+    env = dict(environment, HEMO_API_TOKEN='test-only-credential-aaaaaaaaaaaaaaaa',
+               **dict(zip(['HEMO_DATA_DIRECTORY','HEMO_OWNER_ID','HEMO_BIND_ADDRESS','HEMO_EXAM_NATIVE_CONFIG'], values)))
+    result = subprocess.run([str(stub / 'heart'), 'workbench'], env=env, capture_output=True, timeout=10, check=True)
+    actual = result.stdout.decode().split('\0'); assert actual.pop() == ''
+    assert actual == values
+    return {'passed': True, 'scope': 'Exact workbench host environment/argv forwarding through a relocated launcher; stub only, no listener/browser acceptance.'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
@@ -126,6 +145,7 @@ def main():
     if 'HOME' in os.environ:
         environment['HOME'] = os.environ['HOME']
     arguments = check_3d_arguments(package, output, environment)
+    workbench_arguments = check_workbench_arguments(package, output, environment)
     commands = []
 
     def run(arguments, label, success=True, wall=180):
@@ -139,6 +159,17 @@ def main():
 
     heart = package / 'heart'
     run([heart, '--help'], 'launcher-help')
+    run([heart, 'workbench', '--help'], 'workbench-help')
+    run([heart, 'hemo-api', '--version'], 'api-version')
+    run([heart, 'hemo-api', '--print-openapi'], 'api-openapi')
+    contract = json.loads((output / 'api-openapi.log').read_text())
+    assert contract == json.loads((package / 'docs/openapi.json').read_text())
+    assert '/workbench' in contract['paths'] and '/v1/exams' in contract['paths']
+    assert any('solid-models' in path for path in contract['paths'])
+    run([heart, 'workbench'], 'workbench-missing-config', success=False)
+    run([heart, 'workbench', '--unknown'], 'workbench-unknown-argument', success=False)
+    run([heart, 'hemo-api', '--unknown'], 'api-unknown-argument', success=False)
+    assert not (output / 'data').exists()
     run([heart, 'contract-lv', '--help'], 'contraction-help')
     run([heart, 'contract-lv', output / 'missing-backend'], 'missing-backend', success=False)
     assert not (output / 'missing-backend').exists()
@@ -164,13 +195,15 @@ def main():
     run([heart, 'circulation-demo', suite], 'refuse-existing-suite', success=False)
     assert sha(suite / 'suite.json') == suite_hash
     assert verify_files(package) == file_count
-    record = {'schema': 'heart-local-linux-preview-verification-v1', 'passed': True,
+    record = {'schema': 'heart-local-linux-preview-verification-v2', 'passed': True,
               'archive_bytes': args.archive.stat().st_size, 'archive_sha256': sha(args.archive),
               'files_verified': file_count, 'manifest_sha256': sha(package / 'release-manifest.json'),
               'commands': commands, 'suite_artifacts_verified': len(data['artifacts']),
               'one_d_plotted_values_checked': values, 'synthetic_image_sha256': image_hash,
               'modified_package_checksum_rejected': True, 'external_3d_arguments': arguments,
-              'scope': 'Archive extraction to a path with spaces, all package digests, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No browser appearance, external 3D package execution, portability, redistribution or medical acceptance.'}
+              'workbench_arguments': workbench_arguments, 'packaged_api_contract_matches': True,
+              'server_network_acceptance_verified': False, 'browser_rendering_verified': False,
+              'scope': 'Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No server/network/browser appearance, external 3D package execution, portability, redistribution or medical acceptance.'}
     (output / 'verification.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
     print(json.dumps(record, indent=2))
 

@@ -14,6 +14,32 @@ async fn main() {
     }
 }
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    match arguments.as_slice() {
+        [] => {}
+        [arg] if arg == "--help" || arg == "-h" => {
+            println!(
+                "hemo-api [--help | --version | --print-openapi]\n\nStart without arguments to serve the research API and /workbench.\nRequired environment:\n  HEMO_API_TOKEN        private bearer token (at least 32 characters)\n  HEMO_OWNER_ID         owner UUID\nOptional environment:\n  HEMO_DATA_DIRECTORY   private storage (direct host defaults to data/service)\n  HEMO_BIND_ADDRESS    defaults to 127.0.0.1:3000\n  HEMO_EXAM_NATIVE_CONFIG  trusted native runner/solver configuration\n\nThe metadata commands do not open storage, read credentials or start a listener.\nNative 3D remains separately installed. Research use; no medical acceptance."
+            );
+            return Ok(());
+        }
+        [arg] if arg == "--version" => {
+            println!("hemo-api {}", env!("CARGO_PKG_VERSION"));
+            return Ok(());
+        }
+        [arg] if arg == "--print-openapi" => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&hemo_api::openapi::document(Default::default()))?
+            );
+            return Ok(());
+        }
+        _ => {
+            return Err(
+                std::io::Error::other("use hemo-api --help for supported arguments").into(),
+            );
+        }
+    }
     let token = zeroize::Zeroizing::new(std::env::var("HEMO_API_TOKEN")?);
     let owner = OwnerId::from_uuid(Uuid::parse_str(&std::env::var("HEMO_OWNER_ID")?)?);
     let auth = Arc::new(StaticTokens::new(vec![(token, owner)])?);

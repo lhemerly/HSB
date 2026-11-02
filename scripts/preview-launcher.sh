@@ -8,6 +8,8 @@ HEART local research preview
   ./heart dicom-demo NEW_VIEWER.html
   ./heart circulation-demo NEW_DIRECTORY
   ./heart contract-lv NEW_DIRECTORY [experiment options]
+  ./heart workbench [--help]
+  ./heart hemo-api [--help | --version | --print-openapi]
   ./heart hemo-sim [arguments]
   ./heart hemo-viewer [arguments]
 
@@ -17,13 +19,26 @@ It requires a separately installed pinned native backend, configured with:
   HEART_MPI_PREFIX=/path/to/openmpi
   HEART_VTK_PREFIX=/path/to/vtk
 See README.txt for platform, accuracy and redistribution limits.
+workbench requires HEMO_API_TOKEN, HEMO_OWNER_ID and HEMO_DATA_DIRECTORY.
+Open http://127.0.0.1:3000/workbench with the default bind address.
+HEMO_EXAM_NATIVE_CONFIG optionally enables the separately installed 3D solver.
 EOF
 }
 command=${1:---help}
 if [ "$#" -gt 0 ]; then shift; fi
 case "$command" in
     --help|-h|help) usage ;;
-    hemo-sim|hemo-viewer) exec "$root/bin/$command" "$@" ;;
+    hemo-sim|hemo-viewer|hemo-api) exec "$root/bin/$command" "$@" ;;
+    workbench)
+        if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+            exec "$root/bin/hemo-api" --help
+        fi
+        [ "$#" -eq 0 ] || { usage >&2; exit 2; }
+        : "${HEMO_API_TOKEN:?Set HEMO_API_TOKEN to the private bearer token}"
+        : "${HEMO_OWNER_ID:?Set HEMO_OWNER_ID to the owner UUID}"
+        : "${HEMO_DATA_DIRECTORY:?Set HEMO_DATA_DIRECTORY to private storage outside this package}"
+        exec "$root/bin/hemo-api"
+        ;;
     dicom-demo)
         [ "$#" -eq 1 ] || { usage >&2; exit 2; }
         exec "$root/bin/hemo-viewer" --demo --output "$1"
