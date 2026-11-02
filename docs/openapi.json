@@ -2017,6 +2017,23 @@
           },
           "series_id": {
             "type": "string"
+          },
+          "temporal_position": {
+            "default": null,
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "trigger_time_ms": {
+            "default": null,
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
@@ -2024,7 +2041,9 @@
           "modality",
           "files",
           "matrix",
-          "multi_frame_object"
+          "multi_frame_object",
+          "temporal_position",
+          "trigger_time_ms"
         ],
         "type": "object"
       },

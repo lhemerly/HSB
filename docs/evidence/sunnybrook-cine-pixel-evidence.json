@@ -1,0 +1,21 @@
+{
+  "clinical_validation": false,
+  "content_set_sha256": "7d16bfdf8c1d0aeb45aa9516e71c1b3a6b7cdbff881d8d2c24705a3c011084ca",
+  "dimensions": [
+    256,
+    256,
+    9
+  ],
+  "files": 180,
+  "files_per_group": 9,
+  "groups": 20,
+  "independent_affine_check_pass": true,
+  "independent_pixel_values_equal": true,
+  "mixed_phase_stack_rejected": true,
+  "schema": "heart-sunnybrook-cine-pixel-check-v1",
+  "scope": "public human cine phase discovery and independent DICOM-library pixel/affine agreement; no segmentation, model or clinical validation",
+  "selected_trigger_time_ms": 929.0,
+  "source_case": "SC-N-02",
+  "voxel_count": 589824,
+  "voxel_f32_le_sha256": "c27416c3b6f91dd2766d2266e66c463fad011f55dc9bb9e868e418b1d1e41bfb"
+}

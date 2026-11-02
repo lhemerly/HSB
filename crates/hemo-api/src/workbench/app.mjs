@@ -81,7 +81,7 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
     for (const tab of document.querySelectorAll('[data-step]')) tab.disabled = !state.connected || (tab.dataset.step !== 'scan' && !exam);
     $('upload-form').hidden = Boolean(exam); $('scan-controls').hidden = !exam;
     badge('scan-status',exam?.status,exam ? undefined : 'No study');
-    options($('series'),exam?.series.map(s=>[s.series_id,`${s.modality} · ${s.files} files${s.matrix ? ' · '+s.matrix.join(' × ') : ''}`]) ?? [],exam?.selected_series ?? (exam?.series.length === 1 ? exam.series[0].series_id : undefined));
+    options($('series'),exam?.series.map(s=>[s.series_id,`${s.modality} · ${s.files} files${s.matrix ? ' · '+s.matrix.join(' × ') : ''}${s.temporal_position != null ? ' · temporal '+s.temporal_position : ''}${s.trigger_time_ms != null ? ' · trigger '+s.trigger_time_ms+' ms' : ''}`]) ?? [],exam?.selected_series ?? (exam?.series.length === 1 ? exam.series[0].series_id : undefined));
     $('build-preview').disabled = !exam || state.busy || activeExam(exam); $('show-scan').disabled = !exam?.artifacts.some(a=>a.artifact === 'preview.html');
     $('cancel-preview').hidden = !['preview_processing','cancel_requested'].includes(exam?.status); $('cancel-preview').disabled = state.busy;
     badge('anatomy-status',anatomy?.status,anatomy?.status === 'ready' ? anatomy.review === 'caller_attested' ? 'Caller reviewed' : 'Review needed' : undefined);

@@ -1,5 +1,5 @@
 //! Bounded, local discovery of CT and MR DICOM series in a directory tree.
-use dicom_object::{OpenFileOptions, Tag};
+use dicom_object::{DefaultDicomObject, OpenFileOptions, Tag};
 use hemo_io::Limits;
 use sha2::{Digest, Sha256};
 use std::{
@@ -16,6 +16,81 @@ pub struct Series {
     pub modality: &'static str,
     pub matrix: Option<(u32, u32)>,
     pub files: Vec<PathBuf>,
+    /// Exact classic-image timing attributes; not inferred cardiac phase labels.
+    pub temporal_position: Option<u32>,
+    pub trigger_time_ms: Option<f64>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Timing {
+    position: Option<u32>,
+    trigger_ms: Option<f64>,
+}
+
+fn timing(object: &DefaultDicomObject) -> Result<Timing, Box<dyn std::error::Error>> {
+    let frames = object
+        .element_by_name("NumberOfFrames")
+        .ok()
+        .map(|e| e.to_int::<u32>())
+        .transpose()?
+        .unwrap_or(1);
+    if frames == 0 {
+        return Err("invalid DICOM frame count".into());
+    }
+    if frames > 1 {
+        return Ok(Timing::default());
+    }
+    let position = object
+        .element(Tag(0x0020, 0x0100))
+        .ok()
+        .map(|e| e.to_str())
+        .transpose()?;
+    if position.as_deref().is_some_and(|s| s.trim().len() > 12) {
+        return Err("invalid temporal position length".into());
+    }
+    let position = position.map(|s| s.trim().parse::<i32>()).transpose()?;
+    if position.is_some_and(|n| n <= 0) {
+        return Err("invalid temporal position".into());
+    }
+    let trigger = object
+        .element(Tag(0x0018, 0x1060))
+        .ok()
+        .map(|e| e.to_str())
+        .transpose()?;
+    if trigger.as_deref().is_some_and(|s| s.trim().len() > 16) {
+        return Err("invalid trigger time length".into());
+    }
+    let trigger_ms = trigger
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::parse::<f64>)
+        .transpose()?;
+    if trigger_ms.is_some_and(|n| !n.is_finite()) {
+        return Err("invalid trigger time".into());
+    }
+    Ok(Timing {
+        position: position.map(|n| n as u32),
+        trigger_ms: trigger_ms.map(|n| if n == 0. { 0. } else { n }),
+    })
+}
+
+fn group_code(uid: &str, time: Timing) -> String {
+    if time == Timing::default() {
+        return series_code(uid);
+    }
+    let mut hash = Sha256::new();
+    hash.update(b"heart-dicom-temporal-group-v1\0");
+    hash.update((uid.len() as u64).to_le_bytes());
+    hash.update(uid.as_bytes());
+    hash.update([u8::from(time.position.is_some())]);
+    hash.update(time.position.unwrap_or(0).to_le_bytes());
+    hash.update([u8::from(time.trigger_ms.is_some())]);
+    hash.update(time.trigger_ms.unwrap_or(0.).to_bits().to_le_bytes());
+    hash.finalize()[..8]
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 /// Multi-frame objects are selected individually by the exam service. Exported
@@ -39,7 +114,7 @@ pub fn frame_count(path: &Path, limits: Limits) -> Result<u32, Box<dyn std::erro
     Ok(count)
 }
 
-/// Identifiers are stable for a Series Instance UID, but are still linkable
+/// Untimed identifiers are stable for a Series Instance UID, but remain linkable
 /// metadata and do not constitute de-identification.
 fn series_code(uid: &str) -> String {
     let digest = Sha256::digest(uid.as_bytes());
@@ -51,7 +126,7 @@ fn series_code(uid: &str) -> String {
 
 pub fn has_series_code(bytes: &[u8], expected: &str) -> Result<bool, Box<dyn std::error::Error>> {
     let object = OpenFileOptions::new()
-        .read_until(Tag(0x0020, 0x0010))
+        .read_until(Tag(0x7fe0, 0x0010))
         .from_reader(Cursor::new(bytes))
         .map_err(|_| "could not recheck DICOM series identifier")?;
     let uid = object
@@ -59,7 +134,8 @@ pub fn has_series_code(bytes: &[u8], expected: &str) -> Result<bool, Box<dyn std
         .map_err(|_| "missing DICOM series identifier")?
         .to_str()
         .map_err(|_| "invalid DICOM series identifier")?;
-    Ok(series_code(uid.trim()) == expected)
+    // Legacy UID-only identifiers are not evidence of a selected time point.
+    Ok(series_code(uid.trim()) == expected || group_code(uid.trim(), timing(&object)?) == expected)
 }
 
 pub fn discover(root: &Path, limits: Limits) -> Result<Vec<Series>, Box<dyn std::error::Error>> {
@@ -68,7 +144,7 @@ pub fn discover(root: &Path, limits: Limits) -> Result<Vec<Series>, Box<dyn std:
     }
     let mut pending = vec![root.to_owned()];
     let mut count = 0usize;
-    let mut series: BTreeMap<String, (String, Series)> = BTreeMap::new();
+    let mut series: BTreeMap<String, (String, Timing, Series)> = BTreeMap::new();
     while let Some(directory) = pending.pop() {
         for entry in fs::read_dir(directory)? {
             let entry = entry?;
@@ -128,7 +204,8 @@ pub fn discover(root: &Path, limits: Limits) -> Result<Vec<Series>, Box<dyn std:
             {
                 return Err("invalid DICOM series identifier".into());
             }
-            let code = series_code(uid);
+            let time = timing(&object)?;
+            let code = group_code(uid, time);
             let matrix = object
                 .element_by_name("Columns")
                 .ok()
@@ -142,29 +219,43 @@ pub fn discover(root: &Path, limits: Limits) -> Result<Vec<Series>, Box<dyn std:
             let group = series.entry(code.clone()).or_insert_with(|| {
                 (
                     uid.to_owned(),
+                    time,
                     Series {
                         code,
                         modality,
                         matrix,
                         files: Vec::new(),
+                        temporal_position: time.position,
+                        trigger_time_ms: time.trigger_ms,
                     },
                 )
             });
-            if group.0 != uid {
+            if group.0 != uid || group.1 != time {
                 return Err("series code collision; select files explicitly".into());
             }
-            if group.1.modality != modality {
+            if group.2.modality != modality {
                 return Err("one series contains inconsistent modalities".into());
             }
-            if group.1.matrix != matrix {
-                group.1.matrix = None;
+            if group.2.matrix != matrix {
+                group.2.matrix = None;
             }
-            group.1.files.push(path);
+            group.2.files.push(path);
         }
     }
-    let mut result: Vec<_> = series.into_values().map(|(_, group)| group).collect();
+    let mut result: Vec<_> = series.into_values().map(|(_, _, group)| group).collect();
     for group in &mut result {
         group.files.sort();
     }
+    result.sort_by(|a, b| {
+        a.temporal_position
+            .cmp(&b.temporal_position)
+            .then_with(|| match (a.trigger_time_ms, b.trigger_time_ms) {
+                (Some(a), Some(b)) => a.total_cmp(&b),
+                (None, Some(_)) => std::cmp::Ordering::Less,
+                (Some(_), None) => std::cmp::Ordering::Greater,
+                (None, None) => std::cmp::Ordering::Equal,
+            })
+            .then_with(|| a.code.cmp(&b.code))
+    });
     Ok(result)
 }

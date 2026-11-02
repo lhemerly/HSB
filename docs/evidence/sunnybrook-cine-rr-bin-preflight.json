@@ -1,0 +1,20 @@
+[
+  {
+    "case": "SC-N-02",
+    "images": 180,
+    "classification_matches_reference": 180,
+    "different": 0,
+    "minimum_rr_ms": 967.0,
+    "maximum_rr_ms": 967.0,
+    "algorithm": "floor(TriggerTime * CardiacNumberOfImages / NominalInterval) + 1; half-open cycle bins; source reference order from publisher image/contour indexing"
+  },
+  {
+    "case": "SC-N-03",
+    "images": 400,
+    "classification_matches_reference": 400,
+    "different": 0,
+    "minimum_rr_ms": 1034.0,
+    "maximum_rr_ms": 1111.0,
+    "algorithm": "floor(TriggerTime * CardiacNumberOfImages / NominalInterval) + 1; half-open cycle bins; source reference order from publisher image/contour indexing"
+  }
+]

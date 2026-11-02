@@ -4,8 +4,15 @@ The Rust HTTP host now accepts CT/MR DICOM files, discovers selectable image
 groups, runs an asynchronous volume-preview job and serves owned HTML/NRRD
 artifacts. This delivers the upload and imaging part of the product journey.
 A preview is an intensity volume; a separate [anatomy-import API](exam-anatomy-api.md) now accepts external labelmaps
-and records caller review. Independent anatomical review, patient-derived
-simulation preparation and native simulation jobs remain open.
+and records caller review. The [native static-solid API](exam-solid-api.md) and
+[workbench](workbench.md) implement bounded model/job/result controls; independent
+anatomical review and an accepted complete patient-heart workflow remain open.
+
+[Classic cine time-point selection](dicom-cine.md) now separates supported
+single-frame studies by temporal position/trigger time. A public human MRI
+passes 180-file upload, selection of two of its 20 time points, private
+preview/volume retrieval and deletion. Relative-cycle grouping for variable-RR
+studies remains pending.
 
 The host enables this feature under `HEMO_DATA_DIRECTORY/exams`, separately
 from the scientific dataset and publication outbox. Library users explicitly
@@ -58,8 +65,8 @@ curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
 
 Open the downloaded preview locally. It contains image data and may contain
 identifying anatomy. Direct browser navigation does not supply a bearer header;
-a client must fetch the artifact with authentication. A dedicated web client
-has not been integrated or visually verified.
+a client must fetch the artifact with authentication. The same-origin
+`/workbench` implements that client flow; browser/network acceptance remains open.
 
 ## Bounds and retention
 

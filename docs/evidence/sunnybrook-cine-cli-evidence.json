@@ -1,0 +1,14 @@
+{
+  "schema": "heart-sunnybrook-cine-cli-v1",
+  "native_child_exit_code": 0,
+  "scope": "source-built release CLI list, exact trigger selection and NRRD export for SC-N-02; complete RR-varying SC-N-03 phase export is not supported by exact-time grouping",
+  "runner_sha256": "3856a7ad3269d7ce6932711930f081a827c000c64f361c27e0ce391312e9536e",
+  "case": "SC-N-02",
+  "groups": 20,
+  "files_per_group": 9,
+  "selected_trigger_time_ms": 929,
+  "nrrd_sha256": "7406e1dd7b54f4487f1a8c1e70ee407e866fddd19560ecafbf662957b3510193",
+  "voxel_f32_le_sha256": "c27416c3b6f91dd2766d2266e66c463fad011f55dc9bb9e868e418b1d1e41bfb",
+  "SC_N_03_exact_time_groups": 100,
+  "full_SC_N_03_phase_export_accepted": false
+}

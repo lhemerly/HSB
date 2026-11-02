@@ -20,7 +20,10 @@ measurements. The [exam-to-simulation integration plan](docs/exam-to-simulation-
 maps each step to the existing components and the missing work. The new
 [private exam API](docs/exam-api.md) accepts DICOM files, discovers selectable
 image groups and serves asynchronous 3D intensity previews and NRRD volumes.
-One public MRI passes upload, preview, artifact and deletion checks. The
+Public MRI data passes upload, preview, artifact and deletion checks. The
+[classic cine path](docs/dicom-cine.md) also passes these checks on a human study,
+with 20 selectable time points and independent voxel/affine agreement. Variable
+RR timing still needs an explicit phase-association feature. The
 [anatomy API](docs/exam-anatomy-api.md) also imports aligned labelmaps, serves
 versioned masks/surfaces and records caller review. A local
 [case-preparation command](docs/anatomy-solid.md) connects a supplied matching
@@ -71,6 +74,11 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [x] Add [classic cine time-point selection](docs/dicom-cine.md) to DICOM
+  discovery, the private exam API and workbench. A public human MRI's 180 files
+  form 20 selectable groups; two phase previews, artifact ownership/deletion
+  and independent voxel/affine checks pass. Variable-RR phase association,
+  matched heart-model preparation and browser acceptance remain pending.
 - [x] Run a [public CT-derived atrial geometry control](docs/cemrg-atrial-control.md)
   through the existing native solid runner: 36,214 vertices, 153,052 preserved
   tetrahedra and unchanged independent force/energy checks pass. An explicit
@@ -174,7 +182,7 @@ First-module status:
 
 A checked item means that the described, bounded implementation and focused evidence exist; it does **not** mean that the full specification, general physical accuracy, or clinical use has been validated. Unchecked items identify work that remains open. The REST and MCP hosts are research interfaces, not a clinically validated or production-ready patient-specific system.
 
-- [x] Core SI quantities, vascular geometry and spatial queries, bounded clinical/mesh/DICOM ingestion, and visualization exports. DICOM ingestion is a library capability, not a REST or MCP creation format. See [geometry](docs/geometry.md) and [IO formats](docs/io-formats.md).
+- [x] Core SI quantities, vascular geometry and spatial queries, bounded clinical/mesh/DICOM ingestion, and visualization exports. DICOM exam upload is available through `/v1/exams`; generic twin/MCP creation still uses prepared vascular inputs. See [geometry](docs/geometry.md) and [IO formats](docs/io-formats.md).
 - [x] A standalone [DICOM viewer](docs/dicom-viewer.md) provides offline slice navigation and a sampled, thresholded 3D preview, with frame-only fallback when one file lacks spatial geometry. It is separate from the simulation services and is not a diagnostic viewer.
 - [x] A bounded [mask-to-tetrahedral-volume converter](docs/mask-to-volume-cli.md) links a synthetic DICOM segmentation to the electrical and solid research runners and supports partial blocks on odd-sized grids. Its coarse path fails on the tested real contour mask; the separate external-mesher path admits a larger volume at the geometry layer. Patient-specific simulation and clinical validation remain open.
 - [x] A synthetic [image-to-pressure mechanics workflow](docs/image-pressure-workflow-cli.md) links mask, volume, activation, pressure scenarios and a case identity report. An initial lower-case energy-audit failure was addressed by a [material precision correction](docs/image-pressure-energy-investigation.md); anatomy, real patient data and clinical validation remain open.

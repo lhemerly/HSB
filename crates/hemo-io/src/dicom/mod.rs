@@ -119,6 +119,7 @@ impl DicomSeriesParser for NativeDicomParser {
         let mut total_voxels = 0usize;
         let mut identity: Option<Identity> = None;
         let mut temporal: Option<(Option<u32>, Option<u32>)> = None;
+        let mut classic_trigger: Option<Option<f64>> = None;
         let mut biped_patient_coordinates = true;
         let mut frames = Vec::new();
         for &instance in instances {
@@ -259,6 +260,30 @@ impl DicomSeriesParser for NativeDicomParser {
             };
             if count == 0 || count > 100_000 || frames.len() + count > 100_000 {
                 return Err(Error::ResourceLimit("DICOM frame count"));
+            }
+            if count == 1 {
+                let value = if elements.contains_key(&(0x0018, 0x1060)) {
+                    let text = text(&elements, (0x0018, 0x1060))?;
+                    if text.len() > 16 {
+                        return Err(malformed());
+                    }
+                    if text.is_empty() {
+                        None
+                    } else {
+                        Some(number(text)?)
+                    }
+                } else {
+                    None
+                };
+                if let Some(expected) = classic_trigger {
+                    if expected != value {
+                        return Err(Error::InvalidInput(
+                            "inconsistent DICOM trigger time; select one time point",
+                        ));
+                    }
+                } else {
+                    classic_trigger = Some(value);
+                }
             }
             let plane = product(rows, columns, limits.voxels)?;
             let voxels = product(plane, count, limits.voxels)?;

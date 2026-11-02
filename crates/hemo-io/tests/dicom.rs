@@ -813,6 +813,55 @@ fn classic_temporal_position_must_be_consistent_when_present() {
 }
 
 #[test]
+fn classic_trigger_time_prevents_cross_phase_slice_stacks() {
+    for encoding in [
+        Encoding::ExplicitLittle,
+        Encoding::ExplicitBig,
+        Encoding::Implicit,
+    ] {
+        let file = |z, trigger: Option<&str>| {
+            let mut e = dataset(z, encoding);
+            if let Some(value) = trigger {
+                put(&mut e, (0x0018, 0x1060), "DS", value, encoding);
+            }
+            part10(e, encoding)
+        };
+        let a = file(0., Some("40"));
+        let same = file(1.5, Some("4e1"));
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&same, &a], Limits::default())
+                .is_ok()
+        );
+        for b in [
+            file(1.5, Some("80")),
+            file(1.5, None),
+            file(1.5, Some("NaN")),
+        ] {
+            assert!(
+                NativeDicomParser
+                    .parse_series(&[&a, &b], Limits::default())
+                    .is_err()
+            );
+        }
+        let zero = file(0., Some("0"));
+        let negative_zero = file(1.5, Some("-0"));
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&zero, &negative_zero], Limits::default())
+                .is_ok()
+        );
+        let empty = file(0., Some(""));
+        let missing = file(1.5, None);
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&empty, &missing], Limits::default())
+                .is_ok()
+        );
+    }
+}
+
+#[test]
 fn enhanced_temporal_position_must_be_consistent_when_present() {
     for encoding in [
         Encoding::ExplicitLittle,

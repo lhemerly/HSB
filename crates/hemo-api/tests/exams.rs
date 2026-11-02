@@ -1,5 +1,7 @@
 #[path = "exams/anatomy.rs"]
 mod anatomy;
+#[path = "exams/cine.rs"]
+mod cine;
 mod contract;
 #[path = "exams/solid.rs"]
 mod solid;

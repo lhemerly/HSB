@@ -34,7 +34,7 @@ function documentFixture(){
 }
 test('actual UI handlers connect, escape study references, review anatomy and submit an inward pressure setup',async()=>{
  const doc=documentFixture(),$=id=>doc.getElementById(id),requests=[];
- const exam={exam_id:A,source:{kind:'synthetic',reference:'<img src=x onerror=PRIVATE-CANARY>'},input_files:24,input_bytes:1000,status:'preview_ready',selected_series:'series-one',series:[{series_id:'series-one',modality:'MR',files:24,matrix:[32,32]}],artifacts:[],solid_models:[],anatomy:{anatomy_id:B,status:'ready',review:'pending',artifacts:[],summary:{selected_voxels:1,surface_vertices:14,closed_surface:true}}};
+ const exam={exam_id:A,source:{kind:'synthetic',reference:'<img src=x onerror=PRIVATE-CANARY>'},input_files:24,input_bytes:1000,status:'preview_ready',selected_series:'series-one',series:[{series_id:'series-one',modality:'MR',files:24,matrix:[32,32],temporal_position:1,trigger_time_ms:0}],artifacts:[],solid_models:[],anatomy:{anatomy_id:B,status:'ready',review:'pending',artifacts:[],summary:{selected_voxels:1,surface_vertices:14,closed_surface:true}}};
  const response=x=>new Response(JSON.stringify(x));
  const fetch=async(path,init)=>{requests.push({path,init});
   if(path==='/v1/exam-policy')return response({version:'private-exams-v3',disclosure:'Owned test policy.'});
@@ -51,6 +51,7 @@ test('actual UI handlers connect, escape study references, review anatomy and su
   const ui=mount(doc,{fetch,confirm:()=>false});assert.equal($('workspace').disabled,true);
   $('access-token').value='test-only-credential-aaaaaaaaaaaaaaaa';await $('connect-form').emit('submit');assert.equal($('access-token').value,'');assert.equal($('workspace').disabled,false);
   const item=$('study-list').children[0];assert.equal(item.children[0].textContent,exam.source.reference);await item.emit('click');assert.equal($('study-title').textContent,exam.source.reference);
+  assert.match($('series').children.map(x=>x.textContent).join(' '),/temporal 1.*trigger 0 ms/);
   assert.equal($('prepare-model').disabled,true);assert.equal($('review-form').hidden,false);
   $('geometry-checked').checked=$('label-checked').checked=$('review-limitations').checked=true;await $('review-form').emit('submit');assert.equal($('review-form').hidden,true);assert.equal($('prepare-model').disabled,false);
   $('policy-ack').checked=$('model-ack').checked=true;$('volume-mesh').files=[new File(['fixture'],'fixture.vtu')];

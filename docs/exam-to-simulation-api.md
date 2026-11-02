@@ -97,6 +97,13 @@ measurement/outcome validation beyond a successful research workflow.
 
 ## Public-data acceptance case
 
+The [Sunnybrook human cine check](dicom-cine.md) now passes full 180-file upload,
+selection among 20 exact-time groups, independent pixels/affine, private results
+and deletion for SC-N-02. Matched expert contours are also retrieved. SC-N-03
+provides fully contained expert LV contours but has variable RR intervals;
+relative-cycle phase association remains a specific missing step before its
+anatomy/model integration. Neither case yet completes the patient-heart journey.
+
 As of 2026-11-02, the actual workbench client/API/native protocol passes on a
 synthetic 15-vertex, 24-tetrahedron anatomy, including independent discrete force
 and energy checks. It does not establish a successful image-derived cardiac case.

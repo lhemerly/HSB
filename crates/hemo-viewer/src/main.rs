@@ -105,18 +105,26 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if series.is_empty() {
             return Err("no CT or MR DICOM series found".into());
         }
-        println!("CODE              MODALITY  FILES  MATRIX");
+        println!("CODE              MODALITY  FILES  MATRIX  TEMPORAL  TRIGGER_MS");
         for group in series {
             let matrix = group
                 .matrix
                 .map(|(w, h)| format!("{w}x{h}"))
                 .unwrap_or_else(|| "unknown or varying".to_owned());
             println!(
-                "{}  {:8}  {:5}  {}",
+                "{}  {:8}  {:5}  {}  {}  {}",
                 group.code,
                 group.modality,
                 group.files.len(),
-                matrix
+                matrix,
+                group
+                    .temporal_position
+                    .map(|n| n.to_string())
+                    .unwrap_or_else(|| "-".into()),
+                group
+                    .trigger_time_ms
+                    .map(|n| n.to_string())
+                    .unwrap_or_else(|| "-".into())
             );
         }
         return Ok(());

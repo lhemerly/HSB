@@ -130,6 +130,10 @@ pub struct Series {
     pub files: usize,
     pub matrix: Option<[u32; 2]>,
     pub multi_frame_object: bool,
+    #[serde(default)]
+    pub temporal_position: Option<u32>,
+    #[serde(default)]
+    pub trigger_time_ms: Option<f64>,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -551,6 +555,8 @@ impl ExamStore {
                             files: 1,
                             matrix: group.matrix.map(|(x, y)| [x, y]),
                             multi_frame_object: true,
+                            temporal_position: None,
+                            trigger_time_ms: None,
                         });
                     } else {
                         single.push(index);
@@ -568,6 +574,8 @@ impl ExamStore {
                         files: single.len(),
                         matrix: group.matrix.map(|(x, y)| [x, y]),
                         multi_frame_object: false,
+                        temporal_position: group.temporal_position,
+                        trigger_time_ms: group.trigger_time_ms,
                     });
                 }
             }
@@ -576,7 +584,17 @@ impl ExamStore {
                     "upload must contain supported CT/MR images in at most128 groups",
                 ));
             }
-            series.sort_by(|a, b| a.series_id.cmp(&b.series_id));
+            series.sort_by(|a, b| {
+                a.temporal_position
+                    .cmp(&b.temporal_position)
+                    .then_with(|| match (a.trigger_time_ms, b.trigger_time_ms) {
+                        (Some(a), Some(b)) => a.total_cmp(&b),
+                        (None, Some(_)) => std::cmp::Ordering::Less,
+                        (Some(_), None) => std::cmp::Ordering::Greater,
+                        (None, None) => std::cmp::Ordering::Equal,
+                    })
+                    .then_with(|| a.series_id.cmp(&b.series_id))
+            });
             let exam = Exam {
                 exam_id: id,
                 retention_policy_version: POLICY_VERSION.into(),
