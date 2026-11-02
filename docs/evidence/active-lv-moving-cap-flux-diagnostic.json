@@ -1,0 +1,189 @@
+{
+  "absolute_directional_derivative_limit_m3_s": 1e-10,
+  "cap_flux_l2_over_closed_flux_l2": 0.8187980682059965,
+  "directional_difference_epsilon_s": 1e-06,
+  "geometric_identity_passed": true,
+  "max_abs_omitted_cap_flux_m3_s": 0.0008695881413805979,
+  "maximum_directional_derivative_difference_m3_s": 2.5665556716036354e-13,
+  "native_execution_sha256": "25205ef7a67f761e3a0d8d6f462460cdf6f8ca767c68b6253e10cafc8e604b86",
+  "pressure_volume_audit": {
+    "csv_sha256": "4cb73f8cb5dd48b2578317c0561a344f5ae114b3da1797297cbe9345239cf2ce",
+    "curve_sha256": "a74a15cef764505ab2a332ab02ad7e8d8183e41d2761579a0bc2dfd6b81e7340",
+    "data_sha256": "d5d5e03d1a20726493d2da1f4099f615eed69feef372cd171c87fcc2e5240d83",
+    "frames_checked": 20,
+    "initial_cavity_volume_m3": 0.00016751756256002358,
+    "largest_independent_volume_difference_m3": 4.336808689942018e-19,
+    "maximum_sampled_volume_m3": 0.00017014941043737175,
+    "minimum_sampled_volume_m3": 8.500454716520612e-05,
+    "passed": true,
+    "report_execution_sha256": "ad540c81f10c33f20f1c61d5f10c137c4a1799ef0bed9ee271ce67ac4d283336",
+    "samples_checked": 21,
+    "schema": "heart-active-lv-pressure-volume-audit-v1",
+    "scope": "All 20 retained native displacements and 21 cavity/pressure export and plotted values checked. Explicit moving-centroid fan cap; no independent physical volume, full-cycle accuracy or medical acceptance."
+  },
+  "report_execution_sha256": "ad540c81f10c33f20f1c61d5f10c137c4a1799ef0bed9ee271ce67ac4d283336",
+  "samples": [
+    {
+      "closed_surface_flux_m3_s": 2.9774530689848874e-05,
+      "endocardial_wall_flux_m3_s": 1.541637179802271e-05,
+      "native_sha256": "b0399e796931856120094a19bbcfa9dbc595c2324026f5bdc03655bea5f265fd",
+      "time_s": 0.05,
+      "virtual_cap_flux_m3_s": 1.4358158891826161e-05,
+      "volume_directional_derivative_m3_s": 2.9774530565141073e-05
+    },
+    {
+      "closed_surface_flux_m3_s": 9.015801236892702e-06,
+      "endocardial_wall_flux_m3_s": 4.6847102082398806e-06,
+      "native_sha256": "a779206c72cc1469e23cede1083f390d953292057226b96c719471ae4062b766",
+      "time_s": 0.1,
+      "virtual_cap_flux_m3_s": 4.331091028652822e-06,
+      "volume_directional_derivative_m3_s": 9.015801329787486e-06
+    },
+    {
+      "closed_surface_flux_m3_s": 2.772414668987465e-06,
+      "endocardial_wall_flux_m3_s": 1.4093613885133262e-06,
+      "native_sha256": "2876b7da38745fb6017556ee18cc895b8caec945386faf9582e11829d294d8fa",
+      "time_s": 0.15,
+      "virtual_cap_flux_m3_s": 1.3630532804741386e-06,
+      "volume_directional_derivative_m3_s": 2.772414920250779e-06
+    },
+    {
+      "closed_surface_flux_m3_s": -0.0012659289335354537,
+      "endocardial_wall_flux_m3_s": -0.0003963407921548557,
+      "native_sha256": "372e3ae262a271c9095078f5ba3f0102bec3ab7012a9ce936206435a7857818c",
+      "time_s": 0.2,
+      "virtual_cap_flux_m3_s": -0.0008695881413805979,
+      "volume_directional_derivative_m3_s": -0.0012659289334984508
+    },
+    {
+      "closed_surface_flux_m3_s": -0.0002506563707903022,
+      "endocardial_wall_flux_m3_s": 0.00010954874854598258,
+      "native_sha256": "12bff283b682992b0510408e0f4e3f295b5bd7835008e022904b5482e81be7d2",
+      "time_s": 0.25,
+      "virtual_cap_flux_m3_s": -0.0003602051193362848,
+      "volume_directional_derivative_m3_s": -0.0002506563707611073
+    },
+    {
+      "closed_surface_flux_m3_s": -7.831247316362396e-05,
+      "endocardial_wall_flux_m3_s": 4.5142375178563885e-05,
+      "native_sha256": "2cb15640972970742cc6df9dbc6f30cb47441f5ab9bd2ca34be57439eefdcd2d",
+      "time_s": 0.3,
+      "virtual_cap_flux_m3_s": -0.00012345484834218784,
+      "volume_directional_derivative_m3_s": -7.831247323254568e-05
+    },
+    {
+      "closed_surface_flux_m3_s": -4.746426235924946e-05,
+      "endocardial_wall_flux_m3_s": 6.518805620707202e-06,
+      "native_sha256": "c81587df1dc6379618f04ad5460aaefa91f102446969fb41e7a7b48c5e909447",
+      "time_s": 0.35000000000000003,
+      "virtual_cap_flux_m3_s": -5.398306797995667e-05,
+      "volume_directional_derivative_m3_s": -4.74642623381899e-05
+    },
+    {
+      "closed_surface_flux_m3_s": -3.213254118697779e-05,
+      "endocardial_wall_flux_m3_s": -5.7936381982791174e-06,
+      "native_sha256": "873873f596bf73371c909f8711697fc3ecd0cc1e6e15c6911fa7cc74f5c9f609",
+      "time_s": 0.4,
+      "virtual_cap_flux_m3_s": -2.6338902988698674e-05,
+      "volume_directional_derivative_m3_s": -3.213254117537083e-05
+    },
+    {
+      "closed_surface_flux_m3_s": -2.2780648281646222e-05,
+      "endocardial_wall_flux_m3_s": -8.741128605585118e-06,
+      "native_sha256": "ccb67b15e1311d1dd9156a03ddda80bf39ca99ffe39c06b891c1821681ceaf41",
+      "time_s": 0.45,
+      "virtual_cap_flux_m3_s": -1.4039519676061104e-05,
+      "volume_directional_derivative_m3_s": -2.2780648298737632e-05
+    },
+    {
+      "closed_surface_flux_m3_s": 0.00026047859133747364,
+      "endocardial_wall_flux_m3_s": -0.00037107862772734694,
+      "native_sha256": "2a9260d591ea4d0b11692281d4acbf3e5447522748d5e6661b573192b44857b6",
+      "time_s": 0.5,
+      "virtual_cap_flux_m3_s": 0.0006315572190648206,
+      "volume_directional_derivative_m3_s": 0.0002604785914888416
+    },
+    {
+      "closed_surface_flux_m3_s": 0.00040172760057492947,
+      "endocardial_wall_flux_m3_s": 6.400242413884117e-05,
+      "native_sha256": "294a0fa5b69b99dfca5db6b58bec3f2e364326ab0bdc37bbf9e49a43d598e33e",
+      "time_s": 0.55,
+      "virtual_cap_flux_m3_s": 0.00033772517643608827,
+      "volume_directional_derivative_m3_s": 0.0004017276007632479
+    },
+    {
+      "closed_surface_flux_m3_s": 0.0004944337186979684,
+      "endocardial_wall_flux_m3_s": 0.00023594729368070817,
+      "native_sha256": "d3baa4c81adb0945b99309963f96f3c149935d6301f6a6e07da89c58dee3f5c3",
+      "time_s": 0.6,
+      "virtual_cap_flux_m3_s": 0.00025848642501726026,
+      "volume_directional_derivative_m3_s": 0.0004944337187394975
+    },
+    {
+      "closed_surface_flux_m3_s": 0.00028187492312084267,
+      "endocardial_wall_flux_m3_s": 0.00015246412568895365,
+      "native_sha256": "bef0fff028ba11ae1d62614d29a1c1c5aad4b4da7c66bf376070ae31f5e4672f",
+      "time_s": 0.65,
+      "virtual_cap_flux_m3_s": 0.000129410797431889,
+      "volume_directional_derivative_m3_s": 0.0002818749229659785
+    },
+    {
+      "closed_surface_flux_m3_s": 0.00010626506982448831,
+      "endocardial_wall_flux_m3_s": 5.9354720856254104e-05,
+      "native_sha256": "b493c0a9f86558bf6411e2db411f740718bc31d6c28c115b140ea2ed116fa8dd",
+      "time_s": 0.7000000000000001,
+      "virtual_cap_flux_m3_s": 4.6910348968234216e-05,
+      "volume_directional_derivative_m3_s": 0.00010626506974169801
+    },
+    {
+      "closed_surface_flux_m3_s": 5.020771753426486e-05,
+      "endocardial_wall_flux_m3_s": 2.815714498127414e-05,
+      "native_sha256": "20d2c6b1047775911e42803fd70337712e986d6cda17f45813406227e758a583",
+      "time_s": 0.75,
+      "virtual_cap_flux_m3_s": 2.2050572552990723e-05,
+      "volume_directional_derivative_m3_s": 5.020771760854987e-05
+    },
+    {
+      "closed_surface_flux_m3_s": 2.495557623696305e-05,
+      "endocardial_wall_flux_m3_s": 1.4154367626659839e-05,
+      "native_sha256": "e31aff9500773db7d8afa119a9c58a84d0e7a92f2e0c8e285bb09478af5b4ac4",
+      "time_s": 0.8,
+      "virtual_cap_flux_m3_s": 1.0801208610303211e-05,
+      "volume_directional_derivative_m3_s": 2.4955576139102688e-05
+    },
+    {
+      "closed_surface_flux_m3_s": 1.309440546902352e-05,
+      "endocardial_wall_flux_m3_s": 7.570714709848136e-06,
+      "native_sha256": "67c2c2299114e5209ae073f1cad0efd3b98ce5230b2f43ebb92eeaad98e932b9",
+      "time_s": 0.85,
+      "virtual_cap_flux_m3_s": 5.5236907591753835e-06,
+      "volume_directional_derivative_m3_s": 1.3094405212367953e-05
+    },
+    {
+      "closed_surface_flux_m3_s": 6.95712659363892e-06,
+      "endocardial_wall_flux_m3_s": 3.97863994009769e-06,
+      "native_sha256": "5c5cc56326851ecb5a76c3b143c99691d23225f6ba1df0fd64ca89134031f06d",
+      "time_s": 0.9,
+      "virtual_cap_flux_m3_s": 2.97848665354123e-06,
+      "volume_directional_derivative_m3_s": 6.957126647238847e-06
+    },
+    {
+      "closed_surface_flux_m3_s": 2.1518755495373575e-06,
+      "endocardial_wall_flux_m3_s": 1.3981954841450728e-06,
+      "native_sha256": "f8d7c1290139eba1231e70bb043dbdd0d081436ef8b29637d6b4f43888eaa4b5",
+      "time_s": 0.9500000000000001,
+      "virtual_cap_flux_m3_s": 7.536800653922845e-07,
+      "volume_directional_derivative_m3_s": 2.1518755879837773e-06
+    },
+    {
+      "closed_surface_flux_m3_s": 3.610680246697981e-07,
+      "endocardial_wall_flux_m3_s": 4.999600463807885e-07,
+      "native_sha256": "fa4a597b3af6ab048b4531251d6c6c1d769085970c522a4ea360fcfae752b1cf",
+      "time_s": 1.0,
+      "virtual_cap_flux_m3_s": -1.3889202171099042e-07,
+      "volume_directional_derivative_m3_s": 3.610680412427167e-07
+    }
+  ],
+  "schema": "heart-active-lv-moving-cap-flux-diagnostic-v1",
+  "scope": "Twenty actual native frames; geometric directional derivative for the declared moving-centroid fan closure. Wall flux alone omits moving-cap storage. No temporal conservation, active circulation coupling, anatomical valve-plane or physical/medical acceptance."
+}

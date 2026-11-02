@@ -106,8 +106,22 @@ The original inputs and failed full-cycle comparison remain unchanged.
 in Rust before applying any amplitude scales. The default remains `upstream`
 for the original regression. The selected profile and loading-reference hash
 are retained in the execution record. Input preparation and every scaled row
-are checked; a corrected-loading native full-cycle experiment is in progress.
-At the previously failing 0.2 s diagnostic time, the [corrected-input run](evidence/active-lv-corrected-partial-diagnostic.json) reduces probe errors from 6.88/4.37 mm to 1.07/0.38 mm. One probe still fails 0.5 mm, so full-cycle accuracy remains unaccepted. Both the 5 ms cycle and a corrected 1 ms cycle are in progress. The eight-group comparison and its original limits are unchanged.
+are checked. The corrected 5 ms full cycle completed in 1,369 s. All 200
+native time/finite-field/positive-geometry checks pass, all final printed
+residuals meet 1e-9 and no native warnings occur. Minimum reconstructed P1
+Jacobian is 0.562653. The [complete comparison](evidence/active-lv-corrected-coarse-comparison.json)
+**still fails**: relative trace errors are 6.02%/8.25% and maximum differences
+are 3.21/3.39 mm, both peaking at 0.60 s during relaxation. The loading correction
+helps early contraction but does not resolve the complete dynamic discrepancy.
+The original eight-group comparison and its limits are unchanged.
+
+At the previously failing 0.2 s diagnostic time, the corrected 5 ms run reduces
+probe errors from 6.88/4.37 mm to 1.07/0.38 mm. The corrected 1 ms run reaches
+[0.543/0.201 mm at that time](evidence/active-lv-corrected-fine-partial-diagnostic.json);
+p0 still exceeds 0.5 mm. That finer run is continuing as a diagnostic through 0.65 s, then will stop
+using the native stop mechanism: its known p0 failure already rules out an
+all-gates pass. No full-cycle or temporal-refinement acceptance is claimed. Its partial result cannot establish
+accuracy over relaxation or the rest of the cycle.
 
 The reproducible development preparation requires NumPy, SciPy 1.16.3 and the
 three exact upstream source files named and hash-checked by the script:
@@ -182,6 +196,24 @@ This verifies report arithmetic, not independent physical volume accuracy.
 Node checks frame/play/rotation/zoom and pressure–volume exports; browser visual
 appearance is unverified. No stroke volume, ejection fraction, pump work,
 circulation-driven cycle or medical acceptance is inferred from this path.
+
+## Moving-base coupling requirement
+
+The [corrected-run cavity-flux diagnostic](evidence/active-lv-moving-cap-flux-diagnostic.json)
+checks all twenty displayed native velocity/displacement states against the
+geometric directional derivative of the declared cavity volume. Endocardial
+wall flux plus moving-cap flux matches that derivative within 2.8e-13 m³/s.
+The virtual-cap flux has an L2 norm about 80% of the closed-surface flux norm;
+it cannot be omitted from this closure's storage accounting. This is a
+geometric identity, not time-integrated conservation or a clinically reviewed
+valve-plane definition. The fixed-base passive filling interface cannot be
+assumed to provide a complete active moving-base exchange contract. Active
+circulation coupling must define relative port flow, basal motion and storage
+consistently and test their balance before acceptance.
+
+The corrected full-cycle [pressure–volume report audit](evidence/active-lv-corrected-pressure-volume-audit.json)
+also passes all twenty frames and 21 CSV/JSON/SVG samples. This accepts output
+arithmetic while the trajectory comparison remains failed.
 
 ## Reproduce the development run
 

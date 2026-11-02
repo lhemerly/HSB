@@ -25,11 +25,11 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 Delivery checklist:
 
 - [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
-- [ ] Accept independent contraction accuracy: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. Corrected tables are available through an explicit Rust profile; native accuracy/refinement remain under assessment.
+- [ ] Accept independent contraction accuracy: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic continues through 0.65 s; its known p0 failure already rules out an all-gates pass. Full-cycle/refinement acceptance remains open.
 
 - [x] Add cavity volume, a pressure–volume plot and JSON/CSV export to the [active-LV report](docs/active-lv-benchmark.md#pressurevolume-output). Analytical geometry controls and independent checks of all twenty native frames/21 export and plotted samples pass. The moving basal-cap assumption is explicit; independent physical volume accuracy remains open.
 
-- [x] Reproduce the upstream active-tension input error and verify corrected published-equation loads against two established integrators and a separate author implementation. Preserve original inputs and expose `--loading-profile published-ode`; corrected native dynamics remain under assessment.
+- [x] Reproduce the upstream active-tension input error and verify corrected published-equation loads against two established integrators and a separate author implementation. Preserve original inputs and expose `--loading-profile published-ode`; the corrected coarse trajectory comparison still fails.
 
 - [x] Run established native 0D and 1D solvers through Rust, retain inputs/logs/receipts, and compare parameter changes.
 - [x] Deliver one-command synthetic circulation experiments with an offline result index and 1D endpoint plots.

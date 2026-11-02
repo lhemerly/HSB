@@ -1,0 +1,34 @@
+{
+  "schema": "heart-active-lv-fine-corrected-partial-v1",
+  "scope": "one pre-existing diagnostic time only; no full-cycle or refinement acceptance",
+  "time_s": 0.2,
+  "native_file_sha256": "76fdb395c25eb63085be98691edbc97a3b6c0adfbc0ffb2a051582cdd267221f",
+  "probes": {
+    "p0": {
+      "native_displacement_m": [
+        -0.009435851934864818,
+        0.0009901643950680212,
+        0.003086303605951407
+      ],
+      "median_m": [
+        -0.008957938989476992,
+        0.0011092777379136855,
+        0.0033153763692814853
+      ],
+      "error_norm_m": 0.0005431971122095677
+    },
+    "p1": {
+      "native_displacement_m": [
+        -0.0069524970008256436,
+        -0.0004307608687970765,
+        0.0009598113758754026
+      ],
+      "median_m": [
+        -0.007079908338963707,
+        -0.0005239442722252382,
+        0.0008360275154808122
+      ],
+      "error_norm_m": 0.00020059720799346875
+    }
+  }
+}
