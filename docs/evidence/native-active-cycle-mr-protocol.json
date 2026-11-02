@@ -1,0 +1,37 @@
+{
+  "schema": "heart-image-derived-prescribed-cycle-protocol-v1",
+  "scope": "Complete 1 s prescribed contraction and relaxation on the retained public human MRI mesh through owned API/native/restart; numerical integration control, no patient prediction",
+  "source_case": "Sunnybrook SC-N-03, phase 20 with explicit nominal-cycle phase association",
+  "source_dicom_content_set_sha256": "bc73a22da146a0ad572e7d4b425f979333ff3b3939abac494a9c3708a470f392",
+  "source_wall_blood_labelmap_sha256": "5c8b40c856be29c968d0c756891f1580683b4f28a1ce7228e10d40263ac37426",
+  "source_mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "vertices": 33349,
+  "tetrahedra": 117008,
+  "setup": "examples/native-solid/mr-myocardium-active-cycle-setup.json",
+  "setup_sha256": "039920942e94dbca2233569000b0f0c86da43c3397feb7d87aefcefbc2661057",
+  "time_step_seconds": 0.01,
+  "number_of_steps": 100,
+  "output_interval_steps": 2,
+  "cycle_period_seconds": 1,
+  "peak_second_piola_stress_pa": 1000,
+  "pressure_pa": 1000,
+  "pressure_ramp_seconds": 0.1,
+  "operator_native_time_budget": {
+    "cpu_seconds": 7200,
+    "wall_seconds": 7500
+  },
+  "gates": {
+    "all_steps_nonlinear_converged": true,
+    "all_saved_results_finite_and_positive_jacobian": true,
+    "exact_pressure_interface_and_source_fiber_binding": true,
+    "all_step_independent_force_inertia_reaction_and_kinematics": "native-active-balance-protocol.json unchanged gates; reconstruct odd states from stride-two outputs",
+    "all_owned_artifact_sizes_and_hashes_after_restart": true,
+    "foreign_owner_not_found": true
+  },
+  "limitations": [
+    "Prescribed waveform, uniform laboratory fibers, material, density, stress-free reference, pressure and artificial cap support are numerical assumptions, not patient-specific physiological identification.",
+    "Contraction and relaxation refer to the prescribed stress cycle; pressure stays at its ramped plateau and no fluid/circulation or valve response is modeled.",
+    "This protocol does not establish anatomical temporal/spatial convergence, matched measured motion or clinical prediction."
+  ],
+  "nonlinear_relative_tolerance": 1e-08
+}

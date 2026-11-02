@@ -82,6 +82,31 @@ fn result_schedule(case: &[u8]) -> Result<Vec<String>> {
 mod frame_tests {
     use super::*;
     #[test]
+    fn operator_time_budget_is_positive_and_strict() {
+        for (cpu, wall, valid) in [
+            (0, 0, false),
+            (10, 9, false),
+            (10, 10, true),
+            (7200, 7500, true),
+        ] {
+            assert_eq!(
+                AnatomyTimeBudget {
+                    cpu_seconds: cpu,
+                    wall_seconds: wall
+                }
+                .valid(),
+                valid
+            );
+        }
+        assert!(
+            serde_json::from_value::<AnatomyTimeBudget>(
+                serde_json::json!({"cpu_seconds":10,"wall_seconds":20,"unexpected":true})
+            )
+            .is_err()
+        );
+        assert!(serde_json::from_value::<RunInput>(serde_json::json!({"linear_backend":"petsc-gamg","resource_profile":"anatomy","acknowledge_research_only":true,"cpu_seconds":7200})).is_err());
+    }
+    #[test]
     fn frame_names_and_schedules_have_one_canonical_path() {
         assert!(native_result_name("native/1-procs/result_004.vtu"));
         for name in [
@@ -119,6 +144,20 @@ pub struct NativeRuntimeConfig {
     pub runtime_prefix: PathBuf,
     pub library_directories: Vec<PathBuf>,
     pub build_record: PathBuf,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub anatomy_time_budget: Option<AnatomyTimeBudget>,
+}
+/// Trusted operator configuration; never a request field.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AnatomyTimeBudget {
+    pub cpu_seconds: u32,
+    pub wall_seconds: u32,
+}
+impl AnatomyTimeBudget {
+    fn valid(&self) -> bool {
+        self.cpu_seconds > 0 && self.wall_seconds >= self.cpu_seconds
+    }
 }
 #[derive(Clone)]
 pub struct NativeRuntime {
@@ -168,6 +207,15 @@ impl NativeRuntime {
         Self::new(serde_json::from_slice(&read(path.as_ref(), 65_536)?)?)
     }
     pub fn new(mut config: NativeRuntimeConfig) -> Result<Self> {
+        if config
+            .anatomy_time_budget
+            .as_ref()
+            .is_some_and(|b| !b.valid())
+        {
+            return Err(Error::Invalid(
+                "positive anatomy time budget with wall >= CPU required",
+            ));
+        }
         if !cfg!(target_os = "linux")
             || config.library_directories.is_empty()
             || config.library_directories.len() > 16
@@ -919,10 +967,24 @@ impl SolidJob {
                 args.push("--library-dir".into());
                 args.push(lib.clone().into());
             }
-            let (wall, cpu) = match run.settings.resource_profile {
+            let (mut wall, mut cpu) = match run.settings.resource_profile {
                 ResourceProfile::Standard => (160, 120),
                 ResourceProfile::Anatomy => (700, 630),
             };
+            if let Some(b) = c
+                .anatomy_time_budget
+                .as_ref()
+                .filter(|_| matches!(run.settings.resource_profile, ResourceProfile::Anatomy))
+            {
+                args.extend([
+                    "--cpu-seconds".into(),
+                    b.cpu_seconds.to_string().into(),
+                    "--wall-seconds".into(),
+                    b.wall_seconds.to_string().into(),
+                ]);
+                cpu = u64::from(b.cpu_seconds) + 30;
+                wall = u64::from(b.wall_seconds) + 40;
+            }
             self.execute(&args, &dir, "driver.log", wall, cpu)?;
             let raw = read(&dir.join("output/execution.json"), 2_000_000)
                 .map_err(|_| Failure::InvalidOutput)?;

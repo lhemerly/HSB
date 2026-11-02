@@ -590,7 +590,7 @@ fn save(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native linear or neo-Hookean/ST91 solids. Static profiles use two massless pseudo-steps. An explicit transient neo-Hookean case with dynamics adds positive reference density, physical time step, number_of_steps, output_interval_steps and pressure_ramp_seconds; every step must converge and 2..1024 saved displacement/velocity/acceleration VTUs are retained. Finite-strain loads use signed follower_pressure in Pa; positive pressure points inward on the deformed surface. SI metre mesh, Pa material/loads, zero displacement constraints that remove all six rigid modes separately in each connected solid. Stress-free reference, density, time controls and isotropic material are caller assertions, not patient-specific tissue identification. Transient integration uses generalized-alpha spectral radius 0.5 and aligns prescribed pressure with its force stage. The report JSON indexes saved physical-time frames; the HTML shows the final frame. Optional active_fiber_stress in the explicit active transient schema adds a prescribed second-Piola fiber-stress ramp using caller-supplied LPS directions, either uniform or a three-component source VTU cell array; no electrical activation or inferred tissue properties. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native linear or neo-Hookean/ST91 solids. Static profiles use two massless pseudo-steps. An explicit transient neo-Hookean case with dynamics adds positive reference density, physical time step, number_of_steps, output_interval_steps and pressure_ramp_seconds; every step must converge and 2..1024 saved displacement/velocity/acceleration VTUs are retained. Finite-strain loads use signed follower_pressure in Pa; positive pressure points inward on the deformed surface. SI metre mesh, Pa material/loads, zero displacement constraints that remove all six rigid modes separately in each connected solid. Stress-free reference, density, time controls and isotropic material are caller assertions, not patient-specific tissue identification. Transient integration uses generalized-alpha spectral radius 0.5 and aligns prescribed pressure with its force stage. The report JSON indexes saved physical-time frames; the HTML shows the final frame. Optional active_fiber_stress in the explicit active transient schema adds a prescribed second-Piola fiber-stress ramp or repeating raised-cosine cycle using caller-supplied LPS directions, either uniform or a three-component source VTU cell array; no electrical activation or inferred tissue properties. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. Optional positive --cpu-seconds/--wall-seconds override time budgets, with wall >= CPU. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
         );
         return Ok(());
     }
@@ -618,6 +618,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             "--linear-backend",
             "--cancel-file",
             "--resource-profile",
+            "--cpu-seconds",
+            "--wall-seconds",
         ]
         .contains(&k)
             || options.insert(k, v).is_some()
@@ -630,6 +632,8 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             + usize::from(options.contains_key("--linear-backend"))
             + usize::from(options.contains_key("--cancel-file"))
             + usize::from(options.contains_key("--resource-profile"))
+            + usize::from(options.contains_key("--cpu-seconds"))
+            + usize::from(options.contains_key("--wall-seconds"))
         || libraries.is_empty()
         || !["--solver", "--case", "--runtime-prefix", "--output"]
             .iter()
@@ -647,11 +651,26 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .map(|v| v.to_str().ok_or("invalid resource profile"))
         .transpose()?
         .unwrap_or("standard");
-    let (cpu_seconds, wall_seconds) = match profile {
+    let (mut cpu_seconds, mut wall_seconds) = match profile {
         "standard" => (90u64, 120u64),
         "anatomy" => (600, 660),
         _ => return Err("resource profile must be standard or anatomy".into()),
     };
+    for (name, value) in [
+        ("--cpu-seconds", &mut cpu_seconds),
+        ("--wall-seconds", &mut wall_seconds),
+    ] {
+        if let Some(raw) = options.get(name) {
+            let seconds = raw.to_str().ok_or("invalid time budget")?.parse::<u32>()?;
+            if seconds == 0 {
+                return Err("positive time budget required".into());
+            }
+            *value = u64::from(seconds);
+        }
+    }
+    if wall_seconds < cpu_seconds {
+        return Err("wall budget must be at least the CPU budget".into());
+    }
     if !["fsils", "petsc-gamg", "petsc-ilu"].contains(&backend) {
         return Err("linear backend must be fsils, petsc-gamg or petsc-ilu".into());
     }
@@ -922,7 +941,7 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 &clean,
                 d.number_of_steps as usize,
                 32,
-                1e-10,
+                d.nonlinear_relative_tolerance,
                 d.output_interval_steps as usize,
             )?;
             let accepted = status["status"] == "converged";

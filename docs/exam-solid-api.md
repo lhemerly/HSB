@@ -50,6 +50,11 @@ Synthetic uniform/spatial controls and the full corrected-CT API/restart control
 pass independent force and inertia checks. Activation is a prescribed ramp;
 patient fibers, electromechanics and physiological calibration remain open.
 
+The [periodic profile](native-active-cycle.md) additionally supplies repeating
+prescribed contraction and relaxation. Eight independently integrated finite-strain
+controls and the synthetic API/restart path pass; full MRI cycle acceptance is pending.
+Longer anatomy time budgets are trusted operator configuration, not request inputs.
+
 ## Trusted host setup
 
 The updated runner also supports [pressure on supplied region interfaces](label-interface-pressure.md).

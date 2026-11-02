@@ -26,6 +26,7 @@ fn fixture(root: &Path, script: &str) -> (ExamStore, Uuid, hemo_exams::Exam, std
     let build = root.join("build.json");
     fs::write(&build, b"{}").unwrap();
     let native = NativeRuntime::new(NativeRuntimeConfig {
+        anatomy_time_budget: None,
         runner: runner.clone(),
         solver: "/bin/true".into(),
         build_record: build,

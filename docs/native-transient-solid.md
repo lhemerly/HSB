@@ -33,6 +33,12 @@ cadence must divide the step count and save the final step. The I/O budget permi
 Existing file, decoded-array, memory, CPU, wall-time and aggregate-storage budgets
 still apply. Output cadence reduces retained files, not the integration work.
 
+Current source optionally accepts `nonlinear_relative_tolerance` in `dynamics`:
+positive finite, at most `1e-6`, default `1e-10`. It configures native stopping and
+the every-step receipt check consistently. The chosen tolerance is retained;
+physical accuracy needs separate evidence. Trusted operators can configure
+[longer anatomy time budgets](native-active-cycle.md#longer-anatomy-jobs).
+
 The integrator uses generalized-alpha spectral radius 0.5. In the pinned native
 implementation, stress and follower geometry use the weighted force stage while
 the Neumann loader reads the endpoint clock. Generated pressure files shift that

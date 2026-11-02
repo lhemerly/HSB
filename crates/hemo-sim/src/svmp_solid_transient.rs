@@ -13,6 +13,11 @@ pub(super) struct Dynamics {
     pub number_of_steps: u32,
     pub output_interval_steps: u32,
     pub pressure_ramp_seconds: f64,
+    #[serde(default = "default_nonlinear_tolerance")]
+    pub nonlinear_relative_tolerance: f64,
+}
+fn default_nonlinear_tolerance() -> f64 {
+    1e-10
 }
 impl Dynamics {
     pub fn validate(&self) -> Result<()> {
@@ -33,6 +38,9 @@ impl Dynamics {
             || self.pressure_ramp_seconds <= 0.
             || self.pressure_ramp_seconds > end
             || !(self.pressure_ramp_seconds + self.time_step_seconds / 3.).is_finite()
+            || !self.nonlinear_relative_tolerance.is_finite()
+            || self.nonlinear_relative_tolerance <= 0.
+            || self.nonlinear_relative_tolerance > 1e-6
         {
             return Err("transient solids need positive finite density, time step and ramp <= duration, with 2..1024 equally spaced saved frames including the final step".into());
         }
@@ -54,6 +62,7 @@ impl Dynamics {
     }
     pub fn configure_xml(&self, xml: String) -> String {
         xml.replace("<Number_of_time_steps>2</Number_of_time_steps>", &format!("<Number_of_time_steps>{}</Number_of_time_steps>", self.number_of_steps))
+            .replace("<Tolerance>1e-10</Tolerance>", &format!("<Tolerance>{}</Tolerance>", self.nonlinear_relative_tolerance))
             .replace("<Time_step_size>1</Time_step_size>", &format!("<Time_step_size>{}</Time_step_size>", self.time_step_seconds))
             .replace("<Spectral_radius_of_infinite_time_step>0</Spectral_radius_of_infinite_time_step>", "<Spectral_radius_of_infinite_time_step>0.5</Spectral_radius_of_infinite_time_step>")
             .replace("<Increment_in_saving_VTK_files>1</Increment_in_saving_VTK_files>", &format!("<Increment_in_saving_VTK_files>{}</Increment_in_saving_VTK_files>", self.output_interval_steps))
@@ -138,6 +147,7 @@ mod tests {
             number_of_steps: 12,
             output_interval_steps: 4,
             pressure_ramp_seconds: 0.008,
+            nonlinear_relative_tolerance: 1e-10,
         };
         assert!(d.validate().is_ok());
         assert_eq!(d.saved_steps(), [4, 8, 12]);
@@ -171,6 +181,7 @@ mod tests {
             number_of_steps: 4,
             output_interval_steps: 2,
             pressure_ramp_seconds: 0.002,
+            nonlinear_relative_tolerance: 1e-10,
         };
         let u = [0.; 12];
         let v = [1., 0., 0., 1., 0., 0., 1., 0., 0., 1., 0., 0.];

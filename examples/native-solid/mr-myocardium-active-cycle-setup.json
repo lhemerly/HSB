@@ -1,0 +1,76 @@
+{
+  "schema": "heart-anatomy-solid-setup-v1",
+  "coordinate_units": "m",
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "acknowledge_research_only": true,
+  "assumptions": [
+    "Public SC-N-03 phase-20 expert wall and inner-contour blood labels, explicit nominal-cycle association. No independent anatomical review.",
+    "Retain the exact matched 33349-vertex/117008-tetrahedron source mesh and all acquired planes; no trimming or anatomical simplification.",
+    "Imaged geometry is asserted stress-free; no unloading or prestress recovery.",
+    "Arbitrary isotropic neo-Hookean/ST91 material E=100000 Pa, nu=0.3 and reference density 1060 kg/m3; no patient tissue identification.",
+    "Fixed acquisition-plane end cap is an artificial support, not verified physiological attachment.",
+    "Positive 1000 Pa follower pressure ramps over 0.1 s on label-2 interface only; unclassified faces remain unloaded.",
+    "Prescribed raised-cosine active PK2 coefficient has 1000 Pa peak and 1 s period; synthetic loading, not fitted patient physiology or electrical activation.",
+    "Uniform laboratory LPS x fibers are synthetic; no anatomical fiber inference.",
+    "One 1 s cycle uses 100 steps of 10 ms, saving every second step. Anatomical temporal/spatial convergence remains open.",
+    "No valves, blood/circulation feedback, electrical/calcium model or clinical prediction."
+  ],
+  "boundaries": [
+    {
+      "selection": {
+        "type": "plane",
+        "origin_m": [
+          0.027767292203120474,
+          -0.010924211347213707,
+          -0.009846435574425237
+        ],
+        "normal": [
+          -0.8837024479957185,
+          0.347666320480125,
+          0.3133657814921493
+        ],
+        "tolerance_m": 1e-09
+      },
+      "condition": {
+        "type": "zero_displacement",
+        "directions": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "selection": {
+        "type": "surface_interface",
+        "adjacent_label": 2
+      },
+      "condition": {
+        "type": "follower_pressure",
+        "pressure_pa": 1000
+      }
+    }
+  ],
+  "constitutive_model": "neo_hookean_st91",
+  "dynamics": {
+    "density_kg_m3": 1060,
+    "time_step_seconds": 0.01,
+    "number_of_steps": 100,
+    "output_interval_steps": 2,
+    "pressure_ramp_seconds": 0.1,
+    "nonlinear_relative_tolerance": 1e-08
+  },
+  "active_fiber_stress": {
+    "peak_second_piola_stress_pa": 1000,
+    "cycle_period_seconds": 1,
+    "fibers": {
+      "type": "uniform_lps",
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  }
+}

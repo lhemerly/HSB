@@ -52,6 +52,21 @@ def linear_modes(points, cells, case, active_fibers=None):
 
 def modal_response(points, cells, case, times, active_fibers=None):
     free, omega, modes, force, mass = linear_modes(points, cells, case,active_fibers)
+    if active_fibers is not None and 'cycle_period_seconds' in case['active_fiber_stress']:
+        drive=2*np.pi/case['active_fiber_stress']['cycle_period_seconds'];t=np.asarray(times)[:,None]
+        w=omega[None,:];denom=w*w-drive*drive;resonant=np.isclose(denom,0,rtol=0,atol=1e-10*drive*drive)
+        safe=np.where(resonant,1.,denom)
+        b=(np.cos(drive*t)-np.cos(w*t))/safe
+        bv=(-drive*np.sin(drive*t)+w*np.sin(w*t))/safe
+        ba=(-drive*drive*np.cos(drive*t)+w*w*np.cos(w*t))/safe
+        b=np.where(resonant,t*np.sin(w*t)/(2*w),b)
+        bv=np.where(resonant,np.sin(w*t)/(2*w)+t*np.cos(w*t)/2,bv)
+        ba=np.where(resonant,np.cos(w*t)-w*t*np.sin(w*t)/2,ba)
+        values=[.5*force*((1-np.cos(w*t))/(w*w)-b),.5*force*(np.sin(w*t)/w-bv),.5*force*(np.cos(w*t)-ba)]
+        result=[]
+        for q in values:
+            full=np.zeros((len(t),points.size));full[:,free]=q@modes.T;result.append(full.reshape(len(t),len(points),3))
+        return result,mass
     ramp = case['active_fiber_stress']['ramp_seconds'] if active_fibers is not None else case['dynamics']['pressure_ramp_seconds']
     times = np.asarray(times)
     t = times[:, None]
@@ -115,9 +130,14 @@ def audit(run, protocol):
         assert np.all(jacobian > protocol['gates']['minimum_deformed_jacobian'])
         measures.append({'step':step,'time_seconds':time,'minimum_deformed_relative_jacobian':float(jacobian.min())})
     references, mass = modal_response(points, cells, case, times,active_fibers)
+    samples=np.ones(len(times),dtype=bool)
+    if 'comparison_sample_interval_s' in protocol:
+        ratio=np.asarray(times)/protocol['comparison_sample_interval_s']
+        samples=np.abs(ratio-np.rint(ratio))<1e-7
+        assert samples.any()
     errors = {}
     for name, value, reference in zip(['displacement','velocity','acceleration'], values, references):
-        errors[name+'_relative_l2'] = float(np.linalg.norm(np.asarray(value)-reference) / np.linalg.norm(reference))
+        errors[name+'_relative_l2'] = float(np.linalg.norm((np.asarray(value)-reference)[samples]) / np.linalg.norm(reference[samples]))
     report_raw = (run / 'displacement.json').read_bytes()
     assert sha(report_raw) == record['displacement_json_sha256']
     report = load(run / 'displacement.json', maximum_bytes=100_000_000)
@@ -127,7 +147,7 @@ def audit(run, protocol):
         kinetic = float(velocity.ravel() @ mass @ velocity.ravel() / 2)
         assert np.isclose(retained['reference_consistent_mass_kinetic_energy_j'],kinetic,rtol=1e-12,atol=1e-25)
     return {'schema':'heart-native-transient-solid-audit-v1','scope':protocol['scope'],
-            'errors':errors,'saved_frames':len(steps),'vertices':len(points),'tetrahedra':len(cells),
+            'errors':errors,'saved_frames':len(steps),'comparison_samples':int(samples.sum()),'vertices':len(points),'tetrahedra':len(cells),
             'all_saved_jacobians_positive':True,'measurements':measures,'geometry_fields_time_report_and_kinetic_checks_passed':True,
             'execution_sha256':sha((run/'execution.json').read_bytes()),'auditor_sha256':sha(Path(__file__).read_bytes())}
 

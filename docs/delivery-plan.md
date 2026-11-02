@@ -2,6 +2,16 @@
 
 Assessment as of November 2, 2026. The full medical heart-simulation suite is unfinished. Useful research modules can be delivered without waiting for every numerical experiment to succeed. The [circulation workbench](circulation-workbench.md), [active-LV contraction experiment](active-lv-benchmark.md) and [private exam API](exam-api.md) with the standalone [DICOM module](dicom-viewer.md) are usable research components. Feature delivery targets useful, reproducible workflows using established methods; exceeding the state of the art is not a release requirement. Accuracy claims still require their own evidence.
 
+Current source also delivers corrected CT reconstruction-to-mesh-to-native API
+controls with static linear/nonlinear mechanics, passive inertia and prescribed
+active fiber stress. These pass independent balance/interface checks and owned
+restart retrieval. The [periodic active profile](native-active-cycle.md) now adds
+prescribed contraction and relaxation, eight nonlinear reference/refinement controls,
+the synthetic API path and operator-configured time budgets. The complete MRI
+cycle control is pending. These source additions postdate the v25 archive;
+patient physiology, electromechanical/valve/flow coupling and medical validation
+remain unfinished.
+
 | Area | Can be delivered now | Remaining acceptance work |
 | --- | --- | --- |
 | Circulation | Native svZeroDSolver 0D and svOneDSolver 1D runners; one-command synthetic experiments; parameter comparisons; bounded fitting; cycle/balance reports; offline plots; retained provenance. | Visual verification, supported binaries, verified units/model parameters, broader solver convergence and independent measurement comparisons. The 0D and 1D examples are separate. |

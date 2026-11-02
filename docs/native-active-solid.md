@@ -44,8 +44,10 @@ the corresponding first Piola contribution is `T(t) (F f0) ⊗ f0`. Positive `T`
 produces contraction in a traction-free fiber direction. It is a prescribed
 reference-stress coefficient, not a measured Cauchy tension or calibrated
 contractility. Its peak is positive and at most `1e10` Pa; ramp duration is positive
-and no longer than the run. The waveform rises linearly from zero and stays at
-the declared peak. The generated native time table shifts the endpoint clock by
+and no longer than the run. The default waveform rises linearly from zero and
+stays at the declared peak. Alternatively, replace `ramp_seconds` with
+[`cycle_period_seconds`](native-active-cycle.md) for repeated contraction and relaxation.
+The generated native time table shifts the endpoint clock by
 `dt/3`, aligning activation with the generalized-alpha force stage, as for pressure.
 The frame index records the coefficient at each physical output time. Existing
 motion fields, stopping checks, ownership and restart retrieval apply. Pure active
@@ -99,8 +101,9 @@ Native fiber-direction output interpolation is disabled; source cell fields are
 checked directly. The selected native model and pinned implementation are
 documented in [svMultiPhysics](https://simvascular.github.io/svMultiPhysics/class_active_stress_uniform_unsteady.html).
 
-This feature prescribes a ramp and hold. It does not supply a contraction and
-relaxation cycle, electrical/calcium feedback, biological fiber inference,
+The original profile prescribes a ramp and hold; a separate
+[periodic profile](native-active-cycle.md) adds a complete prescribed stress cycle.
+Neither supplies electrical/calcium feedback, biological fiber inference,
 anisotropic passive tissue, prestress identification, valves or fluid/circulation
 coupling on the reconstructed anatomy. Anatomical convergence, measured patient
 physiology, GPU execution and medical validation remain open.

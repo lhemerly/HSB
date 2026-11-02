@@ -37,6 +37,8 @@ def held_stretches(tension,modulus,poisson,axis):
 
 def coefficient(case,time):
     active=case['active_fiber_stress']
+    if 'cycle_period_seconds' in active:
+        return active['peak_second_piola_stress_pa']*(1-np.cos(2*np.pi*time/active['cycle_period_seconds']))/2
     return active['peak_second_piola_stress_pa']*min(max(time/active['ramp_seconds'],0.),1.)
 
 
@@ -68,8 +70,24 @@ def binding_audit(run,case,record,points,cells):
     assert np.array_equal(native_points,points)
     assert np.array_equal(cell_vectors(raw,'FIB_DIR'),fibers)
     series=(run/'native/active-fiber-stress.dat').read_bytes();lines=series.decode().splitlines()
-    assert [int(v) for v in lines[0].split()]==[2,1]
     d=case['dynamics'];a=case['active_fiber_stress'];delay=d['time_step_seconds']/3
-    assert np.array_equal(np.array([[float(v) for v in line.split()] for line in lines[1:]]),[[delay,0.],[a['ramp_seconds']+delay,a['peak_second_piola_stress_pa']]])
+    table=np.array([[float(v) for v in line.split()] for line in lines[1:]])
+    if 'cycle_period_seconds' in a:
+        # Integrate the declared piecewise-linear table independently, rather
+        # than copying the adapter's auxiliary sample correction.
+        assert [int(v) for v in lines[0].split()]==[5,2]
+        period=a['cycle_period_seconds'];assert np.isclose(table[0,0],delay,rtol=0,atol=1e-15*period)
+        assert np.isclose(table[-1,0]-table[0,0],period,rtol=1e-14)
+        assert np.all(np.diff(table[:,0])>0) and table[0,1]==table[-1,1]
+        nodes,weights=np.polynomial.legendre.leggauss(32);integrals=np.zeros(3)
+        for (t0,y0),(t1,y1) in zip(table[:-1],table[1:]):
+            t=(t0+t1)/2+(t1-t0)/2*nodes;y=y0+(y1-y0)*(t-t0)/(t1-t0);phase=2*np.pi*(t-delay)/period
+            integrals+=(t1-t0)/2*np.array([weights@y,weights@(y*np.cos(phase)),weights@(y*np.sin(phase))])
+        coefficients=integrals/period*np.array([1,2,2]);peak=a['peak_second_piola_stress_pa']
+        assert np.allclose(coefficients,[peak/2,-peak/2,0],rtol=1e-12,atol=1e-12*peak)
+        xml=(run/'native/solver.xml').read_text();assert '<UniformUnsteady><Ramp>false</Ramp>' in xml
+    else:
+        assert [int(v) for v in lines[0].split()]==[2,1]
+        assert np.array_equal(table,[[delay,0.],[a['ramp_seconds']+delay,a['peak_second_piola_stress_pa']]])
     assert sha(series)==next(v['sha256'] for v in record['inputs'] if v['file']=='native/active-fiber-stress.dat')
     return fibers

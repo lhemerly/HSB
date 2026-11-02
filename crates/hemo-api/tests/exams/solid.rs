@@ -204,19 +204,26 @@ async fn native_active_cell_fiber_frame_sequence_and_restart() {
     synthetic_native_api(SyntheticMode::ActiveCells).await;
 }
 
+#[tokio::test]
+#[ignore = "requires current periodic-active native runner, PETSc and operator anatomy time budget"]
+async fn native_active_cycle_frame_sequence_and_restart() {
+    synthetic_native_api(SyntheticMode::ActiveCycle).await;
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum SyntheticMode {
     Static,
     Transient,
     ActiveUniform,
     ActiveCells,
+    ActiveCycle,
 }
 
 async fn synthetic_native_api(mode: SyntheticMode) {
     let transient = mode != SyntheticMode::Static;
     let active = matches!(
         mode,
-        SyntheticMode::ActiveUniform | SyntheticMode::ActiveCells
+        SyntheticMode::ActiveUniform | SyntheticMode::ActiveCells | SyntheticMode::ActiveCycle
     );
     let native = hemo_exams::solid::NativeRuntime::load(
         std::env::var_os("HEART_EXAM_NATIVE_CONFIG").expect("set HEART_EXAM_NATIVE_CONFIG"),
@@ -291,6 +298,14 @@ async fn synthetic_native_api(mode: SyntheticMode) {
         };
         value["active_fiber_stress"] =
             json!({"peak_second_piola_stress_pa":1000,"ramp_seconds":0.00008,"fibers":fibers});
+        if mode == SyntheticMode::ActiveCycle {
+            value["active_fiber_stress"]
+                .as_object_mut()
+                .unwrap()
+                .remove("ramp_seconds");
+            value["active_fiber_stress"]["cycle_period_seconds"] = json!(0.00012);
+            value["dynamics"]["nonlinear_relative_tolerance"] = json!(1e-8);
+        }
         value["assumptions"].as_array_mut().unwrap().push(json!("Prescribed ramped PK2 fiber stress and caller-defined laboratory directions; active numerical control without biological fiber inference or electrical activation."));
         setup = serde_json::to_vec(&value).unwrap();
     }
@@ -352,7 +367,7 @@ async fn synthetic_native_api(mode: SyntheticMode) {
         StatusCode::OK,
     )
     .await;
-    let settings = json!({"linear_backend":if transient {"petsc-gamg"}else{"fsils"},"resource_profile":"standard","acknowledge_research_only":true});
+    let settings = json!({"linear_backend":if transient {"petsc-gamg"}else{"fsils"},"resource_profile":if mode==SyntheticMode::ActiveCycle {"anatomy"} else {"standard"},"acknowledge_research_only":true});
     let run = decoded(
         api.router(),
         super::anatomy::json_request("POST", &format!("{path}/runs"), settings, TOKEN),
@@ -367,6 +382,7 @@ async fn synthetic_native_api(mode: SyntheticMode) {
     assert_eq!(run["clinical_validation"], false);
     assert_eq!(run["gpu_numerical_execution_verified"], false);
     let run_hashes = get_artifacts(&api, &format!("{run_path}/artifacts"), &run).await;
+
     assert!(run_hashes.iter().any(|(name, _)| name
         == if transient {
             "native/1-procs/result_012.vtu"
@@ -443,8 +459,34 @@ async fn synthetic_native_api(mode: SyntheticMode) {
                     frame["prescribed_fiber_second_piola_coefficient_pa"]
                         .as_f64()
                         .unwrap()
-                        > 0.
+                        >= 0.
                 );
+            }
+            if mode == SyntheticMode::ActiveCycle {
+                let frames = report["frames"].as_array().unwrap();
+                assert_eq!(
+                    frames[2]["prescribed_fiber_second_piola_coefficient_pa"],
+                    1000.
+                );
+                assert!(
+                    frames.last().unwrap()["prescribed_fiber_second_piola_coefficient_pa"]
+                        .as_f64()
+                        .unwrap()
+                        < 1e-10
+                );
+                let execution = decoded(
+                    api.router(),
+                    request(
+                        "GET",
+                        &format!("{run_path}/artifacts/execution.json"),
+                        Some(TOKEN),
+                        Body::empty(),
+                    ),
+                    StatusCode::OK,
+                )
+                .await;
+                assert_eq!(execution["limits"]["cpu_seconds"], 7200);
+                assert_eq!(execution["limits"]["wall_seconds"], 7500);
             }
         }
         decoded(
@@ -672,22 +714,28 @@ async fn native_public_mri_model_api_retains_failed_and_cancelled_trials() {
 #[tokio::test]
 #[ignore = "requires original SC-N-03 cine, audited expert mask/mesh/setup and trusted PETSc native runtime"]
 async fn native_public_human_cine_small_load_api() {
-    native_public_human_cine_api(false, false).await;
+    native_public_human_cine_api(false, false, false).await;
 }
 
 #[tokio::test]
 #[ignore = "requires SC-N-03 wall/blood labels, exact mesh/interface setup and trusted source-built interface-capable native runner"]
 async fn native_public_human_cine_interface_pressure_api() {
-    native_public_human_cine_api(true, false).await;
+    native_public_human_cine_api(true, false, false).await;
 }
 
 #[tokio::test]
 #[ignore = "requires original SC-N-03 cine, expert wall/blood labelmap, baseline mesh/setup and trusted native/meshing runtimes"]
 async fn native_public_human_cine_generated_mesh_api() {
-    native_public_human_cine_api(true, true).await;
+    native_public_human_cine_api(true, true, false).await;
 }
 
-async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
+#[tokio::test]
+#[ignore = "requires pinned SC-N-03 images/mask/mesh, explicit cycle setup and long-run native runtime"]
+async fn native_public_human_cine_prescribed_cycle_api() {
+    native_public_human_cine_api(true, false, true).await;
+}
+
+async fn native_public_human_cine_api(interfaces: bool, generate: bool, cycle: bool) {
     let env_path =
         |key| PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")));
     let root = env_path("HEART_EXAM_API_OUTPUT");
@@ -743,7 +791,14 @@ async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
         (
             &setup,
             if interfaces {
-                "7db11f5dbce3263c1d385da49fd775bb897605cf48ec67cba711023ae07d8b3c"
+                if cycle {
+                    include_str!(
+                        "../../../../examples/native-solid/mr-myocardium-active-cycle-setup.sha256"
+                    )
+                    .trim()
+                } else {
+                    "7db11f5dbce3263c1d385da49fd775bb897605cf48ec67cba711023ae07d8b3c"
+                }
             } else {
                 "b1f09d172827b671c2a490dcfd3719bcc81ca215df03625fb9584f7363beb03b"
             },
@@ -859,10 +914,10 @@ async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
             }
         }
     }
-    let run=decoded(api.router(),super::anatomy::json_request("POST",&format!("{model_path}/runs"),json!({"linear_backend":"petsc-ilu","resource_profile":"anatomy","acknowledge_research_only":true}),TOKEN),StatusCode::ACCEPTED).await;
+    let run=decoded(api.router(),super::anatomy::json_request("POST",&format!("{model_path}/runs"),json!({"linear_backend":if cycle {"petsc-gamg"}else{"petsc-ilu"},"resource_profile":"anatomy","acknowledge_research_only":true}),TOKEN),StatusCode::ACCEPTED).await;
     let run_id = run["run_id"].as_str().unwrap();
     let run_path = format!("{model_path}/runs/{run_id}");
-    let run = tokio::time::timeout(Duration::from_secs(720), async {
+    let run = tokio::time::timeout(Duration::from_secs(if cycle { 7600 } else { 720 }), async {
         loop {
             let value = decoded(
                 api.router(),
@@ -883,6 +938,40 @@ async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
     assert_eq!(run["clinical_validation"], false);
     assert_eq!(run["gpu_numerical_execution_verified"], false);
     let run_hashes = get_artifacts(&api, &format!("{run_path}/artifacts"), &run).await;
+    if cycle {
+        let receipt = decoded(
+            api.router(),
+            request(
+                "GET",
+                &format!("{run_path}/artifacts/execution.json"),
+                Some(TOKEN),
+                Body::empty(),
+            ),
+            StatusCode::OK,
+        )
+        .await;
+        assert_eq!(receipt["nonlinear_stopping"]["status"], "converged");
+        assert_eq!(receipt["dynamics"]["number_of_steps"], 100);
+        assert_eq!(receipt["limits"]["cpu_seconds"], 7200);
+        assert_eq!(receipt["limits"]["wall_seconds"], 7500);
+        let frames = receipt["results"].as_array().unwrap();
+        assert_eq!(frames.len(), 50);
+        assert!(
+            (frames[24]["prescribed_fiber_second_piola_coefficient_pa"]
+                .as_f64()
+                .unwrap()
+                - 1000.)
+                .abs()
+                < 1e-10
+        );
+        assert!(
+            frames.last().unwrap()["prescribed_fiber_second_piola_coefficient_pa"]
+                .as_f64()
+                .unwrap()
+                < 1e-10
+        );
+        assert!((frames.last().unwrap()["time_seconds"].as_f64().unwrap() - 1.).abs() < 1e-12);
+    }
     assert!(
         run_hashes
             .iter()
@@ -934,7 +1023,7 @@ async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
             model_hashes
         );
     }
-    let evidence = json!({"generated_mesh":generated_mesh,"generated_mesh_deleted_after_recovery_preserves_model":generate,"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"interface_pressure_selected":interfaces,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
+    let evidence = json!({"prescribed_cycle":cycle,"generated_mesh":generated_mesh,"generated_mesh_deleted_after_recovery_preserves_model":generate,"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"interface_pressure_selected":interfaces,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
     fs::write(
         root.join("human-cine-native-api-evidence.json"),
         serde_json::to_vec_pretty(&evidence).unwrap(),

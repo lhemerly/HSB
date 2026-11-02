@@ -1,0 +1,47 @@
+{
+  "schema": "heart-native-transient-solid-protocol-v1",
+  "scope": "Two prescribed active cycles versus independently assembled finite-strain P1 consistent-mass dynamics integrated by SciPy DOP853 and RK45, with all-step force/inertia checks; no patient validation",
+  "meshes_divisions": [
+    2,
+    4
+  ],
+  "time_steps_s": [
+    5e-05,
+    2.5e-05,
+    1.25e-05,
+    6.25e-06
+  ],
+  "duration_s": 0.004,
+  "cycle_period_seconds": 0.002,
+  "peak_second_piola_stress_pa": 200,
+  "density_kg_m3": 1000,
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0,
+  "output_interval_steps": 2,
+  "comparison_sample_interval_s": 0.0001,
+  "gates": {
+    "finest_displacement_relative_l2": 0.01,
+    "finest_velocity_relative_l2": 0.02,
+    "finest_acceleration_relative_l2": 0.05,
+    "displacement_velocity_refinement_factor": 0.75,
+    "refinement_relative_floor": 0.0001,
+    "minimum_deformed_jacobian": 0,
+    "all_steps_nonlinear_converged": true
+  },
+  "waveform": "T(t)=peak/2*(1-cos(2*pi*t/period)); uniform LPS x fibers, no applied pressure, zero initial state",
+  "native_encoding": "UniformUnsteady Ramp=false; five auxiliary table rows and two Fourier modes, inverse-correcting piecewise-linear first-harmonic attenuation. Auxiliary rows may be negative; the evaluated physical waveform is nonnegative.",
+  "limitations": [
+    "Independent reference shares the specified semidiscrete equations, not the native assembly or generalized-alpha integrator; no continuum spatial convergence.",
+    "Two discrete meshes do not establish anatomical spatial convergence.",
+    "No electrical/calcium, biological fibers, patient material calibration, valves or fluid feedback."
+  ],
+  "nonlinear_relative_tolerance": 1e-08,
+  "reference_integrator": {
+    "relative_tolerance": 1e-10,
+    "absolute_displacement_tolerance_m": 1e-15,
+    "absolute_velocity_tolerance_m_s": 1e-12,
+    "cross_method_relative_l2_gate": 1e-06
+  },
+  "parent_protocol_sha256": "f59c0b7775b971b5f6ced1419174dbd3ad5a195d8e583fd0bcd655320f8105c1",
+  "reason": "Original linear-reference study has an amplitude-dependent model discrepancy and one n4 first-step stopping failure (minimum printed relative residual 2.001e-10 versus requested 1e-10). Compare like finite-strain equations and explicitly request 1e-8 native relative tolerance. Preserve force/inertia, geometry, error and refinement gates. The original study remains unaccepted."
+}

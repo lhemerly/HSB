@@ -1,9 +1,10 @@
 //! Prescribed fiber activation with explicit source-cell association.
 use super::*;
 use hemo_io::vtu::{PointArrayRequest, read_tetrahedral_with_cell_arrays};
+use std::fmt::Write as _;
 
 pub(super) const SCHEMA: &str = "heart-native-active-transient-solid-case-v1";
-pub(super) const PHYSICS: &str = "transient neo-Hookean/ST91 passive matrix plus prescribed ramped second-Piola fiber stress; explicit LPS fiber directions; positive reference density and stress-free geometry asserted by caller; no electrical/calcium model or fluid coupling";
+pub(super) const PHYSICS: &str = "transient neo-Hookean/ST91 passive matrix plus prescribed ramp or periodic raised-cosine second-Piola fiber stress; explicit LPS fiber directions; positive reference density and stress-free geometry asserted by caller; no electrical/calcium model or fluid coupling";
 const NORM_TOLERANCE: f64 = 1e-6;
 
 #[derive(Clone, serde::Deserialize, serde::Serialize)]
@@ -17,7 +18,10 @@ pub(super) enum Fibers {
 #[serde(deny_unknown_fields)]
 pub(super) struct ActiveFiberStress {
     pub peak_second_piola_stress_pa: f64,
-    pub ramp_seconds: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ramp_seconds: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cycle_period_seconds: Option<f64>,
     pub fibers: Fibers,
 }
 
@@ -32,12 +36,29 @@ impl ActiveFiberStress {
         if !self.peak_second_piola_stress_pa.is_finite()
             || !(0.0..=1e10).contains(&self.peak_second_piola_stress_pa)
             || self.peak_second_piola_stress_pa == 0.
-            || !self.ramp_seconds.is_finite()
-            || self.ramp_seconds <= 0.
-            || self.ramp_seconds > end
-            || !(self.ramp_seconds + dynamics.time_step_seconds / 3.).is_finite()
         {
-            return Err("prescribed active fiber stress requires positive finite peak <=1e10 Pa and ramp <= duration".into());
+            return Err(
+                "prescribed active fiber stress requires positive finite peak <=1e10 Pa".into(),
+            );
+        }
+        let duration = match (self.ramp_seconds, self.cycle_period_seconds) {
+            (Some(ramp), None) => ramp,
+            (None, Some(period)) => period,
+            _ => {
+                return Err(
+                    "declare exactly one active ramp_seconds or cycle_period_seconds".into(),
+                );
+            }
+        };
+        if !duration.is_finite()
+            || duration <= 0.
+            || duration > end
+            || !(duration + dynamics.time_step_seconds / 3.).is_finite()
+        {
+            return Err(
+                "active ramp or cycle period must be positive finite and no longer than the run"
+                    .into(),
+            );
         }
         match &self.fibers {
             Fibers::UniformLps { direction } => {
@@ -93,18 +114,46 @@ impl ActiveFiberStress {
     }
     pub fn temporal_series(&self, dynamics: &svmp_solid_transient::Dynamics) -> String {
         let delay = dynamics.time_step_seconds / 3.;
+        if let Some(period) = self.cycle_period_seconds {
+            // UniformUnsteady accepts time samples, then computes a truncated
+            // Fourier series of their piecewise-linear interpolant. Five
+            // auxiliary samples and two modes encode exactly A*(1-cos(w*t)).
+            // The first harmonic of a four-segment cosine is attenuated by
+            // 8/pi^2; compensate it here. These are interpolation coefficients,
+            // not physical stress samples (the first/last are negative).
+            let a = self.peak_second_piola_stress_pa / 2.;
+            let correction = std::f64::consts::PI.powi(2) / 8.;
+            let mut series = String::from("5 2\n");
+            for (i, cosine) in [1., 0., -1., 0., 1.].into_iter().enumerate() {
+                writeln!(
+                    series,
+                    "{} {}",
+                    delay + i as f64 * period / 4.,
+                    a * (1. - correction * cosine)
+                )
+                .unwrap();
+            }
+            return series;
+        }
         format!(
             "2 1\n{delay} 0\n{} {}\n",
-            self.ramp_seconds + delay,
+            self.ramp_seconds.unwrap() + delay,
             self.peak_second_piola_stress_pa
         )
     }
     pub fn coefficient(&self, time: f64) -> f64 {
-        self.peak_second_piola_stress_pa * (time / self.ramp_seconds).clamp(0., 1.)
+        if let Some(period) = self.cycle_period_seconds {
+            let phase = std::f64::consts::TAU * time.rem_euclid(period) / period;
+            self.peak_second_piola_stress_pa * (1. - phase.cos()) / 2.
+        } else {
+            self.peak_second_piola_stress_pa * (time / self.ramp_seconds.unwrap()).clamp(0., 1.)
+        }
     }
     pub fn configure_xml(&self, xml: String) -> String {
+        let ramp = self.cycle_period_seconds.is_none();
         xml.replace("</Add_mesh>","<Fiber_direction_file_path>mesh.vtu</Fiber_direction_file_path></Add_mesh>")
             .replace("<Output type=\"Spatial\">","<Active_stress><Model>UniformUnsteady</Model><UniformUnsteady><Ramp>true</Ramp><Temporal_values_file_path>active-fiber-stress.dat</Temporal_values_file_path></UniformUnsteady></Active_stress><Output type=\"Spatial\"><Fiber_direction>false</Fiber_direction>")
+            .replace("<UniformUnsteady><Ramp>true</Ramp>", &format!("<UniformUnsteady><Ramp>{ramp}</Ramp>"))
     }
 }
 impl FiberField {
@@ -136,6 +185,31 @@ fn unit_error(v: &[f64]) -> Result<f64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn cycle_contract_rejects_ambiguous_or_incomplete_waveforms() {
+        let d: svmp_solid_transient::Dynamics = serde_json::from_value(json!({"density_kg_m3":1000,"time_step_seconds":0.01,"number_of_steps":100,"output_interval_steps":10,"pressure_ramp_seconds":0.1})).unwrap();
+        let mut a: ActiveFiberStress = serde_json::from_value(json!({"peak_second_piola_stress_pa":1000,"cycle_period_seconds":1,"fibers":{"type":"uniform_lps","direction":[1,0,0]}})).unwrap();
+        assert!(a.validate(&d).is_ok());
+        for (time, expected) in [
+            (0., 0.),
+            (0.25, 500.),
+            (0.5, 1000.),
+            (0.75, 500.),
+            (1., 0.),
+            (1.5, 1000.),
+        ] {
+            assert!((a.coefficient(time) - expected).abs() < 1e-10);
+        }
+        a.ramp_seconds = Some(0.1);
+        assert!(a.validate(&d).is_err());
+        a.ramp_seconds = None;
+        a.cycle_period_seconds = Some(1.01);
+        assert!(a.validate(&d).is_err());
+        a.cycle_period_seconds = Some(0.);
+        assert!(a.validate(&d).is_err());
+        a.cycle_period_seconds = None;
+        assert!(a.validate(&d).is_err());
+    }
     #[test]
     fn fiber_values_require_explicit_unit_directions() {
         assert!(unit_error(&[1., 0., 0.]).is_ok());
