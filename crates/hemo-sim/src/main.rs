@@ -32,6 +32,7 @@ mod svmp_lv_view;
 mod svmp_pipe;
 mod svmp_solid;
 mod svmp_solid_cylinder;
+mod svmp_solid_transient;
 mod vessel;
 use serde::Serialize;
 use serde::de::{self, Deserialize, Deserializer, MapAccess, SeqAccess, Visitor};

@@ -14,6 +14,8 @@ struct Setup {
     poisson_ratio: f64,
     #[serde(default)]
     constitutive_model: svmp_solid::ConstitutiveModel,
+    #[serde(default)]
+    dynamics: Option<svmp_solid_transient::Dynamics>,
     acknowledge_research_only: bool,
     assumptions: Vec<String>,
     boundaries: Vec<Group>,
@@ -276,15 +278,29 @@ fn prepare(
             }
         });
     }
-    let case = json!({"schema":setup.constitutive_model.schema(),"mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":setup.young_modulus_pa,"poisson_ratio":setup.poisson_ratio,"boundaries":boundaries});
+    let mut case = json!({"schema":setup.constitutive_model.schema(),"mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":setup.young_modulus_pa,"poisson_ratio":setup.poisson_ratio,"boundaries":boundaries});
+    if let Some(d) = &setup.dynamics {
+        if setup.constitutive_model != svmp_solid::ConstitutiveModel::NeoHookeanSt91 {
+            return Err(
+                "inertial dynamics currently requires explicit neo_hookean_st91 material".into(),
+            );
+        }
+        d.validate()?;
+        case["schema"] = json!(svmp_solid_transient::SCHEMA);
+        case["dynamics"] = json!(d);
+    }
     svmp_solid::admit_case_bytes(&serde_json::to_vec(&case)?, mesh)?;
-    let preparation = json!({"schema":"heart-anatomy-solid-preparation-v1","physics":setup.constitutive_model.physics(),"status":"prepared_unvalidated","coordinate_units":"m","anatomy_report_sha256":digest(report_bytes),"surface_sha256":digest(surface_bytes),"mesh_sha256":digest(mesh_bytes),"setup_sha256":digest(setup_bytes),"anatomy_context":report,"assumptions_caller_asserted":setup.assumptions,"boundary_selections":selections,"mesh":{"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len()},"anatomy_mesh_link":linked.receipt,"clinical_validation":false});
+    let mut preparation = json!({"schema":"heart-anatomy-solid-preparation-v1","physics":setup.constitutive_model.physics(),"status":"prepared_unvalidated","coordinate_units":"m","anatomy_report_sha256":digest(report_bytes),"surface_sha256":digest(surface_bytes),"mesh_sha256":digest(mesh_bytes),"setup_sha256":digest(setup_bytes),"anatomy_context":report,"assumptions_caller_asserted":setup.assumptions,"boundary_selections":selections,"mesh":{"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len()},"anatomy_mesh_link":linked.receipt,"clinical_validation":false});
+    if let Some(d) = &setup.dynamics {
+        preparation["physics"] = json!(svmp_solid_transient::PHYSICS);
+        preparation["dynamics"] = json!(d);
+    }
     Ok((case, preparation))
 }
 pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     if args.len() == 1 && args[0] == "--help" {
         println!(
-            "Usage: hemo-sim prepare-anatomy-solid --anatomy-report anatomy.json --surface surface.vtp --mesh TETRAHEDRAL.vtu --setup SETUP.json --output NEW_DIRECTORY\nVerify exact anatomy boundary correspondence and prepare the existing native static-solid case. Explicit SI material, loads, selectors and research assumptions required. Optional constitutive_model=neo_hookean_st91 selects finite strain with explicit follower_pressure; omitted model preserves linear elasticity. No automatic meshing or anatomical review; no clinical acceptance."
+            "Usage: hemo-sim prepare-anatomy-solid --anatomy-report anatomy.json --surface surface.vtp --mesh TETRAHEDRAL.vtu --setup SETUP.json --output NEW_DIRECTORY\nVerify exact anatomy boundary correspondence and prepare the existing native static-solid case. Explicit SI material, loads, selectors and research assumptions required. Optional constitutive_model=neo_hookean_st91 selects finite strain with explicit follower_pressure. Optional dynamics declares reference density, physical time step/count, saved-frame cadence and pressure-ramp duration; all are caller assumptions. Omitted model/dynamics preserve static defaults. No automatic meshing or anatomical review; no clinical acceptance."
         );
         return Ok(());
     }

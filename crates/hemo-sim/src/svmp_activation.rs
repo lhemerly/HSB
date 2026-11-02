@@ -145,6 +145,16 @@ pub(super) fn structural_status_config(
     maximum: usize,
     tolerance: f64,
 ) -> Result<Value> {
+    structural_status_with_output(log, steps, maximum, tolerance, 1)
+}
+
+pub(super) fn structural_status_with_output(
+    log: &str,
+    steps: usize,
+    maximum: usize,
+    tolerance: f64,
+    output_interval: usize,
+) -> Result<Value> {
     let mut finals: BTreeMap<usize, Value> = BTreeMap::new();
     let mut warnings = Vec::new();
     for line in log.lines() {
@@ -198,7 +208,12 @@ pub(super) fn structural_status_config(
         let converged = r1.min(r0) <= tolerance;
         finals.insert(step, json!({"step":step,"iteration":iteration,"minimum_printed_relative_residual":r1.min(r0),"linear_success":t[9]=="[","saved":saved,"status":if converged {"converged"} else if iteration==maximum {"iteration_limit"} else {"unconverged"}}));
     }
-    if finals.len() != steps || finals.values().any(|v| v["saved"] != true) {
+    if output_interval == 0
+        || finals.len() != steps
+        || finals
+            .iter()
+            .any(|(step, v)| v["saved"] != (step % output_interval == 0))
+    {
         return Err("incomplete native structural log".into());
     }
     let converged = finals
@@ -314,6 +329,20 @@ pub(super) fn write(output: &Path, p: &Parameters) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn unsaved_steps_must_also_converge_and_save_flags_match_cadence() {
+        let log = " ST 1-1 1.0 [ -240 1e-13 1e-13 0.0 ] [ 1 0 1 ]\n ST 2-1s 1.0 [ -240 1e-13 1e-13 0.0 ] [ 1 0 1 ]";
+        assert_eq!(
+            structural_status_with_output(log, 2, 1, 1e-10, 2).unwrap()["status"],
+            "converged"
+        );
+        let failed = log.replacen("1e-13 1e-13", "1e-8 1e-8", 1);
+        assert_eq!(
+            structural_status_with_output(&failed, 2, 1, 1e-10, 2).unwrap()["status"],
+            "unaccepted"
+        );
+        assert!(structural_status_with_output(log, 2, 1, 1e-10, 1).is_err());
+    }
     #[test]
     fn status_does_not_promote_quiet_iteration_exhaustion() {
         let log = " ST 1-1 1.0 [ 0 1.0 1.0 0.0 ] [ 1 0 1 ]\n ST 1-2s 1.0 [ -240 1e-13 1e-13 0.0 ] [ 1 0 1 ]";

@@ -35,6 +35,15 @@ fn read(s: &str) -> hemo_core::Result<TetrahedralSource> {
 }
 
 #[test]
+fn tetrahedral_time_is_retained_and_malformed_time_rejects() {
+    let timed = ascii().replace("<UnstructuredGrid>", "<UnstructuredGrid><FieldData><DataArray type=\"Float64\" Name=\"TimeValue\" NumberOfTuples=\"1\">0.125</DataArray></FieldData>");
+    assert_eq!(read(&timed).unwrap().time_value_source_units(), Some(0.125));
+    assert_eq!(read(&ascii()).unwrap().time_value_source_units(), None);
+    assert!(read(&timed.replace(">0.125</DataArray>", ">NaN</DataArray>")).is_err());
+    assert!(read(&timed.replace("NumberOfTuples=\"1\"", "NumberOfTuples=\"2\"")).is_err());
+}
+
+#[test]
 fn solid_face_complex_requires_explicit_entrypoint_and_keeps_source_identity() {
     let data = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><Piece NumberOfPoints="6" NumberOfCells="2"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 0 1 0 0 0 1 0 -1 0 0 0 -1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 0 1 4 5</DataArray><DataArray type="Int32" Name="offsets">4 8</DataArray><DataArray type="UInt8" Name="types">10 10</DataArray></Cells></Piece></UnstructuredGrid></VTKFile>"#;
     let decode = || read_tetrahedral(data.as_bytes(), &[], VtuLimits::default(), || false).unwrap();

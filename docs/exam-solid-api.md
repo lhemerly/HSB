@@ -38,6 +38,11 @@ immutable input snapshot; deleting the mesh later preserves that model. Existing
 uploaded-mesh requests remain supported. Supplying both sources, or neither,
 rejects before preparation.
 
+Current source also supports optional [passive inertial dynamics](native-transient-solid.md)
+through the same setup upload and run routes. Saved VTU names follow the requested
+step cadence, and `displacement.json` indexes the physical-time sequence. The v25
+archive predates this extension.
+
 ## Trusted host setup
 
 The updated runner also supports [pressure on supplied region interfaces](label-interface-pressure.md).

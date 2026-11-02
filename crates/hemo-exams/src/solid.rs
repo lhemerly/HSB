@@ -29,15 +29,83 @@ const RUN_FILES: &[(&str, &str)] = &[
     ("driver.log", "driver.log"),
     ("index.html", "output/index.html"),
     ("displacement.json", "output/displacement.json"),
-    (
-        "native/1-procs/result_001.vtu",
-        "output/native/1-procs/result_001.vtu",
-    ),
-    (
-        "native/1-procs/result_002.vtu",
-        "output/native/1-procs/result_002.vtu",
-    ),
 ];
+
+fn native_result_name(name: &str) -> bool {
+    name.strip_prefix("native/1-procs/result_")
+        .and_then(|s| s.strip_suffix(".vtu"))
+        .and_then(|s| s.parse::<u32>().ok())
+        .is_some_and(|step| step > 0 && name == format!("native/1-procs/result_{step:03}.vtu"))
+}
+
+fn result_schedule(case: &[u8]) -> Result<Vec<String>> {
+    #[derive(Deserialize)]
+    struct Timing {
+        number_of_steps: u32,
+        output_interval_steps: u32,
+    }
+    #[derive(Deserialize)]
+    struct Frames {
+        schema: String,
+        #[serde(default)]
+        dynamics: Option<Timing>,
+    }
+    let case: Frames = serde_json::from_slice(case)?;
+    let steps = match (case.schema.as_str(), case.dynamics) {
+        ("heart-native-transient-neo-hookean-solid-case-v1", Some(d)) => {
+            if d.output_interval_steps == 0
+                || d.number_of_steps % d.output_interval_steps != 0
+                || !(2..=1024).contains(&(d.number_of_steps / d.output_interval_steps))
+            {
+                return Err(Error::Invalid("invalid transient frame schedule"));
+            }
+            (1..=d.number_of_steps / d.output_interval_steps)
+                .map(|i| i * d.output_interval_steps)
+                .collect::<Vec<_>>()
+        }
+        ("heart-native-solid-case-v1" | "heart-native-neo-hookean-solid-case-v1", None) => {
+            vec![1, 2]
+        }
+        _ => return Err(Error::Invalid("unknown native case/frame contract")),
+    };
+    Ok(steps
+        .iter()
+        .map(|step| format!("native/1-procs/result_{step:03}.vtu"))
+        .collect())
+}
+
+#[cfg(test)]
+mod frame_tests {
+    use super::*;
+    #[test]
+    fn frame_names_and_schedules_have_one_canonical_path() {
+        assert!(native_result_name("native/1-procs/result_004.vtu"));
+        for name in [
+            "native/1-procs/result_000.vtu",
+            "native/1-procs/result_0004.vtu",
+            "native/1-procs/result_4.vtu",
+            "native/1-procs/../result_004.vtu",
+            "native/1-procs/result_004.vtu/../../case.json",
+            "/native/1-procs/result_004.vtu",
+        ] {
+            assert!(!native_result_name(name));
+        }
+        let transient=br#"{"schema":"heart-native-transient-neo-hookean-solid-case-v1","dynamics":{"number_of_steps":12,"output_interval_steps":4}}"#;
+        assert_eq!(
+            result_schedule(transient).unwrap(),
+            [
+                "native/1-procs/result_004.vtu",
+                "native/1-procs/result_008.vtu",
+                "native/1-procs/result_012.vtu"
+            ]
+        );
+        assert!(result_schedule(br#"{"schema":"heart-native-transient-neo-hookean-solid-case-v1","dynamics":{"number_of_steps":12,"output_interval_steps":5}}"#).is_err());
+        assert!(
+            result_schedule(br#"{"schema":"heart-native-transient-neo-hookean-solid-case-v1"}"#)
+                .is_err()
+        );
+    }
+}
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -556,8 +624,11 @@ impl ExamStore {
         let relative = files
             .iter()
             .find(|(n, _)| *n == name)
-            .ok_or(Error::NotFound)?
-            .1;
+            .map(|(_, p)| (*p).to_owned())
+            .or_else(|| {
+                (run.is_some() && native_result_name(name)).then(|| format!("output/{name}"))
+            })
+            .ok_or(Error::NotFound)?;
         let file = File::open(base.join(relative))?;
         drop(s);
         let mut bytes = Zeroizing::new(Vec::new());
@@ -641,6 +712,35 @@ pub(super) fn inventory(
             bytes,
             sha256,
         });
+    }
+    Ok(out)
+}
+
+fn inventory_run(root: &Path, limit: usize, success: bool) -> Result<Vec<ArtifactInfo>> {
+    let mut out = inventory(root, RUN_FILES, limit, success)?;
+    if success {
+        let r: serde_json::Value =
+            serde_json::from_slice(&read(&root.join("output/execution.json"), 2_000_000)?)?;
+        let results = r["results"]
+            .as_array()
+            .filter(|v| (2..=1024).contains(&v.len()))
+            .ok_or(Error::State)?;
+        let mut seen = std::collections::HashSet::new();
+        for result in results {
+            let name = result["file"]
+                .as_str()
+                .filter(|n| native_result_name(n) && seen.insert((*n).to_owned()))
+                .ok_or(Error::State)?;
+            let (bytes, sha256) = file_hash(&root.join("output").join(name), limit)?;
+            if result["bytes"].as_u64() != Some(bytes as u64) || result["sha256"] != sha256 {
+                return Err(Error::State);
+            }
+            out.push(ArtifactInfo {
+                artifact: name.to_owned(),
+                bytes,
+                sha256,
+            });
+        }
     }
     Ok(out)
 }
@@ -849,22 +949,24 @@ impl SolidJob {
                     return Err(Failure::InvalidOutput);
                 }
             }
-            for step in [1, 2] {
-                let name = format!("native/1-procs/result_{step:03}.vtu");
+            let schedule = result_schedule(
+                &read(&root.join("prepared/case.json"), MESH_BYTES)
+                    .map_err(|_| Failure::InvalidOutput)?,
+            )
+            .map_err(|_| Failure::InvalidOutput)?;
+            let results = r["results"].as_array().ok_or(Failure::InvalidOutput)?;
+            if results.len() != schedule.len() {
+                return Err(Failure::InvalidOutput);
+            }
+            for (name, result) in schedule.iter().zip(results) {
                 let hash = file_hash(
                     &dir.join("output").join(&name),
                     self.store.0.options.artifact_bytes,
                 )
                 .map_err(|_| Failure::InvalidOutput)?;
-                if !r["results"]
-                    .as_array()
-                    .ok_or(Failure::InvalidOutput)?
-                    .iter()
-                    .any(|v| {
-                        v["file"] == name
-                            && v["sha256"] == hash.1
-                            && v["bytes"].as_u64() == Some(hash.0 as u64)
-                    })
+                if result["file"] != name.as_str()
+                    || result["sha256"] != hash.1
+                    || result["bytes"].as_u64() != Some(hash.0 as u64)
                 {
                     return Err(Failure::InvalidOutput);
                 }
@@ -952,16 +1054,17 @@ impl SolidJob {
         } else {
             model_dir(&self.store.0.root, self.exam, self.model)
         };
-        let mut artifacts = match inventory(
-            &root,
-            if self.run.is_some() {
-                RUN_FILES
-            } else {
-                MODEL_FILES
-            },
-            self.store.0.options.artifact_bytes,
-            result.is_ok(),
-        ) {
+        let collected = if self.run.is_some() {
+            inventory_run(&root, self.store.0.options.artifact_bytes, result.is_ok())
+        } else {
+            inventory(
+                &root,
+                MODEL_FILES,
+                self.store.0.options.artifact_bytes,
+                result.is_ok(),
+            )
+        };
+        let mut artifacts = match collected {
             Ok(a) => a,
             Err(_) => {
                 result = Err(Failure::StorageFailed);

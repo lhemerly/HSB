@@ -1,0 +1,34 @@
+{
+  "schema": "heart-native-transient-solid-protocol-v1",
+  "scope": "Small-strain transient limit of neo-Hookean dynamics against independently assembled P1 consistent-mass linear modal response; no anatomical or medical validation",
+  "meshes_divisions": [
+    2,
+    4
+  ],
+  "time_steps_s": [
+    5e-05,
+    2.5e-05,
+    1.25e-05
+  ],
+  "duration_s": 0.002,
+  "pressure_ramp_seconds": 0.0005,
+  "sample_interval_s": 0.0001,
+  "density_kg_m3": 1000,
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0,
+  "outward_traction_pa": 1,
+  "gates": {
+    "finest_displacement_relative_l2": 0.01,
+    "finest_velocity_relative_l2": 0.02,
+    "finest_acceleration_relative_l2": 0.05,
+    "displacement_velocity_refinement_factor": 0.75,
+    "refinement_relative_floor": 0.0001,
+    "minimum_deformed_jacobian": 0,
+    "all_steps_nonlinear_converged": true
+  },
+  "limitations": [
+    "Linear modal reference is a small-amplitude limit, not a general finite-strain closed form.",
+    "Two spatial meshes verify independent discrete systems; not a continuum spatial-convergence study.",
+    "No fluid, active stress, anisotropy, valves or patient calibration."
+  ]
+}

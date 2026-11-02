@@ -46,14 +46,28 @@ struct Case {
     young_modulus_pa: f64,
     poisson_ratio: f64,
     boundaries: Vec<Boundary>,
+    #[serde(default)]
+    dynamics: Option<svmp_solid_transient::Dynamics>,
 }
 impl Case {
     fn model(&self) -> ConstitutiveModel {
-        if self.schema == NEO_HOOKEAN_SCHEMA {
+        if [NEO_HOOKEAN_SCHEMA, svmp_solid_transient::SCHEMA].contains(&self.schema.as_str()) {
             ConstitutiveModel::NeoHookeanSt91
         } else {
             ConstitutiveModel::LinearElastic
         }
+    }
+    fn physics(&self) -> &'static str {
+        if self.dynamics.is_some() {
+            svmp_solid_transient::PHYSICS
+        } else {
+            self.model().physics()
+        }
+    }
+    fn saved_steps(&self) -> Vec<u32> {
+        self.dynamics
+            .as_ref()
+            .map_or_else(|| vec![1, 2], |d| d.saved_steps())
     }
 }
 
@@ -128,6 +142,7 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
         "heart-native-solid-case-v1",
         FACE_COMPLEX_SCHEMA,
         NEO_HOOKEAN_SCHEMA,
+        svmp_solid_transient::SCHEMA,
     ]
     .contains(&case.schema.as_str())
         || case.coordinate_units != "m"
@@ -139,6 +154,14 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
         || case.boundaries.len() > 64
     {
         return Err("invalid static solid schema, SI units, material or boundary count".into());
+    }
+    if (case.schema == svmp_solid_transient::SCHEMA) != case.dynamics.is_some() {
+        return Err(
+            "transient neo-Hookean schema and explicit dynamics must be selected together".into(),
+        );
+    }
+    if let Some(d) = &case.dynamics {
+        d.validate()?;
     }
     let boundary: HashMap<_, _> = mesh
         .boundary_faces()
@@ -506,14 +529,24 @@ fn solver_xml(case: &Case) -> String {
         match b.condition {
             Condition::Fixed{directions:d} => write!(xml,"<Type>Dir</Type><Value>0</Value><Effective_direction>({}, {}, {})</Effective_direction><Impose_on_state_variable_integral>true</Impose_on_state_variable_integral><Zero_out_perimeter>false</Zero_out_perimeter>",u8::from(d[0]),u8::from(d[1]),u8::from(d[2])).unwrap(),
             Condition::Traction{outward_pa} => write!(xml,"<Type>Neu</Type><Value>{}</Value></Add_BC>", -outward_pa).unwrap(),
-            Condition::FollowerPressure{pressure_pa} => write!(xml,"<Type>Neu</Type><Value>{}</Value><Follower_pressure_load>true</Follower_pressure_load></Add_BC>", pressure_pa).unwrap(),
+            Condition::FollowerPressure{pressure_pa} => {
+                if case.dynamics.is_some() {
+                    write!(xml,"<Type>Neu</Type><Time_dependence>Unsteady</Time_dependence><Temporal_values_file_path>pressure-{i}.dat</Temporal_values_file_path><Ramp_function>true</Ramp_function><Follower_pressure_load>true</Follower_pressure_load></Add_BC>").unwrap();
+                } else {
+                    write!(xml,"<Type>Neu</Type><Value>{}</Value><Follower_pressure_load>true</Follower_pressure_load></Add_BC>", pressure_pa).unwrap();
+                }
+            },
         }
         if matches!(b.condition, Condition::Fixed { .. }) {
             xml.push_str("</Add_BC>");
         }
     }
     xml.push_str("</Add_equation></svMultiPhysicsFile>\n");
-    xml
+    if let Some(d) = &case.dynamics {
+        d.configure_xml(xml)
+    } else {
+        xml
+    }
 }
 
 fn save(output: &Path, receipt: &Value) -> Result<()> {
@@ -528,7 +561,7 @@ fn save(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity or explicit neo-Hookean/ST91 finite strain. Finite-strain loads use signed follower_pressure in Pa; positive pressure points inward on the deformed surface. SI metre mesh, Pa material/loads, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless static pseudo-steps; stress-free reference and isotropic material are caller assertions, not patient-specific tissue identification. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native linear or neo-Hookean/ST91 solids. Static profiles use two massless pseudo-steps. An explicit transient neo-Hookean case with dynamics adds positive reference density, physical time step, number_of_steps, output_interval_steps and pressure_ramp_seconds; every step must converge and 2..1024 saved displacement/velocity/acceleration VTUs are retained. Finite-strain loads use signed follower_pressure in Pa; positive pressure points inward on the deformed surface. SI metre mesh, Pa material/loads, zero displacement constraints that remove all six rigid modes separately in each connected solid. Stress-free reference, density, time controls and isotropic material are caller assertions, not patient-specific tissue identification. Transient integration uses generalized-alpha spectral radius 0.5 and aligns prescribed pressure with its force stage. The report JSON indexes saved physical-time frames; the HTML shows the final frame. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
         );
         return Ok(());
     }
@@ -684,12 +717,26 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     for (i, faces) in groups.iter().enumerate() {
         inputs.push((format!("face-{i}.vtp"), face_xml(mesh, faces)));
     }
+    if let Some(d) = &case.dynamics {
+        for (i, b) in case.boundaries.iter().enumerate() {
+            if let Condition::FollowerPressure { pressure_pa } = b.condition {
+                inputs.push((format!("pressure-{i}.dat"), d.pressure_series(pressure_pa)));
+            }
+        }
+    }
     for (name, data) in &inputs {
         private_file(&work.join(name))?.write_all(data.as_bytes())?;
     }
     let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":case.model().physics(),"coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
     receipt["linear_backend"] = json!(backend);
     receipt["constitutive_model"] = json!(case.model());
+    receipt["physics"] = json!(case.physics());
+    if let Some(d) = &case.dynamics {
+        receipt["dynamics"] = json!(d);
+        receipt["time_units"] = json!("s");
+        receipt["spectral_radius_of_infinite_time_step"] = json!(0.5);
+        receipt["time_integration"] = json!({"alpha_m":1.,"alpha_f":2./3.,"beta":4./9.,"gamma":5./6.,"native_pressure_clock_delay_seconds":d.time_step_seconds/3.,"pressure_sampling":"physical pressure evaluated at the generalized-alpha force stage; native endpoint clock is shifted in generated ramp files","initial_state":"zero displacement, velocity and acceleration in the caller-asserted stress-free reference"});
+    }
     receipt["case_schema"] = json!(case.schema);
     receipt["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
     receipt["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
@@ -810,18 +857,49 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 return Err("native solver changed an input".into());
             }
         }
+        if let Some(d) = &case.dynamics {
+            // Known PETSc startup notices were checked above. Every numerical
+            // step must converge, including steps without a saved VTU.
+            let clean = String::from_utf8_lossy(&log)
+                .lines()
+                .filter(|l| !l.contains("WARNING"))
+                .collect::<Vec<_>>()
+                .join("\n");
+            let status = svmp_activation::structural_status_with_output(
+                &clean,
+                d.number_of_steps as usize,
+                32,
+                1e-10,
+                d.output_interval_steps as usize,
+            )?;
+            let accepted = status["status"] == "converged";
+            receipt["nonlinear_stopping"] = status;
+            if !accepted {
+                return Err("one or more transient native steps failed nonlinear stopping".into());
+            }
+        }
         let mut results = Vec::new();
         let mut final_values = Vec::new();
-        for step in [1, 2] {
+        for step in case.saved_steps() {
             let file = format!("native/1-procs/result_{step:03}.vtu");
             let bytes = bounded_file(&output.join(&file), MESH_BYTES)?;
-            let decoded = decode_mesh(
-                &bytes,
-                &[PointArrayRequest {
-                    name: "Displacement",
-                    components: 3,
-                }],
-            )?;
+            let mut fields = vec![PointArrayRequest {
+                name: "Displacement",
+                components: 3,
+            }];
+            if case.dynamics.is_some() {
+                fields.extend([
+                    PointArrayRequest {
+                        name: "Velocity",
+                        components: 3,
+                    },
+                    PointArrayRequest {
+                        name: "Acceleration",
+                        components: 3,
+                    },
+                ]);
+            }
+            let decoded = decode_mesh(&bytes, &fields)?;
             let positions = decoded.positions_source_units();
             if positions.len() != mesh.vertices_m().len()
                 || decoded.cells() != native_cell_order(mesh)
@@ -845,23 +923,54 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 .chunks_exact(3)
                 .map(|v| v[0].hypot(v[1]).hypot(v[2]))
                 .fold(0.0_f64, f64::max);
-            results.push(json!({"file":file,"sha256":digest(&bytes),"bytes":bytes.len(),"maximum_displacement_m":max}));
-            if step == 2 {
+            let mut result = if let Some(d) = &case.dynamics {
+                d.frame(
+                    mesh,
+                    [
+                        values,
+                        decoded.point_arrays()[1].values(),
+                        decoded.point_arrays()[2].values(),
+                    ],
+                    step,
+                    decoded.time_value_source_units(),
+                )?
+            } else {
+                json!({"maximum_displacement_m":max})
+            };
+            result["file"] = json!(file);
+            result["sha256"] = json!(digest(&bytes));
+            result["bytes"] = json!(bytes.len());
+            results.push(result);
+            if step == case.dynamics.as_ref().map_or(2, |d| d.number_of_steps) {
                 final_values = values.to_vec();
             }
         }
         let mut data = json!({"schema":"heart-solid-displacement-v1","coordinate_units":"m","displacement_units":"m","positions":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"displacement":final_values.chunks_exact(3).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"tetrahedra":mesh.cells().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"solver_sha256":solver_hash});
         data["case_schema"] = json!(case.schema);
-        data["physics"] = json!(case.model().physics());
+        data["physics"] = json!(case.physics());
         data["constitutive_model"] = json!(case.model());
         data["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
         data["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
+        if let Some(d) = &case.dynamics {
+            data["dynamics"] = json!(d);
+            data["time_units"] = json!("s");
+            data["frames"] = json!(results);
+            data["frame_field_units"] =
+                json!({"Displacement":"m","Velocity":"m/s","Acceleration":"m/s^2"});
+            data["frame_fields"] = json!(
+                "Frame file names reference retained native VTU artifacts; positions/order match this report. The top-level displacement is the final saved frame."
+            );
+        }
         write_json(&output.join("displacement.json"), &data)?;
         let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
         let mut template = include_str!("solid.html").to_owned();
         if case.model() == ConstitutiveModel::NeoHookeanSt91 {
             template = template.replace("Static linear elastic response computed by svMultiPhysics.", "Static finite-strain neo-Hookean/ST91 response computed by svMultiPhysics.")
                 .replace("The model omits inertia, finite strain, fibers, activation and fluid coupling.", "The model omits inertia, fibers, activation and fluid coupling. The supplied geometry is an asserted stress-free reference; that assumption is not inferred from imaging.");
+        }
+        if case.dynamics.is_some() {
+            template = template.replace("Static finite-strain neo-Hookean/ST91 response computed by svMultiPhysics.", "Final saved frame of transient neo-Hookean/ST91 elastodynamics computed by svMultiPhysics; the JSON and native VTUs provide the time sequence.")
+                .replace("The model omits inertia, fibers, activation and fluid coupling.", "This transient model includes inertia with caller-supplied density and time controls; it omits fibers, activation and fluid coupling.");
         }
         let html = template.replace("__HEART_SOLID_DATA__", &encoded);
         private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;

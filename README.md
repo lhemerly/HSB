@@ -67,6 +67,7 @@ accuracy estimate yet.
 - [x] Verify image-grid conditioning and physical restoration in Rust; complete the owned CT myocardium meshing API control.
 - [x] Complete corrected CT reconstruction-to-native static simulation through the API, with exact interface binding, independent balance checks and restart downloads.
 - [x] Add explicit passive neo-Hookean/ST91 mechanics and follower pressure to the same API; pass 12 analytical controls and the corrected CT nonlinear workflow with independent checks.
+- [x] Add experimental [passive transient mechanics](docs/native-transient-solid.md) to the owned API, with explicit density/time/ramp controls, saved motion fields and restart retrieval. Eight modal/refinement controls and the synthetic API pass; full CT transient verification is in progress.
 - [x] Package the current API and reconstruction adapters in v24; verify relocation and the packaged CT native workflow.
 - [x] Deliver the v25 local research archive with passive nonlinear mechanics, eight independent audit/support scripts, 12 analytical controls and the packaged nonlinear CT API/restart workflow.
 - [x] Seven-region 3D whole-heart MRI API, including atria and proximal great vessels.

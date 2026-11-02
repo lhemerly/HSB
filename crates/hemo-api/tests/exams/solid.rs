@@ -183,6 +183,16 @@ async fn solid_upload_requires_policy_before_polling_and_native_runtime_is_expli
 #[tokio::test]
 #[ignore = "requires trusted source-built native solver/runtime via HEART_EXAM_NATIVE_CONFIG"]
 async fn native_synthetic_exam_model_and_run_api_path() {
+    synthetic_native_api(false).await;
+}
+
+#[tokio::test]
+#[ignore = "requires trusted transient-capable native runner and PETSc via HEART_EXAM_NATIVE_CONFIG"]
+async fn native_transient_synthetic_frame_sequence_and_restart() {
+    synthetic_native_api(true).await;
+}
+
+async fn synthetic_native_api(transient: bool) {
     let native = hemo_exams::solid::NativeRuntime::load(
         std::env::var_os("HEART_EXAM_NATIVE_CONFIG").expect("set HEART_EXAM_NATIVE_CONFIG"),
     )
@@ -213,7 +223,21 @@ async fn native_synthetic_exam_model_and_run_api_path() {
         .await
         .unwrap();
     let surface = to_bytes(response.into_body(), 10_000_000).await.unwrap();
-    let (mesh, setup) = fan_mesh(&surface);
+    let (mesh, mut setup) = fan_mesh(&surface);
+    if transient {
+        let mut value: Value = serde_json::from_slice(&setup).unwrap();
+        value["constitutive_model"] = json!("neo_hookean_st91");
+        value["dynamics"] = json!({"density_kg_m3":1000,"time_step_seconds":0.00001,"number_of_steps":12,"output_interval_steps":4,"pressure_ramp_seconds":0.00008});
+        value["assumptions"] = json!([
+            "Synthetic one-voxel transient numerical control; asserted stress-free reference, arbitrary material/supports, positive 1000 Pa follower-pressure ramp and reference density 1000 kg/m3. No patient or physiological validation."
+        ]);
+        for b in value["boundaries"].as_array_mut().unwrap() {
+            if b["condition"]["type"] == "normal_traction" {
+                b["condition"] = json!({"type":"follower_pressure","pressure_pa":1000});
+            }
+        }
+        setup = serde_json::to_vec(&value).unwrap();
+    }
     decoded(
         api.router(),
         model_request(id, anatomy, &mesh, &setup),
@@ -272,7 +296,7 @@ async fn native_synthetic_exam_model_and_run_api_path() {
         StatusCode::OK,
     )
     .await;
-    let settings = json!({"linear_backend":"fsils","resource_profile":"standard","acknowledge_research_only":true});
+    let settings = json!({"linear_backend":if transient {"petsc-gamg"}else{"fsils"},"resource_profile":"standard","acknowledge_research_only":true});
     let run = decoded(
         api.router(),
         super::anatomy::json_request("POST", &format!("{path}/runs"), settings, TOKEN),
@@ -287,11 +311,66 @@ async fn native_synthetic_exam_model_and_run_api_path() {
     assert_eq!(run["clinical_validation"], false);
     assert_eq!(run["gpu_numerical_execution_verified"], false);
     let run_hashes = get_artifacts(&api, &format!("{run_path}/artifacts"), &run).await;
-    assert!(
-        run_hashes
+    assert!(run_hashes.iter().any(|(name, _)| name
+        == if transient {
+            "native/1-procs/result_012.vtu"
+        } else {
+            "native/1-procs/result_002.vtu"
+        }));
+    if transient {
+        let saved: Vec<_> = run_hashes
             .iter()
-            .any(|(name, _)| name == "native/1-procs/result_002.vtu")
-    );
+            .filter(|(name, _)| name.starts_with("native/"))
+            .map(|(name, _)| name.as_str())
+            .collect();
+        assert_eq!(
+            saved,
+            [
+                "native/1-procs/result_004.vtu",
+                "native/1-procs/result_008.vtu",
+                "native/1-procs/result_012.vtu"
+            ]
+        );
+        let report = decoded(
+            api.router(),
+            request(
+                "GET",
+                &format!("{run_path}/artifacts/displacement.json"),
+                Some(TOKEN),
+                Body::empty(),
+            ),
+            StatusCode::OK,
+        )
+        .await;
+        assert_eq!(report["frames"].as_array().unwrap().len(), 3);
+        assert_eq!(report["time_units"], "s");
+        for (frame, step) in report["frames"].as_array().unwrap().iter().zip([4, 8, 12]) {
+            assert_eq!(frame["step"], step);
+            assert!(
+                frame["minimum_deformed_relative_jacobian"]
+                    .as_f64()
+                    .unwrap()
+                    > 0.
+            );
+            assert!(
+                frame["reference_consistent_mass_kinetic_energy_j"]
+                    .as_f64()
+                    .unwrap()
+                    >= 0.
+            );
+        }
+        decoded(
+            api.router(),
+            request(
+                "GET",
+                &format!("{run_path}/artifacts/native/1-procs/result_001.vtu"),
+                Some(TOKEN),
+                Body::empty(),
+            ),
+            StatusCode::NOT_FOUND,
+        )
+        .await;
+    }
     // An anatomy replacement cannot rewrite the model's retained source/review.
     decoded(
         api.router(),
@@ -327,7 +406,7 @@ async fn native_synthetic_exam_model_and_run_api_path() {
         get_artifacts(&restored, &format!("{run_path}/artifacts"), &recovered).await,
         run_hashes
     );
-    let evidence = json!({"schema":"heart-native-exam-api-integration-v1","scope":"synthetic one-voxel anatomy, fixture-only centroid-fan meshing, actual native static-solid solver, actual Axum router/store; no patient prediction or browser appearance validation","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"anatomy_replacement_preserves_model_snapshot":true});
+    let evidence = json!({"schema":"heart-native-exam-api-integration-v1","transient":transient,"scope":"synthetic one-voxel anatomy, fixture-only centroid-fan meshing, actual native solid solver and Axum router/store, complete saved-frame hashes after restart; no patient prediction or browser appearance validation","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"anatomy_replacement_preserves_model_snapshot":true});
     fs::write(
         root.join("native-exam-api-evidence.json"),
         serde_json::to_vec_pretty(&evidence).unwrap(),

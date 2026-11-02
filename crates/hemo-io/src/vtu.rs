@@ -84,7 +84,7 @@ impl<const N: usize> LinearVolumeSource<N> {
     pub fn point_arrays(&self) -> &[PointArray] {
         &self.arrays
     }
-    /// H8 reader's optional TimeValue, in unchanged source units.
+    /// Optional dataset TimeValue, in unchanged source units.
     pub fn time_value_source_units(&self) -> Option<f64> {
         self.time_value
     }
@@ -343,10 +343,9 @@ fn read_linear_volume<const N: usize>(
         }
     }
     check()?;
-    let time_value = if cell_type == 12
-        && child(root, "UnstructuredGrid")?
-            .children()
-            .any(|n| n.has_tag_name("FieldData"))
+    let time_value = if child(root, "UnstructuredGrid")?
+        .children()
+        .any(|n| n.has_tag_name("FieldData"))
     {
         let field = child(child(root, "UnstructuredGrid")?, "FieldData")?;
         if field
