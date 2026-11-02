@@ -1,4 +1,5 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
+mod anatomy_meshing;
 mod anatomy_solid;
 mod cardiac_balance;
 mod cardiac_cycle;
@@ -434,6 +435,9 @@ fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
     if arguments.first().is_some_and(|arg| arg == "run-3d-lv") {
         return svmp_pipe::run_lv(&arguments[1..]);
     }
+    if arguments.first().is_some_and(|arg| arg == "mesh-anatomy") {
+        return anatomy_meshing::run(&arguments[1..]);
+    }
     if arguments.first().is_some_and(|arg| arg == "solid-3d") {
         return svmp_solid::run(&arguments[1..]);
     }
@@ -466,7 +470,7 @@ fn run_arguments(arguments: Vec<std::ffi::OsString>) -> Result<()> {
     }
     if arguments.len() == 1 && (arguments[0] == "--help" || arguments[0] == "-h") {
         println!(
-            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim demo-suite --help\n  hemo-sim run-3d-pipe --help\n  hemo-sim run-3d-lv --help\n  hemo-sim inflate-lv --help\n  hemo-sim couple-lv --help\n  hemo-sim fill-lv --help\n  hemo-sim contract-lv --help\n  hemo-sim activation-slab --help\n  hemo-sim prepare-solid-demo --help\n  hemo-sim solid-3d --help\n  hemo-sim prepare-anatomy-solid --help\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
+            "Usage:\n  hemo-sim --solver SVZERODSOLVER --case CASE.json --output NEW_DIRECTORY --units unverified --provenance LABEL [--set /json/pointer=NUMBER ...]\n  hemo-sim demo-suite --help\n  hemo-sim run-3d-pipe --help\n  hemo-sim run-3d-lv --help\n  hemo-sim inflate-lv --help\n  hemo-sim couple-lv --help\n  hemo-sim fill-lv --help\n  hemo-sim contract-lv --help\n  hemo-sim activation-slab --help\n  hemo-sim prepare-solid-demo --help\n  hemo-sim solid-3d --help\n  hemo-sim mesh-anatomy --help\n  hemo-sim prepare-anatomy-solid --help\n  hemo-sim fit-0d --help\n  hemo-sim prepare-0d-inlet --help\n  hemo-sim run-1d --help\n  hemo-sim compare-1d-data --help\n  hemo-sim prepare-1d --help\n  hemo-sim prepare-1d-inlet --help\n  hemo-sim prepare-1d-outlet --help\n  hemo-sim cardiac-cycle --help\n  hemo-sim cardiac-balance --help\n  hemo-sim electrical --help\n  hemo-sim electrical-mechanics --help\n  hemo-sim electrical-dynamics --help\n  hemo-sim pressure-sensitivity --help\n  hemo-sim image-case-report --help\n  hemo-sim image-fit --help\n  hemo-sim compare --baseline RUN_DIR --candidate RUN_DIR --output NEW_DIRECTORY\n  hemo-sim compare-data --help\n  hemo-sim list-centerlines FILE.vtp\n  hemo-sim prepare-vessel --help\nRuns and compares local circuits. Research use only."
         );
         return Ok(());
     }

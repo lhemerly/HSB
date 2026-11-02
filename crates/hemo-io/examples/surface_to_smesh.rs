@@ -5,7 +5,7 @@ use hemo_io::{BufferMeshParser, GeometryUnits, Limits, MeshFormat, MeshParser, P
 use std::{
     error::Error,
     fs::OpenOptions,
-    io::{BufWriter, Read, Write},
+    io::{BufWriter, Read},
     path::Path,
 };
 
@@ -54,16 +54,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         options.mode(0o600);
     }
     let mut out = BufWriter::new(options.open(Path::new(&args[2]))?);
-    writeln!(out, "{} 3 0 0", mesh.vertices().len())?;
-    for (i, p) in mesh.vertices().iter().enumerate() {
-        writeln!(out, "{i} {:.17e} {:.17e} {:.17e}", p.x, p.y, p.z)?;
-    }
-    writeln!(out, "{} 0", mesh.triangles().len())?;
-    for f in mesh.triangles() {
-        writeln!(out, "3 {} {} {}", f[0], f[1], f[2])?;
-    }
-    writeln!(out, "0\n0")?; // No asserted hole or region points.
-    out.flush()?;
+    hemo_io::tetgen::write_smesh(&surface, &mut out)?;
     println!(
         "Converted {} vertices and {} triangles; signed volume {:.9e} m3",
         mesh.vertices().len(),

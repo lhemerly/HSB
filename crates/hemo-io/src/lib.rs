@@ -10,6 +10,7 @@ mod gltf;
 mod mesh;
 mod ply;
 mod stl;
+pub mod tetgen;
 mod util;
 mod vtk_xml;
 mod vtp;

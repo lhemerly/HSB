@@ -199,6 +199,45 @@ fn interface_faces(
     }
     Ok(result)
 }
+pub(super) fn match_mesh(surface: &HalfEdgeMesh, mesh: &TetrahedralMesh) -> Result<Value> {
+    Ok(link(surface, mesh)?.receipt)
+}
+
+pub(super) fn read_surface(
+    report_bytes: &[u8],
+    surface_bytes: &[u8],
+) -> Result<(Value, HalfEdgeMesh)> {
+    if report_bytes.len() > 1_000_000 || surface_bytes.len() > 64 * 1024 * 1024 {
+        return Err("anatomy surface input byte limit".into());
+    }
+    let report = serde_json::from_slice::<Unique>(report_bytes)?.0;
+    if report["schema"] != "heart-imported-labelmap-result-v1"
+        || report["coordinate_frame"] != "DICOM BIPED LPS; metres"
+        || report["surface"]["sha256"] != digest(surface_bytes)
+        || report["surface"]["closed"] != true
+    {
+        return Err("anatomy report and closed metre surface do not match".into());
+    }
+    let surface = HalfEdgeMesh::new(BufferMeshParser.parse(
+        MeshFormat::Vtp,
+        surface_bytes,
+        ParseOptions {
+            units: GeometryUnits::Metres,
+            limits: Limits {
+                input_bytes: 64 * 1024 * 1024,
+                decoded_bytes: 250_000_000,
+                vertices: 100_000,
+                triangles: 1_000_000,
+                ..Limits::default()
+            },
+        },
+    )?)?;
+    if !surface.is_closed() || surface.signed_volume_m3()? <= 0.0 {
+        return Err("positive-volume closed anatomy surface required".into());
+    }
+    Ok((report, surface))
+}
+
 fn prepare(
     report_bytes: &[u8],
     surface_bytes: &[u8],
@@ -212,14 +251,7 @@ fn prepare(
     {
         return Err("anatomy preparation input byte limit".into());
     }
-    let report = serde_json::from_slice::<Unique>(report_bytes)?.0;
-    if report["schema"] != "heart-imported-labelmap-result-v1"
-        || report["coordinate_frame"] != "DICOM BIPED LPS; metres"
-        || report["surface"]["sha256"] != digest(surface_bytes)
-        || report["surface"]["closed"] != true
-    {
-        return Err("anatomy report and closed metre surface do not match".into());
-    }
+    let (report, surface) = read_surface(report_bytes, surface_bytes)?;
     let setup: Setup = serde_json::from_value(serde_json::from_slice::<Unique>(setup_bytes)?.0)?;
     if setup.schema != "heart-anatomy-solid-setup-v1"
         || setup.coordinate_units != "m"
@@ -237,20 +269,6 @@ fn prepare(
             "explicit research acknowledgment, assumptions and bounded setup required".into(),
         );
     }
-    let surface = HalfEdgeMesh::new(BufferMeshParser.parse(
-        MeshFormat::Vtp,
-        surface_bytes,
-        ParseOptions {
-            units: GeometryUnits::Metres,
-            limits: Limits {
-                input_bytes: 64 * 1024 * 1024,
-                decoded_bytes: 250_000_000,
-                vertices: 100_000,
-                triangles: 1_000_000,
-                ..Limits::default()
-            },
-        },
-    )?)?;
     let imported =
         svmp_solid::decode_mesh(mesh_bytes, &[])?.into_si(1., svmp_solid::limits(), || false)?;
     let mesh = &imported.mesh;

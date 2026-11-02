@@ -159,6 +159,7 @@ def main():
 
     heart = package / 'heart'
     run([heart, '--help'], 'launcher-help')
+    run([heart, 'hemo-sim', 'mesh-anatomy', '--help'], 'meshing-help')
     run([heart, 'workbench', '--help'], 'workbench-help')
     run([heart, 'hemo-api', '--version'], 'api-version')
     run([heart, 'hemo-api', '--print-openapi'], 'api-openapi')

@@ -1,0 +1,78 @@
+# Mesh an imported anatomy with an existing mesher
+
+`hemo-sim mesh-anatomy` replaces the separate development surface conversion,
+native TetGen invocation and volume conversion with one Rust command. It uses
+a trusted, separately installed TetGen executable; no mesher is linked or
+bundled. The operator remains responsible for that installation and its terms.
+
+```sh
+hemo-sim mesh-anatomy \
+  --anatomy-report /private/anatomy/anatomy.json \
+  --surface /private/anatomy/surface.vtp \
+  --mesher /path/to/tetgen \
+  --output /private/new-mesh
+
+hemo-sim prepare-anatomy-solid \
+  --anatomy-report /private/new-mesh/anatomy.json \
+  --surface /private/new-mesh/source-surface.vtp \
+  --mesh /private/new-mesh/mesh.vtu \
+  --setup /private/reviewed-setup.json --output /private/new-model
+```
+
+The input report must have the imported-labelmap schema, DICOM BIPED LPS metre
+coordinates, the exact surface hash and a declared closed surface. The parser
+also requires an actually closed, positive-volume surface. These are data and
+geometry checks, not independent anatomical review. Direct CLI reports remain
+caller assertions; the [exam API](exam-anatomy-api.md) generates owned reports.
+
+The command preserves every source coordinate and facet when writing the native
+PLC. It requests `-pYq1.4/5S100000C`: surface-preserving tetrahedralization,
+radius-edge target 1.4, minimum-dihedral target five degrees, at most 100,000 added
+points and the native consistency check. Quality targets are requests, not
+guarantees. There is no surface repair, smoothing, invented hole point or region
+inference. A fully enclosed cavity needing an explicit mesher hole specification
+is unsupported by this command; an output that fills it fails exact-boundary
+matching. Additional profiles and hole specifications require explicit contracts.
+
+Linux execution uses `setpriv`/`prlimit`, a parent-death kill signal, no stdin,
+a cleared environment, one OpenMP thread, 90 native CPU seconds, 120 native wall
+seconds, 2 GiB native address space and 100 MB per native file. Conversion admits
+at most 100,000 vertices and 500,000 tetrahedra under the strict anatomy manifold
+contract, including the existing `1e-12` relative-determinant floor. Admission
+has a separate 120-second cancellation budget. These limits do not certify mesh
+quality for a particular numerical solver.
+
+Before writing `mesh.vtu`, the command requires an exact coordinate/facet match
+between the admitted volume boundary and the anatomy surface, plus relative
+volume agreement within `1e-8`. A native zero exit code alone cannot pass. It
+does not permit subdivision or nearest-point matching. Interface ranges remain
+bound to the unchanged source surface for [pressure selection](label-interface-pressure.md).
+
+The new private directory retains `anatomy.json`, `source-surface.vtp`,
+`surface.smesh`, native output tables/logs and `meshing.json`. Success is reported
+as `meshed_unvalidated` with a mesh hash and correspondence details. Native or
+admission failure leaves a failed receipt and diagnostics. Existing destinations
+are refused. The resulting mesh still needs explicit materials, supports, loads,
+anatomical review and numerical/medical validation before predictive use.
+
+## Verification scope
+
+The native tetrahedron control checks real TetGen output, exact boundary mapping,
+VTU import and private file modes. Negative CLI controls reject mismatched source
+hashes, failed/empty native output and a successful native process that changes
+anatomy coordinates. The original conversion checks remain in the thin developer
+example, which calls the same shared Rust interchange implementation.
+
+The [public-human receipt](evidence/anatomy-meshing.json) records the SC-N-03
+expert-contour control. Native meshing completes in 4.47 seconds. Its admitted
+33,349 vertices, 117,008 tetrahedra and all 56,100 boundary facets produce a VTU
+byte-identical to the earlier manual workflow; subsequent explicit pressure-case
+preparation is also byte-identical. The separate geometry auditor passes all
+geometric checks. Its older 5,000-vertex/25,000-cell preview-size gate still fails
+and is retained; this feature uses the already established 100,000/500,000 anatomy
+profile. The case's earlier native/API solver checks remain separate evidence;
+the solver is not rerun merely because an identical mesh was regenerated.
+
+This CLI is a local preparation feature; it does not add an asynchronous API
+meshing job or automatic segmentation to the workbench. The earlier v21 Linux
+archive predates this command; updated package verification remains separate.

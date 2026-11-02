@@ -38,7 +38,7 @@ result hashes and restart recovery. It does not establish a patient prediction.
 | --- | --- |
 | Upload CT/MRI | The [same-origin workbench](docs/workbench.md) and private API support upload, owned study selection and scan previews. Public data passes API checks; browser/network acceptance remains open. |
 | See heart anatomy | Imported aligned labelmaps produce versioned masks, surfaces and 3D previews. Automatic heart segmentation and independent anatomical review remain open. |
-| Prepare a model | Local Rust command checks exact anatomy/volume correspondence and explicit material/support/load assumptions. Meshing is external. |
+| Prepare a model | A [Rust meshing command](docs/anatomy-meshing.md) runs separately installed TetGen and checks exact surface/volume correspondence. Model preparation requires explicit material/support/load assumptions. API meshing jobs remain open. |
 | Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
 | Inspect simulation results | The workbench connects isolated 3D views, retained trial status and verified report/JSON/VTU downloads. Actual client-module/native protocol and DOM checks pass; browser/network acceptance and physiological time curves remain pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
@@ -77,6 +77,14 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [x] Add [one-command anatomy meshing](docs/anatomy-meshing.md) through a
+  separately installed TetGen. The public-human MRI produces the same admitted
+  33,349-vertex/117,008-tetrahedron mesh and pressure case as the earlier manual
+  workflow. Native-success/changed-geometry and other failure controls reject;
+  runtime conversion and correspondence checks stay Rust. This is a CLI feature;
+  asynchronous workbench/API meshing and anatomical review remain open.
+- [ ] Refresh the Linux archive with this meshing command; the verified v21
+  archive predates it. Source builds include the command.
 - [x] Refresh and verify the [Linux research preview](docs/linux-preview.md)
   with the current exam API/workbench, cine and supplied-interface features.
   The v21 archive passes 779 file checksums, relocated metadata/contract/launcher

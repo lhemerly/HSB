@@ -18,7 +18,9 @@ does not change this anatomy-matching contract or the retained MRI failures.
 ## Inputs and geometry contract
 
 Supply the anatomy's `anatomy.json` report and `surface.vtp`, plus a linear
-tetrahedral VTU in LPS metres from a separately installed meshing tool. An older
+tetrahedral VTU in LPS metres. The [Rust meshing command](anatomy-meshing.md)
+can produce that VTU through a separately installed TetGen and exact-boundary
+checks. An older
 CLI `import.json` with the same imported-labelmap schema also works. The
 [TetGen research workflow](tetgen-preclinical-probe.md) describes the meshing
 path used for the retained preclinical example; TetGen is not bundled.

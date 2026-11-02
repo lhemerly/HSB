@@ -135,7 +135,7 @@ def main():
                  'svmultiphysics-source-build.md', 'gpu-execution.md', 'linux-preview.md',
                  'api.md', 'workbench.md', 'exam-api.md', 'exam-anatomy-api.md', 'exam-solid-api.md',
                  'dicom-cine.md', 'label-interface-pressure.md', 'anatomy-solid.md', 'native-solid.md',
-                 'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'openapi.json']:
+                 'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'anatomy-meshing.md', 'openapi.json']:
         copy(ROOT / 'docs' / name, output / 'docs' / name)
     source = source_root / 'examples/svmultiphysics-active-lv'
     shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
