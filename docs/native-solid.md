@@ -100,9 +100,11 @@ The adapter requires no unused vertices, a nonzero load and constraints that
 remove all six rigid-body modes separately in every connected solid. Multiple
 independent solids are supported under this check; no contact is introduced. Mesh admission checks
 element and boundary topology, but does not certify nonadjacent intersections
-or finite-element quality. Limits are 100,000 vertices, 500,000 linear tetrahedra,
-100 MB mesh input, 16 MB case JSON and 64 boundary groups. These are admission
-limits, not proven performance at those sizes. The new [anatomy preparation path](anatomy-solid.md) checks exact correspondence
+or finite-element quality. There is no fixed vertex or tetrahedron count cap. Resource budgets include
+100 MB mesh input, 250 MB decoded VTU arrays, 100 MB case JSON and 64 boundary
+groups. Generated case JSON contains geometry-sized face lists; the separately
+supplied material/selector setup remains limited to 16 MB. These budgets do not
+prove performance at their maximum sizes. The new [anatomy preparation path](anatomy-solid.md) checks exact correspondence
 for the existing MRI-derived mesh. Its actual native attempts fail their solver
 limits and remain unaccepted; successful geometry admission is not a solve.
 

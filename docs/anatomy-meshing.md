@@ -25,14 +25,41 @@ also requires an actually closed, positive-volume surface. These are data and
 geometry checks, not independent anatomical review. Direct CLI reports remain
 caller assertions; the [exam API](exam-anatomy-api.md) generates owned reports.
 
-The command preserves every source coordinate and facet when writing the native
-PLC. It requests `-pYq1.4/5C`: surface-preserving tetrahedralization,
+The command retains the original physical surface and preserves its source
+vertices and facets after any coordinate conditioning. It requests `-pYq1.4/5C`: surface-preserving tetrahedralization,
 radius-edge target 1.4, minimum-dihedral target five degrees and the native
 consistency check. There is no fixed added-point count cap. Quality targets are requests, not
 guarantees. There is no surface repair, smoothing, invented hole point or region
 inference. A fully enclosed cavity needing an explicit mesher hole specification
 is unsupported by this command; an output that fills it fails exact-boundary
 matching. Additional profiles and hole specifications require explicit contracts.
+
+## Verified image-grid conditioning
+
+`--conditioning auto` is the default. If the anatomy report supplies the mask
+origin, dimensions and voxel axes, Rust verifies that every surface vertex is
+on the declared half-voxel lattice within `1e-9` voxel coordinates and `1e-12` m
+reconstruction error. Duplicate lattice positions, out-of-grid vertices, incomplete
+metadata, singular affines and non-lattice surfaces reject before launching the
+mesher. Reports with no grid metadata retain direct physical-coordinate meshing.
+`--conditioning image-grid` requires verified grid metadata;
+`--conditioning physical` explicitly uses the original metre coordinates.
+
+The conditioned native PLC has integer half-voxel coordinates and the same facet
+connectivity. Reflected grids use a reflected lattice axis to keep the world
+mapping orientation positive. Native nodes map back through the affine; every
+original source node must be found once, independent of native row order or IDs,
+and receives its original Float64 coordinate values exactly. Physical topology,
+relative determinant, boundary correspondence and volume checks then run normally.
+There is no surface repair, smoothing, resampling or new Python runtime dependency.
+
+Image-grid conditioning changes the Delaunay/refinement metric for anisotropic
+or skewed grids. Native quality requests apply in that metric; they do not certify
+physical element quality or solver convergence. `meshing.json` records the method,
+transform, observed errors, native input hash and restored node hash. The output
+VTU and top-level coordinate declaration remain in metres. Conditioned jobs also
+retain `physical-surface.smesh` and `restored.node`; raw native node coordinates
+are lattice coordinates. Private API artifact allowlists remain unchanged.
 
 Linux execution uses `setpriv`/`prlimit`, a parent-death kill signal, no stdin,
 a cleared environment, one OpenMP thread, 90 native CPU seconds, 120 native wall
@@ -71,8 +98,8 @@ hashes, failed/empty native output and a successful native process that changes
 anatomy coordinates. The original conversion checks remain in the thin developer
 example, which calls the same shared Rust interchange implementation.
 
-The [public-human receipt](evidence/anatomy-meshing.json) records the SC-N-03
-expert-contour control. Native meshing completes in 4.47 seconds. Its admitted
+The [historical public-human receipt](evidence/anatomy-meshing.json) records the
+SC-N-03 expert-contour control in physical-coordinate mode. Native meshing completes in 4.47 seconds. Its admitted
 33,349 vertices, 117,008 tetrahedra and all 56,100 boundary facets produce a VTU
 byte-identical to the earlier manual workflow; subsequent explicit pressure-case
 preparation is also byte-identical. The separate geometry auditor passes all
@@ -104,8 +131,27 @@ one-voxel correction, so its mesh has 86,217 vertices and 352,577 tetrahedra. It
 passes all seven artifact hashes after restart and foreign-owner denial. These
 are CPU router/library controls; a network listener and GPU were not observed.
 
-The 129,568-vertex CT myocardium now passes the removed parser cap, but native
-TetGen boundary recovery exits with an overlapping-segments diagnostic. Its
-root cause is not independently established; no repaired geometry or accepted
-volume mesh is claimed. Therefore reliable automatic meshing across regions is
-still pending. The v23 archive predates these changes.
+The direct physical-coordinate myocardium trial remains failed with a native
+overlapping-segments diagnostic. The [current image-grid control](evidence/image-grid-anatomy-meshing.json)
+avoids that failure without repairing the physical surface: all 129,568 source
+vertices and 259,132 facets remain exact in the admitted 189,190-vertex,
+760,708-tetrahedron mesh. A separate corrected-reconstruction API control admits
+189,596 vertices and 763,223 tetrahedra, with all seven artifact hashes passing
+after restart. Independent physical geometry checks pass; the historical
+5,000/25,000 preview-size check stays explicitly failed. Reliable meshing across
+all regions and datasets is still pending. The v23 archive predates these changes.
+
+The corrected CT mesh also completes owned model preparation and eight artifact
+hash checks after restart. The generated 18.5 MB case contains geometry-sized
+face lists and uses the 100 MB geometry budget, separate from the 16 MB caller
+setup budget. The original-prediction CLI model runs static svMultiPhysics/PETSc
+with arbitrary E=100,000 Pa, nu=0.3, 1 Pa pressure on 100,223 label-46 facets and
+all 158,909 other facets clamped. Its independent force/reaction/energy, constraint,
+strain and deformed-element checks pass under the unchanged balance protocol.
+This artificial support/load control does not establish physiological behavior.
+
+The separate exact-interface auditor reaches its source-area summary check after
+matching pressure face coordinates and sign, then fails: independent area differs
+from the recorded summary by `1.49e-12` relative against a `1e-12` relative gate.
+The failed diagnostic and original summary are retained. No full interface-audit
+pass, anatomical validation, convergence study or GPU execution is claimed.

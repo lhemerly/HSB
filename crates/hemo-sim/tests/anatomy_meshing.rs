@@ -103,6 +103,44 @@ fn native_success_with_changed_anatomy_is_rejected() {
     assert!(!out.join("mesh.vtu").exists());
 }
 #[test]
+fn conditioning_validation_precedes_destination_and_physical_override_is_explicit() {
+    let root = tempfile::tempdir().unwrap();
+    fixture(root.path());
+    for mode in ["unknown", "image-grid"] {
+        let out = root.path().join(mode);
+        let result = command(root.path(), Path::new("/bin/false"), &out)
+            .args(["--conditioning", mode])
+            .output()
+            .unwrap();
+        assert!(!result.status.success());
+        assert!(!out.exists());
+    }
+    let p = root.path().join("anatomy.json");
+    let mut report: Value = serde_json::from_slice(&fs::read(&p).unwrap()).unwrap();
+    report["input"] = json!({"axes_lps_m":[[1,0,0],[0,1,0],[0,0,1]]});
+    report["mask"] = json!({"origin_lps_m":[0.01,0,0],"dimensions":[2,2,2]});
+    fs::write(&p, report.to_string()).unwrap();
+    let out = root.path().join("nonlattice");
+    let result = command(root.path(), Path::new("/bin/false"), &out)
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(!out.exists());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("no snapping permitted"));
+    let out = root.path().join("physical");
+    assert!(
+        !command(root.path(), Path::new("/bin/false"), &out)
+            .args(["--conditioning", "physical"])
+            .status()
+            .unwrap()
+            .success()
+    );
+    let receipt: Value =
+        serde_json::from_slice(&fs::read(out.join("meshing.json")).unwrap()).unwrap();
+    assert_eq!(receipt["conditioning"]["method"], "physical");
+    assert_eq!(receipt["conditioning"]["requested_mode"], "physical");
+}
+#[test]
 #[ignore = "requires HEART_TETGEN pointing to a trusted separately installed mesher"]
 fn external_tetgen_produces_exact_boundary_and_private_vtu() {
     let mesher = std::env::var_os("HEART_TETGEN").expect("set HEART_TETGEN");

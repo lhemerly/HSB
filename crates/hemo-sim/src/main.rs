@@ -1,5 +1,6 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
 mod anatomy_boundary;
+mod anatomy_conditioning;
 mod anatomy_meshing;
 mod anatomy_solid;
 mod cardiac_balance;

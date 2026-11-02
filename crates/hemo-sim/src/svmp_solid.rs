@@ -538,7 +538,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .get("--cancel-file")
         .map(|p| PathBuf::from(p.as_os_str()));
     let case_path = Path::new(options["--case"]).canonicalize()?;
-    let case_bytes = bounded_file(&case_path, 16_000_000)?;
+    // Generated cases contain geometry-sized boundary face lists, in addition
+    // to the separately bounded small material/selector setup.
+    let case_bytes = bounded_file(&case_path, MESH_BYTES)?;
     let unique = serde_json::from_slice::<Unique>(&case_bytes)?.0;
     let case: Case = serde_json::from_value(unique)?;
     let mesh_bytes = bounded_file(

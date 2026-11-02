@@ -934,7 +934,7 @@ impl SolidJob {
                 || r["anatomy_context"]["exam_id"] != self.exam.to_string()
                 || r["anatomy_context"]["anatomy_id"] != m.anatomy_id.to_string()
                 || r["case_sha256"]
-                    != file_hash(&root.join("prepared/case.json"), SETUP_BYTES)
+                    != file_hash(&root.join("prepared/case.json"), MESH_BYTES)
                         .map_err(|_| Failure::InvalidOutput)?
                         .1
             {

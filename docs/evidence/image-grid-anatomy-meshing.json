@@ -1,0 +1,271 @@
+{
+  "schema": "heart-image-grid-anatomy-meshing-evidence-v1",
+  "scope": "Public cardiac CT reconstruction, volume meshing and explicitly assumed static unit-load research controls; not patient-specific physiological validation",
+  "source": {
+    "name": "Slicer CTACardio public testing dataset",
+    "reference": "https://github.com/Slicer/SlicerTestingData",
+    "derived_dicom_instances": 321
+  },
+  "implementation": {
+    "runtime_language": "Rust",
+    "new_python_runtime_dependency": false,
+    "external_mesher": "separately installed TetGen 1.6",
+    "mesher_sha256": "88e25e25ebd0e031295588c835173d31e60123709050b59152e1fca0ecfb9942",
+    "native_arguments": [
+      "-pYq1.4/5C",
+      "surface.smesh"
+    ],
+    "cli_runner_sha256": "211bfcee83b1c8956eed03b4505545018d71362fc9d891a54bcc1fa4e08655aa",
+    "large_case_runner_sha256": "4ececf09fdf1dd4b15738409a0470832439181f7349b956bff2a2919c11b5849",
+    "count_caps_removed_in_parent_source": true
+  },
+  "original_ct_myocardium": {
+    "status": "meshed_unvalidated",
+    "surface_sha256": "c250633b57e2d90e2c7a3e1c7fccbb1c147895e170d15846ce456cbdabbb2696",
+    "result": {
+      "anatomy_mesh_link": {
+        "additional_boundary_vertices": 0,
+        "boundary_subdivision_verified": false,
+        "coordinate_check": "all original source vertices remain bit-identical; zero signs normalized",
+        "coordinate_maximum_difference_m": 0,
+        "exact_boundary_facets": 259132,
+        "exact_boundary_vertices": 129568,
+        "refined_surface_facets": 0,
+        "relative_volume_difference": 8.09488919592424e-14,
+        "relative_volume_limit": 1e-08,
+        "scope": "original source vertices and oriented per-facet boundary partitions; not nonadjacent-intersection, anatomical or physical certification",
+        "source_surface_facets": 259132,
+        "subdivision_maximum_plane_distance_relative": 0.0,
+        "subdivision_maximum_relative_area_error": 0.0,
+        "subdivision_relative_tolerance": 1e-09,
+        "surface_volume_m3": 0.00010982803592736938,
+        "tetrahedral_volume_m3": 0.00010982803592737827,
+        "volume_boundary_facets": 259132
+      },
+      "boundary_faces": 259132,
+      "element_sha256": "e57f49ab212f9eb476e15c5403e97f428e20ac84e82c5501e6f3c4b1c934201a",
+      "mesh_sha256": "ea01159055156ee1b675e4c8945d2eb229d5d73d60a8902a011e5d869a5d7b99",
+      "node_sha256": "e54af8649336f6975de69ecde2d8d1434244117436c80cf6aa6a3d7fade0760b",
+      "tetrahedra": 760708,
+      "vertices": 189190
+    },
+    "conditioning": {
+      "index_tolerance_voxels": 1e-09,
+      "lattice_axis_2_reflected": false,
+      "maximum_index_error_voxels": 1.4210854715202004e-14,
+      "maximum_source_reconstruction_component_error_m": 1.3877787807814457e-17,
+      "method": "verified_half_voxel_lattice",
+      "metric": "image-grid metric changes Delaunay refinement; physical mesh admission follows restoration",
+      "native_surface_sha256": "ba5d714085d9207b0d8f3176474dd8551ddb419831bb44c452fbca290dca1ba0",
+      "original_source_coordinates_restored_exactly": true,
+      "requested_mode": "auto",
+      "restored_node_sha256": "4c2d1a595c05a338ededefbeb1fd8fcbdd1f645f3ae4c40159f61abdcd2efabc",
+      "schema": "heart-image-grid-conditioning-v2",
+      "scope": "coordinate conditioning only; no surface repair, smoothing or anatomical inference",
+      "source_grid_dimensions": [
+        85,
+        90,
+        65
+      ],
+      "source_vertices": 129568,
+      "world_tolerance_m": 1e-12
+    },
+    "native_elapsed_seconds": 22.03216525
+  },
+  "independent_physical_geometry_audit": {
+    "mesh_points": 189190,
+    "mesh_tetrahedra": 760708,
+    "boundary_faces": 259132,
+    "source_point_max_component_change_m": 0.0,
+    "source_triangles_preserved_exactly": true,
+    "relative_volume_error": 6.169885057869081e-16,
+    "minimum_determinant_over_maximum_edge_cubed": 0.00033016742980716834,
+    "checks": {
+      "positive_finite_tetrahedra": true,
+      "manifold_tetrahedral_faces": true,
+      "boundary_file_matches_tetrahedra": true,
+      "source_vertices_unchanged": true,
+      "boundary_geometry_preserved_by_subdivision": true,
+      "within_heart_default_relative_determinant_limit": true,
+      "relative_volume_error_within_1e_minus_8": true,
+      "within_heart_preview_size_limits": false
+    }
+  },
+  "historical_preview_size_check": "The standalone auditor retains an obsolete 5000-vertex/25000-cell preview check. That named check fails; all seven physical geometry checks pass. The Rust native/anatomy count caps were removed separately.",
+  "corrected_reconstruction_owned_api": {
+    "label": 44,
+    "summary": {
+      "boundary_faces": 259132,
+      "tetrahedra": 763223,
+      "vertices": 189596,
+      "volume_m3": 0.00010982912542457431
+    },
+    "source_surface_sha256": "876f629625904e21d99277390e6da36df9664735e70a0f50d91fe030ea618600",
+    "anatomy_mesh_link": {
+      "additional_boundary_vertices": 0,
+      "boundary_subdivision_verified": false,
+      "coordinate_check": "all original source vertices remain bit-identical; zero signs normalized",
+      "coordinate_maximum_difference_m": 0,
+      "exact_boundary_facets": 259132,
+      "exact_boundary_vertices": 129568,
+      "refined_surface_facets": 0,
+      "relative_volume_difference": 8.094808895193017e-14,
+      "relative_volume_limit": 1e-08,
+      "scope": "original source vertices and oriented per-facet boundary partitions; not nonadjacent-intersection, anatomical or physical certification",
+      "source_surface_facets": 259132,
+      "subdivision_maximum_plane_distance_relative": 0.0,
+      "subdivision_maximum_relative_area_error": 0.0,
+      "subdivision_relative_tolerance": 1e-09,
+      "surface_volume_m3": 0.00010982912542456542,
+      "tetrahedral_volume_m3": 0.00010982912542457431,
+      "volume_boundary_facets": 259132
+    },
+    "conditioning": {
+      "index_tolerance_voxels": 1e-09,
+      "lattice_axis_2_reflected": false,
+      "maximum_index_error_voxels": 1.4210854715202004e-14,
+      "maximum_source_reconstruction_component_error_m": 1.3877787807814457e-17,
+      "method": "verified_half_voxel_lattice",
+      "metric": "image-grid metric changes Delaunay refinement; physical mesh admission follows restoration",
+      "native_surface_sha256": "063cf5cd90918407c9d86506d456cf23509d6ec8bc0771aef195bd581f3b2fb0",
+      "original_source_coordinates_restored_exactly": true,
+      "requested_mode": "auto",
+      "restored_node_sha256": "89497d7a76703c412dec8dd4c2e1966c2818899c3c3df45fbbf31f8cbf394ed7",
+      "schema": "heart-image-grid-conditioning-v2",
+      "scope": "coordinate conditioning only; no surface repair, smoothing or anatomical inference",
+      "source_grid_dimensions": [
+        85,
+        90,
+        65
+      ],
+      "source_vertices": 129568,
+      "world_tolerance_m": 1e-12
+    },
+    "artifact_downloads_after_restart": 7,
+    "artifact_download_bytes": 44593271,
+    "all_hashes_verified": true,
+    "foreign_owner_not_found": true,
+    "caller_review": "test-owned research attestation, not independent anatomical validation",
+    "http_router_library_observed": true,
+    "network_listener_observed": false
+  },
+  "owned_large_model_preparation_api": {
+    "status": "ready",
+    "artifacts_after_restart": 8,
+    "artifact_download_bytes": 63772586,
+    "case_json_bytes": 18509498,
+    "all_hashes_verified": true,
+    "foreign_owner_not_found": true,
+    "case_byte_budget": "Generated geometry face lists use the 100 MB geometry-case budget; caller material/selector setup remains 16 MB."
+  },
+  "static_cli_control": {
+    "vertices": 189190,
+    "tetrahedra": 760708,
+    "status": "completed_unvalidated",
+    "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+    "linear_backend": "petsc-gamg",
+    "elapsed_seconds": 49.550941179,
+    "case_sha256": "9de35560398d616d47e9b6d158227886465a7a077a5a4406a151e8a43b1b594a",
+    "young_modulus_pa": 100000.0,
+    "poisson_ratio": 0.3,
+    "pressure_pa": 1,
+    "pressure_adjacent_label": 46,
+    "pressure_facets": 100223,
+    "clamped_other_facets": 158909,
+    "assumptions": "Arbitrary isotropic linear elasticity; all non-LV surfaces clamped. Static 1 Pa research control, not physiological loading. Original CT prediction geometry; corrected API model is a separate control.",
+    "independent_force_energy_audit_passed": true,
+    "independent_protocol_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839",
+    "independent_protocol_gates_unchanged": true,
+    "balance_results": [
+      {
+        "step": 1,
+        "values": {
+          "strain_energy_j": 2.9277556252597066e-10,
+          "external_work_j": 5.85551125051944e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 4.876743046290672e-18,
+          "reaction_force_error_n": 1.1085838646157479e-16,
+          "energy_work_error_j": 2.68833699079734e-24,
+          "energy_work_scale_j": 5.85551125051944e-10,
+          "maximum_constraint_error_m": 6.034126361607131e-20,
+          "maximum_strain_frobenius": 8.113950956761998e-05,
+          "minimum_deformed_relative_jacobian": 0.9999548179982044,
+          "maximum_displacement_m": 9.813872028412457e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "values": {
+          "strain_energy_j": 2.9277556252597143e-10,
+          "external_work_j": 5.855511250519489e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 4.783170432806953e-18,
+          "reaction_force_error_n": 1.2548177676301643e-16,
+          "energy_work_error_j": 5.997059441009451e-24,
+          "energy_work_scale_j": 5.855511250519489e-10,
+          "maximum_constraint_error_m": 4.035073691134132e-20,
+          "maximum_strain_frobenius": 8.113950956762061e-05,
+          "minimum_deformed_relative_jacobian": 0.9999548179982044,
+          "maximum_displacement_m": 9.813872028412473e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      }
+    ],
+    "pseudo_step_difference_l2_m": 6.9831477785773e-19,
+    "pseudo_step_limit_l2_m": 1.6339039319182816e-11
+  },
+  "pressure_interface_binding_audit": {
+    "status": "failed",
+    "failing_check": "source interface area summary mismatch",
+    "pressure_face_coordinates_and_sign_checks_before_area_gate_passed": true,
+    "declared_source_interface_area_m2": 0.014127262620435871,
+    "independently_summed_area_m2": 0.014127262620456858,
+    "relative_difference": 1.4855450186088425e-12,
+    "relative_gate": 1e-12,
+    "absolute_difference_m2": 2.0986684612367412e-14,
+    "gate_changed": false,
+    "scope": "No full pressure-interface audit pass is claimed; the force/energy audit is a separate passing result."
+  },
+  "verification": {
+    "sim_binary_unit_tests_passed": 43,
+    "sim_binary_unit_tests_explicitly_ignored": 3,
+    "cli_tests_including_external_tetgen_passed": 5,
+    "store_meshing_and_solid_tests_passed": 5,
+    "nested_native_cancellation_passed": true,
+    "api_default_tests_passed": 27,
+    "api_exam_tests_explicitly_ignored": 20,
+    "public_ct_meshing_api_control_passed": true,
+    "large_model_api_control_passed": true,
+    "rust_1_88_scoped_check_passed": true,
+    "scoped_clippy_passed": true,
+    "clippy_preexisting_lint_allow": "clippy::collapsible_if",
+    "format_check_passed": true
+  },
+  "pending": [
+    "pressure-interface area summary precision control",
+    "broader image/region meshing coverage",
+    "physiological materials, supports, loading and dynamics",
+    "independent anatomical and medical validation",
+    "verified GPU execution"
+  ],
+  "clinical_validation": false,
+  "gpu_execution_observed": false,
+  "release_archive_rebuilt": false
+}

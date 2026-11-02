@@ -198,3 +198,13 @@ The broader test run also reached eight existing WebSocket tests that fail while
 binding localhost sockets with `Operation not permitted` in this sandbox. The
 router/store/native checks above pass directly without a listener; network
 listener and browser acceptance are not established here.
+
+
+The [automatic CT myocardium control](evidence/image-grid-anatomy-meshing.json)
+now passes owned meshing and model preparation, including eight model artifact
+hashes after restart. Its generated 18.5 MB case uses the 100 MB geometry-case
+budget; caller material/selector setup keeps its 16 MB budget. A separate
+original-prediction CLI unit-load solve passes independent force/energy checks.
+The corrected API model and original CLI model are distinct controls. The
+source-area summary audit remains failed at its recorded strict tolerance;
+physiological validation and GPU execution remain open.

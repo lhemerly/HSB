@@ -51,7 +51,7 @@ def evaluate(points, cells, displacement, external, fixed, modulus, poisson):
 
 def audit(run, protocol):
     record = load(run / 'execution.json')
-    case = load(run / 'case.json')
+    case = load(run / 'case.json', maximum_bytes=100_000_000)
     assert record['status'] == 'completed_unvalidated'
     assert case['coordinate_units'] == 'm'
     assert sha((run / 'case.json').read_bytes()) == record['case_sha256']
@@ -124,7 +124,7 @@ def audit(run, protocol):
         }
         results.append({'step': step, 'values': result, 'checks': checks, 'passed': all(checks.values())})
     difference = float(np.linalg.norm(values[1] - values[0]))
-    report=load(run/'displacement.json')
+    report=load(run/'displacement.json', maximum_bytes=100_000_000)
     assert sha((run/'displacement.json').read_bytes())==record['displacement_json_sha256']
     assert np.array_equal(report['positions'],points) and np.array_equal(report['displacement'],values[1])
     assert sha((run/'index.html').read_bytes())==record['report_sha256']

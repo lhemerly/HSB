@@ -20,9 +20,9 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def load(path):
+def load(path, maximum_bytes=16_000_000):
     raw = path.read_bytes()
-    assert len(raw) <= 16_000_000
+    assert 0 < len(raw) <= maximum_bytes
     return json.loads(raw, object_pairs_hook=unique)
 
 

@@ -59,6 +59,15 @@ partition correspondence. Vertex, tetrahedron and added-point count caps are
 removed; representable indices and storage/process budgets remain. It does
 not repair surfaces, infer hole points or guarantee a requested quality target.
 
+Current runners use [verified image-grid conditioning](anatomy-meshing.md#verified-image-grid-conditioning)
+when the owned anatomy report provides grid metadata. The original physical
+surface and coordinates remain the correspondence reference. No request or
+runtime-config field changes are required. The
+[public CT myocardium control](evidence/image-grid-anatomy-meshing.json) passes
+763,223-tetrahedron meshing and all seven artifact hashes after restart. The
+caller review is a research-control attestation, not independent anatomical
+validation. The v23 runner predates this conditioning path.
+
 To prepare a model, send the existing multipart solid-model request with
 `options={"anatomy_id":"UUID","mesh_id":"UUID"}` and `setup`. Omit the `mesh`
 field. Alternatively, retain the existing uploaded `mesh` plus `setup` path and

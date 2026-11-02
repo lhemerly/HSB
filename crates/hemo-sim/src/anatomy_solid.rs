@@ -321,7 +321,7 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     write_json(&output.join("case.json"), &case)?;
     preparation["case_sha256"] = json!(digest(&bounded_file(
         &output.join("case.json"),
-        16_000_000
+        100_000_000
     )?));
     write_json(&output.join("preparation.json"), &preparation)?;
     println!(

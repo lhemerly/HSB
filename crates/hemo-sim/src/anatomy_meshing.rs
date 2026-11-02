@@ -1,4 +1,4 @@
-//! Exact-boundary meshing through a trusted, separately installed TetGen.
+//! Geometry-preserving meshing through a trusted, separately installed TetGen.
 use super::*;
 use hemo_io::tetgen;
 use std::io::BufWriter;
@@ -9,7 +9,7 @@ const NATIVE_WALL_SECONDS: u64 = 120;
 pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     if args.len() == 1 && args[0] == "--help" {
         println!(
-            "Usage: hemo-sim mesh-anatomy --anatomy-report anatomy.json --surface surface.vtp --mesher /path/to/tetgen --output NEW_DIRECTORY\nRun a separately installed trusted TetGen on an imported closed SI anatomy surface. Fixed surface-preserving quality request, bounded Linux execution and exact boundary/volume checks. Writes mesh.vtu for prepare-anatomy-solid. No anatomical inference, repair, physiological or clinical acceptance. TetGen is not linked or bundled."
+            "Usage: hemo-sim mesh-anatomy --anatomy-report anatomy.json --surface surface.vtp --mesher /path/to/tetgen --output NEW_DIRECTORY [--conditioning auto|physical|image-grid]\nRun a separately installed trusted TetGen on an imported closed SI anatomy surface. Auto uses verified half-voxel coordinates when source-grid metadata is present, then restores original source vertices exactly and admits the mesh in physical units. Physical mode retains direct metre coordinates. Fixed surface-preserving quality request, bounded Linux execution and boundary/volume checks. Writes mesh.vtu for prepare-anatomy-solid. No anatomical inference, repair, physiological or clinical acceptance. TetGen is not linked or bundled."
         );
         return Ok(());
     }
@@ -21,18 +21,42 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     while let Some(key) = it.next() {
         let key = key.to_str().ok_or("invalid option")?;
         let value = it.next().ok_or("missing option value")?;
-        if !["--anatomy-report", "--surface", "--mesher", "--output"].contains(&key)
+        if ![
+            "--anatomy-report",
+            "--surface",
+            "--mesher",
+            "--output",
+            "--conditioning",
+        ]
+        .contains(&key)
             || options.insert(key, value).is_some()
         {
             return Err("unknown or duplicate option".into());
         }
     }
-    if options.len() != 4 {
+    if ["--anatomy-report", "--surface", "--mesher", "--output"]
+        .iter()
+        .any(|key| !options.contains_key(key))
+    {
         return Err("see mesh-anatomy --help".into());
     }
     let report = bounded_file(Path::new(options["--anatomy-report"]), 1_000_000)?;
     let surface_bytes = bounded_file(Path::new(options["--surface"]), u64::MAX)?;
-    let (_, surface) = anatomy_solid::read_surface(&report, &surface_bytes)?;
+    let (anatomy_report, surface) = anatomy_solid::read_surface(&report, &surface_bytes)?;
+    let mode = options
+        .get("--conditioning")
+        .map(|v| v.to_str().ok_or("invalid conditioning mode"))
+        .transpose()?
+        .unwrap_or("auto");
+    let conditioning = match mode {
+        "physical" => None,
+        "auto" => anatomy_conditioning::Conditioning::from_report(&anatomy_report, &surface)?,
+        "image-grid" => Some(
+            anatomy_conditioning::Conditioning::from_report(&anatomy_report, &surface)?
+                .ok_or("image-grid conditioning requires source-grid metadata")?,
+        ),
+        _ => return Err("conditioning must be auto, physical or image-grid".into()),
+    };
     let mesher = Path::new(options["--mesher"]).canonicalize()?;
     let mesher_hash = digest(&bounded_file(&mesher, 64 * 1024 * 1024)?);
     let output = Path::new(options["--output"]);
@@ -40,10 +64,21 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     let output = output.canonicalize()?;
     private_file(&output.join("anatomy.json"))?.write_all(&report)?;
     private_file(&output.join("source-surface.vtp"))?.write_all(&surface_bytes)?;
-    tetgen::write_smesh(
-        &surface,
-        BufWriter::new(private_file(&output.join("surface.smesh"))?),
-    )?;
+    if let Some(grid) = &conditioning {
+        tetgen::write_smesh(
+            &surface,
+            BufWriter::new(private_file(&output.join("physical-surface.smesh"))?),
+        )?;
+        grid.write_smesh(
+            &surface,
+            BufWriter::new(private_file(&output.join("surface.smesh"))?),
+        )?;
+    } else {
+        tetgen::write_smesh(
+            &surface,
+            BufWriter::new(private_file(&output.join("surface.smesh"))?),
+        )?;
+    }
     let log = private_file(&output.join("mesher.log"))?;
     let errlog = log.try_clone()?;
     let mut receipt = json!({
@@ -55,6 +90,15 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         "limitations":["Trusted external mesher selected by the operator; executable hash identifies bytes, not authenticated source.","Exact boundary/volume and library mesh admission; not anatomical validity, nonadjacent intersection certification or solver-quality convergence.","No smoothing, surface repair, invented hole/region points or anatomical boundary inference.","TetGen is separately installed and unbundled; its own licensing terms apply."],
         "clinical_validation":false
     });
+    receipt["conditioning"] = conditioning
+        .as_ref()
+        .map(|g| g.receipt.clone())
+        .unwrap_or_else(|| json!({"method":"physical","requested_mode":mode}));
+    receipt["conditioning"]["requested_mode"] = json!(mode);
+    receipt["conditioning"]["native_surface_sha256"] = json!(digest(&bounded_file(
+        &output.join("surface.smesh"),
+        u64::MAX
+    )?));
     let result = (|| -> Result<Value> {
         let mut child = Command::new("setpriv")
             .args([
@@ -112,9 +156,18 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         }
         let nodes = bounded_file(&output.join("surface.1.node"), 100_000_000)?;
         let elements = bounded_file(&output.join("surface.1.ele"), 100_000_000)?;
+        let restored = conditioning
+            .as_ref()
+            .map(|g| g.restore_nodes(&nodes))
+            .transpose()?;
+        if let Some(world) = &restored {
+            private_file(&output.join("restored.node"))?.write_all(world)?;
+            receipt["conditioning"]["restored_node_sha256"] = json!(digest(world));
+            receipt["conditioning"]["original_source_coordinates_restored_exactly"] = json!(true);
+        }
         let admission = Instant::now();
         let mesh = tetgen::read_linear_tetrahedral(
-            std::str::from_utf8(&nodes)?,
+            std::str::from_utf8(restored.as_deref().unwrap_or(&nodes))?,
             std::str::from_utf8(&elements)?,
             1.0,
             svmp_solid::limits(),
@@ -158,7 +211,7 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         return Err("anatomy meshing failed; inspect meshing.json and mesher.log".into());
     }
     println!(
-        "Meshed exact-boundary research anatomy: {}",
+        "Meshed geometry-linked research anatomy: {}",
         output.display()
     );
     Ok(())

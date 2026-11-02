@@ -38,7 +38,7 @@ intersection absence or anatomical truth.
 
 There is no fixed vertex or tetrahedron count cap. Representable indices, checked
 size arithmetic, finite geometry and topology checks remain. Host resource budgets
-are separate: 100 MB mesh input, 250 MB decoded VTU arrays, 1 MB anatomy report,
+are separate: 100 MB mesh input and generated case JSON, 250 MB decoded VTU arrays, 1 MB anatomy report,
 16 MB setup JSON and 64 boundary groups. VTP decoding has no additional geometry
 size ceiling; callers must provide process/storage budgets.
 
