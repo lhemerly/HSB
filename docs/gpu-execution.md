@@ -5,8 +5,8 @@ GPU numerical execution is the next delivery priority. The current measured
 baseline; the original tighter benchmark failures remain recorded. Further
 precision work is separate from delivering the existing modules on the GPU.
 The subsequently completed mixed-formulation experiment improves the same trace
-errors to 1.68–2.15%; the Rust command now selects that case, with a complete
-Rust rerun being verified. Patient-specific
+errors to 1.68–2.15%; the Rust command now selects that case, with the complete
+200-step native run and report independently checked. Patient-specific
 and full coupled-heart accuracy remain unfinished.
 
 ## Observed environment

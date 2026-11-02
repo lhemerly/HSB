@@ -178,8 +178,13 @@ Its development bounds were 3,600 CPU seconds, 3,900 wall seconds, 8 GiB address
 space and 128 MiB per file. This comparison does not establish independent
 stress/volume, mesh convergence or patient accuracy.
 The Rust `contract-lv --formulation mixed` option now admits this separately
-pinned case. Its complete Rust native rerun is in progress; rendering and
-independent volume/plot checks from retained mixed frames pass.
+pinned case. The complete Rust/native run finishes in 3,147.01 s. All 200 native outputs
+match the development run byte for byte; all-step field/time/geometry and
+final printed residual checks pass without native warnings. The
+[actual Rust comparison](evidence/active-lv-mixed-rust-comparison.json) has
+the same 1.68%/2.15% errors and failed 0.5 mm limits. Its twenty-frame report
+and all 21 pressure–volume samples pass an
+[independent audit](evidence/active-lv-mixed-rust-pressure-volume-audit.json).
 
 ```sh
 python3 scripts/run_active_lv_benchmark.py \

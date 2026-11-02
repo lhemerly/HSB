@@ -22,8 +22,11 @@ def audit(native, report):
     original=json.loads((native/'execution.json').read_bytes())
     execution=json.loads((report/'execution.json').read_bytes())
     assert original['status']=='completed_unvalidated' and original['exit_code']==0
-    assert execution['schema']=='heart-retained-active-lv-presentation-v1'
-    assert execution['native_execution_sha256']==sha(native/'execution.json')==sha(report/'native-execution.json')
+    if execution['schema']=='heart-retained-active-lv-presentation-v1':
+        assert execution['native_execution_sha256']==sha(native/'execution.json')==sha(report/'native-execution.json')
+    else:
+        assert execution['schema']=='heart-native-lv-contraction-v1'
+        assert report.resolve()==native.resolve() and execution==original
     presentation=execution['presentation']
     assert sha(report/'index.html')==presentation['html_sha256']
     assert sha(report/'deformation.json')==presentation['deformation_json_sha256']
@@ -93,6 +96,7 @@ def audit(native, report):
     mapped=np.column_stack((60+480*(actual[:,1]*1e6-(lo-pad))/(hi-lo+2*pad),250-210*actual[:,2]/1000/top))
     assert plotted.shape==(21,2) and np.allclose(plotted,mapped,rtol=0,atol=5.1e-9)
     return {'schema':'heart-active-lv-pressure-volume-audit-v1','passed':True,'frames_checked':20,'samples_checked':21,
+            'native_execution_sha256':sha(native/'execution.json'),
             'initial_cavity_volume_m3':initial,'minimum_sampled_volume_m3':float(actual[:,1].min()),'maximum_sampled_volume_m3':float(actual[:,1].max()),
             'largest_independent_volume_difference_m3':largest,'report_execution_sha256':sha(report/'execution.json'),
             'data_sha256':sha(report/'deformation.json'),'curve_sha256':sha(report/'pressure-volume.json'),'csv_sha256':sha(report/'pressure-volume.csv'),

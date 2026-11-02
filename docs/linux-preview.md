@@ -44,8 +44,8 @@ CSV/JSON exports. Run `./heart contract-lv --help` for experiment controls.
 
 The earlier complete development case has 1.68%/2.15% displacement-trace errors
 against eight independent solver groups and 1.089/0.784 mm maximum differences.
-The original 0.5 mm maximum-error gate fails. The complete Rust rerun is being
-verified. These are two synthetic-LV probes; independent stress/volume,
+The original 0.5 mm maximum-error gate fails. The complete Rust/native run is now independently checked through all 200
+steps and its twenty-frame report; see the source checkout evidence. These are two synthetic-LV probes; independent stress/volume,
 patient-specific predictions and full-heart medical validation remain open.
 The supplied loading is deliberately nonphysiological.
 

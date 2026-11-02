@@ -25,6 +25,6 @@
       0.016847865765937744,
       0.02146121790284776
     ],
-    "rust_runtime_admission": "implemented; complete native Rust rerun is in progress"
+    "rust_runtime_admission": "Complete actual Rust/native run and report independently checked; original combined trajectory gate remains failed."
   }
 }

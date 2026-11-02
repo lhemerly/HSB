@@ -1,0 +1,67 @@
+{
+  "anonymization": "Publisher states fully anonymised and ethics09-H0802-78; individual DICOM metadata have not been inspected.",
+  "archive": {
+    "bytes": 2389903921,
+    "central_directory_bytes": 17339,
+    "central_directory_entries": 175,
+    "central_directory_offset": 2389886560,
+    "full_archive_md5_verified": false,
+    "http_status": 206,
+    "index_sha256": "c1787b67a69be3e9b9101535152a19726b2267665460ce6ee3269a81ea2d7c91",
+    "publisher_md5": "cfcd84113743992859f1e847a6da6c7c",
+    "tail_range_bytes": 131072
+  },
+  "case_01_candidate": [
+    {
+      "compressed_bytes": 50402911,
+      "crc32": "1b32f3dd",
+      "flags": 0,
+      "local_header_offset": 1127870183,
+      "method": 8,
+      "name": "CoA_1_bSSFP.dcm",
+      "uncompressed_bytes": 125442980
+    },
+    {
+      "compressed_bytes": 8457040,
+      "crc32": "c7dbd328",
+      "flags": 0,
+      "local_header_offset": 1246649011,
+      "method": 8,
+      "name": "CoA_1_Flow1_A.dcm",
+      "uncompressed_bytes": 20739490
+    },
+    {
+      "compressed_bytes": 7961662,
+      "crc32": "c198bcfe",
+      "flags": 0,
+      "local_header_offset": 1259702866,
+      "method": 8,
+      "name": "CoA_1_Flow1_P.dcm",
+      "uncompressed_bytes": 20739490
+    }
+  ],
+  "complete_dicom_files_retrieved_or_decoded": false,
+  "dataset_doi": "10.18742/RDM01-55",
+  "license": {
+    "name": "CC BY-NC-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+    "value": 11
+  },
+  "pending": [
+    "Transfer syntax, frame geometry and existing loader compatibility",
+    "Inspect anonymization without logging identifying tag values",
+    "Velocity encoding and phase scaling, segmentation and timing",
+    "Same-case geometry/flow-to-solver preparation and independent checks"
+  ],
+  "publisher_api": "https://api.figshare.com/v2/articles/16473654",
+  "publisher_metadata_sha256": "90582ae0242a2cd970164496cfc6ac93927b43b9e651f506ef63a6d0e7a714e9",
+  "readme": {
+    "bytes": 2308,
+    "decoding": "cp1252",
+    "md5": "b1bd2d5380a55973866125689b5647df",
+    "publisher_md5_verified": true,
+    "sha256": "a0c7cbb477e1b54329133fc823bd2c47d730c0da9b6f03a284f702b0cb5fb4b4"
+  },
+  "schema": "heart-coa-mri-matched-case-preflight-v1",
+  "scope": "Publisher README and bounded ZIP index only; no complete image ingestion, derived flow, simulation or clinical validation. Raw source images are not committed."
+}

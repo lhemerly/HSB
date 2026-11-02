@@ -55,5 +55,26 @@ The final inlet residual equals the original endpoint discontinuity: the periodi
 
 ## Candidate for image-to-flow work
 
-[CoA_MRIData](https://doi.org/10.18742/RDM01-55), from King's College London, describes geometry MRI and two or three phase-contrast flow images for each of 20 post-coarctation-repair patients. The publisher's [dataset page](https://kcl.figshare.com/articles/dataset/CoA_MRIData/16473654) lists a 2.23 GB download and CC BY-NC-SA 4.0 terms, which restrict commercial reuse. This is a candidate for testing whether the same subject's images and flow can be linked, not evidence that the workflow already works. The dataset has not been downloaded or examined here: image formats, clinical metadata, segmentation availability, quantitative velocity encoding, available pressure observations and ability to run Heart's existing tools remain unverified. Check storage, privacy and terms before downloading; do not commit source images. A future check should inspect one case's geometry and phase-contrast metadata, then determine whether a trusted existing tool can derive a correctly scaled flow waveform and vessel path before connecting those outputs to the solver.
+[CoA_MRIData](https://doi.org/10.18742/RDM01-55), from King's College London,
+provides geometry MRI and phase-contrast images for 20 post-coarctation-repair
+patients. The [publisher API](https://api.figshare.com/v2/articles/16473654)
+declares full anonymization, ethics 09-H0802-78 and CC BY-NC-SA 4.0 terms.
+These terms restrict commercial reuse. Source images stay outside the repository.
+
+The [bounded preflight](evidence/coa-mri-matched-case-preflight.json) verifies
+the 2,308-byte publisher README against its MD5 and reads the ZIP central
+directory from a 131,072-byte HTTP 206 range. The full archive is 2,389,903,921
+bytes; its publisher MD5 is unverified. Its 175 entries list bSSFP/CEMRA anatomy
+and anatomical, magnitude and phase DICOM files for the flow planes. The README
+identifies Flow1 as ascending-aortic flow and Flow3 as diaphragmatic flow.
+
+Case 01's bSSFP anatomy and Flow1 anatomical/phase files are identified as the
+first same-subject candidate. No complete DICOM file has been retrieved or
+decoded yet. Transfer syntax, multi-frame geometry, anonymization tags,
+segmentation, velocity encoding/phase scaling, timing and pressure observations
+remain unverified. The next step is bounded retrieval of those three members,
+checking each ZIP CRC and inspecting metadata without logging identifying tag
+values, then assessing the existing Rust loader and a scaled flow workflow.
+This is dataset qualification; no image-derived flow or patient simulation has
+been established.
 

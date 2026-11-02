@@ -5,11 +5,21 @@ A Rust workspace developing the cardiovascular simulation platform described in 
 The corrected displacement case has 6.02–8.25% displacement-trace error on the
 idealized LV benchmark, a useful baseline for the first research release. The
 completed upstream mixed-formulation experiment improves this to 1.68–2.15%,
-and is now selectable with `contract-lv --formulation mixed`; full Rust rerun
-verification is in progress. Delivery now
+and is selectable with `contract-lv --formulation mixed`. The complete Rust run
+and report checks now pass for all 200 native steps. Delivery now
 prioritizes [GPU execution](docs/gpu-execution.md) and runnable modules. The
 original tighter benchmark gates remain recorded; patient-specific predictive
 accuracy and full coupled-heart validation are separate unfinished work.
+
+## Intended user workflow
+
+Upload a supported CT/MRI exam through the backend API, inspect a reconstructed
+3D heart, review the model setup, run a simulation and view 3D results and
+measurements. The [exam-to-simulation integration plan](docs/exam-to-simulation-api.md)
+maps each step to the existing components and the missing work. The current
+Rust HTTP API accepts mesh/clinical data rather than DICOM exams; the complete
+exam-to-patient-heart workflow is not implemented. Connecting it is the next
+product milestone, alongside the remaining GPU work.
 
 ## What can be used now
 
@@ -35,6 +45,8 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [ ] Deliver the [exam-to-simulation backend workflow](docs/exam-to-simulation-api.md): DICOM upload, 3D anatomy preparation/review, patient-derived native simulation jobs and API-accessible results, tested on public data.
+
 - [x] Assemble and verify the [local Linux preview](docs/linux-preview.md): one launcher, Rust imaging, native circulation, mixed-LV inputs, checksums and dependency notices. The 3D backend stays external while its dependency terms are reviewed.
 
 - [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. An isolated PETSc/OpenCL native build and its seven-field CPU startup check now pass; the initial PETSc cycle stopped after a non-equivalent iteration cap produced linear warnings, and a corrected bounded rerun is active. The current environment exposes no GPU device nodes; [the integration notes](docs/gpu-execution.md) retain failed attempts and that hardware blocker.
@@ -42,7 +54,7 @@ Delivery checklist:
 - [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
 - [ ] Further mechanics refinement: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic stopped at 0.65 s as planned; errors at 0.60 s remain 2.99/3.22 mm. Full-cycle/refinement acceptance remains open.
 
-- [x] Reuse the existing [mixed displacement-pressure LV case](docs/active-lv-benchmark.md#existing-mixed-formulation-assessment), bundle all original inputs and pass all seven upstream startup fields plus native time and positive-geometry checks. Its corrected full cycle completes with 1.68–2.15% relative displacement error and 0.78–1.09 mm maximum differences; all-step numerical/geometry checks pass. The unchanged 0.5 mm gate fails. The Rust command now selects this case; its full native rerun is in progress, and retained-frame report/volume checks pass.
+- [x] Reuse the existing [mixed displacement-pressure LV case](docs/active-lv-benchmark.md#existing-mixed-formulation-assessment), bundle all original inputs and pass all seven upstream startup fields plus native time and positive-geometry checks. Its corrected full cycle completes with 1.68–2.15% relative displacement error and 0.78–1.09 mm maximum differences; all-step numerical/geometry checks pass. The unchanged 0.5 mm gate fails. The complete Rust/native run finishes in 3,147 s; all 200 native outputs match the development run byte for byte, and its report/volume checks pass.
 
 - [x] Add cavity volume, a pressure–volume plot and JSON/CSV export to the [active-LV report](docs/active-lv-benchmark.md#pressurevolume-output). Analytical geometry controls and independent checks of all twenty native frames/21 export and plotted samples pass. The moving basal-cap assumption is explicit; independent physical volume accuracy remains open.
 
