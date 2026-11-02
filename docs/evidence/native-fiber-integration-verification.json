@@ -1,0 +1,204 @@
+{
+  "schema": "heart-native-fiber-integration-verification-v1",
+  "source_commit": "00adaee52794f25216d85472aaec85b6d70facab",
+  "passed": true,
+  "focused_API_regressions": {
+    "passed": 28,
+    "ignored_external_controls": 28,
+    "suites": [
+      "lib",
+      "exams",
+      "metadata",
+      "openapi"
+    ],
+    "log_sha256": "d2b0e599d92843578b78d3f63b28c99a4a6669040d0fc2b0f599252343244f00"
+  },
+  "clippy_API_exam_tests": {
+    "passed": true,
+    "log_sha256": "bba8d9e4e7c3f526b4fdd60d7d283817cf9b61809415ab48efba3a9b3657e7b5"
+  },
+  "format": {
+    "passed": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "passive_and_transient_reference_unit_regressions": {
+    "passed": 2,
+    "logs_sha256": [
+      "a41e08b8782ccff561fc04da1c4aa92b79d00989913c15ae6639e0c2e9b7e03c",
+      "26a2157691aecf52871e13521306b611618cafe5bfc90d41154d52b360a51897"
+    ]
+  },
+  "current_independent_fiber_auditor_recheck": {
+    "schema": "heart-native-fiber-reference-recheck-v1",
+    "passed": true,
+    "auditor_sha256": "86527e31a89bbc3982ddd95eef87c1b48ff28e606e9ca4b7c8ebab514a13ed34",
+    "cases": [
+      {
+        "case": "slab",
+        "passed": true,
+        "audit": {
+          "schema": "heart-external-fiber-field-audit-v1",
+          "source_vertices": 589,
+          "source_tetrahedra": 1816,
+          "native_patch_vertices": 7264,
+          "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+          "maximum_unit_norm_errors": {
+            "f0": 0.0,
+            "s0": 0.0,
+            "n0": 0.0
+          },
+          "maximum_frame_dot_product": 5.5500309685161824e-17,
+          "source_mesh_sha256": "37f32dd2cda66a84fead7f4702bab83f7a58e0c19ff4e0a05a5f83b0848b3124",
+          "native_vtu_sha256": "c82f7057d71f85461c58e39ff37554d6eaf7078cd17f7633b4f9311a06b49d2e",
+          "maximum_unsigned_axis_error": 0.0,
+          "maximum_harmonic_errors": {
+            "phi": 4.439304279735268e-08,
+            "psi": 6.120119777630606e-08
+          },
+          "centroid_field_conversion": {
+            "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+            "minimum_interpolated_norm": 1.0,
+            "cells_below_norm_0_25": 0,
+            "cells_below_norm_0_5": 0,
+            "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+            "normalization_performed": true,
+            "ordered_f64_le_sha256": "7a73e62a41130a09a7b9654e44ed6b7968cdf79ae203fef31f37d380c34ae131"
+          },
+          "checks": {
+            "unit_directions": true,
+            "orthogonal_frame": true,
+            "exact_source_cell_bijection": true,
+            "analytical_director": true,
+            "affine_harmonic_fields": true
+          },
+          "passed": true,
+          "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+        },
+        "native_parameter_log_sha256": "c5e622cb0ecd8d5e3397f2214e33ec841f0c9e29caf5d43ae3dec097574d4db0"
+      },
+      {
+        "case": "published-lv",
+        "passed": true,
+        "audit": {
+          "schema": "heart-external-fiber-field-audit-v1",
+          "source_vertices": 16567,
+          "source_tetrahedra": 74488,
+          "native_patch_vertices": 297952,
+          "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+          "maximum_unit_norm_errors": {
+            "f0": 4.482943327666078e-08,
+            "s0": 4.246505280747215e-08,
+            "n0": 4.834895572791709e-08
+          },
+          "maximum_frame_dot_product": 7.442129756896065e-08,
+          "source_mesh_sha256": "9cbd7fdf6bce0bebdd373c71b2cb642b66e2c0ee3828b2132c54ad22980b0fa3",
+          "native_vtu_sha256": "341569d52e0341a53fe69ea38dae71a3ff5bcfe0b15b66632fd912f296b829a9",
+          "centroid_field_conversion": {
+            "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+            "minimum_interpolated_norm": 0.14595910407808443,
+            "cells_below_norm_0_25": 2,
+            "cells_below_norm_0_5": 26,
+            "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+            "normalization_performed": true,
+            "ordered_f64_le_sha256": "d1f04037e7071af165433d13891a83dbae711de40e8bbdd6866b8848ad681a9b"
+          },
+          "checks": {
+            "unit_directions": true,
+            "orthogonal_frame": true,
+            "exact_source_cell_bijection": true
+          },
+          "passed": true,
+          "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+        },
+        "native_parameter_log_sha256": "d3032a98cee61c94fb5fb12bc6a95313ee5302fc66c1efb009e45dc36691a69c"
+      },
+      {
+        "case": "rotated-slab",
+        "passed": true,
+        "audit": {
+          "schema": "heart-external-fiber-field-audit-v1",
+          "source_vertices": 589,
+          "source_tetrahedra": 1816,
+          "native_patch_vertices": 7264,
+          "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+          "maximum_unit_norm_errors": {
+            "f0": 0.0,
+            "s0": 0.0,
+            "n0": 0.0
+          },
+          "maximum_frame_dot_product": 2.6734324059107802e-17,
+          "source_mesh_sha256": "2bd2fe1d316dca759316d3d9ff1f6c5e06666f81783c6123bbfc276405e9b5c4",
+          "native_vtu_sha256": "fd3e97416fdaaacab999048b95be0237b772c5be9f6e041bb07e46273a5557d7",
+          "maximum_unsigned_axis_error": 0.0,
+          "centroid_field_conversion": {
+            "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+            "minimum_interpolated_norm": 1.0,
+            "cells_below_norm_0_25": 0,
+            "cells_below_norm_0_5": 0,
+            "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+            "normalization_performed": true,
+            "ordered_f64_le_sha256": "4d55bd51e41a13fea74d9fc5a4cbf60ee52db9aede579176f68686acf1fb067a"
+          },
+          "checks": {
+            "unit_directions": true,
+            "orthogonal_frame": true,
+            "exact_source_cell_bijection": true,
+            "analytical_director": true
+          },
+          "passed": true,
+          "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+        },
+        "native_parameter_log_sha256": "c5c87227e0717c161be7b98f7f2462c5117cf9edaa48414989f158f41717b958"
+      },
+      {
+        "case": "mri-proposal",
+        "passed": true,
+        "audit": {
+          "schema": "heart-external-fiber-field-audit-v1",
+          "source_vertices": 33349,
+          "source_tetrahedra": 117008,
+          "native_patch_vertices": 468032,
+          "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+          "maximum_unit_norm_errors": {
+            "f0": 4.7183539964024135e-08,
+            "s0": 4.5789051439371065e-08,
+            "n0": 4.477027881755191e-08
+          },
+          "maximum_frame_dot_product": 7.600332363466578e-08,
+          "source_mesh_sha256": "a060fc8db7fb8a67d7c397af221197fd2f5b7c95d369b883e5123083dc5a8d46",
+          "native_vtu_sha256": "0255f5460d8bdbe133f3c443657a3b666be66fc306e00c64d81b1e39443f7377",
+          "centroid_field_conversion": {
+            "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+            "minimum_interpolated_norm": 0.04167526379283209,
+            "cells_below_norm_0_25": 56,
+            "cells_below_norm_0_5": 1031,
+            "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+            "normalization_performed": true,
+            "ordered_f64_le_sha256": "609d926a50cb5e0f432a313f15810585bf72f821559b47e9ac9c8fb33b548290"
+          },
+          "checks": {
+            "unit_directions": true,
+            "orthogonal_frame": true,
+            "exact_source_cell_bijection": true
+          },
+          "passed": true,
+          "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+        }
+      }
+    ]
+  },
+  "actual_native_API_controls": [
+    "native-active-cycle-mr-api.json",
+    "native-proposed-fiber-mr-api.json"
+  ],
+  "additional_retrospective_restart_probes": {
+    "passed": 2,
+    "logs_sha256": [
+      "8fce957860b3d8528df7deb7f2bc72db131a17d5736590f67713d2f7128dc0f6",
+      "29bdfa3aba79ed5b45ddcce515e4fdf93f6ae7c8775a2fdab751337d3daecd39"
+    ]
+  },
+  "production_API_schema_changed": false,
+  "production_mechanics_implementation_changed": false,
+  "scope": "Development references, explicit research setup/protocols and API integration tests. No automatic fiber-generation endpoint or medical acceptance."
+}

@@ -67,8 +67,20 @@ ownership, snapshot preservation and every artifact hash after restart. It also
 verifies that the operator's larger time budget reaches the native runner.
 The [public MRI setup](../examples/native-solid/mr-myocardium-active-cycle-setup.json)
 and [prospective protocol](evidence/native-active-cycle-mr-protocol.json) define a
-separate one-second, 100-step image-derived control. Its end-to-end acceptance is
-pending; the component study does not establish that result.
+separate one-second, 100-step image-derived control. Its
+[observed result](evidence/native-active-cycle-mr-api.json) now passes all 100
+native stopping and independent force/inertia/kinematic checks, with 50 saved
+frames and exact binding of all 20,640 pressure facets. All eight model and 57 run
+artifacts pass hash/size checks after restart, including foreign-owner rejection.
+The CPU native solve takes 4,971.03 seconds; the API test takes 5,138.22 seconds.
+This run uses the source-built runner, rather than the relocated v26 executable.
+
+The full cycle uses synthetic uniform LPS x fibers, 1 kPa prescribed stress and
+ramped follower pressure, arbitrary material and an artificial acquisition-plane
+support. Numerical balance and positive Jacobians do not establish realistic
+cardiac motion. Anatomical refinement and measured-motion agreement remain open.
+A separate [external proposed-fiber control](native-fiber-proposals.md) exercises
+spatial directions for four short ramp steps; it is not a full fiber-driven cycle.
 
 Reproduce with a new private destination and a Python environment with NumPy and
 SciPy; the observed reference environment uses SciPy 1.13.1:

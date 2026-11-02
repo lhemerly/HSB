@@ -1,0 +1,161 @@
+{
+  "schema": "heart-external-fiber-preflight-acceptance-v1",
+  "scope": "Published external lifeX 2.0.0 execution, exact cell correspondence, slab analytical directions and frame sanity; no patient fiber or medical accuracy claim.",
+  "source_commit": "00adaee52794f25216d85472aaec85b6d70facab",
+  "download": {
+    "schema": "heart-external-fiber-tool-download-v1",
+    "record": "https://zenodo.org/records/13941186",
+    "tool_version": "2.0.0",
+    "runtime_file": "lifex_fiber_generation-2.0.0-x86_64.AppImage",
+    "runtime_bytes": 141923520,
+    "runtime_publisher_md5": "e634a5afe04aed5d582f824a3940d7f5",
+    "runtime_sha256": "2f7f9f1999c34d82b7d4e54a85fab2a5c6aa7a4bedc53f477815f180c16c770f",
+    "examples_bytes": 40181388,
+    "examples_publisher_md5": "76fc9ff74d3bef29a5cf89c640b0867c",
+    "examples_sha256": "017b0d22aeb3c579438ff86f58d3c39d678e743382a10cb74c0f19f616734bde",
+    "runtime_license_as_stated_by_publisher": "CC BY-NC-ND 4.0",
+    "examples_license_as_stated_by_publisher": "CC BY-NC 4.0; Strocchi-derived mesh has separate upstream share-alike notice",
+    "scope": "Official published binary and examples, browser download, publisher MD5 matched and local SHA-256 retained; not a source-build or accuracy attestation. External private research installation, not bundled."
+  },
+  "protocol": "native-fiber-preflight-protocol-v3.json",
+  "protocol_sha256": "61b740631b356a5c6daed32dfda18a26a310d6d7c8a8681381d3321bf27fa0b6",
+  "native_configuration": {
+    "output": "PVTU",
+    "enable_avoid_nan_fibers": false,
+    "environment": {
+      "FI_PROVIDER": "shm",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "DEAL_II_NUM_THREADS": "1"
+    }
+  },
+  "auditor": "scripts/native_fiber_reference.py",
+  "auditor_sha256": "86527e31a89bbc3982ddd95eef87c1b48ff28e606e9ca4b7c8ebab514a13ed34",
+  "cases": [
+    {
+      "case": "slab",
+      "passed": true,
+      "audit": {
+        "schema": "heart-external-fiber-field-audit-v1",
+        "source_vertices": 589,
+        "source_tetrahedra": 1816,
+        "native_patch_vertices": 7264,
+        "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+        "maximum_unit_norm_errors": {
+          "f0": 0.0,
+          "s0": 0.0,
+          "n0": 0.0
+        },
+        "maximum_frame_dot_product": 5.5500309685161824e-17,
+        "source_mesh_sha256": "37f32dd2cda66a84fead7f4702bab83f7a58e0c19ff4e0a05a5f83b0848b3124",
+        "native_vtu_sha256": "c82f7057d71f85461c58e39ff37554d6eaf7078cd17f7633b4f9311a06b49d2e",
+        "maximum_unsigned_axis_error": 0.0,
+        "maximum_harmonic_errors": {
+          "phi": 4.439304279735268e-08,
+          "psi": 6.120119777630606e-08
+        },
+        "centroid_field_conversion": {
+          "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+          "minimum_interpolated_norm": 1.0,
+          "cells_below_norm_0_25": 0,
+          "cells_below_norm_0_5": 0,
+          "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+          "normalization_performed": true,
+          "ordered_f64_le_sha256": "7a73e62a41130a09a7b9654e44ed6b7968cdf79ae203fef31f37d380c34ae131"
+        },
+        "checks": {
+          "unit_directions": true,
+          "orthogonal_frame": true,
+          "exact_source_cell_bijection": true,
+          "analytical_director": true,
+          "affine_harmonic_fields": true
+        },
+        "passed": true,
+        "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+      },
+      "native_parameter_log_sha256": "c5e622cb0ecd8d5e3397f2214e33ec841f0c9e29caf5d43ae3dec097574d4db0"
+    },
+    {
+      "case": "published-lv",
+      "passed": true,
+      "audit": {
+        "schema": "heart-external-fiber-field-audit-v1",
+        "source_vertices": 16567,
+        "source_tetrahedra": 74488,
+        "native_patch_vertices": 297952,
+        "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+        "maximum_unit_norm_errors": {
+          "f0": 4.482943327666078e-08,
+          "s0": 4.246505280747215e-08,
+          "n0": 4.834895572791709e-08
+        },
+        "maximum_frame_dot_product": 7.442129756896065e-08,
+        "source_mesh_sha256": "9cbd7fdf6bce0bebdd373c71b2cb642b66e2c0ee3828b2132c54ad22980b0fa3",
+        "native_vtu_sha256": "341569d52e0341a53fe69ea38dae71a3ff5bcfe0b15b66632fd912f296b829a9",
+        "centroid_field_conversion": {
+          "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+          "minimum_interpolated_norm": 0.14595910407808443,
+          "cells_below_norm_0_25": 2,
+          "cells_below_norm_0_5": 26,
+          "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+          "normalization_performed": true,
+          "ordered_f64_le_sha256": "d1f04037e7071af165433d13891a83dbae711de40e8bbdd6866b8848ad681a9b"
+        },
+        "checks": {
+          "unit_directions": true,
+          "orthogonal_frame": true,
+          "exact_source_cell_bijection": true
+        },
+        "passed": true,
+        "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+      },
+      "native_parameter_log_sha256": "d3032a98cee61c94fb5fb12bc6a95313ee5302fc66c1efb009e45dc36691a69c"
+    },
+    {
+      "case": "rotated-slab",
+      "passed": true,
+      "audit": {
+        "schema": "heart-external-fiber-field-audit-v1",
+        "source_vertices": 589,
+        "source_tetrahedra": 1816,
+        "native_patch_vertices": 7264,
+        "coordinate_binding": "exact source Float32 representation; collisions reject; canonical source-cell bijection, no registration or nearest-point match",
+        "maximum_unit_norm_errors": {
+          "f0": 0.0,
+          "s0": 0.0,
+          "n0": 0.0
+        },
+        "maximum_frame_dot_product": 2.6734324059107802e-17,
+        "source_mesh_sha256": "2bd2fe1d316dca759316d3d9ff1f6c5e06666f81783c6123bbfc276405e9b5c4",
+        "native_vtu_sha256": "fd3e97416fdaaacab999048b95be0237b772c5be9f6e041bb07e46273a5557d7",
+        "maximum_unsigned_axis_error": 0.0,
+        "centroid_field_conversion": {
+          "interpolation": "P1 nodal f0 at each native tetrahedron centroid; explicit normalization; reorder to original source cells",
+          "minimum_interpolated_norm": 1.0,
+          "cells_below_norm_0_25": 0,
+          "cells_below_norm_0_5": 0,
+          "quality_scope": "Vector-cancellation diagnostic; not a probability or calibrated anatomical uncertainty. Low values require field/mesh review.",
+          "normalization_performed": true,
+          "ordered_f64_le_sha256": "4d55bd51e41a13fea74d9fc5a4cbf60ee52db9aede579176f68686acf1fb067a"
+        },
+        "checks": {
+          "unit_directions": true,
+          "orthogonal_frame": true,
+          "exact_source_cell_bijection": true,
+          "analytical_director": true
+        },
+        "passed": true,
+        "scope": "Exact source binding and scoped director checks; no patient microstructure or clinical validation."
+      },
+      "native_parameter_log_sha256": "c5c87227e0717c161be7b98f7f2462c5117cf9edaa48414989f158f41717b958"
+    }
+  ],
+  "passed": true,
+  "earlier_attempts": {
+    "default_MPI_transport": "MPICH OFI initialization failed with FI_ADDR_NOTAVAIL; explicit supported shared-memory provider succeeds.",
+    "independent_reader": "Original 1 MB audit block cap rejected the published LV export. Explicit 64 MB decoded/65 MB compressed per-block audit budgets now admit it; whole-file budgets and production Rust parser are unchanged.",
+    "initial_slab_export": "Original HDF5 slab also completed; strict PVTU reruns provide independently readable output."
+  },
+  "distribution": "External private research runtime only. Binary and publisher example meshes are not added to the repository or v26 archive.",
+  "clinical_validation": false
+}

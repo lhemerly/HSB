@@ -42,10 +42,15 @@ including foreign-owner rejection; the application code is unchanged.
 
 This is a local research archive. Network-listener/browser acceptance, public
 binary publication, broader platform portability, patient calibration, GPU and
-medical validation remain open. The full one-second image-derived MRI cycle is
-still pending; the archive's component controls do not establish that result.
-Its immutable README captures the assembly stage; these source receipts record
-completed package acceptance.
+medical validation remain open. A separate
+[full one-second MRI cycle](evidence/native-active-cycle-mr-api.json) now passes
+100-step numerical/API checks with a source-built runner. A
+[short proposed-fiber MRI control](evidence/native-proposed-fiber-mr-api.json)
+uses the relocated v26 runner and passes independent checks plus all 17 model/run
+artifact downloads after restart. The new development fiber-audit scripts and
+protocols are source additions after v26; external lifeX is not bundled.
+The archive's immutable README captures the assembly stage; these source receipts
+record later acceptance without changing its bytes or checksum.
 
 ## Previous verified local archive: v25
 

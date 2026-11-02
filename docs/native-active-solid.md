@@ -102,6 +102,12 @@ Native fiber-direction output interpolation is disabled; source cell fields are
 checked directly. The selected native model and pinned implementation are
 documented in [svMultiPhysics](https://simvascular.github.io/svMultiPhysics/class_active_stress_uniform_unsteady.html).
 
+An [external lifeX proposal](native-fiber-proposals.md) now provides a spatial
+field on the exact public MRI mesh. Its four-step native/API control passes
+independent balance/interface/source-cell checks and all model/run downloads after
+restart. Field generation remains outside the API; landmark assumptions and
+low-coherence cells require review.
+
 The original profile prescribes a ramp and hold; a separate
 [periodic profile](native-active-cycle.md) adds a complete prescribed stress cycle.
 Neither supplies electrical/calcium feedback, biological fiber inference,

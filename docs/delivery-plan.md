@@ -8,7 +8,10 @@ active fiber stress. These pass independent balance/interface checks and owned
 restart retrieval. The [periodic active profile](native-active-cycle.md) now adds
 prescribed contraction and relaxation, eight nonlinear reference/refinement controls,
 the synthetic API path and operator-configured time budgets. The complete MRI
-cycle control is pending. The [v26 archive](linux-preview.md) now packages these
+control now passes 100 steps, 50 frames, independent numerical checks and all 65
+model/run artifact downloads after restart. The
+[external fiber proposal](native-fiber-proposals.md) also passes a separate short
+MRI native/API control; automatic generation and anatomical fiber review remain open. The [v26 archive](linux-preview.md) now packages these
 features with 45 native numerical controls and an owned cycle API/restart check;
 patient physiology, electromechanical/valve/flow coupling and medical validation
 remain unfinished.
@@ -65,6 +68,10 @@ fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-ex
 The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings. The corrected 200-step CPU cycle now completes with all-step stopping/geometry checks and 1.68–2.15% probe errors; the original maximum-error gates still fail. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
 
 ## Delivery order
+
+- [x] Complete the public MRI one-second prescribed stress cycle through the owned API, including all-step force/inertia checks and full model/run restart retrieval. This uses synthetic uniform fibers and numerical assumptions.
+- [x] Verify an external lifeX spatial fiber proposal on the unchanged MRI mesh and execute a short prescribed ramp through the relocated v26 runner.
+- [ ] Integrate owned automatic fiber generation, explicit anatomical landmark review and field corrections; address vector-cancellation regions before anatomical use.
 
 - [x] Add [image-derived passive transient mechanics](native-transient-solid.md) with explicit density/time/ramp inputs, scheduled D/V/A frames and owned restart retrieval. Eight modal controls and the corrected CT six-step force/inertia/kinematic/interface/API control pass. This is current source; v25 predates it. Physiological calibration and anatomical refinement remain open.
 

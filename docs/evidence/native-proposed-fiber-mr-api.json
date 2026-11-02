@@ -1,0 +1,269 @@
+{
+  "schema": "heart-image-derived-native-mechanics-api-acceptance-v1",
+  "scope": "Short prescribed ramp on an externally proposed spatial fiber field; actual owned API/native integration control, not patient fiber validation.",
+  "harness_source_commit": "00adaee52794f25216d85472aaec85b6d70facab",
+  "runner_source_commit": "1e02f20aa95b7808f58b9b7219fd8de30d1957f5",
+  "source_case": "Sunnybrook SC-N-03 phase 20, expert-contour raster with explicit nominal-cycle association",
+  "source_images_uploaded": 400,
+  "selected_phase_images": 20,
+  "independent_anatomical_review": false,
+  "setup": "examples/native-solid/mr-myocardium-proposed-fiber-ramp-setup.json",
+  "setup_sha256": "3e65a78bd772a5ed502f6396c9714ea855401b697520e80b66d66058ecb874f2",
+  "protocol": "native-fiber-mr-protocol.json",
+  "protocol_sha256": "5bbb55513552204f9c22d3124adcd0b065eac046799ca5a22b22fda3ab3710af",
+  "model_source_mesh_sha256": "91f21fc707207e2f0a40b922dfcf87d2c9682dfdfa5ca101d41de85db4e0adac",
+  "vertices": 33349,
+  "tetrahedra": 117008,
+  "material_assumptions": {
+    "constitutive_model": "neo_hookean_st91",
+    "young_modulus_pa": 100000.0,
+    "poisson_ratio": 0.3,
+    "density_kg_m3": 1060.0,
+    "reference": "Supplied geometry assumed stress-free; zero initial motion and artificial acquisition-plane support."
+  },
+  "dynamics": {
+    "density_kg_m3": 1060.0,
+    "nonlinear_relative_tolerance": 1e-08,
+    "number_of_steps": 4,
+    "output_interval_steps": 2,
+    "pressure_ramp_seconds": 0.006,
+    "time_step_seconds": 0.002
+  },
+  "native_runtime": {
+    "build_record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e",
+    "runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+    "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc"
+  },
+  "native_source_build": {
+    "files_verified_in_record": 1097,
+    "identity_limits": "record and binary hashes match; records are not authenticated and do not prove dynamic library loading or simulation accuracy",
+    "record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e",
+    "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+    "source_manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14"
+  },
+  "linear_backend": "petsc-gamg",
+  "resource_limits": {
+    "address_space_bytes": 8589934592,
+    "cpu_seconds": 7200,
+    "file_bytes": 134217728,
+    "wall_seconds": 7500
+  },
+  "native_elapsed_seconds": 94.38122226,
+  "api_test_elapsed_seconds": 143.66,
+  "nonlinear_stopping": {
+    "converged_steps": 4,
+    "iteration_limit_steps": 0,
+    "requested_relative_tolerance": 1e-08,
+    "scope": "printed native structural status; completion, reference agreement and medical validation are separate",
+    "status": "converged",
+    "warnings": []
+  },
+  "fiber_binding": {
+    "association": "tetrahedral source cell order; no interpolation or registration",
+    "basis": "LPS",
+    "maximum_unit_norm_error": 3.3306690738754696e-16,
+    "native_cell_array": "FIB_DIR",
+    "normalization_performed": false,
+    "ordered_f64_le_sha256": "609d926a50cb5e0f432a313f15810585bf72f821559b47e9ac9c8fb33b548290",
+    "source": {
+      "array": "HEART_LDRB_FIBER",
+      "type": "mesh_cell_data_lps"
+    },
+    "source_mesh_sha256": "91f21fc707207e2f0a40b922dfcf87d2c9682dfdfa5ca101d41de85db4e0adac",
+    "unit_norm_tolerance": 1e-06,
+    "vectors": 117008
+  },
+  "saved_frames": 2,
+  "saved_frame_aggregate_results": [
+    {
+      "bytes": 7861290,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_acceleration_m_s2": 148.34355242967672,
+      "maximum_deformed_relative_jacobian": 1.0426038888018814,
+      "maximum_displacement_m": 0.0007304304270555907,
+      "maximum_velocity_m_s": 0.4144006037380129,
+      "minimum_deformed_relative_jacobian": 0.9365329120213612,
+      "prescribed_fiber_second_piola_coefficient_pa": 666.6666666666666,
+      "pressure_ramp_factor": 0.6666666666666666,
+      "reference_consistent_mass_kinetic_energy_j": 0.0005915901903728638,
+      "sha256": "3c69eaf2969a77a3bfeb4a0e4773123efe09f86fcd8eb687900293366469decf",
+      "step": 2,
+      "time_seconds": 0.004
+    },
+    {
+      "bytes": 7861450,
+      "file": "native/1-procs/result_004.vtu",
+      "maximum_acceleration_m_s2": 148.30608419201096,
+      "maximum_deformed_relative_jacobian": 1.1882916230346567,
+      "maximum_displacement_m": 0.0031870038970311493,
+      "maximum_velocity_m_s": 0.8416634220911403,
+      "minimum_deformed_relative_jacobian": 0.7868532322216821,
+      "prescribed_fiber_second_piola_coefficient_pa": 1000.0,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 0.0031289962233998,
+      "sha256": "b88c0332fa1d02782b64c0e9119a0dd9a90483e619d51b3150666f239e5b9487",
+      "step": 4,
+      "time_seconds": 0.008
+    }
+  ],
+  "pressure_interface_audit": {
+    "schema": "heart-label-interface-pressure-binding-audit-v1",
+    "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+    "passed": true,
+    "adjacent_label": 2,
+    "positive_pressure_pa": 1000.0,
+    "load_type": "follower_pressure",
+    "native_follower_pressure_pa": 1000.0,
+    "exact_pressure_facets": 20640,
+    "source_interface_area_m2": 0.013143342760688733,
+    "unclassified_facets_pressure_loaded": 0,
+    "report_sha256": "dfc3bcafa852fc005935fc1e3b4eae91b596375d23a8dfeed6a8da616dee4db1",
+    "surface_sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433",
+    "mesh_sha256": "91f21fc707207e2f0a40b922dfcf87d2c9682dfdfa5ca101d41de85db4e0adac",
+    "case_sha256": "e889828693e2599b6144c0cf66ec82031e1c3aab0e336d517fe109379c19b265",
+    "clinical_validation": false
+  },
+  "independent_all_step_audit": {
+    "passed": true,
+    "steps": 4,
+    "saved_stride": 2,
+    "intermediate_states_reconstructed": true,
+    "active_fiber_binding_verified": true,
+    "extrema": {
+      "maximum_free_residual_l2_n": 2.3590305875561524e-14,
+      "maximum_reaction_momentum_error_n": 1.9774459798657408e-14,
+      "maximum_force_scale_n": 0.1774331184877252,
+      "minimum_stage_relative_jacobian": 0.8120710993218416,
+      "maximum_active_force_stage_second_piola_coefficient_pa": 1000.0,
+      "maximum_displacement_kinematic_l2_m": 3.6623433025500033e-17,
+      "maximum_velocity_kinematic_l2_m_s": 5.0611125866310364e-15,
+      "minimum_end_relative_jacobian": 0.7868532322217756
+    },
+    "auditor_sha256": "744edd8336d5610538d377bd18f69e92276500726ae070913081828dc44f51c5",
+    "protocol_sha256": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0",
+    "raw_audit_sha256": "d8e099061147eb4480091faf09062033de5dc554cea69115c122ba63f3fc8a5d"
+  },
+  "owned_API": {
+    "status": "completed_unvalidated",
+    "timing_context_in_immutable_snapshots_pass": true,
+    "owner_artifacts_and_restart_recovery_pass": true,
+    "all_model_and_run_restart_probe": {
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 9,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    },
+    "restart_probe_sha256": "87e6f501c89180f08c9b947190eccad21f3a256f8ccdac4f0dae59ee41173e93",
+    "model_artifacts": [
+      {
+        "artifact": "anatomy.json",
+        "bytes": 135669,
+        "sha256": "dfc3bcafa852fc005935fc1e3b4eae91b596375d23a8dfeed6a8da616dee4db1"
+      },
+      {
+        "artifact": "review.json",
+        "bytes": 4054,
+        "sha256": "81187631f62594bb87d22b7f2e00f2bc6baafed9b82daa950e03865ca1fdc296"
+      },
+      {
+        "artifact": "surface.vtp",
+        "bytes": 1229958,
+        "sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433"
+      },
+      {
+        "artifact": "mesh.vtu",
+        "bytes": 15727587,
+        "sha256": "91f21fc707207e2f0a40b922dfcf87d2c9682dfdfa5ca101d41de85db4e0adac"
+      },
+      {
+        "artifact": "setup.json",
+        "bytes": 2856,
+        "sha256": "3e65a78bd772a5ed502f6396c9714ea855401b697520e80b66d66058ecb874f2"
+      },
+      {
+        "artifact": "case.json",
+        "bytes": 1628047,
+        "sha256": "e889828693e2599b6144c0cf66ec82031e1c3aab0e336d517fe109379c19b265"
+      },
+      {
+        "artifact": "preparation.json",
+        "bytes": 159752,
+        "sha256": "51962fe353f0e755f13a3999a0da5a3323ca04af82822da9aa6a027d67ce1682"
+      },
+      {
+        "artifact": "preparation.log",
+        "bytes": 206,
+        "sha256": "2088f0054bd69d653591ac1281f5a1971cc6ef1ce3ad64cf6f4c56f571ae0aee"
+      }
+    ],
+    "run_artifacts": [
+      {
+        "artifact": "execution.json",
+        "bytes": 9110,
+        "sha256": "4241e59e17378540d0d4f0179d8a2e346f337111e80d43137ca24a90341fca3e"
+      },
+      {
+        "artifact": "case.json",
+        "bytes": 1628047,
+        "sha256": "e889828693e2599b6144c0cf66ec82031e1c3aab0e336d517fe109379c19b265"
+      },
+      {
+        "artifact": "source.vtu",
+        "bytes": 15727587,
+        "sha256": "91f21fc707207e2f0a40b922dfcf87d2c9682dfdfa5ca101d41de85db4e0adac"
+      },
+      {
+        "artifact": "solver.log",
+        "bytes": 143623,
+        "sha256": "ad28641c51be6c43e65d18b72b18e2c572b99d40bc4dae460d873552fca3046c"
+      },
+      {
+        "artifact": "driver.log",
+        "bytes": 262,
+        "sha256": "8c9d39234d02916358c826cd44a9d9e171af0ba29bb83e069fd4fd30aaa5300f"
+      },
+      {
+        "artifact": "index.html",
+        "bytes": 5578865,
+        "sha256": "cc649ae4cdd106cdd640b584e445ec56841c85c12bac4f32db11c5d3bd0a0316"
+      },
+      {
+        "artifact": "displacement.json",
+        "bytes": 9379845,
+        "sha256": "b62d1b498a370736a51a9abae7af5782f321de3e15f6b316e6731a1eb29887ba"
+      },
+      {
+        "artifact": "native/1-procs/result_002.vtu",
+        "bytes": 7861290,
+        "sha256": "3c69eaf2969a77a3bfeb4a0e4773123efe09f86fcd8eb687900293366469decf"
+      },
+      {
+        "artifact": "native/1-procs/result_004.vtu",
+        "bytes": 7861450,
+        "sha256": "b88c0332fa1d02782b64c0e9119a0dd9a90483e619d51b3150666f239e5b9487"
+      }
+    ]
+  },
+  "raw_API_receipt_sha256": "c9b074ca4c97d12e01f109c90da2b633bbd14240ad6d8ef4c463577c2e839ccd",
+  "execution_sha256": "4241e59e17378540d0d4f0179d8a2e346f337111e80d43137ca24a90341fca3e",
+  "numerical_integration_checks_passed": true,
+  "physical_validation": "not_evaluated",
+  "patient_accuracy": "not_evaluated",
+  "gpu_numerical_execution_verified": false,
+  "clinical_validation": false,
+  "network_listener_or_browser_acceptance": false,
+  "limitations": [
+    "No anatomical time/space convergence, matched measured motion, calibration, prestress identification or patient prediction.",
+    "Prescribed active stress with passive matrix and supplied fiber assumptions; no electrical/calcium feedback, valve motion, fluid or circulation coupling in these image-derived runs.",
+    "Exam upload and expert-mask/model/native workflow uses the in-process API router/store. This is not a fresh automatic-segmentation run or listening-server test.",
+    "Numerical force balance and positive Jacobians do not establish physiologically realistic deformations."
+  ],
+  "privacy": "Aggregate metadata and hashes only; coordinates, DICOMs, masks, meshes, fiber vectors and deformation fields remain private.",
+  "fiber_proposal": "native-fiber-mr-proposal.json",
+  "relocated_v26_runner_used": true,
+  "automatic_generation_API": false
+}
