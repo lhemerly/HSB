@@ -3,14 +3,15 @@
 The Rust HTTP host now accepts CT/MR DICOM files, discovers selectable image
 groups, runs an asynchronous volume-preview job and serves owned HTML/NRRD
 artifacts. This delivers the upload and imaging part of the product journey.
-A preview is an intensity volume; heart segmentation, anatomical review,
-patient-derived simulation preparation and native simulation jobs remain open.
+A preview is an intensity volume; a separate [anatomy-import API](exam-anatomy-api.md) now accepts external labelmaps
+and records caller review. Independent anatomical review, patient-derived
+simulation preparation and native simulation jobs remain open.
 
 The host enables this feature under `HEMO_DATA_DIRECTORY/exams`, separately
 from the scientific dataset and publication outbox. Library users explicitly
 install `hemo_exams::ExamStore` with `Api::with_exam_store` before cloning the
 API. Without it, exam operations return 503 and capabilities report disabled.
-The generated [OpenAPI contract](openapi.json) includes all seven new routes.
+The generated [OpenAPI contract](openapi.json) includes the exam and anatomy routes.
 
 | Method | Route | Behavior |
 | --- | --- | --- |
@@ -33,7 +34,7 @@ archives are not accepted.
 
 ```sh
 curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
-  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v1' \
+  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v2' \
   -F 'options={"kind":"provided_exam"};type=application/json' \
   -F "dicom=@$EXAM_FILE;type=application/dicom" \
   http://127.0.0.1:3000/v1/exams
@@ -107,5 +108,5 @@ HEART_PUBLIC_MRI_DICOM=/private/CoA_1_bSSFP.dcm \
 
 This accepts one public MRI imaging path. It does not establish broad DICOM
 compatibility, reviewed heart anatomy, phase-to-velocity scaling or simulation
-of that patient's heart. Every exam response currently has
-`anatomical_review_required: true` and `simulation_ready: false`.
+of that patient's heart. New exams require anatomical review. The separate anatomy API can record a
+caller attestation for a prepared labelmap; `simulation_ready` remains false.

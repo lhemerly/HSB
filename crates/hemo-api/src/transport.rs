@@ -43,6 +43,10 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::ExamCancel => on(method, crate::exams::cancel),
             Endpoint::ExamArtifact => on(method, crate::exams::artifact),
             Endpoint::ExamPolicy => on(method, crate::exams::policy),
+            Endpoint::AnatomyUpload => on(method, crate::exams::anatomy::upload),
+            Endpoint::AnatomyCancel => on(method, crate::exams::anatomy::cancel),
+            Endpoint::AnatomyReview => on(method, crate::exams::anatomy::review),
+            Endpoint::AnatomyArtifact => on(method, crate::exams::anatomy::artifact),
             Endpoint::Create => on(method, create_twin),
             Endpoint::Status => on(method, status),
             Endpoint::Configure => on(method, crate::study::configure),
@@ -128,7 +132,9 @@ async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Res
         Err(_) => (ApiError::busy().into_response(), None),
         Ok(permit) => {
             let limit = if request.method() == Method::POST
-                && matches!(request.uri().path(), "/v1/twins" | "/v1/exams")
+                && (matches!(request.uri().path(), "/v1/twins" | "/v1/exams")
+                    || (request.uri().path().starts_with("/v1/exams/")
+                        && request.uri().path().ends_with("/anatomy")))
             {
                 api.0.options.upload_bytes
             } else {
@@ -249,7 +255,9 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
         return ApiError::busy().into_response();
     }
     if request.method() == Method::POST
-        && request.uri().path() == "/v1/exams"
+        && (request.uri().path() == "/v1/exams"
+            || (request.uri().path().starts_with("/v1/exams/")
+                && request.uri().path().ends_with("/anatomy")))
         && single_header(request.headers(), "x-hemo-exam-policy-ack")
             != Some(hemo_exams::POLICY_VERSION)
     {

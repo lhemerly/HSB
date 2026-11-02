@@ -25,6 +25,10 @@ The example contains generated data and explicit, illustrative numerical assumpt
 
 The [linked fitting workflow](imaging-to-multifield-fit.md) can consume this import and the prepared vessel case, requiring the original labelmap so its hash is checked again.
 
+The same parser, alignment and extraction implementation now serves the
+[private anatomy API](exam-anatomy-api.md), which attaches labelmaps to owned
+uploaded exams and records version-specific caller review.
+
 ## Import a DICOM-associated labelmap
 
 For a CT/MR export, list the series and independently confirm which one is intended. Export a **3D scalar labelmap** from the segmentation tool using that volume as its reference geometry. [3D Slicer's documentation](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmentations.html) describes the reference-volume export option. The direct Slicer workflow has not yet been run in this environment; inspect the exported labelmap and its label meaning independently.

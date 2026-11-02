@@ -1,4 +1,5 @@
 //! Owned raw imaging stays outside the scientific publication repository.
+pub(crate) mod anatomy;
 use crate::{
     Api, blocking,
     error::{ApiError, Result},

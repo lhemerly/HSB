@@ -150,6 +150,258 @@
         ],
         "type": "object"
       },
+      "Anatomy": {
+        "additionalProperties": false,
+        "properties": {
+          "anatomy_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/AnatomyArtifactInfo"
+            },
+            "type": "array"
+          },
+          "dicom_source_sha256": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamFailure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "labelmap_scale_to_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "retention_policy_version": {
+            "type": "string"
+          },
+          "review": {
+            "$ref": "#/components/schemas/AnatomyReview"
+          },
+          "series_id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ExamSource"
+          },
+          "source_labelmap_sha256": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnatomyStatus"
+          },
+          "structure": {
+            "$ref": "#/components/schemas/AnatomyStructure"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnatomySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "anatomy_id",
+          "retention_policy_version",
+          "series_id",
+          "label",
+          "labelmap_scale_to_m",
+          "structure",
+          "source",
+          "source_labelmap_sha256",
+          "dicom_source_sha256",
+          "status",
+          "review",
+          "summary",
+          "artifacts",
+          "failure"
+        ],
+        "type": "object"
+      },
+      "AnatomyArtifact": {
+        "enum": [
+          "source-labelmap.nrrd",
+          "mask.nrrd",
+          "surface.vtp",
+          "preview.html",
+          "anatomy.json"
+        ],
+        "type": "string"
+      },
+      "AnatomyArtifactInfo": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "$ref": "#/components/schemas/AnatomyArtifact"
+          },
+          "bytes": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact",
+          "bytes",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "AnatomyInput": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "labelmap_scale_to_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "series_id": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ExamSourceInput"
+          },
+          "structure": {
+            "$ref": "#/components/schemas/AnatomyStructure"
+          }
+        },
+        "required": [
+          "series_id",
+          "label",
+          "labelmap_scale_to_m",
+          "structure",
+          "source"
+        ],
+        "type": "object"
+      },
+      "AnatomyReview": {
+        "enum": [
+          "pending",
+          "caller_attested"
+        ],
+        "type": "string"
+      },
+      "AnatomyReviewInput": {
+        "additionalProperties": false,
+        "properties": {
+          "anatomical_label_checked": {
+            "type": "boolean"
+          },
+          "geometry_checked": {
+            "type": "boolean"
+          },
+          "limitations_acknowledged": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "geometry_checked",
+          "anatomical_label_checked",
+          "limitations_acknowledged"
+        ],
+        "type": "object"
+      },
+      "AnatomyStatus": {
+        "enum": [
+          "processing",
+          "ready",
+          "failed",
+          "cancel_requested",
+          "cancelled"
+        ],
+        "type": "string"
+      },
+      "AnatomyStructure": {
+        "enum": [
+          "left_ventricle_myocardium",
+          "right_ventricle_myocardium",
+          "left_ventricle_blood_pool",
+          "right_ventricle_blood_pool",
+          "left_atrium_blood_pool",
+          "right_atrium_blood_pool",
+          "aorta",
+          "other"
+        ],
+        "type": "string"
+      },
+      "AnatomySummary": {
+        "additionalProperties": false,
+        "properties": {
+          "closed_surface": {
+            "type": "boolean"
+          },
+          "geometry_max_corner_component_error_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "geometry_tolerance_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "mask_dimensions": {
+            "items": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "selected_voxels": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "surface_triangles": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "surface_vertices": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "selected_voxels",
+          "mask_dimensions",
+          "surface_vertices",
+          "surface_triangles",
+          "closed_surface",
+          "geometry_max_corner_component_error_m",
+          "geometry_tolerance_m"
+        ],
+        "type": "object"
+      },
       "BranchFrame": {
         "additionalProperties": false,
         "properties": {
@@ -1486,6 +1738,17 @@
           "anatomical_review_required": {
             "type": "boolean"
           },
+          "anatomy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Anatomy"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "artifacts": {
             "items": {
               "$ref": "#/components/schemas/ExamArtifactInfo"
@@ -1522,6 +1785,10 @@
               "string",
               "null"
             ]
+          },
+          "retention_policy_version": {
+            "default": "private-exams-v1",
+            "type": "string"
           },
           "selected_series": {
             "type": [
@@ -1563,6 +1830,7 @@
         },
         "required": [
           "exam_id",
+          "retention_policy_version",
           "status",
           "source",
           "input_files",
@@ -1575,7 +1843,8 @@
           "artifacts",
           "failure",
           "anatomical_review_required",
-          "simulation_ready"
+          "simulation_ready",
+          "anatomy"
         ],
         "type": "object"
       },
@@ -4887,11 +5156,13 @@
                   "const": {
                     "clinical_validation": false,
                     "exams": {
+                      "caller_anatomy_review": true,
                       "enabled": false,
                       "formats": [
                         "dicom_ct",
                         "dicom_mr"
                       ],
+                      "labelmap_import": true,
                       "patient_simulation": false,
                       "preview": true
                     },
@@ -5785,7 +6056,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -5834,7 +6105,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -5851,12 +6122,12 @@
         "operationId": "createExam",
         "parameters": [
           {
-            "description": "Raw exams and image-derived previews are retained in private host storage until owner deletion. They are not automatically published or used for training. Cancel processing before deleting a busy exam. In-flight responses and operator backups require separate handling. Images may contain identifying information; a preview is not reviewed anatomy or clinical validation.",
+            "description": "Raw exams, uploaded labelmaps and derived previews, masks and surfaces are retained in private host storage until owner deletion or replacement of their derived version. They are not automatically published or used for training. Cancel processing before deleting a busy exam. In-flight responses and operator backups require separate handling. Images and anatomy may contain identifying information. Caller review is an attestation, not independent anatomical or clinical validation.",
             "in": "header",
             "name": "X-Hemo-Exam-Policy-Ack",
             "required": true,
             "schema": {
-              "const": "private-exams-v1",
+              "const": "private-exams-v2",
               "type": "string"
             }
           }
@@ -5942,7 +6213,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -5990,7 +6261,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6039,7 +6310,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6082,7 +6353,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6125,7 +6396,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6168,7 +6439,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6211,7 +6482,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6254,7 +6525,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6297,7 +6568,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6340,7 +6611,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6383,7 +6654,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6426,7 +6697,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6475,7 +6746,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6544,7 +6815,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6592,7 +6863,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6641,7 +6912,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6684,7 +6955,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6727,7 +6998,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6770,7 +7041,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6813,7 +7084,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6856,7 +7127,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6899,7 +7170,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6942,7 +7213,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -6985,7 +7256,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7028,7 +7299,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7077,7 +7348,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7144,7 +7415,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7192,7 +7463,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7241,7 +7512,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7284,7 +7555,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7327,7 +7598,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7370,7 +7641,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7413,7 +7684,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7456,7 +7727,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7499,7 +7770,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7542,7 +7813,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7585,7 +7856,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7628,7 +7899,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7677,7 +7948,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7690,6 +7961,2524 @@
           }
         ],
         "summary": "Read owned exam, series and preview job status"
+      }
+    },
+    "/v1/exams/{id}/anatomy": {
+      "post": {
+        "description": "Private research imaging only. A volume preview is not a segmented heart or reviewed simulation model. Raw exams never enter the scientific publication repository. Foreign and missing exams return the same 404. Uploads and derived artifacts may contain identifying information. The default host permits eight exams, 4096 input files per exam and 500 MB of raw and derived data per exam; custom host quotas may be lower. Cancel and wait for a terminal state before deletion. Reconcile status after a lost response. Preview cancellation is cooperative between bounded processing stages.",
+        "operationId": "importExamAnatomy",
+        "parameters": [
+          {
+            "description": "Owned exam UUID.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Raw exams, uploaded labelmaps and derived previews, masks and surfaces are retained in private host storage until owner deletion or replacement of their derived version. They are not automatically published or used for training. Cancel processing before deleting a busy exam. In-flight responses and operator backups require separate handling. Images and anatomy may contain identifying information. Caller review is an attestation, not independent anatomical or clinical validation.",
+            "in": "header",
+            "name": "X-Hemo-Exam-Policy-Ack",
+            "required": true,
+            "schema": {
+              "const": "private-exams-v2",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "labelmap": {
+                  "contentType": "application/octet-stream"
+                },
+                "options": {
+                  "contentType": "application/json"
+                }
+              },
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "labelmap": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "options": {
+                    "$ref": "#/components/schemas/AnatomyInput"
+                  }
+                },
+                "required": [
+                  "options",
+                  "labelmap"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "description": "Exactly one options JSON and one labelmap binary field. Full encoded body <= 500000000 bytes, options <= 65536 bytes. Authentication/policy precede body polling. Uploaded scalar 3D integer NRRD must match the selected DICOM grid; no registration/resampling. A successful job prepares a selected-label mask, closed VTP surface and mask preview. The bounded ROI may be at most2000000 voxels. It starts with pending caller review and does not produce a simulation mesh.",
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exam"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Import one aligned NRRD label and prepare a private surface"
+      }
+    },
+    "/v1/exams/{id}/anatomy/{anatomy_id}/artifacts/{artifact}": {
+      "get": {
+        "description": "Private research imaging only. A volume preview is not a segmented heart or reviewed simulation model. Raw exams never enter the scientific publication repository. Foreign and missing exams return the same 404. Uploads and derived artifacts may contain identifying information. The default host permits eight exams, 4096 input files per exam and 500 MB of raw and derived data per exam; custom host quotas may be lower. Cancel and wait for a terminal state before deletion. Reconcile status after a lost response. Preview cancellation is cooperative between bounded processing stages.",
+        "operationId": "getExamAnatomyArtifact",
+        "parameters": [
+          {
+            "description": "Exact anatomy revision UUID; stale versions return404.",
+            "in": "path",
+            "name": "anatomy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owned exam UUID.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Allowlisted artifact from the exact ready anatomy version.",
+            "in": "path",
+            "name": "artifact",
+            "required": true,
+            "schema": {
+              "enum": [
+                "source-labelmap.nrrd",
+                "mask.nrrd",
+                "surface.vtp",
+                "preview.html",
+                "anatomy.json"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              },
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a private versioned anatomy artifact"
+      }
+    },
+    "/v1/exams/{id}/anatomy/{anatomy_id}/job": {
+      "delete": {
+        "description": "Private research imaging only. A volume preview is not a segmented heart or reviewed simulation model. Raw exams never enter the scientific publication repository. Foreign and missing exams return the same 404. Uploads and derived artifacts may contain identifying information. The default host permits eight exams, 4096 input files per exam and 500 MB of raw and derived data per exam; custom host quotas may be lower. Cancel and wait for a terminal state before deletion. Reconcile status after a lost response. Preview cancellation is cooperative between bounded processing stages.",
+        "operationId": "cancelExamAnatomy",
+        "parameters": [
+          {
+            "description": "Exact anatomy revision UUID; stale versions return404.",
+            "in": "path",
+            "name": "anatomy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owned exam UUID.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exam"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Cancel the exact anatomy preparation job"
+      }
+    },
+    "/v1/exams/{id}/anatomy/{anatomy_id}/review": {
+      "put": {
+        "description": "All three flags must be true. The authenticated owner attests that geometry and label meaning were checked and limitations acknowledged. This is not independent expert or clinical validation, and simulation_ready remains false. A replacement anatomy gets a new UUID and resets this review.",
+        "operationId": "reviewExamAnatomy",
+        "parameters": [
+          {
+            "description": "Exact anatomy revision UUID; stale versions return404.",
+            "in": "path",
+            "name": "anatomy_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Owned exam UUID.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnatomyReviewInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Exam"
+                }
+              }
+            },
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "const": "Bearer",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Request rejected, missing owned asset, capacity unavailable or processing failed.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              },
+              "Link": {
+                "schema": {
+                  "const": "</v1/exam-policy>; rel=\"privacy-policy\"",
+                  "type": "string"
+                }
+              },
+              "Retry-After": {
+                "schema": {
+                  "const": "1",
+                  "type": "string"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Data-Policy": {
+                "description": "Retention policy version; applies to successes and adapter errors.",
+                "schema": {
+                  "const": "individual-cases-v1",
+                  "type": "string"
+                }
+              },
+              "X-Hemo-Exam-Policy": {
+                "schema": {
+                  "const": "private-exams-v2",
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "summary": "Record owner attestation for an exact anatomy version"
       }
     },
     "/v1/exams/{id}/artifacts/{artifact}": {
@@ -7765,7 +10554,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7813,7 +10602,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7862,7 +10651,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7905,7 +10694,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7948,7 +10737,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -7991,7 +10780,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8034,7 +10823,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8077,7 +10866,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8120,7 +10909,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8163,7 +10952,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8206,7 +10995,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8249,7 +11038,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8298,7 +11087,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8367,7 +11156,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8415,7 +11204,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8464,7 +11253,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8507,7 +11296,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8550,7 +11339,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8593,7 +11382,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8636,7 +11425,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8679,7 +11468,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8722,7 +11511,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8765,7 +11554,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8808,7 +11597,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8851,7 +11640,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8900,7 +11689,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -8977,7 +11766,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9025,7 +11814,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9074,7 +11863,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9117,7 +11906,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9160,7 +11949,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9203,7 +11992,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9246,7 +12035,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9289,7 +12078,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9332,7 +12121,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9375,7 +12164,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9418,7 +12207,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9461,7 +12250,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }
@@ -9510,7 +12299,7 @@
               },
               "X-Hemo-Exam-Policy": {
                 "schema": {
-                  "const": "private-exams-v1",
+                  "const": "private-exams-v2",
                   "type": "string"
                 }
               }

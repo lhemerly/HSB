@@ -51,3 +51,29 @@ pub fn write_nrrd(volume: &VoxelVolume, output: &mut impl Write) -> io::Result<(
     }
     Ok(())
 }
+
+pub fn mask_nrrd(
+    geometry: &hemo_geom::segmentation::GridGeometry,
+    values: &[u8],
+) -> io::Result<Vec<u8>> {
+    let dims = geometry.dimensions();
+    if values.len() != geometry.voxel_count() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "mask dimensions",
+        ));
+    }
+    let origin = geometry.origin_m();
+    let vector = |v: [f64; 3]| {
+        format!(
+            "({:.17e},{:.17e},{:.17e})",
+            v[0] * 1000.0,
+            v[1] * 1000.0,
+            v[2] * 1000.0
+        )
+    };
+    let axes = geometry.axes_m().map(|v| vector([v.x, v.y, v.z]));
+    let mut data = format!("NRRD0005\ntype: uchar\ndimension: 3\nspace: left-posterior-superior\nsizes: {} {} {}\nspace directions: {} {} {}\nkinds: domain domain domain\nspace units: \"mm\" \"mm\" \"mm\"\nencoding: raw\nspace origin: {}\n\n",dims[0],dims[1],dims[2],axes[0],axes[1],axes[2],vector([origin.x,origin.y,origin.z])).into_bytes();
+    data.extend_from_slice(values);
+    Ok(data)
+}

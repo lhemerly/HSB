@@ -254,10 +254,10 @@ fn load_paths(
         if file.len() != size {
             return Err("input file changed while reading".into());
         }
-        if let Some(code) = selected_code {
-            if !discover::has_series_code(&file, code)? {
-                return Err("selected DICOM series changed while reading; list again".into());
-            }
+        if let Some(code) = selected_code
+            && !discover::has_series_code(&file, code)?
+        {
+            return Err("selected DICOM series changed while reading; list again".into());
         }
         instances.push(file);
     }

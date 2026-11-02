@@ -65,24 +65,20 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         ("shared_groups", Tag(0x5200, 0x9229)),
         ("per_frame_groups", Tag(0x5200, 0x9230)),
     ] {
-        if let Ok(element) = object.element(tag) {
-            if let Some(items) = element.items() {
-                metadata.insert(name.into(), json!(items.len()));
-                if let Some(first) = items.first() {
-                    metadata.insert(
-                        format!("{name}_first_tags"),
-                        json!(
-                            first
-                                .iter()
-                                .map(|e| format!(
-                                    "{:04x},{:04x}",
-                                    e.header().tag.0,
-                                    e.header().tag.1
-                                ))
-                                .collect::<Vec<_>>()
-                        ),
-                    );
-                }
+        if let Ok(element) = object.element(tag)
+            && let Some(items) = element.items()
+        {
+            metadata.insert(name.into(), json!(items.len()));
+            if let Some(first) = items.first() {
+                metadata.insert(
+                    format!("{name}_first_tags"),
+                    json!(
+                        first
+                            .iter()
+                            .map(|e| format!("{:04x},{:04x}", e.header().tag.0, e.header().tag.1))
+                            .collect::<Vec<_>>()
+                    ),
+                );
             }
         }
     }

@@ -44,9 +44,14 @@ pub fn response(method: &str, path: &str, status: u16, headers: &HeaderMap, body
     });
     let template = path
         .split('/')
-        .map(|segment| {
+        .enumerate()
+        .map(|(index, segment)| {
             if uuid::Uuid::parse_str(segment).is_ok() {
-                "{id}"
+                if path.starts_with("/v1/exams/") && index == 5 {
+                    "{anatomy_id}"
+                } else {
+                    "{id}"
+                }
             } else {
                 segment
             }

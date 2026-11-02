@@ -1,0 +1,153 @@
+{
+  "caller_review_is_independent_clinical_review": false,
+  "checks": {
+    "caller_source_provenance_retained_in_exported_report": true,
+    "clippy_four_packages_all_targets_no_deps_passed": true,
+    "exam_and_anatomy_http_tests_passed": 5,
+    "existing_exam_store_tests_passed": 2,
+    "existing_http_regressions_passed": 27,
+    "failed_metadata_write_preserves_prior_artifacts_and_does_not_grant_review": true,
+    "old_records_without_anatomy_or_policy_version_open": true,
+    "openapi_contract_tests_passed": 6,
+    "private_anatomy_store_tests_passed": 3,
+    "public_data_tests_ignored_in_default_suite": 4,
+    "release_api_and_viewer_build_passed": true,
+    "rust_1_88_check_passed": true,
+    "viewer_regressions_passed": 22
+  },
+  "log_sha256": {
+    "anatomy-clippy.log": "c4d79cef7d665e235f1fc1c01dbd1aa6e290e51dec2728f7462bd1b58cf8e108",
+    "anatomy-existing-http.log": "5fdc4d5320e590290221e01e68a945765301c63bdfc88da9ca2935db8396bb7f",
+    "anatomy-focused-tests.log": "8c5e9ac6cb81a0051ad31b08f2022d67eaec4039ca6ddb4e88c0f88a9af2d5ab",
+    "anatomy-public-image-api-final.log": "a69f596f975dd33584c261584757ca905822d5fbaf0452104e38d0fc6ddc2843",
+    "anatomy-release-build.log": "883d78f2ad7f3bed6f7f707c8073f19710a92aa06228fe696a85025d81d94c08",
+    "anatomy-rust-1.88.log": "394966e8e11f39a477c2a66bcccc085dcc755d44cb472c6a0f8fcd8a92d6722f",
+    "anatomy-shared-import-tests.log": "1641dff959c348c67ea34b5bf75b6247af7f08281b9c4476230adbdb110f69b8"
+  },
+  "native_simulation_integrated": false,
+  "public_image_integration": [
+    {
+      "artifacts_sha256": [
+        [
+          "source-labelmap.nrrd",
+          "ba0bd926afffdf545e7ce8f588e442ff7b10826ea82b3587d331ac08e629929e"
+        ],
+        [
+          "mask.nrrd",
+          "97b7af24b485929e9a41c211ba6de6c625153416833112a812ca9fb38c64d7cd"
+        ],
+        [
+          "surface.vtp",
+          "3a229fa6228e4e5b0a1c4328d82fd3126affb58aacc5ff5bf08efc940c3ad6f9"
+        ],
+        [
+          "preview.html",
+          "f1d5f344da5ad10b967a31b8c8f8bdb73ca320635dd4a81337261490f99296e3"
+        ],
+        [
+          "anatomy.json",
+          "c7f4f3e4e598bec005a0d3e8ca438adcb4a1551f5440343feeb8e7dd519a1aac"
+        ]
+      ],
+      "content_set_sha256": "7a41fc8f0ee65a2373e77d916125c5540a5f29894701f95d8a2cd7200950c435",
+      "dicom_instances": 20,
+      "labelmap_sha256": "ba0bd926afffdf545e7ce8f588e442ff7b10826ea82b3587d331ac08e629929e",
+      "limitations": [
+        "37 rasterized inner pixels outside outer contours",
+        "First and last planes discarded",
+        "Pixel-coordinate convention and anatomical validity unverified"
+      ],
+      "ownership_artifacts_and_deletion_passed": true,
+      "review": "pending",
+      "simulation_or_clinical_validation": false,
+      "summary": {
+        "closed_surface": true,
+        "geometry_max_corner_component_error_m": 2.7755575615628914e-17,
+        "geometry_tolerance_m": 8.2029995633543e-06,
+        "mask_dimensions": [
+          81,
+          77,
+          20
+        ],
+        "selected_voxels": 16643,
+        "surface_triangles": 133496,
+        "surface_vertices": 66760
+      },
+      "surface_and_mask_byte_identical_to_retained_cli": true
+    },
+    {
+      "anatomical_review_or_simulation_validated": false,
+      "artifacts_sha256": [
+        [
+          "source-labelmap.nrrd",
+          "4fd2a87ed6d9d3863230d3eb27101048782435502f75cbe322262928036fd931"
+        ],
+        [
+          "mask.nrrd",
+          "bc07bc7a3400a7b183283318b2ae6660c12441308eb61ebd1526a7e32f60e4ae"
+        ],
+        [
+          "surface.vtp",
+          "6c8879d01598bcc3dc88b11165f2c72a4aa71ca04e3185588997d86f5a38f980"
+        ],
+        [
+          "preview.html",
+          "cf69ba9fa4494f9b9afa769bb2679d62fd4231e2f7875d56f546757ea837743d"
+        ],
+        [
+          "anatomy.json",
+          "8bf51e84d736f2345bf317699941d98cbfa65243ca3927ca6cd6c647d6ac3f05"
+        ]
+      ],
+      "dicom_instances": 107,
+      "labelmap_sha256": "4fd2a87ed6d9d3863230d3eb27101048782435502f75cbe322262928036fd931",
+      "source_and_labelmap_alignment_and_deletion_passed": true,
+      "summary": {
+        "closed_surface": true,
+        "geometry_max_corner_component_error_m": 1.6000000269134063e-08,
+        "geometry_tolerance_m": 8.78906e-06,
+        "mask_dimensions": [
+          40,
+          12,
+          4
+        ],
+        "selected_voxels": 155,
+        "surface_triangles": 2880,
+        "surface_vertices": 1438
+      }
+    }
+  ],
+  "public_tests_combined_elapsed_s": 13.68,
+  "python_required_at_runtime": false,
+  "release_binaries": {
+    "hemo-api": {
+      "bytes": 11135968,
+      "sha256": "288be46081613576020a4d2b04531aa0ad76bb348e83c2e2d4a3cd4ed60d0e4f"
+    },
+    "hemo-viewer": {
+      "bytes": 2975424,
+      "sha256": "45e0a55a99b7e689e8bfa0dff0f2919fafa9f3425b01624bed6cee653ca79266"
+    }
+  },
+  "remaining": [
+    "Independent anatomical review, improved source segmentation and browser/client verification",
+    "Native simulation-mesh, boundaries, tissue parameters and physiological inputs",
+    "Bounded native simulation API jobs and versioned result retrieval",
+    "Independent physiological measurements and clinical outcomes for each intended use"
+  ],
+  "retention_policy_version": "private-exams-v2",
+  "schema": "heart-exam-anatomy-api-v1",
+  "scope": "Private research labelmap import, geometric alignment, surface/mask/preview generation, version-specific caller review and deletion. No independent anatomical review, native patient simulation or clinical validation.",
+  "shared_cli_and_api_parser_alignment_and_extraction": true,
+  "source_sha256": {
+    "crates/hemo-api/src/exams/anatomy.rs": "ed90317be467209280c470a61bdc87507342b46d057ade3e60f6c17a84321cc9",
+    "crates/hemo-api/src/transport.rs": "d0548f3441420467ff7bd18328afa99693bd32a9b00a2da68a030be32e99a79a",
+    "crates/hemo-api/tests/exams/anatomy.rs": "13b31deab4cbc0c4dcd13de2a19351e26b6e6d5a1dd7f43f5c9d9a88bff1f5e0",
+    "crates/hemo-exams/src/anatomy.rs": "060bc3c1ec384bfcd94b6d72b401c461b4541aec9088ccd74bebf5aaefc0cd1d",
+    "crates/hemo-exams/src/lib.rs": "6634d13d13e5bd526a05eff38d1879c238a982e01427197e521ed43af6e8b024",
+    "crates/hemo-exams/tests/anatomy.rs": "41fc1609b0850235fbcc5479b2403d9d91dc3410f46959bef7d98f967bf7d43c",
+    "crates/hemo-viewer/src/labelmap.rs": "c039aeccfeb18dd7f4896b7d219c9814379a325e4532d846021d34e3f107c8ef",
+    "crates/hemo-viewer/src/labelmap_data.rs": "6a78391a2fbb1874f8b635f6441d5df96b501d5165d54597a320abf2d66f7fc5"
+  },
+  "test_mode": "Actual Axum router, private store and bounded background jobs in-process; no network listener or browser appearance verification."
+}

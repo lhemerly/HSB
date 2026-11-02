@@ -2,6 +2,30 @@ use super::*;
 
 pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     let (name, summary, code, schema) = match endpoint {
+        Endpoint::AnatomyUpload => (
+            "importExamAnatomy",
+            "Import one aligned NRRD label and prepare a private surface",
+            "202",
+            reference("Exam"),
+        ),
+        Endpoint::AnatomyCancel => (
+            "cancelExamAnatomy",
+            "Cancel the exact anatomy preparation job",
+            "200",
+            reference("Exam"),
+        ),
+        Endpoint::AnatomyReview => (
+            "reviewExamAnatomy",
+            "Record owner attestation for an exact anatomy version",
+            "200",
+            reference("Exam"),
+        ),
+        Endpoint::AnatomyArtifact => (
+            "getExamAnatomyArtifact",
+            "Retrieve a private versioned anatomy artifact",
+            "200",
+            json!({"type":"string","format":"binary"}),
+        ),
         Endpoint::ExamCreate => (
             "createExam",
             "Upload a private owned CT/MR DICOM exam",
@@ -80,10 +104,39 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             json!({"schema":{"type":"string","const":hemo_exams::POLICY_VERSION}});
     }
     let mut parameters = Vec::new();
+    if endpoint.path().contains("{anatomy_id}") {
+        parameters.push(parameter(
+            "anatomy_id",
+            "path",
+            true,
+            uuid(),
+            "Exact anatomy revision UUID; stale versions return404.",
+        ));
+    }
     if endpoint.path().contains("{id}") {
         parameters.push(parameter("id", "path", true, uuid(), "Owned exam UUID."));
     }
     match endpoint {
+        Endpoint::AnatomyUpload => {
+            parameters.push(parameter(
+                "X-Hemo-Exam-Policy-Ack",
+                "header",
+                true,
+                json!({"type":"string","const":hemo_exams::POLICY_VERSION}),
+                hemo_exams::POLICY,
+            ));
+            value["requestBody"] = json!({"required":true,"description":format!("Exactly one options JSON and one labelmap binary field. Full encoded body <= {} bytes, options <= {} bytes. Authentication/policy precede body polling. Uploaded scalar 3D integer NRRD must match the selected DICOM grid; no registration/resampling. A successful job prepares a selected-label mask, closed VTP surface and mask preview. The bounded ROI may be at most2000000 voxels. It starts with pending caller review and does not produce a simulation mesh.",options.upload_bytes,options.json_bytes),"content":{"multipart/form-data":{"schema":{"type":"object","additionalProperties":false,"required":["options","labelmap"],"properties":{"options":reference("AnatomyInput"),"labelmap":{"type":"string","format":"binary"}}},"encoding":{"options":{"contentType":"application/json"},"labelmap":{"contentType":"application/octet-stream"}}}}});
+        }
+        Endpoint::AnatomyReview => {
+            value["requestBody"] = body(reference("AnatomyReviewInput"));
+            value["description"] = json!(
+                "All three flags must be true. The authenticated owner attests that geometry and label meaning were checked and limitations acknowledged. This is not independent expert or clinical validation, and simulation_ready remains false. A replacement anatomy gets a new UUID and resets this review."
+            );
+        }
+        Endpoint::AnatomyArtifact => {
+            parameters.push(parameter("artifact","path",true,json!({"type":"string","enum":["source-labelmap.nrrd","mask.nrrd","surface.vtp","preview.html","anatomy.json"]}),"Allowlisted artifact from the exact ready anatomy version."));
+            value["responses"]["200"]["content"] = json!({"text/html":{"schema":{"type":"string"}},"application/octet-stream":{"schema":{"type":"string","format":"binary"}},"application/json":{"schema":{"type":"object"}}});
+        }
         Endpoint::ExamCreate => {
             parameters.push(parameter(
                 "X-Hemo-Exam-Policy-Ack",

@@ -2,6 +2,8 @@
 pub mod demo;
 #[path = "discover.rs"]
 pub mod discovery;
+#[path = "labelmap_data.rs"]
+pub mod labelmap;
 pub mod nrrd;
 
 use base64::{Engine, engine::general_purpose::STANDARD};

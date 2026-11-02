@@ -52,6 +52,8 @@ fn schemas() -> Map<String, Value> {
     register::<CreateOptions>(&mut input);
     register::<crate::exams::ExamSourceInput>(&mut input);
     register::<crate::exams::ExamPreviewInput>(&mut input);
+    register::<crate::exams::anatomy::AnatomyInput>(&mut input);
+    register::<crate::exams::anatomy::AnatomyReviewInput>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
@@ -167,7 +169,11 @@ pub fn document_with_exams(options: ApiOptions, enabled: bool) -> Value {
 }
 fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
-        Endpoint::ExamCreate
+        Endpoint::AnatomyUpload
+        | Endpoint::AnatomyReview
+        | Endpoint::AnatomyCancel
+        | Endpoint::AnatomyArtifact
+        | Endpoint::ExamCreate
         | Endpoint::ExamStatus
         | Endpoint::ExamDelete
         | Endpoint::ExamPreview
@@ -479,7 +485,11 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Va
     let mut operation = json!({"operationId":operation_id,"summary":summary,"description":description,"security":security,"responses":{success_code:response("Successful response.",success_schema)}});
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
-        Endpoint::ExamCreate
+        Endpoint::AnatomyUpload
+        | Endpoint::AnatomyReview
+        | Endpoint::AnatomyCancel
+        | Endpoint::AnatomyArtifact
+        | Endpoint::ExamCreate
         | Endpoint::ExamStatus
         | Endpoint::ExamDelete
         | Endpoint::ExamPreview

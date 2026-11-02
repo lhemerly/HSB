@@ -19,8 +19,9 @@ simulation and inspect results. The next product milestone connects that path
 through the existing Rust API and tests a supported public patient-derived case.
 The private exam API now accepts DICOM files and returns asynchronous volume
 previews; a public MRI passes upload, retrieval and deletion checks. Native
-commands remain separate from this imaging flow. Generalizing cardiac case
-preparation to reviewed patient anatomy is part of this work. Continue the
+commands remain separate from this imaging flow. The anatomy API now imports aligned external labelmaps and records caller
+review for exact versions. Independent anatomical review and generalizing native
+case preparation to the uploaded anatomy remain part of this work. Continue the
 bounded PETSc/GPU checks alongside this integration rather than expanding
 unrelated numerical variants.
 
@@ -39,6 +40,8 @@ fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-ex
 The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings. The corrected 200-step CPU cycle now completes with all-step stopping/geometry checks and 1.68–2.15% probe errors; the original maximum-error gates still fail. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
 
 ## Delivery order
+
+- [x] Connect [anatomy import and caller review](exam-anatomy-api.md) to uploaded exams, with versioned private artifacts and public CT/preclinical MRI integration checks. Independent anatomical review, simulation-mesh preparation and native API jobs remain open.
 
 - [x] Deliver the [private exam API](exam-api.md): authenticated DICOM upload, source/group metadata, background preview, owned HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store journey; reviewed heart anatomy and patient-derived native simulation remain open.
 

@@ -1,3 +1,5 @@
+#[path = "exams/anatomy.rs"]
+mod anatomy;
 mod contract;
 use axum::{
     Router,

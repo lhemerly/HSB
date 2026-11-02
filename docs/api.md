@@ -7,8 +7,9 @@
 The host also enables the separate [private exam API](exam-api.md) for DICOM
 uploads and asynchronous HTML/NRRD previews under `HEMO_DATA_DIRECTORY/exams`.
 Raw images stay outside the scientific dataset/outbox and require the private
-exam-policy acknowledgment. Heart segmentation and patient-derived native
-simulation are not yet connected.
+exam-policy acknowledgment. The [anatomy API](exam-anatomy-api.md) imports
+aligned labelmaps and records caller review. Native patient-derived simulation
+is not yet connected.
 
 Build with `cargo build --release -p hemo-api --locked`. Supply a privately provisioned, random bearer token of at least 32 characters in `HEMO_API_TOKEN`, and a stable UUID identity in `HEMO_OWNER_ID`. Run `target/release/hemo-api`. The defaults bind `127.0.0.1:3000` and use separate `dataset`, `outbox` and `checkpoints` directories beneath `data/service`. `HEMO_BIND_ADDRESS` and `HEMO_DATA_DIRECTORY` override those defaults. No token is embedded in examples, returned by a route or logged.
 
@@ -90,7 +91,7 @@ Example `options` field, with every modeling choice explicit:
 }
 ```
 
-Formats are `stl`, `ply`, `vtp`, `gltf`, `glb`; units are `metres` or `millimetres` (glTF/GLB require metres). Data origin is `clinical_input` or `synthetic_fixture`. The inlet index refers to deterministic half-edge boundary-loop ordering, not an inferred anatomical name. This adapter requires a surface with open inlet/outlet ports and a single inlet branch. DICOM/segmentation ingestion remains available in IO but is not yet an HTTP creation format.
+Formats are `stl`, `ply`, `vtp`, `gltf`, `glb`; units are `metres` or `millimetres` (glTF/GLB require metres). Data origin is `clinical_input` or `synthetic_fixture`. The inlet index refers to deterministic half-edge boundary-loop ordering, not an inferred anatomical name. This adapter requires a surface with open inlet/outlet ports and a single inlet branch. This prepared-mesh route is separate from the DICOM and labelmap upload routes under `/v1/exams`.
 
 The `clinical` field uses [clinical JSON](io-formats.md). Cardiac output and `measured`/`estimated` provenance are required: cuff pressure and heart rate do not determine output. LVEF input is rejected because LVEF-to-elastance fitting is not implemented. RCR outlets use cuff MAP, supplied cardiac output, terminal wall-clearance radii and Murray apportioning. Initial vessel flow is zero and pressure is cuff MAP, so the first run includes a startup transient. Circular area inferred from clearance is a modeling approximation.
 

@@ -85,4 +85,8 @@ impl BoundedBuffer {
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
+    /// Transfer a bounded upload to a background owner without copying it.
+    pub fn into_zeroizing(self) -> zeroize::Zeroizing<Vec<u8>> {
+        self.bytes
+    }
 }

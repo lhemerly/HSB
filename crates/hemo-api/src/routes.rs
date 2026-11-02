@@ -31,6 +31,10 @@ endpoints! {
     ExamCancel => (DELETE, "/v1/exams/{id}/preview", true),
     ExamArtifact => (GET, "/v1/exams/{id}/artifacts/{artifact}", true),
     ExamPolicy => (GET, "/v1/exam-policy", false),
+    AnatomyUpload => (POST, "/v1/exams/{id}/anatomy", true),
+    AnatomyCancel => (DELETE, "/v1/exams/{id}/anatomy/{anatomy_id}/job", true),
+    AnatomyReview => (PUT, "/v1/exams/{id}/anatomy/{anatomy_id}/review", true),
+    AnatomyArtifact => (GET, "/v1/exams/{id}/anatomy/{anatomy_id}/artifacts/{artifact}", true),
     Create => (POST, "/v1/twins", true),
     Status => (GET, "/v1/twins/{id}", true),
     Configure => (PUT, "/v1/twins/{id}/configuration", true),
@@ -79,6 +83,6 @@ pub(crate) fn capabilities_with_exams(enabled: bool) -> serde_json::Value {
         "geometry_fields":[], "mesh_formats":["stl","ply","vtp","gltf","glb"],
         "waveform_stream":{"protocol":"hemo.waveforms.v1","cadence_hz":60,"browser_tickets":true},
         "clinical_validation":false
-        ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"patient_simulation":false}
+        ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"labelmap_import":true,"caller_anatomy_review":true,"patient_simulation":false}
     })
 }

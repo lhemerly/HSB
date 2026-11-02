@@ -1,5 +1,6 @@
 //! Private owned medical-exam assets and bounded preview jobs. Raw images never
 //! enter the scientific dataset/publication repository.
+pub mod anatomy;
 use hemo_io::{
     Limits,
     dicom::{DicomSeriesParser, NativeDicomParser},
@@ -20,8 +21,11 @@ use std::{
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
-pub const POLICY_VERSION: &str = "private-exams-v1";
-pub const POLICY: &str = "Raw exams and image-derived previews are retained in private host storage until owner deletion. They are not automatically published or used for training. Cancel processing before deleting a busy exam. In-flight responses and operator backups require separate handling. Images may contain identifying information; a preview is not reviewed anatomy or clinical validation.";
+pub const POLICY_VERSION: &str = "private-exams-v2";
+fn legacy_policy_version() -> String {
+    "private-exams-v1".into()
+}
+pub const POLICY: &str = "Raw exams, uploaded labelmaps and derived previews, masks and surfaces are retained in private host storage until owner deletion or replacement of their derived version. They are not automatically published or used for training. Cancel processing before deleting a busy exam. In-flight responses and operator backups require separate handling. Images and anatomy may contain identifying information. Caller review is an attestation, not independent anatomical or clinical validation.";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -177,6 +181,8 @@ pub enum Failure {
 #[serde(deny_unknown_fields)]
 pub struct Exam {
     pub exam_id: Uuid,
+    #[serde(default = "legacy_policy_version")]
+    pub retention_policy_version: String,
     pub status: Status,
     pub source: Source,
     pub input_files: usize,
@@ -190,6 +196,8 @@ pub struct Exam {
     pub failure: Option<Failure>,
     pub anatomical_review_required: bool,
     pub simulation_ready: bool,
+    #[serde(default)]
+    pub anatomy: Option<anatomy::Anatomy>,
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -211,6 +219,7 @@ struct Record {
 struct Entry {
     record: Record,
     active: bool,
+    active_anatomy: bool,
     cancelled: Arc<AtomicBool>,
 }
 struct State {
@@ -349,12 +358,38 @@ impl ExamStore {
                 record.exam.failure = Some(Failure::Interrupted);
                 save(&root, &record)?;
             }
+            let mut anatomy_changed = false;
+            if let Some(anatomy) = &mut record.exam.anatomy
+                && matches!(
+                    anatomy.status,
+                    anatomy::Status::Processing | anatomy::Status::CancelRequested
+                )
+            {
+                anatomy.status = anatomy::Status::Failed;
+                anatomy.failure = Some(Failure::Interrupted);
+                anatomy.artifacts.clear();
+                anatomy.summary = None;
+                record.exam.anatomical_review_required = true;
+                anatomy_changed = true;
+            }
+            if anatomy_changed {
+                save(&root, &record)?;
+            }
             for child in fs::read_dir(item.path())? {
                 let child = child?;
                 let name = child.file_name();
                 let name = name.to_string_lossy();
                 if child.file_type()?.is_dir()
                     && (name.starts_with(".job-")
+                        || name.starts_with(".anatomy-job-")
+                        || name
+                            .strip_prefix("anatomy-")
+                            .and_then(|s| Uuid::parse_str(s).ok())
+                            .is_some_and(|id| {
+                                !record.exam.anatomy.as_ref().is_some_and(|a| {
+                                    a.anatomy_id == id && a.status == anatomy::Status::Ready
+                                })
+                            })
                         || Uuid::parse_str(&name)
                             .is_ok_and(|job| Some(job) != record.artifact_directory))
                 {
@@ -366,6 +401,7 @@ impl ExamStore {
                 Entry {
                     record,
                     active: false,
+                    active_anatomy: false,
                     cancelled: Arc::new(AtomicBool::new(false)),
                 },
             );
@@ -490,6 +526,7 @@ impl ExamStore {
             series.sort_by(|a, b| a.series_id.cmp(&b.series_id));
             let exam = Exam {
                 exam_id: id,
+                retention_policy_version: POLICY_VERSION.into(),
                 status: Status::Uploaded,
                 source,
                 input_files: inputs.len(),
@@ -503,6 +540,7 @@ impl ExamStore {
                 failure: None,
                 anatomical_review_required: true,
                 simulation_ready: false,
+                anatomy: None,
             };
             let record = Record {
                 version: 1,
@@ -531,6 +569,7 @@ impl ExamStore {
                     Entry {
                         record,
                         active: false,
+                        active_anatomy: false,
                         cancelled: Arc::new(AtomicBool::new(false)),
                     },
                 );
@@ -576,24 +615,8 @@ impl ExamStore {
         {
             return Err(Error::Invalid("unknown exam series"));
         }
-        let directory = self.0.root.join(id.to_string());
-        for item in fs::read_dir(&directory)? {
-            let item = item?;
-            let name = item.file_name();
-            let name = name.to_string_lossy();
-            if item.file_type()?.is_dir()
-                && (name.starts_with(".job-") || Uuid::parse_str(&name).is_ok())
-            {
-                fs::remove_dir_all(item.path())?;
-            }
-        }
-        if let Some(old) = entry.record.artifact_directory {
-            let p = self.0.root.join(id.to_string()).join(old.to_string());
-            if p.exists() {
-                fs::remove_dir_all(p)?;
-            }
-        }
         let job = Uuid::new_v4();
+        let previous = entry.record.clone();
         entry.record.artifact_directory = None;
         entry.record.exam.status = Status::PreviewProcessing;
         entry.record.exam.selected_series = Some(series.into());
@@ -601,7 +624,30 @@ impl ExamStore {
         entry.record.exam.volume = None;
         entry.record.exam.artifacts.clear();
         entry.record.exam.failure = None;
-        save(&self.0.root, &entry.record)?;
+        if let Err(error) = save(&self.0.root, &entry.record) {
+            entry.record = previous;
+            return Err(error);
+        }
+        let cleanup = (|| -> Result<()> {
+            let directory = self.0.root.join(id.to_string());
+            for item in fs::read_dir(&directory)? {
+                let item = item?;
+                let name = item.file_name();
+                let name = name.to_string_lossy();
+                if item.file_type()?.is_dir()
+                    && (name.starts_with(".job-") || Uuid::parse_str(&name).is_ok())
+                {
+                    fs::remove_dir_all(item.path())?;
+                }
+            }
+            Ok(())
+        })();
+        if let Err(error) = cleanup {
+            entry.record.exam.status = Status::PreviewFailed;
+            entry.record.exam.failure = Some(Failure::StorageFailed);
+            let _ = save(&self.0.root, &entry.record);
+            return Err(error);
+        }
         entry.active = true;
         entry.cancelled = Arc::new(AtomicBool::new(false));
         Ok((
@@ -625,7 +671,7 @@ impl ExamStore {
     pub fn cancel(&self, id: Uuid, owner: Uuid) -> Result<Exam> {
         let mut state = self.0.state.lock().map_err(|_| Error::State)?;
         let e = Self::entry(&mut state, id, owner)?;
-        if e.active {
+        if e.active && !e.active_anatomy {
             e.cancelled.store(true, Ordering::Release);
             e.record.exam.status = Status::CancelRequested;
             save(&self.0.root, &e.record)?;
