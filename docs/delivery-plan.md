@@ -11,13 +11,29 @@ Assessment as of November 1, 2026. The full medical heart-simulation suite is un
 | Electrical activation | A Rust [native activation experiment](activation-slab.md) with three mature active-stress models, 1–20 ms duration controls and voltage/calcium/tension/deformation reports with explicit failed stopping status. A [native assessment](native-electromechanics-assessment.md) reproduces thirteen startup fields and independently checks Regazzoni local tension. Synthetic Rust experiments, an isolated-cell comparison and a prepared CEPS package also exist. | Accepted native structural stopping and contraction transients; actual external CEPS tissue execution, spatial/temporal comparison, anatomical conductivities/fibers and electromechanical feedback. |
 | Medical applications | Contracts, bounded research data ingestion and provenance mechanisms. | Matched imaging and physiology, independently justified patient parameters, prediction uncertainty, independent outcomes and validation for each intended use. No clinical application is accepted. |
 
+## Current release priorities
+
+The user accepts the current approximately 6–8% synthetic-LV displacement
+agreement as useful for the first research release and requests GPU execution.
+Preserve the original failed 5%/0.5 mm benchmark results. Further precision
+refinement is optional follow-up for this preview; current work prioritizes GPU
+execution and a runnable modular package. Full coupled-heart, patient and
+medical validation remain separate requirements of the full project.
+
+The first GPU target is the established 3D mechanics backend. Reuse its PETSc
+interface and an AMD-capable GPU backend, then compare the same CPU/GPU case.
+Current GPU execution is blocked by device visibility: PCI sees the RX 6600 XT,
+while this environment has neither `/dev/dri` nor `/dev/kfd`; Vulkan enumeration
+fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-execution.md).
+No GPU simulation or speedup is claimed.
+
 ## Delivery order
 
 - [x] Deliver the Rust [anisotropic active-LV contraction experiment](active-lv-benchmark.md): bundled original inputs, all eight startup gates reproduced, complete one-second default run, loading controls and twenty-frame report. All 200 native outputs match the separate development run; report values and all-step numerical/geometry checks pass.
 - [ ] Resolve independent active-LV displacement accuracy: default 5 ms trace errors 8.94–9.75%, maximum differences 4.37–6.88 mm; both probes fail their unchanged comparison limits. The original finer run was stopped at 299 steps after confirming a loading-table error; its partial results remain retained. The research runner ships with this limitation.
-- [x] Reuse the original upstream mixed displacement-pressure active LV, preserving its stabilization and material/loading parameters. All seven startup reference fields, native time and positive geometry pass. Full-cycle accuracy comparison and Rust runtime admission remain pending.
+- [x] Reuse the original upstream mixed displacement-pressure active LV, preserving its stabilization and material/loading parameters. All seven startup reference fields, native time and positive geometry pass. The corrected full cycle has 1.68–2.15% relative displacement error and 0.78–1.09 mm maximum differences, with all-step numerical/geometry checks passing. The unchanged maximum-error gate fails; Rust runtime admission remains pending.
 - [x] Add pressure–volume output and JSON/CSV export to the active-LV feature. A moving centroid-fan cap defines the basal closure; analytical geometry controls and independent native/report/plot checks pass. Physical volume and circulation-driven pumping remain unaccepted. A moving-cap flux diagnostic exposes substantial basal storage; active coupling needs an explicit relative-flow/storage contract.
-- [x] Identify and reproduce the original active-tension table error. Add an explicit Rust profile using corrected published-equation loads, independently checked by DOP853, Radau and the separate author implementation. The corrected 5 ms full cycle completes with all-step numerical checks but still fails independent displacement limits (6.02–8.25%, 3.21–3.39 mm). A corrected 1 ms diagnostic continues through 0.65 s after already missing p0 at 0.2 s; comparison limits remain unchanged. The existing upstream mixed displacement-pressure case is the next formulation to evaluate.
+- [x] Identify and reproduce the original active-tension table error. Add an explicit Rust profile using corrected published-equation loads, independently checked by DOP853, Radau and the separate author implementation. The corrected 5 ms full cycle completes with all-step numerical checks but still fails independent displacement limits (6.02–8.25%, 3.21–3.39 mm). The corrected 1 ms diagnostic stopped at 0.65 s as planned; errors at 0.60 s remain 2.99/3.22 mm. Time refinement alone does not resolve that observed relaxation discrepancy; original comparison limits remain unchanged. The completed upstream mixed displacement-pressure case improves trace agreement to 1.68–2.15%; maximum errors still fail the original 0.5 mm gate.
 - [x] Consolidate the proven circulation commands into a single runnable feature with one result index, numerical reports and diagnostics.
 - [x] Add 1D endpoint plots and independently compare their complete embedded values with solver output.
 - [ ] Verify browser interaction and publish supported binaries with reproducible builds and complete distribution notices. Source functionality and local native execution are delivered; public binary distribution is pending.
@@ -57,4 +73,4 @@ svZeroDSolver and svOneDSolver already execute here. For the next layer, [svMult
 
 Stop expanding custom general FSI and numerical variants as the default delivery route. Preserve their experiments and failed gates for diagnosis and comparison. Prioritize a runnable upstream benchmark, a small Rust adapter, a reproducible example and a concrete feature acceptance check. Broader research continues after that delivered slice; the complete medical objective remains open.
 
-No product decision is needed to continue. Native source-matched FSI reproduction and a bounded static-solid feature now run here. The native mechanics–circuit startup also runs with scoped field and interface checks. Next are resolving the active-LV displacement discrepancy, LV dynamic sensitivity and coupled linear warnings, accepted coupled refinement/volume balance and reviewed anatomical preparation. Meaningful patient-specific work also needs appropriately authorized, matched imaging and physiological data with an independently reviewed modeling protocol. These are specific dependencies, not reasons to suspend all other work.
+No product decision is needed to continue. Native source-matched FSI reproduction and a bounded static-solid feature now run here. The native mechanics–circuit startup also runs with scoped field and interface checks. Next delivery work prioritizes GPU execution and runnable modules, with further active-LV precision work recorded separately. The current session needs GPU device visibility for hardware tests. Meaningful patient-specific work also needs appropriately authorized, matched imaging and physiological data with an independently reviewed modeling protocol. These are specific dependencies, not reasons to suspend all other work.

@@ -1,0 +1,33 @@
+{
+  "device_nodes": {
+    "/dev/dri": false,
+    "/dev/kfd": false
+  },
+  "machine": "x86_64",
+  "numerical_execution_verified": false,
+  "opencl_gpus": [],
+  "pci_amd": {
+    "argv": [
+      "lspci",
+      "-nnk",
+      "-d",
+      "1002:"
+    ],
+    "exit_code": 0,
+    "stderr": "",
+    "stdout": "02:00.0 PCI bridge [0604]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 10 XL Upstream Port of PCI Express Switch [1002:1478] (rev c1)\n\tKernel driver in use: pcieport\n\tKernel modules: shpchp\n03:00.0 PCI bridge [0604]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 10 XL Downstream Port of PCI Express Switch [1002:1479]\n\tSubsystem: Advanced Micro Devices, Inc. [AMD/ATI] Navi 10 XL Downstream Port of PCI Express Switch [1002:1479]\n\tKernel driver in use: pcieport\n\tKernel modules: shpchp\n04:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 23 [Radeon RX 6600/6600 XT/6600M] [1002:73ff] (rev c1)\n\tSubsystem: Tul Corporation / PowerColor PowerColor Red Devil RX 6600 XT [148c:2412]\n\tKernel driver in use: amdgpu\n\tKernel modules: amdgpu\n04:00.1 Audio device [0403]: Advanced Micro Devices, Inc. [AMD/ATI] Navi 21/23 HDMI/DP Audio Controller [1002:ab28]\n\tSubsystem: Advanced Micro Devices, Inc. [AMD/ATI] Navi 21/23 HDMI/DP Audio Controller [1002:ab28]\n\tKernel driver in use: snd_hda_intel\n\tKernel modules: snd_hda_intel\n"
+  },
+  "schema": "heart-gpu-runtime-preflight-v1",
+  "scope": "Hardware/API readiness only; no GPU simulation, CPU/GPU parity or performance acceptance. CPU software devices are excluded from the OpenCL GPU list.",
+  "status": "no_opencl_gpu_visible",
+  "system": "Linux",
+  "vulkan": {
+    "argv": [
+      "vulkaninfo",
+      "--summary"
+    ],
+    "exit_code": 1,
+    "stderr": "ERROR: [Loader Message] Code 0 : setup_loader_term_phys_devs:  Failed to detect any valid GPUs in the current config\nERROR at /usr/src/debug/vulkan-tools/Vulkan-Tools/vulkaninfo/./vulkaninfo.h:249:vkEnumeratePhysicalDevices failed with ERROR_INITIALIZATION_FAILED\n",
+    "stdout": ""
+  }
+}

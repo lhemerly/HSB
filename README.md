@@ -2,6 +2,14 @@
 
 A Rust workspace developing the cardiovascular simulation platform described in the [system specification](cardiovascular_digital_twin_system_specification.md), [project vision](HEART_VISION.md), and [specification adjustments](HEART_SPEC_ADJUSTMENT.md). The implementation is **in progress**: components and synthetic research fixtures exist, but the complete patient-specific system and its clinical validation are not finished.
 
+The corrected displacement case has 6.02–8.25% displacement-trace error on the
+idealized LV benchmark, a useful baseline for the first research release. The
+completed upstream mixed-formulation experiment improves this to 1.68–2.15%,
+but is not yet exposed by the Rust command. Delivery now
+prioritizes [GPU execution](docs/gpu-execution.md) and runnable modules. The
+original tighter benchmark gates remain recorded; patient-specific predictive
+accuracy and full coupled-heart validation are separate unfinished work.
+
 ## What can be used now
 
 The current deliverable is a **local circulation research workbench**, alongside the imaging module. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. It needs no Python at runtime:
@@ -24,10 +32,12 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
-- [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
-- [ ] Accept independent contraction accuracy: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic continues through 0.65 s; its known p0 failure already rules out an all-gates pass. Full-cycle/refinement acceptance remains open.
+- [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. The current environment exposes no GPU device nodes; [the preflight](docs/gpu-execution.md) records that infrastructure blocker.
 
-- [x] Reuse the existing [mixed displacement-pressure LV case](docs/active-lv-benchmark.md#existing-mixed-formulation-assessment), bundle all original inputs and pass all seven upstream startup fields plus native time and positive-geometry checks. The corrected full-cycle experiment is running; mixed dynamics and Rust runtime admission remain unaccepted.
+- [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
+- [ ] Further mechanics refinement: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic stopped at 0.65 s as planned; errors at 0.60 s remain 2.99/3.22 mm. Full-cycle/refinement acceptance remains open.
+
+- [x] Reuse the existing [mixed displacement-pressure LV case](docs/active-lv-benchmark.md#existing-mixed-formulation-assessment), bundle all original inputs and pass all seven upstream startup fields plus native time and positive-geometry checks. Its corrected full cycle completes with 1.68–2.15% relative displacement error and 0.78–1.09 mm maximum differences; all-step numerical/geometry checks pass. The unchanged 0.5 mm gate fails, and Rust runtime admission remains pending.
 
 - [x] Add cavity volume, a pressure–volume plot and JSON/CSV export to the [active-LV report](docs/active-lv-benchmark.md#pressurevolume-output). Analytical geometry controls and independent checks of all twenty native frames/21 export and plotted samples pass. The moving basal-cap assumption is explicit; independent physical volume accuracy remains open.
 

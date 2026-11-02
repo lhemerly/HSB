@@ -118,10 +118,16 @@ The original eight-group comparison and its limits are unchanged.
 At the previously failing 0.2 s diagnostic time, the corrected 5 ms run reduces
 probe errors from 6.88/4.37 mm to 1.07/0.38 mm. The corrected 1 ms run reaches
 [0.543/0.201 mm at that time](evidence/active-lv-corrected-fine-partial-diagnostic.json);
-p0 still exceeds 0.5 mm. That finer run is continuing as a diagnostic through 0.65 s, then will stop
-using the native stop mechanism: its known p0 failure already rules out an
-all-gates pass. No full-cycle or temporal-refinement acceptance is claimed. Its partial result cannot establish
-accuracy over relaxation or the rest of the cycle.
+p0 still exceeds 0.5 mm. That finer diagnostic stopped at 0.65 s as planned, retaining 650 native
+outputs. Native exit is zero; the original full-run wrapper records failure
+because step 651 is intentionally absent. The [completed diagnostic](evidence/active-lv-corrected-fine-relaxation-diagnostic.json)
+retains that distinction and all observed stopping records: final residuals
+meet 1e-9 on all 650 steps, without warnings. At 0.60 s the errors remain
+2.99/3.22 mm, versus 3.21/3.39 mm on the coarse grid. Finer time integration
+alone therefore does not resolve this observed relaxation discrepancy. Only
+three diagnostic times are compared here; the complete 99-time fine trace,
+all-step geometry/field audit and formal temporal-refinement acceptance are
+not claimed.
 
 The reproducible development preparation requires NumPy, SciPy 1.16.3 and the
 three exact upstream source files named and hash-checked by the script:
@@ -157,10 +163,20 @@ The [verification record](evidence/active-lv-mixed-startup-native.json) and
 bind the exact case, reference, test-source identities and tolerances. Active
 tension is still zero; startup does not accept contraction dynamics.
 
-A complete corrected-load mixed experiment is running with 200 steps at 5 ms,
-using the same eight independent groups and unchanged trajectory gates. No
-improvement or full-cycle accuracy is claimed yet. At the [same 0.2 s diagnostic](evidence/active-lv-mixed-partial-diagnostic.json), errors are 0.997/0.600 mm: p0 improves slightly over the displacement case and p1 worsens. Both exceed 0.5 mm. The complete trajectory comparison is still needed to assess the formulation over relaxation and the rest of the cycle. Its development bounds are
-3,600 CPU seconds, 3,900 wall seconds, 8 GiB address space and 128 MiB per file.
+A complete corrected-load mixed experiment finishes all 200 steps at 5 ms in
+3,235.53 s. The [full-cycle comparison](evidence/active-lv-mixed-corrected-coarse-comparison.json)
+uses the same eight independent groups, 99 shared times and unchanged gates.
+Relative displacement-trace errors are **1.68% / 2.15%**, with maximum differences
+**1.089 / 0.784 mm**. Both relative errors pass the original 5% limit; both maximum
+errors still exceed 0.5 mm, so the combined trajectory gate remains failed.
+All 200 native steps pass final printed residual, time, finite-field and positive
+P1-geometry checks; the minimum reconstructed Jacobian is 0.484995. No native
+warnings occur. This is a full-cycle improvement over the corrected displacement
+case without fitting material/loading parameters. The earlier
+[0.2 s diagnostic](evidence/active-lv-mixed-partial-diagnostic.json) remains retained.
+Its development bounds were 3,600 CPU seconds, 3,900 wall seconds, 8 GiB address
+space and 128 MiB per file. This comparison does not establish independent
+stress/volume, mesh convergence or patient accuracy.
 The production Rust `contract-lv` command remains displacement-only while this
 variant is assessed.
 

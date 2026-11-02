@@ -1,0 +1,30 @@
+{
+  "basis": "User described approximately 6% benchmark error as already very good and requested GPU execution.",
+  "current_measured_relative_displacement_trace_errors": [
+    0.06024430556267556,
+    0.08251521833519938
+  ],
+  "current_measured_relative_displacement_trace_errors_scope": "corrected displacement formulation exposed by the Rust command",
+  "full_goal_still_open": [
+    "coupled electrical-mechanical-valve-circulation validation",
+    "patient-specific calibration and independent outcomes",
+    "GPU execution not yet observed"
+  ],
+  "next_delivery_priority": "GPU numerical execution with CPU/GPU agreement and runtime/memory evidence",
+  "original_stricter_trajectory_gates_passed": false,
+  "research_release_baseline": "usable with these measured errors disclosed",
+  "schema": "heart-research-release-baseline-decision-v1",
+  "scope": "Engineering research-release decision; no clinical accuracy acceptance.",
+  "subsequently_completed_mixed_formulation": {
+    "maximum_displacement_errors_m": [
+      0.0010892270487070498,
+      0.0007843796055327148
+    ],
+    "original_combined_trajectory_gates_passed": false,
+    "relative_displacement_trace_errors": [
+      0.016847865765937744,
+      0.02146121790284776
+    ],
+    "rust_runtime_admission": "pending"
+  }
+}
