@@ -19,7 +19,7 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         [] => {}
         [arg] if arg == "--help" || arg == "-h" => {
             println!(
-                "hemo-api [--help | --version | --print-openapi]\n\nStart without arguments to serve the research API and /workbench.\nRequired environment:\n  HEMO_API_TOKEN        private bearer token (at least 32 characters)\n  HEMO_OWNER_ID         owner UUID\nOptional environment:\n  HEMO_DATA_DIRECTORY   private storage (direct host defaults to data/service)\n  HEMO_BIND_ADDRESS    defaults to 127.0.0.1:3000\n  HEMO_EXAM_NATIVE_CONFIG  trusted native runner/solver configuration\n  HEMO_EXAM_MESH_CONFIG    trusted runner/mesher configuration\n\nThe metadata commands do not open storage, read credentials or start a listener.\nNative 3D remains separately installed. Research use; no medical acceptance."
+                "hemo-api [--help | --version | --print-openapi]\n\nStart without arguments to serve the research API and /workbench.\nRequired environment:\n  HEMO_API_TOKEN        private bearer token (at least 32 characters)\n  HEMO_OWNER_ID         owner UUID\nOptional environment:\n  HEMO_DATA_DIRECTORY   private storage (direct host defaults to data/service)\n  HEMO_BIND_ADDRESS    defaults to 127.0.0.1:3000\n  HEMO_EXAM_NATIVE_CONFIG  trusted native runner/solver configuration\n  HEMO_EXAM_MESH_CONFIG    trusted runner/mesher configuration\n  HEMO_EXAM_RECONSTRUCTION_CONFIG  trusted CT model runtime configuration\n\nThe metadata commands do not open storage, read credentials or start a listener.\nNative 3D remains separately installed. Research use; no medical acceptance."
             );
             return Ok(());
         }
@@ -101,6 +101,11 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     };
     let exams = if let Some(path) = std::env::var_os("HEMO_EXAM_MESH_CONFIG") {
         exams.with_meshing_runtime(hemo_exams::meshing::MeshingRuntime::load(path)?)?
+    } else {
+        exams
+    };
+    let exams = if let Some(path) = std::env::var_os("HEMO_EXAM_RECONSTRUCTION_CONFIG") {
+        exams.with_reconstruction_runtime(hemo_exams::reconstruction::Runtime::load(path)?)?
     } else {
         exams
     };

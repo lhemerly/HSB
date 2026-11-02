@@ -6,6 +6,7 @@ use super::*;
 #[serde(rename_all = "snake_case")]
 #[schemars(rename = "AnatomyStructure")]
 pub enum Structure {
+    HeartMyocardium,
     LeftVentricleMyocardium,
     RightVentricleMyocardium,
     LeftVentricleBloodPool,
@@ -119,6 +120,8 @@ pub struct Anatomy {
     pub labelmap_scale_to_m: f64,
     pub structure: Structure,
     pub source: Source,
+    #[serde(default)]
+    pub reconstruction_origin: Option<ReconstructionOrigin>,
     pub source_labelmap_sha256: String,
     pub dicom_source_sha256: Vec<String>,
     pub status: Status,
@@ -128,6 +131,16 @@ pub struct Anatomy {
     pub failure: Option<Failure>,
 }
 
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ReconstructionOrigin {
+    pub reconstruction_id: Uuid,
+    pub prediction_id: Uuid,
+    pub parent_reconstruction_id: Option<Uuid>,
+    pub labels_sha256: String,
+    pub runtime: crate::reconstruction::RuntimeIdentity,
+}
+
 impl ExamStore {
     pub fn start_anatomy(
         &self,
@@ -135,6 +148,16 @@ impl ExamStore {
         owner: Uuid,
         input: Import,
         labelmap: Zeroizing<Vec<u8>>,
+    ) -> Result<(Exam, AnatomyJob)> {
+        self.start_anatomy_with_origin(id, owner, input, labelmap, None)
+    }
+    pub(super) fn start_anatomy_with_origin(
+        &self,
+        id: Uuid,
+        owner: Uuid,
+        input: Import,
+        labelmap: Zeroizing<Vec<u8>>,
+        origin: Option<ReconstructionOrigin>,
     ) -> Result<(Exam, AnatomyJob)> {
         let options = self.0.options;
         if labelmap.is_empty()
@@ -156,6 +179,22 @@ impl ExamStore {
         let e = Self::entry(&mut state, id, owner)?;
         if e.active {
             return Err(Error::Busy);
+        }
+        if let Some(origin) = &origin {
+            let r = e
+                .record
+                .exam
+                .reconstructions
+                .iter()
+                .find(|r| r.reconstruction_id == origin.reconstruction_id)
+                .ok_or(Error::NotFound)?;
+            if r.status != reconstruction::Status::Ready
+                || r.series_id != input.series_id
+                || r.labels_sha256.as_ref() != Some(&origin.labels_sha256)
+                || digest(&labelmap) != origin.labels_sha256
+            {
+                return Err(Error::Invalid("reconstruction anatomy snapshot mismatch"));
+            }
         }
         if !e
             .record
@@ -190,6 +229,7 @@ impl ExamStore {
             labelmap_scale_to_m: input.scale_to_m,
             structure: input.structure,
             source: input.source,
+            reconstruction_origin: origin,
             source_labelmap_sha256: digest(&labelmap),
             dicom_source_sha256: inputs.iter().map(|i| i.sha256.clone()).collect(),
             status: Status::Processing,
@@ -509,6 +549,7 @@ impl AnatomyJob {
         report["source_labelmap_sha256"] = serde_json::json!(anatomy.source_labelmap_sha256);
         report["structure_caller_asserted"] = serde_json::json!(anatomy.structure);
         report["source_provenance_caller_asserted"] = serde_json::json!(anatomy.source);
+        report["reconstruction_origin"] = serde_json::json!(anatomy.reconstruction_origin);
         let report = Zeroizing::new(serde_json::to_vec_pretty(&report)?);
         let payloads = [
             (AnatomyArtifact::Source, self.labelmap.as_slice()),

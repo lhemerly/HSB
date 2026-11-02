@@ -12,6 +12,7 @@ use hemo_service::study::{
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
 mod exams;
+mod reconstruction;
 
 fn reference(name: &str) -> Value {
     json!({"$ref":format!("#/components/schemas/{name}")})
@@ -58,6 +59,9 @@ fn schemas() -> Map<String, Value> {
     register::<crate::exams::solid::SolidModelInput>(&mut input);
     register::<hemo_exams::solid::RunInput>(&mut input);
     register::<hemo_exams::meshing::Input>(&mut input);
+    register::<hemo_exams::reconstruction::Input>(&mut input);
+    register::<crate::exams::reconstruction::CorrectionInput>(&mut input);
+    register::<hemo_exams::reconstruction::AnatomyInput>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
@@ -149,9 +153,19 @@ pub fn document_with_meshing(
     native: bool,
     meshing: bool,
 ) -> Value {
+    document_with_reconstruction(options, enabled, native, meshing, false)
+}
+/// Include the independently configured model worker and immutable correction API.
+pub fn document_with_reconstruction(
+    options: ApiOptions,
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+    reconstruction: bool,
+) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(endpoint, options, enabled, native, meshing);
+        let operation = operation(endpoint, options, enabled, native, meshing, reconstruction);
         paths
             .entry(endpoint.path().replace("{*artifact}", "{artifact}"))
             .or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] = operation;
@@ -193,8 +207,16 @@ fn operation(
     exams_enabled: bool,
     native: bool,
     meshing: bool,
+    reconstruction: bool,
 ) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
+        Endpoint::ReconstructionCreate
+        | Endpoint::ReconstructionStatus
+        | Endpoint::ReconstructionCancel
+        | Endpoint::ReconstructionDelete
+        | Endpoint::ReconstructionCorrect
+        | Endpoint::ReconstructionAnatomy
+        | Endpoint::ReconstructionArtifact => return reconstruction::operation(endpoint, options),
         Endpoint::MeshCreate
         | Endpoint::MeshStatus
         | Endpoint::MeshCancel
@@ -520,7 +542,7 @@ fn operation(
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities_with_meshing(exams_enabled, native, meshing)}),
+            json!({"const":crate::routes::capabilities_with_reconstruction(exams_enabled, native, meshing, reconstruction)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",
@@ -569,6 +591,15 @@ fn operation(
     }
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
+        Endpoint::ReconstructionCreate
+        | Endpoint::ReconstructionStatus
+        | Endpoint::ReconstructionCancel
+        | Endpoint::ReconstructionDelete
+        | Endpoint::ReconstructionCorrect
+        | Endpoint::ReconstructionAnatomy
+        | Endpoint::ReconstructionArtifact => {
+            unreachable!("reconstruction contract returned above")
+        }
         Endpoint::MeshCreate
         | Endpoint::MeshStatus
         | Endpoint::MeshCancel

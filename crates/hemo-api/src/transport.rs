@@ -49,6 +49,13 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::ExamArtifact => on(method, crate::exams::artifact),
             Endpoint::ExamPolicy => on(method, crate::exams::policy),
             Endpoint::AnatomyUpload => on(method, crate::exams::anatomy::upload),
+            Endpoint::ReconstructionCreate => on(method, crate::exams::reconstruction::create),
+            Endpoint::ReconstructionStatus => on(method, crate::exams::reconstruction::status),
+            Endpoint::ReconstructionCancel => on(method, crate::exams::reconstruction::cancel),
+            Endpoint::ReconstructionDelete => on(method, crate::exams::reconstruction::delete),
+            Endpoint::ReconstructionCorrect => on(method, crate::exams::reconstruction::correct),
+            Endpoint::ReconstructionAnatomy => on(method, crate::exams::reconstruction::anatomy),
+            Endpoint::ReconstructionArtifact => on(method, crate::exams::reconstruction::artifact),
             Endpoint::AnatomyCancel => on(method, crate::exams::anatomy::cancel),
             Endpoint::AnatomyReview => on(method, crate::exams::anatomy::review),
             Endpoint::AnatomyArtifact => on(method, crate::exams::anatomy::artifact),
@@ -105,10 +112,14 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Cases => on(method, list_cases),
             Endpoint::Case => on(method, case),
             Endpoint::Capabilities => on(method, |State(api): State<Api>| async move {
-                Json(crate::routes::capabilities_with_meshing(
+                Json(crate::routes::capabilities_with_reconstruction(
                     api.0.exams.is_some(),
                     api.0.exams.as_ref().is_some_and(|s| s.native_enabled()),
                     api.0.exams.as_ref().is_some_and(|s| s.meshing_enabled()),
+                    api.0
+                        .exams
+                        .as_ref()
+                        .is_some_and(|s| s.reconstruction_enabled()),
                 ))
             }),
             Endpoint::OpenApi => on(method, |State(api): State<Api>| async move {
@@ -156,7 +167,8 @@ async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Res
                 && (matches!(request.uri().path(), "/v1/twins" | "/v1/exams")
                     || (request.uri().path().starts_with("/v1/exams/")
                         && (request.uri().path().ends_with("/anatomy")
-                            || request.uri().path().ends_with("/solid-models"))))
+                            || request.uri().path().ends_with("/solid-models")
+                            || request.uri().path().ends_with("/corrections"))))
             {
                 api.0.options.upload_bytes
             } else {
@@ -281,7 +293,9 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
             || (request.uri().path().starts_with("/v1/exams/")
                 && (request.uri().path().ends_with("/anatomy")
                     || request.uri().path().ends_with("/solid-models")
-                    || request.uri().path().ends_with("/meshes"))))
+                    || request.uri().path().ends_with("/meshes")
+                    || request.uri().path().ends_with("/reconstructions")
+                    || request.uri().path().ends_with("/corrections"))))
         && single_header(request.headers(), "x-hemo-exam-policy-ack")
             != Some(hemo_exams::POLICY_VERSION)
     {

@@ -1,13 +1,13 @@
 # Cardiovascular digital twin engine
 
-A Rust workspace developing the cardiovascular simulation platform described in the [system specification](cardiovascular_digital_twin_system_specification.md), [project vision](HEART_VISION.md), and [specification adjustments](HEART_SPEC_ADJUSTMENT.md). The implementation is **in progress**: components and synthetic research fixtures exist, but the complete patient-specific system and its clinical validation are not finished.
+A Rust workspace developing the cardiovascular simulation platform described in the [system specification](cardiovascular_digital_twin_system_specification.md), [project vision](HEART_VISION.md), and [specification adjustments](HEART_SPEC_ADJUSTMENT.md). This repository delivers the **backend API**; visualization and interactive editing are a separate project. The implementation is **in progress**: components and synthetic research fixtures exist, but the complete patient-specific system and its clinical validation are not finished.
 
 The corrected displacement case has 6.02–8.25% displacement-trace error on the
 idealized LV benchmark, a useful baseline for the first research release. The
 completed upstream mixed-formulation experiment improves this to 1.68–2.15%,
 and is selectable with `contract-lv --formulation mixed`. The complete Rust run
 and report checks now pass for all 200 native steps. Delivery now
-prioritizes supported image-derived cardiac cases and browser-verified operation, with
+prioritizes the complete reconstruction API and supported image-derived cardiac cases, with
 [GPU execution](docs/gpu-execution.md) pending device access. The
 original tighter benchmark gates remain recorded; patient-specific predictive
 accuracy and full coupled-heart validation are separate unfinished work.
@@ -29,33 +29,31 @@ tested on a second human study and its matching expert-contour anatomy. The
 versioned masks/surfaces and records caller review. A local
 [case-preparation command](docs/anatomy-solid.md) connects a supplied matching
 tetrahedral mesh to that anatomy. Independently reviewed heart anatomy,
-browser-verified client operation and accepted physiological heart simulation remain missing.
+independent anatomical accuracy and accepted physiological heart simulation remain missing.
 One public human cine exam now completes the owned API-to-native path as an
 explicit small-load research control, including immutable source/timing snapshots,
 result hashes and restart recovery. It does not establish a patient prediction.
 
 | Journey step | Current status |
 | --- | --- |
-| Upload CT/MRI | The [same-origin workbench](docs/workbench.md) and private API support upload, owned study selection and scan previews. Public data passes API checks; browser/network acceptance remains open. |
-| See heart anatomy | Imported aligned labelmaps produce versioned masks, surfaces and 3D previews. Automatic heart segmentation and independent anatomical review remain open. |
-| Prepare a model | [Owned meshing jobs](docs/exam-meshing-api.md) and the Rust CLI run separately installed TetGen and check exact surface/volume correspondence. The workbench can consume a generated mesh directly. Explicit material/support/load assumptions and independent anatomical review remain necessary. |
+| Upload CT/MRI | The private API supports upload, owned series selection and volume export. Public data passes router/library checks; visualization is supplied by the separate client project. |
+| See heart anatomy | The [reconstruction API](docs/exam-reconstruction-api.md) provides automatic CT prediction, per-region masks/VTP surfaces, immutable user corrections and selection into pending-review anatomy. MRI models and independent anatomical accuracy remain open. |
+| Prepare a model | [Owned meshing jobs](docs/exam-meshing-api.md) and the Rust CLI run separately installed TetGen and check exact surface/volume correspondence. The API can consume a generated mesh directly. Explicit material/support/load assumptions and independent anatomical review remain necessary. |
 | Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
-| Inspect simulation results | The workbench connects isolated 3D views, retained trial status and verified report/JSON/VTU downloads. Actual client-module/native protocol and DOM checks pass; browser/network acceptance and physiological time curves remain pending. |
+| Inspect simulation results | The API serves owned trial status and report/JSON/VTU downloads. The separate visualizer consumes these outputs. Physiological heart simulation remains pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
 
-The immediate delivery target is one supported public exam completing this journey
-with explicitly reviewed external anatomy, a useful passive-mechanics experiment
-and browser-checked results. The synthetic integration is not that acceptance case.
-The [public-data delivery plan](docs/exam-to-simulation-api.md#public-data-acceptance-case)
-separates prepared-heart solver controls from proof of the original exam-to-model
-connection. Existing native solvers remain the implementation route; automatic
-segmentation, richer dynamics and GPU execution can extend the first working case.
+The current delivery target is the complete reconstruction API: owned exam
+upload, pretrained CT labels, externally corrected immutable revisions and
+surface downloads. The separate visualizer consumes that contract. Patient
+physiology, reliable simulation volumes, full heart dynamics and GPU execution
+remain subsequent layers; medical validation remains separate.
 
 ## What can be used now
 
-Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow. The API also completes a public human MRI small-load control with independent force/energy checks and source/review snapshots. Browser rendering/network acceptance, independent anatomical review and physiological heart simulation remain open. Native execution uses the separately configured 3D backend.
+Build the API host and configure the [reconstruction worker](docs/exam-reconstruction-api.md#configure-the-model-worker) to use the new backend endpoints. The existing anatomy, meshing and native-static APIs remain available. The API also completes a supplied-segmentation human MRI small-load control with independent balance checks. The existing in-repo workbench is a legacy research demo; new visualization and editing UI belong to the separate project. Independent anatomical accuracy and physiological heart simulation remain open.
 
-A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v23 archive passes extraction to a path with spaces, all 781 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. The [client/API-library/packaged-runner check](docs/evidence/linux-preview-owned-meshing-protocol.json) generates a mesh through the API, consumes it directly, preserves the model after mesh deletion and completes a native static-solid trial with independent balance checks. The separately recorded public-human generated-mesh API/native control also passes. TetGen and the 3D backend remain external; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
+A [local Linux v23 preview archive](docs/linux-preview.md) packages the earlier Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v23 archive passes extraction to a path with spaces, all 781 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. The [client/API-library/packaged-runner check](docs/evidence/linux-preview-owned-meshing-protocol.json) generates a mesh through the API, consumes it directly, preserves the model after mesh deletion and completes a native static-solid trial with independent balance checks. The separately recorded public-human generated-mesh API/native control also passes. TetGen and the 3D backend remain external; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
 
 The available research modules include the **exam-to-native API/workbench**, imaging tools and a **local circulation workbench**. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. The packaged commands need no Python at runtime:
 
@@ -129,6 +127,9 @@ Delivery checklist:
   published nonlinear four-chamber case. Default anatomy admission stays strict.
 - [x] Connect the [exam-to-native research API](docs/exam-to-simulation-api.md): public human DICOM upload/phase selection, supplied expert-contour anatomy and exact mesh/setup, caller research-fixture attestation, native control and owned results/recovery. This requires externally prepared segmentation/mesh and explicit assumptions.
 - [ ] Deliver the accepted patient-heart journey: independent anatomical review, meaningful physiological model setup, browser-verified results and intended-use validation.
+- [x] Add the [backend reconstruction API](docs/exam-reconstruction-api.md): owned CT prediction jobs with an existing pretrained model, masks/VTP surfaces, immutable corrected labelmaps, cancellation/recovery and direct anatomy selection with fresh review. Visualization/editing UI remains a separate project. The v23 archive predates this feature.
+- [ ] Broaden CT/model coverage, support MRI prediction and independently validate anatomical accuracy.
+- [ ] Establish solver-ready volume meshing for the new predicted CT anatomy; current size/correspondence failures remain explicit.
 - [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
 - [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT, preclinical MRI and matched human cine contour-mask integrations pass; independent anatomical validity and predictive image-derived heart mechanics remain open.
 - [x] Add [geometry-linked native case preparation](docs/anatomy-solid.md): exact anatomy/volume boundary checks, explicit material/support/load assumptions and per-component constraints. The matched human MRI small-load control completes; the earlier retained preclinical MRI solver attempts remain failed.
@@ -205,7 +206,7 @@ Open the generated file in a browser. To use a DICOM series, see the [viewer ins
 
 First-module status:
 
-- [x] Load a public 107-slice cardiac CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
+- [x] Load a public 107-slice CT series at 512 × 512 resolution and check its displayed values against a separate decoder.
 - [x] Load one [preclinical cardiac MRI phase](docs/dicom-mri-geometry-rounding.md) with bounded slice-origin rounding and report the affine-fit residual. Its public contour-derived mask imports, but coarse volume meshing failed; anatomical and clinical validation remain open.
 - [x] Convert that surface through a [separate TetGen research workflow](docs/tetgen-preclinical-probe.md) into a geometrically admitted volume after explicit image-grid conditioning. The mesh exceeds preview-runner limits; source anatomy and mechanics remain unvalidated.
 - [x] Generate an offline slice viewer and sampled 3D intensity preview without requiring Python.

@@ -5,6 +5,8 @@ mod cine;
 mod contract;
 #[path = "exams/meshing.rs"]
 mod meshing;
+#[path = "exams/reconstruction.rs"]
+mod reconstruction;
 #[path = "exams/solid.rs"]
 mod solid;
 #[path = "exams/workbench.rs"]
@@ -46,6 +48,15 @@ fn api_with_runtimes(
     native: Option<hemo_exams::solid::NativeRuntime>,
     meshing: Option<hemo_exams::meshing::MeshingRuntime>,
 ) -> Api {
+    api_with_all_runtimes(directory, enabled, native, meshing, None)
+}
+fn api_with_all_runtimes(
+    directory: &std::path::Path,
+    enabled: bool,
+    native: Option<hemo_exams::solid::NativeRuntime>,
+    meshing: Option<hemo_exams::meshing::MeshingRuntime>,
+    reconstruction: Option<hemo_exams::reconstruction::Runtime>,
+) -> Api {
     let api = Api::new(
         Arc::new(FileDataset::open(directory.join("dataset")).unwrap()),
         Arc::new(FileOutbox::open(directory.join("outbox")).unwrap()),
@@ -76,6 +87,11 @@ fn api_with_runtimes(
         };
         let store = if let Some(runtime) = meshing {
             store.with_meshing_runtime(runtime).unwrap()
+        } else {
+            store
+        };
+        let store = if let Some(runtime) = reconstruction {
+            store.with_reconstruction_runtime(runtime).unwrap()
         } else {
             store
         };

@@ -65,7 +65,7 @@ must be ready, owned by the same exam and bound to the selected current anatomy.
 The model retains its own mesh and review copies, `source_mesh_id` and hashes.
 Deleting the original mesh or replacing anatomy does not invalidate that model.
 
-Retention policy `private-exams-v4` includes generated-mesh snapshots and native
+Retention policy `private-exams-v5` includes generated-mesh snapshots and native
 diagnostics. They stay private until mesh/model/exam deletion as applicable and
 never enter the scientific publication repository. A caller review remains an
 attestation; it does not establish independent anatomical or clinical validation.

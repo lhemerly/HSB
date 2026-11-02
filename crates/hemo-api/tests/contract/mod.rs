@@ -50,6 +50,8 @@ pub fn response(method: &str, path: &str, status: u16, headers: &HeaderMap, body
                 if path.starts_with("/v1/exams/") && index == 5 {
                     if path.contains("/solid-models/") {
                         "{model_id}"
+                    } else if path.contains("/reconstructions/") {
+                        "{reconstruction_id}"
                     } else if path.contains("/meshes/") {
                         "{mesh_id}"
                     } else {
@@ -66,6 +68,11 @@ pub fn response(method: &str, path: &str, status: u16, headers: &HeaderMap, body
         })
         .collect::<Vec<_>>()
         .join("/");
+    let template = if let Some((prefix, _)) = template.split_once("/artifacts/") {
+        format!("{prefix}/artifacts/{{artifact}}")
+    } else {
+        template
+    };
     let key = format!("{} {template} {status}", method.to_ascii_lowercase());
     let validator = validators
         .get(&key)

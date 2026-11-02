@@ -37,6 +37,13 @@ endpoints! {
     ExamArtifact => (GET, "/v1/exams/{id}/artifacts/{artifact}", true),
     ExamPolicy => (GET, "/v1/exam-policy", false),
     AnatomyUpload => (POST, "/v1/exams/{id}/anatomy", true),
+    ReconstructionCreate => (POST, "/v1/exams/{id}/reconstructions", true),
+    ReconstructionStatus => (GET, "/v1/exams/{id}/reconstructions/{reconstruction_id}", true),
+    ReconstructionCancel => (DELETE, "/v1/exams/{id}/reconstructions/{reconstruction_id}/job", true),
+    ReconstructionDelete => (DELETE, "/v1/exams/{id}/reconstructions/{reconstruction_id}", true),
+    ReconstructionCorrect => (POST, "/v1/exams/{id}/reconstructions/{reconstruction_id}/corrections", true),
+    ReconstructionAnatomy => (POST, "/v1/exams/{id}/reconstructions/{reconstruction_id}/anatomy", true),
+    ReconstructionArtifact => (GET, "/v1/exams/{id}/reconstructions/{reconstruction_id}/artifacts/{artifact}", true),
     AnatomyCancel => (DELETE, "/v1/exams/{id}/anatomy/{anatomy_id}/job", true),
     AnatomyReview => (PUT, "/v1/exams/{id}/anatomy/{anatomy_id}/review", true),
     AnatomyArtifact => (GET, "/v1/exams/{id}/anatomy/{anatomy_id}/artifacts/{artifact}", true),
@@ -108,4 +115,16 @@ pub(crate) fn capabilities_with_meshing(
         "clinical_validation":false
         ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"labelmap_import":true,"caller_anatomy_review":true,"native_static_solid_jobs":native,"native_meshing_jobs":meshing,"patient_simulation":false}
     })
+}
+pub(crate) fn capabilities_with_reconstruction(
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+    reconstruction: bool,
+) -> serde_json::Value {
+    let mut value = capabilities_with_meshing(enabled, native, meshing);
+    value["exams"]["automatic_ct_reconstruction"] = serde_json::json!(reconstruction);
+    value["exams"]["reconstruction_corrections"] = serde_json::json!(enabled);
+    value["exams"]["reconstruction_anatomy_selection"] = serde_json::json!(enabled);
+    value
 }

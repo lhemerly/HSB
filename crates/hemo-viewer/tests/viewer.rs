@@ -404,7 +404,7 @@ fn cli_discovers_nested_series_and_loads_the_selected_one() {
         .iter()
         .map(|line| {
             let parts: Vec<_> = line.split_whitespace().collect();
-            assert_eq!(&parts[1..], &["CT", "24", "32x32"]);
+            assert_eq!(&parts[1..], &["CT", "24", "32x32", "-", "-", "-", "-"]);
             parts[0]
         })
         .collect();

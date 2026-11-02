@@ -75,7 +75,7 @@ The API does not infer supports, material parameters or physiological loads.
 
 ```sh
 curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
-  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v4' \
+  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v5' \
   -F 'options={"anatomy_id":"ANATOMY_UUID"};type=application/json' \
   -F 'mesh=@/private/mesh.vtu;type=application/octet-stream' \
   -F 'setup=@/private/setup.json;type=application/json' \
@@ -162,7 +162,7 @@ Preparation is limited to 120 CPU/150 wall seconds and 8 GiB.
 after work terminates. Exam deletion removes all exam/model data. Foreign and
 missing identifiers both return 404. Delete or wait for a terminal state before
 reclaiming capacity. A restart cleans orphan model directories. Current policy
-is `private-exams-v4`; previous exam records retain their original policy version.
+is `private-exams-v5`; previous exam records retain their original policy version.
 In-flight responses and operator backups require separate handling. After a lost
 POST response, reconcile the exam's model/run list before retrying: there is no
 idempotency-key contract.

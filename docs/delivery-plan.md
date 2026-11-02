@@ -5,8 +5,8 @@ Assessment as of November 2, 2026. The full medical heart-simulation suite is un
 | Area | Can be delivered now | Remaining acceptance work |
 | --- | --- | --- |
 | Circulation | Native svZeroDSolver 0D and svOneDSolver 1D runners; one-command synthetic experiments; parameter comparisons; bounded fitting; cycle/balance reports; offline plots; retained provenance. | Visual verification, supported binaries, verified units/model parameters, broader solver convergence and independent measurement comparisons. The 0D and 1D examples are separate. |
-| Imaging | Rust DICOM loader, slice/3D intensity preview, NRRD export and aligned labelmap import. Real cardiac CT decoding and one preclinical MRI phase have focused checks. | Broader scan compatibility, direct imaging-tool/browser interoperability and expert anatomical review; no complete patient workflow. |
-| Volume preparation | The separate TetGen research workflow produces an admitted MRI-derived volume: 80,594 nodes, 285,611 tetrahedra, preserved source surface and positive audited elements. The Rust anatomy-linked case command prepares this entire mesh with explicit test assumptions. | Reviewed anatomical boundary labels, fibers, constitutive parameters and loads. Retained native mechanics attempts fail; no image-derived result is accepted. TetGen is an optional external tool, not bundled into Heart. |
+| Imaging | Rust DICOM loader, slice/3D intensity preview, NRRD export and aligned labelmap import. Real CT decoding, supplied expert human cine segmentation and native research controls have focused checks. The backend reconstruction API adds pretrained CT labels, region surfaces and immutable externally corrected revisions. | Broader scan compatibility, direct imaging-tool/browser interoperability and expert anatomical review; no complete patient workflow. |
+| Volume preparation | Owned Rust API/workbench meshing through separately installed TetGen. The supplied human SC-N-03 segmentation produces a 33,349-vertex/117,008-tetrahedron mesh and completes a limited native static control. | Automatic segmentation/correction in the API, independent anatomical review, justified materials/support/loads and predictive validation. The earlier larger SC-N-02 MRI mechanics failures remain retained. |
 | 3D blood flow and mechanics | A [source-matched native svMultiPhysics build and Rust runner](svmultiphysics-source-build.md) passes the five-step FSI pipe regression. The [native static solid feature](native-solid.md) accepts explicit tetrahedral meshes, SI elastic properties, fixed faces and normal loads, with an offline deformation view. Five affine traction controls and a finer pressure-cylinder study pass scoped checks. A [fixed passive NeoHookean LV startup](svmultiphysics-lv.md) passes all eight upstream field/time gates and has an offline five-frame view. [One-second inflation experiments](lv-inflation.md) add pressure/stiffness controls and twenty-frame reports, while both temporal studies remain failed. A [native coupled LV startup](lv-coupling.md) also exchanges flow/pressure with svZeroDSolver. [Finite-pressure filling](lv-filling.md) runs one-second experiments and passes scoped interface/volume checks; velocity temporal reduction remains unaccepted. The [active-LV command](active-lv-benchmark.md) runs a full one-second prescribed-tension/pressure case with anisotropic tissue, fibers and Robin support; its independent displacement comparison fails. | Visual review, accepted temporal/spatial refinement and anisotropic/active tissue, anatomical boundary preparation, full cardiac cycles and a matched Heart comparison. Earlier image-based and custom FSI failures remain failed. |
 | Electrical activation | A Rust [native activation experiment](activation-slab.md) with three mature active-stress models, 1–20 ms duration controls and voltage/calcium/tension/deformation reports with explicit failed stopping status. A [native assessment](native-electromechanics-assessment.md) reproduces thirteen startup fields and independently checks Regazzoni local tension. Synthetic Rust experiments, an isolated-cell comparison and a prepared CEPS package also exist. | Accepted native structural stopping and contraction transients; actual external CEPS tissue execution, spatial/temporal comparison, anatomical conductivities/fibers and electromechanical feedback. |
 | Medical applications | Contracts, bounded research data ingestion and provenance mechanisms. | Matched imaging and physiology, independently justified patient parameters, prediction uncertainty, independent outcomes and validation for each intended use. No clinical application is accepted. |
@@ -15,18 +15,23 @@ Assessment as of November 2, 2026. The full medical heart-simulation suite is un
 
 The target user journey is an [exam-to-simulation backend](exam-to-simulation-api.md):
 upload CT/MRI, inspect a 3D heart, review its modeling assumptions, run a native
-simulation and inspect results. The next product milestone connects that path
-through the existing Rust API and tests a supported public patient-derived case.
-The private exam and anatomy APIs handle DICOM previews, aligned external
-labelmaps and caller review. The [native static-solid API](exam-solid-api.md)
-now prepares exact geometry-linked models, snapshots their source/review and
-runs bounded native jobs with cancellation and private results. Actual synthetic
-anatomy completes with independent force/energy checks. The retained public MRI
-prepares through the same API, but its native mechanics remains failed; a second
-trial cancels and preserves the first failure. The [workbench](workbench.md) now connects these steps, with actual client-module
-protocol and DOM checks. Direct browser/network verification and a supported
-reviewed image-derived cardiac model remain next. Further tuning of
-this uncertain MRI is follow-up work.
+simulation and inspect results. The private API/workbench now connects supplied
+segmentation, owned meshing, explicit model setup and native static trials. The
+SC-N-03 public human cine control completes this API-library workflow and passes
+independent static balance checks, using supplied expert contours and arbitrary
+numerical-test material/support/load assumptions. Its success does not erase the
+earlier SC-N-02 failures. The verified v23 archive includes owned meshing; browser
+and network acceptance remain open.
+
+The delivery priority is the [complete reconstruction API](exam-reconstruction-api.md).
+This repository supplies backend jobs and data contracts; visualization and label
+editing are a separate project. Prediction, corrected immutable revisions and
+pending-review anatomy selection are implemented. Verification covers the
+synthetic lifecycle and a published-model public CT control. Broader CT coverage,
+MRI models, independent anatomical accuracy and solver-ready volume meshing of
+the new CT surfaces remain open. Patient physiology, full beating-heart
+interaction, GPU acceptance and intended-use medical validation remain
+requirements of the full project.
 
 The user accepts the current approximately 6–8% synthetic-LV displacement
 agreement as useful for the first research release and requests GPU execution.
@@ -45,7 +50,7 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 
 ## Delivery order
 
-- [x] Deliver [owned native static-solid API jobs](exam-solid-api.md), immutable anatomy/review snapshots, versioned retained trials, cancellation, restart handling and private report/JSON/VTU retrieval. Synthetic native execution and independent balance pass; public MRI failures/cancellation remain explicit.
+- [x] Deliver [owned native static-solid API jobs](exam-solid-api.md), immutable anatomy/review snapshots, versioned retained trials, cancellation, restart handling and private report/JSON/VTU retrieval. Synthetic native execution and independent balance pass; the supplied human SC-N-03 control also completes, while earlier MRI failures/cancellation remain explicit.
 - [x] Implement the [exam-to-model-to-results workbench](workbench.md), owned study list, manual model forms, isolated 3D views and verified downloads; actual client-module/API/native and DOM checks pass.
 - [ ] Verify the workbench in a real browser/network deployment and complete a supported public cardiac anatomy/measurement workflow.
 
@@ -77,7 +82,7 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 - [ ] Resolve the filling velocity temporal reduction failure (0.706 against 0.70), establish spatial/independent mechanical acceptance, resolve the original stiff-circuit warnings and prepare filling/ejection cycles with justified circuit parameters.
 - [ ] Resolve the **failed original and finer LV temporal studies**. All three trace-reduction gates fail, and velocity still differs by 30.5% between the finer pair. Successful runs are not accepted temporal accuracy.
 - [ ] Verify the solid/LV views visually and extend nonlinear tissue acceptance through full-loading validation, refinement and anisotropy. Neither the affine controls nor one cylinder refinement accepts dynamics or general anatomical mechanics.
-- [ ] Accept a simulation of reviewed MRI anatomy with justified boundary labels and material/load choices. The local preparation path admits the retained MRI mesh with explicit arbitrary numerical-test assumptions, but every native attempt fails. Custom preview limits are not the delivery route.
+- [ ] Establish independently reviewed MRI anatomy and justified boundary/material/load choices. The supplied human SC-N-03 static control now executes with arbitrary research assumptions; the earlier SC-N-02 native attempts remain failed. Neither establishes patient-specific predictive accuracy.
 - [x] Execute the [native three-model electromechanics startup](native-electromechanics-assessment.md), reproduce thirteen reference fields and compare all 4,305 Regazzoni nodal tensions against the authors' separate C++ implementation.
 - [x] Diagnose default zero linear corrections and tighter-control force stagnation with seven observation-only controls, retaining pristine output parity and every original failed nonlinear gate.
 - [x] Deliver a bounded Rust [activation-experiment interface](activation-slab.md) with native model/duration selection, field reports and explicit failed/converged/iteration-limit status. This research feature ships while predictive contraction acceptance remains open.

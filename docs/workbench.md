@@ -97,7 +97,7 @@ frame never receives the credential. These choices follow the
 and account for [CSP inheritance](https://www.w3.org/TR/CSP3/#security-inherit-csp);
 browser enforcement still needs direct verification.
 
-The API's private storage and `private-exams-v4` disclosure remain authoritative.
+The API's private storage and `private-exams-v5` disclosure remain authoritative.
 `GET /v1/exams` returns owner-scoped summaries only, bounded by the host exam
 capacity (at most 128). Source images/labelmaps/models stay outside the scientific
 dataset/outbox. Deletion prompts identify the assets being removed; busy jobs

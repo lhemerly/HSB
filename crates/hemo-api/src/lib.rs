@@ -234,11 +234,12 @@ impl Api {
         let inner = Arc::get_mut(&mut self.0).ok_or(Error::InvalidInput(
             "configure exam storage before cloning API",
         ))?;
-        inner.openapi = serde_json::to_vec(&openapi::document_with_meshing(
+        inner.openapi = serde_json::to_vec(&openapi::document_with_reconstruction(
             inner.options,
             true,
             store.native_enabled(),
             store.meshing_enabled(),
+            store.reconstruction_enabled(),
         ))
         .map_err(|_| Error::InvalidInput("OpenAPI contract serialization failed"))?
         .into();

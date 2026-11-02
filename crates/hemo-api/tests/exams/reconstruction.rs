@@ -1,0 +1,467 @@
+#![cfg(target_os = "linux")]
+use super::*;
+use sha2::{Digest, Sha256};
+#[path = "../../../hemo-exams/tests/common/reconstruction.rs"]
+mod fixture;
+fn post(path: &str, body: Value) -> Request<Body> {
+    let mut r = request("POST", path, Some(TOKEN), Body::from(body.to_string()));
+    r.headers_mut()
+        .insert("content-type", "application/json".parse().unwrap());
+    r.headers_mut().insert(
+        "x-hemo-exam-policy-ack",
+        hemo_exams::POLICY_VERSION.parse().unwrap(),
+    );
+    r
+}
+fn correction(path: &str, parent_hash: &str, labels: &[u8]) -> Request<Body> {
+    let options=json!({"parent_labels_sha256":parent_hash,"source":{"kind":"synthetic","reference":"Deliberate test edit; no anatomical accuracy claim.","license":null}}).to_string();
+    let mut body = Vec::new();
+    for (name, bytes) in [("options", options.as_bytes()), ("labelmap", labels)] {
+        body.extend_from_slice(
+            format!(
+                "--correction-boundary\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n"
+            )
+            .as_bytes(),
+        );
+        body.extend_from_slice(bytes);
+        body.extend_from_slice(b"\r\n");
+    }
+    body.extend_from_slice(b"--correction-boundary--\r\n");
+    let mut r = request("POST", path, Some(TOKEN), Body::from(body));
+    r.headers_mut().insert(
+        "content-type",
+        "multipart/form-data; boundary=correction-boundary"
+            .parse()
+            .unwrap(),
+    );
+    r.headers_mut().insert(
+        "x-hemo-exam-policy-ack",
+        hemo_exams::POLICY_VERSION.parse().unwrap(),
+    );
+    r
+}
+async fn ready(api: &Api, path: &str, seconds: u64) -> Value {
+    tokio::time::timeout(Duration::from_secs(seconds), async {
+        loop {
+            let v = decoded(
+                api.router(),
+                request("GET", path, Some(TOKEN), Body::empty()),
+                StatusCode::OK,
+            )
+            .await;
+            match v["status"].as_str().unwrap() {
+                "processing" | "cancel_requested" => {
+                    tokio::time::sleep(Duration::from_millis(100)).await
+                }
+                "ready" => break v,
+                _ => panic!("reconstruction failed: {v}"),
+            }
+        }
+    })
+    .await
+    .unwrap()
+}
+async fn artifact(api: &Api, path: &str) -> Vec<u8> {
+    let r = api
+        .router()
+        .oneshot(request("GET", path, Some(TOKEN), Body::empty()))
+        .await
+        .unwrap();
+    assert_eq!(r.status(), StatusCode::OK);
+    assert_eq!(r.headers()["cache-control"], "no-store");
+    to_bytes(r.into_body(), 500_000_000).await.unwrap().to_vec()
+}
+fn changed_labels(bytes: &[u8]) -> Vec<u8> {
+    let map = hemo_viewer::labelmap::parse(bytes, 0.001, hemo_io::Limits::default()).unwrap();
+    let count = map.dims.iter().product::<usize>();
+    let mut values = (0..count)
+        .map(|i| u8::try_from(map.value(i)).unwrap())
+        .collect::<Vec<_>>();
+    let at = values.iter().position(|&v| v == 46).unwrap();
+    values[at] = 44;
+    let vector = |v: [f64; 3]| {
+        format!(
+            "({:.17e},{:.17e},{:.17e})",
+            v[0] * 1000.,
+            v[1] * 1000.,
+            v[2] * 1000.
+        )
+    };
+    let d = map.dims;
+    let mut out=format!("NRRD0005\ntype: uchar\ndimension: 3\nspace: left-posterior-superior\nsizes: {} {} {}\nspace directions: {} {} {}\nspace units: \"mm\" \"mm\" \"mm\"\nencoding: raw\nspace origin: {}\n\n",d[0],d[1],d[2],vector(map.axes_m[0]),vector(map.axes_m[1]),vector(map.axes_m[2]),vector(map.origin_m)).into_bytes();
+    out.extend(values);
+    out
+}
+
+#[tokio::test]
+async fn complete_prediction_and_correction_api_has_owned_geometry_and_durable_lineage() {
+    let dir = tempfile::tempdir().unwrap();
+    let runtime = fixture::runtime(&dir.path().join("runtime"), "good");
+    let api = api_with_all_runtimes(dir.path(), true, None, None, Some(runtime));
+    let exam = decoded(
+        api.router(),
+        upload(&hemo_viewer::demo::demo_images()),
+        StatusCode::CREATED,
+    )
+    .await;
+    let id = exam["exam_id"].as_str().unwrap();
+    let base = format!("/v1/exams/{id}/reconstructions");
+    let created = decoded(
+        api.router(),
+        post(&base, json!({"series_id":exam["series"][0]["series_id"]})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let path = format!("{base}/{}", created["reconstruction_id"].as_str().unwrap());
+    let initial = ready(&api, &path, 20).await;
+    assert_eq!(initial["parts"].as_array().unwrap().len(), 5);
+    assert!(
+        initial["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["status"] == "ready")
+    );
+    assert_eq!(initial["clinical_validation"], false);
+    decoded(
+        api.router(),
+        request("GET", &path, Some(FOREIGN), Body::empty()),
+        StatusCode::NOT_FOUND,
+    )
+    .await;
+    let labels = artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await;
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&labels)),
+        initial["labels_sha256"].as_str().unwrap()
+    );
+    for p in initial["parts"].as_array().unwrap() {
+        let mesh = artifact(
+            &api,
+            &format!("{path}/artifacts/label-{}-surface.vtp", p["label"]),
+        )
+        .await;
+        assert!(String::from_utf8_lossy(&mesh).contains("PolyData"));
+    }
+    let edited = changed_labels(&labels);
+    decoded(
+        api.router(),
+        correction(&format!("{path}/corrections"), &"0".repeat(64), &edited),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let corrected = decoded(
+        api.router(),
+        correction(
+            &format!("{path}/corrections"),
+            initial["labels_sha256"].as_str().unwrap(),
+            &edited,
+        ),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let cpath = format!(
+        "{base}/{}",
+        corrected["reconstruction_id"].as_str().unwrap()
+    );
+    let c = ready(&api, &cpath, 20).await;
+    assert_eq!(c["prediction_id"], created["reconstruction_id"]);
+    assert_eq!(c["parent_reconstruction_id"], created["reconstruction_id"]);
+    assert_eq!(c["parts"][2]["selected_voxels"], 63);
+    assert_eq!(
+        labels,
+        artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await
+    );
+    decoded(
+        api.router(),
+        request("DELETE", &path, Some(TOKEN), Body::empty()),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    decoded(
+        api.router(),
+        post(&format!("{cpath}/anatomy"), json!({"label":46})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let anatomy = tokio::time::timeout(Duration::from_secs(20), async {
+        loop {
+            let v = decoded(
+                api.router(),
+                request(
+                    "GET",
+                    &format!("/v1/exams/{id}"),
+                    Some(TOKEN),
+                    Body::empty(),
+                ),
+                StatusCode::OK,
+            )
+            .await;
+            if v["anatomy"]["status"] == "ready" {
+                break v["anatomy"].clone();
+            }
+            assert_ne!(v["anatomy"]["status"], "failed");
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(anatomy["review"], "pending");
+    assert_eq!(
+        anatomy["reconstruction_origin"]["reconstruction_id"],
+        c["reconstruction_id"]
+    );
+    drop(api);
+    let api = api_with_all_runtimes(dir.path(), true, None, None, None);
+    let recovered = decoded(
+        api.router(),
+        request("GET", &cpath, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(recovered["status"], "ready");
+    assert_eq!(
+        labels,
+        artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await
+    );
+    decoded(
+        api.router(),
+        request("DELETE", &cpath, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    decoded(
+        api.router(),
+        request("DELETE", &path, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+}
+
+#[tokio::test]
+async fn reconstruction_auth_policy_ownership_and_runtime_checks_precede_body_polling() {
+    let dir = tempfile::tempdir().unwrap();
+    let api = api(dir.path(), true);
+    let e = decoded(
+        api.router(),
+        upload(&hemo_viewer::demo::demo_images()),
+        StatusCode::CREATED,
+    )
+    .await;
+    let base = format!(
+        "/v1/exams/{}/reconstructions",
+        e["exam_id"].as_str().unwrap()
+    );
+    for (token, ack, status) in [
+        (None, false, StatusCode::UNAUTHORIZED),
+        (Some(TOKEN), false, StatusCode::PRECONDITION_REQUIRED),
+        (Some(FOREIGN), true, StatusCode::NOT_FOUND),
+        (Some(TOKEN), true, StatusCode::SERVICE_UNAVAILABLE),
+    ] {
+        let count = Arc::new(AtomicUsize::new(0));
+        let poll = count.clone();
+        let body = Body::from_stream(futures_util::stream::poll_fn(move |_| {
+            poll.fetch_add(1, Ordering::SeqCst);
+            std::task::Poll::Ready(Some(Ok::<_, std::io::Error>(
+                axum::body::Bytes::from_static(b"unread"),
+            )))
+        }));
+        let mut r = request("POST", &base, token, body);
+        if ack {
+            r.headers_mut().insert(
+                "x-hemo-exam-policy-ack",
+                hemo_exams::POLICY_VERSION.parse().unwrap(),
+            );
+        }
+        decoded(api.router(), r, status).await;
+        assert_eq!(count.load(Ordering::SeqCst), 0);
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires the separately installed pretrained model and public CT control"]
+async fn public_ct_pretrained_prediction_correction_and_anatomy_api() {
+    let runtime = hemo_exams::reconstruction::Runtime::load(
+        std::env::var_os("HEART_RECONSTRUCTION_RUNTIME_CONFIG")
+            .expect("set HEART_RECONSTRUCTION_RUNTIME_CONFIG"),
+    )
+    .unwrap();
+    let input = std::path::PathBuf::from(
+        std::env::var_os("HEART_RECONSTRUCTION_CT_DICOM")
+            .expect("set HEART_RECONSTRUCTION_CT_DICOM"),
+    );
+    let root = std::path::PathBuf::from(
+        std::env::var_os("HEART_RECONSTRUCTION_API_OUTPUT")
+            .expect("set new HEART_RECONSTRUCTION_API_OUTPUT"),
+    );
+    std::fs::create_dir(&root).unwrap();
+    let images = std::fs::read_dir(input)
+        .unwrap()
+        .map(|p| p.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|v| v == "dcm"))
+        .map(|p| std::fs::read(p).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(images.len(), 321);
+    let api = api_with_all_runtimes(&root, true, None, None, Some(runtime));
+    let exam=decoded(api.router(),upload_source(&images,json!({"kind":"public_research","reference":"Slicer CTACardio NRRD converted to explicit derived research DICOM for interchange testing; not original acquisition DICOM.","license":null})),StatusCode::CREATED).await;
+    let id = exam["exam_id"].as_str().unwrap();
+    let base = format!("/v1/exams/{id}/reconstructions");
+    let started = decoded(
+        api.router(),
+        post(&base, json!({"series_id":exam["series"][0]["series_id"]})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let path = format!("{base}/{}", started["reconstruction_id"].as_str().unwrap());
+    let start = std::time::Instant::now();
+    let r = ready(&api, &path, 900).await;
+    assert!(
+        r["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["status"] == "ready")
+    );
+    let labels = artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await;
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&labels)),
+        "2032ec815aaa9d481e09a7645011803416768e6e20ac2a79d0ed3a041656c76b"
+    );
+    let edited = changed_labels(&labels);
+    let c = decoded(
+        api.router(),
+        correction(
+            &format!("{path}/corrections"),
+            r["labels_sha256"].as_str().unwrap(),
+            &edited,
+        ),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let cpath = format!("{base}/{}", c["reconstruction_id"].as_str().unwrap());
+    let c = ready(&api, &cpath, 180).await;
+    assert_eq!(c["parts"][2]["selected_voxels"], 85385);
+    assert_eq!(
+        labels,
+        artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await
+    );
+    decoded(
+        api.router(),
+        post(&format!("{cpath}/anatomy"), json!({"label":46})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let final_exam = tokio::time::timeout(Duration::from_secs(180), async {
+        loop {
+            let e = decoded(
+                api.router(),
+                request(
+                    "GET",
+                    &format!("/v1/exams/{id}"),
+                    Some(TOKEN),
+                    Body::empty(),
+                ),
+                StatusCode::OK,
+            )
+            .await;
+            if e["anatomy"]["status"] == "ready" {
+                break e;
+            }
+            assert_ne!(e["anatomy"]["status"], "failed");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(final_exam["anatomy"]["review"], "pending");
+    assert_eq!(final_exam["simulation_ready"], false);
+    let receipt = json!({"schema":"heart-public-ct-reconstruction-api-control-v1","source_slices":images.len(),"source_was_derived_dicom":true,"prediction":r,"correction":c,"selected_anatomy":final_exam["anatomy"],"elapsed_s":start.elapsed().as_secs_f64(),"original_prediction_unchanged":true,"surface_downloads_verified":false,"http_router_library_observed":true,"network_listener_observed":false,"browser_observed":false,"medical_accuracy_verified":false});
+    std::fs::write(
+        root.join("control-private.json"),
+        serde_json::to_vec_pretty(&receipt).unwrap(),
+    )
+    .unwrap();
+}
+
+#[tokio::test]
+#[ignore = "requires a completed retained public CT reconstruction API control"]
+async fn public_ct_reconstruction_restart_and_all_artifact_downloads() {
+    let root = std::path::PathBuf::from(
+        std::env::var_os("HEART_RECONSTRUCTION_API_OUTPUT")
+            .expect("set retained HEART_RECONSTRUCTION_API_OUTPUT"),
+    );
+    let api = api_with_all_runtimes(&root, true, None, None, None);
+    let list = decoded(
+        api.router(),
+        request("GET", "/v1/exams", Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(list.as_array().unwrap().len(), 1);
+    let id = list[0]["exam_id"].as_str().unwrap();
+    let exam = decoded(
+        api.router(),
+        request(
+            "GET",
+            &format!("/v1/exams/{id}"),
+            Some(TOKEN),
+            Body::empty(),
+        ),
+        StatusCode::OK,
+    )
+    .await;
+    let mut downloads = 0;
+    let mut bytes = 0usize;
+    for r in exam["reconstructions"].as_array().unwrap() {
+        assert_eq!(r["status"], "ready");
+        let path = format!(
+            "/v1/exams/{id}/reconstructions/{}",
+            r["reconstruction_id"].as_str().unwrap()
+        );
+        for entry in r["artifacts"].as_array().unwrap() {
+            let data = artifact(
+                &api,
+                &format!("{path}/artifacts/{}", entry["artifact"].as_str().unwrap()),
+            )
+            .await;
+            assert_eq!(
+                format!("{:x}", Sha256::digest(&data)),
+                entry["sha256"].as_str().unwrap()
+            );
+            assert_eq!(data.len() as u64, entry["bytes"].as_u64().unwrap());
+            downloads += 1;
+            bytes += data.len();
+        }
+        decoded(
+            api.router(),
+            request(
+                "GET",
+                &format!("{path}/artifacts/labels.nrrd"),
+                Some(FOREIGN),
+                Body::empty(),
+            ),
+            StatusCode::NOT_FOUND,
+        )
+        .await;
+    }
+    let a = &exam["anatomy"];
+    assert_eq!(a["status"], "ready");
+    assert_eq!(a["review"], "pending");
+    let path = format!(
+        "/v1/exams/{id}/anatomy/{}",
+        a["anatomy_id"].as_str().unwrap()
+    );
+    for entry in a["artifacts"].as_array().unwrap() {
+        let data = artifact(
+            &api,
+            &format!("{path}/artifacts/{}", entry["artifact"].as_str().unwrap()),
+        )
+        .await;
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&data)),
+            entry["sha256"].as_str().unwrap()
+        );
+        downloads += 1;
+        bytes += data.len();
+    }
+    std::fs::write(root.join("artifact-verification.json"),serde_json::to_vec_pretty(&json!({"schema":"heart-reconstruction-api-artifact-verification-v1","restart_observed":true,"revisions":exam["reconstructions"].as_array().unwrap().len(),"artifacts_verified":downloads,"artifact_bytes_verified":bytes,"foreign_artifact_access_rejected":true,"anatomy_review":"pending","http_router_library_observed":true,"network_listener_observed":false})).unwrap()).unwrap();
+}
