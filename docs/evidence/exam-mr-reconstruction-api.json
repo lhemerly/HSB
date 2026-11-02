@@ -1,0 +1,185 @@
+{
+  "schema": "heart-public-mr-reconstruction-api-evidence-v1",
+  "scope": "Backend router/library reconstruction, source-grid preservation, immutable correction, anatomy selection, private artifacts and restart. No frontend, live-listener, GPU, simulation or clinical acceptance.",
+  "source_case": "Sunnybrook SC-N-03",
+  "original_dicom_files": 400,
+  "source_content_set_sha256": "bc73a22da146a0ad572e7d4b425f979333ff3b3939abac494a9c3708a470f392",
+  "phase_count": 20,
+  "selected_phase": 20,
+  "selected_slices": 20,
+  "dimensions": [
+    256,
+    256,
+    20
+  ],
+  "model": "nnU-Net ACDC 2d fold0",
+  "profile": "mr_cine_ventricles",
+  "model_license": "CC-BY-NC-4.0",
+  "full_ensemble_used": false,
+  "model_files_sha256": {
+    "plans.pkl": "db7ae6589783d56e2c74d76ed392d67bd9c6fa6cb4b8764e695670323916e7f1",
+    "fold_0/model_final_checkpoint.model": "c8985f6e18b7738c2bd6c5c035717d7f8350b80b584d59313fe47658f58d3cd5",
+    "fold_0/model_final_checkpoint.model.pkl": "032cd36b304dc0cd10609879d2580008fcba94fc94dea60c1619f349f3d82184",
+    "postprocessing.json": "6f45a2371cb3406e7574085a7c8b54da6fe81748858be620fb1426828f315cdc"
+  },
+  "transfer": "HTTP byte ranges; ZIP member CRC verified; selected member SHA256 pinned",
+  "full_archive_md5_verified": false,
+  "device": "cpu",
+  "labels_sha256": "14fad5bbde9eff7a723460fb9c97ccdde78488f60bb5848303fdafdea8d78d5c",
+  "parts": [
+    {
+      "label": 44,
+      "name": "heart_ventricle_left_myocardium",
+      "proposed_structure": "left_ventricle_myocardium",
+      "selected_voxels": 4991,
+      "status": "ready",
+      "surface_triangles": 56044,
+      "surface_vertices": 27948,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 45,
+      "name": "heart_atrium_left",
+      "proposed_structure": "left_atrium_blood_pool",
+      "selected_voxels": 0,
+      "status": "not_predicted",
+      "surface_triangles": null,
+      "surface_vertices": null,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 46,
+      "name": "heart_ventricle_left",
+      "proposed_structure": "left_ventricle_blood_pool",
+      "selected_voxels": 7943,
+      "status": "ready",
+      "surface_triangles": 32684,
+      "surface_vertices": 16344,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 47,
+      "name": "heart_atrium_right",
+      "proposed_structure": "right_atrium_blood_pool",
+      "selected_voxels": 0,
+      "status": "not_predicted",
+      "surface_triangles": null,
+      "surface_vertices": null,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 48,
+      "name": "heart_ventricle_right",
+      "proposed_structure": "right_ventricle_blood_pool",
+      "selected_voxels": 8101,
+      "status": "ready",
+      "surface_triangles": 37616,
+      "surface_vertices": 18810,
+      "touches_image_boundary": false
+    }
+  ],
+  "corrected_labels_sha256": "27e3455bf68a57c8e3f5d1631b078588aa961bc0d93d535b78fd515d67c3e0a3",
+  "deliberate_correction": "One voxel from LV blood pool to LV myocardium for lineage testing; no claim to improve anatomy.",
+  "correction_parts": [
+    {
+      "label": 44,
+      "name": "heart_ventricle_left_myocardium",
+      "proposed_structure": "left_ventricle_myocardium",
+      "selected_voxels": 4992,
+      "status": "ready",
+      "surface_triangles": 56056,
+      "surface_vertices": 27954,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 45,
+      "name": "heart_atrium_left",
+      "proposed_structure": "left_atrium_blood_pool",
+      "selected_voxels": 0,
+      "status": "not_predicted",
+      "surface_triangles": null,
+      "surface_vertices": null,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 46,
+      "name": "heart_ventricle_left",
+      "proposed_structure": "left_ventricle_blood_pool",
+      "selected_voxels": 7942,
+      "status": "ready",
+      "surface_triangles": 32680,
+      "surface_vertices": 16342,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 47,
+      "name": "heart_atrium_right",
+      "proposed_structure": "right_atrium_blood_pool",
+      "selected_voxels": 0,
+      "status": "not_predicted",
+      "surface_triangles": null,
+      "surface_vertices": null,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 48,
+      "name": "heart_ventricle_right",
+      "proposed_structure": "right_ventricle_blood_pool",
+      "selected_voxels": 8101,
+      "status": "ready",
+      "surface_triangles": 37616,
+      "surface_vertices": 18810,
+      "touches_image_boundary": false
+    }
+  ],
+  "original_prediction_unchanged": true,
+  "runtime_profile_preserved": true,
+  "selected_structure": "left_ventricle_myocardium",
+  "selected_anatomy_review": "pending",
+  "downloads": {
+    "all_artifact_hashes_match": true,
+    "bytes": 10489215,
+    "clinical_validation": false,
+    "downloads": 31,
+    "foreign_label_downloads_return_404": true,
+    "restart_preserved_records": true,
+    "review": "pending",
+    "schema": "heart-public-mr-reconstruction-downloads-v1"
+  },
+  "single_case_reference_agreement": {
+    "schema": "heart-mr-single-case-reference-agreement-v1",
+    "source_case": "Sunnybrook SC-N-03",
+    "phase_index": 20,
+    "prediction_sha256": "14fad5bbde9eff7a723460fb9c97ccdde78488f60bb5848303fdafdea8d78d5c",
+    "reference_sha256": "5c8b40c856be29c968d0c756891f1580683b4f28a1ce7228e10d40263ac37426",
+    "grid_matches": true,
+    "source_planes": 20,
+    "annotated_planes": 10,
+    "evaluation": "Only ten planes with supplied expert LV contours; unannotated planes excluded. No RV or atrial reference. One case, no parameter fitting; not a clinical accuracy estimate. Independent clinician review and broader validation remain absent.",
+    "scores": {
+      "lv_myocardium": {
+        "dice": 0.8085151450963779,
+        "intersection": 3817,
+        "predicted_voxels_on_annotated_planes": 4991,
+        "reference_voxels_on_annotated_planes": 4451
+      },
+      "lv_blood_pool": {
+        "dice": 0.947342877942247,
+        "intersection": 7808,
+        "predicted_voxels_on_annotated_planes": 7943,
+        "reference_voxels_on_annotated_planes": 8541
+      }
+    },
+    "clinical_validation": false
+  },
+  "anatomical_review_required": true,
+  "clinical_validation": false,
+  "remaining": [
+    "Full-heart MRI coverage including atria",
+    "Broader independent anatomical validation and clinician review",
+    "Automatic-prediction volume meshing suitable for the solver",
+    "Patient physiological setup and clinical intended-use validation",
+    "Verified GPU execution",
+    "Live network deployment acceptance"
+  ]
+}

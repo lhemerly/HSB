@@ -163,9 +163,27 @@ pub fn document_with_reconstruction(
     meshing: bool,
     reconstruction: bool,
 ) -> Value {
+    document_with_reconstruction_profiles(options, enabled, native, meshing, reconstruction, false)
+}
+pub fn document_with_reconstruction_profiles(
+    options: ApiOptions,
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+    reconstruction: bool,
+    mr_reconstruction: bool,
+) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(endpoint, options, enabled, native, meshing, reconstruction);
+        let operation = operation(
+            endpoint,
+            options,
+            enabled,
+            native,
+            meshing,
+            reconstruction,
+            mr_reconstruction,
+        );
         paths
             .entry(endpoint.path().replace("{*artifact}", "{artifact}"))
             .or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] = operation;
@@ -175,7 +193,7 @@ pub fn document_with_reconstruction(
         "jsonSchemaDialect":"https://json-schema.org/draft/2020-12/schema",
         "info":{
             "title":"Cardiovascular digital twin research API","version":env!("CARGO_PKG_VERSION"),
-            "description":format!("{}\n\nCurrent execution uses the configured CPU 1D wave/RCR or closed 0D/1D solver. Closed circulation requires explicit circuit parameters; cuff/CO inputs do not fit a heart model. Trained 3D inference, clinical predictive accuracy and complete memory erasure are not established. POST mutations have no idempotency keys: after a lost response reconcile session/run state before retrying. Limits are host-configured. GET resources also support HTTP HEAD with no response body (except the WebSocket upgrade).",policy::DISCLOSURE)
+            "description":format!("{}\n\nCurrent execution uses the configured CPU 1D wave/RCR or closed 0D/1D solver. Closed circulation requires explicit circuit parameters; cuff/CO inputs do not fit a heart model. Trained 3D simulation surrogates, clinical predictive accuracy and complete memory erasure are not established. POST mutations have no idempotency keys: after a lost response reconcile session/run state before retrying. Limits are host-configured. GET resources also support HTTP HEAD with no response body (except the WebSocket upgrade).",policy::DISCLOSURE)
         },
         "servers":[{"url":"/","description":"Same origin; this contract does not identify an external deployment."}],
         "x-hemo-data-policy":policy::current_policy(),
@@ -208,6 +226,7 @@ fn operation(
     native: bool,
     meshing: bool,
     reconstruction: bool,
+    mr_reconstruction: bool,
 ) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
         Endpoint::ReconstructionCreate
@@ -542,7 +561,7 @@ fn operation(
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities_with_reconstruction(exams_enabled, native, meshing, reconstruction)}),
+            json!({"const":crate::routes::capabilities_with_reconstruction(exams_enabled, native, meshing, reconstruction, mr_reconstruction)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",

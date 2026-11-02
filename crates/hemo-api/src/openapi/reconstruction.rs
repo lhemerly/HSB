@@ -3,7 +3,7 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     let (name, summary, code, schema) = match endpoint {
         Endpoint::ReconstructionCreate => (
             "createExamReconstruction",
-            "Predict cardiac CT labels and per-region surfaces",
+            "Predict cardiac CT or short-axis cine MR labels and per-region surfaces",
             "202",
             reference("ExamReconstruction"),
         ),
@@ -45,7 +45,7 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         ),
         _ => unreachable!("reconstruction endpoint required"),
     };
-    let mut value = json!({"operationId":name,"summary":summary,"description":"Backend-only private research reconstruction. CT prediction uses a separately installed, trusted model worker; MRI prediction is unsupported. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.","security":[{"BearerAuth":[]}],"responses":{code:response("Successful owned reconstruction response.",schema)}});
+    let mut value = json!({"operationId":name,"summary":summary,"description":"Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.","security":[{"BearerAuth":[]}],"responses":{code:response("Successful owned reconstruction response.",schema)}});
     for status in [400, 401, 404, 408, 409, 413, 415, 422, 428, 500, 503] {
         let mut r = response(
             "Rejected request, unavailable runtime or missing owned asset.",

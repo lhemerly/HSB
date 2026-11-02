@@ -37,21 +37,35 @@ result hashes and restart recovery. It does not establish a patient prediction.
 | Journey step | Current status |
 | --- | --- |
 | Upload CT/MRI | The private API supports upload, owned series selection and volume export. Public data passes router/library checks; visualization is supplied by the separate client project. |
-| See heart anatomy | The [reconstruction API](docs/exam-reconstruction-api.md) provides automatic CT prediction, per-region masks/VTP surfaces, immutable user corrections and selection into pending-review anatomy. MRI models and independent anatomical accuracy remain open. |
+| See heart anatomy | The [reconstruction API](docs/exam-reconstruction-api.md) provides automatic CT and short-axis cine MRI prediction, per-region masks/VTP surfaces, immutable user corrections and selection into pending-review anatomy. The MRI model covers ventricles and LV myocardium; atria and broader independent accuracy remain open. |
 | Prepare a model | [Owned meshing jobs](docs/exam-meshing-api.md) and the Rust CLI run separately installed TetGen and check exact surface/volume correspondence. The API can consume a generated mesh directly. Explicit material/support/load assumptions and independent anatomical review remain necessary. |
 | Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
 | Inspect simulation results | The API serves owned trial status and report/JSON/VTU downloads. The separate visualizer consumes these outputs. Physiological heart simulation remains pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
 
 The current delivery target is the complete reconstruction API: owned exam
-upload, pretrained CT labels, externally corrected immutable revisions and
+upload, pretrained CT/MRI labels, externally corrected immutable revisions and
 surface downloads. The separate visualizer consumes that contract. Patient
 physiology, reliable simulation volumes, full heart dynamics and GPU execution
 remain subsequent layers; medical validation remains separate.
 
+The [public MRI reconstruction control](docs/evidence/exam-mr-reconstruction-api.json)
+completes upload, phase selection, three-region prediction, immutable correction,
+pending-review anatomy and all 31 artifact downloads after restart. On ten
+expert-annotated slices of this single case, LV blood-pool Dice is 94.7% and LV
+myocardium Dice is 80.9%; these are preliminary reference measurements, not
+clinical accuracy. MRI uses separately installed nnU-Net ACDC weights with
+noncommercial terms. It does not predict atria.
+
+- [x] Automatic CT five-region reconstruction API.
+- [x] Automatic short-axis cine MR ventricular reconstruction API.
+- [x] Full-grid labels, per-region surfaces, immutable correction lineage and restart recovery.
+- [ ] Full-heart MRI coverage and broader independently reviewed anatomical validation.
+- [ ] Reliable simulation-ready volume meshes for automatic predictions.
+
 ## What can be used now
 
-Build the API host and configure the [reconstruction worker](docs/exam-reconstruction-api.md#configure-the-model-worker) to use the new backend endpoints. The existing anatomy, meshing and native-static APIs remain available. The API also completes a supplied-segmentation human MRI small-load control with independent balance checks. The existing in-repo workbench is a legacy research demo; new visualization and editing UI belong to the separate project. Independent anatomical accuracy and physiological heart simulation remain open.
+CT/MR reconstruction is available from current source; the v23 archive predates these endpoints and does not bundle model environments or weights. Build the API host and configure the [reconstruction worker](docs/exam-reconstruction-api.md#configure-the-model-worker) to use the new backend endpoints. The existing anatomy, meshing and native-static APIs remain available. The API also completes a supplied-segmentation human MRI small-load control with independent balance checks. The existing in-repo workbench is a legacy research demo; new visualization and editing UI belong to the separate project. Independent anatomical accuracy and physiological heart simulation remain open.
 
 A [local Linux v23 preview archive](docs/linux-preview.md) packages the earlier Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v23 archive passes extraction to a path with spaces, all 781 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. The [client/API-library/packaged-runner check](docs/evidence/linux-preview-owned-meshing-protocol.json) generates a mesh through the API, consumes it directly, preserves the model after mesh deletion and completes a native static-solid trial with independent balance checks. The separately recorded public-human generated-mesh API/native control also passes. TetGen and the 3D backend remain external; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
 

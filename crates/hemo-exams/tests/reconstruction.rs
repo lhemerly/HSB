@@ -41,6 +41,7 @@ fn predictions_corrections_and_anatomy_preserve_immutable_lineage_and_reset_revi
             e.exam_id,
             owner,
             Input {
+                mr_short_axis_cine: false,
                 series_id: e.series[0].series_id.clone(),
             },
         )
@@ -197,6 +198,7 @@ fn invalid_outputs_empty_detection_and_runtime_changes_never_expose_ready_geomet
                 e.exam_id,
                 owner,
                 Input {
+                    mr_short_axis_cine: false,
                     series_id: e.series[0].series_id.clone(),
                 },
             )
@@ -244,6 +246,7 @@ fn cancelled_model_kills_nested_worker_and_interrupted_metadata_recovers() {
             e.exam_id,
             owner,
             Input {
+                mr_short_axis_cine: false,
                 series_id: e.series[0].series_id.clone(),
             },
         )
@@ -298,4 +301,182 @@ fn cancelled_model_kills_nested_worker_and_interrupted_metadata_recovers() {
     assert_eq!(r.status, Status::Failed);
     assert!(matches!(r.failure, Some(Failure::Interrupted)));
     store.delete(e.exam_id, owner).unwrap();
+}
+
+#[test]
+fn mr_profiles_preserve_partial_coverage_and_user_supplied_atria() {
+    use hemo_exams::{anatomy::Structure, reconstruction::Profile};
+    let dir = tempfile::tempdir().unwrap();
+    let ct = fixture::runtime(&dir.path().join("ct"), "good");
+    let mr = fixture::runtime_profile(&dir.path().join("mr"), "good", Profile::MrCineVentricles);
+    let store = ExamStore::open(dir.path().join("exams"), Options::default())
+        .unwrap()
+        .with_reconstruction_runtime(ct)
+        .unwrap()
+        .with_reconstruction_runtime(mr)
+        .unwrap();
+    assert!(store.reconstruction_for_modality("CT") && store.reconstruction_for_modality("MR"));
+    let owner = Uuid::new_v4();
+    let images = fixture::mr_images();
+    let e = store
+        .create(
+            owner,
+            source(),
+            &images.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+        )
+        .unwrap();
+    let input = |attested| Input {
+        series_id: e.series[0].series_id.clone(),
+        mr_short_axis_cine: attested,
+    };
+    assert!(matches!(
+        store.start_reconstruction(e.exam_id, owner, input(false)),
+        Err(Error::Invalid(_))
+    ));
+    let (r, job) = store
+        .start_reconstruction(e.exam_id, owner, input(true))
+        .unwrap();
+    job.run();
+    let r = store
+        .reconstruction(e.exam_id, owner, r.reconstruction_id)
+        .unwrap();
+    assert_eq!(r.status, Status::Ready);
+    assert_eq!(r.runtime.profile, Profile::MrCineVentricles);
+    assert!(matches!(
+        r.parts[0].proposed_structure,
+        Structure::LeftVentricleMyocardium
+    ));
+    for p in &r.parts {
+        assert_eq!(
+            p.status,
+            if [45, 47].contains(&p.label) {
+                PartStatus::NotPredicted
+            } else {
+                PartStatus::Ready
+            }
+        );
+    }
+    assert!(
+        store
+            .start_anatomy_from_reconstruction(e.exam_id, owner, r.reconstruction_id, 45)
+            .is_err()
+    );
+    let (_, job) = store
+        .start_anatomy_from_reconstruction(e.exam_id, owner, r.reconstruction_id, 44)
+        .unwrap();
+    job.run();
+    let a = store.get(e.exam_id, owner).unwrap().anatomy.unwrap();
+    assert!(matches!(a.structure, Structure::LeftVentricleMyocardium));
+    assert!(matches!(
+        a.review,
+        hemo_exams::anatomy::AnatomyReview::Pending
+    ));
+    let (labels, info) = store
+        .reconstruction_artifact(e.exam_id, owner, r.reconstruction_id, "labels.nrrd")
+        .unwrap();
+    let mut edited = labels.to_vec();
+    let start = edited.windows(2).position(|w| w == b"\n\n").unwrap() + 2;
+    // The fixture reserves this empty box for the absent left atrium.
+    for z in 4..8 {
+        for y in 4..8 {
+            for x in 12..16 {
+                edited[start + x + 32 * (y + 32 * z)] = 45;
+            }
+        }
+    }
+    let (c, job) = store
+        .start_reconstruction_correction(
+            e.exam_id,
+            owner,
+            r.reconstruction_id,
+            CorrectionInput {
+                parent_labels_sha256: info.sha256,
+                source: source(),
+            },
+            Zeroizing::new(edited),
+        )
+        .unwrap();
+    job.run();
+    let c = store
+        .reconstruction(e.exam_id, owner, c.reconstruction_id)
+        .unwrap();
+    assert_eq!(c.status, Status::Ready);
+    assert_eq!(c.parts[1].status, PartStatus::Ready);
+    assert_eq!(c.parts[3].status, PartStatus::NotPredicted);
+    assert_eq!(
+        store
+            .reconstruction_artifact(e.exam_id, owner, r.reconstruction_id, "labels.nrrd")
+            .unwrap()
+            .0
+            .as_slice(),
+        labels.as_slice()
+    );
+    drop(store);
+    let store = ExamStore::open(dir.path().join("exams"), Options::default()).unwrap();
+    assert_eq!(
+        store
+            .reconstruction(e.exam_id, owner, c.reconstruction_id)
+            .unwrap()
+            .runtime
+            .profile,
+        Profile::MrCineVentricles
+    );
+    // Old persisted CT identities have no profile or MR attestation.
+    let mut legacy = serde_json::to_value(&r).unwrap();
+    legacy["runtime"].as_object_mut().unwrap().remove("profile");
+    legacy.as_object_mut().unwrap().remove("mr_short_axis_cine");
+    let legacy: hemo_exams::reconstruction::Reconstruction =
+        serde_json::from_value(legacy).unwrap();
+    assert_eq!(legacy.runtime.profile, Profile::CtWholeHeart);
+    assert!(!legacy.mr_short_axis_cine);
+}
+
+#[test]
+fn mr_models_cannot_silently_predict_unsupported_classes_or_replace_a_modality_runtime() {
+    use hemo_exams::reconstruction::Profile;
+    let dir = tempfile::tempdir().unwrap();
+    let ct = fixture::runtime(&dir.path().join("ct"), "good");
+    let ct2 = fixture::runtime(&dir.path().join("ct2"), "good");
+    assert!(
+        ExamStore::open(dir.path().join("duplicate"), Options::default())
+            .unwrap()
+            .with_reconstruction_runtime(ct)
+            .unwrap()
+            .with_reconstruction_runtime(ct2)
+            .is_err()
+    );
+    let mr = fixture::runtime_profile(
+        &dir.path().join("mr"),
+        "unsupported-label",
+        Profile::MrCineVentricles,
+    );
+    let store = ExamStore::open(dir.path().join("exams"), Options::default())
+        .unwrap()
+        .with_reconstruction_runtime(mr)
+        .unwrap();
+    let owner = Uuid::new_v4();
+    let images = fixture::mr_images();
+    let e = store
+        .create(
+            owner,
+            source(),
+            &images.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+        )
+        .unwrap();
+    let (r, job) = store
+        .start_reconstruction(
+            e.exam_id,
+            owner,
+            Input {
+                series_id: e.series[0].series_id.clone(),
+                mr_short_axis_cine: true,
+            },
+        )
+        .unwrap();
+    job.run();
+    let r = store
+        .reconstruction(e.exam_id, owner, r.reconstruction_id)
+        .unwrap();
+    assert_eq!(r.status, Status::Failed);
+    assert!(matches!(r.failure, Some(Failure::InvalidOutput)));
 }

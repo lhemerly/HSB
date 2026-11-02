@@ -3,7 +3,7 @@
 The target product is a backend API through which a user uploads a supported
 CT/MRI exam, inspects a reconstructed 3D heart, reviews the model setup, starts
 a simulation and retrieves interactive 3D results and numerical measurements.
-The [workbench](workbench.md) now implements the client connection for the bounded static-solid research path. The complete medical system
+Visualization and interactive editing belong to a separate client project. The existing [workbench](workbench.md) remains a legacy research demonstration of the bounded static-solid path. The complete medical system
 and validation for individual clinical uses remain the long-term objective.
 
 ## Current position in the user journey
@@ -11,7 +11,7 @@ and validation for individual clinical uses remain the long-term objective.
 | User step | Existing evidence | Remaining integration |
 | --- | --- | --- |
 | Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and browser/network verification of the new client. |
-| See a 3D heart | Background API jobs produce owned intensity previews and NRRD volumes. The [anatomy API](exam-anatomy-api.md) imports aligned labelmaps and serves versioned masks, surfaces and 3D label previews with caller review. | Independently review heart segmentation and labels, prepare a simulation mesh and verify the client. An intensity preview alone is not an anatomical heart model. |
+| See a 3D heart | The [reconstruction API](exam-reconstruction-api.md) predicts five CT classes or three short-axis cine MRI ventricular classes, serves masks/VTP surfaces and accepts immutable externally edited revisions. The anatomy API records caller review. | Independently review heart segmentation and labels, prepare a simulation mesh and verify the client. An intensity preview alone is not an anatomical heart model. |
 | Prepare the simulation | The [native exam API](exam-solid-api.md) prepares an owned static-solid model from exact caller-reviewed anatomy, a matching mesh and explicit setup, retaining immutable source/review snapshots. [Owned meshing jobs](exam-meshing-api.md) and the Rust CLI now prepare matching volumes through separately installed TetGen, with direct workbench consumption. | Independent anatomy review and justified patient materials, fibers, measurements and boundaries. The active-LV command still uses pinned idealized geometry. |
 | Run it | Owned native static-solid API jobs execute, cancel and retain failures. Synthetic anatomy and a matched public-human MRI unit-load control complete with independent balance checks; earlier preclinical MRI solves remain failed. The local mixed-LV benchmark retains 1.68%/2.15% trace error and failed 0.5mm gates. | Physiologically justified image-derived heart mechanics, richer native cardiac/circulation API adapters and GPU execution. |
 | Inspect results | The native exam API serves private static deformation HTML/JSON and both VTU results. Offline pressure–volume and circulation reports also exist. | Visually/network-verify the implemented workbench; expose physiological time curves and richer cardiac results. |
@@ -151,7 +151,7 @@ preparation and solver inputs where practical; map their constitutive and loadin
 assumptions explicitly rather than silently translating them into linear tissue.
 No identified missing capability currently requires decompiling a closed-source
 suite. The product path stays Rust orchestration plus established native solvers;
-external preparation tools do not require a Python runtime in the API job path.
+pretrained CT/MR inference uses a separately installed Python/PyTorch worker, while API ownership, jobs, label validation and geometry preparation remain Rust.
 
 The next release gate is the following bounded research feature:
 

@@ -1,4 +1,4 @@
-//! Owned, immutable CT predictions and externally edited labelmap revisions.
+//! Owned, immutable CT/MR predictions and externally edited labelmap revisions.
 use super::solid::{ArtifactInfo, disk_bytes, file_hash, inventory, read};
 use super::*;
 use serde_json::json;
@@ -23,6 +23,26 @@ const MODEL_FILES: &[(&str, &str)] = &[
     (
         "fold_0/model_final_checkpoint.model.pkl",
         "ecad9946ada1036c133d6febef2f3098030f28894eb57ab60477e30439693444",
+    ),
+];
+const MR_MODEL: &str = "nnU-Net ACDC 2d fold0";
+const MR_MODEL_PATH: &str = "2d/Task027_ACDC/nnUNetTrainerV2__nnUNetPlansv2.1";
+const MR_MODEL_FILES: &[(&str, &str)] = &[
+    (
+        "plans.pkl",
+        "db7ae6589783d56e2c74d76ed392d67bd9c6fa6cb4b8764e695670323916e7f1",
+    ),
+    (
+        "fold_0/model_final_checkpoint.model",
+        "c8985f6e18b7738c2bd6c5c035717d7f8350b80b584d59313fe47658f58d3cd5",
+    ),
+    (
+        "fold_0/model_final_checkpoint.model.pkl",
+        "032cd36b304dc0cd10609879d2580008fcba94fc94dea60c1619f349f3d82184",
+    ),
+    (
+        "postprocessing.json",
+        "6f45a2371cb3406e7574085a7c8b54da6fe81748858be620fb1426828f315cdc",
     ),
 ];
 pub const LABELS: &[u32] = &[44, 45, 46, 47, 48];
@@ -108,6 +128,43 @@ pub enum Device {
     Cpu,
     Gpu,
 }
+/// Nominal model coverage; it does not establish acquisition suitability.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(rename = "ExamReconstructionProfile")]
+pub enum Profile {
+    #[default]
+    CtWholeHeart,
+    MrCineVentricles,
+}
+impl Profile {
+    fn modality(self) -> &'static str {
+        match self {
+            Self::CtWholeHeart => "CT",
+            Self::MrCineVentricles => "MR",
+        }
+    }
+    fn supports(self, label: u32) -> bool {
+        match self {
+            Self::CtWholeHeart => LABELS.contains(&label),
+            Self::MrCineVentricles => matches!(label, 44 | 46 | 48),
+        }
+    }
+    fn structure(self, label: u32) -> Option<anatomy::Structure> {
+        if self == Self::MrCineVentricles && label == 44 {
+            Some(anatomy::Structure::LeftVentricleMyocardium)
+        } else {
+            structure(label)
+        }
+    }
+    fn label_name(self, label: u32) -> Option<&'static str> {
+        if self == Self::MrCineVentricles && label == 44 {
+            Some("heart_ventricle_left_myocardium")
+        } else {
+            label_name(label)
+        }
+    }
+}
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuntimeConfig {
@@ -116,6 +173,8 @@ pub struct RuntimeConfig {
     pub weights: PathBuf,
     pub device: Device,
     pub threads: usize,
+    #[serde(default)]
+    pub profile: Profile,
     #[serde(default = "default_model")]
     pub model: String,
     #[serde(default = "default_model_files")]
@@ -140,6 +199,8 @@ pub struct RuntimeIdentity {
     pub model_files_sha256: std::collections::BTreeMap<String, String>,
     pub device: Device,
     pub threads: usize,
+    #[serde(default)]
+    pub profile: Profile,
 }
 #[derive(Clone)]
 pub struct Runtime {
@@ -186,9 +247,24 @@ impl Runtime {
         {
             return Err(Error::Invalid("invalid reconstruction model manifest"));
         }
-        if config.model == default_model() && config.model_files_sha256 != default_model_files() {
+        if config.model == default_model()
+            && (config.model_files_sha256 != default_model_files()
+                || config.profile != Profile::CtWholeHeart)
+        {
             return Err(Error::Invalid(
                 "published model identity requires its published weights",
+            ));
+        }
+        if config.model == MR_MODEL
+            && (config.profile != Profile::MrCineVentricles
+                || config.model_files_sha256
+                    != MR_MODEL_FILES
+                        .iter()
+                        .map(|(a, b)| (format!("{MR_MODEL_PATH}/{a}"), b.to_string()))
+                        .collect())
+        {
+            return Err(Error::Invalid(
+                "published MR model identity requires its published weights and profile",
             ));
         }
         let identity = RuntimeIdentity {
@@ -198,6 +274,7 @@ impl Runtime {
             model_files_sha256: config.model_files_sha256.clone(),
             device: config.device,
             threads: config.threads,
+            profile: config.profile,
         };
         let runtime = Self { config, identity };
         runtime.verify()?;
@@ -249,6 +326,7 @@ pub enum PartStatus {
     Ready,
     Absent,
     SurfaceRejected,
+    NotPredicted,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -275,6 +353,9 @@ pub struct Reconstruction {
     pub series_id: String,
     pub cine_grouping: CineGrouping,
     pub cardiac_phase: Option<CardiacPhase>,
+    /// Caller attests the MR series is a short-axis cine stack.
+    #[serde(default)]
+    pub mr_short_axis_cine: bool,
     pub source: Source,
     pub dicom_source_sha256: Vec<String>,
     pub runtime: RuntimeIdentity,
@@ -292,6 +373,8 @@ pub struct Reconstruction {
 #[schemars(rename = "ExamReconstructionInput")]
 pub struct Input {
     pub series_id: String,
+    #[serde(default)]
+    pub mr_short_axis_cine: bool,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -309,13 +392,27 @@ pub struct AnatomyInput {
 
 impl ExamStore {
     pub fn with_reconstruction_runtime(mut self, runtime: Runtime) -> Result<Self> {
-        Arc::get_mut(&mut self.0)
-            .ok_or(Error::State)?
-            .reconstruction = Some(runtime);
+        let inner = Arc::get_mut(&mut self.0).ok_or(Error::State)?;
+        if inner
+            .reconstruction
+            .iter()
+            .any(|r| r.config.profile.modality() == runtime.config.profile.modality())
+        {
+            return Err(Error::Invalid(
+                "only one reconstruction runtime per modality is allowed",
+            ));
+        }
+        inner.reconstruction.push(runtime);
         Ok(self)
     }
     pub fn reconstruction_enabled(&self) -> bool {
-        self.0.reconstruction.is_some()
+        !self.0.reconstruction.is_empty()
+    }
+    pub fn reconstruction_for_modality(&self, modality: &str) -> bool {
+        self.0
+            .reconstruction
+            .iter()
+            .any(|r| r.config.profile.modality() == modality)
     }
     pub fn reconstruction(&self, exam: Uuid, owner: Uuid, id: Uuid) -> Result<Reconstruction> {
         let mut s = self.0.state.lock().map_err(|_| Error::State)?;
@@ -332,11 +429,6 @@ impl ExamStore {
         if e.active {
             return Err(Error::Busy);
         }
-        let runtime = self
-            .0
-            .reconstruction
-            .clone()
-            .ok_or(Error::ReconstructionUnavailable)?;
         let series = e
             .record
             .exam
@@ -344,8 +436,22 @@ impl ExamStore {
             .iter()
             .find(|x| x.series_id == input.series_id)
             .ok_or(Error::Invalid("unknown reconstruction series"))?;
-        if series.modality != "CT" {
-            return Err(Error::Invalid("this reconstruction model accepts CT only"));
+        let runtime = self
+            .0
+            .reconstruction
+            .iter()
+            .find(|r| r.config.profile.modality() == series.modality)
+            .cloned()
+            .ok_or(Error::ReconstructionUnavailable)?;
+        if runtime.config.profile == Profile::MrCineVentricles && !input.mr_short_axis_cine {
+            return Err(Error::Invalid(
+                "MR ventricular prediction requires a short-axis cine acquisition attestation",
+            ));
+        }
+        if runtime.config.profile == Profile::CtWholeHeart && input.mr_short_axis_cine {
+            return Err(Error::Invalid(
+                "MR acquisition attestation cannot be used for CT",
+            ));
         }
         let id = Uuid::new_v4();
         let r = Reconstruction {
@@ -357,6 +463,7 @@ impl ExamStore {
             series_id: input.series_id.clone(),
             cine_grouping: e.record.exam.cine_grouping,
             cardiac_phase: series.cardiac_phase.clone(),
+            mr_short_axis_cine: input.mr_short_axis_cine,
             source: e.record.exam.source.clone(),
             dicom_source_sha256: e
                 .record
@@ -546,8 +653,11 @@ impl ExamStore {
         label: u32,
     ) -> Result<(Exam, anatomy::AnatomyJob)> {
         let r = self.reconstruction(exam, owner, id)?;
-        let structure =
-            structure(label).ok_or(Error::Invalid("unsupported reconstruction label"))?;
+        let structure = r
+            .runtime
+            .profile
+            .structure(label)
+            .ok_or(Error::Invalid("unsupported reconstruction label"))?;
         if r.status != Status::Ready
             || !r
                 .parts
@@ -671,7 +781,10 @@ impl ReconstructionJob {
                 },
                 "--threads",
                 &runtime.config.threads.to_string(),
-                "--acknowledge-ct",
+                match runtime.config.profile {
+                    Profile::CtWholeHeart => "--acknowledge-ct",
+                    Profile::MrCineVentricles => "--acknowledge-mr-cine",
+                },
             ])
             .current_dir(work)
             .env_clear()
@@ -754,11 +867,14 @@ impl ReconstructionJob {
                 self.reconstruction.cine_grouping.timing_policy(),
             )
             .map_err(|_| Failure::InvalidImage)?;
-        if !volume.biped_patient_coordinates() || volume.modality() != hemo_io::dicom::Modality::Ct
-        {
+        let expected_modality = match self.reconstruction.runtime.profile {
+            Profile::CtWholeHeart => hemo_io::dicom::Modality::Ct,
+            Profile::MrCineVentricles => hemo_io::dicom::Modality::Mr,
+        };
+        if !volume.biped_patient_coordinates() || volume.modality() != expected_modality {
             return Err(Failure::InvalidImage);
         }
-        let mut source = json!({"schema":"heart-reconstruction-source-v1","exam_id":self.exam,"reconstruction_id":self.reconstruction.reconstruction_id,"series_id":self.reconstruction.series_id,"dicom_source_sha256":self.reconstruction.dicom_source_sha256,"cine_grouping":self.reconstruction.cine_grouping,"cardiac_phase":self.reconstruction.cardiac_phase,"parent_reconstruction_id":self.reconstruction.parent_reconstruction_id,"parent_labels_sha256":self.reconstruction.parent_labels_sha256,"source":self.reconstruction.source,"runtime":self.reconstruction.runtime});
+        let mut source = json!({"schema":"heart-reconstruction-source-v1","exam_id":self.exam,"reconstruction_id":self.reconstruction.reconstruction_id,"series_id":self.reconstruction.series_id,"dicom_source_sha256":self.reconstruction.dicom_source_sha256,"cine_grouping":self.reconstruction.cine_grouping,"cardiac_phase":self.reconstruction.cardiac_phase,"mr_short_axis_cine":self.reconstruction.mr_short_axis_cine,"parent_reconstruction_id":self.reconstruction.parent_reconstruction_id,"parent_labels_sha256":self.reconstruction.parent_labels_sha256,"source":self.reconstruction.source,"runtime":self.reconstruction.runtime});
         let labels = if let Some(labels) = &self.labels {
             labels.clone()
         } else {
@@ -810,6 +926,12 @@ impl ReconstructionJob {
             {
                 return Err(Failure::InvalidOutput);
             }
+            if runtime.config.profile == Profile::MrCineVentricles
+                && (r["profile"] != "mr_cine_ventricles"
+                    || r["input_mr_short_axis_cine_attested_by_caller"] != true)
+            {
+                return Err(Failure::InvalidOutput);
+            }
             write(&root.join("prediction.json"), &receipt).map_err(|_| Failure::StorageFailed)?;
             labels
         };
@@ -836,6 +958,9 @@ impl ReconstructionJob {
                 .iter()
                 .position(|&l| i64::from(l) == value)
                 .ok_or(Failure::InvalidOutput)?;
+            if self.labels.is_none() && !self.reconstruction.runtime.profile.supports(LABELS[at]) {
+                return Err(Failure::InvalidOutput);
+            }
             counts[at] += 1;
             let p = [
                 i % dims[0],
@@ -856,11 +981,24 @@ impl ReconstructionJob {
             self.check(&root)?;
             let mut part = Part {
                 label,
-                name: label_name(label).ok_or(Failure::InvalidOutput)?.into(),
-                proposed_structure: structure(label).ok_or(Failure::InvalidOutput)?,
+                name: self
+                    .reconstruction
+                    .runtime
+                    .profile
+                    .label_name(label)
+                    .ok_or(Failure::InvalidOutput)?
+                    .into(),
+                proposed_structure: self
+                    .reconstruction
+                    .runtime
+                    .profile
+                    .structure(label)
+                    .ok_or(Failure::InvalidOutput)?,
                 selected_voxels: counts[at],
                 touches_image_boundary: boundary[at],
-                status: if counts[at] == 0 {
+                status: if counts[at] == 0 && !self.reconstruction.runtime.profile.supports(label) {
+                    PartStatus::NotPredicted
+                } else if counts[at] == 0 {
                     PartStatus::Absent
                 } else {
                     PartStatus::SurfaceRejected

@@ -119,7 +119,11 @@ pub(crate) fn router(api: Api) -> Router {
                     api.0
                         .exams
                         .as_ref()
-                        .is_some_and(|s| s.reconstruction_enabled()),
+                        .is_some_and(|s| s.reconstruction_for_modality("CT")),
+                    api.0
+                        .exams
+                        .as_ref()
+                        .is_some_and(|s| s.reconstruction_for_modality("MR")),
                 ))
             }),
             Endpoint::OpenApi => on(method, |State(api): State<Api>| async move {

@@ -121,9 +121,11 @@ pub(crate) fn capabilities_with_reconstruction(
     native: bool,
     meshing: bool,
     reconstruction: bool,
+    mr_reconstruction: bool,
 ) -> serde_json::Value {
     let mut value = capabilities_with_meshing(enabled, native, meshing);
     value["exams"]["automatic_ct_reconstruction"] = serde_json::json!(reconstruction);
+    value["exams"]["automatic_mr_cine_reconstruction"] = serde_json::json!(mr_reconstruction);
     value["exams"]["reconstruction_corrections"] = serde_json::json!(enabled);
     value["exams"]["reconstruction_anatomy_selection"] = serde_json::json!(enabled);
     value

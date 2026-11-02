@@ -2,7 +2,7 @@
 
 This repository delivers the backend. Visualization and interactive label editing
 belong to a separate application. The reconstruction API returns data and jobs:
-owned CT prediction, full-grid labels, per-region masks and VTP surfaces,
+owned CT/MR prediction, full-grid labels, per-region masks and VTP surfaces,
 immutable corrected revisions, and explicit selection into reviewed anatomy.
 No new visualization or editing UI is included.
 
@@ -11,8 +11,16 @@ fold 0, using the vendor's preprocessing and nnUNet implementation. It proposes
 five classes: 44 myocardium, 45 left atrium, 46 left ventricle, 47 right atrium and
 48 right ventricle. The four chamber classes are blood pools. Class 44 is the
 model's general myocardial class, not independently identified LV/RV tissue.
-MRI needs a different supported model. This baseline is not a claim to the latest
-state of the art, anatomical accuracy or medical suitability.
+The optional MRI baseline is the published nnU-Net ACDC **2D fold 0** model,
+using the installed nnunet-customized 1.2 inference implementation and vendor
+plans/postprocessing. It predicts **44 LV myocardium, 46 LV blood pool and 48 RV
+blood pool** from a **short-axis cine MR phase**. Atria are outside its coverage.
+The class-44 meaning therefore depends on `runtime.profile`:
+`ct_whole_heart` or `mr_cine_ventricles`. The MRI weights carry
+[CC BY-NC 4.0 terms](https://zenodo.org/records/4003545); they are not bundled or
+licensed for commercial use by HEART. This baseline uses one 2D fold, rather
+than the published multi-network ensemble. Neither model establishes medical
+suitability or a claim to the latest state of the art.
 
 ## Routes
 
@@ -22,7 +30,7 @@ reconcile a lost POST response before retrying.
 
 | Method | Path under `/v1/exams/{id}` | Purpose |
 | --- | --- | --- |
-| POST | `/reconstructions` | Start CT prediction with `{"series_id":"..."}`. |
+| POST | `/reconstructions` | Start a modality-specific prediction; CT `{"series_id":"..."}`, MR `{"series_id":"...","mr_short_axis_cine":true}`. |
 | GET | `/reconstructions/{reconstruction_id}` | Read status, provenance, region outcomes and artifact hashes. |
 | DELETE | `/reconstructions/{reconstruction_id}/job` | Cancel that exact job. |
 | DELETE | `/reconstructions/{reconstruction_id}` | Delete a terminal revision after its child corrections. |
@@ -32,6 +40,12 @@ reconcile a lost POST response before retrying.
 
 Creation, correction and anatomy selection require the current
 `X-Hemo-Exam-Policy-Ack: private-exams-v5` before the request body is read.
+MR requests require an explicit `mr_short_axis_cine: true` acquisition
+attestation. DICOM modality alone cannot establish that an MR sequence matches
+the pretrained model's acquisition assumptions. The flag is retained with each
+revision. CT requests omit it or use false. A missing runtime for the selected
+modality returns 503; the API never sends MR images to the CT model.
+
 Prediction and correction return 202 with `Location`; poll that resource until
 `ready`, `failed` or `cancelled`. `cancel_requested` is intermediate. Only one
 exam processing job runs at a time. Status reads and cancellation use the
@@ -41,7 +55,11 @@ existing reserved control admission path.
 not mean that every region was found, the prediction is correct, or a simulation
 mesh is ready. Each region reports its numeric label, nominal model class,
 selected-voxel count, image-boundary contact and `ready`, `absent` or
-`surface_rejected`. A rejected surface is not exposed as usable geometry. An
+`surface_rejected` or `not_predicted`. The last status means the original model
+does not cover the region; it does not mean that the anatomy is absent. A user
+correction can supply an atrial label, and a nonempty admitted surface then
+reports `ready` while retaining the original model profile and correction source.
+A rejected surface is not exposed as usable geometry. An
 automatic prediction with no cardiac labels fails as `heart_not_detected`.
 An intentionally empty user correction can remain a ready assessment with all
 regions absent; it cannot be selected as usable anatomy.
@@ -130,6 +148,29 @@ the checksum-pinned legacy checkpoints using PyTorch's documented legacy
 serialization option. A GPU request fails when unavailable; it does not silently
 fall back to CPU. GPU execution remains unverified here.
 
+To enable MRI alongside CT, install the [MRI requirements](../integrations/nnunet_acdc/requirements.txt)
+and set `HEMO_EXAM_MR_RECONSTRUCTION_CONFIG` to a configuration following the
+[checked-in MRI example](../integrations/nnunet_acdc/runtime.example.json).
+Its `profile`, `model` and four `model_files_sha256` entries are required as shown;
+change the three installation paths and desired device/threads. Extract the
+`2d/Task027_ACDC/nnUNetTrainerV2__nnUNetPlansv2.1/` directory from the official
+[Task027 archive](https://zenodo.org/records/4003545/files/Task027_ACDC.zip?download=1)
+under the configured MRI weights root. Only `plans.pkl`, `postprocessing.json`,
+`fold_0/model_final_checkpoint.model` and its `.pkl` are used. The published
+archive MD5 is `70723b2d5dd7237e38461128b5d5c601`; verify the four extracted SHA-256
+values in the example before loading legacy checkpoint metadata. Our recorded
+transfer fetched only selected ZIP byte ranges, verified member CRCs and pinned
+those member SHA-256 values; it did not verify the whole-archive MD5.
+
+Both modality runtimes can be installed on one host. One worker per modality is
+allowed; duplicate registration fails rather than silently replacing a runtime.
+Existing CT configurations and persisted records default to `ct_whole_heart`.
+The API advertises `automatic_ct_reconstruction` and
+`automatic_mr_cine_reconstruction` independently in `/v1/capabilities` and its
+host-specific OpenAPI contract. Corrections and downloads do not require model
+weights after prediction. GPU requests remain strict and GPU execution is still
+unverified in this environment.
+
 The host also supports an explicitly named external worker profile with
 `model` and `model_files_sha256` configuration fields. Relative manifest entries
 must remain beneath the configured weights root. These are trusted host settings,
@@ -171,3 +212,24 @@ volume profile's 100,000-vertex limit, and TetGen's LV boundary subdivision fail
 the unchanged exact-facet correspondence rule. Neither failure is reclassified
 as success. The v23 Linux archive predates this API; its existing verified
 capabilities and receipts remain separate.
+
+## Public MRI acceptance evidence
+
+The [MRI receipt](evidence/exam-mr-reconstruction-api.json) records the actual
+owned API/router journey on original Sunnybrook SC-N-03 short-axis cine DICOM:
+400 files, 20 nominal cardiac phases, phase 20 selected for prediction. The
+pretrained model produced three admitted surfaces and two `not_predicted`
+atria. A deliberately changed voxel tested correction lineage, then LV
+myocardium selection reset anatomy to pending review. All 31 prediction,
+correction and anatomy artifact downloads matched their sizes/hashes after
+storage reopening; foreign label downloads returned 404. Raw images, full
+labelmaps and coordinates remain private. This is a router/library test;
+a live network listener and GPU execution were not observed.
+
+On the ten planes with supplied expert LV contours, the unedited prediction
+measured **0.9473 Dice for LV blood pool** and **0.8085 for LV myocardium**.
+Unannotated planes were excluded, and no RV or atrial reference was available.
+This is one-case reference agreement without tuning, not a general anatomical
+accuracy or medical qualification claim. Independent clinician review, broader
+acquisition coverage, whole-heart MRI classes, simulation-ready volume meshing
+and patient-specific physiological validation remain open.

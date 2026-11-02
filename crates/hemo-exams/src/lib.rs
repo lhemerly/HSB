@@ -297,7 +297,7 @@ struct Inner {
     _lease: File,
     native: Option<solid::NativeRuntime>,
     meshing: Option<meshing::MeshingRuntime>,
-    reconstruction: Option<reconstruction::Runtime>,
+    reconstruction: Vec<reconstruction::Runtime>,
 }
 #[derive(Clone)]
 pub struct ExamStore(Arc<Inner>);
@@ -546,7 +546,7 @@ impl ExamStore {
             _lease: lease,
             native: None,
             meshing: None,
-            reconstruction: None,
+            reconstruction: Vec::new(),
         })))
     }
     pub fn options(&self) -> Options {

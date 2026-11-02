@@ -109,6 +109,11 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
     } else {
         exams
     };
+    let exams = if let Some(path) = std::env::var_os("HEMO_EXAM_MR_RECONSTRUCTION_CONFIG") {
+        exams.with_reconstruction_runtime(hemo_exams::reconstruction::Runtime::load(path)?)?
+    } else {
+        exams
+    };
     let api = api.with_exam_store(Arc::new(exams))?;
     let recovery_api = api.clone();
     let startup_studies = studies.clone();
