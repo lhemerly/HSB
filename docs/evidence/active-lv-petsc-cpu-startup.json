@@ -1,6 +1,6 @@
 {
   "case_manifest_sha256": "87c8c4652e89df45aca98c8e4c5cc1629cf112b123cf871ab91419f99d887fe6",
-  "execution_sha256": "e95b221d6e2763263e0a526be230c4cce0a940290938e8f1ab986c76b46af15b",
+  "execution_sha256": "d8ea0de6b3aab2fe956d59783a8df087f551981522f18468b7e3be1b776f67df",
   "fields": {
     "Cauchy_stress": {
       "absolute_and_relative_tolerance": 0.0001,
@@ -78,6 +78,8 @@
     ]
   },
   "passed": true,
+  "petsc_options_profile": "fsils-restart-cap-v2",
+  "petsc_options_sha256": "bcd05474bc9ed806058a91c6c1a6ad14900252fe673df2e4ad729183ae124139",
   "retained_rcs_setup_notices": [
     "WARNING <PETSC_CREATE_LINEARSOLVER>: precondition the linear system with RCS first.",
     "WARNING <PETSC_CREATE_LINEARSOLVER>: This will NOT be overwritten by petsc_option.inp!"

@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Run an extracted local preview and audit its artifacts; no clinical acceptance."""
+import argparse
+import csv
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_files(package):
+    records = []
+    for line in (package / 'SHA256SUMS').read_text().splitlines():
+        identity, name = line.split('  ', 1)
+        assert re.fullmatch('[0-9a-f]{64}', identity)
+        relative = Path(name)
+        assert not relative.is_absolute() and '..' not in relative.parts
+        assert sha(package / relative) == identity, name
+        records.append(name)
+    assert len(records) == len(set(records))
+    actual = {str(p.relative_to(package)) for p in package.rglob('*') if p.is_file()}
+    assert actual == set(records) | {'SHA256SUMS'}
+    return len(records)
+
+
+def plot_audit(suite):
+    native = suite / 'bifurcation'
+    html = (native / 'plot.html').read_text()
+    scripts = re.findall(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>', html, re.S)
+    assert len(scripts) == 1
+    data = json.loads(scripts[0])
+    with (native / 'results.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    lookup = {(r['segment'], int(r['node_index']), int(r['saved_index'])): r for r in rows}
+    assert len(lookup) == len(rows)
+    checked = 0
+    for field in data['fields']:
+        match = re.fullmatch(r'(\S+) node (\d+) (pressure|flow|area)', field['name'])
+        assert match
+        segment, node, name = match.groups()
+        assert len(field['values']) == len(data['times']) == 201
+        for i, value in enumerate(field['values']):
+            assert data['times'][i] == i
+            assert value == float(lookup[(segment, int(node), i)][name])
+            checked += 1
+    assert len(data['fields']) == 18 and checked == 3618
+    return checked
+
+
+def check_3d_arguments(package, output, environment):
+    """An argv-capturing stub checks shell quoting only, not 3D execution."""
+    stub = output / 'argument check with spaces'
+    (stub / 'bin').mkdir(parents=True)
+    shutil.copyfile(package / 'heart', stub / 'heart')
+    (stub / 'heart').chmod(0o755)
+    executable = stub / 'bin/hemo-sim'
+    executable.write_text('#!/bin/sh\nprintf \'%s\\0\' "$@"\n')
+    executable.chmod(0o755)
+    build, mpi, vtk = [str(output / name) for name in ['native build', 'MPI prefix', 'VTK prefix']]
+    env = dict(environment, HEART_3D_BUILD=build, HEART_MPI_PREFIX=mpi, HEART_VTK_PREFIX=vtk)
+    target = str(output / 'contraction output')
+    result = subprocess.run([str(stub / 'heart'), 'contract-lv', target, '--active-scale', '1.25'],
+                            env=env, capture_output=True, timeout=10, check=True)
+    actual = result.stdout.decode().split('\0')
+    assert actual.pop() == ''
+    expected = ['contract-lv', '--solver', build + '/build/bin/svmultiphysics',
+                '--build-record', build + '/build.json', '--case-dir',
+                str(stub / 'examples/svmultiphysics-active-lv/mixed-input'),
+                '--runtime-prefix', mpi, '--library-dir', mpi + '/lib',
+                '--library-dir', vtk + '/lib', '--formulation', 'mixed',
+                '--loading-profile', 'published-ode', '--output', target, '--active-scale', '1.25']
+    assert actual == expected
+    return {'passed': True, 'scope': 'Argument forwarding and quoting with a stub; no native 3D simulation.'}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('archive', type=Path)
+    parser.add_argument('new_verification', type=Path, help='new directory retaining extraction and test outputs')
+    args = parser.parse_args()
+    if shutil.disk_usage(args.new_verification.parent).free < 250_000_000:
+        parser.error('at least 250 MB free space required')
+    os.umask(0o077)
+    args.new_verification.mkdir(mode=0o700)
+    output = args.new_verification.resolve()
+    extracted = output / 'relocated package with spaces'
+    extracted.mkdir()
+    with tarfile.open(args.archive) as stream:
+        members = stream.getmembers()
+        assert len(members) < 3000 and sum(m.size for m in members) < 150_000_000
+        assert all(m.isfile() or m.isdir() for m in members)
+        assert all(not Path(m.name).is_absolute() and '..' not in Path(m.name).parts for m in members)
+        prefixes = {Path(m.name).parts[0] for m in members}
+        assert len(prefixes) == 1
+        stream.extractall(extracted, filter='data')
+    package = extracted / prefixes.pop()
+    file_count = verify_files(package)
+    license_path = package / 'LICENSE'
+    original_license = license_path.read_bytes()
+    try:
+        license_path.write_bytes(original_license + b'\nchanged checksum control\n')
+        try:
+            verify_files(package)
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError('modified package was accepted')
+    finally:
+        license_path.write_bytes(original_license)
+    assert verify_files(package) == file_count
+    manifest = json.loads((package / 'release-manifest.json').read_bytes())
+    for name, identity in manifest['binaries_sha256'].items():
+        assert sha(package / 'bin' / name) == identity
+    environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
+    if 'HOME' in os.environ:
+        environment['HOME'] = os.environ['HOME']
+    arguments = check_3d_arguments(package, output, environment)
+    commands = []
+
+    def run(arguments, label, success=True, wall=180):
+        result = subprocess.run(list(map(str, arguments)), cwd=output, env=environment,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                timeout=wall, text=True)
+        log = output / (label + '.log')
+        log.write_text(result.stdout)
+        assert (result.returncode == 0) == success, (label, result.returncode, result.stdout[-2000:])
+        commands.append({'test': label, 'exit_code': result.returncode, 'log_sha256': sha(log)})
+
+    heart = package / 'heart'
+    run([heart, '--help'], 'launcher-help')
+    run([heart, 'contract-lv', '--help'], 'contraction-help')
+    run([heart, 'contract-lv', output / 'missing-backend'], 'missing-backend', success=False)
+    assert not (output / 'missing-backend').exists()
+    image = output / 'synthetic image.html'
+    run([heart, 'dicom-demo', image], 'imaging')
+    image_hash = sha(image)
+    assert image.stat().st_size > 1000 and b'<html' in image.read_bytes()
+    run([heart, 'dicom-demo', image], 'refuse-existing-image', success=False)
+    assert sha(image) == image_hash
+    suite = output / 'circulation demo'
+    run([heart, 'circulation-demo', suite], 'circulation')
+    data = json.loads((suite / 'suite.json').read_bytes())
+    assert data['status'] == 'completed'
+    assert [s['id'] for s in data['stages']] == ['baseline', 'candidate', 'comparison', 'cycle', 'balance', 'bifurcation']
+    assert all(s['status'] == 'completed' for s in data['stages'])
+    for artifact in data['artifacts']:
+        path = suite / artifact['path']
+        assert path.stat().st_size == artifact['bytes'] and sha(path) == artifact['sha256']
+    run([sys.executable, ROOT / 'scripts/audit_four_chamber_cycle.py', suite / 'baseline', suite / 'cycle'], 'cycle-audit')
+    run([sys.executable, ROOT / 'scripts/audit_cardiac_balance_demo.py', suite / 'baseline', suite / 'cycle', suite / 'balance'], 'balance-audit')
+    values = plot_audit(suite)
+    suite_hash = sha(suite / 'suite.json')
+    run([heart, 'circulation-demo', suite], 'refuse-existing-suite', success=False)
+    assert sha(suite / 'suite.json') == suite_hash
+    assert verify_files(package) == file_count
+    record = {'schema': 'heart-local-linux-preview-verification-v1', 'passed': True,
+              'archive_bytes': args.archive.stat().st_size, 'archive_sha256': sha(args.archive),
+              'files_verified': file_count, 'manifest_sha256': sha(package / 'release-manifest.json'),
+              'commands': commands, 'suite_artifacts_verified': len(data['artifacts']),
+              'one_d_plotted_values_checked': values, 'synthetic_image_sha256': image_hash,
+              'modified_package_checksum_rejected': True, 'external_3d_arguments': arguments,
+              'scope': 'Archive extraction to a path with spaces, all package digests, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No browser appearance, external 3D package execution, portability, redistribution or medical acceptance.'}
+    (output / 'verification.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
+    print(json.dumps(record, indent=2))
+
+
+if __name__ == '__main__':
+    main()

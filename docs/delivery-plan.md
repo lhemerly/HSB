@@ -25,9 +25,11 @@ interface and an AMD-capable GPU backend, then compare the same CPU/GPU case.
 Current GPU execution is blocked by device visibility: PCI sees the RX 6600 XT,
 while this environment has neither `/dev/dri` nor `/dev/kfd`; Vulkan enumeration
 fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-execution.md).
-The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. A full PETSc CPU cycle is running. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
+The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings; a corrected bounded rerun is active. Full-cycle equivalence remains unaccepted. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
 
 ## Delivery order
+
+- [x] Assemble a [local Linux preview](linux-preview.md) with current Rust tools, native 0D/1D solvers, launcher and mixed-LV inputs. Relocation, all 451 file identities, native six-stage circulation, independent cycle/balance and all 3,618 plotted 1D values pass. Public distribution and browser/platform review remain pending; native 3D stays external pending its dependency review.
 
 - [x] Deliver the Rust [anisotropic active-LV contraction experiment](active-lv-benchmark.md): bundled original inputs, all eight startup gates reproduced, complete one-second default run, loading controls and twenty-frame report. All 200 native outputs match the separate development run; report values and all-step numerical/geometry checks pass.
 - [ ] Resolve independent active-LV displacement accuracy: default 5 ms trace errors 8.94–9.75%, maximum differences 4.37–6.88 mm; both probes fail their unchanged comparison limits. The original finer run was stopped at 299 steps after confirming a loading-table error; its partial results remain retained. The research runner ships with this limitation.

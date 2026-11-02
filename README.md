@@ -13,6 +13,8 @@ accuracy and full coupled-heart validation are separate unfinished work.
 
 ## What can be used now
 
+A [local Linux preview archive](docs/linux-preview.md) now packages the Rust tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. Extraction to a path with spaces, all 451 file checksums, synthetic image generation and the six-stage circulation workflow pass. The 3D backend remains a separately installed dependency; public binary publication, browser review and broader platform support remain pending.
+
 The current deliverable is a **local circulation research workbench**, alongside the imaging module. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. It needs no Python at runtime:
 
 ```sh
@@ -33,7 +35,9 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
-- [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. An isolated PETSc/OpenCL native build and its seven-field CPU startup check now pass. The current environment exposes no GPU device nodes; [the integration notes](docs/gpu-execution.md) retain failed attempts and that hardware blocker.
+- [x] Assemble and verify the [local Linux preview](docs/linux-preview.md): one launcher, Rust imaging, native circulation, mixed-LV inputs, checksums and dependency notices. The 3D backend stays external while its dependency terms are reviewed.
+
+- [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. An isolated PETSc/OpenCL native build and its seven-field CPU startup check now pass; the initial PETSc cycle stopped after a non-equivalent iteration cap produced linear warnings, and a corrected bounded rerun is active. The current environment exposes no GPU device nodes; [the integration notes](docs/gpu-execution.md) retain failed attempts and that hardware blocker.
 
 - [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
 - [ ] Further mechanics refinement: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic stopped at 0.65 s as planned; errors at 0.60 s remain 2.99/3.22 mm. Full-cycle/refinement acceptance remains open.

@@ -1,0 +1,14 @@
+{
+  "checker_sha256": "dbfb0cbed0ea31fbb7f51025a9170ee551630e741188a06345c842421529338d",
+  "elapsed_s": 1.066451801045332,
+  "exit_code": -6,
+  "forced_max_krylov_iterations": 1,
+  "log_sha256": "35ff36d7f6594a8048908f2af47f8e46185bb6705d9f91a811f020090c879d4f",
+  "options_sha256": "72f76462e3947b12710b2f82c2f810a53206a21517e513a55d29fbe4137bcba5",
+  "passed": true,
+  "saved_native_results": 0,
+  "schema": "heart-petsc-abort-control-v1",
+  "scope": "Intentional one-iteration negative control; verifies fatal PETSc error policy before native output, not simulation accuracy.",
+  "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "source_startup_execution_sha256": "d8ea0de6b3aab2fe956d59783a8df087f551981522f18468b7e3be1b776f67df"
+}

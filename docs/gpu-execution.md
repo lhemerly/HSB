@@ -75,10 +75,19 @@ python3 scripts/build_svmultiphysics_pinned.py \
 
 The [CPU PETSc startup check](evidence/active-lv-petsc-cpu-startup.json) passes all
 seven original upstream field tolerances, native time, positive P1 geometry and
-final nonlinear stopping. It takes 7.93 s and ends at a printed relative
+final nonlinear stopping. The current iteration-cap profile takes 7.83 s and ends at a printed relative
 residual of 1.685e-11. Two exact native RCS setup notices are retained and
 classified separately from unexpected warnings. This one-step check has zero
-active tension; a complete corrected-load PETSc CPU cycle is running separately.
+active tension. The initial corrected-load PETSc CPU cycle was intentionally
+stopped after 125 steps with linear warnings/errors. Final printed nonlinear
+residuals pass on those retained steps; full-cycle equivalence is unaccepted.
+The [iteration-semantics diagnostic](evidence/petsc-iteration-semantics.json)
+shows that FSILS counts restart cycles while PETSc counts individual Krylov
+iterations. The reference run uses up to 2,383 printed iterations; the first
+PETSc profile stopped at 1,000. Profile `fsils-restart-cap-v2` translates the
+original 1,000 cycles × 100 vectors to 100,000 Krylov iterations, retaining the
+separate CPU/wall budgets. Its complete corrected-load cycle is running;
+full-cycle accuracy and equivalence remain unaccepted.
 
 The [integration record](evidence/active-lv-petsc-integration.json) retains the
 unsuccessful plain-Jacobi attempts. In this pinned bridge, the parsed XML
@@ -88,6 +97,11 @@ the bounded options file through PETSc's supported `PETSC_OPTIONS` entry, with
 explicit original tolerances/restart, existing native row/column scaling and
 modified Gram–Schmidt. The native solver source stays unchanged. Physical XML
 values, options, all seven fields and stopping are checked independently.
+
+The bridge also ignores some PETSc error return values. The current profile
+sets `-on_error_abort`; a [forced one-iteration control](evidence/petsc-abort-control.json)
+exits with SIGABRT before writing any native result. Earlier option profiles and
+failed attempts remain identifiable; field and trajectory tolerances stay fixed.
 
 ```sh
 python3 scripts/run_active_lv_benchmark.py \

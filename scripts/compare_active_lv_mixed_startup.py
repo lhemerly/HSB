@@ -43,7 +43,13 @@ def verify_linear_backend(run, execution, backend, steps=1, time_step_s=.001):
     assert ET.tostring(original)==ET.tostring(effective)
     options=(run/'case/petsc-options.inp').read_text()
     assert sha(run/'case/petsc-options.inp')==execution['petsc_options_sha256']
-    expected=['-ksp_view','-ksp_converged_reason','-ksp_error_if_not_converged','-ksp_gmres_restart 100','-ksp_rtol 1e-12','-ksp_atol 1e-12','-ksp_orthogonalization mgs','-pc_type jacobi']
+    profile=execution.get('petsc_options_profile','rcs-v1')
+    assert profile in ['rcs-v1','fsils-restart-cap-v2']
+    expected=['-ksp_view','-ksp_converged_reason','-ksp_error_if_not_converged']
+    if profile=='fsils-restart-cap-v2':expected+=['-on_error_abort']
+    expected+=['-ksp_gmres_restart 100']
+    if profile=='fsils-restart-cap-v2':expected+=['-ksp_max_it 100000']
+    expected+=['-ksp_rtol 1e-12','-ksp_atol 1e-12','-ksp_orthogonalization mgs','-pc_type jacobi']
     expected+=['-vec_type standard','-mat_type aij'] if backend=='petsc-cpu' else ['-vec_type viennacl','-mat_type aijviennacl','-viennacl_backend opencl','-viennacl_opencl_device_type gpu','-viennacl_view']
     assert options.splitlines()==expected
     log=(run/'solver.log').read_text()
@@ -98,6 +104,8 @@ def audit(run, linear_backend='fsils'):
     passed=all(v['failed_components']==0 for v in fields.values()) and time['passed'] and geometry['positive'] and status['all_final_printed_residuals_passed'] and not unexpected_warnings
     return {'schema':'heart-active-lv-mixed-startup-native-v1','passed':passed,
             'linear_backend':linear_backend,'gpu_numerical_execution_verified':False,
+            'petsc_options_profile':execution.get('petsc_options_profile','rcs-v1') if linear_backend!='fsils' else None,
+            'petsc_options_sha256':execution.get('petsc_options_sha256'),
             'retained_rcs_setup_notices':setup_notices,'unexpected_warnings':unexpected_warnings,
             'execution_sha256':sha(run/'execution.json'),'source_build_record_sha256':sha(run/'build-record.json'),
             'solver_sha256':execution['solver_sha256'],'case_manifest_sha256':sha(MANIFEST),

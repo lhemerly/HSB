@@ -23,7 +23,11 @@ def petsc_configuration(text, backend):
     old='<Linear_algebra type="fsils" >\n         <Preconditioner> fsils </Preconditioner> \n      </Linear_algebra>'
     assert text.count(old)==1
     new='<Linear_algebra type="petsc" >\n         <Preconditioner> petsc-rcs </Preconditioner>\n         <Assembly> fsils </Assembly>\n      </Linear_algebra>'
-    options='-ksp_view\n-ksp_converged_reason\n-ksp_error_if_not_converged\n-ksp_gmres_restart 100\n-ksp_rtol 1e-12\n-ksp_atol 1e-12\n-ksp_orthogonalization mgs\n-pc_type jacobi\n'
+    # FSILS Max_iterations counts restart cycles, each with 100 Krylov steps.
+    # PETSc counts individual Krylov steps. Preserve the original work ceiling;
+    # CPU/wall limits independently bound the experiment. Abort on PETSc errors
+    # because this pinned native bridge does not consistently check return codes.
+    options='-ksp_view\n-ksp_converged_reason\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_gmres_restart 100\n-ksp_max_it 100000\n-ksp_rtol 1e-12\n-ksp_atol 1e-12\n-ksp_orthogonalization mgs\n-pc_type jacobi\n'
     if backend=='petsc-opencl':
         options+='-vec_type viennacl\n-mat_type aijviennacl\n-viennacl_backend opencl\n-viennacl_opencl_device_type gpu\n-viennacl_view\n'
     else:
@@ -106,6 +110,7 @@ def main():
     receipt['gpu_execution_verified']=False
     if a.linear_backend!='fsils':
         receipt['petsc_options_sha256']=sha(cwd/'petsc-options.inp')
+        receipt['petsc_options_profile']='fsils-restart-cap-v2'
         receipt['petsc_options_delivery']={'PETSC_OPTIONS':'-options_file petsc-options.inp'}
     receipt['case_manifest_sha256']=sha(manifest_path)
     receipt['effective_inputs']=[{'file':name,'sha256':sha(cwd/name)} for name,_ in inputs]

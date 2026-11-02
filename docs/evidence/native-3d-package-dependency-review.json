@@ -1,0 +1,29 @@
+{
+  "archive_contents_scope": "Only Rust binaries, separately recorded BSD 0D/1D binaries, examples, notices and documentation. No svMultiPhysics executable, VTK or OpenMPI installation.",
+  "basis": "The retained internal METIS/ParMETIS texts prohibit redistribution without prior approval; TetGen has separate AGPL/commercial terms. No permission or legal conclusion is inferred from the top-level solver license.",
+  "decision": "Keep native 3D executable/runtime external to the local preview pending dependency redistribution review.",
+  "license_files": [
+    {
+      "sha256": "983049fdd0000f764760ff528cbe8002aaf9f7e87567673c1c1854a54882e02e",
+      "source_path": "Code/ThirdParty/metis_internal/simvascular_metis_internal/LICENSE.txt"
+    },
+    {
+      "sha256": "983049fdd0000f764760ff528cbe8002aaf9f7e87567673c1c1854a54882e02e",
+      "source_path": "Code/ThirdParty/parmetis_internal/simvascular_parmetis_internal/LICENSE.txt"
+    },
+    {
+      "sha256": "831e2e642f7f79f3a02a88472ec5344e6441acfc0529c7e90abc571fec226ab9",
+      "source_path": "Code/ThirdParty/tetgen/simvascular_tetgen/LICENSE"
+    }
+  ],
+  "observed_build_flags": {
+    "SV_USE_INTERNAL_METIS:BOOL": "ON",
+    "SV_USE_INTERNAL_PARMETIS:BOOL": "ON",
+    "SV_USE_SYSTEM_METIS_INTERNAL:BOOL": "OFF",
+    "SV_USE_SYSTEM_PARMETIS_INTERNAL:BOOL": "OFF",
+    "SV_USE_SYSTEM_TETGEN:BOOL": "OFF",
+    "SV_USE_TETGEN:BOOL": "ON"
+  },
+  "schema": "heart-native-3d-package-dependency-review-v1",
+  "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14"
+}

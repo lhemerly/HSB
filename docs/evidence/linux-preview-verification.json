@@ -1,0 +1,66 @@
+{
+  "archive_bytes": 13700037,
+  "archive_local_name": "heart-linux-x86_64-preview-v18.tar.gz",
+  "archive_sha256": "25555c8a1561aa6a35afad1fbf0366091b55ccdd04e8856e28d368cfe973c014",
+  "commands": [
+    {
+      "exit_code": 0,
+      "log_sha256": "18a63116b0b74c3d22c9dab5f183992d13bd2caf1088fff15cf0a67eb730b6ae",
+      "test": "launcher-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "8aafcd7c179ba9653821c46082f1bdfb430fe5f4059dfaa683b9f7fedb3d3036",
+      "test": "contraction-help"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "e14bf98ff19883d8a942851cc9abdefc47580d076cb79a02ab78258d57ee64c6",
+      "test": "missing-backend"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "9394bb948d6702be03e59785098d65454bd0d56f8ea921c7083b65118515f4ab",
+      "test": "imaging"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "79d39a1a369b00746a1f559713d1519d68f7b787cc71b6d389fb7d514615e6a2",
+      "test": "refuse-existing-image"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "1ba3caa890fb33edbc5bc38568e9b88c656025714110eb3225cdea4c94ebce2e",
+      "test": "circulation"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "a82d3e0e545d941caabefd915a174ae68035de4a6999fc59e52b8193657aca4b",
+      "test": "cycle-audit"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "b63e94785d0593f28c4813f5a76a7458864c70ee94d9437de276fafff05e243a",
+      "test": "balance-audit"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "21278a4245116b39b922e173a2a2e9dbea55f4a8b1af1e3acdafa186a1518d8e",
+      "test": "refuse-existing-suite"
+    }
+  ],
+  "external_3d_arguments": {
+    "passed": true,
+    "scope": "Argument forwarding and quoting with a stub; no native 3D simulation."
+  },
+  "files_verified": 451,
+  "manifest_sha256": "5897345557151eaa43e81ffc1b186c47f5b1e907e4a681f692a92ad1eb80a5bf",
+  "modified_package_checksum_rejected": true,
+  "one_d_plotted_values_checked": 3618,
+  "passed": true,
+  "schema": "heart-local-linux-preview-verification-v1",
+  "scope": "Archive extraction to a path with spaces, all package digests, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No browser appearance, external 3D package execution, portability, redistribution or medical acceptance.",
+  "suite_artifacts_verified": 47,
+  "synthetic_image_sha256": "e1e04a6034844b83989de930d106a03661e98355a89f19c9aac6df446859292f",
+  "verifier_sha256": "7257eb3eb4be24d748f3d5b47fa1e097153cc26bc50bfc55c6745b984954c8f4"
+}

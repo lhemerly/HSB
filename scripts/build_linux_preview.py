@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Assemble a local Linux research preview; native 3D remains an external dependency."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import subprocess
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_json(path, value):
+    with path.open('x') as stream:
+        stream.write(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n')
+
+
+def copy(source, target):
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source, target)
+    target.chmod(0o644)
+
+
+def rust_notices(output):
+    tree = subprocess.check_output(
+        ['cargo', 'tree', '-p', 'hemo-sim', '-p', 'hemo-viewer', '--locked',
+         '--offline', '--edges', 'normal', '--prefix', 'none'], cwd=ROOT, text=True)
+    used = set()
+    for line in tree.splitlines():
+        match = re.match(r'(\S+) v(\S+)', line)
+        if match:
+            used.add(match.groups())
+    metadata = json.loads(subprocess.check_output(
+        ['cargo', 'metadata', '--locked', '--offline', '--format-version', '1'], cwd=ROOT))
+    inventory = []
+    for package in metadata['packages']:
+        if (package['name'], package['version']) not in used or package['source'] is None:
+            continue
+        source = Path(package['manifest_path']).parent
+        name = package['name'] + '-' + package['version']
+        destination = output / 'NOTICES/rust' / name
+        notices = [p for p in source.iterdir() if p.is_file() and
+                   any(word in p.name.upper() for word in
+                       ['LICENSE', 'LICENCE', 'COPYING', 'COPYRIGHT', 'NOTICE'])]
+        for path in [source / 'Cargo.toml', *notices]:
+            copy(path, destination / path.name)
+        for filename in ['README.md', '.cargo_vcs_info.json']:
+            path = source / filename
+            if path.is_file():
+                copy(path, destination / filename)
+        if not notices and (source / 'lib.rs').is_file():
+            # Preserve embedded copyright/public-domain notices for the old
+            # encoding table crates, whose archives omit a separate text.
+            text = (source / 'lib.rs').read_text()
+            header = []
+            for line in text.splitlines():
+                if not line.strip() or line.startswith('//'):
+                    header.append(line)
+                else:
+                    break
+            (destination / 'SOURCE-NOTICE.txt').write_text('\n'.join(header) + '\n')
+        inventory.append({'package': name, 'license_expression': package.get('license'),
+                          'repository': package.get('repository'),
+                          'cargo_manifest_sha256': sha(source / 'Cargo.toml'),
+                          'separate_notice_files': [p.name for p in notices],
+                          'separate_notice_text_missing_from_crate': not bool(notices)})
+    write_json(output / 'NOTICES/rust-dependencies.json', inventory)
+    return inventory
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--native-dir', type=Path, required=True,
+                        help='trusted directory with the recorded 0D/1D binaries and libsvzero_interface.so')
+    parser.add_argument('--source-base-commit', required=True)
+    parser.add_argument('--output', type=Path, required=True, help='new package directory; sibling .tar.gz also created')
+    args = parser.parse_args()
+    if platform.system() != 'Linux' or platform.machine() != 'x86_64':
+        parser.error('this build profile requires Linux x86-64')
+    if not re.fullmatch('[0-9a-f]{40}', args.source_base_commit):
+        parser.error('source base must be a full commit identity')
+    output = args.output.absolute()
+    archive = Path(str(output) + '.tar.gz')
+    if output.exists() or archive.exists():
+        parser.error('package and archive destinations must both be new')
+    if shutil.disk_usage(output.parent).free < 200_000_000:
+        parser.error('at least 200 MB free space required')
+    native = args.native_dir.resolve(strict=True)
+    evidence = json.loads((ROOT / 'docs/evidence/circulation-workbench.json').read_bytes())
+    for name, key in [('svzerodsolver', 'solver_0d_sha256'), ('OneDSolver', 'solver_1d_sha256')]:
+        if sha(native / name) != evidence[key]:
+            parser.error('native binary differs from the observed workbench profile: ' + name)
+    os.umask(0o077)
+    output.mkdir(mode=0o700)
+    with (output / 'rust-build.log').open('x') as log:
+        subprocess.run(['cargo', 'build', '--release', '-p', 'hemo-sim', '-p', 'hemo-viewer',
+                        '--locked', '--offline'], cwd=ROOT, stdout=log,
+                       stderr=subprocess.STDOUT, timeout=600, check=True)
+    for name in ['hemo-sim', 'hemo-viewer']:
+        copy(ROOT / 'target/release' / name, output / 'bin' / name)
+        (output / 'bin' / name).chmod(0o755)
+    for name in ['svzerodsolver', 'OneDSolver', 'libsvzero_interface.so']:
+        copy(native / name, output / 'bin' / name)
+        (output / 'bin' / name).chmod(0o755)
+    copy(ROOT / 'scripts/preview-launcher.sh', output / 'heart')
+    (output / 'heart').chmod(0o755)
+    copy(ROOT / 'LICENSE', output / 'LICENSE')
+    copy(ROOT / 'Cargo.lock', output / 'build-inputs/Cargo.lock')
+    for name in ['circulation-workbench.md', 'dicom-viewer.md', 'active-lv-benchmark.md',
+                 'svmultiphysics-source-build.md', 'gpu-execution.md', 'linux-preview.md']:
+        copy(ROOT / 'docs' / name, output / 'docs' / name)
+    source = ROOT / 'examples/svmultiphysics-active-lv'
+    shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
+    for name in ['svZeroDSolver-BSD-3-Clause.txt', 'LICENSE-svOneDSolver.txt',
+                 'Eigen-MPL-2.0.txt', 'nlohmann-json-MIT.txt']:
+        copy(native / 'licenses' / name, output / 'NOTICES' / name)
+    dependencies = rust_notices(output)
+    readme = (ROOT / 'docs/linux-preview.md').read_text()
+    (output / 'README.txt').write_text(readme)
+    binaries = {name: sha(output / 'bin' / name) for name in
+                ['hemo-sim', 'hemo-viewer', 'svzerodsolver', 'OneDSolver', 'libsvzero_interface.so']}
+    record = {'schema': 'heart-local-linux-preview-v1', 'status': 'assembled_unverified',
+              'application_source_base_commit_asserted': args.source_base_commit,
+              'builder_sha256': sha(Path(__file__)), 'launcher_sha256': sha(output / 'heart'),
+              'cargo_lock_sha256': sha(ROOT / 'Cargo.lock'), 'binaries_sha256': binaries,
+              'host': {'system': platform.system(), 'machine': platform.machine(),
+                       'libc': platform.libc_ver()},
+              'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),
+              'native_sources': {key: evidence[key] for key in ['solver_0d_source', 'solver_1d_source']},
+              'notice_inventory_packages': len(dependencies),
+              'dependencies_without_separate_notice_text_in_crate':
+                  [d['package'] for d in dependencies if d['separate_notice_text_missing_from_crate']],
+              'limits': ['Local research candidate; no public release or complete redistribution audit.',
+                         'Source-base identity is asserted; package hashes do not authenticate the build source.',
+                         'System C/C++ libraries and prlimit remain external dependencies.',
+                         'Native 3D binary/runtime are not included; their dependency terms require separate review.',
+                         'No GPU execution, patient or medical acceptance.']}
+    write_json(output / 'release-manifest.json', record)
+    files = sorted(p for p in output.rglob('*') if p.is_file())
+    (output / 'SHA256SUMS').write_text(''.join(sha(p) + '  ' + str(p.relative_to(output)) + '\n' for p in files))
+    with tarfile.open(archive, 'w:gz') as stream:
+        def normalize(info):
+            info.uid = info.gid = 0
+            info.uname = info.gname = ''
+            info.mtime = 0
+            return info
+        stream.add(output, arcname=output.name, filter=normalize)
+    print(json.dumps({'package': str(output), 'archive': str(archive),
+                      'archive_bytes': archive.stat().st_size, 'archive_sha256': sha(archive),
+                      'status': 'assembled_unverified'}))
+
+
+if __name__ == '__main__':
+    main()
