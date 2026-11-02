@@ -20,7 +20,8 @@ finite-strain force balance, positive deformed Jacobians and exact pressure-inte
 checks, plus 67 artifact downloads after restart. Its material, stress-free reference
 and supports are asserted numerical-control assumptions. Select
 `constitutive_model: "neo_hookean_st91"` and `follower_pressure` in the existing setup
-part; routes and run settings are unchanged. The v24 archive predates this extension.
+part; routes and run settings are unchanged. The [v25 local archive](linux-preview.md)
+includes this extension and passes the packaged CT/API protocol; v24 predates it.
 
 A [public human cine case](sunnybrook-human-anatomy.md) now completes this owned
 API workflow with a supplied expert-contour mask, exact mesh and explicit

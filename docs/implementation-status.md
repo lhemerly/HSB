@@ -28,8 +28,9 @@ after restart, with independently checked pressure binding, force balance and
 positive deformed elements. This accepts a static numerical control under arbitrary
 isotropic material and artificial supports, with the imaged geometry asserted
 stress-free. Patient prestress, fibers, physiological calibration, anatomical
-spatial convergence, dynamics and medical validation remain open. The v24 archive
-predates this source extension.
+spatial convergence, dynamics and medical validation remain open. The [v25 archive](linux-preview.md)
+includes this extension and passes 12 packaged analytical controls and the
+nonlinear CT API/restart protocol; v24 predates it.
 
 The native [pressure-cylinder generator and refinement](native-solid-cylinder.md)
 adds one non-affine static case: original n=2/4/8 stress acceptance fails, while

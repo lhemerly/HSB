@@ -20,12 +20,12 @@ segmentation, owned meshing, explicit model setup and native static trials. The
 SC-N-03 public human cine control completes this API-library workflow and passes
 independent static balance checks, using supplied expert contours and arbitrary
 numerical-test material/support/load assumptions. Its success does not erase the
-earlier SC-N-02 failures. The verified [v24 archive](linux-preview.md) includes the three reconstruction
-profiles and completes the corrected CT static linear control. Current source
-also adds [passive finite-strain mechanics](native-passive-solid.md), with twelve
-analytical controls and a fresh nonlinear CT API trial on 763,223 tetrahedra.
-Independent pressure/equilibrium checks and 67 restart downloads pass. The
-nonlinear extension postdates v24; browser and network acceptance remain open.
+earlier SC-N-02 failures. The verified [v25 archive](linux-preview.md) includes the three reconstruction
+profiles and [passive finite-strain mechanics](native-passive-solid.md), with twelve
+packaged analytical controls and a fresh nonlinear CT API trial on 763,223 tetrahedra.
+Independent pressure/equilibrium checks and 67 restart downloads pass. Native
+model environments, TetGen and the 3D solver remain external. Browser and network
+acceptance remain open.
 
 The delivery priority is the [complete reconstruction API](exam-reconstruction-api.md).
 This repository supplies backend jobs and data contracts; visualization and label

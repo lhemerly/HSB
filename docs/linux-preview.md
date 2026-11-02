@@ -9,7 +9,49 @@ and pinned model weights; the package supplies only the adapters, requirements
 and configuration examples. Python also assembles and audits the development
 artifact.
 
-## Current local archive: v24
+## Current local archive: v25
+
+`heart-linux-x86_64-preview-v25-r2.tar.gz` is 19,468,455 bytes, SHA-256
+`5aa24ef880c242d0c831f91b2af570074864e9a1ca996d4084474dd031a4d2ab`.
+It includes the reconstruction API and explicit
+[passive neo-Hookean/ST91 mechanics](native-passive-solid.md), the CT follower-pressure
+setup, and eight independent auditor/support scripts. Model environments/weights,
+TetGen and svMultiPhysics remain external installations. Development checks require
+NumPy; core model preparation and execution remain Rust plus the native solver.
+
+The application source is commit
+[`946deb3`](https://github.com/lhemerly/heart/commit/946deb3cb85b2205985d8fbfe48b9f8e22f3ac1e),
+with the packaging dependency fix in
+[`64e7f44`](https://github.com/lhemerly/heart/commit/64e7f4417eae3d47ae9fe807ebe717bb9c4e59c6).
+The [build receipt](evidence/linux-preview-v25-build.json) verifies all 4,471
+included source files against their Git tree before/after building and after the
+CT protocol. The same 27 unavailable historical documentation artifacts are
+explicitly omitted; the unrelated local RCR example edit is preserved and excluded.
+
+[Archive verification](evidence/linux-preview-v25-verification.json) passes all
+812 packaged-file identities, relocation to a path with spaces, the three-profile
+API contract, launcher forwarding, imaging, native circulation and all 12 packaged
+nonlinear analytical controls. The first candidate's missing transitive audit
+dependency and the verifier's bytecode-write failure are retained; the corrected
+archive passes exact inventory checks without relaxing them.
+
+The [packaged nonlinear CT protocol](evidence/linux-preview-v25-ct-native-api.json)
+completes through the published-source API router/store with the relocated
+`hemo-sim`: 189,596 vertices, 763,223 tetrahedra and 1,000 Pa follower pressure.
+The CPU native solve takes 157.47 seconds. Independent finite-strain equilibrium
+and exact interface checks pass, as do all 67 artifact downloads (508,517,217
+bytes) after API restart. The test resumes a previously verified CT reconstruction
+and immutable correction; inference is not rerun. It is an API-library test,
+with no listening-server or browser claim.
+
+This static numerical control uses arbitrary material, artificial supports and an
+asserted stress-free reference. Patient calibration, anatomical mesh convergence,
+full dynamics, verified GPU execution and medical validation remain open. The
+archive is local research delivery; public binary publication and broader platform
+compatibility remain unverified. Its immutable README captures the assembly
+source stage; these receipts record completed v25 acceptance.
+
+## Previous local archive: v24
 
 `heart-linux-x86_64-preview-v24.tar.gz` is 19,434,051 bytes, SHA-256
 `821770b9a00b44828a89a687a85ad23bb25d609860645155d794d514798f0a84`.

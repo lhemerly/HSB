@@ -159,7 +159,7 @@ def main():
     for relative, identity in workers.items():
         assert sha(package / relative) == identity
     assert (package / 'examples/native-solid/ct-myocardium-unit-load-setup.json').is_file()
-    environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
+    environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'PYTHONDONTWRITEBYTECODE': '1'}
     if 'HOME' in os.environ:
         environment['HOME'] = os.environ['HOME']
     arguments = check_3d_arguments(package, output, environment)

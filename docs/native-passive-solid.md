@@ -4,7 +4,8 @@ Current source adds an explicit isotropic neo-Hookean/ST91 material to the
 existing native static-solid adapter. It reuses separately installed
 svMultiPhysics. Mesh correspondence, source snapshots, caller review, process
 budgets, cancellation, ownership and artifact downloads keep their existing
-contracts. The v24 archive predates this material extension.
+contracts. The [v25 local research archive](linux-preview.md) includes this extension,
+its complete CT setup and independent verification scripts; v24 predates it.
 
 In the `heart-anatomy-solid-setup-v1` JSON, select:
 
