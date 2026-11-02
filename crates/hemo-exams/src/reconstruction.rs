@@ -45,7 +45,23 @@ const MR_MODEL_FILES: &[(&str, &str)] = &[
         "6f45a2371cb3406e7574085a7c8b54da6fe81748858be620fb1426828f315cdc",
     ),
 ];
-pub const LABELS: &[u32] = &[44, 45, 46, 47, 48];
+const WHOLE_MR_MODEL: &str = "LinFlo-Net 0.6.0 combined4 MR";
+const WHOLE_MR_MODEL_FILES: &[(&str, &str)] = &[
+    (
+        "best_model.pth",
+        "445c4500feb84433c33cbdc84a473297eeb7f343a887233ef63c20643c52b63d",
+    ),
+    (
+        "highres_template.vtp",
+        "ea46da4c431949e0e4df28e9248d9a5a70b6d56d613e1353b7975be4475a7a47",
+    ),
+    (
+        "linflonet-0.6.0-py3-none-any.whl",
+        "52ab98e91f525f85454cbe7309dcb62a31b9738b7b3976a2cb4e2fc3ffc44dc3",
+    ),
+];
+pub const LABELS: &[u32] = &[44, 45, 46, 47, 48, 49, 50];
+const CARDIAC_LABELS: &[u32] = &[44, 45, 46, 47, 48];
 pub fn label_name(label: u32) -> Option<&'static str> {
     Some(match label {
         44 => "heart_myocardium",
@@ -53,6 +69,8 @@ pub fn label_name(label: u32) -> Option<&'static str> {
         46 => "heart_ventricle_left",
         47 => "heart_atrium_right",
         48 => "heart_ventricle_right",
+        49 => "aorta",
+        50 => "pulmonary_artery",
         _ => return None,
     })
 }
@@ -64,6 +82,8 @@ pub fn structure(label: u32) -> Option<anatomy::Structure> {
         46 => LeftVentricleBloodPool,
         47 => RightAtriumBloodPool,
         48 => RightVentricleBloodPool,
+        49 => Aorta,
+        50 => PulmonaryArteryBloodPool,
         _ => return None,
     })
 }
@@ -136,29 +156,38 @@ pub enum Profile {
     #[default]
     CtWholeHeart,
     MrCineVentricles,
+    #[serde(rename = "mr_3d_whole_heart")]
+    Mr3dWholeHeart,
 }
 impl Profile {
     fn modality(self) -> &'static str {
         match self {
             Self::CtWholeHeart => "CT",
-            Self::MrCineVentricles => "MR",
+            Self::MrCineVentricles | Self::Mr3dWholeHeart => "MR",
+        }
+    }
+    fn labels(self) -> &'static [u32] {
+        match self {
+            Self::CtWholeHeart | Self::MrCineVentricles => CARDIAC_LABELS,
+            Self::Mr3dWholeHeart => LABELS,
         }
     }
     fn supports(self, label: u32) -> bool {
         match self {
-            Self::CtWholeHeart => LABELS.contains(&label),
+            Self::CtWholeHeart => CARDIAC_LABELS.contains(&label),
             Self::MrCineVentricles => matches!(label, 44 | 46 | 48),
+            Self::Mr3dWholeHeart => LABELS.contains(&label),
         }
     }
     fn structure(self, label: u32) -> Option<anatomy::Structure> {
-        if self == Self::MrCineVentricles && label == 44 {
+        if matches!(self, Self::MrCineVentricles | Self::Mr3dWholeHeart) && label == 44 {
             Some(anatomy::Structure::LeftVentricleMyocardium)
         } else {
             structure(label)
         }
     }
     fn label_name(self, label: u32) -> Option<&'static str> {
-        if self == Self::MrCineVentricles && label == 44 {
+        if matches!(self, Self::MrCineVentricles | Self::Mr3dWholeHeart) && label == 44 {
             Some("heart_ventricle_left_myocardium")
         } else {
             label_name(label)
@@ -265,6 +294,18 @@ impl Runtime {
         {
             return Err(Error::Invalid(
                 "published MR model identity requires its published weights and profile",
+            ));
+        }
+        if config.model == WHOLE_MR_MODEL
+            && (config.profile != Profile::Mr3dWholeHeart
+                || config.model_files_sha256
+                    != WHOLE_MR_MODEL_FILES
+                        .iter()
+                        .map(|(a, b)| (a.to_string(), b.to_string()))
+                        .collect())
+        {
+            return Err(Error::Invalid(
+                "published whole-heart MR model identity requires its pinned files and profile",
             ));
         }
         let identity = RuntimeIdentity {
@@ -374,6 +415,8 @@ pub struct Reconstruction {
 pub struct Input {
     pub series_id: String,
     #[serde(default)]
+    pub profile: Option<Profile>,
+    #[serde(default)]
     pub mr_short_axis_cine: bool,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
@@ -396,10 +439,10 @@ impl ExamStore {
         if inner
             .reconstruction
             .iter()
-            .any(|r| r.config.profile.modality() == runtime.config.profile.modality())
+            .any(|r| r.config.profile == runtime.config.profile)
         {
             return Err(Error::Invalid(
-                "only one reconstruction runtime per modality is allowed",
+                "only one reconstruction runtime per profile is allowed",
             ));
         }
         inner.reconstruction.push(runtime);
@@ -413,6 +456,16 @@ impl ExamStore {
             .reconstruction
             .iter()
             .any(|r| r.config.profile.modality() == modality)
+    }
+    pub fn reconstruction_profiles(&self) -> Vec<Profile> {
+        [
+            Profile::CtWholeHeart,
+            Profile::MrCineVentricles,
+            Profile::Mr3dWholeHeart,
+        ]
+        .into_iter()
+        .filter(|p| self.0.reconstruction.iter().any(|r| r.config.profile == *p))
+        .collect()
     }
     pub fn reconstruction(&self, exam: Uuid, owner: Uuid, id: Uuid) -> Result<Reconstruction> {
         let mut s = self.0.state.lock().map_err(|_| Error::State)?;
@@ -436,13 +489,32 @@ impl ExamStore {
             .iter()
             .find(|x| x.series_id == input.series_id)
             .ok_or(Error::Invalid("unknown reconstruction series"))?;
-        let runtime = self
+        if input
+            .profile
+            .is_some_and(|p| p.modality() != series.modality)
+        {
+            return Err(Error::Invalid(
+                "reconstruction profile and DICOM modality differ",
+            ));
+        }
+        let candidates = self
             .0
             .reconstruction
             .iter()
-            .find(|r| r.config.profile.modality() == series.modality)
-            .cloned()
-            .ok_or(Error::ReconstructionUnavailable)?;
+            .filter(|r| {
+                r.config.profile.modality() == series.modality
+                    && input.profile.is_none_or(|p| p == r.config.profile)
+            })
+            .collect::<Vec<_>>();
+        let runtime = match candidates.as_slice() {
+            [] => return Err(Error::ReconstructionUnavailable),
+            [runtime] => (*runtime).clone(),
+            _ => {
+                return Err(Error::Invalid(
+                    "select an explicit reconstruction profile when several support this modality",
+                ));
+            }
+        };
         if runtime.config.profile == Profile::MrCineVentricles && !input.mr_short_axis_cine {
             return Err(Error::Invalid(
                 "MR ventricular prediction requires a short-axis cine acquisition attestation",
@@ -451,6 +523,13 @@ impl ExamStore {
         if runtime.config.profile == Profile::CtWholeHeart && input.mr_short_axis_cine {
             return Err(Error::Invalid(
                 "MR acquisition attestation cannot be used for CT",
+            ));
+        }
+        if runtime.config.profile == Profile::Mr3dWholeHeart
+            && (input.profile != Some(Profile::Mr3dWholeHeart) || input.mr_short_axis_cine)
+        {
+            return Err(Error::Invalid(
+                "whole-heart MR requires an explicit mr_3d_whole_heart profile and a 3D whole-heart acquisition, not a cine stack",
             ));
         }
         let id = Uuid::new_v4();
@@ -784,6 +863,7 @@ impl ReconstructionJob {
                 match runtime.config.profile {
                     Profile::CtWholeHeart => "--acknowledge-ct",
                     Profile::MrCineVentricles => "--acknowledge-mr-cine",
+                    Profile::Mr3dWholeHeart => "--acknowledge-mr-3d",
                 },
             ])
             .current_dir(work)
@@ -869,7 +949,7 @@ impl ReconstructionJob {
             .map_err(|_| Failure::InvalidImage)?;
         let expected_modality = match self.reconstruction.runtime.profile {
             Profile::CtWholeHeart => hemo_io::dicom::Modality::Ct,
-            Profile::MrCineVentricles => hemo_io::dicom::Modality::Mr,
+            Profile::MrCineVentricles | Profile::Mr3dWholeHeart => hemo_io::dicom::Modality::Mr,
         };
         if !volume.biped_patient_coordinates() || volume.modality() != expected_modality {
             return Err(Failure::InvalidImage);
@@ -932,6 +1012,12 @@ impl ReconstructionJob {
             {
                 return Err(Failure::InvalidOutput);
             }
+            if runtime.config.profile == Profile::Mr3dWholeHeart
+                && (r["profile"] != "mr_3d_whole_heart"
+                    || r["input_mr_3d_whole_heart_attested_by_caller"] != true)
+            {
+                return Err(Failure::InvalidOutput);
+            }
             write(&root.join("prediction.json"), &receipt).map_err(|_| Failure::StorageFailed)?;
             labels
         };
@@ -947,18 +1033,25 @@ impl ReconstructionJob {
             .map_err(|_| Failure::InvalidOutput)?;
         hemo_viewer::labelmap::alignment(&map, &volume).map_err(|_| Failure::InvalidOutput)?;
         let dims = map.dims;
-        let mut counts = [0usize; 5];
-        let mut boundary = [false; 5];
+        let profile_labels = self.reconstruction.runtime.profile.labels();
+        let mut counts = vec![0usize; profile_labels.len()];
+        let mut boundary = vec![false; profile_labels.len()];
         for i in 0..dims.iter().product() {
             let value = map.value(i);
             if value == 0 {
                 continue;
             }
-            let at = LABELS
+            let at = profile_labels
                 .iter()
                 .position(|&l| i64::from(l) == value)
                 .ok_or(Failure::InvalidOutput)?;
-            if self.labels.is_none() && !self.reconstruction.runtime.profile.supports(LABELS[at]) {
+            if self.labels.is_none()
+                && !self
+                    .reconstruction
+                    .runtime
+                    .profile
+                    .supports(profile_labels[at])
+            {
                 return Err(Failure::InvalidOutput);
             }
             counts[at] += 1;
@@ -977,7 +1070,7 @@ impl ReconstructionJob {
         }
         write(&root.join("labels.nrrd"), &labels).map_err(|_| Failure::StorageFailed)?;
         let mut parts = Vec::new();
-        for (at, &label) in LABELS.iter().enumerate() {
+        for (at, &label) in profile_labels.iter().enumerate() {
             self.check(&root)?;
             let mut part = Part {
                 label,

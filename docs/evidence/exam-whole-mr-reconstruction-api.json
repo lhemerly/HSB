@@ -1,0 +1,261 @@
+{
+  "schema": "heart-public-whole-mr-reconstruction-api-evidence-v1",
+  "scope": "Owned backend router/library integration with original public 3D bSSFP MRI, seven-region prediction, original-grid labels, immutable correction, large-myocardium anatomy selection, restart and private artifacts. No live listener, GPU, simulation or clinical acceptance.",
+  "source_doi": "10.18742/RDM01-55",
+  "source_case": "CoA case-01 bSSFP",
+  "source_license": "CC BY-NC-SA 4.0",
+  "source_dicom_files": 1,
+  "source_spatial_frames": 200,
+  "source_dicom_sha256": "5849c3d9e0b077c027c1d2356a54c020e2c2d03b77b42e19f3b0c37789841ebb",
+  "source_volume_sha256": "08d626e66be61b10b068268ce0fb50760e478f9654b1b52b152fc107df9d4829",
+  "dimensions": [
+    560,
+    560,
+    200
+  ],
+  "profile": "mr_3d_whole_heart",
+  "runtime": {
+    "device": "cpu",
+    "model": "LinFlo-Net 0.6.0 combined4 MR",
+    "model_files_sha256": {
+      "best_model.pth": "445c4500feb84433c33cbdc84a473297eeb7f343a887233ef63c20643c52b63d",
+      "highres_template.vtp": "ea46da4c431949e0e4df28e9248d9a5a70b6d56d613e1353b7975be4475a7a47",
+      "linflonet-0.6.0-py3-none-any.whl": "52ab98e91f525f85454cbe7309dcb62a31b9738b7b3976a2cb4e2fc3ffc44dc3"
+    },
+    "profile": "mr_3d_whole_heart",
+    "python_sha256": "6145fea0259d56765987ab1c5a3bd82de22bacade83d34f356261376c4a5430e",
+    "threads": 4,
+    "worker_sha256": "95ff9eef5caba15b4424dc8ddd2ed1d4bdbfc0437da896a9bc2e5ab2bc195551"
+  },
+  "model_weights_doi": "10.5281/zenodo.20802633",
+  "model_weights_license": "CC-BY-4.0",
+  "vendor_package": "linflonet==0.6.0",
+  "vendor_code_license": "MIT",
+  "archive_md5": "bb8415b180f551e30bcb88b68a40e386",
+  "archive_md5_verified": true,
+  "template": "highres_template.vtp",
+  "working_grid": [
+    128,
+    128,
+    128
+  ],
+  "label_scope": {
+    "44": "LV myocardium",
+    "45": "LA blood pool",
+    "46": "LV blood pool",
+    "47": "RA blood pool",
+    "48": "RV blood pool",
+    "49": "ascending-aortic blood pool; MM-WHS vessel extent",
+    "50": "pulmonary-artery blood pool; MM-WHS vessel extent"
+  },
+  "labels_sha256": "19e846cd484e635695739fa7d4e3d7a170bfa13ce317d61aee2e634b17db63d4",
+  "parts": [
+    {
+      "label": 44,
+      "name": "heart_ventricle_left_myocardium",
+      "proposed_structure": "left_ventricle_myocardium",
+      "selected_voxels": 1092157,
+      "status": "ready",
+      "surface_triangles": 1211048,
+      "surface_vertices": 605508,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 45,
+      "name": "heart_atrium_left",
+      "proposed_structure": "left_atrium_blood_pool",
+      "selected_voxels": 471439,
+      "status": "ready",
+      "surface_triangles": 428968,
+      "surface_vertices": 214454,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 46,
+      "name": "heart_ventricle_left",
+      "proposed_structure": "left_ventricle_blood_pool",
+      "selected_voxels": 569068,
+      "status": "ready",
+      "surface_triangles": 525360,
+      "surface_vertices": 262682,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 47,
+      "name": "heart_atrium_right",
+      "proposed_structure": "right_atrium_blood_pool",
+      "selected_voxels": 645277,
+      "status": "ready",
+      "surface_triangles": 620628,
+      "surface_vertices": 310262,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 48,
+      "name": "heart_ventricle_right",
+      "proposed_structure": "right_ventricle_blood_pool",
+      "selected_voxels": 464591,
+      "status": "ready",
+      "surface_triangles": 698044,
+      "surface_vertices": 349016,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 49,
+      "name": "aorta",
+      "proposed_structure": "aorta",
+      "selected_voxels": 234530,
+      "status": "ready",
+      "surface_triangles": 230984,
+      "surface_vertices": 115600,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 50,
+      "name": "pulmonary_artery",
+      "proposed_structure": "pulmonary_artery_blood_pool",
+      "selected_voxels": 483253,
+      "status": "ready",
+      "surface_triangles": 921264,
+      "surface_vertices": 460284,
+      "touches_image_boundary": false
+    }
+  ],
+  "corrected_labels_sha256": "8befa7ea176e4872f5b728bc5a2f5d49c886371cada7752366325c14a9a4460f",
+  "correction_parts": [
+    {
+      "label": 44,
+      "name": "heart_ventricle_left_myocardium",
+      "proposed_structure": "left_ventricle_myocardium",
+      "selected_voxels": 1092158,
+      "status": "ready",
+      "surface_triangles": 1211052,
+      "surface_vertices": 605510,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 45,
+      "name": "heart_atrium_left",
+      "proposed_structure": "left_atrium_blood_pool",
+      "selected_voxels": 471439,
+      "status": "ready",
+      "surface_triangles": 428968,
+      "surface_vertices": 214454,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 46,
+      "name": "heart_ventricle_left",
+      "proposed_structure": "left_ventricle_blood_pool",
+      "selected_voxels": 569067,
+      "status": "ready",
+      "surface_triangles": 525352,
+      "surface_vertices": 262678,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 47,
+      "name": "heart_atrium_right",
+      "proposed_structure": "right_atrium_blood_pool",
+      "selected_voxels": 645277,
+      "status": "ready",
+      "surface_triangles": 620628,
+      "surface_vertices": 310262,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 48,
+      "name": "heart_ventricle_right",
+      "proposed_structure": "right_ventricle_blood_pool",
+      "selected_voxels": 464591,
+      "status": "ready",
+      "surface_triangles": 698044,
+      "surface_vertices": 349016,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 49,
+      "name": "aorta",
+      "proposed_structure": "aorta",
+      "selected_voxels": 234530,
+      "status": "ready",
+      "surface_triangles": 230984,
+      "surface_vertices": 115600,
+      "touches_image_boundary": false
+    },
+    {
+      "label": 50,
+      "name": "pulmonary_artery",
+      "proposed_structure": "pulmonary_artery_blood_pool",
+      "selected_voxels": 483253,
+      "status": "ready",
+      "surface_triangles": 921264,
+      "surface_vertices": 460284,
+      "touches_image_boundary": false
+    }
+  ],
+  "correction": "One voxel from LV blood pool to LV myocardium to verify lineage; no anatomical improvement claimed.",
+  "original_prediction_unchanged": true,
+  "selected_anatomy_structure": "left_ventricle_myocardium",
+  "selected_anatomy_review": "pending",
+  "downloads": {
+    "all_artifact_hashes_match": true,
+    "bytes": 334636752,
+    "clinical_validation": false,
+    "downloads": 55,
+    "foreign_label_downloads_return_404": true,
+    "restart_preserved_records": true,
+    "review": "pending",
+    "schema": "heart-public-whole-mr-reconstruction-downloads-v1"
+  },
+  "independent_grid_check": {
+    "schema": "heart-linflonet-independent-source-grid-v1",
+    "checks": "Independent physical-point containment in original predicted LPS surfaces using SimpleITK voxel-to-world points, compared with inverse-affine voxel stencil output. No upstream label resampling.",
+    "query_points": 8192,
+    "foreground_queries": 1002,
+    "mismatches": 0,
+    "mismatches_away_from_surface": 0,
+    "all_surfaces_closed": true,
+    "clinical_validation": false
+  },
+  "independent_interchange": {
+    "schema": "heart-whole-mr-interchange-v1",
+    "dimensions": [
+      560,
+      560,
+      200
+    ],
+    "compared_label_voxels": 62720000,
+    "all_label_voxels_match": true,
+    "source_grid_corner_component_error_mm": 0,
+    "vendor_model_coordinates_unchanged": true,
+    "independent_physical_containment_receipt": "independent-source-grid-v1.json",
+    "labels_sha256": "19e846cd484e635695739fa7d4e3d7a170bfa13ce317d61aee2e634b17db63d4",
+    "clinical_validation": false
+  },
+  "fixed_geometry_size_caps_removed_at_user_request": true,
+  "retained_checks": [
+    "checked arithmetic and representable indices",
+    "source-grid alignment",
+    "finite coordinates and valid triangles",
+    "closed surfaces"
+  ],
+  "initial_vendor_export_dimensions": [
+    560,
+    537,
+    206
+  ],
+  "vendor_export_rejected_as_source_grid_mismatch": true,
+  "export_fix": "Vendor model and predicted coordinates retained; seven regions stencilled directly on original voxel centres through inverse LPS affine. No label resampling.",
+  "previous_surface_rejections": "Original 2M crop/500K vertex limits rejected five parts. Raising crop limit alone left LV myocardium rejected. Original trials retained; fixed geometry caps removed before acceptance.",
+  "anatomical_accuracy_estimate": null,
+  "anatomical_review_required": true,
+  "clinical_validation": false,
+  "remaining": [
+    "Independent whole-heart anatomical reference validation",
+    "Broader acquisition and disease coverage",
+    "Additional structures such as valves and fibers",
+    "Simulation-ready volume meshing and physiological setup",
+    "GPU execution and live-listener acceptance"
+  ]
+}

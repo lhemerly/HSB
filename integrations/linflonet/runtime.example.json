@@ -1,0 +1,14 @@
+{
+  "python": "/private/whole-heart-venv/bin/python",
+  "worker": "/path/to/heart/integrations/linflonet/predict_heart.py",
+  "weights": "/private/preinstalled-whole-heart-models",
+  "device": "cpu",
+  "threads": 4,
+  "profile": "mr_3d_whole_heart",
+  "model": "LinFlo-Net 0.6.0 combined4 MR",
+  "model_files_sha256": {
+    "best_model.pth": "445c4500feb84433c33cbdc84a473297eeb7f343a887233ef63c20643c52b63d",
+    "highres_template.vtp": "ea46da4c431949e0e4df28e9248d9a5a70b6d56d613e1353b7975be4475a7a47",
+    "linflonet-0.6.0-py3-none-any.whl": "52ab98e91f525f85454cbe7309dcb62a31b9738b7b3976a2cb4e2fc3ffc44dc3"
+  }
+}

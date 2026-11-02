@@ -14,6 +14,7 @@ pub enum Structure {
     LeftAtriumBloodPool,
     RightAtriumBloodPool,
     Aorta,
+    PulmonaryArteryBloodPool,
     Other,
 }
 #[derive(Clone)]
@@ -495,7 +496,7 @@ impl AnatomyJob {
         )
         .map_err(|_| Error::Invalid("unsupported labelmap"))?;
         let imported = hemo_viewer::labelmap::import_volume(&volume, &map, anatomy.label)
-            .map_err(|_| Error::Invalid("labelmap does not produce an aligned bounded surface"))?;
+            .map_err(|_| Error::Invalid("labelmap does not produce an aligned valid surface"))?;
         if self.cancelled.load(Ordering::Acquire) {
             return Err(Error::Busy);
         }

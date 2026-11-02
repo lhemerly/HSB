@@ -57,6 +57,21 @@ fn api_with_all_runtimes(
     meshing: Option<hemo_exams::meshing::MeshingRuntime>,
     reconstruction: Option<hemo_exams::reconstruction::Runtime>,
 ) -> Api {
+    api_with_profile_catalog(
+        directory,
+        enabled,
+        native,
+        meshing,
+        reconstruction.into_iter().collect(),
+    )
+}
+fn api_with_profile_catalog(
+    directory: &std::path::Path,
+    enabled: bool,
+    native: Option<hemo_exams::solid::NativeRuntime>,
+    meshing: Option<hemo_exams::meshing::MeshingRuntime>,
+    reconstructions: Vec<hemo_exams::reconstruction::Runtime>,
+) -> Api {
     let api = Api::new(
         Arc::new(FileDataset::open(directory.join("dataset")).unwrap()),
         Arc::new(FileOutbox::open(directory.join("outbox")).unwrap()),
@@ -90,11 +105,10 @@ fn api_with_all_runtimes(
         } else {
             store
         };
-        let store = if let Some(runtime) = reconstruction {
-            store.with_reconstruction_runtime(runtime).unwrap()
-        } else {
-            store
-        };
+        let mut store = store;
+        for runtime in reconstructions {
+            store = store.with_reconstruction_runtime(runtime).unwrap();
+        }
         api.with_exam_store(Arc::new(store)).unwrap()
     } else {
         api

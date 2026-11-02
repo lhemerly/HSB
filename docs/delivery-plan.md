@@ -5,7 +5,7 @@ Assessment as of November 2, 2026. The full medical heart-simulation suite is un
 | Area | Can be delivered now | Remaining acceptance work |
 | --- | --- | --- |
 | Circulation | Native svZeroDSolver 0D and svOneDSolver 1D runners; one-command synthetic experiments; parameter comparisons; bounded fitting; cycle/balance reports; offline plots; retained provenance. | Visual verification, supported binaries, verified units/model parameters, broader solver convergence and independent measurement comparisons. The 0D and 1D examples are separate. |
-| Imaging | Rust DICOM loader, slice/3D intensity preview, NRRD export and aligned labelmap import. Real CT decoding, supplied expert human cine segmentation and native research controls have focused checks. The backend reconstruction API adds pretrained CT and short-axis cine MR labels, region surfaces and immutable externally corrected revisions. | Broader scan compatibility, direct imaging-tool/browser interoperability and expert anatomical review; no complete patient workflow. |
+| Imaging | Rust DICOM loader, slice/3D intensity preview, NRRD export and aligned labelmap import. Real CT decoding, supplied expert human cine segmentation and native research controls have focused checks. The backend reconstruction API adds pretrained CT, short-axis cine MR and 3D whole-heart MR labels, region surfaces and immutable externally corrected revisions. | Broader scan compatibility, direct imaging-tool/browser interoperability and expert anatomical review; no complete patient workflow. |
 | Volume preparation | Owned Rust API/workbench meshing through separately installed TetGen. The supplied human SC-N-03 segmentation produces a 33,349-vertex/117,008-tetrahedron mesh and completes a limited native static control. | Broader automatic-segmentation validation, independent anatomical review, justified materials/support/loads and predictive validation. The earlier larger SC-N-02 MRI mechanics failures remain retained. |
 | 3D blood flow and mechanics | A [source-matched native svMultiPhysics build and Rust runner](svmultiphysics-source-build.md) passes the five-step FSI pipe regression. The [native static solid feature](native-solid.md) accepts explicit tetrahedral meshes, SI elastic properties, fixed faces and normal loads, with an offline deformation view. Five affine traction controls and a finer pressure-cylinder study pass scoped checks. A [fixed passive NeoHookean LV startup](svmultiphysics-lv.md) passes all eight upstream field/time gates and has an offline five-frame view. [One-second inflation experiments](lv-inflation.md) add pressure/stiffness controls and twenty-frame reports, while both temporal studies remain failed. A [native coupled LV startup](lv-coupling.md) also exchanges flow/pressure with svZeroDSolver. [Finite-pressure filling](lv-filling.md) runs one-second experiments and passes scoped interface/volume checks; velocity temporal reduction remains unaccepted. The [active-LV command](active-lv-benchmark.md) runs a full one-second prescribed-tension/pressure case with anisotropic tissue, fibers and Robin support; its independent displacement comparison fails. | Visual review, accepted temporal/spatial refinement and anisotropic/active tissue, anatomical boundary preparation, full cardiac cycles and a matched Heart comparison. Earlier image-based and custom FSI failures remain failed. |
 | Electrical activation | A Rust [native activation experiment](activation-slab.md) with three mature active-stress models, 1–20 ms duration controls and voltage/calcium/tension/deformation reports with explicit failed stopping status. A [native assessment](native-electromechanics-assessment.md) reproduces thirteen startup fields and independently checks Regazzoni local tension. Synthetic Rust experiments, an isolated-cell comparison and a prepared CEPS package also exist. | Accepted native structural stopping and contraction transients; actual external CEPS tissue execution, spatial/temporal comparison, anatomical conductivities/fibers and electromechanical feedback. |
@@ -28,7 +28,7 @@ This repository supplies backend jobs and data contracts; visualization and labe
 editing are a separate project. Prediction, corrected immutable revisions and
 pending-review anatomy selection are implemented. Verification covers the
 synthetic lifecycle and a published-model public CT control. Broader CT coverage,
-Full-heart MRI coverage, broader independent anatomical accuracy and solver-ready volume meshing of
+Broader independent anatomical accuracy and additional anatomical classes and solver-ready volume meshing of
 the new CT surfaces remain open. Patient physiology, full beating-heart
 interaction, GPU acceptance and intended-use medical validation remain
 requirements of the full project.
@@ -119,3 +119,11 @@ No product decision is needed to continue. Native source-matched FSI reproductio
   acquisition attestation, LV myocardial semantics and unsupported-region status.
   The public SC-N-03 router control passes prediction/correction/anatomy, restart
   and all 31 artifact downloads. MRI atria and clinical validation remain open.
+
+- [x] Add the 3D whole-heart MRI profile with atrial and proximal great-vessel
+  labels from a published LinFlo-Net checkpoint. Fix oblique export by directly
+  rasterizing model surfaces on the original grid. The CoA case-01 API control
+  passes all seven regions, correction, large-myocardium anatomy selection,
+  restart and 55 artifact downloads. Independent anatomical accuracy remains open.
+- [x] Remove fixed reconstruction geometry size caps at the user's request;
+  retain arithmetic/index, alignment and geometric-validity checks.

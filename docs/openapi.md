@@ -39,7 +39,7 @@ The [MCP integration pass](evidence/mcp-checks.json) subsequently moved common s
 
 The active-checkpoint implementation adds required nullable checkpoint status and its sequence/case receipt to `SessionInfo`, and discloses recovery of the last saved snapshot in the policy. The [checkpoint check record](evidence/checkpoint-checks.json) pins the updated generated contract and actual response validation, including HTTP 503 `retention_pending` followed by inspection and repair. The [updated release HTTP workflow](evidence/api-workflow-checkpoints.json) verifies equality with the current exported contract; the older byte counts above apply only to their frozen artifacts.
 
-The host contract advertises CT and short-axis cine MR reconstruction separately.
+The host contract advertises CT, short-axis cine MR and 3D whole-heart MR reconstruction separately, with an explicit available-profile catalog.
 The [reconstruction API](exam-reconstruction-api.md) documents model coverage,
 MRI acquisition attestation, profile-dependent class-44 meaning, corrections and
 pending-review semantics. The default checked-in contract has both external

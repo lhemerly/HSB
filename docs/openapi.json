@@ -377,6 +377,7 @@
           "left_atrium_blood_pool",
           "right_atrium_blood_pool",
           "aorta",
+          "pulmonary_artery_blood_pool",
           "other"
         ],
         "type": "string"
@@ -2449,6 +2450,17 @@
             "default": false,
             "type": "boolean"
           },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamReconstructionProfile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "series_id": {
             "type": "string"
           }
@@ -2525,7 +2537,8 @@
         "description": "Nominal model coverage; it does not establish acquisition suitability.",
         "enum": [
           "ct_whole_heart",
-          "mr_cine_ventricles"
+          "mr_cine_ventricles",
+          "mr_3d_whole_heart"
         ],
         "type": "string"
       },
@@ -6236,6 +6249,7 @@
                     "exams": {
                       "automatic_ct_reconstruction": false,
                       "automatic_mr_cine_reconstruction": false,
+                      "automatic_mr_whole_heart_reconstruction": false,
                       "caller_anatomy_review": true,
                       "enabled": false,
                       "formats": [
@@ -6248,7 +6262,8 @@
                       "patient_simulation": false,
                       "preview": true,
                       "reconstruction_anatomy_selection": false,
-                      "reconstruction_corrections": false
+                      "reconstruction_corrections": false,
+                      "reconstruction_profiles": []
                     },
                     "geometry_fields": [],
                     "interventions": [
@@ -17097,7 +17112,7 @@
     },
     "/v1/exams/{id}/reconstructions": {
       "post": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "createExamReconstruction",
         "parameters": [
           {
@@ -17681,7 +17696,7 @@
     },
     "/v1/exams/{id}/reconstructions/{reconstruction_id}": {
       "delete": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "deleteExamReconstruction",
         "parameters": [
           {
@@ -18248,7 +18263,7 @@
         "summary": "Delete a reconstruction after its child corrections"
       },
       "get": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "getExamReconstruction",
         "parameters": [
           {
@@ -18817,7 +18832,7 @@
     },
     "/v1/exams/{id}/reconstructions/{reconstruction_id}/anatomy": {
       "post": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "selectReconstructionAnatomy",
         "parameters": [
           {
@@ -19406,7 +19421,7 @@
     },
     "/v1/exams/{id}/reconstructions/{reconstruction_id}/artifacts/{artifact}": {
       "get": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "getExamReconstructionArtifact",
         "parameters": [
           {
@@ -19455,7 +19470,13 @@
                 "label-47-anatomy.json",
                 "label-48-mask.nrrd",
                 "label-48-surface.vtp",
-                "label-48-anatomy.json"
+                "label-48-anatomy.json",
+                "label-49-mask.nrrd",
+                "label-49-surface.vtp",
+                "label-49-anatomy.json",
+                "label-50-mask.nrrd",
+                "label-50-surface.vtp",
+                "label-50-anatomy.json"
               ],
               "type": "string"
             }
@@ -20017,7 +20038,7 @@
     },
     "/v1/exams/{id}/reconstructions/{reconstruction_id}/corrections": {
       "post": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "correctExamReconstruction",
         "parameters": [
           {
@@ -20081,7 +20102,7 @@
               }
             }
           },
-          "description": "Exactly one options JSON and labelmap binary. Encoded body <= 500000000 bytes; options <= 65536 bytes. Authentication/ownership/policy precede body polling. The parent_labels_sha256 must match the selected immutable parent. Correction files use scalar, integer, source-grid NRRD with only 0 or44..48 labels. Invalid grids/labels fail the asynchronous revision without changing its parent.",
+          "description": "Exactly one options JSON and labelmap binary. Encoded body <= 500000000 bytes; options <= 65536 bytes. Authentication/ownership/policy precede body polling. The parent_labels_sha256 must match the selected immutable parent. Correction files use scalar, integer, source-grid NRRD with only background 0 or44..48 labels for the CT/cine profiles, or44..50 for the 3D whole-heart MR profile. Invalid grids/labels fail the asynchronous revision without changing its parent.",
           "required": true
         },
         "responses": {
@@ -20634,7 +20655,7 @@
     },
     "/v1/exams/{id}/reconstructions/{reconstruction_id}/job": {
       "delete": {
-        "description": "Backend-only private research reconstruction. CT and short-axis cine MR predictions use separately installed, trusted modality-specific workers. MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools; atria are not predicted. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
+        "description": "Backend-only private research reconstruction. CT, short-axis cine MR and 3D whole-heart MR predictions use separately installed trusted workers. Select a profile from capabilities.reconstruction_profiles when several support the modality. Cine MR requires mr_short_axis_cine=true and predicts LV myocardium and LV/RV blood pools. Whole-heart MR requires explicit profile=mr_3d_whole_heart with a 3D whole-heart acquisition and mr_short_axis_cine=false; it adds atria, aorta and pulmonary artery. This template-based model does not independently verify heart presence or anatomical accuracy. Coverage is recorded in runtime.profile, and MR label44 denotes LV myocardium. Ready means artifacts are prepared, not anatomically or medically validated. Each region reports ready/absent/surface_rejected/not_predicted and boundary contact. Corrections retain their immutable parent and original prediction; branch revisions are permitted. Exact source-grid dimensions/affine are required and no correction resampling is performed. All reconstructed or corrected anatomy requires new caller review before meshing. At most eight reconstruction revisions per exam. Missing/foreign assets return404. Cancel and wait before deletion; delete child corrections before parents, or delete the entire exam. Reconcile the exam's reconstruction list after a lost POST response. Source images and artifacts never enter the public dataset automatically.",
         "operationId": "cancelExamReconstruction",
         "parameters": [
           {

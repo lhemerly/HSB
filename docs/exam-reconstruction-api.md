@@ -11,16 +11,28 @@ fold 0, using the vendor's preprocessing and nnUNet implementation. It proposes
 five classes: 44 myocardium, 45 left atrium, 46 left ventricle, 47 right atrium and
 48 right ventricle. The four chamber classes are blood pools. Class 44 is the
 model's general myocardial class, not independently identified LV/RV tissue.
-The optional MRI baseline is the published nnU-Net ACDC **2D fold 0** model,
+The short-axis cine MRI baseline is the published nnU-Net ACDC **2D fold 0** model,
 using the installed nnunet-customized 1.2 inference implementation and vendor
 plans/postprocessing. It predicts **44 LV myocardium, 46 LV blood pool and 48 RV
 blood pool** from a **short-axis cine MR phase**. Atria are outside its coverage.
 The class-44 meaning therefore depends on `runtime.profile`:
-`ct_whole_heart` or `mr_cine_ventricles`. The MRI weights carry
+`ct_whole_heart`, `mr_cine_ventricles` or `mr_3d_whole_heart`. The cine MRI weights carry
 [CC BY-NC 4.0 terms](https://zenodo.org/records/4003545); they are not bundled or
 licensed for commercial use by HEART. This baseline uses one 2D fold, rather
 than the published multi-network ensemble. Neither model establishes medical
 suitability or a claim to the latest state of the art.
+
+The optional **3D whole-heart MRI** profile uses published LinFlo-Net 0.6.0
+combined-4 weights and the matching seven-region template. It proposes the four
+blood-pool chambers, LV myocardium, ascending-aortic blood pool and pulmonary
+artery: labels 44–50. The vessel coverage follows the
+[MM-WHS proximal-trunk definitions](https://zmiclab.github.io/zxh/0/mmwhs/data.html).
+It requires a 3D whole-heart MR acquisition, such as bSSFP, rather than a stack
+of short-axis cine slices. The [weights](https://zenodo.org/records/20802633)
+are CC BY 4.0 and the [vendor package](https://pypi.org/project/linflonet/0.6.0/)
+is MIT licensed. Neither MRI profile supplies valve leaflets, fibers, scar,
+material properties or an unloaded reference configuration. A template-shaped
+prediction does not independently establish heart presence or correct anatomy.
 
 ## Routes
 
@@ -30,7 +42,7 @@ reconcile a lost POST response before retrying.
 
 | Method | Path under `/v1/exams/{id}` | Purpose |
 | --- | --- | --- |
-| POST | `/reconstructions` | Start a modality-specific prediction; CT `{"series_id":"..."}`, MR `{"series_id":"...","mr_short_axis_cine":true}`. |
+| POST | `/reconstructions` | Start a prediction with the selected series and optional/required profile; examples below. |
 | GET | `/reconstructions/{reconstruction_id}` | Read status, provenance, region outcomes and artifact hashes. |
 | DELETE | `/reconstructions/{reconstruction_id}/job` | Cancel that exact job. |
 | DELETE | `/reconstructions/{reconstruction_id}` | Delete a terminal revision after its child corrections. |
@@ -40,11 +52,24 @@ reconcile a lost POST response before retrying.
 
 Creation, correction and anatomy selection require the current
 `X-Hemo-Exam-Policy-Ack: private-exams-v5` before the request body is read.
-MR requests require an explicit `mr_short_axis_cine: true` acquisition
-attestation. DICOM modality alone cannot establish that an MR sequence matches
-the pretrained model's acquisition assumptions. The flag is retained with each
-revision. CT requests omit it or use false. A missing runtime for the selected
-modality returns 503; the API never sends MR images to the CT model.
+Select an available profile from `/v1/capabilities` →
+`exams.reconstruction_profiles`:
+
+```json
+{"series_id":"...","profile":"ct_whole_heart"}
+{"series_id":"...","profile":"mr_cine_ventricles","mr_short_axis_cine":true}
+{"series_id":"...","profile":"mr_3d_whole_heart"}
+```
+
+Cine MRI requires the explicit short-axis cine attestation. Whole-heart MRI
+requires explicit `profile: mr_3d_whole_heart` and `mr_short_axis_cine` omitted
+or false, attesting that the caller selected a suitable 3D whole-heart
+acquisition. DICOM modality alone does not establish acquisition suitability.
+The selected profile is retained in `runtime.profile` on every revision.
+Existing CT and cine MRI clients may omit `profile` when exactly one installed
+worker matches the modality; cine still requires its attestation. If multiple
+profiles match, clients must choose one explicitly. An unavailable worker
+returns 503 and a mismatched profile/modality returns 422.
 
 Prediction and correction return 202 with `Location`; poll that resource until
 `ready`, `failed` or `cancelled`. `cancel_requested` is intermediate. Only one
@@ -67,7 +92,7 @@ regions absent; it cannot be selected as usable anatomy.
 Available artifacts are `labels.nrrd`, `source.json`, `prediction.json`,
 `model.log`, `reconstruction.json`, and, for each admitted label,
 `label-44-mask.nrrd`, `label-44-surface.vtp`, `label-44-anatomy.json` (similarly
-45–48). Labels retain the complete source grid. VTP coordinates are DICOM BIPED
+45–50 where supported). Labels retain the complete source grid. VTP coordinates are DICOM BIPED
 LPS **metres**; NRRD coordinates are LPS millimetres. Geometry checks do not
 independently establish image identity, registration or anatomical meaning.
 Failed/cancelled jobs expose available source/model diagnostics, never ready
@@ -92,7 +117,8 @@ The separate editor downloads `labels.nrrd` and uses the exam's existing
 ```
 
 The correction must be a supported scalar integer NRRD on the complete original
-image grid, containing only background 0 and labels 44–48. Physical alignment
+image grid, containing only background 0 and labels 44–48 for CT/cine MRI, or
+44–50 for 3D whole-heart MRI. Physical alignment
 uses the same eight-corner checks as anatomy import; no registration, resampling,
 automatic trimming or silent mesh repair occurs. Invalid files fail the new
 revision while preserving the parent. `parent_labels_sha256` must match the exact
@@ -162,14 +188,23 @@ values in the example before loading legacy checkpoint metadata. Our recorded
 transfer fetched only selected ZIP byte ranges, verified member CRCs and pinned
 those member SHA-256 values; it did not verify the whole-archive MD5.
 
-Both modality runtimes can be installed on one host. One worker per modality is
+All three profiles can be installed on one host. One worker per profile is
 allowed; duplicate registration fails rather than silently replacing a runtime.
 Existing CT configurations and persisted records default to `ct_whole_heart`.
 The API advertises `automatic_ct_reconstruction` and
-`automatic_mr_cine_reconstruction` independently in `/v1/capabilities` and its
+`automatic_mr_cine_reconstruction` and
+`automatic_mr_whole_heart_reconstruction` independently in `/v1/capabilities` and its
 host-specific OpenAPI contract. Corrections and downloads do not require model
 weights after prediction. GPU requests remain strict and GPU execution is still
 unverified in this environment.
+
+To enable 3D whole-heart MRI, follow the [LinFlo-Net setup](../integrations/linflonet/README.md)
+and [runtime example](../integrations/linflonet/runtime.example.json), then set
+`HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG`. The adapter retains the vendor
+model, normalization and predicted coordinates, and rasterizes its surfaces
+directly onto original voxel centres. This fixes the tested vendor export's
+changed dimensions for an oblique MRI. No labels are silently resampled, and
+the exact seven-region template, checkpoint and vendor wheel are pinned.
 
 The host also supports an explicitly named external worker profile with
 `model` and `model_files_sha256` configuration fields. Relative manifest entries
@@ -205,7 +240,7 @@ anatomy in inspected slices and yields no cardiac labels. Its decoding checks
 remain useful, and its original receipts are retained, but it is not a cardiac
 reconstruction control.
 
-Broader CT coverage, MRI models, independent anatomical accuracy and intended-use
+Broader CT/MRI coverage, independent anatomical accuracy and intended-use
 medical validation remain open. Surface reconstruction does not establish a
 solver-ready tetrahedral mesh: the current CT myocardium exceeds the existing
 volume profile's 100,000-vertex limit, and TetGen's LV boundary subdivision fails
@@ -231,7 +266,7 @@ measured **0.9473 Dice for LV blood pool** and **0.8085 for LV myocardium**.
 Unannotated planes were excluded, and no RV or atrial reference was available.
 This is one-case reference agreement without tuning, not a general anatomical
 accuracy or medical qualification claim. Independent clinician review, broader
-acquisition coverage, whole-heart MRI classes, simulation-ready volume meshing
+acquisition coverage, additional anatomical classes, simulation-ready volume meshing
 and patient-specific physiological validation remain open.
 
 ## Geometry size caps
@@ -243,3 +278,23 @@ limits are removed, along with the geometry layer's additional hard size ceiling
 Arithmetic overflow, representable mesh indices, finite coordinates, source-grid
 alignment, valid triangles and closed-surface checks still apply. Upload,
 retention, model-worker and job-admission settings are separate host controls.
+
+## Public 3D whole-heart MRI acceptance
+
+The [whole-heart MRI receipt](evidence/exam-whole-mr-reconstruction-api.json)
+records the owned router/library journey on the original public CoA case-01
+bSSFP DICOM object: 200 spatial frames, 560 × 560 × 200 source voxels. All seven
+regions produce closed surfaces after removing the fixed geometry caps. The
+myocardium has 605,508 surface vertices. A deliberate one-voxel correction
+preserves its parent, and selecting the corrected LV myocardium creates
+pending-review anatomy. All 55 retained artifacts match their sizes/hashes
+after reopening storage, and foreign label downloads return 404.
+
+All 62,720,000 adapted label voxels match the independently retained rasterization
+control. Independently queried containment at 8,192 physical source-grid points
+has zero disagreements with the predicted surfaces. The model's coordinates
+are unchanged. These checks establish the tested coordinate and integration
+behavior; there is no expert whole-heart reference accuracy estimate for this
+case. The earlier cine MRI Dice measurements apply to that separate model and
+case, not to this whole-heart model. Raw images, labels and patient-space
+coordinates remain private. The v23 archive remains unchanged.

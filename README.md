@@ -37,7 +37,7 @@ result hashes and restart recovery. It does not establish a patient prediction.
 | Journey step | Current status |
 | --- | --- |
 | Upload CT/MRI | The private API supports upload, owned series selection and volume export. Public data passes router/library checks; visualization is supplied by the separate client project. |
-| See heart anatomy | The [reconstruction API](docs/exam-reconstruction-api.md) provides automatic CT and short-axis cine MRI prediction, per-region masks/VTP surfaces, immutable user corrections and selection into pending-review anatomy. The MRI model covers ventricles and LV myocardium; atria and broader independent accuracy remain open. |
+| See heart anatomy | The [reconstruction API](docs/exam-reconstruction-api.md) provides automatic CT, short-axis cine MRI and seven-region 3D whole-heart MRI prediction, per-region masks/VTP surfaces, immutable user corrections and selection into pending-review anatomy. Cine MRI covers ventricles and LV myocardium; the separate 3D whole-heart MRI model adds atria and proximal great vessels. Broader independent anatomical accuracy remains open. |
 | Prepare a model | [Owned meshing jobs](docs/exam-meshing-api.md) and the Rust CLI run separately installed TetGen and check exact surface/volume correspondence. The API can consume a generated mesh directly. Explicit material/support/load assumptions and independent anatomical review remain necessary. |
 | Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
 | Inspect simulation results | The API serves owned trial status and report/JSON/VTU downloads. The separate visualizer consumes these outputs. Physiological heart simulation remains pending. |
@@ -54,15 +54,25 @@ completes upload, phase selection, three-region prediction, immutable correction
 pending-review anatomy and all 31 artifact downloads after restart. On ten
 expert-annotated slices of this single case, LV blood-pool Dice is 94.7% and LV
 myocardium Dice is 80.9%; these are preliminary reference measurements, not
-clinical accuracy. MRI uses separately installed nnU-Net ACDC weights with
-noncommercial terms. It does not predict atria.
+clinical accuracy. Cine MRI uses separately installed nnU-Net ACDC weights with
+noncommercial terms. The separate 3D whole-heart MRI profile uses LinFlo-Net and
+adds atrial and proximal great-vessel labels; it has no independent anatomical
+accuracy estimate yet.
 
 - [x] Automatic CT five-region reconstruction API.
 - [x] Automatic short-axis cine MR ventricular reconstruction API.
 - [x] Full-grid labels, per-region surfaces, immutable correction lineage and restart recovery.
 - [x] Remove fixed size caps from reconstruction geometry extraction and surface export; retain alignment and surface validity checks.
-- [ ] Full-heart MRI coverage and broader independently reviewed anatomical validation.
+- [x] Seven-region 3D whole-heart MRI API, including atria and proximal great vessels.
+- [ ] Broader independently reviewed anatomical validation and additional structures such as valve leaflets.
 - [ ] Reliable simulation-ready volume meshes for automatic predictions.
+
+The [3D whole-heart MRI control](docs/evidence/exam-whole-mr-reconstruction-api.json)
+now passes the owned upload-to-reconstruction workflow with all seven regions,
+immutable correction and selection of the 605,508-vertex myocardium into
+pending-review anatomy. All 55 artifact downloads pass after restart. This
+verifies reconstruction integration and coordinates; whole-heart anatomical
+accuracy and patient simulation remain unvalidated.
 
 ## What can be used now
 

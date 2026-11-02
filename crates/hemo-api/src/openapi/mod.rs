@@ -173,17 +173,26 @@ pub fn document_with_reconstruction_profiles(
     reconstruction: bool,
     mr_reconstruction: bool,
 ) -> Value {
+    use hemo_exams::reconstruction::Profile;
+    let profiles = [
+        (reconstruction, Profile::CtWholeHeart),
+        (mr_reconstruction, Profile::MrCineVentricles),
+    ]
+    .into_iter()
+    .filter_map(|(on, p)| on.then_some(p))
+    .collect::<Vec<_>>();
+    document_with_reconstruction_catalog(options, enabled, native, meshing, &profiles)
+}
+pub fn document_with_reconstruction_catalog(
+    options: ApiOptions,
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+    profiles: &[hemo_exams::reconstruction::Profile],
+) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(
-            endpoint,
-            options,
-            enabled,
-            native,
-            meshing,
-            reconstruction,
-            mr_reconstruction,
-        );
+        let operation = operation(endpoint, options, enabled, native, meshing, profiles);
         paths
             .entry(endpoint.path().replace("{*artifact}", "{artifact}"))
             .or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] = operation;
@@ -225,8 +234,7 @@ fn operation(
     exams_enabled: bool,
     native: bool,
     meshing: bool,
-    reconstruction: bool,
-    mr_reconstruction: bool,
+    profiles: &[hemo_exams::reconstruction::Profile],
 ) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
         Endpoint::ReconstructionCreate
@@ -561,7 +569,7 @@ fn operation(
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities_with_reconstruction(exams_enabled, native, meshing, reconstruction, mr_reconstruction)}),
+            json!({"const":crate::routes::capabilities_with_reconstruction(exams_enabled, native, meshing, profiles)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",

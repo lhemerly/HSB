@@ -744,3 +744,252 @@ async fn public_mr_pretrained_prediction_correction_anatomy_and_restart_api() {
     )
     .unwrap();
 }
+
+#[tokio::test]
+async fn whole_heart_mr_profile_selection_and_seven_region_contract() {
+    use hemo_exams::reconstruction::Profile;
+    let root = tempfile::tempdir().unwrap();
+    let cine =
+        fixture::runtime_profile(&root.path().join("cine"), "good", Profile::MrCineVentricles);
+    let whole =
+        fixture::runtime_profile(&root.path().join("whole"), "good", Profile::Mr3dWholeHeart);
+    let api = api_with_profile_catalog(root.path(), true, None, None, vec![cine, whole]);
+    let response = api
+        .router()
+        .oneshot(request("GET", "/v1/capabilities", None, Body::empty()))
+        .await
+        .unwrap();
+    let caps: Value =
+        serde_json::from_slice(&to_bytes(response.into_body(), 1_000_000).await.unwrap()).unwrap();
+    assert_eq!(
+        caps["exams"]["reconstruction_profiles"],
+        json!(["mr_cine_ventricles", "mr_3d_whole_heart"])
+    );
+    assert_eq!(
+        caps["exams"]["automatic_mr_whole_heart_reconstruction"],
+        true
+    );
+    let spec = decoded(
+        api.router(),
+        request("GET", "/v1/openapi.json", None, Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(
+        spec["paths"]["/v1/capabilities"]["get"]["responses"]["200"]["content"]["application/json"]
+            ["schema"]["const"],
+        caps
+    );
+    let e = decoded(
+        api.router(),
+        upload(&fixture::mr_images()),
+        StatusCode::CREATED,
+    )
+    .await;
+    let id = e["exam_id"].as_str().unwrap();
+    let base = format!("/v1/exams/{id}/reconstructions");
+    let series = &e["series"][0]["series_id"];
+    decoded(
+        api.router(),
+        post(&base, json!({"series_id":series,"mr_short_axis_cine":true})),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    decoded(
+        api.router(),
+        post(
+            &base,
+            json!({"series_id":series,"profile":"ct_whole_heart"}),
+        ),
+        StatusCode::UNPROCESSABLE_ENTITY,
+    )
+    .await;
+    let r = decoded(
+        api.router(),
+        post(
+            &base,
+            json!({"series_id":series,"profile":"mr_3d_whole_heart"}),
+        ),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let path = format!("{base}/{}", r["reconstruction_id"].as_str().unwrap());
+    let r = ready(&api, &path, 30).await;
+    assert_eq!(r["parts"].as_array().unwrap().len(), 7);
+    assert!(
+        r["parts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|p| p["status"] == "ready")
+    );
+    assert_eq!(
+        r["parts"][6]["proposed_structure"],
+        "pulmonary_artery_blood_pool"
+    );
+    let surface = artifact(&api, &format!("{path}/artifacts/label-50-surface.vtp")).await;
+    assert!(!surface.is_empty());
+    decoded(
+        api.router(),
+        post(&format!("{path}/anatomy"), json!({"label":50})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+}
+
+#[tokio::test]
+#[ignore = "requires pinned LinFlo-Net runtime and original public CoA case-01 MRI"]
+async fn public_whole_heart_mr_prediction_correction_and_anatomy_api() {
+    let runtime = hemo_exams::reconstruction::Runtime::load(
+        std::env::var_os("HEART_WHOLE_MR_RUNTIME_CONFIG")
+            .expect("set HEART_WHOLE_MR_RUNTIME_CONFIG"),
+    )
+    .unwrap();
+    let input = std::env::var_os("HEART_WHOLE_MR_DICOM").expect("set HEART_WHOLE_MR_DICOM");
+    let data = std::fs::read(input).unwrap();
+    assert_eq!(
+        format!("{:x}", Sha256::digest(&data)),
+        "5849c3d9e0b077c027c1d2356a54c020e2c2d03b77b42e19f3b0c37789841ebb"
+    );
+    let root = std::path::PathBuf::from(
+        std::env::var_os("HEART_WHOLE_MR_API_OUTPUT").expect("set new HEART_WHOLE_MR_API_OUTPUT"),
+    );
+    std::fs::create_dir(&root).unwrap();
+    let api = api_with_all_runtimes(&root, true, None, None, Some(runtime));
+    let exam=decoded(api.router(),upload_source(&[data],json!({"kind":"public_research","reference":"https://doi.org/10.18742/RDM01-55; original CoA case-01 3D bSSFP MRI; reconstruction integration control","license":"CC BY-NC-SA 4.0"})),StatusCode::CREATED).await;
+    let id = exam["exam_id"].as_str().unwrap();
+    let ep = format!("/v1/exams/{id}");
+    let base = format!("{ep}/reconstructions");
+    let r = decoded(
+        api.router(),
+        post(
+            &base,
+            json!({"series_id":exam["series"][0]["series_id"],"profile":"mr_3d_whole_heart"}),
+        ),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let path = format!("{base}/{}", r["reconstruction_id"].as_str().unwrap());
+    let start = std::time::Instant::now();
+    let r = ready(&api, &path, 900).await;
+    assert_eq!(r["dimensions"], json!([560, 560, 200]));
+    assert_eq!(r["parts"].as_array().unwrap().len(), 7);
+    for p in r["parts"].as_array().unwrap() {
+        assert!(p["selected_voxels"].as_u64().unwrap() > 0);
+        assert_eq!(p["status"], "ready");
+    }
+    let labels = artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await;
+    let edited = changed_labels(&labels);
+    let c = decoded(
+        api.router(),
+        correction(
+            &format!("{path}/corrections"),
+            r["labels_sha256"].as_str().unwrap(),
+            &edited,
+        ),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let cp = format!("{base}/{}", c["reconstruction_id"].as_str().unwrap());
+    let c = ready(&api, &cp, 600).await;
+    assert_eq!(
+        labels,
+        artifact(&api, &format!("{path}/artifacts/labels.nrrd")).await
+    );
+    assert_eq!(c["runtime"], r["runtime"]);
+    decoded(
+        api.router(),
+        post(&format!("{cp}/anatomy"), json!({"label":44})),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let final_exam = tokio::time::timeout(Duration::from_secs(300), async {
+        loop {
+            let e = decoded(
+                api.router(),
+                request("GET", &ep, Some(TOKEN), Body::empty()),
+                StatusCode::OK,
+            )
+            .await;
+            if e["anatomy"]["status"] == "ready" {
+                break e;
+            }
+            assert_ne!(e["anatomy"]["status"], "failed");
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(
+        final_exam["anatomy"]["structure"],
+        "left_ventricle_myocardium"
+    );
+    assert_eq!(final_exam["anatomy"]["review"], "pending");
+    assert_eq!(final_exam["simulation_ready"], false);
+    let receipt = json!({"schema":"heart-public-whole-mr-reconstruction-api-control-v1","source_files":1,"source_frames":200,"prediction":r,"correction":c,"selected_anatomy":final_exam["anatomy"],"elapsed_s":start.elapsed().as_secs_f64(),"original_prediction_unchanged":true,"http_router_library_observed":true,"network_listener_observed":false,"medical_accuracy_verified":false});
+    std::fs::write(
+        root.join("control-private.json"),
+        serde_json::to_vec_pretty(&receipt).unwrap(),
+    )
+    .unwrap();
+    drop(api);
+    let api = api_with_all_runtimes(&root, true, None, None, None);
+    let reopened = decoded(
+        api.router(),
+        request("GET", &ep, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(reopened, final_exam);
+    let mut downloads = 0;
+    let mut bytes = 0;
+    for r in reopened["reconstructions"].as_array().unwrap() {
+        let path = format!("{base}/{}", r["reconstruction_id"].as_str().unwrap());
+        for a in r["artifacts"].as_array().unwrap() {
+            let b = artifact(
+                &api,
+                &format!("{path}/artifacts/{}", a["artifact"].as_str().unwrap()),
+            )
+            .await;
+            assert_eq!(
+                format!("{:x}", Sha256::digest(&b)),
+                a["sha256"].as_str().unwrap()
+            );
+            assert_eq!(b.len() as u64, a["bytes"].as_u64().unwrap());
+            downloads += 1;
+            bytes += b.len();
+        }
+        decoded(
+            api.router(),
+            request(
+                "GET",
+                &format!("{path}/artifacts/labels.nrrd"),
+                Some(FOREIGN),
+                Body::empty(),
+            ),
+            StatusCode::NOT_FOUND,
+        )
+        .await;
+    }
+    let a = &reopened["anatomy"];
+    for entry in a["artifacts"].as_array().unwrap() {
+        let b = artifact(
+            &api,
+            &format!(
+                "{ep}/anatomy/{}/artifacts/{}",
+                a["anatomy_id"].as_str().unwrap(),
+                entry["artifact"].as_str().unwrap()
+            ),
+        )
+        .await;
+        assert_eq!(
+            format!("{:x}", Sha256::digest(&b)),
+            entry["sha256"].as_str().unwrap()
+        );
+        assert_eq!(b.len() as u64, entry["bytes"].as_u64().unwrap());
+        downloads += 1;
+        bytes += b.len();
+    }
+    assert_eq!(downloads, 55);
+    std::fs::write(root.join("artifact-verification.json"),serde_json::to_vec_pretty(&json!({"schema":"heart-public-whole-mr-reconstruction-downloads-v1","downloads":downloads,"bytes":bytes,"restart_preserved_records":true,"all_artifact_hashes_match":true,"foreign_label_downloads_return_404":true,"review":"pending","clinical_validation":false})).unwrap()).unwrap();
+}

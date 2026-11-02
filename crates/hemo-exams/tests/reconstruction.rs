@@ -41,6 +41,7 @@ fn predictions_corrections_and_anatomy_preserve_immutable_lineage_and_reset_revi
             e.exam_id,
             owner,
             Input {
+                profile: None,
                 mr_short_axis_cine: false,
                 series_id: e.series[0].series_id.clone(),
             },
@@ -198,6 +199,7 @@ fn invalid_outputs_empty_detection_and_runtime_changes_never_expose_ready_geomet
                 e.exam_id,
                 owner,
                 Input {
+                    profile: None,
                     mr_short_axis_cine: false,
                     series_id: e.series[0].series_id.clone(),
                 },
@@ -246,6 +248,7 @@ fn cancelled_model_kills_nested_worker_and_interrupted_metadata_recovers() {
             e.exam_id,
             owner,
             Input {
+                profile: None,
                 mr_short_axis_cine: false,
                 series_id: e.series[0].series_id.clone(),
             },
@@ -326,6 +329,7 @@ fn mr_profiles_preserve_partial_coverage_and_user_supplied_atria() {
         )
         .unwrap();
     let input = |attested| Input {
+        profile: None,
         series_id: e.series[0].series_id.clone(),
         mr_short_axis_cine: attested,
     };
@@ -468,6 +472,7 @@ fn mr_models_cannot_silently_predict_unsupported_classes_or_replace_a_modality_r
             e.exam_id,
             owner,
             Input {
+                profile: None,
                 series_id: e.series[0].series_id.clone(),
                 mr_short_axis_cine: true,
             },
@@ -479,4 +484,107 @@ fn mr_models_cannot_silently_predict_unsupported_classes_or_replace_a_modality_r
         .unwrap();
     assert_eq!(r.status, Status::Failed);
     assert!(matches!(r.failure, Some(Failure::InvalidOutput)));
+}
+
+#[test]
+fn whole_heart_mr_requires_explicit_profile_and_preserves_vessel_semantics() {
+    use hemo_exams::{anatomy::Structure, reconstruction::Profile};
+    let dir = tempfile::tempdir().unwrap();
+    let cine =
+        fixture::runtime_profile(&dir.path().join("cine"), "good", Profile::MrCineVentricles);
+    let whole =
+        fixture::runtime_profile(&dir.path().join("whole"), "good", Profile::Mr3dWholeHeart);
+    let store = ExamStore::open(dir.path().join("exams"), Options::default())
+        .unwrap()
+        .with_reconstruction_runtime(cine)
+        .unwrap()
+        .with_reconstruction_runtime(whole)
+        .unwrap();
+    assert_eq!(
+        store.reconstruction_profiles(),
+        vec![Profile::MrCineVentricles, Profile::Mr3dWholeHeart]
+    );
+    let owner = Uuid::new_v4();
+    let images = fixture::mr_images();
+    let e = store
+        .create(
+            owner,
+            source(),
+            &images.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+        )
+        .unwrap();
+    let input = |profile, cine| Input {
+        series_id: e.series[0].series_id.clone(),
+        profile,
+        mr_short_axis_cine: cine,
+    };
+    assert!(matches!(
+        store.start_reconstruction(e.exam_id, owner, input(None, true)),
+        Err(Error::Invalid(_))
+    ));
+    assert!(matches!(
+        store.start_reconstruction(e.exam_id, owner, input(Some(Profile::CtWholeHeart), false)),
+        Err(Error::Invalid(_))
+    ));
+    assert!(matches!(
+        store.start_reconstruction(e.exam_id, owner, input(Some(Profile::Mr3dWholeHeart), true)),
+        Err(Error::Invalid(_))
+    ));
+    let (r, job) = store
+        .start_reconstruction(
+            e.exam_id,
+            owner,
+            input(Some(Profile::Mr3dWholeHeart), false),
+        )
+        .unwrap();
+    job.run();
+    let r = store
+        .reconstruction(e.exam_id, owner, r.reconstruction_id)
+        .unwrap();
+    assert_eq!(r.status, Status::Ready);
+    assert_eq!(r.parts.len(), 7);
+    assert!(
+        r.parts
+            .iter()
+            .all(|p| p.status == PartStatus::Ready && p.selected_voxels == 64)
+    );
+    assert!(matches!(
+        r.parts[0].proposed_structure,
+        Structure::LeftVentricleMyocardium
+    ));
+    assert!(matches!(r.parts[5].proposed_structure, Structure::Aorta));
+    assert!(matches!(
+        r.parts[6].proposed_structure,
+        Structure::PulmonaryArteryBloodPool
+    ));
+    let (_, job) = store
+        .start_anatomy_from_reconstruction(e.exam_id, owner, r.reconstruction_id, 50)
+        .unwrap();
+    job.run();
+    assert!(matches!(
+        store
+            .get(e.exam_id, owner)
+            .unwrap()
+            .anatomy
+            .unwrap()
+            .structure,
+        Structure::PulmonaryArteryBloodPool
+    ));
+    let (_, job) = store
+        .start_reconstruction(
+            e.exam_id,
+            owner,
+            input(Some(Profile::MrCineVentricles), true),
+        )
+        .unwrap();
+    job.run();
+    // Both profiles coexist. Existing cine output still has five assessment parts.
+    let e = store.get(e.exam_id, owner).unwrap();
+    assert_eq!(e.reconstructions[1].parts.len(), 5);
+    drop(store);
+    let store = ExamStore::open(dir.path().join("exams"), Options::default()).unwrap();
+    let r = store
+        .reconstruction(e.exam_id, owner, r.reconstruction_id)
+        .unwrap();
+    assert_eq!(r.runtime.profile, Profile::Mr3dWholeHeart);
 }
