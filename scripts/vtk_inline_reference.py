@@ -11,9 +11,14 @@ from vtk_stream_reference import TYPES
 
 
 class InlineVtk:
-    def __init__(self, raw, maximum_input_bytes=200_000_000, maximum_decoded_bytes=500_000_000):
+    def __init__(self, raw, maximum_input_bytes=200_000_000, maximum_decoded_bytes=500_000_000,
+                 maximum_block_bytes=1_000_000, maximum_compressed_block_bytes=1_065_536):
         assert 0 < len(raw) <= maximum_input_bytes <= 500_000_000
         assert 0 < maximum_decoded_bytes <= 2_000_000_000
+        assert 0 < maximum_block_bytes <= maximum_decoded_bytes
+        assert 0 < maximum_compressed_block_bytes <= maximum_input_bytes
+        self.maximum_block_bytes = maximum_block_bytes
+        self.maximum_compressed_block_bytes = maximum_compressed_block_bytes
         assert b'<!DOCTYPE' not in raw.upper() and b'<!ENTITY' not in raw.upper()
         self.root = ET.fromstring(raw)
         assert self.root.tag == 'VTKFile' and self.root.get('type') in ['UnstructuredGrid', 'PolyData']
@@ -65,13 +70,13 @@ class InlineVtk:
             encoded = self.appended[start:end].strip()
         assert len(encoded) >= 16
         blocks, size, last = struct.unpack('<III', base64.b64decode(encoded[:16], validate=True))
-        assert 0 < blocks <= 100_000 and 0 < size <= 1_000_000 and last <= size
+        assert 0 < blocks <= 100_000 and 0 < size <= self.maximum_block_bytes and last <= size
         last = last or size; expected = (blocks-1)*size+last
         assert 0 < expected <= 256_000_000 and self.decoded_bytes+expected <= self.maximum_decoded_bytes
         header_bytes = 4*(3+blocks); prefix = 4*((header_bytes+2)//3)
         header = base64.b64decode(encoded[:prefix], validate=True); assert len(header) == header_bytes
         lengths = struct.unpack_from('<'+'I'*blocks, header, 12)
-        assert all(0 < n <= 1_065_536 for n in lengths)
+        assert all(0 < n <= self.maximum_compressed_block_bytes for n in lengths)
         payload_bytes = sum(lengths)
         assert len(encoded)-prefix == 4*((payload_bytes+2)//3)
         payload = base64.b64decode(encoded[prefix:], validate=True); assert len(payload) == payload_bytes
