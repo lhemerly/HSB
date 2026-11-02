@@ -116,6 +116,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('archive', type=Path)
     parser.add_argument('new_verification', type=Path, help='new directory retaining extraction and test outputs')
+    parser.add_argument('--native-solid-config', type=Path,
+                        help='optional trusted external native runtime; run all 12 packaged passive analytical controls')
     args = parser.parse_args()
     if shutil.disk_usage(args.new_verification.parent).free < 250_000_000:
         parser.error('at least 250 MB free space required')
@@ -191,6 +193,25 @@ def main():
                      'HEMO_EXAM_MR_RECONSTRUCTION_CONFIG', 'HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG']:
         assert variable in (output / 'api-help.log').read_text()
     assert any('solid-models' in path for path in contract['paths'])
+    run([heart, 'hemo-sim', 'solid-3d', '--help'], 'passive-solid-help')
+    assert 'neo-Hookean/ST91' in (output / 'passive-solid-help.log').read_text()
+    assert 'follower_pressure' in (output / 'passive-solid-help.log').read_text()
+    passive_setup = json.loads((package / 'examples/native-solid/ct-myocardium-passive-setup.json').read_bytes())
+    assert passive_setup['constitutive_model'] == 'neo_hookean_st91'
+    assert passive_setup['boundaries'][0]['condition'] == {'type': 'follower_pressure', 'pressure_pa': 1000}
+    passive_files = manifest['optional_passive_auditors_sha256']
+    assert len(passive_files) == 7
+    for name, identity in passive_files.items():
+        assert sha(package / 'scripts' / name) == identity
+    run([sys.executable, package / 'scripts/test_native_passive_solid_audit.py'], 'packaged-passive-auditor-unit')
+    passive_acceptance = None
+    if args.native_solid_config:
+        run([sys.executable, package / 'scripts/run_native_passive_acceptance.py',
+             '--heart', package / 'bin/hemo-sim', '--native-config', args.native_solid_config.resolve(strict=True),
+             '--output', output / 'passive analytical controls'], 'packaged-passive-native-controls')
+        passive_acceptance = json.loads((output / 'passive analytical controls/acceptance.json').read_bytes())
+        assert passive_acceptance['passed'] and len(passive_acceptance['cases']) == 12
+        assert passive_acceptance['runner_sha256'] == manifest['binaries_sha256']['hemo-sim']
     run([heart, 'workbench'], 'workbench-missing-config', success=False)
     run([heart, 'api'], 'api-missing-config', success=False)
     run([heart, 'workbench', '--unknown'], 'workbench-unknown-argument', success=False)
@@ -230,8 +251,11 @@ def main():
               'modified_package_checksum_rejected': True, 'external_3d_arguments': arguments,
               'workbench_arguments': workbench_arguments, 'packaged_api_contract_matches': True,
               'optional_reconstruction_adapter_files_verified': len(workers),
+              'optional_passive_auditor_files_verified': len(passive_files),
+              'packaged_passive_auditor_unit_passed': True,
+              'packaged_passive_native_acceptance': passive_acceptance,
               'server_network_acceptance_verified': False, 'browser_rendering_verified': False,
-              'scope': 'Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No server/network/browser appearance, external 3D package execution, portability, redistribution or medical acceptance.'}
+              'scope': 'Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. Packaged passive auditor unit always runs; native passive analytical controls run only when explicitly recorded above. No server/network/browser appearance, anatomical 3D execution, portability, redistribution or medical acceptance.'}
     (output / 'verification.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
     print(json.dumps(record, indent=2))
 

@@ -136,11 +136,13 @@ def main():
                  'api.md', 'workbench.md', 'exam-api.md', 'exam-anatomy-api.md', 'exam-solid-api.md',
                  'dicom-cine.md', 'label-interface-pressure.md', 'anatomy-solid.md', 'native-solid.md',
                  'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'anatomy-meshing.md', 'exam-meshing-api.md',
-                 'exam-reconstruction-api.md', 'automatic-ct-simulation-api.md', 'openapi.json']:
+                 'exam-reconstruction-api.md', 'automatic-ct-simulation-api.md',
+                 'native-passive-solid.md', 'openapi.json']:
         copy(ROOT / 'docs' / name, output / 'docs' / name)
     for name in ['exam-reconstruction-api.json', 'exam-mr-reconstruction-api.json',
                  'exam-whole-mr-reconstruction-api.json', 'image-grid-anatomy-meshing.json',
-                 'automatic-ct-native-api.json']:
+                 'automatic-ct-native-api.json', 'native-passive-solid-balance-protocol.json',
+                 'native-passive-analytical-acceptance.json', 'native-passive-ct-api.json']:
         copy(ROOT / 'docs/evidence' / name, output / 'docs/evidence' / name)
     worker_files = {}
     for profile in ['totalsegmentator', 'nnunet_acdc', 'linflonet']:
@@ -149,8 +151,15 @@ def main():
                 relative = path.relative_to(source_root)
                 copy(path, output / relative)
                 worker_files[str(relative)] = sha(output / relative)
-    copy(source_root / 'examples/native-solid/ct-myocardium-unit-load-setup.json',
-         output / 'examples/native-solid/ct-myocardium-unit-load-setup.json')
+    for name in ['ct-myocardium-unit-load-setup.json', 'ct-myocardium-passive-setup.json']:
+        copy(source_root / 'examples/native-solid' / name, output / 'examples/native-solid' / name)
+    passive_audits = {}
+    for name in ['audit_native_passive_solid.py', 'run_native_passive_acceptance.py',
+                 'test_native_passive_solid_audit.py', 'audit_native_solid_patch.py',
+                 'audit_label_interface_case.py', 'vtk_inline_reference.py',
+                 'verify_upstream_build_source.py']:
+        copy(source_root / 'scripts' / name, output / 'scripts' / name)
+        passive_audits[name] = sha(output / 'scripts' / name)
     source = source_root / 'examples/svmultiphysics-active-lv'
     shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
     for name in ['svZeroDSolver-BSD-3-Clause.txt', 'LICENSE-svOneDSolver.txt',
@@ -169,6 +178,8 @@ def main():
               'source_files_verified_in_receipt': len(source_record['files']) if source_record is not None else 0,
               'source_files_rechecked_after_build': source_record is not None,
               'optional_reconstruction_adapters_sha256': worker_files,
+              'optional_passive_auditors_sha256': passive_audits,
+              'passive_runtime_scope': 'Explicit neo-Hookean/ST91 and follower pressure in Rust plus separately installed svMultiPhysics; packaged independent development checks require NumPy.',
               'reconstruction_runtime_scope': 'Adapters/configuration examples only; install Python environments, vendor packages and pinned weights separately.',
               'host': {'system': platform.system(), 'machine': platform.machine(),
                        'libc': platform.libc_ver()},

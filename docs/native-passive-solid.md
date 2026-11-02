@@ -113,3 +113,18 @@ The API status remains `completed_unvalidated`. Anatomical accuracy, physiologic
 loading and reference configuration, tissue identification, anisotropy, mesh
 convergence, full dynamics, network deployment and GPU execution are not established
 by this control. Existing failed research benchmarks retain their original status.
+
+## Mixed formulation follow-up
+
+A [direct native mixed-equation preflight](evidence/native-passive-mixed-preflight.json)
+is unaccepted. Replacing `struct` with `ustruct`, adding stabilization and trying
+zero or positive density does not produce admissible results on a tiny cube:
+GAMG aborts; the LU controls return success but contain non-finite fields. The
+independent decoder rejects those fields. Native completion alone is insufficient.
+
+The pinned stabilization computes wave speed and coefficients using density and
+its reciprocal. Supporting this mixed velocity/pressure formulation needs a
+separate density, time-integration, pressure/stabilization and boundary contract.
+The current massless static adapter therefore keeps its explicit displacement
+formulation. The separately verified [mixed active-LV benchmark](active-lv-benchmark.md)
+retains its existing scoped results; patient-image mixed mechanics remains open.
