@@ -1,0 +1,15 @@
+{
+  "csv_sha256": "b6303545a4e72aa90e82114d233b87aa63a43dcd76e04cc80f04411bb1fc8379",
+  "curve_sha256": "0b7d8ef82a0bb779dcdfcfe670711b3f7f5d5b59c068a0071754829b1809f20e",
+  "data_sha256": "f0c218bd0159ac861a64625419708700a6355fcf262f35b3678efc9bb52a0743",
+  "frames_checked": 20,
+  "initial_cavity_volume_m3": 0.00016751756256002358,
+  "largest_independent_volume_difference_m3": 5.149960319306146e-19,
+  "maximum_sampled_volume_m3": 0.00017014672895664134,
+  "minimum_sampled_volume_m3": 8.476964724861366e-05,
+  "passed": true,
+  "report_execution_sha256": "522e3fb8b381ea6d959172cb4904264ca8d8b796cf1d6a0739f6add4f093dbdb",
+  "samples_checked": 21,
+  "schema": "heart-active-lv-pressure-volume-audit-v1",
+  "scope": "All 20 retained native displacements and 21 cavity/pressure export and plotted values checked. Explicit moving-centroid fan cap; no independent physical volume, full-cycle accuracy or medical acceptance."
+}

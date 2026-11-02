@@ -153,6 +153,36 @@ limits are 1,800/2,100 s at 5 ms and 5,400/5,700 s at 1 ms; address space is 8 G
 and individual files are limited to 128 MiB. These bounds are not isolation.
 A process can complete while its numerical or independent accuracy gates fail.
 
+## Pressure–volume output
+
+The contraction report now includes a pressure–volume path and downloadable
+`pressure-volume.json` / `pressure-volume.csv`, containing the initial state and
+twenty displayed frames. Each frame also reports cavity volume in m³; the plot
+uses mL and kPa. Magnifying deformation in the view does not change these data.
+The time-ordered path does not force its endpoints to close.
+
+Volume uses the original endocardial faces, oriented from the admitted tissue
+boundary and closed with a fan through the **current basal-ring centroid**.
+The active case has 32 ring vertices. This explicitly defines the virtual basal
+closure even when the moving ring is nonplanar. A fixed-base closure would be
+inappropriate for this Robin-supported model. This is a geometric research
+quantity; the chosen closure is not an anatomical valve plane.
+
+Analytical open-cube controls pass unit volume, rigid translation, affine volume
+scaling and a nonplanar opening. Inconsistent face orientation and duplicate
+faces are rejected. On the retained full default native run, all twenty frames
+and all 21 exported/plotted samples pass the [independent audit](evidence/active-lv-pressure-volume-audit.json).
+That audit evaluates an origin-zero closed-surface sum with every cap triangle
+included, checks native displacement/time, the original pressure table, CSV and
+actual SVG coordinates. Maximum numerical volume difference is 5.15e-19 m³.
+The undeformed cavity is 167.518 mL; the sampled original-run range is
+84.770–170.147 mL. These are outputs of the original synthetic benchmark, whose
+loading error and failed independent displacement comparison remain retained.
+This verifies report arithmetic, not independent physical volume accuracy.
+Node checks frame/play/rotation/zoom and pressure–volume exports; browser visual
+appearance is unverified. No stroke volume, ejection fraction, pump work,
+circulation-driven cycle or medical acceptance is inferred from this path.
+
 ## Reproduce the development run
 
 ```sh

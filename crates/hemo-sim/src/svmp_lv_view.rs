@@ -1,4 +1,4 @@
-//! Offline presentation for the fixed upstream passive LV case only.
+//! Offline presentation for the pinned passive and active LV cases.
 use super::*;
 use hemo_geom::volume::{BoundaryFace, VolumeLimits};
 use hemo_io::vtu::{PointArrayRequest, VtuLimits, read_tetrahedral};
@@ -89,6 +89,19 @@ fn write_profile(
     )?;
     let mesh = &admitted.mesh;
     let native_cells = super::svmp_solid::native_cell_order(mesh);
+    let cavity = if contraction.is_some() {
+        Some(super::lv_cavity::Cavity::read(
+            mesh,
+            &bounded_file(&case.join("mesh/mesh-surfaces/endo.vtp"), 100_000)?,
+        )?)
+    } else {
+        None
+    };
+    let initial_cavity_volume = cavity
+        .as_ref()
+        .map(|c| c.volume(mesh.vertices_m(), &vec![0.; 3 * mesh.vertices_m().len()]))
+        .transpose()?;
+
     let mut frames = Vec::new();
     let mut artifacts = Vec::new();
     let steps = inflation
@@ -168,6 +181,9 @@ fn write_profile(
             jmax = jmax.max(determinant);
         }
         let mut frame = json!({"step":step,"scheduled_time_s":step as f64*dt,"displacement_m":displacement.chunks_exact(3).collect::<Vec<_>>(),"maximum_displacement_m":maximum,"p1_jacobian_min":jmin,"p1_jacobian_max":jmax});
+        if let Some(cavity) = &cavity {
+            frame["cavity_volume_m3"] = json!(cavity.volume(mesh.vertices_m(), displacement)?);
+        }
         if contraction.is_some() {
             frame["scheduled_pressure_pa"] = json!(super::lv_contraction::table_value(
                 case,
@@ -203,6 +219,8 @@ fn write_profile(
     let mut data = data;
     if let Some(p) = contraction {
         data["scenario"] = json!("published_active_lv");
+        data["cavity"] = json!({"initial_volume_m3":initial_cavity_volume,"basal_ring_vertices":cavity.as_ref().unwrap().ring_vertices(),"method":"Oriented original endocardial faces, closed by a fan through the current basal-ring centroid. The cap moves with the boundary; nonplanar rings use this explicit virtual closure. No independent volume or medical acceptance."});
+
         let loading_note = if p.loading_profile
             == super::lv_contraction::LoadingProfile::PublishedOde
         {
@@ -249,8 +267,14 @@ fn write_profile(
     } else {
         String::new()
     };
+    let (pv_html, pv_record) = if contraction.is_some() {
+        super::lv_cavity::write_curve(output, &data)?
+    } else {
+        (String::new(), Value::Null)
+    };
     let html = include_str!("lv.html")
         .replace("__HEART_LV_DATA__", &encoded)
+        .replace("__HEART_LV_PRESSURE_VOLUME__", &pv_html)
         .replace("__HEART_LV_CIRCUIT__",&circuit_html)
         .replace("__HEART_LV_TITLE__",if contraction.is_some(){"Active left-ventricle contraction"}else if filling.is_some(){"Passive LV filling"}else if circuit.is_some(){"Passive LV / circulation coupling"}else{"Passive left-ventricle inflation"})
         .replace("__HEART_LV_SUBTITLE__",if contraction.is_some(){"Native svMultiPhysics · published anisotropic LV benchmark · prescribed fiber tension and pressure · Robin support."}else if circuit.is_some(){"Native svMultiPhysics + svZeroDSolver · fixed base · endocardial follower pressure from the circuit."}else{"Native svMultiPhysics · isotropic NeoHookean material · fixed base · ramped endocardial follower pressure."})
@@ -262,7 +286,7 @@ fn write_profile(
         );
     private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;
     Ok(
-        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),if contraction.is_some(){16_000_000}else{5_000_000})?),"frames":artifacts,"validation":"finite decoded displacement; pinned native coordinate serialization and local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
+        json!({"html_sha256":digest(html.as_bytes()),"deformation_json_sha256":digest(&bounded_file(&output.join("deformation.json"),if contraction.is_some(){16_000_000}else{5_000_000})?),"frames":artifacts,"pressure_volume":pv_record,"validation":"finite decoded displacement; pinned native coordinate serialization and local ordering; positive reconstructed P1 Jacobians; independent field/time reference acceptance not evaluated"}),
     )
 }
 
@@ -292,6 +316,19 @@ mod tests {
             )
             .unwrap()
             .mesh;
+        let cavity = super::super::lv_cavity::Cavity::read(
+            &mesh,
+            &fs::read(root.join("mesh/mesh-surfaces/endo.vtp")).unwrap(),
+        )
+        .unwrap();
+        let volume = cavity
+            .volume(mesh.vertices_m(), &vec![0.; 3 * mesh.vertices_m().len()])
+            .unwrap();
+        assert!((0.00016..0.00018).contains(&volume));
+        eprintln!(
+            "Original cavity volume: {volume:.17e} m³, basal ring: {} vertices",
+            cavity.ring_vertices()
+        );
         let native = decode(&fs::read(root.join("result_001.vtu")).unwrap(), &[], true).unwrap();
         assert_eq!(
             native.cells(),
@@ -308,6 +345,81 @@ mod tests {
             );
         }
     }
+    #[test]
+    #[ignore = "requires completed native run via HEART_ACTIVE_LV_RUN; optional persistent HEART_ACTIVE_LV_RENDER_OUTPUT"]
+    fn render_retained_active_native_frames_with_cavity() {
+        let source =
+            PathBuf::from(env::var_os("HEART_ACTIVE_LV_RUN").expect("set retained active LV run"));
+        let native_raw = fs::read(source.join("execution.json")).unwrap();
+        let native: Value = serde_json::from_slice(&native_raw).unwrap();
+        assert_eq!(native["status"], "completed_unvalidated");
+        let dt = native["experiment"]["time_step_s"]
+            .as_f64()
+            .or_else(|| native["time_step_s"].as_f64())
+            .unwrap();
+        let profile = native["experiment"]["loading_profile"]
+            .as_str()
+            .or_else(|| native["loading_profile"].as_str())
+            .unwrap_or("upstream");
+        let dt_string = std::ffi::OsString::from(dt.to_string());
+        let profile_string = std::ffi::OsString::from(profile);
+        let p = super::super::lv_contraction::Parameters::parse(&HashMap::from([
+            ("--time-step", &dt_string),
+            ("--loading-profile", &profile_string),
+        ]))
+        .unwrap();
+        let temp = tempfile::tempdir().unwrap();
+        let out = env::var_os("HEART_ACTIVE_LV_RENDER_OUTPUT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| temp.path().join("report"));
+        private_dir(&out).unwrap();
+        let case = out.join("case");
+        private_dir(&case).unwrap();
+        let manifest: Value = serde_json::from_slice(include_bytes!(
+            "../../../docs/evidence/svmultiphysics-active-lv-reference.json"
+        ))
+        .unwrap();
+        let mut files: Vec<_> = manifest["files"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect();
+        files.extend(
+            p.saved_steps()
+                .iter()
+                .map(|step| format!("1-procs/result_{step:03}.vtu")),
+        );
+        for relative in files {
+            let target = case.join(&relative);
+            fs::create_dir_all(target.parent().unwrap()).unwrap();
+            fs::copy(source.join("case").join(relative), target).unwrap();
+        }
+        fs::copy(source.join("solver.log"), out.join("solver.log")).unwrap();
+        fs::write(out.join("native-execution.json"), &native_raw).unwrap();
+        let presentation =
+            write_contraction(&out, &case, native["solver_sha256"].as_str().unwrap(), p).unwrap();
+        write_json(&out.join("execution.json"),&json!({"schema":"heart-retained-active-lv-presentation-v1","status":"report_rebuilt_from_retained_native_results","native_execution_sha256":digest(&native_raw),"renderer_sha256":digest(&fs::read(env::current_exe().unwrap()).unwrap()),"presentation":presentation,"scope":"Report generation from twenty retained native frames; no native simulation rerun and no new physical acceptance"})).unwrap();
+        let data: Value =
+            serde_json::from_slice(&fs::read(out.join("deformation.json")).unwrap()).unwrap();
+        assert_eq!(data["frames"].as_array().unwrap().len(), 20);
+        assert!(data["cavity"]["initial_volume_m3"].as_f64().unwrap() > 0.);
+        assert!(
+            data["frames"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|f| f["cavity_volume_m3"].as_f64().unwrap() > 0.)
+        );
+        assert_eq!(
+            fs::read_to_string(out.join("pressure-volume.csv"))
+                .unwrap()
+                .lines()
+                .count(),
+            22
+        );
+    }
+
     #[test]
     #[ignore = "requires retained native 800-step run via HEART_LV_INFLATION_RUN"]
     fn render_retained_native_fine_frames_binds_final_download() {

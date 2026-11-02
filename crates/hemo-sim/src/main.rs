@@ -10,6 +10,7 @@ mod image_case_report;
 mod image_fit;
 mod image_fit_validation;
 mod inlet_0d;
+mod lv_cavity;
 mod lv_contraction;
 mod lv_coupling;
 mod lv_inflation;
