@@ -233,3 +233,13 @@ This is one-case reference agreement without tuning, not a general anatomical
 accuracy or medical qualification claim. Independent clinician review, broader
 acquisition coverage, whole-heart MRI classes, simulation-ready volume meshing
 and patient-specific physiological validation remain open.
+
+## Geometry size caps
+
+At the user's request, labelmap geometry extraction no longer has fixed crop,
+voxel-grid, cell, vertex, triangle or surface-export byte ceilings. The former
+2-million-voxel crop, 500,000-vertex, 1-million-triangle and 64 MiB surface-export
+limits are removed, along with the geometry layer's additional hard size ceilings.
+Arithmetic overflow, representable mesh indices, finite coordinates, source-grid
+alignment, valid triangles and closed-surface checks still apply. Upload,
+retention, model-worker and job-admission settings are separate host controls.

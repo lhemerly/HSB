@@ -7,8 +7,6 @@ use nalgebra::Matrix3;
 use std::collections::HashMap;
 use zeroize::Zeroizing;
 
-const MAX_VOXELS: usize = 100_000_000;
-
 #[derive(Debug, Clone, Copy)]
 pub struct GridGeometry {
     dimensions: [usize; 3],
@@ -30,9 +28,6 @@ impl GridGeometry {
             .ok_or(Error::ResourceLimit("volume dimensions"))?;
         if count == 0 {
             return Err(Error::InvalidInput("empty volume"));
-        }
-        if count > MAX_VOXELS {
-            return Err(Error::ResourceLimit("volume voxel count"));
         }
         if axes_m
             .iter()
@@ -263,6 +258,17 @@ impl Default for ExtractionLimits {
         }
     }
 }
+impl ExtractionLimits {
+    /// Remove application size caps while retaining arithmetic, index and
+    /// geometric validity checks. Allocation still depends on available memory.
+    pub const fn unbounded() -> Self {
+        Self {
+            cells: usize::MAX,
+            vertices: usize::MAX,
+            triangles: usize::MAX,
+        }
+    }
+}
 #[derive(Debug, Clone, Copy)]
 pub struct IsoOptions {
     /// Values greater than or equal to the level are inside the lumen.
@@ -327,7 +333,7 @@ impl Builder {
         if let Some(&id) = self.edges.get(&key) {
             return Ok(id);
         }
-        if self.vertices.len() >= self.options.limits.vertices.min(5_000_000) {
+        if self.vertices.len() >= self.options.limits.vertices {
             return Err(Error::ResourceLimit("isosurface vertex count"));
         }
         let p = if key == (a.id, a.id) {
@@ -338,7 +344,8 @@ impl Builder {
             a.p + (b.p - a.p) * fraction
         };
         validate_position(p)?;
-        let id = self.vertices.len() as u32;
+        let id = u32::try_from(self.vertices.len())
+            .map_err(|_| Error::InvalidInput("mesh vertex index exceeds u32 representation"))?;
         self.vertices.push(p);
         self.edges.insert(key, id);
         Ok(id)
@@ -357,7 +364,7 @@ impl Builder {
         if normal.dot(&outward) < 0.0 {
             t.swap(1, 2);
         }
-        if self.triangles.len() >= self.options.limits.triangles.min(10_000_000) {
+        if self.triangles.len() >= self.options.limits.triangles {
             return Err(Error::ResourceLimit("isosurface triangle count"));
         }
         self.triangles.push(t);
@@ -502,7 +509,7 @@ impl MarchingTetrahedra {
             .iter()
             .try_fold(1usize, |n, d| n.checked_mul(d - 1))
             .ok_or(Error::ResourceLimit("isosurface cell count"))?;
-        if cells > options.limits.cells.min(100_000_000) {
+        if cells > options.limits.cells {
             return Err(Error::ResourceLimit("isosurface cell count"));
         }
         for bits in 0..8 {

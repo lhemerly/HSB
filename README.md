@@ -60,6 +60,7 @@ noncommercial terms. It does not predict atria.
 - [x] Automatic CT five-region reconstruction API.
 - [x] Automatic short-axis cine MR ventricular reconstruction API.
 - [x] Full-grid labels, per-region surfaces, immutable correction lineage and restart recovery.
+- [x] Remove fixed size caps from reconstruction geometry extraction and surface export; retain alignment and surface validity checks.
 - [ ] Full-heart MRI coverage and broader independently reviewed anatomical validation.
 - [ ] Reliable simulation-ready volume meshes for automatic predictions.
 

@@ -14,7 +14,6 @@ use hemo_io::{
 use serde_json::json;
 use std::{collections::HashMap, fs::File, io::Read, path::Path};
 use zeroize::Zeroizing;
-const MAX_ROI: usize = 2_000_000;
 const GEOMETRY_TOLERANCE_M: f64 = 1e-5;
 pub struct Labelmap {
     pub dims: [usize; 3],
@@ -378,9 +377,6 @@ pub fn import_volume(
         .iter()
         .try_fold(1usize, |a, &v| a.checked_mul(v))
         .ok_or("ROI overflow")?;
-    if count > MAX_ROI {
-        return Err("label bounding box exceeds ROI limit".into());
-    }
     let origin = volume.voxel_position(roi_min)?;
     let geometry = GridGeometry::new(roi, origin, volume.voxel_axes_m())?;
     let mut mask = Zeroizing::new(Vec::with_capacity(count));
@@ -394,11 +390,7 @@ pub fn import_volume(
         }
     }
     let scalar = Zeroizing::new(mask.iter().map(|&v| f32::from(v)).collect::<Vec<_>>());
-    let limits = ExtractionLimits {
-        cells: 2_100_000,
-        vertices: 500_000,
-        triangles: 1_000_000,
-    };
+    let limits = ExtractionLimits::unbounded();
     let mut regions = Zeroizing::new(Vec::with_capacity(count));
     for z in roi_min[2]..=roi_max[2] {
         for y in roi_min[1]..=roi_max[1] {
@@ -432,7 +424,7 @@ pub fn import_volume(
                 ExportOptions {
                     format: ExportFormat::Vtp,
                     compression: Compression::None,
-                    maximum_bytes: 64 * 1024 * 1024,
+                    maximum_bytes: usize::MAX,
                 },
             )?
             .bytes,
@@ -441,6 +433,7 @@ pub fn import_volume(
     let input_origin = volume.origin_m();
     let mut report = json!({"schema":"heart-imported-labelmap-result-v1","scope":"explicit labelmap surface; research only; no anatomical or clinical validation","input":{"kind":"caller-selected DICOM series","dimensions":d,"origin_lps_m":[input_origin.x,input_origin.y,input_origin.z],"axes_lps_m":volume.voxel_axes_m().map(|v|[v.x,v.y,v.z])},"label":label,"labelmap_grid_lps_m":{"origin":map.origin_m,"axes":map.axes_m},"geometry_max_corner_component_error_m":discrepancy,"geometry_tolerance_m":tolerance,"coordinate_frame":"DICOM BIPED LPS; metres","selected_voxels":selected,"selected_bbox_min":min,"selected_bbox_max_inclusive":max,"roi_min":roi_min,"roi_max_inclusive":roi_max,"surface":{"file":"surface.vtp","sha256":format!("{:x}",sha2::Sha256::digest(vtp.as_slice())),"vertices":surface.mesh().vertices().len(),"triangles":surface.mesh().triangles().len(),"closed":surface.is_closed(),"units":"metres"},"mask":{"file":"mask.nrrd","sha256":format!("{:x}",sha2::Sha256::digest(nrrd.as_slice())),"dimensions":roi,"origin_lps_m":[origin.x,origin.y,origin.z]}});
     report["input"]["max_slice_origin_fit_error_m"] = json!(volume.max_slice_origin_fit_error_m());
+    report["geometry_size_caps"] = json!({"crop_voxels":null,"cells":null,"vertices":null,"triangles":null,"surface_export_bytes":null});
     if let Some(labels) = interface_labels {
         let mut groups = std::collections::BTreeMap::<i64, (Vec<usize>, f64)>::new();
         let mut ambiguous = Vec::new();

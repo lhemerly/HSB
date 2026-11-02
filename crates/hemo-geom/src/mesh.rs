@@ -29,9 +29,8 @@ impl TriangleMesh {
         if vertices.len() < 3 || triangles.is_empty() {
             return Err(Error::InvalidInput("mesh requires vertices and triangles"));
         }
-        if vertices.len() > 5_000_000 || triangles.len() > 10_000_000 {
-            return Err(Error::ResourceLimit("mesh element count"));
-        }
+        u32::try_from(vertices.len() - 1)
+            .map_err(|_| Error::InvalidInput("mesh vertex index exceeds u32 representation"))?;
         if vertices
             .iter()
             .any(|p| p.coords.iter().any(|v| !v.is_finite() || v.abs() > 1e6))

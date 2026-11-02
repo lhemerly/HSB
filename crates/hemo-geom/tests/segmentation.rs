@@ -469,3 +469,15 @@ fn branching_lumen_stays_connected_and_reflected_affine_scales_volume() {
             < 1e-10
     );
 }
+
+#[test]
+fn large_valid_grids_have_no_fixed_voxel_ceiling_and_overflow_still_fails() {
+    let axes = [
+        Vector3::x() * 0.001,
+        Vector3::y() * 0.001,
+        Vector3::z() * 0.001,
+    ];
+    let grid = GridGeometry::new([501; 3], Point3::origin(), axes).unwrap();
+    assert_eq!(grid.voxel_count(), 125_751_501);
+    assert!(GridGeometry::new([usize::MAX, 2, 2], Point3::origin(), axes).is_err());
+}
