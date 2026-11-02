@@ -9,7 +9,17 @@ and pinned model weights; the package supplies only the adapters, requirements
 and configuration examples. Python also assembles and audits the development
 artifact.
 
-## Current local archive: v25
+## v26 packaging in progress
+
+Current source adds passive inertia, prescribed fiber-stress ramps and repeating
+contraction/relaxation cycles to the owned API. The updated builder includes their
+setups, protocols and independent audit tools. The v26 archive is being assembled;
+there is no v26 package-acceptance claim yet. Core mechanics remain Rust plus the
+separately installed native solver. Optional development references need NumPy,
+and nonlinear cycle references also need SciPy. Full MRI cycle acceptance remains
+pending in the current source evidence.
+
+## Current verified local archive: v25
 
 `heart-linux-x86_64-preview-v25-r2.tar.gz` is 19,468,455 bytes, SHA-256
 `5aa24ef880c242d0c831f91b2af570074864e9a1ca996d4084474dd031a4d2ab`.

@@ -137,13 +137,17 @@ def main():
                  'dicom-cine.md', 'label-interface-pressure.md', 'anatomy-solid.md', 'native-solid.md',
                  'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'anatomy-meshing.md', 'exam-meshing-api.md',
                  'exam-reconstruction-api.md', 'automatic-ct-simulation-api.md',
-                 'native-passive-solid.md', 'openapi.json']:
+                 'native-passive-solid.md', 'native-transient-solid.md',
+                 'native-active-solid.md', 'native-active-cycle.md', 'openapi.json']:
         copy(ROOT / 'docs' / name, output / 'docs' / name)
     for name in ['exam-reconstruction-api.json', 'exam-mr-reconstruction-api.json',
                  'exam-whole-mr-reconstruction-api.json', 'image-grid-anatomy-meshing.json',
                  'automatic-ct-native-api.json', 'native-passive-solid-balance-protocol.json',
                  'native-passive-analytical-acceptance.json', 'native-passive-ct-api.json']:
         copy(ROOT / 'docs/evidence' / name, output / 'docs/evidence' / name)
+    for path in sorted((ROOT / 'docs/evidence').glob('native-*.json')):
+        if path.name.startswith(('native-transient-', 'native-active-')):
+            copy(path, output / 'docs/evidence' / path.name)
     worker_files = {}
     for profile in ['totalsegmentator', 'nnunet_acdc', 'linflonet']:
         for path in sorted((source_root / 'integrations' / profile).iterdir()):
@@ -151,7 +155,9 @@ def main():
                 relative = path.relative_to(source_root)
                 copy(path, output / relative)
                 worker_files[str(relative)] = sha(output / relative)
-    for name in ['ct-myocardium-unit-load-setup.json', 'ct-myocardium-passive-setup.json']:
+    for name in ['ct-myocardium-unit-load-setup.json', 'ct-myocardium-passive-setup.json',
+                 'ct-myocardium-transient-setup.json', 'ct-myocardium-active-ramp-setup.json',
+                 'mr-myocardium-active-cycle-setup.json', 'mr-myocardium-active-cycle-setup.sha256']:
         copy(source_root / 'examples/native-solid' / name, output / 'examples/native-solid' / name)
     passive_audits = {}
     for name in ['audit_native_passive_solid.py', 'run_native_passive_acceptance.py',
@@ -160,6 +166,13 @@ def main():
                  'vtk_stream_reference.py', 'verify_upstream_build_source.py']:
         copy(source_root / 'scripts' / name, output / 'scripts' / name)
         passive_audits[name] = sha(output / 'scripts' / name)
+    motion_audits = {}
+    for name in ['audit_native_transient_solid.py', 'audit_native_transient_balance.py',
+                 'native_active_fiber_reference.py', 'audit_native_cycle_nonlinear.py',
+                 'run_native_transient_acceptance.py', 'test_native_transient_solid.py',
+                 'run_native_active_acceptance.py', 'run_native_active_cycle_acceptance.py']:
+        copy(source_root / 'scripts' / name, output / 'scripts' / name)
+        motion_audits[name] = sha(output / 'scripts' / name)
     source = source_root / 'examples/svmultiphysics-active-lv'
     shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
     for name in ['svZeroDSolver-BSD-3-Clause.txt', 'LICENSE-svOneDSolver.txt',
@@ -179,6 +192,8 @@ def main():
               'source_files_rechecked_after_build': source_record is not None,
               'optional_reconstruction_adapters_sha256': worker_files,
               'optional_passive_auditors_sha256': passive_audits,
+              'optional_transient_active_auditors_sha256': motion_audits,
+              'motion_runtime_scope': 'Explicit passive inertia, ramped or periodic prescribed fiber stress, caller fibers and operator anatomy budgets; Rust plus separately installed svMultiPhysics. Independent transient/active development checks require NumPy; nonlinear cycle references additionally require SciPy.',
               'passive_runtime_scope': 'Explicit neo-Hookean/ST91 and follower pressure in Rust plus separately installed svMultiPhysics; packaged independent development checks require NumPy.',
               'reconstruction_runtime_scope': 'Adapters/configuration examples only; install Python environments, vendor packages and pinned weights separately.',
               'host': {'system': platform.system(), 'machine': platform.machine(),

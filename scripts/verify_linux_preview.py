@@ -118,7 +118,11 @@ def main():
     parser.add_argument('new_verification', type=Path, help='new directory retaining extraction and test outputs')
     parser.add_argument('--native-solid-config', type=Path,
                         help='optional trusted external native runtime; run all 12 packaged passive analytical controls')
+    parser.add_argument('--native-motion-controls', action='store_true',
+                        help='with native-solid-config and NumPy/SciPy, also run packaged passive transient, active ramp and nonlinear cycle studies')
     args = parser.parse_args()
+    if args.native_motion_controls and not args.native_solid_config:
+        parser.error('native motion controls require native-solid-config')
     if shutil.disk_usage(args.new_verification.parent).free < 250_000_000:
         parser.error('at least 250 MB free space required')
     os.umask(0o077)
@@ -159,7 +163,8 @@ def main():
     for relative, identity in workers.items():
         assert sha(package / relative) == identity
     assert (package / 'examples/native-solid/ct-myocardium-unit-load-setup.json').is_file()
-    environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'PYTHONDONTWRITEBYTECODE': '1'}
+    environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C', 'PYTHONDONTWRITEBYTECODE': '1',
+                   'OPENBLAS_NUM_THREADS': '1', 'OMP_NUM_THREADS': '1'}
     if 'HOME' in os.environ:
         environment['HOME'] = os.environ['HOME']
     arguments = check_3d_arguments(package, output, environment)
@@ -204,6 +209,19 @@ def main():
     for name, identity in passive_files.items():
         assert sha(package / 'scripts' / name) == identity
     run([sys.executable, package / 'scripts/test_native_passive_solid_audit.py'], 'packaged-passive-auditor-unit')
+    motion_files = manifest.get('optional_transient_active_auditors_sha256', {})
+    if motion_files:
+        assert len(motion_files) == 8
+        for name, identity in motion_files.items():
+            assert sha(package / 'scripts' / name) == identity
+        for name in ['ct-myocardium-transient-setup.json', 'ct-myocardium-active-ramp-setup.json',
+                     'mr-myocardium-active-cycle-setup.json']:
+            assert (package / 'examples/native-solid' / name).is_file()
+        assert 'raised-cosine cycle' in (output / 'passive-solid-help.log').read_text()
+        assert '--cpu-seconds' in (output / 'passive-solid-help.log').read_text()
+        run([sys.executable, package / 'scripts/test_native_transient_solid.py'], 'packaged-transient-reference-unit')
+    elif args.native_motion_controls:
+        raise ValueError('archive predates the transient/active feature bundle')
     passive_acceptance = None
     if args.native_solid_config:
         run([sys.executable, package / 'scripts/run_native_passive_acceptance.py',
@@ -212,6 +230,21 @@ def main():
         passive_acceptance = json.loads((output / 'passive analytical controls/acceptance.json').read_bytes())
         assert passive_acceptance['passed'] and len(passive_acceptance['cases']) == 12
         assert passive_acceptance['runner_sha256'] == manifest['binaries_sha256']['hemo-sim']
+    motion_acceptance = {}
+    if args.native_motion_controls:
+        studies = [('transient', 'run_native_transient_acceptance.py', 8),
+                   ('active-ramp', 'run_native_active_acceptance.py', 17),
+                   ('active-cycle', 'run_native_active_cycle_acceptance.py', 8)]
+        for label, script, expected in studies:
+            destination = output / ('packaged ' + label + ' controls')
+            run([sys.executable, package / 'scripts' / script, '--heart', package / 'bin/hemo-sim',
+                 '--native-config', args.native_solid_config.resolve(strict=True),
+                 '--output', destination], 'packaged-' + label + '-native-controls')
+            acceptance = json.loads((destination / 'acceptance.json').read_bytes())
+            cases = acceptance.get('cases', acceptance.get('held_and_spatial_cases', []) + acceptance.get('temporal_cases', []))
+            assert acceptance['passed'] and len(cases) == expected
+            assert acceptance['runner_sha256'] == manifest['binaries_sha256']['hemo-sim']
+            motion_acceptance[label] = acceptance
     run([heart, 'workbench'], 'workbench-missing-config', success=False)
     run([heart, 'api'], 'api-missing-config', success=False)
     run([heart, 'workbench', '--unknown'], 'workbench-unknown-argument', success=False)
@@ -254,6 +287,9 @@ def main():
               'optional_passive_auditor_files_verified': len(passive_files),
               'packaged_passive_auditor_unit_passed': True,
               'packaged_passive_native_acceptance': passive_acceptance,
+              'optional_transient_active_auditor_files_verified': len(motion_files),
+              'packaged_transient_reference_unit_passed': bool(motion_files),
+              'packaged_motion_native_acceptance': motion_acceptance,
               'server_network_acceptance_verified': False, 'browser_rendering_verified': False,
               'scope': 'Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. Packaged passive auditor unit always runs; native passive analytical controls run only when explicitly recorded above. No server/network/browser appearance, anatomical 3D execution, portability, redistribution or medical acceptance.'}
     (output / 'verification.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
