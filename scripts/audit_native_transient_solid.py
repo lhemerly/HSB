@@ -7,13 +7,14 @@ import numpy as np
 from audit_native_solid_patch import load, sha, source_mesh
 from audit_native_passive_solid import geometry, exterior, boundaries
 from vtk_inline_reference import InlineVtk
+from native_active_fiber_reference import binding_audit
 
 
-def linear_modes(points, cells, case):
+def linear_modes(points, cells, case, active_fibers=None):
     """Assemble M u'' + K u = f r(t); no native or Heart assembly calls."""
     assert len(points) <= 1000, 'dense development reference budget'
     gradients, volumes = geometry(points, cells)
-    fixed, loads = boundaries(points, cells, case, exterior(points, cells))
+    fixed, loads = boundaries(points, cells, case, exterior(points, cells),allow_unloaded=active_fibers is not None)
     size = points.size
     stiffness, mass, force = np.zeros((size, size)), np.zeros((size, size)), np.zeros_like(points)
     modulus, poisson = case['young_modulus_pa'], case['poisson_ratio']
@@ -30,6 +31,11 @@ def linear_modes(points, cells, case):
         xyz = points[faces]
         area = np.cross(xyz[:, 1] - xyz[:, 0], xyz[:, 2] - xyz[:, 0]) / 2 * orientation[:, None]
         np.add.at(force, faces.ravel(), np.repeat(-pressure * area / 3, 3, axis=0))
+    if active_fibers is not None:
+        assert not loads, 'this modal reference separates pure active loading'
+        tension=case['active_fiber_stress']['peak_second_piola_stress_pa']
+        nodal=-tension*volumes[:,None,None]*active_fibers[:,None,:]*np.einsum('eai,ei->ea',gradients,active_fibers)[:,:,None]
+        np.add.at(force,cells.ravel(),nodal.reshape(-1,3))
     free = ~fixed.ravel()
     k, m = stiffness[np.ix_(free, free)], mass[np.ix_(free, free)]
     assert np.allclose(k, k.T, rtol=1e-13, atol=1e-12)
@@ -44,9 +50,9 @@ def linear_modes(points, cells, case):
     return free, np.sqrt(squared), modes, coefficients, mass
 
 
-def modal_response(points, cells, case, times):
-    free, omega, modes, force, mass = linear_modes(points, cells, case)
-    ramp = case['dynamics']['pressure_ramp_seconds']
+def modal_response(points, cells, case, times, active_fibers=None):
+    free, omega, modes, force, mass = linear_modes(points, cells, case,active_fibers)
+    ramp = case['active_fiber_stress']['ramp_seconds'] if active_fibers is not None else case['dynamics']['pressure_ramp_seconds']
     times = np.asarray(times)
     t = times[:, None]
     after = t >= ramp
@@ -66,12 +72,13 @@ def audit(run, protocol):
     assert protocol['schema'] == 'heart-native-transient-solid-protocol-v1'
     case = load(run / 'case.json', maximum_bytes=100_000_000)
     record = load(run / 'execution.json')
-    assert case['schema'] == 'heart-native-transient-neo-hookean-solid-case-v1'
+    assert case['schema'] in ('heart-native-transient-neo-hookean-solid-case-v1','heart-native-active-transient-solid-case-v1')
     assert record['status'] == 'completed_unvalidated' and record['nonlinear_stopping']['status'] == 'converged'
     assert sha((run / 'case.json').read_bytes()) == record['case_sha256']
     raw = (run / 'source.vtu').read_bytes()
     assert sha(raw) == record['source_mesh_sha256']
     points, cells = source_mesh(raw)
+    active_fibers=binding_audit(run,case,record,points,cells) if case.get('active_fiber_stress') is not None else None
     dynamics = case['dynamics']
     steps = list(range(dynamics['output_interval_steps'], dynamics['number_of_steps'] + 1, dynamics['output_interval_steps']))
     assert len(record['results']) == len(steps)
@@ -107,7 +114,7 @@ def audit(run, protocol):
         jacobian = np.linalg.det(f)
         assert np.all(jacobian > protocol['gates']['minimum_deformed_jacobian'])
         measures.append({'step':step,'time_seconds':time,'minimum_deformed_relative_jacobian':float(jacobian.min())})
-    references, mass = modal_response(points, cells, case, times)
+    references, mass = modal_response(points, cells, case, times,active_fibers)
     errors = {}
     for name, value, reference in zip(['displacement','velocity','acceleration'], values, references):
         errors[name+'_relative_l2'] = float(np.linalg.norm(np.asarray(value)-reference) / np.linalg.norm(reference))

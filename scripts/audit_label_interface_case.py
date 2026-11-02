@@ -109,7 +109,7 @@ def audit(report_path, surface_path, mesh_path, case_path, adjacent_label, press
             continue
         load_types.add(group['type'])
         if group['type'] == 'follower_pressure':
-            assert case['schema'] in ('heart-native-neo-hookean-solid-case-v1', 'heart-native-transient-neo-hookean-solid-case-v1')
+            assert case['schema'] in ('heart-native-neo-hookean-solid-case-v1', 'heart-native-transient-neo-hookean-solid-case-v1', 'heart-native-active-transient-solid-case-v1')
             assert group['pressure_pa'] == pressure, 'wrong follower-pressure sign'
         else:
             assert group['outward_pa'] == -pressure, 'wrong pressure sign or unexpected additional load'

@@ -1,0 +1,340 @@
+{
+  "schema": "heart-native-active-ct-api-evidence-v1",
+  "scope": "Previously verified CT reconstruction/immutable correction through fresh owned anatomy/mesh/model, prescribed active-fiber transient mechanics and saved-frame downloads after restart; numerical research control only",
+  "source_parent_commit": "1d7a62f11260f279a68d6394d2e0e99d816cff99",
+  "runner_source_scope": "Local working-tree mechanics build. Changed-domain source hashes are recorded in native-active-verification.json; unrelated RCR example drift is not exercised and excluded from source publication. This is not an authenticated exact-whole-tree build attestation.",
+  "source": {
+    "name": "Slicer CTACardio public testing dataset",
+    "reference": "https://github.com/Slicer/SlicerTestingData",
+    "derived_dicom_instances": 321,
+    "reconstruction_source": "Previously verified API upload and pretrained CT worker; inference is not rerun in this continuation control.",
+    "prediction_labels_sha256": "2032ec815aaa9d481e09a7645011803416768e6e20ac2a79d0ed3a041656c76b",
+    "immutable_correction_used": true,
+    "source_reconstruction_records_unchanged": true,
+    "selected_corrected_labels_sha256": "2ed5bb76948857b16903a14a2699d21dd2743aa5a079d1344c22075e0a58fb92"
+  },
+  "mesh": {
+    "boundary_faces": 259132,
+    "tetrahedra": 763223,
+    "vertices": 189596,
+    "volume_m3": 0.00010982912542457431
+  },
+  "selected_label": 44,
+  "model_status": "ready",
+  "case_schema": "heart-native-active-transient-solid-case-v1",
+  "dynamics": {
+    "density_kg_m3": 1060.0,
+    "number_of_steps": 6,
+    "output_interval_steps": 2,
+    "pressure_ramp_seconds": 0.006,
+    "time_step_seconds": 0.002
+  },
+  "time_integration": {
+    "alpha_f": 0.6666666666666666,
+    "alpha_m": 1.0,
+    "beta": 0.4444444444444444,
+    "gamma": 0.8333333333333334,
+    "initial_state": "zero displacement, velocity and acceleration in the caller-asserted stress-free reference",
+    "native_pressure_clock_delay_seconds": 0.0006666666666666666,
+    "pressure_sampling": "physical pressure evaluated at the generalized-alpha force stage; native endpoint clock is shifted in generated ramp files"
+  },
+  "active_fiber_stress": {
+    "fibers": {
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "type": "uniform_lps"
+    },
+    "peak_second_piola_stress_pa": 1000.0,
+    "ramp_seconds": 0.006
+  },
+  "fiber_binding": {
+    "association": "tetrahedral source cell order; no interpolation or registration",
+    "basis": "LPS",
+    "maximum_unit_norm_error": 0.0,
+    "native_cell_array": "FIB_DIR",
+    "normalization_performed": false,
+    "ordered_f64_le_sha256": "c3f8b9557d868da50725b22f633b1bb2815c91f20b3d5dda2e285efc0b1df471",
+    "source": {
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "type": "uniform_lps"
+    },
+    "source_mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "unit_norm_tolerance": 1e-06,
+    "vectors": 763223
+  },
+  "young_modulus_pa": 100000.0,
+  "poisson_ratio": 0.3,
+  "maximum_follower_pressure_pa": 1000,
+  "setup_file": "examples/native-solid/ct-myocardium-active-ramp-setup.json",
+  "setup_sha256": "f07c48bed35c580314398166944580452f488a0abc5808202d3ee9ca9660e155",
+  "native_run": {
+    "status": "completed_unvalidated",
+    "elapsed_seconds": 465.983318369,
+    "execution_sha256": "3877033e7db40cdddc04f1423302fdb8cf6c56d55a185bcd2d2e9ef73fbbf2f0",
+    "runner_sha256": "f890f3d341cf5a9c1953ee545bc03a80f4e4ef5b92de2923719145204fda2b8c",
+    "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+    "source_build": {
+      "files_verified_in_record": 1097,
+      "identity_limits": "record and binary hashes match; records are not authenticated and do not prove dynamic library loading or simulation accuracy",
+      "record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+      "source_manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14"
+    },
+    "nonlinear_stopping": "converged",
+    "all_native_exit_checks_passed": true
+  },
+  "saved_frames": [
+    {
+      "bytes": 41308450,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_acceleration_m_s2": 13.392216595691318,
+      "maximum_deformed_relative_jacobian": 1.041879604080223,
+      "maximum_displacement_m": 0.0001358935798899808,
+      "maximum_velocity_m_s": 0.04682234262053125,
+      "minimum_deformed_relative_jacobian": 0.947416230154416,
+      "prescribed_fiber_second_piola_coefficient_pa": 666.6666666666666,
+      "pressure_ramp_factor": 0.6666666666666666,
+      "reference_consistent_mass_kinetic_energy_j": 9.286461602912881e-06,
+      "sha256": "6e6d806fba882f45957abde6fa551377c85ac43c749ba5a4e927e9fda343e60c",
+      "step": 2,
+      "time_seconds": 0.004
+    },
+    {
+      "bytes": 41342462,
+      "file": "native/1-procs/result_004.vtu",
+      "maximum_acceleration_m_s2": 27.9716772424959,
+      "maximum_deformed_relative_jacobian": 1.0609994474518574,
+      "maximum_displacement_m": 0.00020968449891765764,
+      "maximum_velocity_m_s": 0.023113156773954868,
+      "minimum_deformed_relative_jacobian": 0.9245685327821968,
+      "prescribed_fiber_second_piola_coefficient_pa": 1000.0,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 1.2415086733854655e-06,
+      "sha256": "4bf97e1e78ac940ad544db63d21738cac8b5859321d4ccd3d08a0323151944b1",
+      "step": 4,
+      "time_seconds": 0.008
+    },
+    {
+      "bytes": 41338510,
+      "file": "native/1-procs/result_006.vtu",
+      "maximum_acceleration_m_s2": 15.726933893832104,
+      "maximum_deformed_relative_jacobian": 1.0594862561205611,
+      "maximum_displacement_m": 0.00018781661394524785,
+      "maximum_velocity_m_s": 0.014307319604034733,
+      "minimum_deformed_relative_jacobian": 0.9263620765383977,
+      "prescribed_fiber_second_piola_coefficient_pa": 1000.0,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 7.526154929984335e-07,
+      "sha256": "f36809f08ff3f9798310082a35dc1f17987513bff50e3b6a7deeaf353df50a5b",
+      "step": 6,
+      "time_seconds": 0.012
+    }
+  ],
+  "independent_pressure_interface_audit": {
+    "schema": "heart-label-interface-pressure-binding-audit-v1",
+    "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+    "passed": true,
+    "adjacent_label": 46,
+    "positive_pressure_pa": 1000.0,
+    "load_type": "follower_pressure",
+    "native_follower_pressure_pa": 1000.0,
+    "exact_pressure_facets": 100223,
+    "source_interface_area_m2": 0.014127262620456858,
+    "unclassified_facets_pressure_loaded": 0,
+    "report_sha256": "17c25c6b9835e41d251fba5569319f1f07614b2cb0f5b06c6f1dfcc7edb33c22",
+    "surface_sha256": "876f629625904e21d99277390e6da36df9664735e70a0f50d91fe030ea618600",
+    "mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "case_sha256": "94fb59d613968376b36cb44607843ae425555950db333fb59415b7630c6725a5",
+    "clinical_validation": false
+  },
+  "independent_transient_balance_audit": {
+    "schema": "heart-native-transient-balance-audit-v1",
+    "scope": "Independent generalized-alpha neo-Hookean/ST91 plus prescribed fiber second-Piola stress, source-cell fiber binding, inertia, follower pressure, Newmark kinematics and support balance; no time/space convergence or medical validation",
+    "passed": true,
+    "steps": [
+      {
+        "step": 1,
+        "saved": false,
+        "time_seconds": 0.002,
+        "force_stage_time_seconds": 0.0013333333333333333,
+        "values": {
+          "free_residual_l2_n": 6.797234890663133e-15,
+          "reaction_momentum_error_n": 9.53845460352331e-15,
+          "force_scale_n": 0.019264988281449236,
+          "minimum_stage_relative_jacobian": 0.9855440792025356,
+          "active_force_stage_second_piola_coefficient_pa": 222.2222222222222,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9783161188038034
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "saved": true,
+        "time_seconds": 0.004,
+        "force_stage_time_seconds": 0.003333333333333333,
+        "values": {
+          "free_residual_l2_n": 6.967920239220667e-15,
+          "reaction_momentum_error_n": 2.0307267839619646e-14,
+          "force_scale_n": 0.03501342436033506,
+          "minimum_stage_relative_jacobian": 0.95771619303753,
+          "active_force_stage_second_piola_coefficient_pa": 555.5555555555554,
+          "displacement_kinematic_l2_m": 3.7101705384494005e-18,
+          "velocity_kinematic_l2_m_s": 7.471478445598672e-16,
+          "minimum_end_relative_jacobian": 0.9474162301543931
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 3,
+        "saved": false,
+        "time_seconds": 0.006,
+        "force_stage_time_seconds": 0.005333333333333333,
+        "values": {
+          "free_residual_l2_n": 7.104918301297678e-15,
+          "reaction_momentum_error_n": 5.467454150745956e-14,
+          "force_scale_n": 0.05736358463191291,
+          "minimum_stage_relative_jacobian": 0.9346276053057555,
+          "active_force_stage_second_piola_coefficient_pa": 888.8888888888888,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9282332928814366
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 4,
+        "saved": true,
+        "time_seconds": 0.008,
+        "force_stage_time_seconds": 0.007333333333333333,
+        "values": {
+          "free_residual_l2_n": 7.161283543346098e-15,
+          "reaction_momentum_error_n": 4.275090615727051e-14,
+          "force_scale_n": 0.06319200556825155,
+          "minimum_stage_relative_jacobian": 0.9257901194819793,
+          "active_force_stage_second_piola_coefficient_pa": 1000.0,
+          "displacement_kinematic_l2_m": 5.8275600360909734e-18,
+          "velocity_kinematic_l2_m_s": 7.96067538143127e-16,
+          "minimum_end_relative_jacobian": 0.9245685327822506
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 5,
+        "saved": false,
+        "time_seconds": 0.01,
+        "force_stage_time_seconds": 0.009333333333333334,
+        "values": {
+          "free_residual_l2_n": 7.131915575488742e-15,
+          "reaction_momentum_error_n": 2.0147759336870826e-14,
+          "force_scale_n": 0.06088562808297186,
+          "minimum_stage_relative_jacobian": 0.9273173624967033,
+          "active_force_stage_second_piola_coefficient_pa": 1000.0,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9286917773539296
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 6,
+        "saved": true,
+        "time_seconds": 0.012,
+        "force_stage_time_seconds": 0.011333333333333334,
+        "values": {
+          "free_residual_l2_n": 7.0528052773315395e-15,
+          "reaction_momentum_error_n": 3.922473500458007e-14,
+          "force_scale_n": 0.06259719874892146,
+          "minimum_stage_relative_jacobian": 0.9271386434769437,
+          "active_force_stage_second_piola_coefficient_pa": 1000.0,
+          "displacement_kinematic_l2_m": 5.094950112416125e-18,
+          "velocity_kinematic_l2_m_s": 4.793738936912428e-16,
+          "minimum_end_relative_jacobian": 0.9263620765384508
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      }
+    ],
+    "vertices": 189596,
+    "tetrahedra": 763223,
+    "saved_stride": 2,
+    "intermediate_states_reconstructed": true,
+    "active_fiber_binding_verified": true,
+    "execution_sha256": "3877033e7db40cdddc04f1423302fdb8cf6c56d55a185bcd2d2e9ef73fbbf2f0",
+    "auditor_sha256": "744edd8336d5610538d377bd18f69e92276500726ae070913081828dc44f51c5",
+    "protocol_sha256": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0"
+  },
+  "api_recovery": {
+    "artifacts_verified_after_restart": 68,
+    "artifact_download_bytes": 566006636,
+    "foreign_owner_not_found": true,
+    "source_reconstruction_records_unchanged": true,
+    "complete_test_elapsed_seconds": 710.09
+  },
+  "limitations": [
+    "Uniform laboratory x fibers are synthetic, not inferred myocardial anatomy.",
+    "The 1000 Pa active ramp, material, density, stress-free reference and artificial supports are explicit numerical-control assumptions.",
+    "Only 12 ms is simulated; no complete contraction/relaxation cycle or anatomical space/time convergence.",
+    "No electrical/calcium feedback, valves, blood flow or circulation coupling on this anatomy.",
+    "Continuation reuses previously verified CT upload/reconstruction/correction; inference is not rerun."
+  ],
+  "clinical_validation": false,
+  "gpu_execution_observed": false,
+  "network_listener_observed": false
+}

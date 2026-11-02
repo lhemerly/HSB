@@ -43,6 +43,13 @@ through the same setup upload and run routes. Saved VTU names follow the request
 step cadence, and `displacement.json` indexes the physical-time sequence. The v25
 archive predates this extension.
 
+Current source additionally supports [prescribed active fiber contraction](native-active-solid.md)
+with explicit uniform LPS directions or an uploaded VTU cell-vector field. The
+same routes serve its scheduled motion frames and retain fiber/source hashes.
+Synthetic uniform/spatial controls and the full corrected-CT API/restart control
+pass independent force and inertia checks. Activation is a prescribed ramp;
+patient fibers, electromechanics and physiological calibration remain open.
+
 ## Trusted host setup
 
 The updated runner also supports [pressure on supplied region interfaces](label-interface-pressure.md).

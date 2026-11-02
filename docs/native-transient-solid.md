@@ -104,3 +104,7 @@ Passive pressure response supplies no activation, fibers, prestress estimation,
 valves, fluid/circulation feedback or physiological calibration. Anatomical spatial
 and temporal studies, measured-physiology comparisons, full beating-heart coupling,
 GPU execution and medical validation remain open.
+
+Current source separately adds optional [prescribed active fiber stress](native-active-solid.md)
+to this integrator and API. That extension requires explicit fiber directions and
+an activation ramp; it does not infer them from the exam.

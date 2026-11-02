@@ -1,0 +1,64 @@
+{
+  "schema": "heart-anatomy-solid-setup-v1",
+  "coordinate_units": "m",
+  "constitutive_model": "neo_hookean_st91",
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "acknowledge_research_only": true,
+  "assumptions": [
+    "Automatically reconstructed CT myocardium; independent anatomical validation remains open.",
+    "The imaged geometry is assumed stress-free for this numerical control; unloading or prestress is not estimated.",
+    "Arbitrary isotropic neo-Hookean/ST91 material, E=100000 Pa and nu=0.3; no fibers or tissue identification.",
+    "Internal follower pressure 1000 Pa acts on the supplied label-46 interface in its deformed configuration.",
+    "Every other surface is artificially clamped; these are not physiological supports.",
+    "Reference density 1060 kg/m3, zero initial displacement/velocity/acceleration and a 6 ms physical pressure ramp are numerical-control assumptions, not patient measurements.",
+    "Six 2 ms inertial steps with saved frames at 4, 8 and 12 ms; anatomical time/space refinement remains pending.",
+    "Prescribed second-Piola fiber-stress coefficient ramps to 1000 Pa in 6 ms; this is not fitted muscle contractility or electrical activation.",
+    "Uniform global LPS x direction is a synthetic fiber assumption for this numerical control; no biological fiber inference or patient direction claim.",
+    "Isotropic passive matrix plus uniform-strength prescribed active stress; no scar heterogeneity, valves, blood/circulation feedback or clinical prediction."
+  ],
+  "boundaries": [
+    {
+      "selection": {
+        "type": "surface_interface",
+        "adjacent_label": 46
+      },
+      "condition": {
+        "type": "follower_pressure",
+        "pressure_pa": 1000
+      }
+    },
+    {
+      "selection": {
+        "type": "remaining"
+      },
+      "condition": {
+        "type": "zero_displacement",
+        "directions": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "dynamics": {
+    "density_kg_m3": 1060,
+    "time_step_seconds": 0.002,
+    "number_of_steps": 6,
+    "output_interval_steps": 2,
+    "pressure_ramp_seconds": 0.006
+  },
+  "active_fiber_stress": {
+    "peak_second_piola_stress_pa": 1000,
+    "ramp_seconds": 0.006,
+    "fibers": {
+      "type": "uniform_lps",
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  }
+}

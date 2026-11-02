@@ -52,7 +52,11 @@ fn result_schedule(case: &[u8]) -> Result<Vec<String>> {
     }
     let case: Frames = serde_json::from_slice(case)?;
     let steps = match (case.schema.as_str(), case.dynamics) {
-        ("heart-native-transient-neo-hookean-solid-case-v1", Some(d)) => {
+        (
+            "heart-native-transient-neo-hookean-solid-case-v1"
+            | "heart-native-active-transient-solid-case-v1",
+            Some(d),
+        ) => {
             if d.output_interval_steps == 0
                 || d.number_of_steps % d.output_interval_steps != 0
                 || !(2..=1024).contains(&(d.number_of_steps / d.output_interval_steps))

@@ -51,7 +51,7 @@ def exterior(points, cells):
     return {tuple(f): int(c) for f, c in zip(faces[count == 1], first[count == 1] // 4)}
 
 
-def boundaries(points, cells, case, keys):
+def boundaries(points, cells, case, keys, allow_unloaded=False):
     fixed = np.zeros_like(points, dtype=bool)
     loads, assigned = [], set()
     for group in case['boundaries']:
@@ -77,7 +77,7 @@ def boundaries(points, cells, case, keys):
             inward = np.einsum('fi,fi->f', area, points[cells[owners]].mean(1) - xyz.mean(1)) > 0
             orientation = np.where(inward, -1., 1.)
             loads.append((faces, orientation, pressure))
-    assert loads and np.any(fixed) and np.any(~fixed)
+    assert (loads or allow_unloaded) and np.any(fixed) and np.any(~fixed)
     return fixed, loads
 
 

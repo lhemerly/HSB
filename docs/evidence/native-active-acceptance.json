@@ -1,0 +1,300 @@
+{
+  "schema": "heart-native-active-fiber-acceptance-v1",
+  "passed": true,
+  "scope": "Prescribed second-Piola fiber-stress ramp in isotropic neo-Hookean/ST91 solids; exact homogeneous held-load contraction and independent discrete transient balance, not cardiac or medical validation",
+  "held_and_spatial_cases": [
+    {
+      "case": "held-n2-axis0-T10000",
+      "kind": "held_load",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        0.9166280243166929,
+        1.0264756274489013,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.4396212377580653e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "b7cc277e830eccfa464d8c516554cfc623ea520b3173bccb499dba175612acb7"
+    },
+    {
+      "case": "held-n2-axis1-T10000",
+      "kind": "held_load",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        1.0264756274489013,
+        0.9166280243166929,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.4396212323370544e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "0c28c7c1a74828915b99e7ce13a6aaca13c3f7e9ff615868126c94d9803c7b6f"
+    },
+    {
+      "case": "held-n2-axis2-T10000",
+      "kind": "held_load",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        1.0264756274489013,
+        1.0264756274489013,
+        0.9166280243166929
+      ],
+      "maximum_component_error_m": 1.439621233095996e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "089cbdb789da87a467412bfac22e589f2af78d9e1806f5d5dffa5986e4b711b0"
+    },
+    {
+      "case": "held-n4-axis0-T10000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        0.9166280243166929,
+        1.0264756274489013,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.4403486439575758e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "025a918ae2dac7c2e08fe11efeee552e54898ac7c32d0e072919d05b1d593249"
+    },
+    {
+      "case": "held-n4-axis1-T10000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.0264756274489013,
+        0.9166280243166929,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.4403486433070545e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "fdb5b8177e845bf7fb4f6a2350bc5d3df21f45244fa205dbb2b0e53c6a343386"
+    },
+    {
+      "case": "held-n4-axis2-T10000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.0264756274489013,
+        1.0264756274489013,
+        0.9166280243166929
+      ],
+      "maximum_component_error_m": 1.4403486438491556e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "81aaf13f7e7a6dd17ef597564db92cca94d169fd03674a6381f0ec02b3e082a3"
+    },
+    {
+      "case": "held-n8-axis0-T10000",
+      "kind": "held_load",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        0.9166280243166929,
+        1.0264756274489013,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.4423764047293702e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "dd4aa1e36ef96122e45f1c03f8d3ef6acb39065abc759edeba8a99b9aecb70b6"
+    },
+    {
+      "case": "held-n8-axis1-T10000",
+      "kind": "held_load",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        1.0264756274489013,
+        0.9166280243166929,
+        1.0264756274489013
+      ],
+      "maximum_component_error_m": 1.44237640462095e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "f726c2e4bd8f6717318df8691541f81c351e1b93f49faf2be030df2a8559b80a"
+    },
+    {
+      "case": "held-n8-axis2-T10000",
+      "kind": "held_load",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        1.0264756274489013,
+        1.0264756274489013,
+        0.9166280243166929
+      ],
+      "maximum_component_error_m": 1.4423764050546309e-09,
+      "component_limit_m": 4.268598784165356e-08,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "b909f99b3f6f0b31be8b15bf13bf8602bec710309c9443ce78418e19b6d53345"
+    },
+    {
+      "case": "held-n4-axis0-T50000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        0.7382633802932717,
+        1.094445656911221,
+        1.094445656911221
+      ],
+      "maximum_component_error_m": 1.3922772476582246e-08,
+      "component_limit_m": 1.3186830985336418e-07,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "b3770f3f3cfdaeaea6be8d1cad778f4b8b86e9780f27fcdcfcae4e715e8a6343"
+    },
+    {
+      "case": "held-n4-axis1-T50000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.094445656911221,
+        0.7382633802932717,
+        1.094445656911221
+      ],
+      "maximum_component_error_m": 1.3922772494796842e-08,
+      "component_limit_m": 1.3186830985336418e-07,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "887f34467165d4ab5326f69066c66537ad43909aff7278dc1517805f75959cd7"
+    },
+    {
+      "case": "held-n4-axis2-T50000",
+      "kind": "held_load",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.094445656911221,
+        1.094445656911221,
+        0.7382633802932717
+      ],
+      "maximum_component_error_m": 1.3922772484388501e-08,
+      "component_limit_m": 1.3186830985336418e-07,
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "passed": true,
+      "execution_sha256": "50ba9ddb0effe8bc36ee78b2f1ed60b5366517ec3bb01c8afa65fa4d4d6273ce"
+    },
+    {
+      "case": "spatial-two-zone-n4",
+      "kind": "spatial_cell_field",
+      "independent_all_step_balance_passed": true,
+      "fiber_binding_verified": true,
+      "uniform_vs_spatial_displacement_difference_l2_m": 0.005546394030367778,
+      "passed": true,
+      "execution_sha256": "e7086c6acd116c38a209a7f19116b41abd61e6646464cf6aee094e31290d60ed"
+    }
+  ],
+  "temporal_cases": [
+    {
+      "case": "temporal-n2-dt5e-05",
+      "time_step_seconds": 5e-05,
+      "errors": {
+        "displacement_relative_l2": 0.0049452949129401,
+        "velocity_relative_l2": 0.030729163790067997,
+        "acceleration_relative_l2": 0.16485509466571768
+      },
+      "saved_frames": 20,
+      "execution_sha256": "4d7ab64fb6dfec0667e785939e4c923bf454556f6d026b43a86e94fb1a8b60d0"
+    },
+    {
+      "case": "temporal-n2-dt2.5e-05",
+      "time_step_seconds": 2.5e-05,
+      "errors": {
+        "displacement_relative_l2": 0.0012751985344370085,
+        "velocity_relative_l2": 0.007671464215816624,
+        "acceleration_relative_l2": 0.06251175421891324
+      },
+      "saved_frames": 20,
+      "execution_sha256": "39a4e5c4de94a60ca367a587248acbb342268811abf1466f2296aada6e0fb1d9"
+    },
+    {
+      "case": "temporal-n2-dt1.25e-05",
+      "time_step_seconds": 1.25e-05,
+      "errors": {
+        "displacement_relative_l2": 0.00038906639371613915,
+        "velocity_relative_l2": 0.0016156345959571778,
+        "acceleration_relative_l2": 0.02561477249166595
+      },
+      "saved_frames": 20,
+      "execution_sha256": "30e9dd11ab52f5ceca0ea56e9c922c304fa0548d3b3ee44bc2d12e01892859c6"
+    },
+    {
+      "case": "temporal-n2-dt6.25e-06",
+      "time_step_seconds": 6.25e-06,
+      "errors": {
+        "displacement_relative_l2": 0.00025243169625149635,
+        "velocity_relative_l2": 0.0005482897738343558,
+        "acceleration_relative_l2": 0.01098313461112538
+      },
+      "saved_frames": 20,
+      "execution_sha256": "18b7b9a2aec74edfbf8325dc12966da10f8bfc13f226f01b18cfe25a66fd2f02"
+    }
+  ],
+  "temporal_checks": {
+    "finest_displacement": true,
+    "displacement_refinement_1": true,
+    "displacement_refinement_2": true,
+    "displacement_refinement_3": true,
+    "finest_velocity": true,
+    "velocity_refinement_1": true,
+    "velocity_refinement_2": true,
+    "velocity_refinement_3": true,
+    "finest_acceleration": true
+  },
+  "protocol_sha256": {
+    "native-active-fiber-protocol-v2.json": "e6f2453e0c0115b69c4b6277a2c392366f6c9ea9a11ecb27ab5db0b122f4a644",
+    "native-active-temporal-protocol.json": "205ef3abc5cc73a534360d5a3c4ef425516787b424160f15cdec1c6fd2f8c70c",
+    "native-active-balance-protocol.json": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0"
+  },
+  "runner_sha256": "f890f3d341cf5a9c1953ee545bc03a80f4e4ef5b92de2923719145204fda2b8c",
+  "observed_protocol_metadata_errata": {
+    "native-active-temporal-protocol.json": [
+      "The frozen outward_traction_pa=20 key supplies the active second-Piola coefficient; all applied-pressure boundaries are removed.",
+      "Only the declared meshes_divisions=[2] is used. The inherited limitation mentioning two spatial meshes is stale.",
+      "The inherited limitation saying no active stress is stale. This is prescribed active fiber stress with no electrical/calcium or fluid model."
+    ]
+  },
+  "retained_initial_held_probe": {
+    "accepted": false,
+    "number_of_steps": 4,
+    "maximum_endpoint_component_error_m": 5.9639792126951925e-06,
+    "maximum_force_stage_component_error_m": 9.40078596130961e-10,
+    "reason": "Endpoint has not relaxed under generalized-alpha numerical damping. The 16-step follow-up keeps analytical, force and stopping gates unchanged; neither held-load control establishes resolved physical dynamics.",
+    "original_protocol_sha256": "9ad94e08da806de9cefb1b48cfa38050bb4c374bce133d23467f43cf06aa01db"
+  },
+  "clinical_validation": false,
+  "gpu_execution_observed": false
+}

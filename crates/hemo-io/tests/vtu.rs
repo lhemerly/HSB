@@ -44,6 +44,58 @@ fn tetrahedral_time_is_retained_and_malformed_time_rejects() {
 }
 
 #[test]
+fn cell_vectors_keep_their_association_order_and_units() {
+    let vtk = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><Piece NumberOfPoints="5" NumberOfCells="2"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 0 1 0 0 0 1 1 1 1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 1 2 3 4</DataArray><DataArray type="Int32" Name="offsets">4 8</DataArray><DataArray type="UInt8" Name="types">10 10</DataArray></Cells><PointData><DataArray type="Float64" Name="FIB_DIR" NumberOfComponents="3">0 0 1 0 0 1 0 0 1 0 0 1 0 0 1</DataArray></PointData><CellData><DataArray type="Float64" Name="FIB_DIR" NumberOfComponents="3">1 0 0 0 1 0</DataArray></CellData></Piece></UnstructuredGrid></VTKFile>"#;
+    let requested = [PointArrayRequest {
+        name: "FIB_DIR",
+        components: 3,
+    }];
+    let decode = |s: &str| {
+        read_tetrahedral_with_cell_arrays(
+            s.as_bytes(),
+            &[],
+            &requested,
+            VtuLimits::default(),
+            || false,
+        )
+    };
+    let source = decode(vtk).unwrap();
+    assert_eq!(source.cells(), &[[0, 1, 2, 3], [1, 2, 3, 4]]);
+    assert!(source.point_arrays().is_empty());
+    assert_eq!(source.cell_arrays()[0].values(), &[1., 0., 0., 0., 1., 0.]);
+    let imported = source
+        .into_si(0.001, VolumeLimits::default(), || false)
+        .unwrap();
+    assert_eq!(imported.mesh.vertices_m()[1].x, 0.001);
+    assert_eq!(
+        imported.cell_arrays()[0].values(),
+        &[1., 0., 0., 0., 1., 0.]
+    );
+    assert_eq!(
+        read_tetrahedral(vtk.as_bytes(), &requested, VtuLimits::default(), || false)
+            .unwrap()
+            .point_arrays()[0]
+            .values()
+            .len(),
+        15
+    );
+    for changed in [vtk.replace("1 0 0 0 1 0</DataArray>","1 0 0 0 1</DataArray>"),vtk.replace("1 0 0 0 1 0</DataArray>","NaN 0 0 0 1 0</DataArray>"),vtk.replace("<CellData>","<CellData><DataArray type=\"Float64\" Name=\"FIB_DIR\" NumberOfComponents=\"3\">0 0 1 0 0 1</DataArray>")] {assert!(decode(&changed).is_err());}
+    assert!(
+        read_tetrahedral_with_cell_arrays(
+            vtk.as_bytes(),
+            &requested,
+            &requested,
+            VtuLimits {
+                selected_arrays: 1,
+                ..VtuLimits::default()
+            },
+            || false
+        )
+        .is_err()
+    );
+}
+
+#[test]
 fn solid_face_complex_requires_explicit_entrypoint_and_keeps_source_identity() {
     let data = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><Piece NumberOfPoints="6" NumberOfCells="2"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 0 1 0 0 0 1 0 -1 0 0 0 -1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 0 1 4 5</DataArray><DataArray type="Int32" Name="offsets">4 8</DataArray><DataArray type="UInt8" Name="types">10 10</DataArray></Cells></Piece></UnstructuredGrid></VTKFile>"#;
     let decode = || read_tetrahedral(data.as_bytes(), &[], VtuLimits::default(), || false).unwrap();

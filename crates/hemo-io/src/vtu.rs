@@ -53,7 +53,7 @@ impl PointArray {
     pub fn components(&self) -> usize {
         self.components
     }
-    /// Interleaved components in unchanged source point order and source units.
+    /// Interleaved components in unchanged source point/cell order and units.
     pub fn values(&self) -> &[f64] {
         &self.values
     }
@@ -69,6 +69,7 @@ pub struct LinearVolumeSource<const N: usize> {
     positions: Vec<[f64; 3]>,
     cells: Vec<[u32; N]>,
     arrays: Vec<PointArray>,
+    cell_arrays: Vec<PointArray>,
     time_value: Option<f64>,
 }
 pub type TetrahedralSource = LinearVolumeSource<4>;
@@ -83,6 +84,10 @@ impl<const N: usize> LinearVolumeSource<N> {
     }
     pub fn point_arrays(&self) -> &[PointArray] {
         &self.arrays
+    }
+    /// Cell attributes retain the exact source cell order; no interpolation.
+    pub fn cell_arrays(&self) -> &[PointArray] {
+        &self.cell_arrays
     }
     /// Optional dataset TimeValue, in unchanged source units.
     pub fn time_value_source_units(&self) -> Option<f64> {
@@ -150,6 +155,7 @@ impl TetrahedralSource {
         Ok(ImportedVolume {
             mesh,
             arrays: std::mem::take(&mut self.arrays),
+            cell_arrays: std::mem::take(&mut self.cell_arrays),
         })
     }
 }
@@ -164,11 +170,16 @@ impl<const N: usize> Drop for LinearVolumeSource<N> {
 pub struct ImportedVolume {
     pub mesh: TetrahedralMesh,
     arrays: Vec<PointArray>,
+    cell_arrays: Vec<PointArray>,
 }
 impl ImportedVolume {
     /// Fields still have source units, with exactly the mesh's point order.
     pub fn point_arrays(&self) -> &[PointArray] {
         &self.arrays
+    }
+    /// Values are unchanged by coordinate scaling and retain source cell order.
+    pub fn cell_arrays(&self) -> &[PointArray] {
+        &self.cell_arrays
     }
 }
 
@@ -182,7 +193,20 @@ pub fn read_tetrahedral(
     limits: VtuLimits,
     cancelled: impl Fn() -> bool,
 ) -> Result<TetrahedralSource> {
-    read_linear_volume::<4>(bytes, requested, limits, cancelled, 10)
+    read_linear_volume::<4>(bytes, requested, &[], limits, cancelled, 10)
+}
+
+/// Decode explicitly requested point and cell attributes of a tetrahedral VTU.
+/// Attribute associations and row order are preserved. Unrequested arrays are
+/// not decoded or certified; geometric admission is still separate.
+pub fn read_tetrahedral_with_cell_arrays(
+    bytes: &[u8],
+    points: &[PointArrayRequest<'_>],
+    cells: &[PointArrayRequest<'_>],
+    limits: VtuLimits,
+    cancelled: impl Fn() -> bool,
+) -> Result<TetrahedralSource> {
+    read_linear_volume::<4>(bytes, points, cells, limits, cancelled, 10)
 }
 
 /// Decode only linear VTK_HEXAHEDRON (type 12), preserving native ordering.
@@ -195,12 +219,13 @@ pub fn read_hexahedral(
     limits: VtuLimits,
     cancelled: impl Fn() -> bool,
 ) -> Result<HexahedralSource> {
-    read_linear_volume::<8>(bytes, requested, limits, cancelled, 12)
+    read_linear_volume::<8>(bytes, requested, &[], limits, cancelled, 12)
 }
 
 fn read_linear_volume<const N: usize>(
     bytes: &[u8],
     requested: &[PointArrayRequest<'_>],
+    requested_cells: &[PointArrayRequest<'_>],
     limits: VtuLimits,
     cancelled: impl Fn() -> bool,
     cell_type: u8,
@@ -216,16 +241,20 @@ fn read_linear_volume<const N: usize>(
     if bytes.is_empty() {
         return Err(malformed());
     }
-    if bytes.len() > limits.input_bytes || requested.len() > limits.selected_arrays {
+    if bytes.len() > limits.input_bytes
+        || requested.len().saturating_add(requested_cells.len()) > limits.selected_arrays
+    {
         return Err(Error::ResourceLimit("VTU input or field selection"));
     }
-    for (i, r) in requested.iter().enumerate() {
-        if r.name.is_empty()
-            || r.name.len() > 256
-            || !(1..=16).contains(&r.components)
-            || requested[..i].iter().any(|old| old.name == r.name)
-        {
-            return Err(Error::InvalidInput("VTU field selection"));
+    for selection in [requested, requested_cells] {
+        for (i, r) in selection.iter().enumerate() {
+            if r.name.is_empty()
+                || r.name.len() > 256
+                || !(1..=16).contains(&r.components)
+                || selection[..i].iter().any(|old| old.name == r.name)
+            {
+                return Err(Error::InvalidInput("VTU field selection"));
+            }
         }
     }
     let (xml, appended) = split_appended(bytes)?;
@@ -316,32 +345,40 @@ fn read_linear_volume<const N: usize>(
         cells.push(cell);
     }
     drop(connectivity);
-    let mut selected = Vec::with_capacity(requested.len());
-    if !requested.is_empty() {
-        let point_data = child(piece, "PointData")?;
-        for r in requested {
-            check()?;
-            let mut found = point_data.children().filter(|node| {
-                node.has_tag_name("DataArray") && node.attribute("Name") == Some(r.name)
-            });
-            let node = found.next().ok_or_else(malformed)?;
-            if found.next().is_some()
-                || integer(node.attribute("NumberOfComponents").unwrap_or("1"))? != r.components
-            {
-                return Err(malformed());
+    let select = |section: &str,
+                  tuples: usize,
+                  selection: &[PointArrayRequest<'_>]|
+     -> Result<Vec<PointArray>> {
+        let mut selected = Vec::with_capacity(selection.len());
+        if !selection.is_empty() {
+            let data = child(piece, section)?;
+            for r in selection {
+                check()?;
+                let mut found = data.children().filter(|node| {
+                    node.has_tag_name("DataArray") && node.attribute("Name") == Some(r.name)
+                });
+                let node = found.next().ok_or_else(malformed)?;
+                if found.next().is_some()
+                    || integer(node.attribute("NumberOfComponents").unwrap_or("1"))? != r.components
+                {
+                    return Err(malformed());
+                }
+                let count = product(tuples, r.components, limits.decoded_bytes / 8)?;
+                let values = arrays.read(node, count)?;
+                if values.len() != count {
+                    return Err(malformed());
+                }
+                selected.push(PointArray {
+                    name: r.name.to_owned(),
+                    components: r.components,
+                    values,
+                });
             }
-            let count = product(n, r.components, limits.decoded_bytes / 8)?;
-            let values = arrays.read(node, count)?;
-            if values.len() != count {
-                return Err(malformed());
-            }
-            selected.push(PointArray {
-                name: r.name.to_owned(),
-                components: r.components,
-                values,
-            });
         }
-    }
+        Ok(selected)
+    };
+    let selected = select("PointData", n, requested)?;
+    let cell_arrays = select("CellData", c, requested_cells)?;
     check()?;
     let time_value = if child(root, "UnstructuredGrid")?
         .children()
@@ -373,6 +410,7 @@ fn read_linear_volume<const N: usize>(
         positions,
         cells,
         arrays: selected,
+        cell_arrays,
         time_value,
     })
 }

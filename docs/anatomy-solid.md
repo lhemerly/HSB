@@ -57,6 +57,13 @@ material, as described in [passive transient mechanics](native-transient-solid.m
 It declares reference density, physical time controls, pressure-ramp duration and
 saved-frame cadence. Omitting it preserves the static setup below.
 
+With that material and dynamics, optional
+[`active_fiber_stress`](native-active-solid.md) adds prescribed contraction using
+explicit uniform LPS fibers or a three-component source VTU cell array. The
+preparation step validates the field and retains its source/order hashes. The
+[active CT setup](../examples/native-solid/ct-myocardium-active-ramp-setup.json)
+uses synthetic laboratory directions and explicit numerical-control assumptions.
+
 The setup schema is `heart-anatomy-solid-setup-v1`. For example:
 
 ```json

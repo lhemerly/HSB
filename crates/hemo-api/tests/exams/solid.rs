@@ -183,16 +183,41 @@ async fn solid_upload_requires_policy_before_polling_and_native_runtime_is_expli
 #[tokio::test]
 #[ignore = "requires trusted source-built native solver/runtime via HEART_EXAM_NATIVE_CONFIG"]
 async fn native_synthetic_exam_model_and_run_api_path() {
-    synthetic_native_api(false).await;
+    synthetic_native_api(SyntheticMode::Static).await;
 }
 
 #[tokio::test]
 #[ignore = "requires trusted transient-capable native runner and PETSc via HEART_EXAM_NATIVE_CONFIG"]
 async fn native_transient_synthetic_frame_sequence_and_restart() {
-    synthetic_native_api(true).await;
+    synthetic_native_api(SyntheticMode::Transient).await;
 }
 
-async fn synthetic_native_api(transient: bool) {
+#[tokio::test]
+#[ignore = "requires current active-fiber-capable native runner and PETSc"]
+async fn native_active_uniform_frame_sequence_and_restart() {
+    synthetic_native_api(SyntheticMode::ActiveUniform).await;
+}
+
+#[tokio::test]
+#[ignore = "requires current active-fiber-capable native runner and PETSc"]
+async fn native_active_cell_fiber_frame_sequence_and_restart() {
+    synthetic_native_api(SyntheticMode::ActiveCells).await;
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum SyntheticMode {
+    Static,
+    Transient,
+    ActiveUniform,
+    ActiveCells,
+}
+
+async fn synthetic_native_api(mode: SyntheticMode) {
+    let transient = mode != SyntheticMode::Static;
+    let active = matches!(
+        mode,
+        SyntheticMode::ActiveUniform | SyntheticMode::ActiveCells
+    );
     let native = hemo_exams::solid::NativeRuntime::load(
         std::env::var_os("HEART_EXAM_NATIVE_CONFIG").expect("set HEART_EXAM_NATIVE_CONFIG"),
     )
@@ -223,7 +248,7 @@ async fn synthetic_native_api(transient: bool) {
         .await
         .unwrap();
     let surface = to_bytes(response.into_body(), 10_000_000).await.unwrap();
-    let (mesh, mut setup) = fan_mesh(&surface);
+    let (mut mesh, mut setup) = fan_mesh(&surface);
     if transient {
         let mut value: Value = serde_json::from_slice(&setup).unwrap();
         value["constitutive_model"] = json!("neo_hookean_st91");
@@ -236,6 +261,37 @@ async fn synthetic_native_api(transient: bool) {
                 b["condition"] = json!({"type":"follower_pressure","pressure_pa":1000});
             }
         }
+        setup = serde_json::to_vec(&value).unwrap();
+    }
+    if active {
+        let mut value: Value = serde_json::from_slice(&setup).unwrap();
+        value["dynamics"]["output_interval_steps"] = json!(2);
+        let fibers = if mode == SyntheticMode::ActiveCells {
+            let parsed = hemo_io::vtu::read_tetrahedral(
+                &mesh,
+                &[],
+                hemo_io::vtu::VtuLimits::default(),
+                || false,
+            )
+            .unwrap();
+            let mut array = String::from(
+                "<CellData><DataArray type=\"Float64\" Name=\"API_CELL_FIBERS\" NumberOfComponents=\"3\" format=\"ascii\">",
+            );
+            for i in 0..parsed.cells().len() {
+                array.push_str(if i % 2 == 0 { "1 0 0 " } else { "0 1 0 " });
+            }
+            array.push_str("</DataArray></CellData>");
+            mesh = String::from_utf8(mesh)
+                .unwrap()
+                .replace("</Piece>", &format!("{array}</Piece>"))
+                .into_bytes();
+            json!({"type":"mesh_cell_data_lps","array":"API_CELL_FIBERS"})
+        } else {
+            json!({"type":"uniform_lps","direction":[1,0,0]})
+        };
+        value["active_fiber_stress"] =
+            json!({"peak_second_piola_stress_pa":1000,"ramp_seconds":0.00008,"fibers":fibers});
+        value["assumptions"].as_array_mut().unwrap().push(json!("Prescribed ramped PK2 fiber stress and caller-defined laboratory directions; active numerical control without biological fiber inference or electrical activation."));
         setup = serde_json::to_vec(&value).unwrap();
     }
     decoded(
@@ -323,14 +379,23 @@ async fn synthetic_native_api(transient: bool) {
             .filter(|(name, _)| name.starts_with("native/"))
             .map(|(name, _)| name.as_str())
             .collect();
-        assert_eq!(
-            saved,
-            [
+        let expected = if active {
+            vec![
+                "native/1-procs/result_002.vtu",
+                "native/1-procs/result_004.vtu",
+                "native/1-procs/result_006.vtu",
+                "native/1-procs/result_008.vtu",
+                "native/1-procs/result_010.vtu",
+                "native/1-procs/result_012.vtu",
+            ]
+        } else {
+            vec![
                 "native/1-procs/result_004.vtu",
                 "native/1-procs/result_008.vtu",
-                "native/1-procs/result_012.vtu"
+                "native/1-procs/result_012.vtu",
             ]
-        );
+        };
+        assert_eq!(saved, expected);
         let report = decoded(
             api.router(),
             request(
@@ -342,9 +407,16 @@ async fn synthetic_native_api(transient: bool) {
             StatusCode::OK,
         )
         .await;
-        assert_eq!(report["frames"].as_array().unwrap().len(), 3);
+        assert_eq!(
+            report["frames"].as_array().unwrap().len(),
+            if active { 6 } else { 3 }
+        );
         assert_eq!(report["time_units"], "s");
-        for (frame, step) in report["frames"].as_array().unwrap().iter().zip([4, 8, 12]) {
+        for (frame, step) in report["frames"].as_array().unwrap().iter().zip(if active {
+            vec![2, 4, 6, 8, 10, 12]
+        } else {
+            vec![4, 8, 12]
+        }) {
             assert_eq!(frame["step"], step);
             assert!(
                 frame["minimum_deformed_relative_jacobian"]
@@ -358,6 +430,22 @@ async fn synthetic_native_api(transient: bool) {
                     .unwrap()
                     >= 0.
             );
+        }
+        if active {
+            assert_eq!(report["fiber_binding"]["normalization_performed"], false);
+            assert_eq!(report["fiber_binding"]["basis"], "LPS");
+            assert_eq!(
+                report["active_fiber_stress"]["peak_second_piola_stress_pa"],
+                1000.
+            );
+            for frame in report["frames"].as_array().unwrap() {
+                assert!(
+                    frame["prescribed_fiber_second_piola_coefficient_pa"]
+                        .as_f64()
+                        .unwrap()
+                        > 0.
+                );
+            }
         }
         decoded(
             api.router(),
@@ -406,7 +494,7 @@ async fn synthetic_native_api(transient: bool) {
         get_artifacts(&restored, &format!("{run_path}/artifacts"), &recovered).await,
         run_hashes
     );
-    let evidence = json!({"schema":"heart-native-exam-api-integration-v1","transient":transient,"scope":"synthetic one-voxel anatomy, fixture-only centroid-fan meshing, actual native solid solver and Axum router/store, complete saved-frame hashes after restart; no patient prediction or browser appearance validation","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"anatomy_replacement_preserves_model_snapshot":true});
+    let evidence = json!({"schema":"heart-native-exam-api-integration-v1","transient":transient,"active":active,"scope":"synthetic one-voxel anatomy, fixture-only centroid-fan meshing, actual native solid solver and Axum router/store, complete saved-frame hashes after restart; no patient prediction or browser appearance validation","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"anatomy_replacement_preserves_model_snapshot":true});
     fs::write(
         root.join("native-exam-api-evidence.json"),
         serde_json::to_vec_pretty(&evidence).unwrap(),

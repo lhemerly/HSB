@@ -31,6 +31,7 @@ mod svmp_activation;
 mod svmp_lv_view;
 mod svmp_pipe;
 mod svmp_solid;
+mod svmp_solid_active;
 mod svmp_solid_cylinder;
 mod svmp_solid_transient;
 mod vessel;

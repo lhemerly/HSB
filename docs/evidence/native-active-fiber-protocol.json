@@ -1,0 +1,36 @@
+{
+  "schema": "heart-native-active-fiber-protocol-v1",
+  "scope": "Prescribed second-Piola fiber-stress ramp in isotropic neo-Hookean/ST91 solids; exact homogeneous held-load contraction and independent discrete transient balance, not cardiac or medical validation",
+  "meshes_divisions": [
+    2,
+    4,
+    8
+  ],
+  "fiber_axes": [
+    0,
+    1,
+    2
+  ],
+  "peak_second_piola_stress_pa": 10000,
+  "additional_large_stress_pa": 50000,
+  "additional_large_stress_divisions": 4,
+  "density_kg_m3": 1000,
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "time_step_seconds": 1,
+  "number_of_steps": 4,
+  "output_interval_steps": 1,
+  "active_ramp_seconds": 1,
+  "gates": {
+    "final_analytical_displacement_relative": 5e-05,
+    "final_analytical_displacement_absolute_m": 1e-09,
+    "all_steps_nonlinear_converged": true,
+    "all_deformed_jacobians_positive": true,
+    "nonuniform_vs_uniform_displacement_difference_l2_min_m": 1e-08
+  },
+  "limitations": [
+    "One-second steps provide a held-load contraction control, not resolved cardiac contraction dynamics.",
+    "Affine homogeneous fields are not anatomical spatial convergence.",
+    "Uniform temporal activation is prescribed; no electrical, calcium, fibers-inference, patient material identification or clinical prediction."
+  ]
+}
