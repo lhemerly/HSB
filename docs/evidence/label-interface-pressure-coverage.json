@@ -1,0 +1,33 @@
+{
+  "schema": "heart-label-interface-coverage-v1",
+  "source_case": "SC-N-03",
+  "source_phase": 20,
+  "source_surface_sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433",
+  "surface_unchanged_from_binary_import": true,
+  "source_api_anatomy_report_sha256": "7a505bdc9840a335277de9d1afc07fc11f09c9344f0c625d7e43ab0277f5ba48",
+  "selected_label": 1,
+  "surface_vertices": 27946,
+  "surface_triangles": 56100,
+  "rule": "all exterior samples of generating marching tetrahedron must have the same original numeric label; mixed labels and artificial padding are unclassified",
+  "triangle_order": "surface.vtp Polys order; triangles only",
+  "triangle_range_format": "zero-based half-open [start,end)",
+  "groups": [
+    {
+      "adjacent_label": 0,
+      "triangles": 31678,
+      "area_m2": 0.01933859513436058
+    },
+    {
+      "adjacent_label": 2,
+      "triangles": 20640,
+      "area_m2": 0.01314334276068646
+    }
+  ],
+  "unclassified_triangles": 3782,
+  "unclassified_area_m2": 0.005700630248268388,
+  "total_area_m2": 0.03818256814332711,
+  "unclassified_area_fraction": 0.14929928827389904,
+  "anatomical_labels_inferred": false,
+  "independent_anatomical_review": false,
+  "clinical_validation": false
+}

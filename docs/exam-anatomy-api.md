@@ -5,7 +5,7 @@ CT/MR image group. It checks physical alignment, extracts one explicitly chosen
 label and prepares a private mask, closed VTP surface and labeled 3D mask
 preview. The source exam, labelmap and derived geometry stay linked by hashes
 and an anatomy revision UUID. This supplies the anatomy-import step between
-image upload and future simulation preparation.
+image upload and native model preparation.
 
 Segmentation can be prepared in an existing tool. For example,
 [3D Slicer documents exporting a scalar labelmap with a selected reference volume](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmentations.html#export-segmentation-to-labelmap-volume).
@@ -15,6 +15,11 @@ run here. The existing [NRRD subset and alignment requirements](dicom-labelmap.m
 apply: 3D spatial scalar integer data, raw/gzip, LPS/RAS and declared units.
 Layered `.seg.nrrd`, detached data, NIfTI and mismatched grids are unsupported.
 No registration, resampling or automatic anatomical identification is performed.
+
+Multi-region sources can now retain [numeric neighboring-region interfaces](label-interface-pressure.md)
+in the report. The API summary includes `surface_interfaces` with region labels,
+facet counts/areas and unclassified coverage. The selected wall geometry remains
+unchanged; these numeric tags require caller anatomical interpretation.
 
 ## Routes
 

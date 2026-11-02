@@ -287,11 +287,20 @@ pub trait SurfaceExtractor: Send + Sync {
 }
 pub struct MarchingTetrahedra;
 
+/// Numeric region provenance for each triangle, in surface triangle order.
+/// `None` means that the generating tetrahedron has mixed exterior labels or
+/// synthetic padding. Labels are caller data, never anatomical names.
+pub struct LabelledSurface {
+    pub surface: HalfEdgeMesh,
+    pub adjacent_labels: Vec<Option<i64>>,
+}
+
 #[derive(Clone, Copy)]
 struct Sample {
     id: usize,
     p: Point3<f64>,
     value: f64,
+    label: Option<i64>,
 }
 
 struct Builder {
@@ -299,6 +308,8 @@ struct Builder {
     triangles: Vec<[u32; 3]>,
     edges: HashMap<(usize, usize), u32>,
     options: IsoOptions,
+    record_labels: bool,
+    adjacent_labels: Vec<Option<i64>>,
 }
 impl Builder {
     fn intersection(&mut self, a: Sample, b: Sample) -> Result<u32> {
@@ -332,7 +343,12 @@ impl Builder {
         self.edges.insert(key, id);
         Ok(id)
     }
-    fn triangle(&mut self, mut t: [u32; 3], outward: Vector3<f64>) -> Result<()> {
+    fn triangle(
+        &mut self,
+        mut t: [u32; 3],
+        outward: Vector3<f64>,
+        adjacent: Option<i64>,
+    ) -> Result<()> {
         let [a, b, c] = t.map(|v| self.vertices[v as usize]);
         let normal = (b - a).cross(&(c - a));
         if normal.norm() <= 1e-12 * (b - a).norm() * (c - a).norm() {
@@ -345,6 +361,9 @@ impl Builder {
             return Err(Error::ResourceLimit("isosurface triangle count"));
         }
         self.triangles.push(t);
+        if self.record_labels {
+            self.adjacent_labels.push(adjacent);
+        }
         Ok(())
     }
     fn tetra(&mut self, samples: [Sample; 4]) -> Result<()> {
@@ -367,13 +386,16 @@ impl Builder {
         let centroid =
             |s: &[Sample]| s.iter().map(|s| s.p.coords).sum::<Vector3<f64>>() / s.len() as f64;
         let outward = centroid(outside) - centroid(inside);
+        let adjacent = outside[0]
+            .label
+            .filter(|label| outside.iter().all(|s| s.label == Some(*label)));
         if inside.len() == 2 {
             let a = self.intersection(inside[0], outside[0])?;
             let b = self.intersection(inside[0], outside[1])?;
             let c = self.intersection(inside[1], outside[1])?;
             let d = self.intersection(inside[1], outside[0])?;
-            self.triangle([a, b, c], outward)?;
-            self.triangle([a, c, d], outward)?;
+            self.triangle([a, b, c], outward, adjacent)?;
+            self.triangle([a, c, d], outward, adjacent)?;
         } else {
             let (one, three) = if inside.len() == 1 {
                 (inside[0], outside)
@@ -385,11 +407,11 @@ impl Builder {
                 self.intersection(one, three[1])?,
                 self.intersection(one, three[2])?,
             ];
-            self.triangle(triangle, outward)?;
+            self.triangle(triangle, outward, adjacent)?;
         }
         Ok(())
     }
-    fn finish(self) -> Result<HalfEdgeMesh> {
+    fn finish(self) -> Result<LabelledSurface> {
         if self.triangles.is_empty() {
             return Err(Error::InvalidInput("isovalue produces no surface"));
         }
@@ -411,11 +433,56 @@ impl Builder {
         if self.options.outside_padding.is_some() && !surface.is_closed() {
             return Err(Error::Numerical("padded isosurface is not closed"));
         }
-        Ok(surface)
+        Ok(LabelledSurface {
+            surface,
+            adjacent_labels: self.adjacent_labels,
+        })
     }
 }
 impl SurfaceExtractor for MarchingTetrahedra {
     fn extract(&self, grid: ScalarGrid<'_>, options: IsoOptions) -> Result<HalfEdgeMesh> {
+        Ok(self.extract_inner(grid, options, None)?.surface)
+    }
+}
+
+impl MarchingTetrahedra {
+    /// Preserve uniform exterior-region labels while extracting the exact same
+    /// binary selected-label isosurface. Mixed exterior stencils stay unknown.
+    pub fn extract_labels(
+        &self,
+        geometry: GridGeometry,
+        labels: &[i64],
+        selected: i64,
+        limits: ExtractionLimits,
+    ) -> Result<LabelledSurface> {
+        if selected <= 0 || labels.len() != geometry.voxel_count() {
+            return Err(Error::InvalidInput("invalid selected-label volume"));
+        }
+        let mask = Zeroizing::new(
+            labels
+                .iter()
+                .map(|&v| u8::from(v == selected))
+                .collect::<Vec<_>>(),
+        );
+        self.extract_inner(
+            ScalarGrid {
+                geometry,
+                samples: Samples::Mask(&mask),
+            },
+            IsoOptions {
+                limits,
+                ..IsoOptions::default()
+            },
+            Some(labels),
+        )
+    }
+
+    fn extract_inner(
+        &self,
+        grid: ScalarGrid<'_>,
+        options: IsoOptions,
+        labels: Option<&[i64]>,
+    ) -> Result<LabelledSurface> {
         if !options.level.is_finite()
             || options.level.abs() > f32::MAX as f64
             || options
@@ -450,6 +517,14 @@ impl SurfaceExtractor for MarchingTetrahedra {
         }
         let sample = |p: [usize; 3]| {
             let original = p.map(|v| v.checked_sub(padding));
+            let label = if let [Some(x), Some(y), Some(z)] = original {
+                grid.geometry
+                    .linear([x, y, z])
+                    .ok()
+                    .and_then(|i| labels.map(|v| v[i]))
+            } else {
+                None
+            };
             let value = if let [Some(x), Some(y), Some(z)] = original {
                 match grid.geometry.linear([x, y, z]) {
                     Ok(i) => grid.at(i),
@@ -464,6 +539,7 @@ impl SurfaceExtractor for MarchingTetrahedra {
                     .geometry
                     .position_unchecked(p.map(|v| v as f64 - padding as f64)),
                 value,
+                label,
             }
         };
         let mut builder = Builder {
@@ -471,6 +547,8 @@ impl SurfaceExtractor for MarchingTetrahedra {
             triangles: Vec::new(),
             edges: HashMap::new(),
             options,
+            record_labels: labels.is_some(),
+            adjacent_labels: Vec::new(),
         };
         // One fixed body diagonal on every cube gives matching face diagonals
         // on neighboring cubes, including tilted and reflected world affines.

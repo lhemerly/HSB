@@ -24,11 +24,14 @@ def main():
     parser.add_argument('--contour-kind', choices=['auto', 'manual'], default='auto')
     parser.add_argument('--pixel-origin', choices=['zero-based', 'one-based'], default='zero-based')
     parser.add_argument('--unannotated-background', action='store_true', help='explicitly treat planes with neither inner nor outer annotation as background; one missing contour still rejects')
+    parser.add_argument('--blood-pool-label', type=int, help='optional distinct label 2..255 for the inner expert contour fill; wall stays label 1')
     parser.add_argument('--allow-crossing-contours', action='store_true', help='allow inner pixels outside the outer contour; research only')
     parser.add_argument('--output', type=Path, required=True, help='new private directory')
     args = parser.parse_args()
     if args.contour_kind == 'manual' and (not args.keep_all_slices or args.pixel_origin != 'one-based'):
         raise ValueError('publisher manual contours require one-based pixel centers and all acquired slices')
+    if args.blood_pool_label is not None and (not 2 <= args.blood_pool_label <= 255 or args.contour_kind != 'manual' or args.allow_crossing_contours):
+        raise ValueError('blood-pool labels require manual contours, label 2..255 and no allowed crossings')
     raw = args.image_nrrd.read_bytes()
     if len(raw) > 32_000_000 or b'\n\n' not in raw:
         raise ValueError('invalid or oversized input NRRD')
@@ -110,6 +113,8 @@ def main():
         inner, outer = areas
         outside_count += int(np.count_nonzero(inner & ~outer))
         mask[z] = outer & ~inner
+        if args.blood_pool_label is not None:
+            mask[z][inner] = args.blood_pool_label
     if outside_count and not args.allow_crossing_contours:
         raise ValueError('inner contour has pixels outside outer contour; inspect or explicitly acknowledge')
     if not mask.any():
@@ -122,6 +127,9 @@ def main():
     receipt['contour_edge_policy'] = 'include_inner_and_outer_edges' if args.contour_kind == 'manual' else 'legacy_matplotlib_undefined_on_edges'
     receipt['edge_distance_tolerance_pixels'] = 1e-9 if args.contour_kind == 'manual' else None
     receipt['contour_boundary_pixel_hits'] = boundary_pixel_count
+    receipt['foreground_voxels'] = int(np.count_nonzero(mask == 1))
+    receipt['blood_pool_label'] = args.blood_pool_label
+    receipt['blood_pool_voxels'] = int(np.count_nonzero(mask == args.blood_pool_label)) if args.blood_pool_label is not None else 0
     os.mkdir(args.output, 0o700)
     for name, contents in [('mask.nrrd', output), ('preparation.json', (json.dumps(receipt, indent=2) + '\n').encode())]:
         fd = os.open(args.output / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

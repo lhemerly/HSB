@@ -57,6 +57,76 @@ fn demo_mask() -> Vec<u8> {
     bytes.extend(volume.voxels().iter().map(|&v| u8::from(v == 250.)));
     bytes
 }
+
+#[tokio::test]
+async fn multi_region_anatomy_retains_numeric_interface_provenance() {
+    let directory = tempfile::tempdir().unwrap();
+    let api = api(directory.path(), true);
+    let exam = decoded(
+        api.router(),
+        upload(&hemo_viewer::demo::demo_images()),
+        StatusCode::CREATED,
+    )
+    .await;
+    let id = exam["exam_id"].as_str().unwrap();
+    let series = exam["series"][0]["series_id"].as_str().unwrap();
+    let mut mask = demo_mask();
+    let offset = mask.windows(2).position(|w| w == b"\n\n").unwrap() + 2;
+    mask[offset..].fill(0);
+    for z in 11..14 {
+        for y in 15..18 {
+            for x in 15..18 {
+                mask[offset + x + 32 * (y + 32 * z)] = 1;
+            }
+        }
+    }
+    mask[offset + 16 + 32 * (16 + 32 * 12)] = 2;
+    decoded(
+        api.router(),
+        anatomy_request(id, series, &mask),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let exam = wait(&api, id).await;
+    let a = &exam["anatomy"];
+    assert_eq!(a["status"], "ready");
+    assert_eq!(a["review"], "pending");
+    let regions = &a["summary"]["surface_interfaces"];
+    let groups = regions["regions"].as_array().unwrap();
+    assert_eq!(
+        groups
+            .iter()
+            .map(|g| g["adjacent_label"].as_i64().unwrap())
+            .collect::<Vec<_>>(),
+        [0, 2]
+    );
+    assert_eq!(regions["unclassified_triangles"], 0);
+    let count: u64 = groups
+        .iter()
+        .map(|g| g["triangles"].as_u64().unwrap())
+        .sum();
+    assert_eq!(a["summary"]["surface_triangles"], count);
+    let path = format!(
+        "/v1/exams/{id}/anatomy/{}/artifacts/anatomy.json",
+        a["anatomy_id"].as_str().unwrap()
+    );
+    let response = api
+        .router()
+        .oneshot(request("GET", &path, Some(TOKEN), Body::empty()))
+        .await
+        .unwrap();
+    let report: Value =
+        serde_json::from_slice(&to_bytes(response.into_body(), 1000000).await.unwrap()).unwrap();
+    assert_eq!(report["surface_interfaces"]["selected_label"], 1);
+    assert_eq!(
+        report["surface_interfaces"]["anatomical_labels_inferred"],
+        false
+    );
+    assert_eq!(
+        report["source_labelmap_sha256"],
+        format!("{:x}", Sha256::digest(&mask))
+    );
+}
 pub(super) async fn wait(api: &Api, id: &str) -> Value {
     tokio::time::timeout(Duration::from_secs(120), async {
         loop {

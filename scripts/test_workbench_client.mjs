@@ -48,6 +48,8 @@ test('artifact paths reject arbitrary targets and invalid identities',()=>{
 test('pressure setup keeps the inward sign and rejects missing or invalid assumptions',()=>{
  const input={young:'100000',poisson:'.3',pressure:'2',axis:'2',offset:'0',tolerance:'1e-9',assumptions:'Arbitrary synthetic material and support.'};const setup=pressureSetup(input);
  assert.equal(setup.boundaries[1].condition.outward_pa,-2);assert.deepEqual(setup.boundaries[0].selection.normal,[0,0,1]);
+ assert.deepEqual(pressureSetup({...input,target:'interface',adjacentLabel:'2'}).boundaries[1].selection,{type:'surface_interface',adjacent_label:2});
+ for(const patch of [{target:'unknown'},{target:'interface',adjacentLabel:''},{target:'interface',adjacentLabel:'2.5'},{target:'interface',adjacentLabel:'NaN'}])assert.throws(()=>pressureSetup({...input,...patch}));
  for(const patch of [{young:''},{poisson:'.5'},{pressure:'0'},{tolerance:'-1'},{assumptions:''},{assumptions:'🫀'.repeat(200)}])assert.throws(()=>pressureSetup({...input,...patch}));
 });
 test('viewer download bridge allows retained names and sends no credentials',()=>{

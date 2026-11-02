@@ -397,6 +397,17 @@
             "minimum": 0,
             "type": "integer"
           },
+          "surface_interfaces": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InterfaceSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "surface_triangles": {
             "format": "uint",
             "minimum": 0,
@@ -415,7 +426,8 @@
           "surface_triangles",
           "closed_surface",
           "geometry_max_corner_component_error_m",
-          "geometry_tolerance_m"
+          "geometry_tolerance_m",
+          "surface_interfaces"
         ],
         "type": "object"
       },
@@ -2644,6 +2656,61 @@
             "type": "object"
           }
         ]
+      },
+      "InterfaceRegion": {
+        "additionalProperties": false,
+        "properties": {
+          "adjacent_label": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "area_m2": {
+            "format": "double",
+            "type": "number"
+          },
+          "triangles": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "adjacent_label",
+          "triangles",
+          "area_m2"
+        ],
+        "type": "object"
+      },
+      "InterfaceSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/InterfaceRegion"
+            },
+            "type": "array"
+          },
+          "total_area_m2": {
+            "format": "double",
+            "type": "number"
+          },
+          "unclassified_area_m2": {
+            "format": "double",
+            "type": "number"
+          },
+          "unclassified_triangles": {
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "regions",
+          "unclassified_triangles",
+          "unclassified_area_m2",
+          "total_area_m2"
+        ],
+        "type": "object"
       },
       "InterventionBatch": {
         "additionalProperties": false,

@@ -270,6 +270,16 @@ async fn public_cine_api(variable_rr: bool) {
 #[tokio::test]
 #[ignore = "requires SC-N-03 original cine and the independently audited expert phase-20 mask"]
 async fn public_variable_rr_expert_anatomy_import_preserves_timing() {
+    public_expert_anatomy(false).await;
+}
+
+#[tokio::test]
+#[ignore = "requires SC-N-03 cine and the independently audited wall/blood-pool labelmap"]
+async fn public_expert_wall_blood_interfaces_preserve_surface_and_timing() {
+    public_expert_anatomy(true).await;
+}
+
+async fn public_expert_anatomy(interfaces: bool) {
     let root = PathBuf::from(
         std::env::var_os("HEART_SUNNYBROOK_CASE").expect("set HEART_SUNNYBROOK_CASE"),
     );
@@ -279,7 +289,11 @@ async fn public_variable_rr_expert_anatomy_import_preserves_timing() {
     .unwrap();
     assert_eq!(
         format!("{:x}", Sha256::digest(&mask)),
-        "231597d903224d5d0ba80a8c0bff05301dd8675b3e17edc5d47611062554079c"
+        if interfaces {
+            "5c8b40c856be29c968d0c756891f1580683b4f28a1ce7228e10d40263ac37426"
+        } else {
+            "231597d903224d5d0ba80a8c0bff05301dd8675b3e17edc5d47611062554079c"
+        }
     );
     let destination = PathBuf::from(
         std::env::var_os("HEART_SUNNYBROOK_ANATOMY_OUTPUT")
@@ -313,6 +327,25 @@ async fn public_variable_rr_expert_anatomy_import_preserves_timing() {
     assert_eq!(a["cine_grouping"], "nominal_cardiac_cycle_bins");
     assert_eq!(a["cardiac_phase"], group["cardiac_phase"]);
     assert_eq!(a["summary"]["selected_voxels"], 4451);
+    if interfaces {
+        let regions = a["summary"]["surface_interfaces"]["regions"]
+            .as_array()
+            .unwrap();
+        assert_eq!(
+            regions
+                .iter()
+                .map(|v| v["adjacent_label"].as_i64().unwrap())
+                .collect::<Vec<_>>(),
+            [0, 2]
+        );
+        assert!(
+            regions.iter().all(
+                |v| v["triangles"].as_u64().unwrap() > 0 && v["area_m2"].as_f64().unwrap() > 0.
+            )
+        );
+    } else {
+        assert!(a["summary"]["surface_interfaces"].is_null());
+    }
     assert_eq!(a["summary"]["closed_surface"], true);
     assert_eq!(ready["simulation_ready"], false);
     let mut selected_hashes: Vec<_> = files
@@ -351,6 +384,12 @@ async fn public_variable_rr_expert_anatomy_import_preserves_timing() {
     let revision = a["anatomy_id"].as_str().unwrap();
     for artifact in a["artifacts"].as_array().unwrap() {
         let name = artifact["artifact"].as_str().unwrap();
+        if name == "surface.vtp" {
+            assert_eq!(
+                artifact["sha256"],
+                "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433"
+            );
+        }
         let path = format!("/v1/exams/{id}/anatomy/{revision}/artifacts/{name}");
         let foreign = api
             .router()

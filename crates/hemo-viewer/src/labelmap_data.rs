@@ -394,17 +394,36 @@ pub fn import_volume(
         }
     }
     let scalar = Zeroizing::new(mask.iter().map(|&v| f32::from(v)).collect::<Vec<_>>());
-    let surface = MarchingTetrahedra.extract(
-        ScalarGrid::new(geometry, &scalar)?,
-        IsoOptions {
-            limits: ExtractionLimits {
-                cells: 2_100_000,
-                vertices: 500_000,
-                triangles: 1_000_000,
-            },
-            ..IsoOptions::default()
-        },
-    )?;
+    let limits = ExtractionLimits {
+        cells: 2_100_000,
+        vertices: 500_000,
+        triangles: 1_000_000,
+    };
+    let mut regions = Zeroizing::new(Vec::with_capacity(count));
+    for z in roi_min[2]..=roi_max[2] {
+        for y in roi_min[1]..=roi_max[1] {
+            for x in roi_min[0]..=roi_max[0] {
+                regions.push(map.value(x + d[0] * (y + d[1] * z)));
+            }
+        }
+    }
+    let multi_region = regions.iter().any(|&v| v != 0 && v != i64::from(label));
+    let (surface, interface_labels) = if multi_region {
+        let tagged =
+            MarchingTetrahedra.extract_labels(geometry, &regions, i64::from(label), limits)?;
+        (tagged.surface, Some(tagged.adjacent_labels))
+    } else {
+        (
+            MarchingTetrahedra.extract(
+                ScalarGrid::new(geometry, &scalar)?,
+                IsoOptions {
+                    limits,
+                    ..IsoOptions::default()
+                },
+            )?,
+            None,
+        )
+    };
     let vtp = Zeroizing::new(
         BufferVisualizationExporter
             .export(
@@ -422,6 +441,39 @@ pub fn import_volume(
     let input_origin = volume.origin_m();
     let mut report = json!({"schema":"heart-imported-labelmap-result-v1","scope":"explicit labelmap surface; research only; no anatomical or clinical validation","input":{"kind":"caller-selected DICOM series","dimensions":d,"origin_lps_m":[input_origin.x,input_origin.y,input_origin.z],"axes_lps_m":volume.voxel_axes_m().map(|v|[v.x,v.y,v.z])},"label":label,"labelmap_grid_lps_m":{"origin":map.origin_m,"axes":map.axes_m},"geometry_max_corner_component_error_m":discrepancy,"geometry_tolerance_m":tolerance,"coordinate_frame":"DICOM BIPED LPS; metres","selected_voxels":selected,"selected_bbox_min":min,"selected_bbox_max_inclusive":max,"roi_min":roi_min,"roi_max_inclusive":roi_max,"surface":{"file":"surface.vtp","sha256":format!("{:x}",sha2::Sha256::digest(vtp.as_slice())),"vertices":surface.mesh().vertices().len(),"triangles":surface.mesh().triangles().len(),"closed":surface.is_closed(),"units":"metres"},"mask":{"file":"mask.nrrd","sha256":format!("{:x}",sha2::Sha256::digest(nrrd.as_slice())),"dimensions":roi,"origin_lps_m":[origin.x,origin.y,origin.z]}});
     report["input"]["max_slice_origin_fit_error_m"] = json!(volume.max_slice_origin_fit_error_m());
+    if let Some(labels) = interface_labels {
+        let mut groups = std::collections::BTreeMap::<i64, (Vec<usize>, f64)>::new();
+        let mut ambiguous = Vec::new();
+        let mut ambiguous_area = 0.;
+        let mut total_area = 0.;
+        for (index, (face, adjacent)) in surface.mesh().triangles().iter().zip(labels).enumerate() {
+            let [a, b, c] = face.map(|i| surface.mesh().vertices()[i as usize]);
+            let area = (b - a).cross(&(c - a)).norm() / 2.;
+            total_area += area;
+            if let Some(region) = adjacent {
+                let group = groups.entry(region).or_default();
+                group.0.push(index);
+                group.1 += area;
+            } else {
+                ambiguous.push(index);
+                ambiguous_area += area;
+            }
+        }
+        let ranges = |indices: &[usize]| {
+            let mut ranges: Vec<[usize; 2]> = Vec::new();
+            for &index in indices {
+                if let Some(last) = ranges.last_mut()
+                    && last[1] == index
+                {
+                    last[1] = index + 1;
+                } else {
+                    ranges.push([index, index + 1]);
+                }
+            }
+            ranges
+        };
+        report["surface_interfaces"] = json!({"schema":"heart-labelmap-surface-interfaces-v1","selected_label":label,"triangle_order":"surface.vtp Polys order; triangles only","triangle_range_format":"zero-based half-open [start,end)","rule":"all exterior samples of generating marching tetrahedron must have the same original numeric label; mixed labels and artificial padding are unclassified","groups":groups.into_iter().map(|(region,(indices,area))|json!({"adjacent_label":region,"triangles":indices.len(),"triangle_ranges":ranges(&indices),"area_m2":area})).collect::<Vec<_>>(),"unclassified_triangles":ambiguous.len(),"unclassified_triangle_ranges":ranges(&ambiguous),"unclassified_area_m2":ambiguous_area,"total_area_m2":total_area,"anatomical_labels_inferred":false});
+    }
 
     let preview_html = super::render_pixels(
         roi,

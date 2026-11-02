@@ -28,7 +28,7 @@ function documentFixture(){
   elements.set(e.id,e);
  }
  for(const match of html.matchAll(/<form\b[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/form>/g)){elements.get(match[1]).members=[...match[2].matchAll(/\bid="([^"]+)"/g)].map(m=>elements.get(m[1]));}
- elements.get('pressure-fields').members=['young','poisson','pressure','support-axis','support-offset','support-tolerance','assumptions'].map(n=>elements.get(n));
+ elements.get('pressure-fields').members=['young','poisson','pressure','support-axis','support-offset','support-tolerance','assumptions','pressure-target','pressure-region'].map(n=>elements.get(n));
  elements.get('workbench').dataset.frameNonce='a'.repeat(64);const tabs=['scan','anatomy','model','simulation','results'].map(step=>{const e=new Element('button');e.dataset.step=step;return e;});
  return {elements,body:new Element('body'),getElementById:id=>{assert.ok(elements.has(id),`missing UI element ${id}`);return elements.get(id);},querySelectorAll:selector=>{assert.equal(selector,'[data-step]');return tabs;},createElement:tag=>new Element(tag),tabs};
 }
@@ -59,8 +59,9 @@ test('actual UI handlers connect, escape study references, review anatomy and su
   $('geometry-checked').checked=$('label-checked').checked=$('review-limitations').checked=true;await $('review-form').emit('submit');assert.equal($('review-form').hidden,true);assert.equal($('prepare-model').disabled,false);
   $('policy-ack').checked=$('model-ack').checked=true;$('volume-mesh').files=[new File(['fixture'],'fixture.vtu')];
   for(const[name,value]of Object.entries({young:'100000',poisson:'.3',pressure:'2','support-axis':'2','support-offset':'0','support-tolerance':'1e-9',assumptions:'Synthetic material and explicit fixed support.'}))$(name).value=value;
+  $('pressure-target').value='interface';await $('pressure-target').emit('change');assert.equal($('pressure-region').disabled,false);$('pressure-region').value='2';
   await $('model-form').emit('submit');const request=requests.find(r=>r.path.endsWith('/solid-models'));assert.ok(request);
-  const setup=JSON.parse(await request.init.body.get('setup').text());assert.equal(setup.boundaries[1].condition.outward_pa,-2);assert.equal(setup.young_modulus_pa,100000);assert.equal(ui.client.model.model_id,C);
+  const setup=JSON.parse(await request.init.body.get('setup').text());assert.equal(setup.boundaries[1].condition.outward_pa,-2);assert.deepEqual(setup.boundaries[1].selection,{type:'surface_interface',adjacent_label:2});assert.equal(setup.young_modulus_pa,100000);assert.equal(ui.client.model.model_id,C);
   await $('disconnect').emit('click');assert.equal($('workspace').disabled,true);assert.equal($('viewer').srcdoc,'');assert.equal($('study-list').children[0].textContent,'Connect to open your studies.');
  }finally{globalThis.addEventListener=original;}
 });

@@ -94,6 +94,14 @@ not authenticated exam identities. The native exam API obtains its source
 context from owned exam storage. Files contain image-derived research data and
 must remain private.
 
+Multi-region anatomy can also retain [numeric surface interfaces](label-interface-pressure.md).
+Select one with `{"type":"surface_interface","adjacent_label":2}` in the setup.
+The selector requires a complete, non-overlapping provenance partition bound to
+the exact source surface. Mixed/unknown interfaces are never assigned a region
+automatically. Positive cavity-side pressure uses negative `outward_pa`; leave
+other unconstrained faces unassigned for natural zero traction. Update the Rust
+runner together with the API to use this selector.
+
 ## Execute with the existing native backend
 
 Pass the prepared `case.json` to `solid-3d` with trusted solver/runtime paths.

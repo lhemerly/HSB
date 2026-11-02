@@ -1,0 +1,19 @@
+{
+  "schema": "heart-label-interface-pressure-binding-audit-v1",
+  "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+  "passed": true,
+  "adjacent_label": 2,
+  "positive_pressure_pa": 1.0,
+  "native_outward_traction_pa": -1.0,
+  "exact_pressure_facets": 20640,
+  "source_interface_area_m2": 0.013143342760688733,
+  "unclassified_facets_pressure_loaded": 0,
+  "report_sha256": "7a505bdc9840a335277de9d1afc07fc11f09c9344f0c625d7e43ab0277f5ba48",
+  "surface_sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433",
+  "mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "case_sha256": "6ee35f30762108d6b85c2645f9797b2eecc8fb48c4e97dfe29e6f7e70d056cb5",
+  "clinical_validation": false,
+  "wrong_all_remaining_target_counterfactual_rejected": true,
+  "counterfactual_scope": "Independent audit only; same inward pressure assigned to all remaining facets; no native execution claimed.",
+  "auditor_sha256": "d88e674df8dce1e20c1b89f366742aaf6dfa9e371840554198f5038204d35404"
+}

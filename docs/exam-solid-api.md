@@ -22,6 +22,11 @@ not independent anatomical review; physiological patient setup remains open.
 
 ## Trusted host setup
 
+The updated runner also supports [pressure on supplied region interfaces](label-interface-pressure.md).
+The paired-label human case completes through this API with pressure restricted
+to the explicit neighboring-region label and original timing/interface snapshots
+retained. Unclassified facets and physiological setup limitations remain explicit.
+
 Build `hemo-api` and `hemo-sim`. Install the separately source-built svMultiPhysics,
 its matching build record, MPI runtime and VTK libraries described in
 [native solid mechanics](native-solid.md). A host JSON file contains only these

@@ -77,6 +77,12 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [x] Preserve [supplied region interfaces](docs/label-interface-pressure.md)
+  through anatomy reports, the workbench and native setup selection. The public
+  human case runs a cavity-side 1 Pa unit-load control on 20,640 explicitly tagged
+  facets through the owned API, with independent binding and force/energy checks.
+  Unclassified facets (14.93% of surface area) stay explicit and unloaded.
+  Independent anatomical review and physiological inflation remain pending.
 - [x] Add [classic cine time-point selection](docs/dicom-cine.md) to DICOM
   discovery, the private exam API and workbench. A public human MRI's 180 files
   form 20 selectable groups; two phase previews, artifact ownership/deletion

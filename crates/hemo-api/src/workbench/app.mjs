@@ -88,6 +88,7 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
     $('import-anatomy').disabled = !exam || state.busy || activeExam(exam);
     $('show-anatomy').disabled = anatomy?.status !== 'ready'; $('cancel-anatomy').hidden = !working(anatomy?.status); $('cancel-anatomy').disabled = state.busy;
     $('anatomy-metrics').textContent = anatomy?.summary ? `${anatomy.summary.selected_voxels.toLocaleString()} selected voxels · ${anatomy.summary.surface_vertices.toLocaleString()} surface vertices · ${anatomy.summary.closed_surface ? 'closed surface' : 'open surface'}` : '';
+    const interfaces=anatomy?.summary?.surface_interfaces; $('interface-hint').textContent = interfaces ? `Neighboring labels: ${interfaces.regions.map(r=>`${r.adjacent_label} (${r.triangles} triangles)`).join(', ')}. ${interfaces.unclassified_triangles} unclassified triangles. Choose the supplied cavity region; other faces remain unloaded.` : 'No region interfaces retained. Import a multi-region segmentation to target a cavity; interface selection leaves other faces unloaded.';
     $('review-form').hidden = anatomy?.status !== 'ready' || anatomy?.review === 'caller_attested';
     $('review-form').querySelector('button').disabled = state.busy || activeExam(exam);
     badge('model-status',model?.status); badge('run-status',run?.status,run ? undefined : 'No run');
@@ -152,6 +153,7 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
   function setupMode() {
     const file = $('setup-mode').value === 'file'; $('pressure-fields').hidden = file; $('setup-file-fields').hidden = !file;
     for (const field of $('pressure-fields').querySelectorAll('input,select,textarea')) field.disabled = file;
+    $('pressure-region').disabled = file || $('pressure-target').value !== 'interface';
     $('setup-file').required = file; $('setup-file').disabled = !file;
   }
   for (const tab of document.querySelectorAll('[data-step]')) tab.addEventListener('click',()=>showStep(tab.dataset.step));
@@ -169,13 +171,14 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
   $('show-anatomy').addEventListener('click',safe(()=>preview({anatomy:client.state.exam.anatomy.anatomy_id},client.state.exam.anatomy.artifacts,'preview.html','Selected-label anatomy','ANATOMY')));
   $('review-form').addEventListener('submit',safe(()=>client.reviewAnatomy({geometry_checked:$('geometry-checked').checked,anatomical_label_checked:$('label-checked').checked,limitations_acknowledged:$('review-limitations').checked})));
   $('setup-mode').addEventListener('change',setupMode);
+  $('pressure-target').addEventListener('change',setupMode);
   $('model-form').addEventListener('submit',safe(async () => {
     if (!$('model-ack').checked) throw new WorkflowError('Acknowledge the research model scope.');
     const mesh = $('volume-mesh').files[0]; if (!mesh) throw new WorkflowError('Choose a matching volume mesh.');
     const scopeAtRead = client.state.scope, anatomyAtRead = client.state.exam?.anatomy?.anatomy_id;
     let setup;
     if ($('setup-mode').value === 'file') {const file = $('setup-file').files[0]; if (!file || file.size > 16_000_000) throw new WorkflowError('Choose a setup JSON file up to 16 MB.'); try {JSON.parse(await file.text());} catch {throw new WorkflowError('The setup file is not valid JSON.');} setup = file;}
-    else setup = pressureSetup({young:$('young').value,poisson:$('poisson').value,pressure:$('pressure').value,axis:$('support-axis').value,offset:$('support-offset').value,tolerance:$('support-tolerance').value,assumptions:$('assumptions').value});
+    else setup = pressureSetup({young:$('young').value,poisson:$('poisson').value,pressure:$('pressure').value,axis:$('support-axis').value,offset:$('support-offset').value,tolerance:$('support-tolerance').value,assumptions:$('assumptions').value,target:$('pressure-target').value,adjacentLabel:$('pressure-region').value});
     if (scopeAtRead !== client.state.scope || anatomyAtRead !== client.state.exam?.anatomy?.anatomy_id) return;
     await client.prepareModel(mesh,setup,$('policy-ack').checked);
   }));

@@ -490,6 +490,16 @@ async fn native_public_mri_model_api_retains_failed_and_cancelled_trials() {
 #[tokio::test]
 #[ignore = "requires original SC-N-03 cine, audited expert mask/mesh/setup and trusted PETSc native runtime"]
 async fn native_public_human_cine_small_load_api() {
+    native_public_human_cine_api(false).await;
+}
+
+#[tokio::test]
+#[ignore = "requires SC-N-03 wall/blood labels, exact mesh/interface setup and trusted source-built interface-capable native runner"]
+async fn native_public_human_cine_interface_pressure_api() {
+    native_public_human_cine_api(true).await;
+}
+
+async fn native_public_human_cine_api(interfaces: bool) {
     let env_path =
         |key| PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")));
     let root = env_path("HEART_EXAM_API_OUTPUT");
@@ -529,7 +539,11 @@ async fn native_public_human_cine_small_load_api() {
     for (data, expected) in [
         (
             &mask,
-            "231597d903224d5d0ba80a8c0bff05301dd8675b3e17edc5d47611062554079c",
+            if interfaces {
+                "5c8b40c856be29c968d0c756891f1580683b4f28a1ce7228e10d40263ac37426"
+            } else {
+                "231597d903224d5d0ba80a8c0bff05301dd8675b3e17edc5d47611062554079c"
+            },
         ),
         (
             &mesh,
@@ -537,7 +551,11 @@ async fn native_public_human_cine_small_load_api() {
         ),
         (
             &setup,
-            "b1f09d172827b671c2a490dcfd3719bcc81ca215df03625fb9584f7363beb03b",
+            if interfaces {
+                "7db11f5dbce3263c1d385da49fd775bb897605cf48ec67cba711023ae07d8b3c"
+            } else {
+                "b1f09d172827b671c2a490dcfd3719bcc81ca215df03625fb9584f7363beb03b"
+            },
         ),
     ] {
         assert_eq!(format!("{:x}", Sha256::digest(data)), expected);
@@ -606,6 +624,28 @@ async fn native_public_human_cine_small_load_api() {
         };
         assert_eq!(context["cine_grouping"], "nominal_cardiac_cycle_bins");
         assert_eq!(context["cardiac_phase"], group["cardiac_phase"]);
+        if interfaces {
+            if name == "review.json" {
+                assert!(
+                    context["summary"]["surface_interfaces"]["regions"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|v| v["adjacent_label"] == 2)
+                );
+            } else {
+                assert_eq!(
+                    context["surface_interfaces"]["schema"],
+                    "heart-labelmap-surface-interfaces-v1"
+                );
+            }
+            if name == "preparation.json" {
+                assert_eq!(
+                    value["boundary_selections"][1]["selector"],
+                    json!({"type":"surface_interface","adjacent_label":2})
+                );
+            }
+        }
     }
     let run=decoded(api.router(),super::anatomy::json_request("POST",&format!("{model_path}/runs"),json!({"linear_backend":"petsc-ilu","resource_profile":"anatomy","acknowledge_research_only":true}),TOKEN),StatusCode::ACCEPTED).await;
     let run_id = run["run_id"].as_str().unwrap();
@@ -650,7 +690,7 @@ async fn native_public_human_cine_small_load_api() {
         get_artifacts(&recovered, &format!("{run_path}/artifacts"), &retained).await,
         run_hashes
     );
-    let evidence = json!({"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
+    let evidence = json!({"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"interface_pressure_selected":interfaces,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
     fs::write(
         root.join("human-cine-native-api-evidence.json"),
         serde_json::to_vec_pretty(&evidence).unwrap(),

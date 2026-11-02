@@ -41,6 +41,11 @@ surface. The current feature is a research client, not a validated medical produ
    estimated from imaging. Multiple supports/components require an imported
    explicit setup file; its original bytes are retained, including any fields that
    backend admission may reject.
+   Multi-region imports also offer [Imported region interface](label-interface-pressure.md):
+   choose the neighboring numeric label explicitly. The form shows retained
+   interface counts, leaves unclassified facets explicit, and leaves other
+   unconstrained faces unloaded. All-remaining-surface loading stays available
+   as a separate research control.
 6. Prepare a model and inspect its status/artifacts. Select a retained model for
    inspection or deletion. Each model keeps the exact surface, anatomy report,
    caller-review metadata, supplied mesh and setup used in preparation. Replacing

@@ -200,12 +200,16 @@ export class Workbench {
   }
 }
 
-export function pressureSetup({young,poisson,pressure,axis,offset,tolerance,assumptions}) {
+export function pressureSetup({young,poisson,pressure,axis,offset,tolerance,assumptions,target = 'remaining',adjacentLabel}) {
   const values = [young,poisson,pressure,offset,tolerance].map(Number);
   if (values.some(v=>!Number.isFinite(v)) || ![0,1,2].includes(Number(axis)) || !String(assumptions).trim()) throw new WorkflowError('Complete the material, support, pressure and assumptions.');
   if ([young,poisson,pressure,offset,tolerance].some(v => String(v).trim() === '') || values[0] < 1 || values[0] > 1e12 || values[1] < -.9 || values[1] > .49 || values[2] === 0 || Math.abs(values[2]) > 1e10 || values[4] <= 0 || values[4] > 1e-5 || new TextEncoder().encode(String(assumptions).trim()).length > 512) throw new WorkflowError('Check the material ranges, nonzero pressure, support tolerance and assumptions.');
   const origin = [0,0,0], normal = [0,0,0]; origin[Number(axis)] = values[3]; normal[Number(axis)] = 1;
+  if (!['remaining','interface'].includes(target)) throw new WorkflowError('Select a supported pressure target.');
+  const region = Number(adjacentLabel);
+  if (target === 'interface' && (String(adjacentLabel ?? '').trim() === '' || !Number.isSafeInteger(region) || region < -2147483648 || region > 4294967295)) throw new WorkflowError('Supply the neighboring region’s integer label from the imported segmentation.');
+  const selection = target === 'interface' ? {type:'surface_interface',adjacent_label:region} : {type:'remaining'};
   return {schema:'heart-anatomy-solid-setup-v1',coordinate_units:'m',young_modulus_pa:values[0],poisson_ratio:values[1],acknowledge_research_only:true,
     assumptions:[String(assumptions).trim()],boundaries:[{selection:{type:'plane',origin_m:origin,normal,tolerance_m:values[4]},condition:{type:'zero_displacement',directions:[true,true,true]}},
-      {selection:{type:'remaining'},condition:{type:'normal_traction',outward_pa:-values[2]}}]};
+      {selection,condition:{type:'normal_traction',outward_pa:-values[2]}}]};
 }

@@ -81,9 +81,14 @@ def main():
                             inside |= distance2 <= tolerance**2
                 fills.append(inside)
             outside += int(np.count_nonzero(fills[0] & ~fills[1]))
-            expected = fills[1] & ~fills[0]
+            expected = (fills[1] & ~fills[0]).astype(np.uint8)
+            if receipt.get('blood_pool_label') is not None:
+                label = receipt['blood_pool_label']
+                if not isinstance(label, int) or not 2 <= label <= 255:
+                    raise ValueError('invalid blood-pool label')
+                expected[fills[0]] = label
         mismatches += int(np.count_nonzero(expected != image[z]))
-    if mismatches or outside != receipt['inner_pixels_outside_outer'] or int(image.sum()) != receipt['foreground_voxels']:
+    if mismatches or outside != receipt['inner_pixels_outside_outer'] or int(np.count_nonzero(image == 1)) != receipt['foreground_voxels']:
         raise ValueError('independent mask or overlap count mismatch')
     print('Audited voxels:', math.prod(dims), 'mask differences:', mismatches, 'inner pixels outside outer:', outside)
 

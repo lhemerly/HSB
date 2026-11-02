@@ -1,0 +1,59 @@
+{
+  "schema": "heart-label-interface-pressure-native-v1",
+  "source_case": "SC-N-03",
+  "status": "completed_unvalidated",
+  "scope": "Unit pressure only on unambiguous caller-supplied region-2 facets, arbitrary linear material and cut-plane support; no physiological inflation or medical prediction.",
+  "vertices": 33349,
+  "tetrahedra": 117008,
+  "boundary_faces": 56100,
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "positive_cavity_side_pressure_pa": 1,
+  "native_outward_traction_pa": -1,
+  "pressure_facets": 20640,
+  "fixed_endcap_facets": 2588,
+  "other_unconstrained_facets": "natural zero traction",
+  "case_sha256": "6ee35f30762108d6b85c2645f9797b2eecc8fb48c4e97dfe29e6f7e70d056cb5",
+  "mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "setup_sha256": "7db11f5dbce3263c1d385da49fd775bb897605cf48ec67cba711023ae07d8b3c",
+  "runner_sha256": "685fd69eee95f934b8ea3597be8181c0c25a456d31b0320dfe37a52f80134ae2",
+  "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "native_source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "linear_backend": "petsc-ilu",
+  "resource_profile": "anatomy",
+  "limits": {
+    "address_space_bytes": 8589934592,
+    "cpu_seconds": 600,
+    "file_bytes": 134217728,
+    "wall_seconds": 660
+  },
+  "standalone_elapsed_seconds": 77.893139514,
+  "api_elapsed_seconds": 79.258779569,
+  "results": [
+    {
+      "bytes": 3526702,
+      "file": "native/1-procs/result_001.vtu",
+      "maximum_displacement_m": 4.695012951896447e-05,
+      "sha256": "b8142c6025648ef13ebf61f26b469e8a0a5272e9f3b0c000b7e434eeb928125f"
+    },
+    {
+      "bytes": 3526654,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_displacement_m": 4.695012951897207e-05,
+      "sha256": "16f5b201080cdd13f248fd81214956ba3ccd54011f8beef5b2df7ea0ecb19671"
+    }
+  ],
+  "standalone_api_results_byte_identical": true,
+  "independent_discrete_balance": {
+    "receipt": "label-interface-pressure-balance.json",
+    "sha256": "815f2cd061bed5a5c0744d340b5250364f2cb46408bb6a1fd2cc9ba4c8296d48"
+  },
+  "api_independent_discrete_balance": {
+    "receipt": "label-interface-pressure-api-balance.json",
+    "sha256": "721b43044b6723d969acaeb51d32d96b1c4449ac19afb7e8813ab842663e1d28"
+  },
+  "native_report_data_and_interaction_check_pass": true,
+  "browser_rendering_verified": false,
+  "gpu_numerical_execution_verified": false,
+  "clinical_validation": false
+}

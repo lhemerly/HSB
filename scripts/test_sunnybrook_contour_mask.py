@@ -75,6 +75,16 @@ class ContourMask(unittest.TestCase):
         cmd[cmd.index(str(out))] = str(self.root / 'half-pair')
         self.assertNotEqual(subprocess.run(cmd, env=self.env, capture_output=True).returncode, 0)
 
+    def test_manual_inner_region_is_a_distinct_label_and_preserves_the_wall(self):
+        for side, coords in [('o', '1 1\n3 1\n3 3\n1 3\n'), ('i', '2 2\n2.1 2\n2 2.1\n')]:
+            (self.contours / f'IM-0001-0002-{side}contour-manual.txt').write_text(coords)
+        out=self.root/'paired'
+        cmd=[sys.executable,'scripts/prepare_sunnybrook_contour_mask.py','--image-nrrd',str(self.image),'--contours',str(self.contours),'--slice-instances','1,2,3,4','--keep-all-slices','--contour-kind','manual','--pixel-origin','one-based','--unannotated-background','--blood-pool-label','2','--output',str(out)]
+        result=subprocess.run(cmd,env=self.env,capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stderr)
+        r=json.loads((out/'preparation.json').read_text());self.assertEqual(r['foreground_voxels'],8);self.assertEqual(r['blood_pool_voxels'],1)
+        pixels=(out/'mask.nrrd').read_bytes().split(b'\n\n')[1];self.assertEqual(pixels[25],1);self.assertEqual(pixels[25+6],2)
+        result=subprocess.run([sys.executable,'scripts/audit_sunnybrook_contour_mask.py','--prepared',str(out),'--image-nrrd',str(self.image),'--contours',str(self.contours)],env=self.env,capture_output=True,text=True);self.assertEqual(result.returncode,0,result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()

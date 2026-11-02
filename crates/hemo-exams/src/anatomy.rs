@@ -87,6 +87,23 @@ pub struct AnatomySummary {
     pub closed_surface: bool,
     pub geometry_max_corner_component_error_m: f64,
     pub geometry_tolerance_m: f64,
+    #[serde(default)]
+    pub surface_interfaces: Option<InterfaceSummary>,
+}
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct InterfaceRegion {
+    pub adjacent_label: i64,
+    pub triangles: usize,
+    pub area_m2: f64,
+}
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct InterfaceSummary {
+    pub regions: Vec<InterfaceRegion>,
+    pub unclassified_triangles: usize,
+    pub unclassified_area_m2: f64,
+    pub total_area_m2: f64,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -456,6 +473,29 @@ impl AnatomyJob {
                 .as_f64()
                 .ok_or(Error::State)?,
             geometry_tolerance_m: r["geometry_tolerance_m"].as_f64().ok_or(Error::State)?,
+            surface_interfaces: if let Some(v) = r.get("surface_interfaces") {
+                Some(InterfaceSummary {
+                    regions: v["groups"]
+                        .as_array()
+                        .ok_or(Error::State)?
+                        .iter()
+                        .map(|group| -> Result<InterfaceRegion> {
+                            Ok(InterfaceRegion {
+                                adjacent_label: group["adjacent_label"]
+                                    .as_i64()
+                                    .ok_or(Error::State)?,
+                                triangles: number(&group["triangles"])?,
+                                area_m2: group["area_m2"].as_f64().ok_or(Error::State)?,
+                            })
+                        })
+                        .collect::<Result<Vec<_>>>()?,
+                    unclassified_triangles: number(&v["unclassified_triangles"])?,
+                    unclassified_area_m2: v["unclassified_area_m2"].as_f64().ok_or(Error::State)?,
+                    total_area_m2: v["total_area_m2"].as_f64().ok_or(Error::State)?,
+                })
+            } else {
+                None
+            },
         };
         if !summary.closed_surface {
             return Err(Error::Invalid("anatomy surface is not closed"));

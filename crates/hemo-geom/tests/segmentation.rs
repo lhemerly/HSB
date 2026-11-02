@@ -6,6 +6,102 @@ fn geometry(n: usize, axes: [Vector3<f64>; 3]) -> GridGeometry {
 }
 
 #[test]
+fn labelled_surfaces_preserve_geometry_and_distinguish_cavity_from_exterior() {
+    for axes in [
+        [
+            Vector3::x() * 0.001,
+            Vector3::y() * 0.002,
+            Vector3::z() * 0.003,
+        ],
+        [
+            Vector3::new(-0.001, 0., 0.),
+            Vector3::new(0.0002, 0.002, 0.),
+            Vector3::new(0., 0.0003, 0.003),
+        ],
+    ] {
+        let g = geometry(5, axes);
+        let mut labels = vec![0i64; 125];
+        for z in 1..4 {
+            for y in 1..4 {
+                for x in 1..4 {
+                    labels[x + 5 * (y + 5 * z)] = 1;
+                }
+            }
+        }
+        labels[2 + 5 * (2 + 5 * 2)] = 2;
+        let tagged = MarchingTetrahedra
+            .extract_labels(g, &labels, 1, ExtractionLimits::default())
+            .unwrap();
+        let binary: Vec<_> = labels.iter().map(|&n| f32::from(n == 1)).collect();
+        let original = MarchingTetrahedra
+            .extract(ScalarGrid::new(g, &binary).unwrap(), IsoOptions::default())
+            .unwrap();
+        assert_eq!(tagged.surface.mesh().vertices(), original.mesh().vertices());
+        assert_eq!(
+            tagged.surface.mesh().triangles(),
+            original.mesh().triangles()
+        );
+        assert_eq!(
+            tagged.adjacent_labels.len(),
+            original.mesh().triangles().len()
+        );
+        assert!(
+            tagged.adjacent_labels.contains(&Some(0)) && tagged.adjacent_labels.contains(&Some(2))
+        );
+        assert!(tagged.adjacent_labels.iter().all(Option::is_some));
+        let center = g.voxel_position([2; 3]).unwrap();
+        for (face, label) in tagged
+            .surface
+            .mesh()
+            .triangles()
+            .iter()
+            .zip(tagged.adjacent_labels)
+        {
+            let [a, b, c] = face.map(|i| tagged.surface.mesh().vertices()[i as usize]);
+            let normal = (b - a).cross(&(c - a));
+            let midpoint = Point3::from((a.coords + b.coords + c.coords) / 3.);
+            assert_eq!(normal.dot(&(center - midpoint)) > 0., label == Some(2));
+        }
+    }
+}
+
+#[test]
+fn mixed_region_stencils_and_artificial_padding_stay_unclassified() {
+    let g = geometry(
+        3,
+        [
+            Vector3::x() * 0.001,
+            Vector3::y() * 0.001,
+            Vector3::z() * 0.001,
+        ],
+    );
+    let mut labels = vec![0i64; 27];
+    for z in 0..3 {
+        for y in 0..3 {
+            labels[2 + 3 * (y + 3 * z)] = 2;
+        }
+    }
+    labels[13] = 1;
+    let tagged = MarchingTetrahedra
+        .extract_labels(g, &labels, 1, ExtractionLimits::default())
+        .unwrap();
+    assert!(tagged.adjacent_labels.contains(&None));
+    assert!(tagged.adjacent_labels.contains(&Some(2)));
+    let mut edge = vec![0i64; 27];
+    edge[0] = 1;
+    let tagged = MarchingTetrahedra
+        .extract_labels(g, &edge, 1, ExtractionLimits::default())
+        .unwrap();
+    assert!(tagged.surface.is_closed());
+    assert!(tagged.adjacent_labels.contains(&None));
+    assert!(
+        MarchingTetrahedra
+            .extract_labels(g, &edge[..26], 1, ExtractionLimits::default())
+            .is_err()
+    );
+}
+
+#[test]
 fn kd_queries_match_exhaustive_search_with_ties_and_duplicates() {
     let mut points: Vec<_> = (0..301)
         .map(|i| {

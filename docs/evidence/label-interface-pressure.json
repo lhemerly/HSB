@@ -1,0 +1,115 @@
+{
+  "schema": "heart-label-interface-pressure-v1",
+  "observed_date_utc": "2026-11-02",
+  "status": "numeric_source_interfaces_and_owned_api_unit_pressure_control_pass",
+  "scope": "Supplied multi-region segmentation to unchanged wall geometry, retained numeric interface provenance, explicit native pressure selection and owned human research API control. Unclassified regions, arbitrary material/support, absent unloaded-reference recovery and independent anatomical/medical validation remain open.",
+  "source_receipt": "sunnybrook-variable-rr-source.json",
+  "prior_human_case_receipt": "sunnybrook-variable-rr.json",
+  "receipts": {
+    "mask": {
+      "receipt": "label-interface-pressure-mask.json",
+      "sha256": "d428400a42f7ff4596569d16b6288efafc250df43aa682b1b26445f7e60f162a"
+    },
+    "coverage": {
+      "receipt": "label-interface-pressure-coverage.json",
+      "sha256": "0143719059b65d74e76d76073c067fcb6aac7863a1151d8940202d007f96590a"
+    },
+    "binding": {
+      "receipt": "label-interface-pressure-binding.json",
+      "sha256": "9d976ac288db7bf667a88ee574325282f926501e7409ce82c28a466303b28653"
+    },
+    "native": {
+      "receipt": "label-interface-pressure-native.json",
+      "sha256": "fbba059d0ff7febaf5ef4aa4ca531237127a1a973836aba4a62d47ede0722679"
+    },
+    "api": {
+      "receipt": "label-interface-pressure-api.json",
+      "sha256": "70074f7e5be0f928ec862e4ba81ef469ed7ad5e793c23701d58288eb5c1aa3ce"
+    },
+    "balance": {
+      "receipt": "label-interface-pressure-balance.json",
+      "sha256": "815f2cd061bed5a5c0744d340b5250364f2cb46408bb6a1fd2cc9ba4c8296d48"
+    },
+    "api_balance": {
+      "receipt": "label-interface-pressure-api-balance.json",
+      "sha256": "721b43044b6723d969acaeb51d32d96b1c4449ac19afb7e8813ab842663e1d28"
+    }
+  },
+  "verification": {
+    "focused_default_rust_tests_passed": 70,
+    "explicit_public_data_api_tests_passed": 2,
+    "workbench_client_tests_passed": 11,
+    "workbench_dom_tests_passed": 1,
+    "contour_preparation_tests_passed": 4,
+    "release_api_viewer_and_sim_built": true,
+    "rust_1_88_check_pass": true,
+    "format_check_pass": true,
+    "scoped_clippy_pass": true,
+    "unqualified_strict_clippy_pass": false,
+    "scoped_clippy_legacy_allowances": [
+      "clippy::collapsible_if",
+      "clippy::collapsible_else_if",
+      "clippy::needless_range_loop",
+      "clippy::manual_is_multiple_of"
+    ],
+    "lint_limits": "Scoped all-targets --no-deps current-toolchain checks retain the four listed existing-workspace allowances; existing nom/quick-xml future-compatibility notices remain."
+  },
+  "source_sha256": {
+    "crates/hemo-geom/src/segmentation.rs": "e2680891cf38892953ca525c09adc613ea03f36e6a4643fe13fc471cc90c4d19",
+    "crates/hemo-geom/tests/segmentation.rs": "d49bf92bdebe43a6f891008b1c266a0960679167199b3554cff44889cfeb4913",
+    "crates/hemo-viewer/src/labelmap_data.rs": "c049ce11924414b43ade479e59d504e3df76c6e0797aec4435a2cac7f075a57f",
+    "crates/hemo-sim/src/anatomy_solid.rs": "1976caf9a517eb087afb0d1a6ebbdd98262d9c834e11ff636d452ee9694b47d3",
+    "crates/hemo-exams/src/anatomy.rs": "a480f314de2e40236f892cf7b10debfaf975c84e1ac2fa89133007c48ac62d39",
+    "crates/hemo-api/src/workbench/app.mjs": "ab39de6a4431f4d2c81ad5b9ad5ac0433bf51de4b4dbf2e7693add86f0bbaa2a",
+    "crates/hemo-api/src/workbench/client.mjs": "dd212c012070b9bfd809b117e13952fafd542f3f29705c86b95b3991f709c9d8",
+    "crates/hemo-api/src/workbench/index.html": "3cfb68a9e57f8317af6d559cf0d63d984bfd4df31076669aeff44eb8b43e3de3",
+    "crates/hemo-api/tests/exams/anatomy.rs": "8164fe97c59f3af5d4d93ac16fd6fdd2551e9e46aea890300d059324047faccf",
+    "crates/hemo-api/tests/exams/cine.rs": "ee497b0f9b3c898e64811c20503b33f1c4be1d71d819a13b7043e56ff8c10d91",
+    "crates/hemo-api/tests/exams/solid.rs": "e9ca5ea7a0ec1ae4a43387c91cd39864ad0c9b7334a9564faeab7ae845c902b4",
+    "docs/openapi.json": "89ab31a36d9124cc77464e931d5391ab03303454532981816cfa244077f3dd5b",
+    "scripts/prepare_sunnybrook_contour_mask.py": "f50568dbc16406f166b3990c76260b7300e8f514e962e33b3c99202fd41df9f4",
+    "scripts/audit_sunnybrook_contour_mask.py": "7f115498dd3d109cdfbc6d610ba1c08075fb687af6a2eb91f7024f81b6293887",
+    "scripts/test_sunnybrook_contour_mask.py": "8da2248dcc768fd18352e0878f3d1285ace82bafb67c66b7920a458663ba568e",
+    "scripts/audit_label_interface_case.py": "d88e674df8dce1e20c1b89f366742aaf6dfa9e371840554198f5038204d35404",
+    "scripts/test_workbench_client.mjs": "7973dec277792b610cd2f2b475b9626358935b00d2970ce6e1084220b8e23179",
+    "scripts/test_workbench_dom.mjs": "c145ab1cd43a0537cb16f19dfc0199710338ab511e249064a3eb31e2e4aa5493"
+  },
+  "verification_log_sha256": {
+    "label-interfaces-tests-final.log": "a17c65f5198395fd30a8c594e4549b1fc5cf7a12b8dd8b53cd1fa0bebe452f16",
+    "label-interfaces-public-api.log": "255eabecec9aa99fb57967ef9afe816a607de4b3d920dffd0e1e9cc4325bb9c8",
+    "label-interfaces-public-native-api.log": "dea7918b8dc5281fea3e68e631ae4a5335ecd8233ce518010cfaee712f7cb8c7",
+    "label-interfaces-public-balance.log": "4e22c8668fad1aa06e3900becdae65d58304f4c8aec5991bb05c00d0c37c788a",
+    "label-interfaces-api-balance.log": "4e22c8668fad1aa06e3900becdae65d58304f4c8aec5991bb05c00d0c37c788a",
+    "label-interfaces-binding-audit-v2.log": "5ca794122193dbed96d573ac8b0076c7e2c38fa248c171698914e3c3739a9c79",
+    "label-interfaces-wrong-target-audit.log": "a2c41bb61d134c9903e4321e8e9fb58c9e24750e7f21f3906c39b2df46b89871",
+    "label-interfaces-api-report.log": "b76ba8b2e5a61b7ca037939511f1e80ba3a1aca99a69e9cadf3bbf9a9e530f24",
+    "label-interfaces-public-mask-audit.log": "67f4558776e5c68c36babf468800fd37168165068099e5c9ab04216a1ee99ba0",
+    "label-interfaces-contour-tests.log": "b67005f126d3a5b2401e3da05f4111eba874984d3cce31a484dd2c7bd8ad026a",
+    "label-interfaces-client-final.log": "f0b5199ca478ac26d58babf4026d30fd7a12dfb0d05c10ade05356f6812a3b96",
+    "label-interfaces-dom-final.log": "2600b772c79306e7c665d5f9043161f95e1937fb17e1935d58fc7aec8011fb24",
+    "label-interfaces-clippy-final.log": "5f73cf450ce7afe3bb3bfd58f505e44aebd7b5ecb3093d3e636648a69e849a55",
+    "label-interfaces-msrv.log": "d76a21c98dc7cc88233519b7862c2b2a055dba6ce9d53edb300fc384bf13a44d",
+    "label-interfaces-format.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "label-interfaces-release.log": "4688501ef3dd342dcb5de6cd883fe280d260b43febddb24ae17fd957a9fe49ca",
+    "label-interfaces-release-api-final.log": "ac790492a2488b33bbce05d73b0615fb5d209c261debe73ca52f51e99b7dea1e",
+    "label-interfaces-binding-audit-final.log": "5ca794122193dbed96d573ac8b0076c7e2c38fa248c171698914e3c3739a9c79",
+    "label-interfaces-wrong-target-audit-final.log": "ad1b40f042fdf2363d5d904a68da068a14ccb4f50accea9ff68a09199d0c6ef2"
+  },
+  "release_binary_sha256": {
+    "hemo-api": "2a34d166d81865fb8a8bc161fdacf1d251ff704ab210f945b55cf9a780585263",
+    "hemo-viewer": "ee2b4a76e2c3d15aa8d0c472d15a66ba788e35a9385c8ca54633e89c53ac4e65",
+    "hemo-sim": "685fd69eee95f934b8ea3597be8181c0c25a456d31b0320dfe37a52f80134ae2"
+  },
+  "remaining": [
+    "review and resolve unclassified/source-boundary coverage",
+    "independent anatomical review and meaningful supports/materials",
+    "unloaded reference and nonlinear physiological inflation/pressure calibration",
+    "actual browser/network acceptance and GPU numerical execution",
+    "full coupled-heart layers and intended-use medical prediction validation"
+  ],
+  "physiological_inflation_accepted": false,
+  "clinical_validation": false,
+  "gpu_numerical_execution_verified": false,
+  "browser_rendering_verified": false,
+  "goal_complete": false
+}
