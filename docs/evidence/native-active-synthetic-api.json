@@ -887,5 +887,10 @@
   ],
   "network_listener_observed": false,
   "gpu_execution_observed": false,
-  "clinical_validation": false
+  "clinical_validation": false,
+  "later_complete_model_and_run_restart_verification": {
+    "evidence": "native-model-and-run-restart.json",
+    "source_commit": "f2e29785e3657a71f0987420431e232abc22f797",
+    "scope": "Reopen the same retained completed controls without a native runtime and verify all original model and run artifact sizes/hashes after restart, with foreign-owner rejection. This additional probe follows the original simulation; no solver is relaunched."
+  }
 }

@@ -8,7 +8,8 @@ active fiber stress. These pass independent balance/interface checks and owned
 restart retrieval. The [periodic active profile](native-active-cycle.md) now adds
 prescribed contraction and relaxation, eight nonlinear reference/refinement controls,
 the synthetic API path and operator-configured time budgets. The complete MRI
-cycle control is pending. These source additions postdate the v25 archive;
+cycle control is pending. The [v26 archive](linux-preview.md) now packages these
+features with 45 native numerical controls and an owned cycle API/restart check;
 patient physiology, electromechanical/valve/flow coupling and medical validation
 remain unfinished.
 

@@ -34,7 +34,8 @@ the evaluated physical coefficient is nonnegative. Independent quadrature checks
 the table's mean and harmonic coefficients. The endpoint clock is shifted by
 `dt/3`, retaining force-stage alignment. Result frames record the coefficient
 at physical output time and serve displacement, velocity and acceleration through
-the existing owned routes. The v25 archive predates this extension.
+the existing owned routes. The v25 archive predates this extension;
+the [v26 archive](linux-preview.md) includes it and its packaged controls.
 
 ## Numerical controls
 

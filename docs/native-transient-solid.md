@@ -3,7 +3,8 @@
 Current source extends the owned anatomy/model/run API with explicit inertial
 neo-Hookean/ST91 dynamics through svMultiPhysics. The v25 archive predates this
 extension. Runtime preparation and execution remain Rust plus the native solver;
-Python/NumPy are independent development checks.
+Python/NumPy are independent development checks. The
+[v26 local archive](linux-preview.md) includes this profile and its packaged controls.
 
 Use the existing model-upload setup part with `constitutive_model` set to
 `neo_hookean_st91` and an explicit `dynamics` object:

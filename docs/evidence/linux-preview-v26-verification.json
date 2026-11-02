@@ -1,0 +1,1157 @@
+{
+  "archive_bytes": 19591644,
+  "archive_sha256": "eb5124025090dffe8f5f82c26d75c25789517e9485ced02eb6b129268dedfd8b",
+  "browser_rendering_verified": false,
+  "commands": [
+    {
+      "exit_code": 0,
+      "log_sha256": "80c9d4aa28929d759f2af0f890026d4506fe4e419a7612c17a3efe54a2e021f4",
+      "test": "launcher-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "e829ed875a2b0d9be341f69b1464a6af75518e6c8cf77caf4d5b478dc472146e",
+      "test": "meshing-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "5676f4490d88ac48f6e8ea8d9217d92df2296b0eb65c72d24d42192a7b923351",
+      "test": "workbench-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "5676f4490d88ac48f6e8ea8d9217d92df2296b0eb65c72d24d42192a7b923351",
+      "test": "api-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "ca0afd9a3e56e05e4fbc72a507882dc9ccd5c963dae5bee5698614a69805d6c7",
+      "test": "api-version"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "6648a0f18f2dbceb9b914e14fa1e5e5592f74ced3b5e0004b6708d406672613e",
+      "test": "api-openapi"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "18e9a8abf1123b35a9fee3ce39742447b1eabdbf03142e15009c47bdfd9080d7",
+      "test": "passive-solid-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "24cefc2bc38a1c71e18591075993695fc72546b32ff6b5baab3d98032ce96fb5",
+      "test": "packaged-passive-auditor-unit"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "ca9d3c68d7a820715f7bd093db72ce4122dd5639fa0179c11cba16e4dc60c779",
+      "test": "packaged-transient-reference-unit"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "c77517ac36bdf7e7db30bc9120e17f5a362986aafab06f6aec7d195940b817bf",
+      "test": "packaged-passive-native-controls"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "0c14ae34669b93d1bba6acce79e2b5b1d0c36843654bcbe9c63d3ea10ad597fa",
+      "test": "packaged-transient-native-controls"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "b10c7f8fdfb459c331b187b0a51ba10e53f729043088d7e9a7365dadf1bc7b50",
+      "test": "packaged-active-ramp-native-controls"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "9cf7612ffa954e9d3d32976732cc0053e33adb64c5079f4ddcf4efb46dbd9821",
+      "test": "packaged-active-cycle-native-controls"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "28bbc422c73ebc5169b56467b5c681498ae708442155c355ea9e2aa23bbca161",
+      "test": "workbench-missing-config"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "28bbc422c73ebc5169b56467b5c681498ae708442155c355ea9e2aa23bbca161",
+      "test": "api-missing-config"
+    },
+    {
+      "exit_code": 2,
+      "log_sha256": "80c9d4aa28929d759f2af0f890026d4506fe4e419a7612c17a3efe54a2e021f4",
+      "test": "workbench-unknown-argument"
+    },
+    {
+      "exit_code": 2,
+      "log_sha256": "80c9d4aa28929d759f2af0f890026d4506fe4e419a7612c17a3efe54a2e021f4",
+      "test": "api-unknown-argument"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "16db9449e9339293711e991174eb94a6b8e92cfa271fb389f11dc3c515bb5323",
+      "test": "api-unknown-argument"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "8aafcd7c179ba9653821c46082f1bdfb430fe5f4059dfaa683b9f7fedb3d3036",
+      "test": "contraction-help"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "10b4f2a1612f1e18966323734d40b5bb4027cf1d3adefd7b23d45c738a3e8476",
+      "test": "missing-backend"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "6e3b501b765ecc50f5f669f0c4c2858395f6a6938a07226d3065d261cf23efc9",
+      "test": "imaging"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "79d39a1a369b00746a1f559713d1519d68f7b787cc71b6d389fb7d514615e6a2",
+      "test": "refuse-existing-image"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "7931983704741958009b17ed57f2bff435daf80b428779d062ab0c3239db777b",
+      "test": "circulation"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "a82d3e0e545d941caabefd915a174ae68035de4a6999fc59e52b8193657aca4b",
+      "test": "cycle-audit"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "b63e94785d0593f28c4813f5a76a7458864c70ee94d9437de276fafff05e243a",
+      "test": "balance-audit"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "21278a4245116b39b922e173a2a2e9dbea55f4a8b1af1e3acdafa186a1518d8e",
+      "test": "refuse-existing-suite"
+    }
+  ],
+  "external_3d_arguments": {
+    "passed": true,
+    "scope": "Argument forwarding and quoting with a stub; no native 3D simulation."
+  },
+  "files_verified": 850,
+  "manifest_sha256": "6f541a0d59e7423f83d98ca0ab94473630ecc1d7eaf937c702a50b74b463cbcc",
+  "modified_package_checksum_rejected": true,
+  "one_d_plotted_values_checked": 3618,
+  "optional_passive_auditor_files_verified": 8,
+  "optional_reconstruction_adapter_files_verified": 10,
+  "optional_transient_active_auditor_files_verified": 8,
+  "packaged_api_contract_matches": true,
+  "packaged_motion_native_acceptance": {
+    "active-cycle": {
+      "balance_protocol_sha256": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0",
+      "cases": [
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n2-dt5e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.12010612434708919,
+            "displacement_relative_l2": 0.00610542392951732,
+            "velocity_relative_l2": 0.027494423884173582
+          },
+          "execution_sha256": "53172143978ffd6bffa35a808e535f9d73d097aaca48add7fc55474040bed120",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.1107887122314308,
+            "displacement_relative_l2": 0.005825383573769605,
+            "velocity_relative_l2": 0.023207406491904996
+          },
+          "mesh_divisions": 2,
+          "nonlinear_reference": {
+            "array_sha256": "552d99a35ea0f6ea827e1ea3d0fb137b8431234f4ec314e49264002d7b22d659",
+            "cross_method_relative_l2": {
+              "acceleration": 4.939079411286692e-09,
+              "displacement": 1.684621874866542e-10,
+              "velocity": 1.1178732410593474e-09
+            },
+            "evaluations": {
+              "DOP853": 902,
+              "RK45": 2444
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 40,
+          "time_step_seconds": 5e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n2-dt2.5e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.0438129043873212,
+            "displacement_relative_l2": 0.0015483199450645896,
+            "velocity_relative_l2": 0.007082142508368136
+          },
+          "execution_sha256": "348c0c7837a7f4d3d83faa538d4fa0307e16623811e8407dbacbffc0a2bc1f11",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.035617088262981066,
+            "displacement_relative_l2": 0.004551008835901521,
+            "velocity_relative_l2": 0.0064870749415658485
+          },
+          "mesh_divisions": 2,
+          "nonlinear_reference": {
+            "array_sha256": "552d99a35ea0f6ea827e1ea3d0fb137b8431234f4ec314e49264002d7b22d659",
+            "cross_method_relative_l2": {
+              "acceleration": 4.939079411286692e-09,
+              "displacement": 1.684621874866542e-10,
+              "velocity": 1.1178732410593474e-09
+            },
+            "evaluations": {
+              "DOP853": 902,
+              "RK45": 2444
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 80,
+          "time_step_seconds": 2.5e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n2-dt1.25e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.017903470374747408,
+            "displacement_relative_l2": 0.0003883237072240877,
+            "velocity_relative_l2": 0.0017822325016555352
+          },
+          "execution_sha256": "d0be2a7f3a74d6bc87d27087a67efccd076c05d8e15fa75465c7177de35d8981",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.01280883279918069,
+            "displacement_relative_l2": 0.004889117019548993,
+            "velocity_relative_l2": 0.006917881919955544
+          },
+          "mesh_divisions": 2,
+          "nonlinear_reference": {
+            "array_sha256": "552d99a35ea0f6ea827e1ea3d0fb137b8431234f4ec314e49264002d7b22d659",
+            "cross_method_relative_l2": {
+              "acceleration": 4.939079411286692e-09,
+              "displacement": 1.684621874866542e-10,
+              "velocity": 1.1178732410593474e-09
+            },
+            "evaluations": {
+              "DOP853": 902,
+              "RK45": 2444
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 160,
+          "time_step_seconds": 1.25e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n2-dt6.25e-06",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.00802797686563232,
+            "displacement_relative_l2": 9.716416441991776e-05,
+            "velocity_relative_l2": 0.00044634826610595704
+          },
+          "execution_sha256": "5b0c2f98471e0e1de8299120153883646c128ea72f66c222b182e0cfe1057771",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.00952206860661224,
+            "displacement_relative_l2": 0.005012361744376268,
+            "velocity_relative_l2": 0.007620215716857663
+          },
+          "mesh_divisions": 2,
+          "nonlinear_reference": {
+            "array_sha256": "552d99a35ea0f6ea827e1ea3d0fb137b8431234f4ec314e49264002d7b22d659",
+            "cross_method_relative_l2": {
+              "acceleration": 4.939079411286692e-09,
+              "displacement": 1.684621874866542e-10,
+              "velocity": 1.1178732410593474e-09
+            },
+            "evaluations": {
+              "DOP853": 902,
+              "RK45": 2444
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 320,
+          "time_step_seconds": 6.25e-06
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n4-dt5e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.1536190838630139,
+            "displacement_relative_l2": 0.005118667893179444,
+            "velocity_relative_l2": 0.027703067091741144
+          },
+          "execution_sha256": "5da9d5f4a9f529da9686e3be6d41ab8cea1acbc30115acd609c95c30e61399b0",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.14769284221714502,
+            "displacement_relative_l2": 0.0051291757716818666,
+            "velocity_relative_l2": 0.024596359615271554
+          },
+          "mesh_divisions": 4,
+          "nonlinear_reference": {
+            "array_sha256": "68fa1a9dfe1aab1e6583a95225fe16a7db0870297bccb3d3b59417cb380ea412",
+            "cross_method_relative_l2": {
+              "acceleration": 2.3637625157547456e-08,
+              "displacement": 1.829378123981044e-10,
+              "velocity": 2.7034267067634454e-09
+            },
+            "evaluations": {
+              "DOP853": 1298,
+              "RK45": 3260
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 40,
+          "time_step_seconds": 5e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n4-dt2.5e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.061837834675766534,
+            "displacement_relative_l2": 0.0013489719929463738,
+            "velocity_relative_l2": 0.008416739874741513
+          },
+          "execution_sha256": "76e49cb45b8d32dba9ce5d8015835f2f2b716caff260abb197090a64182927be",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.0557441084906237,
+            "displacement_relative_l2": 0.004617269488629058,
+            "velocity_relative_l2": 0.008528118011513144
+          },
+          "mesh_divisions": 4,
+          "nonlinear_reference": {
+            "array_sha256": "68fa1a9dfe1aab1e6583a95225fe16a7db0870297bccb3d3b59417cb380ea412",
+            "cross_method_relative_l2": {
+              "acceleration": 2.3637625157547456e-08,
+              "displacement": 1.829378123981044e-10,
+              "velocity": 2.7034267067634454e-09
+            },
+            "evaluations": {
+              "DOP853": 1298,
+              "RK45": 3260
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 80,
+          "time_step_seconds": 2.5e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n4-dt1.25e-05",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.02211621295012505,
+            "displacement_relative_l2": 0.0003413678304639748,
+            "velocity_relative_l2": 0.002188781428159968
+          },
+          "execution_sha256": "0df2ad300831efc43db515da17a3830aaf28adf2c2f79664daebd0012ede9f40",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.018172000406046777,
+            "displacement_relative_l2": 0.004951738167202383,
+            "velocity_relative_l2": 0.0072475115388240165
+          },
+          "mesh_divisions": 4,
+          "nonlinear_reference": {
+            "array_sha256": "68fa1a9dfe1aab1e6583a95225fe16a7db0870297bccb3d3b59417cb380ea412",
+            "cross_method_relative_l2": {
+              "acceleration": 2.3637625157547456e-08,
+              "displacement": 1.829378123981044e-10,
+              "velocity": 2.7034267067634454e-09
+            },
+            "evaluations": {
+              "DOP853": 1298,
+              "RK45": 3260
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 160,
+          "time_step_seconds": 1.25e-05
+        },
+        {
+          "active_fiber_binding_verified": true,
+          "all_step_balance_passed": true,
+          "case": "n4-dt6.25e-06",
+          "comparison_samples": 40,
+          "errors": {
+            "acceleration_relative_l2": 0.008806616160390218,
+            "displacement_relative_l2": 8.55631588432994e-05,
+            "velocity_relative_l2": 0.0005509216716544787
+          },
+          "execution_sha256": "4fc1320a5af0e55c4c28eb2de54acf8fb8da26dee899e1048cdbeaac06785211",
+          "linear_limit_errors": {
+            "acceleration_relative_l2": 0.011046859326689305,
+            "displacement_relative_l2": 0.005063614829809397,
+            "velocity_relative_l2": 0.007729554958637848
+          },
+          "mesh_divisions": 4,
+          "nonlinear_reference": {
+            "array_sha256": "68fa1a9dfe1aab1e6583a95225fe16a7db0870297bccb3d3b59417cb380ea412",
+            "cross_method_relative_l2": {
+              "acceleration": 2.3637625157547456e-08,
+              "displacement": 1.829378123981044e-10,
+              "velocity": 2.7034267067634454e-09
+            },
+            "evaluations": {
+              "DOP853": 1298,
+              "RK45": 3260
+            },
+            "methods": [
+              "DOP853",
+              "RK45"
+            ],
+            "scipy_version": "1.13.1",
+            "scope": "Independent finite-strain P1 consistent-mass semidiscrete equations; no native or Heart assembly/integrator calls."
+          },
+          "saved_frames": 320,
+          "time_step_seconds": 6.25e-06
+        }
+      ],
+      "checks": {
+        "n2_displacement_refinement_1": true,
+        "n2_displacement_refinement_2": true,
+        "n2_displacement_refinement_3": true,
+        "n2_finest_acceleration": true,
+        "n2_finest_displacement": true,
+        "n2_finest_velocity": true,
+        "n2_velocity_refinement_1": true,
+        "n2_velocity_refinement_2": true,
+        "n2_velocity_refinement_3": true,
+        "n4_displacement_refinement_1": true,
+        "n4_displacement_refinement_2": true,
+        "n4_displacement_refinement_3": true,
+        "n4_finest_acceleration": true,
+        "n4_finest_displacement": true,
+        "n4_finest_velocity": true,
+        "n4_velocity_refinement_1": true,
+        "n4_velocity_refinement_2": true,
+        "n4_velocity_refinement_3": true
+      },
+      "passed": true,
+      "protocol_sha256": "6cfb66bb9238463c11c0d270efa2b5769db0375dd12811935fba05ce48d7f2a7",
+      "runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+      "schema": "heart-native-active-cycle-acceptance-v1",
+      "scope": "Two prescribed active cycles versus independently assembled finite-strain P1 consistent-mass dynamics integrated by SciPy DOP853 and RK45, with all-step force/inertia checks; no patient validation"
+    },
+    "active-ramp": {
+      "held_and_spatial_cases": [
+        {
+          "case": "held-n2-axis0-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "ddce07227c217ab679a8ab81c113745f5301fa7d1774b179ddebe309d2a03b38",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4396212377580653e-09,
+          "passed": true,
+          "stretches": [
+            0.9166280243166929,
+            1.0264756274489013,
+            1.0264756274489013
+          ],
+          "tetrahedra": 48,
+          "vertices": 27
+        },
+        {
+          "case": "held-n2-axis1-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "4cb98920044b98a2132c023067525fb4023acfd30838719a4161da75e7bfc640",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4396212323370544e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            0.9166280243166929,
+            1.0264756274489013
+          ],
+          "tetrahedra": 48,
+          "vertices": 27
+        },
+        {
+          "case": "held-n2-axis2-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "c66e77be6ce7fdde9a6723b622f7317f6636287966a129666c3159a2745f9df1",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.439621233095996e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            1.0264756274489013,
+            0.9166280243166929
+          ],
+          "tetrahedra": 48,
+          "vertices": 27
+        },
+        {
+          "case": "held-n4-axis0-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "5e53b38800ed7dd7ff52d8726c32c241e11c770af3cd677e455c5f422ded7012",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4403486439575758e-09,
+          "passed": true,
+          "stretches": [
+            0.9166280243166929,
+            1.0264756274489013,
+            1.0264756274489013
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "held-n4-axis1-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "94ae3fd7207c766b00752c0dfb4cfb940d883d65654b61ceda40a1c396eb4b5d",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4403486433070545e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            0.9166280243166929,
+            1.0264756274489013
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "held-n4-axis2-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "22cdc6022b041b7fc31987be8444cbe08a6e4acefdbee53eb35cfb6df1bcab9f",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4403486438491556e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            1.0264756274489013,
+            0.9166280243166929
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "held-n8-axis0-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "d1b90b31a8efec4ea564a139a5d765dc2e97b97f85ccf20d832d720a5088a125",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4423764047293702e-09,
+          "passed": true,
+          "stretches": [
+            0.9166280243166929,
+            1.0264756274489013,
+            1.0264756274489013
+          ],
+          "tetrahedra": 3072,
+          "vertices": 729
+        },
+        {
+          "case": "held-n8-axis1-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "d498ef18a8128c7fbffe3db0a72128727ed9e565d62c916f30a1bddee6a925e2",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.44237640462095e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            0.9166280243166929,
+            1.0264756274489013
+          ],
+          "tetrahedra": 3072,
+          "vertices": 729
+        },
+        {
+          "case": "held-n8-axis2-T10000",
+          "component_limit_m": 4.268598784165356e-08,
+          "execution_sha256": "a192047a35852340923403776eaa95fed82c525ba85bd633d7f4716770125855",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.4423764050546309e-09,
+          "passed": true,
+          "stretches": [
+            1.0264756274489013,
+            1.0264756274489013,
+            0.9166280243166929
+          ],
+          "tetrahedra": 3072,
+          "vertices": 729
+        },
+        {
+          "case": "held-n4-axis0-T50000",
+          "component_limit_m": 1.3186830985336418e-07,
+          "execution_sha256": "8dcd389ca0fd6e40eca080980433e463dfff930263d75492c5117ab4ee64a3c9",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.3922772476582246e-08,
+          "passed": true,
+          "stretches": [
+            0.7382633802932717,
+            1.094445656911221,
+            1.094445656911221
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "held-n4-axis1-T50000",
+          "component_limit_m": 1.3186830985336418e-07,
+          "execution_sha256": "1da9aed654e54c2fac9a9b30314a46388b128a46ddd68609f6040943398e4d4e",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.3922772494796842e-08,
+          "passed": true,
+          "stretches": [
+            1.094445656911221,
+            0.7382633802932717,
+            1.094445656911221
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "held-n4-axis2-T50000",
+          "component_limit_m": 1.3186830985336418e-07,
+          "execution_sha256": "e83f58b7f8be44e455045bf15eb0416202aa63cb306f4840a544e0240cadc3eb",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "held_load",
+          "maximum_component_error_m": 1.3922772484388501e-08,
+          "passed": true,
+          "stretches": [
+            1.094445656911221,
+            1.094445656911221,
+            0.7382633802932717
+          ],
+          "tetrahedra": 384,
+          "vertices": 125
+        },
+        {
+          "case": "spatial-two-zone-n4",
+          "execution_sha256": "6feff210fe739860e124d332dd46f4382bec9b66b9728c825ccc65cbc3856d4a",
+          "fiber_binding_verified": true,
+          "independent_all_step_balance_passed": true,
+          "kind": "spatial_cell_field",
+          "passed": true,
+          "uniform_vs_spatial_displacement_difference_l2_m": 0.005546394030367779
+        }
+      ],
+      "passed": true,
+      "protocol_sha256": {
+        "native-active-balance-protocol.json": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0",
+        "native-active-fiber-protocol-v2.json": "e6f2453e0c0115b69c4b6277a2c392366f6c9ea9a11ecb27ab5db0b122f4a644",
+        "native-active-temporal-protocol.json": "205ef3abc5cc73a534360d5a3c4ef425516787b424160f15cdec1c6fd2f8c70c"
+      },
+      "runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+      "schema": "heart-native-active-fiber-acceptance-v1",
+      "scope": "Prescribed second-Piola fiber-stress ramp in isotropic neo-Hookean/ST91 solids; exact homogeneous held-load contraction and independent discrete transient balance, not cardiac or medical validation",
+      "temporal_cases": [
+        {
+          "case": "temporal-n2-dt5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.16485509466571588,
+            "displacement_relative_l2": 0.0049452949129395575,
+            "velocity_relative_l2": 0.03072916379006687
+          },
+          "execution_sha256": "74e68a796811370675aa07c2fa775af7065ccc983db8144d3164a9a5a866ed24",
+          "saved_frames": 20,
+          "time_step_seconds": 5e-05
+        },
+        {
+          "case": "temporal-n2-dt2.5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.06251175421891123,
+            "displacement_relative_l2": 0.0012751985344361825,
+            "velocity_relative_l2": 0.007671464215815354
+          },
+          "execution_sha256": "fa1626316689ed39f719e277c78fa9fe4844045d57f8c29458f2d5ab97f4fd17",
+          "saved_frames": 20,
+          "time_step_seconds": 2.5e-05
+        },
+        {
+          "case": "temporal-n2-dt1.25e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.0256147724916639,
+            "displacement_relative_l2": 0.0003890663937143968,
+            "velocity_relative_l2": 0.0016156345959556495
+          },
+          "execution_sha256": "8a100fbd36baf1d92007f4f039d5d925895a90d9220f772308fabb755ab14cca",
+          "saved_frames": 20,
+          "time_step_seconds": 1.25e-05
+        },
+        {
+          "case": "temporal-n2-dt6.25e-06",
+          "errors": {
+            "acceleration_relative_l2": 0.010983134611123335,
+            "displacement_relative_l2": 0.000252431696249348,
+            "velocity_relative_l2": 0.0005482897738329897
+          },
+          "execution_sha256": "e417f3575d7ba6b702ab893bb46aa0c210b1d563b69fabb2ec3d54aa27ea8502",
+          "saved_frames": 20,
+          "time_step_seconds": 6.25e-06
+        }
+      ],
+      "temporal_checks": {
+        "displacement_refinement_1": true,
+        "displacement_refinement_2": true,
+        "displacement_refinement_3": true,
+        "finest_acceleration": true,
+        "finest_displacement": true,
+        "finest_velocity": true,
+        "velocity_refinement_1": true,
+        "velocity_refinement_2": true,
+        "velocity_refinement_3": true
+      }
+    },
+    "transient": {
+      "auditor_sha256": "85f11383f7dc164459d77b84916ce8e209334b5bb4135e83e7dd5ddf6ab73deb",
+      "cases": [
+        {
+          "case": "n2-dt5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.1667009008334051,
+            "displacement_relative_l2": 0.004965057374372928,
+            "velocity_relative_l2": 0.03156851760484802
+          },
+          "execution_sha256": "42cbb84143d499c9d430ecb22fe4c6f1e69730335ce0f173d506a5ce0c2ffcf1",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 40,
+          "tetrahedra": 48,
+          "time_step_seconds": 5e-05,
+          "vertices": 27
+        },
+        {
+          "case": "n2-dt2.5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.064423423502378,
+            "displacement_relative_l2": 0.0012870713573883811,
+            "velocity_relative_l2": 0.008538175598427306
+          },
+          "execution_sha256": "1d0f42e9faaea328dfa4fb72d992aab36eae7eb9f00769c38a004b9eefa94a45",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 80,
+          "tetrahedra": 48,
+          "time_step_seconds": 2.5e-05,
+          "vertices": 27
+        },
+        {
+          "case": "n2-dt1.25e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.027518518270728706,
+            "displacement_relative_l2": 0.0003578041522629392,
+            "velocity_relative_l2": 0.002432162067443321
+          },
+          "execution_sha256": "e3b214cb3e10e16d5bcd82f013fe302f7eb6af7327cb8da4470cde9ee8abc28d",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 160,
+          "tetrahedra": 48,
+          "time_step_seconds": 1.25e-05,
+          "vertices": 27
+        },
+        {
+          "case": "n2-dt6.25e-06",
+          "errors": {
+            "acceleration_relative_l2": 0.012862323208654701,
+            "displacement_relative_l2": 0.00016096828704356784,
+            "velocity_relative_l2": 0.0009139373302550661
+          },
+          "execution_sha256": "82b63e992bbaeaf6de80894c5f8e95fe77107183ae40bbdb64d5dc4fb2ef5b4c",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 320,
+          "tetrahedra": 48,
+          "time_step_seconds": 6.25e-06,
+          "vertices": 27
+        },
+        {
+          "case": "n4-dt5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.34761893869405863,
+            "displacement_relative_l2": 0.004450167407392552,
+            "velocity_relative_l2": 0.04217430788749422
+          },
+          "execution_sha256": "171b08078b4dd90270c355135250137e8c29ea75f01fbf8a9ae8ffdb9dbec12b",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 40,
+          "tetrahedra": 384,
+          "time_step_seconds": 5e-05,
+          "vertices": 125
+        },
+        {
+          "case": "n4-dt2.5e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.15353302971131577,
+            "displacement_relative_l2": 0.0012764471151578245,
+            "velocity_relative_l2": 0.014657274010936
+          },
+          "execution_sha256": "0eea20e25c21688a6052471d118bedbb0677d15ee43b89075d44627a8f9b1321",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 80,
+          "tetrahedra": 384,
+          "time_step_seconds": 2.5e-05,
+          "vertices": 125
+        },
+        {
+          "case": "n4-dt1.25e-05",
+          "errors": {
+            "acceleration_relative_l2": 0.05439799643793395,
+            "displacement_relative_l2": 0.00035030691551037285,
+            "velocity_relative_l2": 0.004003084835832505
+          },
+          "execution_sha256": "76fa147cb5c7017b3e49ce3c09d2480b864d4dfca0cc8c6d9f26ba084d97c212",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 160,
+          "tetrahedra": 384,
+          "time_step_seconds": 1.25e-05,
+          "vertices": 125
+        },
+        {
+          "case": "n4-dt6.25e-06",
+          "errors": {
+            "acceleration_relative_l2": 0.020974711263304704,
+            "displacement_relative_l2": 0.00014617248209721677,
+            "velocity_relative_l2": 0.001142489011752464
+          },
+          "execution_sha256": "8ed4626bd151787dfb3cc7f658745d5a5d1915117ca84723b6bc37f51ab683cf",
+          "integrity_geometry_time_fields_and_kinetic_passed": true,
+          "saved_frames": 20,
+          "steps": 320,
+          "tetrahedra": 384,
+          "time_step_seconds": 6.25e-06,
+          "vertices": 125
+        }
+      ],
+      "passed": true,
+      "protocol_sha256": "0ca152235b4100e128215ef23ba6b902fb807632d9e5e2e574e8965e84d58e38",
+      "runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+      "schema": "heart-native-transient-solid-acceptance-v1",
+      "scope": "Small-strain transient limit of neo-Hookean dynamics against independently assembled P1 consistent-mass linear modal response; no anatomical or medical validation",
+      "time_refinement": [
+        {
+          "checks": {
+            "displacement_refinement_1": true,
+            "displacement_refinement_2": true,
+            "displacement_refinement_3": true,
+            "finest_acceleration": true,
+            "finest_displacement": true,
+            "finest_velocity": true,
+            "velocity_refinement_1": true,
+            "velocity_refinement_2": true,
+            "velocity_refinement_3": true
+          },
+          "divisions": 2,
+          "passed": true
+        },
+        {
+          "checks": {
+            "displacement_refinement_1": true,
+            "displacement_refinement_2": true,
+            "displacement_refinement_3": true,
+            "finest_acceleration": true,
+            "finest_displacement": true,
+            "finest_velocity": true,
+            "velocity_refinement_1": true,
+            "velocity_refinement_2": true,
+            "velocity_refinement_3": true
+          },
+          "divisions": 4,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "packaged_passive_auditor_unit_passed": true,
+  "packaged_passive_native_acceptance": {
+    "cases": [
+      {
+        "case": "hydrostatic-10000-n2",
+        "case_sha256": "f0848b06b75c0a3373ecbff21655b247906e990f1bcbe26435e002eeac268f1b",
+        "component_limit_m": 5.071150306420134e-10,
+        "execution_sha256": "519152a3692637e18c5142e5908c17d98f180e6289fa0efa39c2cad8a31f2b0c",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 9.75072103865989e-15,
+        "passed": true,
+        "stretches": [
+          1.0407115030642013,
+          1.0407115030642013,
+          1.0407115030642013
+        ],
+        "tetrahedra": 48,
+        "vertices": 27
+      },
+      {
+        "case": "uniaxial-10000-n2",
+        "case_sha256": "64aedd1b5f5cc25e0064babf5e4849935cdc38ec3f8ae7b1d106fcd5bc44896d",
+        "component_limit_m": 1.1460630789652338e-09,
+        "execution_sha256": "c8d51ba90b82d00ede5222df7f873cae3eb471d342291d44f78075b65b08e1fe",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 8.093722712909993e-15,
+        "passed": true,
+        "stretches": [
+          1.1046063078965234,
+          0.9706883460857526,
+          0.9706883460857526
+        ],
+        "tetrahedra": 48,
+        "vertices": 27
+      },
+      {
+        "case": "uniaxial--10000-n2",
+        "case_sha256": "bc550c3baafae9947a35a2a6a07cdadce44d7b6ed8c302a3b0461666ba7fea3d",
+        "component_limit_m": 1.0520248043505398e-09,
+        "execution_sha256": "c7fe07d21b16006147ec640931af93a25e0cece86f1663345bd55d6f3f8047af",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 9.001021222953126e-15,
+        "passed": true,
+        "stretches": [
+          0.904797519564946,
+          1.030482745400548,
+          1.030482745400548
+        ],
+        "tetrahedra": 48,
+        "vertices": 27
+      },
+      {
+        "case": "uniaxial-50000-n2",
+        "case_sha256": "3744f9e07ba346d268df5bd6b7903ff7e5f882c9c0b06a66eb3600436e6daafd",
+        "component_limit_m": 6.134567341742454e-09,
+        "execution_sha256": "c29aac319bcee6bfc6064a3f88a8ef387cf20cd0aa568c7ba6b2ea4fdadd77c4",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 1.195465570432253e-13,
+        "passed": true,
+        "stretches": [
+          1.6034567341742454,
+          0.8722006104647024,
+          0.8722006104647024
+        ],
+        "tetrahedra": 48,
+        "vertices": 27
+      },
+      {
+        "case": "hydrostatic-10000-n4",
+        "case_sha256": "6265c076de43d79bb3c14b435831be5d4d8af3632c6f77ee1c7a165ffc02bf4b",
+        "component_limit_m": 5.071150306420134e-10,
+        "execution_sha256": "5d1b9145311ff69be0ba5c14eea2d52115fcebd85daf9c582d1a4cfb6b66c575",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 2.3176269633208736e-15,
+        "passed": true,
+        "stretches": [
+          1.0407115030642013,
+          1.0407115030642013,
+          1.0407115030642013
+        ],
+        "tetrahedra": 384,
+        "vertices": 125
+      },
+      {
+        "case": "uniaxial-10000-n4",
+        "case_sha256": "6291e8b378977bb1a7cb01261f502f244fe1c11fce9e81cab9d72385f4b6a293",
+        "component_limit_m": 1.1460630789652338e-09,
+        "execution_sha256": "57f45ff8eedab46bde49c5f0343a091cd089cf8fea2cf3906e088e18fcda55a7",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 2.8682526172506552e-15,
+        "passed": true,
+        "stretches": [
+          1.1046063078965234,
+          0.9706883460857526,
+          0.9706883460857526
+        ],
+        "tetrahedra": 384,
+        "vertices": 125
+      },
+      {
+        "case": "uniaxial--10000-n4",
+        "case_sha256": "f9cda95356a766cce1646353001daaf97ba03adcc26346e5efd2d66180d40a0c",
+        "component_limit_m": 1.0520248043505398e-09,
+        "execution_sha256": "32a2ae8452e965ee4de168883b813a4d1f00283ae1e89f20491f105b6525e753",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 1.5420644880667788e-15,
+        "passed": true,
+        "stretches": [
+          0.904797519564946,
+          1.030482745400548,
+          1.030482745400548
+        ],
+        "tetrahedra": 384,
+        "vertices": 125
+      },
+      {
+        "case": "uniaxial-50000-n4",
+        "case_sha256": "a753864d5f07706d603b8fc8f52e92e6738ab912959c3e0b0d2f9492d7b8eede",
+        "component_limit_m": 6.134567341742454e-09,
+        "execution_sha256": "827f971548008ada94e4f1fc334a5dfe43570e03ef5c1a6f0129e3ac96354770",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 1.8600173995047788e-14,
+        "passed": true,
+        "stretches": [
+          1.6034567341742454,
+          0.8722006104647024,
+          0.8722006104647024
+        ],
+        "tetrahedra": 384,
+        "vertices": 125
+      },
+      {
+        "case": "hydrostatic-10000-n8",
+        "case_sha256": "8252d41f0ca08baccb58c5a8d07c6d012dae31e3fcab20c305ffbfb48a6541a6",
+        "component_limit_m": 5.071150306420134e-10,
+        "execution_sha256": "c7c5a5fa7e0a35abc0b8e8f5cdec30f992c194e6b07fa1102486f28390e70475",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 1.867961714886508e-15,
+        "passed": true,
+        "stretches": [
+          1.0407115030642013,
+          1.0407115030642013,
+          1.0407115030642013
+        ],
+        "tetrahedra": 3072,
+        "vertices": 729
+      },
+      {
+        "case": "uniaxial-10000-n8",
+        "case_sha256": "fa976c06f6318d37d35129a064780a00c6855c0b0a08eda81a14af7d522765b6",
+        "component_limit_m": 1.1460630789652338e-09,
+        "execution_sha256": "312fdebcee3f9567685a71aea5584af90bb41f0a50b539b776ce176078835df7",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 1.8694148869652628e-15,
+        "passed": true,
+        "stretches": [
+          1.1046063078965234,
+          0.9706883460857526,
+          0.9706883460857526
+        ],
+        "tetrahedra": 3072,
+        "vertices": 729
+      },
+      {
+        "case": "uniaxial--10000-n8",
+        "case_sha256": "0772e6fa0d5ea0f5daef6762c76e8533236e20ff1fcababd7c156cc4aeb5e163",
+        "component_limit_m": 1.0520248043505398e-09,
+        "execution_sha256": "7c5a0d18c27f0ecf1050b20c46a52550c77c28bad57e4a903fe8e95a86372a40",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 2.4214780570025506e-15,
+        "passed": true,
+        "stretches": [
+          0.904797519564946,
+          1.030482745400548,
+          1.030482745400548
+        ],
+        "tetrahedra": 3072,
+        "vertices": 729
+      },
+      {
+        "case": "uniaxial-50000-n8",
+        "case_sha256": "f99b34fe81266509bdbb604427bdea972a1317c012a1dfcc448590709f953968",
+        "component_limit_m": 6.134567341742454e-09,
+        "execution_sha256": "018f8430682e2e5a326270d93c96b6c8f75eb049272b2052c7fa863b9e4d2756",
+        "independent_balance_passed": true,
+        "maximum_component_error_m": 5.727168396385886e-15,
+        "passed": true,
+        "stretches": [
+          1.6034567341742454,
+          0.8722006104647024,
+          0.8722006104647024
+        ],
+        "tetrahedra": 3072,
+        "vertices": 729
+      }
+    ],
+    "passed": true,
+    "protocol_sha256": "ebcdab617534cec0fd4c2cbcadd8d1ce18af7e460e6d56a81c940fefe4368b83",
+    "runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+    "schema": "heart-native-passive-analytical-acceptance-v1",
+    "scope": "Native nonlinear/follower-pressure analytical and independent equilibrium controls; no anatomical, spatial-convergence or medical validation."
+  },
+  "packaged_transient_reference_unit_passed": true,
+  "passed": true,
+  "schema": "heart-local-linux-preview-verification-v2",
+  "scope": "Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. Packaged passive auditor unit always runs; native passive analytical controls run only when explicitly recorded above. No server/network/browser appearance, anatomical 3D execution, portability, redistribution or medical acceptance.",
+  "server_network_acceptance_verified": false,
+  "suite_artifacts_verified": 47,
+  "synthetic_image_sha256": "e1e04a6034844b83989de930d106a03661e98355a89f19c9aac6df446859292f",
+  "workbench_arguments": {
+    "commands": [
+      "api",
+      "workbench"
+    ],
+    "passed": true,
+    "scope": "Exact API host environment/argv forwarding through relocated API and legacy launcher aliases; stub only, no listener/browser acceptance.",
+    "variables": [
+      "HEMO_DATA_DIRECTORY",
+      "HEMO_OWNER_ID",
+      "HEMO_BIND_ADDRESS",
+      "HEMO_EXAM_NATIVE_CONFIG",
+      "HEMO_EXAM_MESH_CONFIG",
+      "HEMO_EXAM_RECONSTRUCTION_CONFIG",
+      "HEMO_EXAM_MR_RECONSTRUCTION_CONFIG",
+      "HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG"
+    ]
+  }
+}

@@ -9,17 +9,45 @@ and pinned model weights; the package supplies only the adapters, requirements
 and configuration examples. Python also assembles and audits the development
 artifact.
 
-## v26 packaging in progress
+## Current verified local archive: v26
 
-Current source adds passive inertia, prescribed fiber-stress ramps and repeating
-contraction/relaxation cycles to the owned API. The updated builder includes their
-setups, protocols and independent audit tools. The v26 archive is being assembled;
-there is no v26 package-acceptance claim yet. Core mechanics remain Rust plus the
-separately installed native solver. Optional development references need NumPy,
-and nonlinear cycle references also need SciPy. Full MRI cycle acceptance remains
-pending in the current source evidence.
+`heart-linux-x86_64-preview-v26.tar.gz` is 19,591,644 bytes, SHA-256
+`eb5124025090dffe8f5f82c26d75c25789517e9485ced02eb6b129268dedfd8b`.
+It includes passive finite-strain mechanics, [passive inertia](native-transient-solid.md),
+[prescribed active ramps](native-active-solid.md) and repeating
+[contraction/relaxation cycles](native-active-cycle.md) through the owned API.
+Their setups, protocols and sixteen independent audit/support scripts are included.
+Core mechanics remain Rust plus separately installed svMultiPhysics. Optional
+development checks need NumPy; nonlinear cycle references also need SciPy.
+Reconstruction environments/weights, TetGen and the native 3D runtime stay external.
 
-## Current verified local archive: v25
+The [build receipt](evidence/linux-preview-v26-build.json) verifies all 4,514
+available source files against commit
+[`1e02f20`](https://github.com/lhemerly/heart/commit/1e02f20aa95b7808f58b9b7219fd8de30d1957f5),
+including after build, archive verification and the packaged API control. The
+27 unavailable historical evidence files are explicitly omitted; the unrelated
+local RCR example edit is preserved and excluded.
+
+[Archive verification](evidence/linux-preview-v26-verification.json) passes all
+850 packaged-file checksums, relocation to a path with spaces, API/OpenAPI and
+launcher checks, imaging, native circulation and 45 packaged numerical controls:
+12 passive static, eight passive transient, 17 active ramp/spatial/temporal and
+eight nonlinear periodic-cycle controls. The
+[packaged cycle API control](evidence/linux-preview-v26-cycle-api.json) uses the
+relocated runner, serves six motion frames and passes independent 12-step force,
+inertia, fiber and kinematic checks. A later
+[restart probe](evidence/native-model-and-run-restart.json) verifies all eight
+model and thirteen run artifacts after reopening without a native runtime,
+including foreign-owner rejection; the application code is unchanged.
+
+This is a local research archive. Network-listener/browser acceptance, public
+binary publication, broader platform portability, patient calibration, GPU and
+medical validation remain open. The full one-second image-derived MRI cycle is
+still pending; the archive's component controls do not establish that result.
+Its immutable README captures the assembly stage; these source receipts record
+completed package acceptance.
+
+## Previous verified local archive: v25
 
 `heart-linux-x86_64-preview-v25-r2.tar.gz` is 19,468,455 bytes, SHA-256
 `5aa24ef880c242d0c831f91b2af570074864e9a1ca996d4084474dd031a4d2ab`.

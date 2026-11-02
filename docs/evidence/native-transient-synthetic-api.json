@@ -28,5 +28,10 @@
   "execution_sha256": "f25a02208f7eff08819153a88c91978a183e0a58df8eebba20e53892f2c3be35",
   "clinical_validation": false,
   "network_listener_observed": false,
-  "gpu_execution_observed": false
+  "gpu_execution_observed": false,
+  "later_complete_model_and_run_restart_verification": {
+    "evidence": "native-model-and-run-restart.json",
+    "source_commit": "f2e29785e3657a71f0987420431e232abc22f797",
+    "scope": "Reopen the same retained completed controls without a native runtime and verify all original model and run artifact sizes/hashes after restart, with foreign-owner rejection. This additional probe follows the original simulation; no solver is relaunched."
+  }
 }

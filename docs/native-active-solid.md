@@ -3,7 +3,8 @@
 Current source adds prescribed active fiber stress to the owned anatomy/model/run
 API. It reuses svMultiPhysics's `UniformUnsteady` active-stress model, with the
 existing neo-Hookean/ST91 passive matrix and inertial integrator. Preparation and
-execution remain Rust plus the native solver. The v25 archive predates this feature.
+execution remain Rust plus the native solver. The v25 archive predates this feature;
+the [v26 archive](linux-preview.md) includes it and its packaged controls.
 
 Supply `constitutive_model: "neo_hookean_st91"`, explicit
 [`dynamics`](native-transient-solid.md) and this additional setup fragment:

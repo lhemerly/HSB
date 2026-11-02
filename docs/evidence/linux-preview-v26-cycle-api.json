@@ -1,0 +1,492 @@
+{
+  "schema": "heart-packaged-prescribed-cycle-api-evidence-v1",
+  "scope": "Published-source API/router/store uses the relocated packaged native runner for a one-voxel prescribed contraction/relaxation control; source and result hashes, ownership, independent 12-step balance, and later complete model/run retrieval after restart. No listener, patient or medical validation.",
+  "application_source_commit": "1e02f20aa95b7808f58b9b7219fd8de30d1957f5",
+  "application_source_tree": "5c11735170689d9ab797a4a937c1441394502a2a",
+  "archive_sha256": "eb5124025090dffe8f5f82c26d75c25789517e9485ced02eb6b129268dedfd8b",
+  "relocated_runner_sha256": "98aa12fa6843684deb0f1173d1feed8fe348f09a0b3475838240a36783d0c70a",
+  "native_solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "native_status": "completed_unvalidated",
+  "dynamics": {
+    "density_kg_m3": 1000.0,
+    "nonlinear_relative_tolerance": 1e-08,
+    "number_of_steps": 12,
+    "output_interval_steps": 2,
+    "pressure_ramp_seconds": 8e-05,
+    "time_step_seconds": 1e-05
+  },
+  "active_fiber_stress": {
+    "cycle_period_seconds": 0.00012,
+    "fibers": {
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "type": "uniform_lps"
+    },
+    "peak_second_piola_stress_pa": 1000.0
+  },
+  "limits": {
+    "address_space_bytes": 8589934592,
+    "cpu_seconds": 7200,
+    "file_bytes": 134217728,
+    "wall_seconds": 7500
+  },
+  "fiber_binding": {
+    "association": "tetrahedral source cell order; no interpolation or registration",
+    "basis": "LPS",
+    "maximum_unit_norm_error": 0.0,
+    "native_cell_array": "FIB_DIR",
+    "normalization_performed": false,
+    "ordered_f64_le_sha256": "d406fb847ca2562f8366850eaf2849ef98a149d2223a8227609e2c80d842bcc0",
+    "source": {
+      "direction": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "type": "uniform_lps"
+    },
+    "source_mesh_sha256": "35ff619dd8546254576ef641037f4b527048730ff22928ca4518644cc5df6250",
+    "unit_norm_tolerance": 1e-06,
+    "vectors": 24
+  },
+  "saved_frames": [
+    {
+      "bytes": 6310,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_acceleration_m_s2": 4523.663894423297,
+      "maximum_deformed_relative_jacobian": 1.0000174829225819,
+      "maximum_displacement_m": 4.2146269383567396e-07,
+      "maximum_velocity_m_s": 0.05419314439468257,
+      "minimum_deformed_relative_jacobian": 0.9983703504311251,
+      "prescribed_fiber_second_piola_coefficient_pa": 250.0000000000001,
+      "pressure_ramp_factor": 0.25000000000000006,
+      "reference_consistent_mass_kinetic_energy_j": 9.495383342553056e-11,
+      "sha256": "b2788ee852d352ebf5573148e0a82f4c9a9a65410243527d208027af6e82faf2",
+      "step": 2,
+      "time_seconds": 2.0000000000000005e-05
+    },
+    {
+      "bytes": 6330,
+      "file": "native/1-procs/result_004.vtu",
+      "maximum_acceleration_m_s2": 5507.956365649804,
+      "maximum_deformed_relative_jacobian": 0.999745125858843,
+      "maximum_displacement_m": 2.6257510043025916e-06,
+      "maximum_velocity_m_s": 0.16403013950660728,
+      "minimum_deformed_relative_jacobian": 0.9915392946215089,
+      "prescribed_fiber_second_piola_coefficient_pa": 750.0000000000002,
+      "pressure_ramp_factor": 0.5000000000000001,
+      "reference_consistent_mass_kinetic_energy_j": 8.880962924461866e-10,
+      "sha256": "16b4bbd24663f624a1b71ac220c8c56988c02862eb778bcf1e2de39806d79661",
+      "step": 4,
+      "time_seconds": 4.000000000000001e-05
+    },
+    {
+      "bytes": 6334,
+      "file": "native/1-procs/result_006.vtu",
+      "maximum_acceleration_m_s2": 4775.590499900948,
+      "maximum_deformed_relative_jacobian": 0.9986500925346841,
+      "maximum_displacement_m": 6.0798635153480805e-06,
+      "maximum_velocity_m_s": 0.19881597469633594,
+      "minimum_deformed_relative_jacobian": 0.9840776754316409,
+      "prescribed_fiber_second_piola_coefficient_pa": 1000.0,
+      "pressure_ramp_factor": 0.75,
+      "reference_consistent_mass_kinetic_energy_j": 1.5780549514614648e-09,
+      "sha256": "1324b9f0d0f5db95e3279ec19750f522a0742392caf52920a79776130d1fd7e6",
+      "step": 6,
+      "time_seconds": 6.000000000000001e-05
+    },
+    {
+      "bytes": 6334,
+      "file": "native/1-procs/result_008.vtu",
+      "maximum_acceleration_m_s2": 8372.520499156779,
+      "maximum_deformed_relative_jacobian": 0.9975560460690437,
+      "maximum_displacement_m": 9.274484682218749e-06,
+      "maximum_velocity_m_s": 0.15747378937611548,
+      "minimum_deformed_relative_jacobian": 0.9793722595111564,
+      "prescribed_fiber_second_piola_coefficient_pa": 749.9999999999998,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 8.923951911164754e-10,
+      "sha256": "37a55401772eccedc4ea24df54cf20f5532c83f232d32435b221aa4267ca9b90",
+      "step": 8,
+      "time_seconds": 8e-05
+    },
+    {
+      "bytes": 6326,
+      "file": "native/1-procs/result_010.vtu",
+      "maximum_acceleration_m_s2": 10931.027255902703,
+      "maximum_deformed_relative_jacobian": 0.9977534436099574,
+      "maximum_displacement_m": 9.805042709266201e-06,
+      "maximum_velocity_m_s": 0.1589098920541725,
+      "minimum_deformed_relative_jacobian": 0.9808152181628998,
+      "prescribed_fiber_second_piola_coefficient_pa": 250.00000000000034,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 9.231706089246287e-10,
+      "sha256": "1e71d6d3a44dc3f1f1df93866532d20e6cef23593ea7f7c77fcc8fabb2e37c23",
+      "step": 10,
+      "time_seconds": 0.0001
+    },
+    {
+      "bytes": 6334,
+      "file": "native/1-procs/result_012.vtu",
+      "maximum_acceleration_m_s2": 11066.869650518955,
+      "maximum_deformed_relative_jacobian": 0.9987443023088223,
+      "maximum_displacement_m": 7.457025381939473e-06,
+      "maximum_velocity_m_s": 0.29367373257340906,
+      "minimum_deformed_relative_jacobian": 0.9874937455326702,
+      "prescribed_fiber_second_piola_coefficient_pa": 0.0,
+      "pressure_ramp_factor": 1.0,
+      "reference_consistent_mass_kinetic_energy_j": 3.281171727670771e-09,
+      "sha256": "07bd026fb25f3755c414bddc9bc917bf9c8c74fac6e03c01b9d4ca5406d8c069",
+      "step": 12,
+      "time_seconds": 0.00012
+    }
+  ],
+  "execution_sha256": "e934e2ce1141ebef599b02f728e40d492ed318300af091c51cdc70b80a13f5ba",
+  "independent_all_step_balance": {
+    "schema": "heart-native-transient-balance-audit-v1",
+    "scope": "Independent generalized-alpha neo-Hookean/ST91 plus prescribed fiber second-Piola stress, source-cell fiber binding, inertia, follower pressure, Newmark kinematics and support balance; no time/space convergence or medical validation",
+    "passed": true,
+    "steps": [
+      {
+        "step": 1,
+        "saved": false,
+        "time_seconds": 1e-05,
+        "force_stage_time_seconds": 6.666666666666667e-06,
+        "values": {
+          "free_residual_l2_n": 1.547789394599862e-17,
+          "reaction_momentum_error_n": 1.3573826532355667e-18,
+          "force_scale_n": 0.00012174472947885316,
+          "minimum_stage_relative_jacobian": 0.9997919905649548,
+          "active_force_stage_second_piola_coefficient_pa": 30.153689607045784,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9996879949772259
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "saved": true,
+        "time_seconds": 2e-05,
+        "force_stage_time_seconds": 1.6666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 6.634056829385666e-18,
+          "reaction_momentum_error_n": 5.226375592522529e-18,
+          "force_scale_n": 0.0003039525075170003,
+          "minimum_stage_relative_jacobian": 0.9988094631916233,
+          "active_force_stage_second_piola_coefficient_pa": 178.6061951567303,
+          "displacement_kinematic_l2_m": 2.1274010189375524e-22,
+          "velocity_kinematic_l2_m_s": 9.889742537607763e-18,
+          "minimum_end_relative_jacobian": 0.9983703504311213
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 3,
+        "saved": false,
+        "time_seconds": 3.0000000000000004e-05,
+        "force_stage_time_seconds": 2.6666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 1.3293986903958204e-17,
+          "reaction_momentum_error_n": 1.1274896254808705e-18,
+          "force_scale_n": 0.00045353145087200826,
+          "minimum_stage_relative_jacobian": 0.9964954769023929,
+          "active_force_stage_second_piola_coefficient_pa": 413.1759111665348,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9955586729412036
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 4,
+        "saved": true,
+        "time_seconds": 4e-05,
+        "force_stage_time_seconds": 3.6666666666666666e-05,
+        "values": {
+          "free_residual_l2_n": 9.902813283239503e-18,
+          "reaction_momentum_error_n": 1.2676368066056898e-18,
+          "force_scale_n": 0.0005555532337559475,
+          "minimum_stage_relative_jacobian": 0.9928783630360819,
+          "active_force_stage_second_piola_coefficient_pa": 671.0100716628342,
+          "displacement_kinematic_l2_m": 1.3084158790983142e-21,
+          "velocity_kinematic_l2_m_s": 2.2433244023594314e-17,
+          "minimum_end_relative_jacobian": 0.9915392946215118
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 5,
+        "saved": false,
+        "time_seconds": 5e-05,
+        "force_stage_time_seconds": 4.666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 6.095561008936352e-18,
+          "reaction_momentum_error_n": 2.755515738813073e-18,
+          "force_scale_n": 0.0006284328550172286,
+          "minimum_stage_relative_jacobian": 0.9887551408228732,
+          "active_force_stage_second_piola_coefficient_pa": 883.0222215594891,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9873637874228335
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 6,
+        "saved": true,
+        "time_seconds": 6.000000000000001e-05,
+        "force_stage_time_seconds": 5.666666666666668e-05,
+        "values": {
+          "free_residual_l2_n": 7.494948238952612e-18,
+          "reaction_momentum_error_n": 2.1719166870880145e-18,
+          "force_scale_n": 0.0007148843347862717,
+          "minimum_stage_relative_jacobian": 0.985318151145385,
+          "active_force_stage_second_piola_coefficient_pa": 992.4038765061041,
+          "displacement_kinematic_l2_m": 2.1060948120041598e-21,
+          "velocity_kinematic_l2_m_s": 5.279519111310999e-17,
+          "minimum_end_relative_jacobian": 0.9840776754316437
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 7,
+        "saved": false,
+        "time_seconds": 7.000000000000001e-05,
+        "force_stage_time_seconds": 6.666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 1.2052151631704347e-17,
+          "reaction_momentum_error_n": 2.2715497053234414e-18,
+          "force_scale_n": 0.0008451023100911723,
+          "minimum_stage_relative_jacobian": 0.9820591725076709,
+          "active_force_stage_second_piola_coefficient_pa": 969.8463103929543,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9810501292073784
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 8,
+        "saved": true,
+        "time_seconds": 8e-05,
+        "force_stage_time_seconds": 7.666666666666668e-05,
+        "values": {
+          "free_residual_l2_n": 1.191015735666779e-17,
+          "reaction_momentum_error_n": 4.2420614229522e-18,
+          "force_scale_n": 0.0010104600844890797,
+          "minimum_stage_relative_jacobian": 0.9799314931075455,
+          "active_force_stage_second_piola_coefficient_pa": 821.3938048432694,
+          "displacement_kinematic_l2_m": 3.4224976031423566e-21,
+          "velocity_kinematic_l2_m_s": 3.6842459700480255e-17,
+          "minimum_end_relative_jacobian": 0.979372259511159
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 9,
+        "saved": false,
+        "time_seconds": 9e-05,
+        "force_stage_time_seconds": 8.666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 7.51409434672564e-18,
+          "reaction_momentum_error_n": 4.54763651496379e-18,
+          "force_scale_n": 0.001138620163135563,
+          "minimum_stage_relative_jacobian": 0.9792794968559174,
+          "active_force_stage_second_piola_coefficient_pa": 586.8240888334656,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9792334078831411
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 10,
+        "saved": true,
+        "time_seconds": 0.0001,
+        "force_stage_time_seconds": 9.666666666666667e-05,
+        "values": {
+          "free_residual_l2_n": 8.104655572073153e-18,
+          "reaction_momentum_error_n": 3.963558153038591e-18,
+          "force_scale_n": 0.0011878590645989049,
+          "minimum_stage_relative_jacobian": 0.9802876387229446,
+          "active_force_stage_second_piola_coefficient_pa": 328.9899283371659,
+          "displacement_kinematic_l2_m": 2.4034415955225526e-21,
+          "velocity_kinematic_l2_m_s": 3.7717927277127433e-17,
+          "minimum_end_relative_jacobian": 0.9808152181628997
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 11,
+        "saved": false,
+        "time_seconds": 0.00011,
+        "force_stage_time_seconds": 0.00010666666666666667,
+        "values": {
+          "free_residual_l2_n": 7.20260231365737e-18,
+          "reaction_momentum_error_n": 2.8422286153280525e-18,
+          "force_scale_n": 0.0011680348425543788,
+          "minimum_stage_relative_jacobian": 0.9829196419987175,
+          "active_force_stage_second_piola_coefficient_pa": 116.9777784405111,
+          "displacement_kinematic_l2_m": 0.0,
+          "velocity_kinematic_l2_m_s": 0.0,
+          "minimum_end_relative_jacobian": 0.9839722734923042
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      },
+      {
+        "step": 12,
+        "saved": true,
+        "time_seconds": 0.00012000000000000002,
+        "force_stage_time_seconds": 0.00011666666666666667,
+        "values": {
+          "free_residual_l2_n": 1.448961734092228e-17,
+          "reaction_momentum_error_n": 3.1184951019917665e-18,
+          "force_scale_n": 0.001104975022964143,
+          "minimum_stage_relative_jacobian": 0.9866308856182346,
+          "active_force_stage_second_piola_coefficient_pa": 7.596123493895989,
+          "displacement_kinematic_l2_m": 3.0819929171261183e-21,
+          "velocity_kinematic_l2_m_s": 7.052883051977864e-17,
+          "minimum_end_relative_jacobian": 0.9874937455326702
+        },
+        "checks": {
+          "free_force_balance": true,
+          "reaction_momentum_balance": true,
+          "displacement_kinematics": true,
+          "velocity_kinematics": true,
+          "constraints": true,
+          "positive_stage_and_end_jacobians": true
+        },
+        "passed": true
+      }
+    ],
+    "vertices": 15,
+    "tetrahedra": 24,
+    "saved_stride": 2,
+    "intermediate_states_reconstructed": true,
+    "active_fiber_binding_verified": true,
+    "execution_sha256": "e934e2ce1141ebef599b02f728e40d492ed318300af091c51cdc70b80a13f5ba",
+    "auditor_sha256": "744edd8336d5610538d377bd18f69e92276500726ae070913081828dc44f51c5",
+    "protocol_sha256": "aaf7092234f0712d808d105b02d7dfee1296122a51f5477d772eb41f269149f0"
+  },
+  "complete_model_and_run_restart_probe": {
+    "foreign_owner_not_found": true,
+    "model_artifacts_verified_after_restart": 8,
+    "native_solver_launched": false,
+    "passed": true,
+    "run_artifacts_verified_after_restart": 13,
+    "schema": "heart-native-model-and-run-restart-probe-v1",
+    "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+  },
+  "restart_probe_source_commit": "f2e29785e3657a71f0987420431e232abc22f797",
+  "restart_probe_evidence": "native-model-and-run-restart.json",
+  "restart_probe_source_scope": "Later test-only probe; all 583 crate files outside tests match the package application source. No native solver relaunched.",
+  "initial_native_api_test_elapsed_seconds": 9.34,
+  "retained_logs_sha256": {
+    "linux-preview-v26-cycle-api-v1.log": "7ae3af377afc963af3e460ae4ce9d0b877de1b44f2fad0f1d1d40a8b2cff0168",
+    "linux-preview-v26-cycle-api-balance-v1.log": "8392d02ea884a9a7612875ece3467c56227bf33304d350e40b4629260aee763b",
+    "native-model-restart-package-v2.log": "8b26556ced345ef92573d95484567325d3feba031b726914651269ca92e7cd52"
+  },
+  "clinical_validation": false,
+  "network_listener_observed": false,
+  "gpu_execution_observed": false,
+  "later_probe_format_and_clippy": {
+    "cargo_fmt_check": "passed",
+    "clippy_api_exam_test": "passed; -D warnings -A clippy::collapsible_if",
+    "log_sha256": {
+      "linux-preview-v26-final-fmt.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "linux-preview-v26-probe-clippy.log": "40a0712b78f8c853095f4cf5f556c01291a3452915ab836cf8c3cf4d54246be8"
+    }
+  }
+}
