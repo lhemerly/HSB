@@ -10,8 +10,6 @@ const COUPLED_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-lv-coupled-reference.json");
 const ACTIVATION_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-electromechanics-reference.json");
-const CONTRACTION_MANIFEST: &[u8] =
-    include_bytes!("../../../docs/evidence/svmultiphysics-active-lv-reference.json");
 const BUILD_SOURCE_MANIFEST: &[u8] =
     include_bytes!("../../../docs/evidence/svmultiphysics-build-source-manifest.json");
 
@@ -154,21 +152,10 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         "hash-pinned public five-step FSI pipe"
     };
-    let manifest_bytes = if contraction {
-        CONTRACTION_MANIFEST
-    } else if activation {
-        ACTIVATION_MANIFEST
-    } else if coupled {
-        COUPLED_MANIFEST
-    } else if lv {
-        LV_MANIFEST
-    } else {
-        MANIFEST
-    };
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         if contraction {
             println!(
-                "Usage: hemo-sim contract-lv --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir PINNED_ACTIVE_LV --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--time-step 0.005|0.001] [--active-scale 0..1.5] [--pressure-scale 0.5..1.5] [--loading-profile upstream|published-ode]\nOne second on the published idealized anisotropic LV, using prescribed tension, nonphysiological pressure and Robin support. Defaults: 5ms tissue step, scale factors 1, original upstream loads. published-ode uses separately verified solutions of the same published loading equations; its native accuracy is under assessment. All native steps retained; twenty deformation frames. Linux, trusted native runtime, no Python runtime. CPU/wall limits: 1800/2100s at 5ms, 5400/5700s at 1ms; 8GiB address space. Reports convergence separately; independent displacement accuracy remains unaccepted; no electrical/circuit/patient or medical acceptance."
+                "Usage: hemo-sim contract-lv --solver SVMULTIPHYSICS --build-record BUILD.json --case-dir PINNED_ACTIVE_LV --runtime-prefix OPENMPI_PREFIX --library-dir DIRECTORY [--library-dir DIRECTORY ...] --output NEW_DIRECTORY [--time-step 0.005|0.001] [--active-scale 0..1.5] [--pressure-scale 0.5..1.5] [--loading-profile upstream|published-ode] [--formulation displacement|mixed]\nOne second on the published idealized anisotropic LV, using prescribed tension, nonphysiological pressure and Robin support. Defaults: 5ms tissue step, scale factors 1, original upstream loads and displacement formulation. Use mixed with the bundled mixed-input directory for the existing displacement-pressure formulation. published-ode uses separately verified solutions of the same published loading equations; its native accuracy is under assessment. All native steps retained; twenty deformation frames. Linux, trusted native runtime, no Python runtime. CPU/wall limits: displacement 1800/2100s at 5ms, 5400/5700s at 1ms; mixed 3600/3900s at 5ms, 10800/11100s at 1ms; 8GiB address space. Reports convergence separately; independent displacement accuracy remains unaccepted; no electrical/circuit/patient or medical acceptance."
             );
             return Ok(());
         }
@@ -245,6 +232,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
                     "--active-scale",
                     "--pressure-scale",
                     "--loading-profile",
+                    "--formulation",
                 ]
                 .contains(key)))
     }) || libraries.is_empty()
@@ -262,9 +250,20 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     } else {
         None
     };
-    let contraction_fine = contraction_parameters.is_some_and(|p| p.steps() == 1000);
-    let contraction_cpu = if contraction_fine { 5400 } else { 1800 };
-    let contraction_wall = if contraction_fine { 5700 } else { 2100 };
+    let (contraction_cpu, contraction_wall) = contraction_parameters
+        .map(|p| p.process_limits_seconds())
+        .unwrap_or((90, WALL_SECS));
+    let manifest_bytes = if let Some(p) = contraction_parameters {
+        p.formulation.manifest()
+    } else if activation {
+        ACTIVATION_MANIFEST
+    } else if coupled {
+        COUPLED_MANIFEST
+    } else if lv {
+        LV_MANIFEST
+    } else {
+        MANIFEST
+    };
     let activation_parameters = if activation {
         Some(super::svmp_activation::Parameters::parse(&opts)?)
     } else {
@@ -421,6 +420,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
     if let Some(p) = contraction_parameters {
         receipt["schema"] = json!("heart-native-lv-contraction-v1");
         receipt["experiment"] = serde_json::to_value(p)?;
+        receipt["formulation"] = serde_json::to_value(p.formulation)?;
         receipt["units"] =
             json!("SI: metre, second, kg, Pa; raw displacement m, velocity m/s and stress Pa");
         receipt["output_units"] =
@@ -453,15 +453,7 @@ fn run_pinned(args: &[OsString], kind: Kind) -> Result<()> {
         let errlog = log.try_clone()?;
         let mut command = Command::new("prlimit");
         command
-            .arg(if contraction {
-                if contraction_fine {
-                    "--cpu=5400"
-                } else {
-                    "--cpu=1800"
-                }
-            } else {
-                "--cpu=90"
-            })
+            .arg(format!("--cpu={contraction_cpu}"))
             .args([
                 "--as=8589934592",
                 "--fsize=134217728",

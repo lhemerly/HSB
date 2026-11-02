@@ -363,9 +363,16 @@ mod tests {
             .unwrap_or("upstream");
         let dt_string = std::ffi::OsString::from(dt.to_string());
         let profile_string = std::ffi::OsString::from(profile);
+        let formulation_string = std::ffi::OsString::from(
+            native["experiment"]["formulation"]
+                .as_str()
+                .or_else(|| native["formulation"].as_str())
+                .unwrap_or("displacement"),
+        );
         let p = super::super::lv_contraction::Parameters::parse(&HashMap::from([
             ("--time-step", &dt_string),
             ("--loading-profile", &profile_string),
+            ("--formulation", &formulation_string),
         ]))
         .unwrap();
         let temp = tempfile::tempdir().unwrap();
@@ -375,10 +382,7 @@ mod tests {
         private_dir(&out).unwrap();
         let case = out.join("case");
         private_dir(&case).unwrap();
-        let manifest: Value = serde_json::from_slice(include_bytes!(
-            "../../../docs/evidence/svmultiphysics-active-lv-reference.json"
-        ))
-        .unwrap();
+        let manifest: Value = serde_json::from_slice(p.formulation.manifest()).unwrap();
         let mut files: Vec<_> = manifest["files"]
             .as_object()
             .unwrap()

@@ -12,12 +12,32 @@ pub(super) enum LoadingProfile {
     PublishedOde,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub(super) enum Formulation {
+    Displacement,
+    Mixed,
+}
+impl Formulation {
+    pub(super) fn manifest(self) -> &'static [u8] {
+        match self {
+            Self::Displacement => {
+                include_bytes!("../../../docs/evidence/svmultiphysics-active-lv-reference.json")
+            }
+            Self::Mixed => include_bytes!(
+                "../../../docs/evidence/svmultiphysics-active-lv-mixed-reference.json"
+            ),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Serialize)]
 pub(super) struct Parameters {
     pub time_step_s: f64,
     pub active_scale: f64,
     pub pressure_scale: f64,
     pub loading_profile: LoadingProfile,
+    pub formulation: Formulation,
 }
 impl Parameters {
     pub(super) fn parse(opts: &HashMap<&str, &OsString>) -> Result<Self> {
@@ -39,6 +59,11 @@ impl Parameters {
                 Some(Some("published-ode")) => LoadingProfile::PublishedOde,
                 _ => return Err("loading profile must be upstream or published-ode".into()),
             },
+            formulation: match opts.get("--formulation").map(|v| v.to_str()) {
+                None | Some(Some("displacement")) => Formulation::Displacement,
+                Some(Some("mixed")) => Formulation::Mixed,
+                _ => return Err("formulation must be displacement or mixed".into()),
+            },
         };
         if ![0.005, 0.001].contains(&p.time_step_s)
             || !p.active_scale.is_finite()
@@ -55,6 +80,14 @@ impl Parameters {
     }
     pub(super) fn saved_steps(self) -> Vec<usize> {
         (1..=20).map(|i| i * self.steps() / 20).collect()
+    }
+    pub(super) fn process_limits_seconds(self) -> (u64, u64) {
+        match (self.formulation, self.steps()) {
+            (Formulation::Displacement, 200) => (1800, 2100),
+            (Formulation::Displacement, _) => (5400, 5700),
+            (Formulation::Mixed, 200) => (3600, 3900),
+            (Formulation::Mixed, _) => (10800, 11100),
+        }
     }
     pub(super) fn effective_inputs(
         self,
@@ -181,6 +214,7 @@ mod tests {
             ("--pressure-scale", "0.49"),
             ("--pressure-scale", "1.51"),
             ("--loading-profile", "fit"),
+            ("--formulation", "unknown"),
         ] {
             let value = OsString::from(value);
             assert!(Parameters::parse(&HashMap::from([(key, &value)])).is_err());
@@ -277,6 +311,7 @@ mod tests {
             active_scale: 1.0,
             pressure_scale: 1.0,
             loading_profile: LoadingProfile::Upstream,
+            formulation: Formulation::Displacement,
         };
         let output = default.effective_inputs(&source).unwrap();
         assert_eq!(output[1..], source[1..]);
@@ -310,5 +345,31 @@ mod tests {
             source[1].1,
             include_bytes!("../../../examples/svmultiphysics-active-lv/input/LV_stress.dat")
         );
+    }
+
+    #[test]
+    fn mixed_profile_binds_its_original_case_and_resource_limits() {
+        let mixed = OsString::from("mixed");
+        let p = Parameters::parse(&HashMap::from([("--formulation", &mixed)])).unwrap();
+        assert_eq!(p.process_limits_seconds(), (3600, 3900));
+        let manifest: Value = serde_json::from_slice(p.formulation.manifest()).unwrap();
+        let xml =
+            include_bytes!("../../../examples/svmultiphysics-active-lv/mixed-input/solver.xml");
+        assert_eq!(manifest["equation_type"], "ustruct");
+        assert_eq!(manifest["files"]["solver.xml"]["sha256"], digest(xml));
+        let output = p
+            .effective_inputs(&[("solver.xml".into(), xml.to_vec())])
+            .unwrap();
+        let text = std::str::from_utf8(&output[0].1).unwrap();
+        assert!(text.contains("<Number_of_time_steps> 200 </Number_of_time_steps>"));
+        assert!(text.contains("<Add_equation type=\"ustruct\""));
+        let fine = Parameters {
+            time_step_s: 0.001,
+            ..p
+        };
+        assert_eq!(fine.process_limits_seconds(), (10800, 11100));
+        let default = Parameters::parse(&HashMap::new()).unwrap();
+        assert_eq!(default.process_limits_seconds(), (1800, 2100));
+        assert_ne!(default.formulation.manifest(), p.formulation.manifest());
     }
 }

@@ -177,8 +177,9 @@ case without fitting material/loading parameters. The earlier
 Its development bounds were 3,600 CPU seconds, 3,900 wall seconds, 8 GiB address
 space and 128 MiB per file. This comparison does not establish independent
 stress/volume, mesh convergence or patient accuracy.
-The production Rust `contract-lv` command remains displacement-only while this
-variant is assessed.
+The Rust `contract-lv --formulation mixed` option now admits this separately
+pinned case. Its complete Rust native rerun is in progress; rendering and
+independent volume/plot checks from retained mixed frames pass.
 
 ```sh
 python3 scripts/run_active_lv_benchmark.py \
@@ -209,6 +210,11 @@ remain fixed. Native loading uses the upstream Fourier representation; the view
 labels its displayed table samples explicitly. Waveform scaling is checked on
 all 1,001 rows; changed-load contraction runs have not yet been observed.
 `--loading-profile upstream|published-ode` chooses original or corrected loading.
+`--formulation displacement|mixed` selects the corresponding pinned case; the
+default remains displacement. To run the improved mixed experiment, use
+`--formulation mixed --loading-profile published-ode` and set `--case-dir` to
+`examples/svmultiphysics-active-lv/mixed-input`. A mismatched case is rejected
+before execution. The receipt and report record the selected formulation.
 `--time-step 0.001` selects the original finer grid. Only 5 ms full-cycle Rust
 execution is verified so far. The default run took about 23 minutes on this
 machine; timing and accuracy are not guaranteed on other machines.
@@ -217,7 +223,8 @@ No Python interpreter is required by the feature. Python scripts perform
 separate development audits and reference-data preparation. A matching pinned
 source-build record is required. Inputs, original/effective copies, executable
 identity, solver logs, native outputs and the report are retained. CPU/wall
-limits are 1,800/2,100 s at 5 ms and 5,400/5,700 s at 1 ms; address space is 8 GiB
+limits for displacement are 1,800/2,100 s at 5 ms and 5,400/5,700 s at 1 ms; mixed
+uses 3,600/3,900 s and 10,800/11,100 s respectively. Address space is 8 GiB
 and individual files are limited to 128 MiB. These bounds are not isolation.
 A process can complete while its numerical or independent accuracy gates fail.
 
@@ -246,7 +253,7 @@ actual SVG coordinates. Maximum numerical volume difference is 5.15e-19 m³.
 The undeformed cavity is 167.518 mL; the sampled original-run range is
 84.770–170.147 mL. These are outputs of the original synthetic benchmark, whose
 loading error and failed independent displacement comparison remain retained.
-This verifies report arithmetic, not independent physical volume accuracy.
+The retained mixed cycle also passes an [independent report audit](evidence/active-lv-mixed-pressure-volume-audit.json): all twenty frames and 21 samples, maximum volume difference 4.61e-19 m³, sampled range 83.106–170.604 mL. These checks verify report arithmetic; independent physical volume accuracy remains open.
 Node checks frame/play/rotation/zoom and pressure–volume exports; browser visual
 appearance is unverified. No stroke volume, ejection fraction, pump work,
 circulation-driven cycle or medical acceptance is inferred from this path.

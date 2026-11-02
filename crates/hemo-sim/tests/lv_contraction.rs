@@ -140,6 +140,47 @@ fn contraction_requires_build_identity_and_outputs_and_preserves_existing_runs()
     assert_eq!(corrected_receipt["status"], "failed");
     assert!(!corrected.join("index.html").exists());
 
+    for (input, name, admitted) in [
+        (case.clone(), "mixed-wrong-case", false),
+        (
+            repo.join("examples/svmultiphysics-active-lv/mixed-input"),
+            "mixed-no-native-result",
+            true,
+        ),
+    ] {
+        let target = root.path().join(name);
+        let result = Command::new(env!("CARGO_BIN_EXE_hemo-sim"))
+            .args(["contract-lv", "--solver", "/usr/bin/true", "--case-dir"])
+            .arg(input)
+            .arg("--runtime-prefix")
+            .arg(root.path())
+            .arg("--library-dir")
+            .arg(root.path())
+            .arg("--build-record")
+            .arg(&build)
+            .args([
+                "--formulation",
+                "mixed",
+                "--loading-profile",
+                "published-ode",
+            ])
+            .arg("--output")
+            .arg(&target)
+            .output()
+            .unwrap();
+        assert!(!result.status.success());
+        assert_eq!(target.exists(), admitted);
+        if admitted {
+            let receipt: Value =
+                serde_json::from_slice(&fs::read(target.join("execution.json")).unwrap()).unwrap();
+            assert_eq!(receipt["formulation"], "mixed");
+            assert_eq!(receipt["experiment"]["formulation"], "mixed");
+            assert_eq!(receipt["limits"]["cpu_seconds"], 3600);
+            assert_eq!(receipt["status"], "failed");
+            assert!(!target.join("index.html").exists());
+        }
+    }
+
     let waveform = case.join("LV_stress.dat");
     let mut bytes = fs::read(&waveform).unwrap();
     bytes[0] = b'9';

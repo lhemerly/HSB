@@ -85,8 +85,9 @@ def reported_frames(run, execution):
     return data
 
 
-def audit(run,references):
+def audit(run,references,linear_backend='fsils'):
     e=json.loads((run/'execution.json').read_bytes());assert e['status']=='completed_unvalidated' and e['exit_code']==0
+    assert e.get('linear_backend','fsils')==linear_backend
     formulation=e.get('formulation','displacement');assert formulation in ['displacement','mixed']
     manifest_path=MIXED_MANIFEST if formulation=='mixed' else MANIFEST
     assert e['case_manifest_sha256']==sha(manifest_path)
@@ -102,7 +103,11 @@ def audit(run,references):
         assert sha(run/'loading-reference.json')==sha(LOADING_REFERENCE)==e['loading_reference_sha256']
     expected=(original/'solver.xml').read_text().replace('<Number_of_time_steps> 1 </Number_of_time_steps>',f'<Number_of_time_steps> {steps} </Number_of_time_steps>')
     if dt!=.001 or p:expected=expected.replace('<Time_step_size> 1e-3 </Time_step_size>',f'<Time_step_size> {dt} </Time_step_size>')
-    assert (case/'solver.xml').read_text()==expected and sha(case/'solver.xml')==e.get('effective_xml_sha256',sha(case/'solver.xml'))
+    if linear_backend=='fsils':assert (case/'solver.xml').read_text()==expected
+    else:
+        from compare_active_lv_mixed_startup import verify_linear_backend
+        verify_linear_backend(run,e,linear_backend,steps,dt)
+    assert sha(case/'solver.xml')==e.get('effective_xml_sha256',sha(case/'solver.xml'))
     for name in m['files']:
         if name!='solver.xml':
             expected=PUBLISHED_LOADS/name if profile=='published-ode' and name in ['LV_stress.dat','pressure.dat'] else original/name
@@ -157,11 +162,13 @@ def audit(run,references):
         relative=float(np.linalg.norm(error)/np.linalg.norm(median));maximum=float(np.linalg.norm(error,axis=1).max());criteria=protocol['criteria_per_probe']
         compared[name]={'relative_vector_trace_l2':relative,'maximum_vector_error_m':maximum,'passed':relative<=criteria['relative_vector_trace_l2_maximum'] and maximum<=criteria['maximum_vector_error_m'],
             'native_displacement_m':actual.tolist(),'independent_median_m':median.tolist(),'independent_min_m':ensemble.min(axis=0).tolist(),'independent_max_m':ensemble.max(axis=0).tolist()}
-    return {'schema':'heart-active-lv-cycle-comparison-v1','native_run_schema':e['schema'],'loading_profile':profile,'formulation':formulation,'loading_reference_sha256':sha(LOADING_REFERENCE) if profile=='published-ode' else None,'execution_sha256':sha(run/'execution.json'),'source_build_record_sha256':sha(run/'build-record.json'),'protocol_sha256':sha(PROTOCOL),'reference_ranges_manifest_sha256':sha(references/'manifest.json'),'reference_groups':source_info,'steps':steps,'time_step_s':dt,'duration_s':1.0,'times_s':times.tolist(),'probes':locations,'comparison':compared,'trajectory_comparison_passed':all(v['passed'] for v in compared.values()),'native_status':status,'all_native_step_fields_time_and_geometry_checked':True,'offline_report_values_checked':report is not None,'minimum_reconstructed_P1_jacobian':jmin,'native_samples':outputs,'scope':'all native steps checked for time, finite selected fields and positive P1 geometry; actual Rust report values checked when present; two displacement probes at 99 shared interior times against eight independent solver groups; no independent stress/volume, refinement, circuit, physiology or medical acceptance'}
+    return {'schema':'heart-active-lv-cycle-comparison-v1','native_run_schema':e['schema'],'linear_backend':linear_backend,'gpu_numerical_execution_verified':False,'loading_profile':profile,'formulation':formulation,'loading_reference_sha256':sha(LOADING_REFERENCE) if profile=='published-ode' else None,'execution_sha256':sha(run/'execution.json'),'source_build_record_sha256':sha(run/'build-record.json'),'protocol_sha256':sha(PROTOCOL),'reference_ranges_manifest_sha256':sha(references/'manifest.json'),'reference_groups':source_info,'steps':steps,'time_step_s':dt,'duration_s':1.0,'times_s':times.tolist(),'probes':locations,'comparison':compared,'trajectory_comparison_passed':all(v['passed'] for v in compared.values()),'native_status':status,'all_native_step_fields_time_and_geometry_checked':True,'offline_report_values_checked':report is not None,'minimum_reconstructed_P1_jacobian':jmin,'native_samples':outputs,'scope':'all native steps checked for time, finite selected fields and positive P1 geometry; actual Rust report values checked when present; two displacement probes at 99 shared interior times against eight independent solver groups; no GPU execution/performance, independent stress/volume, refinement, circuit, physiology or medical acceptance'}
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('native_run',type=Path);p.add_argument('reference_curves',type=Path);p.add_argument('new_report',type=Path);a=p.parse_args();result=audit(a.native_run,a.reference_curves)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('native_run',type=Path);p.add_argument('reference_curves',type=Path);p.add_argument('new_report',type=Path)
+    p.add_argument('--linear-backend',choices=['fsils','petsc-cpu','petsc-opencl'],default='fsils')
+    a=p.parse_args();result=audit(a.native_run,a.reference_curves,a.linear_backend)
     with a.new_report.open('x') as f:f.write(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+'\n')
     print(json.dumps({'trajectory_comparison_passed':result['trajectory_comparison_passed'],'probes':{k:{x:y for x,y in v.items() if x in ['relative_vector_trace_l2','maximum_vector_error_m','passed']} for k,v in result['comparison'].items()},'native_residuals_passed':result['native_status']['all_final_printed_residuals_passed']}))
 

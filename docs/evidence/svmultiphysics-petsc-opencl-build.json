@@ -1,0 +1,121 @@
+{
+  "schema": "heart-svmultiphysics-source-build-v1",
+  "status": "completed",
+  "scope": "source identity and native build; no simulation or clinical acceptance",
+  "source": {
+    "schema": "heart-upstream-build-source-verification-v1",
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "files_verified": 1097,
+    "bytes_verified": 17770875,
+    "copy_scope": "only listed verified blobs; no unlisted source files copied",
+    "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation"
+  },
+  "vtk_source": null,
+  "mpi_prefix_asserted": "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+  "stages": [
+    {
+      "stage": "solver-configure",
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=30s",
+        "120s",
+        "cmake",
+        "-S",
+        "/home/luizh/Projects/heart/validation/svmultiphysics-petsc-opencl-build-v1/source/Code",
+        "-B",
+        "/home/luizh/Projects/heart/validation/svmultiphysics-petsc-opencl-build-v1/build",
+        "-G",
+        "Unix Makefiles",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DSV_USE_TRILINOS=OFF",
+        "-DSV_PETSC_DIR:STRING=/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install",
+        "-DENABLE_UNIT_TEST=OFF",
+        "-DENABLE_COVERAGE=OFF",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=TRUE",
+        "-DSV_LOCAL_VTK_PATH:PATH=/home/luizh/Projects/heart/validation/vtk-install-4f02ae8",
+        "-DMPI_HOME:PATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+        "-DMPI_C_COMPILER:FILEPATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicc",
+        "-DMPI_CXX_COMPILER:FILEPATH=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicxx"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 1.2937935880036093,
+      "log_sha256": "9afa97f9bb3ab8b1e4e27ff0e4b890551eedd28419865da87634efdead8d07a8"
+    },
+    {
+      "stage": "solver-build",
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=30s",
+        "1800s",
+        "cmake",
+        "--build",
+        "/home/luizh/Projects/heart/validation/svmultiphysics-petsc-opencl-build-v1/build",
+        "--parallel",
+        "3"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 136.9655354329734,
+      "log_sha256": "b787dfd34ab7ec831a344b85e1826656178da6be618cc532521ba2c38708ce83"
+    }
+  ],
+  "limits": {
+    "parallel_jobs": 3,
+    "wall_seconds_per_stage": 1800
+  },
+  "identity_limits": "build records and hashes are not authenticated; external library source and actual runtime loading require separate evidence",
+  "petsc": {
+    "prefix_asserted": "/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install",
+    "config_sha256": "db651295b2712ec6edf2cdc8341d3f4bed699c4d2213c4a7ecbe73e91628c8ce",
+    "library_path": "/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install/lib/libpetsc.so.3.26.1",
+    "library_sha256": "33984f960ee06bbc36a9168a53e5208cd892ffbf2e4033cf153e45b2f7d1ebd7",
+    "opencl_compiled": true,
+    "viennacl_compiled": true,
+    "gpu_execution_verified": false
+  },
+  "tool_versions": {
+    "cmake": [
+      "cmake version 4.4.3",
+      "",
+      "CMake suite maintained and supported by Kitware (kitware.com/cmake)."
+    ],
+    "cc": [
+      "cc (GCC) 16.2.1 20260810",
+      "Copyright (C) 2026 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO"
+    ],
+    "c++": [
+      "c++ (GCC) 16.2.1 20260810",
+      "Copyright (C) 2026 Free Software Foundation, Inc.",
+      "This is free software; see the source for copying conditions.  There is NO"
+    ],
+    "make": [
+      "GNU Make 4.4.1",
+      "Built for x86_64-pc-linux-gnu",
+      "Copyright (C) 1988-2023 Free Software Foundation, Inc."
+    ]
+  },
+  "vtk_prefix_asserted": "/home/luizh/Projects/heart/validation/vtk-install-4f02ae8",
+  "source_after_build": {
+    "schema": "heart-upstream-build-source-verification-v1",
+    "repository": "SimVascular/svMultiPhysics",
+    "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "files_verified": 1097,
+    "bytes_verified": 17770875,
+    "copy_scope": "only listed verified blobs; no unlisted source files copied",
+    "identity_limits": "manifest and hashes record identity; not source authentication or simulation validation"
+  },
+  "binary_relative_path": "build/bin/svmultiphysics",
+  "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "cmake_cache_sha256": "4640a2c41c64f8e2bd0c35de5ed73e44db07cd5fa683605792a96ce30fe728df"
+}

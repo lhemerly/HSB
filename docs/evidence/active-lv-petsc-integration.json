@@ -1,0 +1,107 @@
+{
+  "bridge_findings": {
+    "conditioning": "Plain Jacobi attempts fail; native RCS scaling plus Jacobi and modified Gram-Schmidt reproduces the original seven startup fields.",
+    "configuration": "Linear_algebra Configuration_file is parsed but not forwarded to ls.config; use controlled PETSC_OPTIONS=-options_file petsc-options.inp.",
+    "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "tolerances": "XML tolerances populate FSILS fields while PETSc reads ls defaults. Set explicit rtol/atol1e-12 and restart100 from the original case."
+  },
+  "native_build_record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e",
+  "observed_results": {
+    "cpu_startup_all_seven_field_time_geometry_and_stopping_gates_passed": true,
+    "full_petsc_cpu_cycle": "running, unvalidated",
+    "gpu_attempt": "Initial unguarded run exits59 with SIGSEGV; current preflight sees no OpenCL GPU and guarded run refuses native launch. Crash cause is not isolated.",
+    "gpu_numerical_execution_verified": false,
+    "retained_setup_notices": [
+      "RCS scaling is applied before the linear solve",
+      "RCS scaling is not overridden by the PETSc options file"
+    ]
+  },
+  "runs": [
+    {
+      "elapsed_s": 17.451941084989812,
+      "error": null,
+      "execution_sha256": "ff595530c3cde8ed8615c6f69dfb72a345313b27c931ff2e6a41df16f4f22adc",
+      "exit_code": 0,
+      "linear_backend": "petsc-cpu",
+      "local_run": "active-lv-petsc-cpu-startup-v1",
+      "native_launch_attempted": true,
+      "observed_disposition": "Completed process but failed nonlinear/linear stopping",
+      "options_sha256": "a9e70b05e9e2cc72e75c3b91cfb334e8a3fc240ae196a11a2761c45e74a73ca1",
+      "runner_sha256": "ed726f8b7718e9642fa533e55a982bba11d765f3bff11aefc543de6935c03973",
+      "solver_log_sha256": "57bbb26a065ffdc7d18cad525de73472bd04376f5e8be358aff9881cbcd31858",
+      "status": "completed_unvalidated"
+    },
+    {
+      "elapsed_s": 5.223598501994275,
+      "error": "",
+      "execution_sha256": "6621320a6e85b4aea4cd8c73b22f2c73e0e2fc2e8940e1819b88a792a0873e9e",
+      "exit_code": 1,
+      "linear_backend": "petsc-cpu",
+      "local_run": "active-lv-petsc-cpu-startup-v2",
+      "native_launch_attempted": true,
+      "observed_disposition": "Failed with PETSc GMRES residual/locked-vector errors",
+      "options_sha256": "4f574a678bb83065a15d3a239bab7d5ab952879a95ab0a0a99b3d95b746543ce",
+      "runner_sha256": "6d6a211928057a7621f411341c6183ae5d61f6a9b694ff8aec437c6561cee84d",
+      "solver_log_sha256": "4de5e36e89c2c8364c01d55f84066b285318b4f86a59cbe6c69465e684472ca3",
+      "status": "failed"
+    },
+    {
+      "elapsed_s": 5.2250671240035444,
+      "error": "",
+      "execution_sha256": "f389e6dee75e439b6bb6436deaf202bbda092c5816ea3fe828d65341b2f5e44a",
+      "exit_code": 1,
+      "linear_backend": "petsc-cpu",
+      "local_run": "active-lv-petsc-cpu-startup-v3",
+      "native_launch_attempted": true,
+      "observed_disposition": "Failed with PETSc GMRES residual/locked-vector errors",
+      "options_sha256": "3650b8f22044e8729359c4332a1b1753004e38b8d39cc34c5fcf461d21a9bb03",
+      "runner_sha256": "409b8bb4f4d0f9f70b91f6cae227abd5862289584467a3dee5b7e9ae3dc937dd",
+      "solver_log_sha256": "bf35d9a5eb52515cde2e1708352f481066f2fea99a2b91ebab6f6beeafe7cbd5",
+      "status": "failed"
+    },
+    {
+      "elapsed_s": 7.930685284023639,
+      "error": null,
+      "execution_sha256": "e95b221d6e2763263e0a526be230c4cce0a940290938e8f1ab986c76b46af15b",
+      "exit_code": 0,
+      "linear_backend": "petsc-cpu",
+      "local_run": "active-lv-petsc-cpu-startup-v4",
+      "native_launch_attempted": true,
+      "observed_disposition": "Passed seven unchanged upstream field gates, time/geometry/stopping; two RCS setup notices retained",
+      "options_sha256": "c48722d7a648713491b6809fddb3b038c478b3a73a0fd4ade8d41e77303ea1dd",
+      "runner_sha256": "4aac54ae509687cb79ad248ca570f140e1266f0a176a01abd00df8ba9770d21f",
+      "solver_log_sha256": "42f7ded7c5738ad0abac94a254040c85cff07e6dd71a7866a3a938b8db904d64",
+      "status": "completed_unvalidated"
+    },
+    {
+      "elapsed_s": 0.9661911469884217,
+      "error": "",
+      "execution_sha256": "7b83c63913f7f5bf591e27aa46ae984a26d4bb4f7391240bbda2248ee98647ba",
+      "exit_code": 59,
+      "linear_backend": "petsc-opencl",
+      "local_run": "active-lv-petsc-opencl-startup-v1",
+      "native_launch_attempted": true,
+      "observed_disposition": "Native process exits59 with SIGSEGV in a session exposing no OpenCL GPU; cause not isolated",
+      "options_sha256": "9921b347d458921b81733b014ad66e97b430547f7410cf184a0ecf571679c552",
+      "runner_sha256": "4aac54ae509687cb79ad248ca570f140e1266f0a176a01abd00df8ba9770d21f",
+      "solver_log_sha256": "48e624c421e026d272ec1634f2f29f3b4b64bb9f044e051cecc488aa032744f5",
+      "status": "failed"
+    },
+    {
+      "elapsed_s": 0.04752767697209492,
+      "error": "No OpenCL GPU is visible; native GPU launch was not attempted. Use a GPU-enabled session.",
+      "execution_sha256": "49d1ea9a945d6ca3244639857af1aa6d2ce5355aea82b66a1361f1e0b1f876a3",
+      "exit_code": null,
+      "linear_backend": "petsc-opencl",
+      "local_run": "active-lv-petsc-opencl-startup-v2",
+      "native_launch_attempted": false,
+      "observed_disposition": "Preflight blocks native launch because no OpenCL GPU is visible",
+      "options_sha256": "9921b347d458921b81733b014ad66e97b430547f7410cf184a0ecf571679c552",
+      "runner_sha256": "90df2d5c2559847002c8bb603a8d0bfacf1b1fd7a4997b758ec9eec2a095d766",
+      "solver_log_sha256": null,
+      "status": "failed"
+    }
+  ],
+  "schema": "heart-active-lv-petsc-integration-v1",
+  "scope": "Development bridge/build/startup evidence only. All failed runs are retained. No full PETSc cycle, GPU parity/performance, physiology or medical acceptance."
+}

@@ -65,6 +65,22 @@ def vtk_configuration(source, build, install):
             *['-D' + key + '=' + value for key, value in values.items()]]
 
 
+def petsc_identity(prefix):
+    config = prefix / 'include/petscconf.h'
+    text = config.read_text()
+    if ('#define PETSC_USE_REAL_DOUBLE 1' not in text or
+            '#define PETSC_USE_COMPLEX 1' in text or
+            '#define PETSC_USE_64BIT_INDICES 1' in text or
+            '#define PETSC_HAVE_MPIUNI 1' in text):
+        raise ValueError('svMultiPhysics requires real double PETSc, 32-bit indices and MPI')
+    library = (prefix / 'lib/libpetsc.so').resolve(strict=True)
+    return {'prefix_asserted': str(prefix), 'config_sha256': sha(config),
+            'library_path': str(library), 'library_sha256': sha(library),
+            'opencl_compiled': '#define PETSC_HAVE_OPENCL 1' in text,
+            'viennacl_compiled': '#define PETSC_HAVE_VIENNACL 1' in text,
+            'gpu_execution_verified': False}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source', type=Path, help='upstream source at the pinned revision')
@@ -73,6 +89,7 @@ def main():
     vtk = parser.add_mutually_exclusive_group(required=True)
     vtk.add_argument('--vtk-source', type=Path, help='build the pinned VTK 9.3.1 source selection')
     vtk.add_argument('--vtk-prefix', type=Path, help='use a trusted existing VTK development installation')
+    parser.add_argument('--petsc-prefix', type=Path, help='optional trusted real-double PETSc installation; records build capability, not GPU execution')
     parser.add_argument('--jobs', type=int, default=3)
     parser.add_argument('--wall-seconds', type=int, default=1800, help='limit per build stage')
     args = parser.parse_args()
@@ -86,6 +103,8 @@ def main():
         if not os.access(mpi / 'bin' / name, os.X_OK):
             parser.error('MPI wrapper missing: ' + name)
     source_check = verify(SVMP_MANIFEST, args.source)
+    petsc_prefix = args.petsc_prefix.resolve(strict=True) if args.petsc_prefix else None
+    petsc = petsc_identity(petsc_prefix) if petsc_prefix else None
     vtk_check = verify(VTK_MANIFEST, args.vtk_source) if args.vtk_source else None
     if args.vtk_prefix:
         vtk_prefix = args.vtk_prefix.resolve(strict=True)
@@ -104,6 +123,8 @@ def main():
               'source': source_check, 'vtk_source': vtk_check, 'mpi_prefix_asserted': str(mpi),
               'stages': [], 'limits': {'parallel_jobs': args.jobs, 'wall_seconds_per_stage': args.wall_seconds},
               'identity_limits': 'build records and hashes are not authenticated; external library source and actual runtime loading require separate evidence'}
+    if petsc is not None:
+        record['petsc'] = petsc
     checkpoint(output, record)
     try:
         record['tool_versions'] = {
@@ -124,10 +145,13 @@ def main():
             record['vtk_source_after_build'] = verify(VTK_MANIFEST, vtk_source)
         record['vtk_prefix_asserted'] = str(vtk_prefix)
         library_dirs = [p for p in [mpi / 'lib', mpi / 'lib64', vtk_prefix / 'lib', vtk_prefix / 'lib64'] if p.is_dir()]
+        if petsc_prefix:
+            library_dirs.append(petsc_prefix / 'lib')
         environment['LD_LIBRARY_PATH'] = ':'.join(map(str, library_dirs))
         build = output / 'build'
         command = ['cmake', '-S', source / 'Code', '-B', build, '-G', 'Unix Makefiles',
-                   '-DCMAKE_BUILD_TYPE=Release', '-DSV_USE_TRILINOS=OFF', '-DSV_PETSC_DIR:STRING=',
+                   '-DCMAKE_BUILD_TYPE=Release', '-DSV_USE_TRILINOS=OFF',
+                   '-DSV_PETSC_DIR:STRING=' + (str(petsc_prefix) if petsc_prefix else ''),
                    '-DENABLE_UNIT_TEST=OFF', '-DENABLE_COVERAGE=OFF',
                    '-DCMAKE_DISABLE_FIND_PACKAGE_Doxygen=TRUE',
                    '-DSV_LOCAL_VTK_PATH:PATH=' + str(vtk_prefix), '-DMPI_HOME:PATH=' + str(mpi),
@@ -136,6 +160,8 @@ def main():
         execute(output, record, 'solver-configure', command, environment, 120)
         execute(output, record, 'solver-build', ['cmake', '--build', build, '--parallel', str(args.jobs)], environment, args.wall_seconds)
         record['source_after_build'] = verify(SVMP_MANIFEST, source)
+        if petsc_prefix and petsc_identity(petsc_prefix) != petsc:
+            raise RuntimeError('PETSc installation identity changed during solver build')
         binary = build / 'bin/svmultiphysics'
         if not os.access(binary, os.X_OK):
             raise RuntimeError('native executable missing after build')

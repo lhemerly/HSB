@@ -1,0 +1,128 @@
+{
+  "builder_sha256": "9d29fad928acc58778a35ac9e69a1ffd513f9967cf0e14c48fb3cecfb1d00278",
+  "full_local_build_record_sha256": "ae00066cf34b5d4552cc118863394b8a21e55f8fdb4355336167f1d365c791cc",
+  "gpu_execution_verified": false,
+  "install_prefix": "/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install",
+  "mpi_prefix_asserted": "/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi",
+  "opencl_loader": {
+    "path": "/usr/lib/libOpenCL.so.1.0.0",
+    "sha256": "6522030a26bb571109bb470f82e25db88e96ac49f4bc6e679e6bef3d9c3fd625"
+  },
+  "original_source_identity_sets": {
+    "opencl_headers": {
+      "files": 69,
+      "sorted_paths_and_sha256_sha256": "9e79f0eedcbfa0a66e2ed8dbee80af0344b6bf6080f4d076799734f581fc4983"
+    },
+    "petsc": {
+      "files": 11016,
+      "sorted_paths_and_sha256_sha256": "ec487a1b245c092075e73582152f021390579221a6095f9482509b01fc78b62e"
+    },
+    "viennacl": {
+      "files": 478,
+      "sorted_paths_and_sha256_sha256": "a4fa064c348d940a7dda6d52749931e1f8dd9d519a38c0523e84cfe85bc2d304"
+    }
+  },
+  "original_sources_unchanged": true,
+  "petsc_config_sha256": "db651295b2712ec6edf2cdc8341d3f4bed699c4d2213c4a7ecbe73e91628c8ce",
+  "petsc_library": {
+    "path": "/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install/lib/libpetsc.so.3.26.1",
+    "sha256": "33984f960ee06bbc36a9168a53e5208cd892ffbf2e4033cf153e45b2f7d1ebd7"
+  },
+  "record_scope": "Compact view of the observed complete local build record; original-source digest sets summarize the retained per-file identities.",
+  "schema": "heart-petsc-opencl-build-v1",
+  "scope": "Offline dependency build with an OpenCL backend; no GPU enumeration, numerical execution, CPU/GPU parity or performance acceptance.",
+  "sources": {
+    "opencl_headers": {
+      "root": "OpenCL-Headers-4ea6df132107e3b4b9407f903204b5522fdffcd6",
+      "sha256": "fa754f59be79a59e2870712c21619803259b03008c1d82e5eaaa74a3e36b0b72",
+      "url": "https://codeload.github.com/KhronosGroup/OpenCL-Headers/tar.gz/4ea6df132107e3b4b9407f903204b5522fdffcd6"
+    },
+    "petsc": {
+      "root": "petsc-3.26.1",
+      "sha256": "a4dc46c1b4403545ac2274741ce10801366c4a9a7b2683b678d18f6663b93496",
+      "url": "https://web.cels.anl.gov/projects/petsc/download/release-snapshots/petsc-3.26.1.tar.gz"
+    },
+    "viennacl": {
+      "root": "viennacl-dev-dc552a8d4bba2bb028a346dc611deea0c67e3eed",
+      "sha256": "e736dd858b91d8edc740d6471e03b06a682f12b3f136fb3ab08d2201518e7f57",
+      "url": "https://codeload.github.com/viennacl/viennacl-dev/tar.gz/dc552a8d4bba2bb028a346dc611deea0c67e3eed"
+    }
+  },
+  "stages": [
+    {
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=30s",
+        "300s",
+        "/usr/bin/python3",
+        "/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/petsc-3.26.1/configure",
+        "PETSC_ARCH=arch-heart-opencl",
+        "--prefix=/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/install",
+        "--with-cc=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicc",
+        "--with-cxx=/home/luizh/Projects/heart/validation/svmultiphysics-image/inspect/openmpi/bin/mpicxx",
+        "--with-fc=0",
+        "--with-debugging=0",
+        "--with-shared-libraries=1",
+        "--with-scalar-type=real",
+        "--with-precision=double",
+        "--with-64-bit-indices=0",
+        "--with-x=0",
+        "--with-blaslapack-lib=[/usr/lib/liblapack.so,/usr/lib/libblas.so]",
+        "--with-opencl=1",
+        "--with-opencl-lib=/usr/lib/libOpenCL.so.1.0.0",
+        "--with-opencl-include=/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/OpenCL-Headers-4ea6df132107e3b4b9407f903204b5522fdffcd6",
+        "--with-viennacl=1",
+        "--with-viennacl-include=/home/luizh/Projects/heart/validation/petsc-opencl-build-v2/viennacl-dev-dc552a8d4bba2bb028a346dc611deea0c67e3eed",
+        "--with-make-np=3",
+        "COPTFLAGS=-O2",
+        "CXXOPTFLAGS=-O2"
+      ],
+      "elapsed_seconds": 13.76752665702952,
+      "exit_code": 0,
+      "log_sha256": "95ba406c718e2f5f919cd2314468f26c70e87624cb1c50c9d7aaa376f6a812b4",
+      "stage": "petsc-configure"
+    },
+    {
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=30s",
+        "1800s",
+        "make",
+        "PETSC_ARCH=arch-heart-opencl",
+        "-j3",
+        "all"
+      ],
+      "elapsed_seconds": 152.76875308598392,
+      "exit_code": 0,
+      "log_sha256": "120a9f0d3e9fabb54072a1061989617003e2be9c51291720e9f5c3c2919cc98c",
+      "stage": "petsc-build"
+    },
+    {
+      "command": [
+        "nice",
+        "-n",
+        "10",
+        "timeout",
+        "--signal=TERM",
+        "--kill-after=30s",
+        "180s",
+        "make",
+        "PETSC_ARCH=arch-heart-opencl",
+        "install"
+      ],
+      "elapsed_seconds": 0.951359102036804,
+      "exit_code": 0,
+      "log_sha256": "436379f2a69d7b8e51c6742e1bba8871595eee99554ca92c3fd41aecca4943f6",
+      "stage": "petsc-install"
+    }
+  ],
+  "status": "completed"
+}
