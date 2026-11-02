@@ -68,13 +68,18 @@ bytes; its publisher MD5 is unverified. Its 175 entries list bSSFP/CEMRA anatomy
 and anatomical, magnitude and phase DICOM files for the flow planes. The README
 identifies Flow1 as ascending-aortic flow and Flow3 as diaphragmatic flow.
 
-Case 01's bSSFP anatomy and Flow1 anatomical/phase files are identified as the
-first same-subject candidate. No complete DICOM file has been retrieved or
-decoded yet. Transfer syntax, multi-frame geometry, anonymization tags,
-segmentation, velocity encoding/phase scaling, timing and pressure observations
-remain unverified. The next step is bounded retrieval of those three members,
-checking each ZIP CRC and inspecting metadata without logging identifying tag
-values, then assessing the existing Rust loader and a scaled flow workflow.
-This is dataset qualification; no image-derived flow or patient simulation has
-been established.
+Case 01's bSSFP anatomy and Flow1 anatomical/phase objects have now been
+retrieved using bounded archive ranges, with each uncompressed size and ZIP
+CRC verified. The anatomy uses Explicit VR Little Endian and declared regular
+multiframe geometry. A missing rescale slope exposed a loader compatibility
+issue; independent default handling now matches the established DICOM decoder.
+The anatomy passes the [private exam API](exam-api.md) upload, preview,
+HTML/NRRD retrieval, ownership and deletion checks at 560 × 560 × 200 voxels.
+The API also keeps all three multiframe objects separately selectable even
+when the flow objects share a Series UID. Identifying tag values were not
+logged; publisher anonymization is an assertion, not an independent clearance.
 
+This is imaging integration evidence. Heart segmentation, independently
+reviewed frame geometry, phase-to-velocity scaling, timing, model boundaries
+and same-case native simulation remain pending. No image-derived flow or
+patient-specific simulation has been established.

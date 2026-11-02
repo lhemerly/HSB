@@ -10,24 +10,25 @@ and validation for individual clinical uses remain the long-term objective.
 
 | User step | Existing evidence | Remaining integration |
 | --- | --- | --- |
-| Upload an exam | Rust CT/MR DICOM loading and bounded authenticated HTTP multipart infrastructure exist. | The HTTP upload currently accepts mesh/clinical data/inflow, not DICOM exams. Add owned exam assets, series selection and imaging jobs. |
-| See a 3D heart | The imaging CLI produces slices and an intensity preview; aligned labelmaps and a separate surface/volume workflow exist. | Connect imaging to the API and prepare reviewed heart segmentation, anatomical labels and simulation-ready geometry. An intensity preview alone is not an anatomical heart model. |
+| Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and client integration. |
+| See a 3D heart | Background API jobs produce owned HTML intensity previews and physical NRRD volumes; separate aligned labelmap/surface workflows exist. | Prepare reviewed heart segmentation, anatomical labels and simulation-ready geometry, then verify the client. An intensity preview alone is not an anatomical heart model. |
 | Prepare the simulation | Units, provenance and bounded parameter contracts exist in individual modules. | Connect the patient's anatomy, measurements, tissue/fibers and boundary conditions to a supported native case. The active-LV command currently uses pinned idealized geometry. |
 | Run it | Native 0D/1D and 3D research commands run. The full Rust mixed-LV case has independently checked outputs and 1.68%/2.15% probe trace error, with failed 0.5mm gates retained. | Integrate these native commands into owned asynchronous API jobs and generalize the cardiac case adapter to reviewed patient geometry. GPU execution remains unverified. |
 | Inspect results | Offline deformation, pressure–volume, cycle/balance and CSV/JSON reports exist. | Serve owned artifacts and frame/measurement data through the API, connect a client and verify the complete workflow. |
 
 The existing `hemo-api` service provides authentication, twin/session ownership,
 upload limits, job/status/cancellation patterns, result/geometry endpoints,
-OpenAPI and streaming infrastructure. Reuse those components. Its current
+OpenAPI and streaming infrastructure. The new `/v1/exams` routes reuse these
+authentication and resource limits with a separate private file store. Its current
 `POST /v1/twins` multipart fields are `options`, `mesh`, `clinical` and optional
 `inflow`; it does not implement the medical-exam journey above. Current generic
 simulation routes do not establish integration of the new native heart commands.
 
 ## Delivery sequence
 
-- [ ] Accept a bounded supported DICOM exam through the existing Rust service;
+- [x] Accept a bounded supported DICOM exam through the existing Rust service;
       retain an owned exam identity, source hashes and series metadata.
-- [ ] Return asynchronous ingestion status and a 3D imaging preview with
+- [x] Return asynchronous preview status and a 3D imaging preview with
       explicit geometry/units, alongside any series-selection requirement.
 - [ ] Import or produce a reviewed segmentation and anatomical model. Support
       manual review/import where automated preparation is unfinished.
@@ -41,7 +42,7 @@ simulation routes do not establish integration of the new native heart commands.
       journey. Verify the simulated geometry comes from the uploaded exam;
       retain failures and incomplete modeling requirements.
 
-These items are not completed merely by wrapping the idealized benchmark in an
+The remaining simulation items are not completed merely by wrapping the idealized benchmark in an
 endpoint. The first research workflow needs a supported patient-derived model,
 with any manual preparation and unvalidated assumptions explicit. Automatic
 segmentation and richer physics can extend that working path in later versions.
@@ -75,8 +76,10 @@ be assessed only against a specific missing capability or independent comparison
 Public data should drive integration tests from the start. The
 [CoA MRI preflight](evidence/coa-mri-matched-case-preflight.json) identifies
 same-subject anatomy and phase-contrast DICOM files, with publisher-declared
-anonymization and noncommercial/share-alike terms. Only its README/archive index
-have been inspected. It can exercise image-to-flow components; a complete heart
+anonymization and noncommercial/share-alike terms. Three complete case-01 DICOM
+objects have been retrieved with ZIP CRC checks; the bSSFP anatomy passes the
+private upload-to-preview/artifact/deletion journey. Phase-to-velocity scaling
+and anatomical validity remain unverified. It can exercise image-to-flow components; a complete heart
 case also needs appropriate anatomy/model references. Raw source images remain
 outside the repository. Intended clinical applications still require independent
 measurement/outcome validation beyond a successful research workflow.

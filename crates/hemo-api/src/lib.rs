@@ -3,6 +3,7 @@
 pub mod auth;
 mod comparison;
 mod error;
+mod exams;
 pub mod inputs;
 pub mod openapi;
 mod outputs;
@@ -74,6 +75,7 @@ struct Inner {
     tickets: stream::Tickets,
     openapi: axum::body::Bytes,
     comparisons_enabled: bool,
+    exams: Option<Arc<hemo_exams::ExamStore>>,
     closing: AtomicBool,
 }
 #[derive(Clone)]
@@ -217,10 +219,25 @@ impl Api {
             tickets: stream::Tickets::new(options.stream.maximum_connections * 4),
             openapi,
             comparisons_enabled,
+            exams: None,
         })))
     }
     pub fn router(&self) -> axum::Router {
         transport::router(self.clone())
+    }
+    /// Install private exam storage during trusted host setup, before cloning.
+    pub fn with_exam_store(
+        mut self,
+        store: Arc<hemo_exams::ExamStore>,
+    ) -> hemo_lifecycle::Result<Self> {
+        let inner = Arc::get_mut(&mut self.0).ok_or(Error::InvalidInput(
+            "configure exam storage before cloning API",
+        ))?;
+        inner.openapi = serde_json::to_vec(&openapi::document_with_exams(inner.options, true))
+            .map_err(|_| Error::InvalidInput("OpenAPI contract serialization failed"))?
+            .into();
+        inner.exams = Some(store);
+        Ok(self)
     }
     /// Trusted host interface, never exposed directly as an HTTP capability.
     pub fn registry(&self) -> &Arc<SessionRegistry> {

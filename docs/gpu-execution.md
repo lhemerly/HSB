@@ -80,14 +80,19 @@ residual of 1.685e-11. Two exact native RCS setup notices are retained and
 classified separately from unexpected warnings. This one-step check has zero
 active tension. The initial corrected-load PETSc CPU cycle was intentionally
 stopped after 125 steps with linear warnings/errors. Final printed nonlinear
-residuals pass on those retained steps; full-cycle equivalence is unaccepted.
+residuals pass on those retained steps; the failed attempt is retained.
 The [iteration-semantics diagnostic](evidence/petsc-iteration-semantics.json)
 shows that FSILS counts restart cycles while PETSc counts individual Krylov
 iterations. The reference run uses up to 2,383 printed iterations; the first
 PETSc profile stopped at 1,000. Profile `fsils-restart-cap-v2` translates the
 original 1,000 cycles × 100 vectors to 100,000 Krylov iterations, retaining the
-separate CPU/wall budgets. Its complete corrected-load cycle is running;
-full-cycle accuracy and equivalence remain unaccepted.
+separate CPU/wall budgets. Its corrected 200-step CPU cycle now completes in
+3,199 s. Every saved step passes finite-field, native time, positive P1 geometry
+and final nonlinear stopping checks. Only the two known RCS setup notices
+remain. The independent probe comparison gives 1.68% and 2.15% trace errors,
+with 1.09 mm and 0.78 mm maximum differences; the original 0.5 mm gates still
+fail. This establishes a complete CPU bridge run, with no GPU execution claim.
+See the [full-cycle comparison](evidence/active-lv-petsc-cpu-cycle-comparison.json).
 
 The [integration record](evidence/active-lv-petsc-integration.json) retains the
 unsuccessful plain-Jacobi attempts. In this pinned bridge, the parsed XML
@@ -127,7 +132,7 @@ visible. Neither result establishes functioning GPU numerical execution.
 - [x] Identify the existing native PETSc integration hooks and supported AMD routes.
 - [x] Build an isolated native profile with compiled OpenCL/ViennaCL support and dependency/build identities.
 - [x] Reproduce the seven-field CPU PETSc startup, with original numerical limits and retained setup notices.
-- [ ] Complete the PETSc CPU contraction cycle and independent comparison.
+- [x] Complete the PETSc CPU contraction cycle and independent comparison; retain the failed maximum-error gates.
 - [ ] Exercise a real GPU solve and retain device identity and backend logs.
 - [ ] Run the same heart case on CPU and GPU; compare observables and stopping status.
 - [ ] Record wall time, transfers and memory, with any remaining CPU work explicit.

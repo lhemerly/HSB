@@ -67,6 +67,10 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         )?,
         (None, Some(_)) => return Err(std::io::Error::other("study pair publisher missing").into()),
     };
+    let api = api.with_exam_store(Arc::new(hemo_exams::ExamStore::open(
+        root.join("exams"),
+        hemo_exams::Options::default(),
+    )?))?;
     let recovery_api = api.clone();
     let startup_studies = studies.clone();
     tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {

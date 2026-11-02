@@ -11,7 +11,7 @@
   "native_build_record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e",
   "observed_results": {
     "cpu_startup_all_seven_field_time_geometry_and_stopping_gates_passed": true,
-    "full_petsc_cpu_cycle": "Prior limited-cap run intentionally stopped after125 steps with linear warnings/errors; final printed nonlinear residuals passed on all retained steps. Corrected restart-cap profile is running; full-cycle equivalence unaccepted.",
+    "full_petsc_cpu_cycle": "Corrected restart-cap profile completes all200 steps in3199.306s; time, finite selected fields, positive P1 geometry and final printed stopping checks pass. Only two known RCS setup notices remain. Probe trace errors1.68/2.15%; unchanged0.5mm maximum-error gates fail. Prior limited-cap failure retained.",
     "gpu_attempt": "Initial unguarded run exits59 with SIGSEGV; current preflight sees no OpenCL GPU and guarded run refuses native launch. Crash cause is not isolated.",
     "gpu_numerical_execution_verified": false,
     "retained_setup_notices": [
@@ -103,8 +103,27 @@
       "runner_sha256": "90df2d5c2559847002c8bb603a8d0bfacf1b1fd7a4997b758ec9eec2a095d766",
       "solver_log_sha256": null,
       "status": "failed"
+    },
+    {
+      "all_final_printed_residuals_passed": true,
+      "all_native_step_fields_time_and_geometry_checked": true,
+      "comparison_sha256": "e6cb5737af6ef2c264a3d02ff37a6e3235833e556aff7b51b27abece6969fc9d",
+      "elapsed_s": 3199.3062208459596,
+      "execution_sha256": "c5d8a8732c2e92211e98e230972edc8e51ce405307cf79e68e155e1ddea408df",
+      "exit_code": 0,
+      "linear_backend": "petsc-cpu",
+      "local_run": "active-lv-petsc-cpu-corrected-cycle-v2",
+      "petsc_options_profile": "fsils-restart-cap-v2",
+      "petsc_options_sha256": "bcd05474bc9ed806058a91c6c1a6ad14900252fe673df2e4ad729183ae124139",
+      "runner_sha256": "6134f705763a408a64d00256fe3f9b3b354fd71f3da8377f946ce5ebd0cf2427",
+      "status": "completed_unvalidated",
+      "trajectory_comparison_passed": false,
+      "warnings": [
+        "WARNING <PETSC_CREATE_LINEARSOLVER>: precondition the linear system with RCS first.",
+        "WARNING <PETSC_CREATE_LINEARSOLVER>: This will NOT be overwritten by petsc_option.inp!"
+      ]
     }
   ],
   "schema": "heart-active-lv-petsc-integration-v1",
-  "scope": "Development bridge/build/startup/negative-control evidence. All failed runs retained; no complete PETSc cycle, GPU parity/performance, physiology or medical acceptance."
+  "scope": "Development bridge/build/startup/negative-control and complete corrected CPU cycle evidence. All failed runs retained; maximum displacement gates still fail. No GPU parity/performance, patient physiology or medical acceptance."
 }

@@ -425,11 +425,15 @@ impl DicomSeriesParser for NativeDicomParser {
                     (0x0028, 0x9145),
                     (0x0028, 0x1052),
                 )?;
-                let (slope, intercept) = match (slope, intercept) {
-                    (None, None) => (1.0, 0.0),
-                    (Some(s), Some(b)) => (decimals::<1>(s)?[0], decimals::<1>(b)?[0]),
-                    _ => return Err(malformed()),
-                };
+                // Match the established DICOM pixel decoder's independent
+                // defaults. Some exported MR volumes retain an intercept but
+                // omit the identity slope. Present values remain strictly
+                // parsed; malformed and zero slopes are never defaulted.
+                let slope = slope.map(decimals::<1>).transpose()?.map_or(1.0, |v| v[0]);
+                let intercept = intercept
+                    .map(decimals::<1>)
+                    .transpose()?
+                    .map_or(0.0, |v| v[0]);
                 if slope == 0.0 {
                     return Err(malformed());
                 }

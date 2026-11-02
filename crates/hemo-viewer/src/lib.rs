@@ -1,5 +1,7 @@
 //! Local, offline DICOM volume viewer generation. Not for clinical use.
 pub mod demo;
+#[path = "discover.rs"]
+pub mod discovery;
 pub mod nrrd;
 
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -56,7 +58,7 @@ pub fn render(instances: &[&[u8]], limits: Limits) -> Result<Zeroizing<String>> 
     }
 }
 
-fn render_volume(volume: &VoxelVolume) -> Result<Zeroizing<String>> {
+pub fn render_volume(volume: &VoxelVolume) -> Result<Zeroizing<String>> {
     let axes = volume.voxel_axes_m();
     let axes_m = std::array::from_fn(|i| [axes[i].x, axes[i].y, axes[i].z]);
     render_pixels(

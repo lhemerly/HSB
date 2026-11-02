@@ -36,6 +36,13 @@ pub(crate) fn router(api: Api) -> Router {
     for &endpoint in Endpoint::ALL {
         let method = endpoint.filter();
         let handler = match endpoint {
+            Endpoint::ExamCreate => on(method, crate::exams::create),
+            Endpoint::ExamStatus => on(method, crate::exams::status),
+            Endpoint::ExamDelete => on(method, crate::exams::delete),
+            Endpoint::ExamPreview => on(method, crate::exams::preview),
+            Endpoint::ExamCancel => on(method, crate::exams::cancel),
+            Endpoint::ExamArtifact => on(method, crate::exams::artifact),
+            Endpoint::ExamPolicy => on(method, crate::exams::policy),
             Endpoint::Create => on(method, create_twin),
             Endpoint::Status => on(method, status),
             Endpoint::Configure => on(method, crate::study::configure),
@@ -74,7 +81,11 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::DatasetSchema => on(method, || async { Json(hemo_dataset::json_schema()) }),
             Endpoint::Cases => on(method, list_cases),
             Endpoint::Case => on(method, case),
-            Endpoint::Capabilities => on(method, || async { Json(crate::routes::capabilities()) }),
+            Endpoint::Capabilities => on(method, |State(api): State<Api>| async move {
+                Json(crate::routes::capabilities_with_exams(
+                    api.0.exams.is_some(),
+                ))
+            }),
             Endpoint::OpenApi => on(method, |State(api): State<Api>| async move {
                 (
                     [(header::CONTENT_TYPE, "application/json")],
@@ -103,6 +114,9 @@ pub(crate) fn router(api: Api) -> Router {
         .with_state(api)
 }
 async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Response {
+    let exam_request = request.uri().path() == "/v1/exam-policy"
+        || request.uri().path() == "/v1/exams"
+        || request.uri().path().starts_with("/v1/exams/");
     // Slow POST bodies cannot occupy the admission slots reserved for reads
     // and cancellation/close. Work itself has separate bounded pools too.
     let admissions = if request.method() == Method::POST {
@@ -113,7 +127,9 @@ async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Res
     let (response, permit) = match admissions.clone().try_acquire_owned() {
         Err(_) => (ApiError::busy().into_response(), None),
         Ok(permit) => {
-            let limit = if request.method() == Method::POST && request.uri().path() == "/v1/twins" {
+            let limit = if request.method() == Method::POST
+                && matches!(request.uri().path(), "/v1/twins" | "/v1/exams")
+            {
                 api.0.options.upload_bytes
             } else {
                 api.0.options.json_bytes
@@ -138,6 +154,18 @@ async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Res
         header::CACHE_CONTROL,
         "no-store".parse().expect("static header"),
     );
+    if exam_request {
+        response.headers_mut().insert(
+            "x-hemo-exam-policy",
+            hemo_exams::POLICY_VERSION.parse().expect("static policy"),
+        );
+        response.headers_mut().insert(
+            header::LINK,
+            "</v1/exam-policy>; rel=\"privacy-policy\""
+                .parse()
+                .expect("static header"),
+        );
+    }
     response.headers_mut().insert(
         "x-content-type-options",
         "nosniff".parse().expect("static header"),
@@ -219,6 +247,18 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
     }
     if api.0.closing.load(Ordering::Acquire) {
         return ApiError::busy().into_response();
+    }
+    if request.method() == Method::POST
+        && request.uri().path() == "/v1/exams"
+        && single_header(request.headers(), "x-hemo-exam-policy-ack")
+            != Some(hemo_exams::POLICY_VERSION)
+    {
+        return ApiError(
+            StatusCode::PRECONDITION_REQUIRED,
+            "exam_policy_ack_required",
+            "acknowledge the current private exam policy before upload",
+        )
+        .into_response();
     }
     request.extensions_mut().insert(owner);
     next.run(request).await
@@ -305,7 +345,7 @@ async fn upload(request: Request, api: &Api) -> Result<Upload> {
         signal,
     })
 }
-fn multipart_error(error: axum::extract::multipart::MultipartError) -> ApiError {
+pub(crate) fn multipart_error(error: axum::extract::multipart::MultipartError) -> ApiError {
     if error.status() == StatusCode::PAYLOAD_TOO_LARGE || is_length_error(&error) {
         ApiError::large()
     } else {

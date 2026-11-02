@@ -24,6 +24,13 @@ macro_rules! endpoints {
     }
 }
 endpoints! {
+    ExamCreate => (POST, "/v1/exams", true),
+    ExamStatus => (GET, "/v1/exams/{id}", true),
+    ExamDelete => (DELETE, "/v1/exams/{id}", true),
+    ExamPreview => (POST, "/v1/exams/{id}/preview", true),
+    ExamCancel => (DELETE, "/v1/exams/{id}/preview", true),
+    ExamArtifact => (GET, "/v1/exams/{id}/artifacts/{artifact}", true),
+    ExamPolicy => (GET, "/v1/exam-policy", false),
     Create => (POST, "/v1/twins", true),
     Status => (GET, "/v1/twins/{id}", true),
     Configure => (PUT, "/v1/twins/{id}/configuration", true),
@@ -66,11 +73,12 @@ endpoints! {
     OpenApi => (GET, "/v1/openapi.json", false),
 }
 
-pub(crate) fn capabilities() -> serde_json::Value {
+pub(crate) fn capabilities_with_exams(enabled: bool) -> serde_json::Value {
     serde_json::json!({
         "solvers":hemo_service::capabilities::SOLVERS, "interventions":hemo_service::capabilities::INTERVENTIONS,
         "geometry_fields":[], "mesh_formats":["stl","ply","vtp","gltf","glb"],
         "waveform_stream":{"protocol":"hemo.waveforms.v1","cadence_hz":60,"browser_tickets":true},
         "clinical_validation":false
+        ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"patient_simulation":false}
     })
 }

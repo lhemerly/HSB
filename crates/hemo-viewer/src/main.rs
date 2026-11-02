@@ -294,7 +294,7 @@ fn main() {
         std::process::exit(1);
     }
 }
-mod discover;
+use hemo_viewer::discovery as discover;
 mod labelmap;
 mod mask_mesh;
 mod segment;

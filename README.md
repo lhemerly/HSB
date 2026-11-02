@@ -16,10 +16,12 @@ accuracy and full coupled-heart validation are separate unfinished work.
 Upload a supported CT/MRI exam through the backend API, inspect a reconstructed
 3D heart, review the model setup, run a simulation and view 3D results and
 measurements. The [exam-to-simulation integration plan](docs/exam-to-simulation-api.md)
-maps each step to the existing components and the missing work. The current
-Rust HTTP API accepts mesh/clinical data rather than DICOM exams; the complete
-exam-to-patient-heart workflow is not implemented. Connecting it is the next
-product milestone, alongside the remaining GPU work.
+maps each step to the existing components and the missing work. The new
+[private exam API](docs/exam-api.md) accepts DICOM files, discovers selectable
+image groups and serves asynchronous 3D intensity previews and NRRD volumes.
+One public MRI passes upload, preview, artifact and deletion checks. Reviewed
+heart segmentation and patient-derived native simulation remain the missing
+connection; the complete exam-to-patient-heart workflow is not implemented.
 
 ## What can be used now
 
@@ -46,10 +48,11 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 Delivery checklist:
 
 - [ ] Deliver the [exam-to-simulation backend workflow](docs/exam-to-simulation-api.md): DICOM upload, 3D anatomy preparation/review, patient-derived native simulation jobs and API-accessible results, tested on public data.
+- [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
 
 - [x] Assemble and verify the [local Linux preview](docs/linux-preview.md): one launcher, Rust imaging, native circulation, mixed-LV inputs, checksums and dependency notices. The 3D backend stays external while its dependency terms are reviewed.
 
-- [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. An isolated PETSc/OpenCL native build and its seven-field CPU startup check now pass; the initial PETSc cycle stopped after a non-equivalent iteration cap produced linear warnings, and a corrected bounded rerun is active. The current environment exposes no GPU device nodes; [the integration notes](docs/gpu-execution.md) retain failed attempts and that hardware blocker.
+- [ ] Enable real GPU numerical execution for the established 3D backend and verify CPU/GPU agreement, timing and memory. The PETSc/OpenCL build, seven-field CPU startup and corrected full 200-step CPU cycle pass scoped execution/numerical checks, with the same 1.68–2.15% probe errors and failed maximum-error gates. The current environment exposes no GPU device nodes; [the integration notes](docs/gpu-execution.md) retain failed attempts and that hardware blocker.
 
 - [x] Deliver the Rust [active-LV contraction experiment](docs/active-lv-benchmark.md): bundled published anisotropic tissue/fibers, a complete one-second prescribed-tension/pressure run, loading controls, twenty-frame deformation report and all native results retained. All eight upstream startup gates pass; the full run has no native warnings and all-step numerical/geometry checks pass.
 - [ ] Further mechanics refinement: the default 5 ms run fails the eight-solver displacement comparison (8.94–9.75% relative trace error, 4.37–6.88 mm maximum difference). A [loading-table audit](docs/active-lv-benchmark.md#loading-table-correction) confirms an upstream tension error. The corrected 5 ms cycle completes but still fails (6.02–8.25% relative error, 3.21–3.39 mm maximum difference, mainly during relaxation). The corrected 1 ms diagnostic stopped at 0.65 s as planned; errors at 0.60 s remain 2.99/3.22 mm. Full-cycle/refinement acceptance remains open.
@@ -261,6 +264,7 @@ The default tests do not require an external service, model download or GPU; har
 | `hemo-geom` | Surfaces, spatial queries, segmentation, geometry operations and centerlines |
 | `hemo-io` | Bounded geometry and clinical input, field selection and visualization export |
 | `hemo-viewer` | Standalone local DICOM slice and 3D preview |
+| `hemo-exams` | Private owned exam storage and bounded volume-preview jobs |
 | `hemo-sim` | Local research runner for trusted native svZeroDSolver 0D cases |
 | `hemo-intervene` | Anatomy revisions and intervention operations |
 | `hemo-solver-0d`, `hemo-solver-1d` | Lumped circuits and vascular wave networks |

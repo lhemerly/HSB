@@ -1,5 +1,18 @@
 {
-  "anonymization": "Publisher states fully anonymised and ethics09-H0802-78; individual DICOM metadata have not been inspected.",
+  "anatomy_loader": {
+    "anatomical_geometry_reviewed": false,
+    "dimensions": [
+      560,
+      560,
+      200
+    ],
+    "explicit_rescale_intercept": 0.0,
+    "missing_rescale_slope_default": 1.0,
+    "preview_generated": true,
+    "regular_multiframe_geometry_from_declared_metadata": true,
+    "transfer_syntax": "1.2.840.10008.1.2.1"
+  },
+  "anonymization": "Publisher states fully anonymised and ethics09-H0802-78. Identifying/date tag presence inspected without printing values; independent anonymization clearance not established.",
   "archive": {
     "bytes": 2389903921,
     "central_directory_bytes": 17339,
@@ -40,7 +53,7 @@
       "uncompressed_bytes": 20739490
     }
   ],
-  "complete_dicom_files_retrieved_or_decoded": false,
+  "complete_dicom_files_retrieved_or_decoded": true,
   "dataset_doi": "10.18742/RDM01-55",
   "license": {
     "name": "CC BY-NC-SA 4.0",
@@ -48,10 +61,9 @@
     "value": 11
   },
   "pending": [
-    "Transfer syntax, frame geometry and existing loader compatibility",
-    "Inspect anonymization without logging identifying tag values",
+    "Independent frame-geometry and anatomical review",
     "Velocity encoding and phase scaling, segmentation and timing",
-    "Same-case geometry/flow-to-solver preparation and independent checks"
+    "Same-case geometry/flow-to-solver preparation and independent measurements"
   ],
   "publisher_api": "https://api.figshare.com/v2/articles/16473654",
   "publisher_metadata_sha256": "90582ae0242a2cd970164496cfc6ac93927b43b9e651f506ef63a6d0e7a714e9",
@@ -62,6 +74,35 @@
     "publisher_md5_verified": true,
     "sha256": "a0c7cbb477e1b54329133fc823bd2c47d730c0da9b6f03a284f702b0cb5fb4b4"
   },
-  "schema": "heart-coa-mri-matched-case-preflight-v1",
-  "scope": "Publisher README and bounded ZIP index only; no complete image ingestion, derived flow, simulation or clinical validation. Raw source images are not committed."
+  "schema": "heart-coa-mri-matched-case-preflight-v2",
+  "scope": "Three complete case-01 DICOM members retrieved with bounded ZIP ranges, exact sizes and CRC checks. One anatomy passes the private upload/preview/artifact/deletion API. No segmented heart, image-derived flow, patient simulation or clinical validation. Raw images are not committed.",
+  "selected_members": [
+    {
+      "bytes": 125442980,
+      "dicom_part10_marker": true,
+      "file": "CoA_1_bSSFP.dcm",
+      "range_end": 1178273138,
+      "range_start": 1127870183,
+      "sha256": "5849c3d9e0b077c027c1d2356a54c020e2c2d03b77b42e19f3b0c37789841ebb",
+      "zip_crc32_verified": true
+    },
+    {
+      "bytes": 20739490,
+      "dicom_part10_marker": true,
+      "file": "CoA_1_Flow1_A.dcm",
+      "range_end": 1255106097,
+      "range_start": 1246649011,
+      "sha256": "732fa8efad4bdde46b428ae3c7967d8fb6bea99794a61147efe65278307285c2",
+      "zip_crc32_verified": true
+    },
+    {
+      "bytes": 20739490,
+      "dicom_part10_marker": true,
+      "file": "CoA_1_Flow1_P.dcm",
+      "range_end": 1267664574,
+      "range_start": 1259702866,
+      "sha256": "96fa9a49ada56240354765055f52db06ab35fe24cf579c3ddd3e06763c17827a",
+      "zip_crc32_verified": true
+    }
+  ]
 }

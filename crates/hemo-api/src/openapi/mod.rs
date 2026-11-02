@@ -11,6 +11,7 @@ use hemo_service::study::{
 };
 use schemars::{JsonSchema, SchemaGenerator, generate::SchemaSettings};
 use serde_json::{Map, Value, json};
+mod exams;
 
 fn reference(name: &str) -> Value {
     json!({"$ref":format!("#/components/schemas/{name}")})
@@ -49,6 +50,8 @@ fn schemas() -> Map<String, Value> {
         SchemaSettings::draft2020_12().with(|s| s.definitions_path = "/components/schemas".into());
     let mut input = settings.clone().for_deserialize().into_generator();
     register::<CreateOptions>(&mut input);
+    register::<crate::exams::ExamSourceInput>(&mut input);
+    register::<crate::exams::ExamPreviewInput>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
@@ -63,6 +66,9 @@ fn schemas() -> Map<String, Value> {
     register::<hemo_research::ServiceActionSensitivityRequest>(&mut input);
     let mut output = settings.for_serialize().into_generator();
     register::<CreatedTwin>(&mut output);
+    register::<hemo_exams::Exam>(&mut output);
+    register::<crate::exams::ExamPolicy>(&mut output);
+    register::<crate::exams::ExamDeleted>(&mut output);
     register::<StatusInfo>(&mut output);
     register::<SessionInfo>(&mut output);
     register::<RevisionInfo>(&mut output);
@@ -118,9 +124,13 @@ fn schemas() -> Map<String, Value> {
 /// Generate a contract for these trusted host options. The HTTP route passes
 /// its actual options; the export example uses the standard defaults.
 pub fn document(options: ApiOptions) -> Value {
+    document_with_exams(options, false)
+}
+/// Include the trusted host's private imaging capability flag.
+pub fn document_with_exams(options: ApiOptions, enabled: bool) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(endpoint, options);
+        let operation = operation(endpoint, options, enabled);
         paths.entry(endpoint.path()).or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] =
             operation;
     }
@@ -155,8 +165,15 @@ pub fn document(options: ApiOptions) -> Value {
         }
     })
 }
-fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
+fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
+        Endpoint::ExamCreate
+        | Endpoint::ExamStatus
+        | Endpoint::ExamDelete
+        | Endpoint::ExamPreview
+        | Endpoint::ExamCancel
+        | Endpoint::ExamArtifact
+        | Endpoint::ExamPolicy => return exams::operation(endpoint, options),
         Endpoint::Create => (
             "createTwin",
             "Create an owned twin with retained scientific case disclosure",
@@ -428,7 +445,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities()}),
+            json!({"const":crate::routes::capabilities_with_exams(exams_enabled)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",
@@ -462,6 +479,13 @@ fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     let mut operation = json!({"operationId":operation_id,"summary":summary,"description":description,"security":security,"responses":{success_code:response("Successful response.",success_schema)}});
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
+        Endpoint::ExamCreate
+        | Endpoint::ExamStatus
+        | Endpoint::ExamDelete
+        | Endpoint::ExamPreview
+        | Endpoint::ExamCancel
+        | Endpoint::ExamArtifact
+        | Endpoint::ExamPolicy => unreachable!("exam contract returned above"),
         Endpoint::Create => &[400, 401, 408, 413, 422, 428, 501, 503, 500],
         Endpoint::ResearchComparison
         | Endpoint::ResearchSensitivity

@@ -16,6 +16,7 @@ hemo-twin-state.workspace = true
 hemo-lifecycle.workspace = true
 hemo-service.workspace = true
 hemo-research = { path = "../hemo-research" }
+hemo-exams = { path = "../hemo-exams" }
 serde.workspace = true
 serde_json.workspace = true
 schemars = { version = "1.2", features = ["uuid1"] }
@@ -30,6 +31,7 @@ subtle = "2.6"
 uuid = { version = "1.18", features = ["v4", "serde"] }
 
 [dev-dependencies]
+hemo-viewer = { path = "../hemo-viewer" }
 tempfile = "3"
 tower = { version = "0.5", features = ["util"] }
 tokio-tungstenite = "0.29"

@@ -176,6 +176,50 @@ fn part10_with_transfer(elements: Elements, encoding: Encoding, transfer: &str) 
 }
 
 #[test]
+fn missing_rescale_components_match_the_independent_decoder_defaults() {
+    for removed in [
+        vec![(0x0028, 0x1053)],
+        vec![(0x0028, 0x1052)],
+        vec![(0x0028, 0x1053), (0x0028, 0x1052)],
+    ] {
+        let mut elements = dataset(0., Encoding::ExplicitLittle);
+        for tag in removed {
+            elements.remove(&tag);
+        }
+        let bytes = part10(elements, Encoding::ExplicitLittle);
+        let volume = NativeDicomParser
+            .parse_series(&[&bytes], Limits::default())
+            .unwrap();
+        let independent = dicom_object::from_reader(Cursor::new(&bytes)).unwrap();
+        let decoded = independent
+            .decode_pixel_data()
+            .unwrap()
+            .to_vec::<f32>()
+            .unwrap();
+        assert_eq!(volume.voxels(), decoded);
+    }
+    for value in ["0", "NaN", "broken"] {
+        let mut elements = dataset(0., Encoding::ExplicitLittle);
+        elements.remove(&(0x0028, 0x1052));
+        put(
+            &mut elements,
+            (0x0028, 0x1053),
+            "DS",
+            value,
+            Encoding::ExplicitLittle,
+        );
+        assert!(
+            NativeDicomParser
+                .parse_series(
+                    &[&part10(elements, Encoding::ExplicitLittle)],
+                    Limits::default()
+                )
+                .is_err()
+        );
+    }
+}
+
+#[test]
 fn native_pixel_rescaling_matches_independent_dicom_decoder() {
     for encoding in [
         Encoding::ExplicitLittle,

@@ -4,9 +4,15 @@
 
 ## Start locally
 
+The host also enables the separate [private exam API](exam-api.md) for DICOM
+uploads and asynchronous HTML/NRRD previews under `HEMO_DATA_DIRECTORY/exams`.
+Raw images stay outside the scientific dataset/outbox and require the private
+exam-policy acknowledgment. Heart segmentation and patient-derived native
+simulation are not yet connected.
+
 Build with `cargo build --release -p hemo-api --locked`. Supply a privately provisioned, random bearer token of at least 32 characters in `HEMO_API_TOKEN`, and a stable UUID identity in `HEMO_OWNER_ID`. Run `target/release/hemo-api`. The defaults bind `127.0.0.1:3000` and use separate `dataset`, `outbox` and `checkpoints` directories beneath `data/service`. `HEMO_BIND_ADDRESS` and `HEMO_DATA_DIRECTORY` override those defaults. No token is embedded in examples, returned by a route or logged.
 
-The library accepts an `Authenticator`, repository, publication outbox, checkpoint store, monotonic clock and limits. `StaticTokens` supports multiple server-provisioned owners, stores only credential digests and compares digests with `subtle`. Tokens cannot select an owner through a request body. Unknown sessions and other owners' sessions return the same 404. Deployments must supply their identity provisioning and TLS boundary; the local host is not a production deployment configuration. No request-body/access-log middleware or disk upload spool is installed.
+The library accepts an `Authenticator`, repository, publication outbox, checkpoint store, monotonic clock and limits. `StaticTokens` supports multiple server-provisioned owners, stores only credential digests and compares digests with `subtle`. Tokens cannot select an owner through a request body. Unknown sessions and other owners' sessions return the same 404. Deployments must supply their identity provisioning and TLS boundary; the local host is not a production deployment configuration. No request-body/access-log middleware is installed. The exam module deliberately retains uploaded files in its private store; prepared twin uploads keep their existing retention behavior.
 
 Startup holds an exclusive checkpoint-store lease and recovers de-identified checkpoints/final outbox records before listening; any unresolved recovery error fails startup. A one-second reaper repairs pending checkpoints and finalizes idle sessions. SIGINT/SIGTERM stops admission, drains admitted workers and closes sessions. If finalization fails, the process retains memory and retries before exiting. Forced termination recovers only the last durable scientific snapshot; raw sessions and later interrupted work are not resumed. See [checkpoints](checkpoints.md) and [lifecycle](lifecycle.md) for ownership, retry and cleanup limits.
 

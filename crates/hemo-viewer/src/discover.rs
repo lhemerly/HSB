@@ -18,6 +18,27 @@ pub struct Series {
     pub files: Vec<PathBuf>,
 }
 
+/// Multi-frame objects are selected individually by the exam service. Exported
+/// anatomical and phase objects can share a Series Instance UID.
+pub fn frame_count(path: &Path, limits: Limits) -> Result<u32, Box<dyn std::error::Error>> {
+    if fs::metadata(path)?.len() > limits.input_bytes as u64 {
+        return Err("DICOM file exceeds input byte limit".into());
+    }
+    let object = OpenFileOptions::new()
+        .read_until(Tag(0x7fe0, 0x0010))
+        .open_file(path)?;
+    let count = object
+        .element_by_name("NumberOfFrames")
+        .ok()
+        .map(|e| e.to_int::<u32>())
+        .transpose()?
+        .unwrap_or(1);
+    if count == 0 {
+        return Err("invalid DICOM frame count".into());
+    }
+    Ok(count)
+}
+
 /// Identifiers are stable for a Series Instance UID, but are still linkable
 /// metadata and do not constitute de-identification.
 fn series_code(uid: &str) -> String {

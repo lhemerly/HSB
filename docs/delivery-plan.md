@@ -1,6 +1,6 @@
 # Delivery assessment
 
-Assessment as of November 2, 2026. The full medical heart-simulation suite is unfinished. Useful research modules can be delivered without waiting for every numerical experiment to succeed. The [circulation workbench](circulation-workbench.md), [active-LV contraction experiment](active-lv-benchmark.md) and standalone [DICOM module](dicom-viewer.md) are usable research components. Feature delivery targets useful, reproducible workflows using established methods; exceeding the state of the art is not a release requirement. Accuracy claims still require their own evidence.
+Assessment as of November 2, 2026. The full medical heart-simulation suite is unfinished. Useful research modules can be delivered without waiting for every numerical experiment to succeed. The [circulation workbench](circulation-workbench.md), [active-LV contraction experiment](active-lv-benchmark.md) and [private exam API](exam-api.md) with the standalone [DICOM module](dicom-viewer.md) are usable research components. Feature delivery targets useful, reproducible workflows using established methods; exceeding the state of the art is not a release requirement. Accuracy claims still require their own evidence.
 
 | Area | Can be delivered now | Remaining acceptance work |
 | --- | --- | --- |
@@ -17,8 +17,9 @@ The target user journey is an [exam-to-simulation backend](exam-to-simulation-ap
 upload CT/MRI, inspect a 3D heart, review its modeling assumptions, run a native
 simulation and inspect results. The next product milestone connects that path
 through the existing Rust API and tests a supported public patient-derived case.
-Current DICOM loading and native commands are separate components; the HTTP
-upload currently accepts prepared mesh/clinical data. Generalizing cardiac case
+The private exam API now accepts DICOM files and returns asynchronous volume
+previews; a public MRI passes upload, retrieval and deletion checks. Native
+commands remain separate from this imaging flow. Generalizing cardiac case
 preparation to reviewed patient anatomy is part of this work. Continue the
 bounded PETSc/GPU checks alongside this integration rather than expanding
 unrelated numerical variants.
@@ -35,9 +36,11 @@ interface and an AMD-capable GPU backend, then compare the same CPU/GPU case.
 Current GPU execution is blocked by device visibility: PCI sees the RX 6600 XT,
 while this environment has neither `/dev/dri` nor `/dev/kfd`; Vulkan enumeration
 fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-execution.md).
-The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings; a corrected bounded rerun is active. Full-cycle equivalence remains unaccepted. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
+The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings. The corrected 200-step CPU cycle now completes with all-step stopping/geometry checks and 1.68–2.15% probe errors; the original maximum-error gates still fail. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
 
 ## Delivery order
+
+- [x] Deliver the [private exam API](exam-api.md): authenticated DICOM upload, source/group metadata, background preview, owned HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store journey; reviewed heart anatomy and patient-derived native simulation remain open.
 
 - [x] Assemble a [local Linux preview](linux-preview.md) with current Rust tools, native 0D/1D solvers, launcher and mixed-LV inputs. Relocation, all 451 file identities, native six-stage circulation, independent cycle/balance and all 3,618 plotted 1D values pass. Public distribution and browser/platform review remain pending; native 3D stays external pending its dependency review.
 
