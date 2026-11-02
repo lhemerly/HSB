@@ -106,6 +106,14 @@ segmentation and physiological assumptions also remain unaccepted. The cause of
 linear nonconvergence has not been isolated; positive element volumes alone do
 not establish solver suitability or anatomical validity.
 
+A separate [CT-derived atrial geometry control](cemrg-atrial-control.md) now
+completes locally through the same native backend with unchanged independent
+force/energy checks. Its explicit solid face-complex contract preserves 153,052
+source tetrahedra, records four singular boundary edges and constrains each
+face-connected body. It uses an isolated region and arbitrary linear material,
+supports and pressure. It is not an uploaded-exam acceptance case, independently
+reviewed patient model or reproduction of the nonlinear whole-heart reference.
+
 Public models are available for testing a better-supported geometry and setup.
 The [CEMRG model registry](https://cemrg.co.uk/models/) identifies a
 [50-case clinical-CT-derived four-chamber cohort](https://zenodo.org/records/19351401)
@@ -113,10 +121,13 @@ with tetrahedral meshes, fibre orientations and benchmark electrophysiology and
 passive-inflation parameters. The registry describes the models as CC BY 4.0.
 The versioned record lists `CTW6MAJL.zip` at 252.6 MB with publisher MD5
 `8e9e937cfd2059ddfd482f7d0c6e64e1`. This is the selected bounded prepared-model
-candidate, rather than downloading the entire 22.8 GB cohort. Its catalogue has
-been checked; the archive has not been retrieved or accepted in this environment.
-Verify the archive, exact license metadata, units, tissue tags, boundary labels,
-element counts and solver compatibility before treating it as an executable case.
+candidate, rather than downloading the entire 22.8 GB cohort. Its full archive
+has now been retrieved and matches publisher MD5 and recorded SHA-256; all 61 ZIP
+member CRCs pass, and the record API confirms CC BY 4.0. Its full mesh contains
+372,657 vertices and 1,881,076 tetrahedra, beyond current local static-solid
+limits. Tissue tags and the LA pressure surface drive the explicitly isolated
+control above. Whole-heart constitutive/boundary mapping, unit metadata review
+and execution remain pending; a retrieved archive is not an accepted full case.
 
 Prepared CT-derived meshes can test mechanics adapters without rebuilding
 segmentation. This record does not establish access to the original CT DICOMs,

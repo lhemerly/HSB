@@ -8,6 +8,7 @@ use std::{collections::BTreeSet, ffi::OsString, fmt::Write as _};
 const MESH_BYTES: u64 = 100_000_000;
 const VERTICES: usize = 100_000;
 const CELLS: usize = 500_000;
+const FACE_COMPLEX_SCHEMA: &str = "heart-native-solid-face-complex-v1";
 const GAMG_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type gamg\n-pc_gamg_type agg\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 const ILU_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type ilu\n-pc_factor_levels 1\n-pc_factor_mat_ordering_type nd\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 
@@ -91,7 +92,7 @@ pub(super) fn native_cell_order(mesh: &TetrahedralMesh) -> Vec<[u32; 4]> {
 }
 
 fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> {
-    if case.schema != "heart-native-solid-case-v1"
+    if !["heart-native-solid-case-v1", FACE_COMPLEX_SCHEMA].contains(&case.schema.as_str())
         || case.coordinate_units != "m"
         || !case.young_modulus_pa.is_finite()
         || !(1.0..=1e12).contains(&case.young_modulus_pa)
@@ -193,7 +194,61 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
             "a nonzero load and constraints removing all six rigid modes in each connected component are required".into(),
         );
     }
+    if case.schema == FACE_COMPLEX_SCHEMA {
+        // Vertex/edge-only attachments cannot be relied on to remove relative
+        // rigid modes. Require each whole-face-connected body to be supported.
+        let mut parent: Vec<_> = (0..mesh.cells().len()).collect();
+        let mut faces = Vec::with_capacity(mesh.cells().len() * 4);
+        for (i, cell) in mesh.cells().iter().enumerate() {
+            for omitted in 0..4 {
+                let mut face = [0; 3];
+                let mut k = 0;
+                for (j, &v) in cell.iter().enumerate() {
+                    if j != omitted {
+                        face[k] = v;
+                        k += 1;
+                    }
+                }
+                faces.push((key(face), i));
+            }
+        }
+        faces.sort_unstable();
+        for pair in faces.windows(2) {
+            if pair[0].0 == pair[1].0 {
+                let a = root(&mut parent, pair[0].1);
+                let b = root(&mut parent, pair[1].1);
+                parent[b] = a;
+            }
+        }
+        drop(faces);
+        let mut supported = HashMap::<usize, BTreeSet<(u32, usize)>>::new();
+        for (i, cell) in mesh.cells().iter().enumerate() {
+            let group = supported.entry(root(&mut parent, i)).or_default();
+            for &v in cell {
+                for axis in 0..3 {
+                    if fixed.contains(&(v, axis)) {
+                        group.insert((v, axis));
+                    }
+                }
+            }
+        }
+        if supported.values().any(|group| rigid_rank(mesh, group) != 6) {
+            return Err("solid face complex needs six constrained rigid modes in every face-connected body; edge/point attachment is insufficient".into());
+        }
+    }
     Ok(groups)
+}
+
+fn boundary_edge_statistics(mesh: &TetrahedralMesh) -> Value {
+    let mut edges = HashMap::<[u32; 2], usize>::new();
+    for face in mesh.boundary_faces() {
+        let [a, b, c] = face.vertices();
+        for mut edge in [[a, b], [b, c], [c, a]] {
+            edge.sort_unstable();
+            *edges.entry(edge).or_default() += 1;
+        }
+    }
+    json!({"boundary_edges":edges.len(),"edges_without_two_boundary_faces":edges.values().filter(|&&n|n!=2).count(),"maximum_boundary_faces_per_edge":edges.values().max().copied().unwrap_or(0),"boundary_vertex_manifoldness_certified":false})
 }
 
 pub(super) fn admit_case_bytes(bytes: &[u8], mesh: &TetrahedralMesh) -> Result<()> {
@@ -416,7 +471,7 @@ fn save(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. Cancellation kills and reaps the native child. See docs/native-solid.md."
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
         );
         return Ok(());
     }
@@ -500,7 +555,12 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             .join(&case.mesh),
         MESH_BYTES,
     )?;
-    let imported = decode_mesh(&mesh_bytes, &[])?.into_si(1.0, limits(), || false)?;
+    let source = decode_mesh(&mesh_bytes, &[])?;
+    let imported = if case.schema == FACE_COMPLEX_SCHEMA {
+        source.into_si_solid_face_complex(1.0, limits(), || false)?
+    } else {
+        source.into_si(1.0, limits(), || false)?
+    };
     let mesh = &imported.mesh;
     let groups = admit(&case, mesh)?;
     let solver = Path::new(options["--solver"]).canonicalize()?;
@@ -570,6 +630,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     }
     let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":"static isotropic small-strain linear elasticity; zero density; pseudo-time only","coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
     receipt["linear_backend"] = json!(backend);
+    receipt["case_schema"] = json!(case.schema);
+    receipt["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
+    receipt["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
     receipt["resource_profile"] = json!(profile);
     receipt["limits"]["cpu_seconds"] = json!(cpu_seconds);
     receipt["limits"]["wall_seconds"] = json!(wall_seconds);
@@ -727,7 +790,10 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
                 final_values = values.to_vec();
             }
         }
-        let data = json!({"schema":"heart-solid-displacement-v1","coordinate_units":"m","displacement_units":"m","positions":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"displacement":final_values.chunks_exact(3).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"tetrahedra":mesh.cells().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"solver_sha256":solver_hash});
+        let mut data = json!({"schema":"heart-solid-displacement-v1","coordinate_units":"m","displacement_units":"m","positions":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"displacement":final_values.chunks_exact(3).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"tetrahedra":mesh.cells().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"solver_sha256":solver_hash});
+        data["case_schema"] = json!(case.schema);
+        data["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
+        data["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
         write_json(&output.join("displacement.json"), &data)?;
         let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
         let html = include_str!("solid.html").replace("__HEART_SOLID_DATA__", &encoded);
@@ -936,6 +1002,35 @@ fn save_prepared(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edge_attachment_does_not_supply_missing_body_constraints() {
+        let p = vec![
+            hemo_geom::Point3::new(0., 0., 0.),
+            hemo_geom::Point3::new(1., 0., 0.),
+            hemo_geom::Point3::new(0., 1., 0.),
+            hemo_geom::Point3::new(0., 0., 1.),
+            hemo_geom::Point3::new(0., -1., 0.),
+            hemo_geom::Point3::new(0., 0., -1.),
+        ];
+        let mesh = TetrahedralMesh::new_solid_face_complex(
+            p,
+            vec![[0, 1, 2, 3], [0, 1, 4, 5]],
+            limits(),
+            || false,
+        )
+        .unwrap();
+        let mut value = json!({"schema":FACE_COMPLEX_SCHEMA,"mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":100000.,"poisson_ratio":0.3,"boundaries":[{"type":"zero_displacement","directions":[true,true,true],"faces":[[0,2,3]]},{"type":"normal_traction","outward_pa":1.,"faces":[[1,2,3]]}]});
+        let err = admit(&serde_json::from_value(value.clone()).unwrap(), &mesh).unwrap_err();
+        assert!(err.to_string().contains("face-connected body"));
+        value["boundaries"].as_array_mut().unwrap().push(
+            json!({"type":"zero_displacement","directions":[true,true,true],"faces":[[0,4,5]]}),
+        );
+        admit(&serde_json::from_value(value).unwrap(), &mesh).unwrap();
+        let stats = boundary_edge_statistics(&mesh);
+        assert_eq!(stats["edges_without_two_boundary_faces"], 1);
+        assert_eq!(stats["maximum_boundary_faces_per_edge"], 4);
+    }
 
     fn fixture() -> (tempfile::TempDir, PathBuf, Value, TetrahedralMesh) {
         let root = tempfile::tempdir().unwrap();

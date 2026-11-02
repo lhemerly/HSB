@@ -25,7 +25,7 @@ One public MRI passes upload, preview, artifact and deletion checks. The
 versioned masks/surfaces and records caller review. A local
 [case-preparation command](docs/anatomy-solid.md) connects a supplied matching
 tetrahedral mesh to that anatomy. Independently reviewed heart anatomy,
-browser-verified client operation and accepted image-derived heart simulation remain missing;
+browser-verified client operation and accepted reviewed exam-derived heart simulation remain missing;
 the complete exam-to-patient-heart workflow is not implemented.
 
 | Journey step | Current status |
@@ -71,6 +71,13 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [x] Run a [public CT-derived atrial geometry control](docs/cemrg-atrial-control.md)
+  through the existing native solid runner: 36,214 vertices, 153,052 preserved
+  tetrahedra and unchanged independent force/energy checks pass. An explicit
+  solid face-complex contract reports singular boundary edges and checks supports
+  per face-connected body. This isolated linear control uses assumed material,
+  supports and load; it does not complete the exam workflow or reproduce the
+  published nonlinear four-chamber case. Default anatomy admission stays strict.
 - [ ] Deliver the [exam-to-simulation backend workflow](docs/exam-to-simulation-api.md): DICOM upload, 3D anatomy preparation/review, patient-derived native simulation jobs and API-accessible results, tested on public data.
 - [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
 - [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT and preclinical MRI contour-mask integrations pass; independent anatomical validity and successful image-derived heart mechanics remain open.

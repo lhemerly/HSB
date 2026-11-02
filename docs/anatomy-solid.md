@@ -9,8 +9,11 @@ names or establish a tissue model.
 
 This is the next preparation step after the [anatomy API](exam-anatomy-api.md).
 The [native exam API](exam-solid-api.md) now exposes owned model preparation,
-execution and private result retrieval using these commands. A complete client
-and accepted image-derived heart mechanics remain open.
+execution and private result retrieval using these commands. The client is
+implemented; browser/network acceptance and a successful reviewed exam-derived
+heart simulation remain open. A separate [CT-derived atrial geometry control](cemrg-atrial-control.md)
+now completes locally under an explicit solid face-complex contract; that path
+does not change this anatomy-matching contract or the retained MRI failures.
 
 ## Inputs and geometry contract
 

@@ -1,5 +1,7 @@
 //! Immutable SI tetrahedral geometry and outward boundary correspondence.
-//! Admission checks element/face topology and the closed boundary manifold.
+//! Default admission checks element/face topology and the closed boundary manifold.
+//! Explicit solid-face-complex admission permits singular boundary edges/vertices;
+//! callers must separately constrain each face-connected body before mechanics.
 //! It does not certify nonintersection of nonadjacent cells or CFD mesh quality.
 use crate::{HalfEdgeMesh, Point3, TriangleMesh};
 use hemo_core::{Error, Result};
@@ -39,7 +41,7 @@ impl CellGeometry {
 }
 
 /// Order follows the lexicographically sorted, unoriented vertex triplets.
-/// Vertices themselves are wound outward from the fluid's owning cell.
+/// Vertices themselves are wound outward from the owning tetrahedron.
 #[derive(Debug, Clone, Copy)]
 pub struct BoundaryFace {
     vertices: [u32; 3],
@@ -100,6 +102,31 @@ impl TetrahedralMesh {
         cells: Vec<[u32; 4]>,
         limits: VolumeLimits,
         cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        Self::admit(vertices_m, cells, limits, cancelled, true)
+    }
+
+    /// Admit an oriented tetrahedral face complex for solid mechanics only.
+    /// All element/face checks remain, but exterior edges/vertices may be
+    /// nonmanifold. No cells, vertices or shared degrees of freedom are changed.
+    /// This does not admit a fluid boundary, establish contact/intersection
+    /// validity, or remove mechanisms. Mechanics callers must check constraints
+    /// on every face-connected body, including bodies touching only at edges.
+    pub fn new_solid_face_complex(
+        vertices_m: Vec<Point3<f64>>,
+        cells: Vec<[u32; 4]>,
+        limits: VolumeLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Self> {
+        Self::admit(vertices_m, cells, limits, cancelled, false)
+    }
+
+    fn admit(
+        vertices_m: Vec<Point3<f64>>,
+        cells: Vec<[u32; 4]>,
+        limits: VolumeLimits,
+        cancelled: impl Fn() -> bool,
+        require_manifold: bool,
     ) -> Result<Self> {
         check_cancelled(&cancelled)?;
         if limits.maximum_vertices == 0
@@ -261,9 +288,11 @@ impl TetrahedralMesh {
             geometry,
             boundary,
         };
-        let surface = result.boundary_surface()?;
-        if !HalfEdgeMesh::new(surface.mesh)?.is_closed() {
-            return Err(Error::InvalidInput("tetrahedral boundary is not closed"));
+        if require_manifold {
+            let surface = result.boundary_surface()?;
+            if !HalfEdgeMesh::new(surface.mesh)?.is_closed() {
+                return Err(Error::InvalidInput("tetrahedral boundary is not closed"));
+            }
         }
         check_cancelled(&cancelled)?;
         Ok(result)

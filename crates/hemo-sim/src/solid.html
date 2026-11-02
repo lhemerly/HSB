@@ -7,6 +7,7 @@
 <h1>Native solid mechanics</h1>
 <p>Static linear elastic response computed by svMultiPhysics. Coordinates and displacement use metres; stiffness and surface traction use pascals.</p>
 <p class="note">Research result. Output decoding and mesh correspondence passed. Accuracy and suitability for a medical use require separate validation.</p>
+<p id="topology" class="note" hidden></p>
 <section><div id="stats"></div><p id="material"></p>
 <div class="legend"><span><i class="dot" style="background:#657c8f"></i>Original surface</span><span><i class="dot" style="background:#47ccca"></i>Deformed surface</span></div>
 <label>Displacement scale <input id="scale" aria-label="Displacement scale" type="range" min="0" max="1000" value="1"><output id="scaleValue">1×</output></label><button id="fit">Fit deformation</button> <button id="reset">Reset view</button>
@@ -25,6 +26,7 @@ let umax=0;for(const v of u)umax=Math.max(umax,Math.hypot(...v));
 document.getElementById('stats').textContent=`${p.length.toLocaleString()} vertices · ${d.tetrahedra.toLocaleString()} tetrahedra · maximum displacement ${umax.toExponential(5)} m`;
 document.getElementById('material').textContent=`Young's modulus ${d.young_modulus_pa.toLocaleString()} Pa · Poisson ratio ${d.poisson_ratio}`;
 document.getElementById('identity').textContent=`Native executable SHA-256: ${d.solver_sha256}`;
+if(d.solid_face_complex){const note=document.getElementById('topology');note.hidden=false;note.textContent=`Solid face complex: ${d.boundary_edge_statistics.edges_without_two_boundary_faces} boundary edges have other than two faces. Local stress near boundary singularities is unvalidated; contact is not modeled.`;}
 let yaw=-0.55,pitch=0.4,zoom=0.68,scale=1,drag=null;
 const slider=document.getElementById('scale'),out=document.getElementById('scaleValue');
 function setScale(v){scale=v;slider.value=v;out.textContent=`${Number(v).toPrecision(3)}×`;draw();}

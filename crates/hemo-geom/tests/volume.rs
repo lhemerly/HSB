@@ -18,6 +18,43 @@ fn make(p: Vec<Point3<f64>>, t: Vec<[u32; 4]>) -> hemo_core::Result<TetrahedralM
 }
 
 #[test]
+fn explicit_solid_complex_preserves_edge_attached_bodies_and_element_checks() {
+    let mut p = points();
+    p.extend([Point3::new(0., -1., 0.), Point3::new(0., 0., -1.)]);
+    let cells = vec![[0, 1, 2, 3], [0, 1, 4, 5]];
+    assert!(make(p.clone(), cells.clone()).is_err());
+    let m = TetrahedralMesh::new_solid_face_complex(
+        p.clone(),
+        cells.clone(),
+        Default::default(),
+        || false,
+    )
+    .unwrap();
+    assert_eq!(m.vertices_m(), p);
+    assert_eq!(m.cells(), cells);
+    assert_eq!(m.boundary_faces().len(), 8);
+    assert!((m.cell_geometry().iter().map(|g| g.volume_m3()).sum::<f64>() - 1. / 3.).abs() < 1e-15);
+    for face in m.boundary_faces() {
+        let center = m.cells()[face.cell() as usize]
+            .iter()
+            .map(|&v| p[v as usize].coords)
+            .sum::<hemo_geom::Vector3<f64>>()
+            / 4.;
+        let a = p[face.vertices()[0] as usize];
+        assert!(hemo_geom::Vector3::from(face.outward_normal()).dot(&(center - a.coords)) < 0.);
+    }
+    assert!(
+        TetrahedralMesh::new_solid_face_complex(
+            p,
+            vec![[0, 1, 2, 3], [0, 1, 2, 3]],
+            Default::default(),
+            || false,
+        )
+        .is_err()
+    );
+}
+
+#[test]
 fn all_cell_permutations_preserve_shape_gradients_and_outward_boundary() {
     let base = make(points(), vec![[0, 1, 2, 3]]).unwrap();
     for a in 0..4 {

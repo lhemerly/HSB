@@ -89,6 +89,13 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 
 ## Reuse decision
 
+The [public CT-derived atrial control](cemrg-atrial-control.md) now exercises
+the existing native static-solid path on a preserved anatomical component, with
+independent force/energy checks. Its explicit face-complex contract handles
+singular boundary edges under per-face-connected-body constraints; default
+exam/anatomy admission stays strict. This is progress on real geometry, while
+same-subject exam acceptance and published whole-heart reproduction stay open.
+
 Keep user-facing orchestration, input admission, case identity and reports in Rust. Use established native solvers as separate processes where they meet a module's needs. Python audit scripts and upstream build tools can remain development tools; the delivered circulation command needs no Python interpreter. A broad rewrite of existing audit code is not on the critical path.
 
 Use source-pinned svMultiPhysics for the next 3D solid and FSI feature, based on

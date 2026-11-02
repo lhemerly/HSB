@@ -1,0 +1,142 @@
+{
+  "schema": "heart-cemrg-atrial-solid-control-v1",
+  "observed_date_utc": "2026-11-02",
+  "scope": "Preserved CT-derived LA geometry under explicit solid-only face-complex admission, arbitrary linear material/support/load, unmodified mature native solver and independent discrete balance. No exam workflow, nonlinear whole-heart reproduction, anatomical or medical acceptance.",
+  "status": "native_control_and_independent_discrete_balance_pass",
+  "source": {
+    "record_id": 19351401,
+    "doi": "10.5281/zenodo.19351401",
+    "license": "cc-by-4.0",
+    "archive_bytes": 252624665,
+    "archive_md5": "8e9e937cfd2059ddfd482f7d0c6e64e1",
+    "archive_sha256": "64ec70dd26b1c31dac10c8af2e04b6206e13c607593124e1357cd8a6db947f24",
+    "all_zip_member_crc_pass": true,
+    "members": 61,
+    "expanded_bytes": 565205371
+  },
+  "preparation": {
+    "receipt": "cemrg-la-control-preparation.json",
+    "sha256": "c66c67a7c80b7e53975c0c0be5d7e3157a9eb2c39ccead5d0bb464c85f80a66a"
+  },
+  "native": {
+    "status": "completed_unvalidated",
+    "case_schema": "heart-native-solid-face-complex-v1",
+    "solid_face_complex": true,
+    "boundary_edge_statistics": {
+      "boundary_edges": 63554,
+      "boundary_vertex_manifoldness_certified": false,
+      "edges_without_two_boundary_faces": 4,
+      "maximum_boundary_faces_per_edge": 4
+    },
+    "vertices": 36214,
+    "tetrahedra": 153052,
+    "boundary_faces": 42372,
+    "runner_sha256": "51b503efa00e6d5f659a4a113b547b77d2f9694893521fbad9df048fbf318bfe",
+    "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+    "case_sha256": "b263db04f99713319b59d39df8c99f580a00512d5adb0af5c11e46b488fc030d",
+    "source_mesh_sha256": "835358814dd5391cac8890427e6f2454f69a281052b73eadc4dcfffd01d8f5c9",
+    "solver_log_sha256": "1b151e1643ba78ef5333ca5ad24adac6d22bea6e2afd32ea6a14608d495b107a",
+    "elapsed_seconds": 10.440481251,
+    "limits": {
+      "address_space_bytes": 8589934592,
+      "cpu_seconds": 90,
+      "file_bytes": 134217728,
+      "wall_seconds": 120
+    },
+    "results": [
+      {
+        "bytes": 4345726,
+        "file": "native/1-procs/result_001.vtu",
+        "maximum_displacement_m": 1.7079744802109395e-06,
+        "sha256": "f7883364a3672d5e5580ecb130efb8204f42991bed9e935ebabae065203b3bdb"
+      },
+      {
+        "bytes": 4345638,
+        "file": "native/1-procs/result_002.vtu",
+        "maximum_displacement_m": 1.7079744802109063e-06,
+        "sha256": "d055148c6605da5fde614bed9dede72c567ce460b7fc2d9cab9356fa7e38c9cf"
+      }
+    ]
+  },
+  "native_source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "whole_command_observed_seconds": 14.648209766019136,
+  "independent_balance": {
+    "receipt": "cemrg-la-control-balance.json",
+    "sha256": "9850d3568e437ad840a976846fb4f1a88306af922fad99188122229212340905",
+    "passed": true,
+    "protocol_file_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839",
+    "protocol_unchanged": true
+  },
+  "original_controls": {
+    "receipt": "cemrg-original-solid-controls.json",
+    "sha256": "9db32ecf255f31e893123ebbd36a29327575cf67e6eaa9a6f87287fd493e7b09",
+    "five_analytical_controls_pass": true
+  },
+  "default_schema_counterfactual": {
+    "same_runner_rejects_before_creating_output": true,
+    "same_geometry_material_supports_and_load": true,
+    "log_sha256": "591fe5d571b59bc948fe32ababbc64a1203d05385b8c8cde855475860ae84706"
+  },
+  "prior_attempt_retained": {
+    "default_case_sha256": "08d63e7c552220cd31c1919fa36a30ce5516f9015624459d7f1835cbd0f48a1b",
+    "native_launched": false,
+    "reason": "default manifold admission rejects four boundary edges with four exterior faces",
+    "log_sha256": "591fe5d571b59bc948fe32ababbc64a1203d05385b8c8cde855475860ae84706"
+  },
+  "verification": {
+    "geometry_and_io_tests_passed": 169,
+    "focused_solid_unit_tests_passed": 7,
+    "python_recipe_controls_passed": 4,
+    "native_original_controls_passed": 5,
+    "native_report_data_and_interaction_checks_pass": true,
+    "browser_rendering_verified": false,
+    "release_runner_built": true,
+    "rust_1_88_check_pass": true,
+    "format_check_pass": true,
+    "unqualified_strict_clippy_pass": false,
+    "scoped_clippy_pass": true,
+    "scoped_clippy_legacy_allowances": [
+      "clippy::collapsible_if",
+      "clippy::collapsible_else_if",
+      "clippy::needless_range_loop",
+      "clippy::manual_is_multiple_of"
+    ],
+    "clippy_limits": "Broad strict checks expose pre-existing lints; Rust 1.88 Clippy also rejects existing newer lint names. Scoped current-toolchain check uses --no-deps and only the four listed legacy allowances. Existing future-compatibility notices in nom and quick-xml remain."
+  },
+  "source_sha256": {
+    "crates/hemo-geom/src/volume.rs": "a7c5554d326075d22eded8c714762a765510205d2b0e7c78d6c54985804a16ed",
+    "crates/hemo-geom/tests/volume.rs": "c1cbd533c47cdd21052450b69ebd8d42109abac961acdf6b24174f004a77a0b6",
+    "crates/hemo-io/src/vtu.rs": "67229a62bc83adb527aed37fd3739c166e30f004c3d1e147ed54183bd07ec97f",
+    "crates/hemo-io/tests/vtu.rs": "2ce0c1c23e172f1c23cf3318346a3e10e3cdc8db078a497c62d9510608b51287",
+    "crates/hemo-sim/src/svmp_solid.rs": "b210e9fe52cd54a30b034988eb44102bba735499fe729b61ab3c7fe4d6452a0a",
+    "crates/hemo-sim/src/solid.html": "56f0a048f100f9e84bd81b24b225a58a8038a7618ded2a9c4ce992ba10e484cc",
+    "scripts/prepare_cemrg_la_control.py": "285a46832eacbdc6409c3a92c45a575ea927c154cc97ef113e1a79578e88eccc",
+    "scripts/test_cemrg_la_control.py": "fd3fcfaa48ab291e48f6f58b771b4cd84e6f9e1e9b8598d50d89769a73edc36c",
+    "scripts/test_native_solid_report.js": "7e2f64e1dbf13f20a3cf54e17d0fafa28a49879d50530641f1233949fe4e9059"
+  },
+  "remaining": [
+    "same-subject supported exam and reviewed model through browser/network workflow",
+    "published nonlinear four-chamber constitutive/boundary/reference mapping and execution",
+    "patient-specific calibration, uncertainty and independent intended-use validation",
+    "GPU numerical execution and CPU/GPU comparison"
+  ],
+  "clinical_validation": false,
+  "gpu_numerical_execution_verified": false,
+  "published_whole_heart_benchmark_reproduced": false,
+  "goal_complete": false,
+  "verification_log_sha256": {
+    "cemrg-solid-geometry-io-tests.log": "3681b8261d37697b1949ee139c67cb1a33296cda80b3e3d6df82699f3bc9cfb8",
+    "cemrg-native-solid-tests-final.log": "747ff84c322e61e8d9e1de587e9012e0919cbf6829ed0cccc5e259957768fdb9",
+    "cemrg-la-control-python-tests.log": "3578f6039bfd04896362bcae57cb7bbec53036da3aa6746f500dd9a4ee5d0aec",
+    "cemrg-native-solid-release-build.log": "3fd2ba0c906de4022be3bda9ded88088787df55177043f859204485570545350",
+    "cemrg-la-control-report-check-v2.log": "b76ba8b2e5a61b7ca037939511f1e80ba3a1aca99a69e9cadf3bbf9a9e530f24",
+    "cemrg-original-controls-report-check.log": "d4007721cf1ab5d4d2c6f9c0fd0fb52caa9bd06ccf672e6b432ff46c967b99e0",
+    "cemrg-solid-msrv-1.88.log": "5b377d4efbf113531b1302f7304bde99c0792690bf25bd124f7ce66ff0a1b7a8",
+    "cemrg-solid-format-check.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cemrg-solid-clippy.log": "b133b4bb2fdaf1de680688a106fcdbd8d67a4ba0d49229b46e7a112a29fc9795",
+    "cemrg-solid-clippy-1.88.log": "fa1396c0a28443642ce0c6b2cbdf28f0fd5a2afbcaa3ffb309ae742db18deebf",
+    "cemrg-solid-clippy-1.88-final.log": "5569056f9ef67e0aab9c6ca16ef6862bfc0e894bea4f85a57e84b7a05d42df98",
+    "cemrg-solid-clippy-legacy-allowances.log": "8e2268127f605b423a4493c8385bb071cd1cec157336dc8c8674509ce356fd23",
+    "cemrg-solid-clippy-scoped.log": "e86a94fdcaa2b76b530752b3c42045aa7c7d0a0ac37ea2dd2a8ac31874eebb4d"
+  }
+}

@@ -35,6 +35,27 @@ fn read(s: &str) -> hemo_core::Result<TetrahedralSource> {
 }
 
 #[test]
+fn solid_face_complex_requires_explicit_entrypoint_and_keeps_source_identity() {
+    let data = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><Piece NumberOfPoints="6" NumberOfCells="2"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 0 1 0 0 0 1 0 -1 0 0 0 -1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 0 1 4 5</DataArray><DataArray type="Int32" Name="offsets">4 8</DataArray><DataArray type="UInt8" Name="types">10 10</DataArray></Cells></Piece></UnstructuredGrid></VTKFile>"#;
+    let decode = || read_tetrahedral(data.as_bytes(), &[], VtuLimits::default(), || false).unwrap();
+    assert!(
+        decode()
+            .into_si(1., VolumeLimits::default(), || false)
+            .is_err()
+    );
+    let volume = decode()
+        .into_si_solid_face_complex(0.01, VolumeLimits::default(), || false)
+        .unwrap();
+    assert_eq!(volume.mesh.cells(), &[[0, 1, 2, 3], [0, 1, 4, 5]]);
+    assert_eq!(volume.mesh.vertices_m()[4].y, -0.01);
+    assert!(
+        decode()
+            .into_si_solid_face_complex(f64::NAN, VolumeLimits::default(), || false)
+            .is_err()
+    );
+}
+
+#[test]
 fn h8_is_a_separate_decoder_with_checked_topology_and_source_time() {
     let data = r#"<VTKFile type="UnstructuredGrid"><UnstructuredGrid><FieldData><DataArray type="Float64" Name="TimeValue" NumberOfTuples="1">20</DataArray></FieldData><Piece NumberOfPoints="8" NumberOfCells="1"><Points><DataArray type="Float64" NumberOfComponents="3">0 0 0 1 0 0 1 1 0 0 1 0 0 0 1 1 0 1 1 1 1 0 1 1</DataArray></Points><Cells><DataArray type="Int32" Name="connectivity">0 1 2 3 4 5 6 7</DataArray><DataArray type="Int32" Name="offsets">8</DataArray><DataArray type="UInt8" Name="types">12</DataArray></Cells></Piece></UnstructuredGrid></VTKFile>"#;
     let decode = |s: &str| read_hexahedral(s.as_bytes(), &[], VtuLimits::default(), || false);

@@ -95,10 +95,32 @@ impl TetrahedralSource {
     /// its provenance or convert field values. Full geometric/topological mesh
     /// admission occurs here, preserving point and cell order.
     pub fn into_si(
+        self,
+        metres_per_source_unit: f64,
+        limits: VolumeLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<ImportedVolume> {
+        self.into_si_impl(metres_per_source_unit, limits, cancelled, true)
+    }
+
+    /// Explicit solid-only face-complex admission. Unlike `into_si`, this does
+    /// not require a manifold boundary. The caller must check mechanical
+    /// constraints per face-connected body; this is not fluid/anatomy admission.
+    pub fn into_si_solid_face_complex(
+        self,
+        metres_per_source_unit: f64,
+        limits: VolumeLimits,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<ImportedVolume> {
+        self.into_si_impl(metres_per_source_unit, limits, cancelled, false)
+    }
+
+    fn into_si_impl(
         mut self,
         metres_per_source_unit: f64,
         limits: VolumeLimits,
         cancelled: impl Fn() -> bool,
+        require_manifold: bool,
     ) -> Result<ImportedVolume> {
         if !metres_per_source_unit.is_finite() || metres_per_source_unit <= 0.0 {
             return Err(Error::InvalidInput(
@@ -119,8 +141,12 @@ impl TetrahedralSource {
                 )
             })
             .collect();
-        let mesh =
-            TetrahedralMesh::new(vertices, std::mem::take(&mut self.cells), limits, cancelled)?;
+        let cells = std::mem::take(&mut self.cells);
+        let mesh = if require_manifold {
+            TetrahedralMesh::new(vertices, cells, limits, cancelled)?
+        } else {
+            TetrahedralMesh::new_solid_face_complex(vertices, cells, limits, cancelled)?
+        };
         Ok(ImportedVolume {
             mesh,
             arrays: std::mem::take(&mut self.arrays),

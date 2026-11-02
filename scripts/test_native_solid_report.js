@@ -12,10 +12,12 @@ for(const name of names){
  assert.deepEqual(embedded,retained);
  const listeners={},elements={};let lines=0;
  const ctx={scale(){},clearRect(){},beginPath(){},stroke(){},fillText(){},moveTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));},lineTo(x,y){assert.ok(Number.isFinite(x)&&Number.isFinite(y));lines++;}};
- for(const id of ['data','view','stats','material','identity','scale','scaleValue','fit','reset']) elements[id]={textContent:id==='data'?scripts[0]:'',value:1,addEventListener(k,f){listeners[id+':'+k]=f;}};
+ for(const id of ['data','view','stats','material','identity','scale','scaleValue','fit','reset','topology']) elements[id]={textContent:id==='data'?scripts[0]:'',hidden:id==='topology',value:1,addEventListener(k,f){listeners[id+':'+k]=f;}};
  Object.assign(elements.view,{clientWidth:900,clientHeight:520,getContext(){return ctx;},setPointerCapture(){}});
  vm.runInNewContext(scripts[1],{document:{getElementById(id){assert.ok(elements[id]);return elements[id];}},window:{addEventListener(){}},devicePixelRatio:1,Math,Number,JSON},{timeout:10000});
  assert.ok(lines>0);elements.fit.onclick();assert.match(elements.scaleValue.textContent,/×$/);
+ if(embedded.solid_face_complex){assert.equal(elements.topology.hidden,false);assert.match(elements.topology.textContent,/Local stress near boundary singularities is unvalidated/);assert.ok(elements.topology.textContent.includes(String(embedded.boundary_edge_statistics.edges_without_two_boundary_faces)));}
+ else assert.equal(elements.topology.hidden,true);
  elements.scale.value=0;listeners['scale:input']();assert.equal(elements.scaleValue.textContent,'0.00×');
  elements.view.onpointerdown({pointerId:1,clientX:10,clientY:20});elements.view.onpointermove({clientX:25,clientY:30});elements.view.onpointerup();
  let prevented=false;listeners['view:wheel']({deltaY:20,preventDefault(){prevented=true;}});assert.ok(prevented);
