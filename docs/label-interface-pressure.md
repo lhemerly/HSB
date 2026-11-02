@@ -107,3 +107,12 @@ Use new private output destinations. The additional public API tests are
 `native_public_human_cine_interface_pressure_api`, using the human-case test
 environment variables and the paired-label mask/interface setup. They pin
 dataset-specific hashes and remain ignored unless those inputs are supplied.
+
+
+Large interface areas now use compensated Float64 summation for each group,
+unclassified facets and the total. This avoids accumulation drift in summaries
+with hundreds of thousands of facets. It does not change vertices, triangles,
+classification rules or pressure selection. In the
+[corrected CT API control](evidence/automatic-ct-native-api.json), the independent
+exact-interface audit and its original `1e-12` relative area gate pass. Older
+reports retain their original values and failed diagnostics.

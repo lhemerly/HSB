@@ -7,6 +7,8 @@ mod contract;
 mod meshing;
 #[path = "exams/reconstruction.rs"]
 mod reconstruction;
+#[path = "exams/reconstruction_simulation.rs"]
+mod reconstruction_simulation;
 #[path = "exams/solid.rs"]
 mod solid;
 #[path = "exams/workbench.rs"]

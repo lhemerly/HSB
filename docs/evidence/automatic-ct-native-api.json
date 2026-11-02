@@ -1,0 +1,189 @@
+{
+  "schema": "heart-automatic-ct-native-api-evidence-v1",
+  "scope": "Retained public CT upload and pretrained immutable correction through fresh myocardium selection, owned meshing, model preparation, native static solve and restart downloads; numerical research control only",
+  "source": {
+    "name": "Slicer CTACardio public testing dataset",
+    "reference": "https://github.com/Slicer/SlicerTestingData",
+    "derived_dicom_instances": 321,
+    "reconstruction_source": "Previously verified API upload and pretrained CT worker; inference is not rerun in this continuation control.",
+    "prediction_labels_sha256": "2032ec815aaa9d481e09a7645011803416768e6e20ac2a79d0ed3a041656c76b",
+    "immutable_correction_used": true,
+    "source_reconstruction_records_unchanged": true,
+    "selected_corrected_labels_sha256": "2ed5bb76948857b16903a14a2699d21dd2743aa5a079d1344c22075e0a58fb92"
+  },
+  "anatomy": {
+    "selected_label": 44,
+    "structure": "CT heart myocardium",
+    "review": "caller-attested test-owned research control",
+    "independent_anatomical_review": false,
+    "surface_sha256": "876f629625904e21d99277390e6da36df9664735e70a0f50d91fe030ea618600",
+    "area_summation": "compensated Float64",
+    "pressure_interface_triangles": 100223,
+    "pressure_interface_area_m2": 0.014127262620456856
+  },
+  "mesh": {
+    "boundary_faces": 259132,
+    "tetrahedra": 763223,
+    "vertices": 189596,
+    "volume_m3": 0.00010982912542457431
+  },
+  "model": {
+    "status": "ready",
+    "source_mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "case_sha256": "ae14ed4871367ad719ec86d31d25eab2dfbf47d3649b6b9ae503102933959680",
+    "setup_file": "examples/native-solid/ct-myocardium-unit-load-setup.json",
+    "setup_sha256": "d482b57bff3073dc71893c4f67c2bfc49d995b7577af28c7e9fa8d5bb3af012d",
+    "young_modulus_pa": 100000.0,
+    "poisson_ratio": 0.3,
+    "internal_pressure_pa": 1,
+    "pressure_adjacent_label": 46,
+    "pressure_facets": 100223,
+    "other_clamped_facets": 158909,
+    "assumptions": "Arbitrary isotropic linear elasticity and artificial complete clamping of non-LV surfaces; static massless unit-load control."
+  },
+  "native_api_run": {
+    "status": "completed_unvalidated",
+    "physical_validation_status_in_api": "not_evaluated",
+    "linear_backend": "petsc-gamg",
+    "resource_profile": "anatomy",
+    "elapsed_seconds": 50.200490165,
+    "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+    "runner_sha256": "4ececf09fdf1dd4b15738409a0470832439181f7349b956bff2a2919c11b5849",
+    "source_mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "case_sha256": "ae14ed4871367ad719ec86d31d25eab2dfbf47d3649b6b9ae503102933959680",
+    "coordinate_correspondence": "exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)",
+    "two_frames_are_static_pseudo_steps": true
+  },
+  "restart_downloads": {
+    "artifacts_verified": 67,
+    "total_bytes": 481378354,
+    "all_sizes_and_sha256_verified": true,
+    "foreign_owner_not_found": true,
+    "cache_control_no_store": true,
+    "content_type_options_nosniff": true,
+    "execution_runtime_not_configured_after_restart": true
+  },
+  "independent_pressure_interface_audit": {
+    "schema": "heart-label-interface-pressure-binding-audit-v1",
+    "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+    "passed": true,
+    "adjacent_label": 46,
+    "positive_pressure_pa": 1.0,
+    "native_outward_traction_pa": -1.0,
+    "exact_pressure_facets": 100223,
+    "source_interface_area_m2": 0.014127262620456858,
+    "unclassified_facets_pressure_loaded": 0,
+    "report_sha256": "45c3414d3f67fede1dfb37818a27330e924e4f1f7e3dd5a3bb3394269586e4fc",
+    "surface_sha256": "876f629625904e21d99277390e6da36df9664735e70a0f50d91fe030ea618600",
+    "mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "case_sha256": "ae14ed4871367ad719ec86d31d25eab2dfbf47d3649b6b9ae503102933959680",
+    "clinical_validation": false
+  },
+  "independent_balance_audit": {
+    "schema": "heart-anatomy-linear-solid-audit-v1",
+    "scope": "independent discrete linear-elastic force/energy and strain sanity checks; no anatomical, spatial-convergence or medical validation",
+    "passed": true,
+    "vertices": 189596,
+    "tetrahedra": 763223,
+    "boundary_faces": 259132,
+    "execution_sha256": "2ad1782559e8939bdf9cd1da396fba220be601016c81f03170e9a2858385115c",
+    "protocol_canonical_json_sha256": "70f028a0c201a31213d658309bcf0f00e0945fe8bb3a3755c335006ab2340cf9",
+    "auditor_sha256": "dca00935983ae239f0a3cc127b04199110460027c15d49f77c6528eeef751e13",
+    "results": [
+      {
+        "step": 1,
+        "values": {
+          "strain_energy_j": 2.927902586766914e-10,
+          "external_work_j": 5.855805173533744e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 4.921429777293645e-18,
+          "reaction_force_error_n": 1.2998399419607616e-16,
+          "energy_work_error_j": 8.375203702099405e-24,
+          "energy_work_scale_j": 5.855805173533828e-10,
+          "maximum_constraint_error_m": 1.216541671363165e-19,
+          "maximum_strain_frobenius": 5.310332701221043e-05,
+          "minimum_deformed_relative_jacobian": 0.9999605274307909,
+          "maximum_displacement_m": 9.81501240933431e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "values": {
+          "strain_energy_j": 2.927902586766905e-10,
+          "external_work_j": 5.855805173533706e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 5.592107285645631e-18,
+          "reaction_force_error_n": 1.2559751000698947e-16,
+          "energy_work_error_j": 1.0443155233481974e-23,
+          "energy_work_scale_j": 5.85580517353381e-10,
+          "maximum_constraint_error_m": 2.504673381393269e-19,
+          "maximum_strain_frobenius": 5.3103327012147067e-05,
+          "minimum_deformed_relative_jacobian": 0.9999605274307909,
+          "maximum_displacement_m": 9.815012409334047e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      }
+    ],
+    "pseudo_step_difference_l2_m": 2.7444241522650572e-18,
+    "pseudo_step_limit_l2_m": 1.6361895235728988e-11,
+    "protocol_file_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839"
+  },
+  "area_summary_regression": {
+    "historical_declared_area_m2": 0.014127262620435871,
+    "historical_relative_error": 1.4855450186088425e-12,
+    "current_declared_area_m2": 0.014127262620456856,
+    "independent_area_m2": 0.014127262620456858,
+    "current_relative_error": 1.227926118868107e-16,
+    "relative_gate_unchanged": 1e-12,
+    "old_diagnostic_retained": true,
+    "surface_geometry_and_classification_rules_unchanged": true,
+    "identical_corrected_surface_bytes": true,
+    "identical_interface_triangle_ranges": true,
+    "previous_corrected_report_sha256": "3e925f0d6d39ae98d86ec8a9cffb950f2fb52e97d9aae3b0128b1d77c01d4d08",
+    "current_corrected_report_sha256": "45c3414d3f67fede1dfb37818a27330e924e4f1f7e3dd5a3bb3394269586e4fc"
+  },
+  "verification": {
+    "viewer_tests_passed": 7,
+    "api_default_tests_passed": 27,
+    "api_exam_tests_explicitly_ignored": 21,
+    "store_tests_passed": 11,
+    "store_tests_explicitly_ignored": 1,
+    "actual_public_ct_native_api_control_passed": true,
+    "actual_public_ct_control_elapsed_seconds": 263.76,
+    "elapsed_time_is_not_a_benchmark": true,
+    "rust_1_88_scoped_check_passed": true,
+    "scoped_clippy_passed": true,
+    "clippy_preexisting_lint_allow": "clippy::collapsible_if",
+    "format_check_passed": true
+  },
+  "limitations": [
+    "Single corrected CT case with model-derived labels and caller research attestation.",
+    "No spatial convergence study or independent anatomical validation.",
+    "Artificial 1 Pa loading and supports; no physiological heart contraction or patient-specific predictive claim.",
+    "The API retains native completion as completed_unvalidated; independent numerical audits are separate evidence.",
+    "No network listener/browser acceptance observed in this router/library control.",
+    "No GPU execution observed.",
+    "The v23 archive predates automatic reconstruction and this control; it was not rebuilt."
+  ],
+  "clinical_validation": false,
+  "http_router_library_observed": true,
+  "network_listener_observed": false,
+  "gpu_execution_observed": false
+}

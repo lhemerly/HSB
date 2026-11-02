@@ -208,3 +208,14 @@ original-prediction CLI unit-load solve passes independent force/energy checks.
 The corrected API model and original CLI model are distinct controls. The
 source-area summary audit remains failed at its recorded strict tolerance;
 physiological validation and GPU execution remain open.
+
+
+The newer [automatic corrected CT API control](automatic-ct-simulation-api.md)
+uses a fresh assessment with compensated interface-area summaries, generates its
+mesh, prepares the model and executes the same model through owned native run
+routes. All 67 source/anatomy/mesh/model/run artifact sizes and hashes pass after
+restart. Exact source-interface binding and the unchanged independent balance
+protocol pass. The API still reports `completed_unvalidated`; these numerical
+controls do not establish physiological behavior, spatial convergence, anatomical
+accuracy or clinical reliability. Earlier failed area-summary diagnostics remain
+immutable historical evidence.

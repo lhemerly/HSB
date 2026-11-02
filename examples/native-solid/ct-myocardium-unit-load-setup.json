@@ -1,0 +1,39 @@
+{
+  "schema": "heart-anatomy-solid-setup-v1",
+  "coordinate_units": "m",
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "acknowledge_research_only": true,
+  "assumptions": [
+    "Automatic CT myocardium geometry; no independent anatomical validation.",
+    "Arbitrary isotropic linear elastic E=100000 Pa and nu=0.3 for a numerical pipeline control.",
+    "Unit internal pressure 1 Pa on supplied label-46 interfaces only.",
+    "Every other surface is clamped; this is an artificial computational support, not physiological fixation.",
+    "Static massless research control; no patient-specific predictive or clinical claim."
+  ],
+  "boundaries": [
+    {
+      "selection": {
+        "type": "surface_interface",
+        "adjacent_label": 46
+      },
+      "condition": {
+        "type": "normal_traction",
+        "outward_pa": -1
+      }
+    },
+    {
+      "selection": {
+        "type": "remaining"
+      },
+      "condition": {
+        "type": "zero_displacement",
+        "directions": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ]
+}

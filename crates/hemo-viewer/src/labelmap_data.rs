@@ -435,21 +435,36 @@ pub fn import_volume(
     report["input"]["max_slice_origin_fit_error_m"] = json!(volume.max_slice_origin_fit_error_m());
     report["geometry_size_caps"] = json!({"crop_voxels":null,"cells":null,"vertices":null,"triangles":null,"surface_export_bytes":null});
     if let Some(labels) = interface_labels {
-        let mut groups = std::collections::BTreeMap::<i64, (Vec<usize>, f64)>::new();
+        // Large image-derived surfaces can contain hundreds of thousands of
+        // facets. Preserve small contributions in their area summaries.
+        #[derive(Default)]
+        struct AreaSum {
+            value: f64,
+            correction: f64,
+        }
+        impl AreaSum {
+            fn add(&mut self, area: f64) {
+                let y = area - self.correction;
+                let sum = self.value + y;
+                self.correction = (sum - self.value) - y;
+                self.value = sum;
+            }
+        }
+        let mut groups = std::collections::BTreeMap::<i64, (Vec<usize>, AreaSum)>::new();
         let mut ambiguous = Vec::new();
-        let mut ambiguous_area = 0.;
-        let mut total_area = 0.;
+        let mut ambiguous_area = AreaSum::default();
+        let mut total_area = AreaSum::default();
         for (index, (face, adjacent)) in surface.mesh().triangles().iter().zip(labels).enumerate() {
             let [a, b, c] = face.map(|i| surface.mesh().vertices()[i as usize]);
             let area = (b - a).cross(&(c - a)).norm() / 2.;
-            total_area += area;
+            total_area.add(area);
             if let Some(region) = adjacent {
                 let group = groups.entry(region).or_default();
                 group.0.push(index);
-                group.1 += area;
+                group.1.add(area);
             } else {
                 ambiguous.push(index);
-                ambiguous_area += area;
+                ambiguous_area.add(area);
             }
         }
         let ranges = |indices: &[usize]| {
@@ -465,7 +480,7 @@ pub fn import_volume(
             }
             ranges
         };
-        report["surface_interfaces"] = json!({"schema":"heart-labelmap-surface-interfaces-v1","selected_label":label,"triangle_order":"surface.vtp Polys order; triangles only","triangle_range_format":"zero-based half-open [start,end)","rule":"all exterior samples of generating marching tetrahedron must have the same original numeric label; mixed labels and artificial padding are unclassified","groups":groups.into_iter().map(|(region,(indices,area))|json!({"adjacent_label":region,"triangles":indices.len(),"triangle_ranges":ranges(&indices),"area_m2":area})).collect::<Vec<_>>(),"unclassified_triangles":ambiguous.len(),"unclassified_triangle_ranges":ranges(&ambiguous),"unclassified_area_m2":ambiguous_area,"total_area_m2":total_area,"anatomical_labels_inferred":false});
+        report["surface_interfaces"] = json!({"schema":"heart-labelmap-surface-interfaces-v1","selected_label":label,"triangle_order":"surface.vtp Polys order; triangles only","triangle_range_format":"zero-based half-open [start,end)","rule":"all exterior samples of generating marching tetrahedron must have the same original numeric label; mixed labels and artificial padding are unclassified","area_summation":"compensated Float64","groups":groups.into_iter().map(|(region,(indices,area))|json!({"adjacent_label":region,"triangles":indices.len(),"triangle_ranges":ranges(&indices),"area_m2":area.value})).collect::<Vec<_>>(),"unclassified_triangles":ambiguous.len(),"unclassified_triangle_ranges":ranges(&ambiguous),"unclassified_area_m2":ambiguous_area.value,"total_area_m2":total_area.value,"anatomical_labels_inferred":false});
     }
 
     let preview_html = super::render_pixels(

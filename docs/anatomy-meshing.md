@@ -153,5 +153,9 @@ This artificial support/load control does not establish physiological behavior.
 The separate exact-interface auditor reaches its source-area summary check after
 matching pressure face coordinates and sign, then fails: independent area differs
 from the recorded summary by `1.49e-12` relative against a `1e-12` relative gate.
-The failed diagnostic and original summary are retained. No full interface-audit
-pass, anatomical validation, convergence study or GPU execution is claimed.
+That historical failed diagnostic and original summary are retained. The
+[current corrected-CT API control](automatic-ct-simulation-api.md) regenerates the
+assessment with compensated Float64 area sums and passes the unchanged exact
+interface audit. It also runs the same owned model through native execution and
+independent force/energy checks. Anatomical validation, spatial convergence and
+GPU execution remain open.
