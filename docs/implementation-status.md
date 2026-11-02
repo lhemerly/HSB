@@ -1,6 +1,6 @@
 # Specification coverage and acceptance tracker
 
-The November 1 [delivery assessment](delivery-plan.md) separates current runnable
+The November 2 [delivery assessment](delivery-plan.md) separates current runnable
 features from the full specification. The [circulation workbench](circulation-workbench.md)
 collects existing native 0D/1D runs and reports into one synthetic experiment set;
 it does not add cross-model coupling or medical validation. The detailed research
@@ -18,6 +18,18 @@ Five affine controls pass independent displacement, reconstructed stress, energy
 and force gates. This does not accept general spatial convergence, native full-stress
 recovery, dynamics, nonlinear cardiac tissue or anatomical/medical use; browser
 visual review also remains open.
+
+The subsequent [image-derived passive finite-strain extension](native-passive-solid.md)
+adds explicit neo-Hookean/ST91 material and follower-pressure loading to the same
+Rust preparation/API/native path. Twelve homogeneous hydrostatic/uniaxial controls
+pass analytical displacement and independent nonlinear equilibrium checks. The
+corrected CT myocardium completes a 763,223-tetrahedron solve and 67 downloads
+after restart, with independently checked pressure binding, force balance and
+positive deformed elements. This accepts a static numerical control under arbitrary
+isotropic material and artificial supports, with the imaged geometry asserted
+stress-free. Patient prestress, fibers, physiological calibration, anatomical
+spatial convergence, dynamics and medical validation remain open. The v24 archive
+predates this source extension.
 
 The native [pressure-cylinder generator and refinement](native-solid-cylinder.md)
 adds one non-affine static case: original n=2/4/8 stress acceptance fails, while

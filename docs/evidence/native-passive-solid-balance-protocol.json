@@ -1,0 +1,17 @@
+{
+  "schema": "heart-native-passive-solid-audit-protocol-v1",
+  "scope": "Independent static finite-strain neo-Hookean/ST91 force balance, constraints, positive deformation and repeatability; no physiological, spatial-convergence or medical validation",
+  "gates": {
+    "free_residual_relative_l2": 0.00001,
+    "free_residual_absolute_n": 1e-10,
+    "reaction_force_relative_error": 0.00001,
+    "reaction_force_absolute_n": 1e-10,
+    "maximum_constraint_error_m": 1e-10,
+    "minimum_deformed_relative_jacobian": 0.0,
+    "pseudo_step_relative_l2_difference": 0.000001,
+    "pseudo_step_absolute_m": 1e-12,
+    "analytical_displacement_relative_error": 0.000001,
+    "analytical_displacement_absolute_m": 1e-10
+  },
+  "energy_scope": "Stored elastic energy is reported and checked for finiteness and nonnegativity to floating-point roundoff. The linear identity 2U=f.u is inapplicable to finite strain and is not used."
+}

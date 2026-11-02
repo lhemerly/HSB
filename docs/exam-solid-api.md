@@ -6,12 +6,21 @@ tetrahedral mesh to the existing Rust `prepare-anatomy-solid` and native
 source/review snapshots, failed trials and results stay in private exam storage.
 There is no Python interpreter in the runtime path.
 
-This delivers a bounded research mechanics workflow. The model is static
-isotropic small-strain linear elasticity with zero density and two pseudo-steps.
+This delivers a bounded research mechanics workflow. The default model is static
+isotropic small-strain linear elasticity. Current source also supports explicit
+[neo-Hookean/ST91 finite-strain mechanics](native-passive-solid.md) with follower
+pressure. Both use zero density and two static pseudo-steps.
 It does not model a beating heart, patient tissue calibration, electrical
 activation, blood flow or their coupling. `completed_unvalidated` means that the
 native runner and its output-integrity checks completed; physical validation is
 still `not_evaluated`, and clinical/GPU verification remain false.
+
+The nonlinear corrected-CT control completes on 763,223 tetrahedra with independent
+finite-strain force balance, positive deformed Jacobians and exact pressure-interface
+checks, plus 67 artifact downloads after restart. Its material, stress-free reference
+and supports are asserted numerical-control assumptions. Select
+`constitutive_model: "neo_hookean_st91"` and `follower_pressure` in the existing setup
+part; routes and run settings are unchanged. The v24 archive predates this extension.
 
 A [public human cine case](sunnybrook-human-anatomy.md) now completes this owned
 API workflow with a supplied expert-contour mask, exact mesh and explicit

@@ -12,6 +12,8 @@ struct Setup {
     coordinate_units: String,
     young_modulus_pa: f64,
     poisson_ratio: f64,
+    #[serde(default)]
+    constitutive_model: svmp_solid::ConstitutiveModel,
     acknowledge_research_only: bool,
     assumptions: Vec<String>,
     boundaries: Vec<Group>,
@@ -43,6 +45,7 @@ enum Selection {
 enum Condition {
     ZeroDisplacement { directions: [bool; 3] },
     NormalTraction { outward_pa: f64 },
+    FollowerPressure { pressure_pa: f64 },
 }
 fn face_key(mut v: [u32; 3]) -> [u32; 3] {
     v.sort_unstable();
@@ -268,17 +271,20 @@ fn prepare(
             Condition::NormalTraction { outward_pa } => {
                 json!({"type":"normal_traction","outward_pa":outward_pa,"faces":faces})
             }
+            Condition::FollowerPressure { pressure_pa } => {
+                json!({"type":"follower_pressure","pressure_pa":pressure_pa,"faces":faces})
+            }
         });
     }
-    let case = json!({"schema":"heart-native-solid-case-v1","mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":setup.young_modulus_pa,"poisson_ratio":setup.poisson_ratio,"boundaries":boundaries});
+    let case = json!({"schema":setup.constitutive_model.schema(),"mesh":"mesh.vtu","coordinate_units":"m","young_modulus_pa":setup.young_modulus_pa,"poisson_ratio":setup.poisson_ratio,"boundaries":boundaries});
     svmp_solid::admit_case_bytes(&serde_json::to_vec(&case)?, mesh)?;
-    let preparation = json!({"schema":"heart-anatomy-solid-preparation-v1","physics":"static isotropic small-strain linear elasticity; zero density; no physical elapsed time","status":"prepared_unvalidated","coordinate_units":"m","anatomy_report_sha256":digest(report_bytes),"surface_sha256":digest(surface_bytes),"mesh_sha256":digest(mesh_bytes),"setup_sha256":digest(setup_bytes),"anatomy_context":report,"assumptions_caller_asserted":setup.assumptions,"boundary_selections":selections,"mesh":{"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len()},"anatomy_mesh_link":linked.receipt,"clinical_validation":false});
+    let preparation = json!({"schema":"heart-anatomy-solid-preparation-v1","physics":setup.constitutive_model.physics(),"status":"prepared_unvalidated","coordinate_units":"m","anatomy_report_sha256":digest(report_bytes),"surface_sha256":digest(surface_bytes),"mesh_sha256":digest(mesh_bytes),"setup_sha256":digest(setup_bytes),"anatomy_context":report,"assumptions_caller_asserted":setup.assumptions,"boundary_selections":selections,"mesh":{"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len()},"anatomy_mesh_link":linked.receipt,"clinical_validation":false});
     Ok((case, preparation))
 }
 pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
     if args.len() == 1 && args[0] == "--help" {
         println!(
-            "Usage: hemo-sim prepare-anatomy-solid --anatomy-report anatomy.json --surface surface.vtp --mesh TETRAHEDRAL.vtu --setup SETUP.json --output NEW_DIRECTORY\nVerify exact anatomy boundary correspondence and prepare the existing native static-solid case. Explicit SI material, loads, selectors and research assumptions required. No automatic meshing or anatomical review; no clinical acceptance."
+            "Usage: hemo-sim prepare-anatomy-solid --anatomy-report anatomy.json --surface surface.vtp --mesh TETRAHEDRAL.vtu --setup SETUP.json --output NEW_DIRECTORY\nVerify exact anatomy boundary correspondence and prepare the existing native static-solid case. Explicit SI material, loads, selectors and research assumptions required. Optional constitutive_model=neo_hookean_st91 selects finite strain with explicit follower_pressure; omitted model preserves linear elasticity. No automatic meshing or anatomical review; no clinical acceptance."
         );
         return Ok(());
     }

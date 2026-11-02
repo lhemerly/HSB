@@ -44,6 +44,14 @@ size ceiling; callers must provide process/storage budgets.
 
 ## Explicit setup
 
+Current source supports optional `constitutive_model: "neo_hookean_st91"` with
+explicit `follower_pressure` loads, as described in
+[passive finite-strain mechanics](native-passive-solid.md). Omitting the model
+selects linear elasticity with the existing `normal_traction` semantics. The
+complete [CT passive setup](../examples/native-solid/ct-myocardium-passive-setup.json)
+uses artificial supports, an asserted stress-free reference and arbitrary isotropic
+properties. These choices require independent justification for patient prediction.
+
 The setup schema is `heart-anatomy-solid-setup-v1`. For example:
 
 ```json

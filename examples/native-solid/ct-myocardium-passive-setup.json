@@ -1,0 +1,26 @@
+{
+  "schema": "heart-anatomy-solid-setup-v1",
+  "coordinate_units": "m",
+  "constitutive_model": "neo_hookean_st91",
+  "young_modulus_pa": 100000,
+  "poisson_ratio": 0.3,
+  "acknowledge_research_only": true,
+  "assumptions": [
+    "Automatically reconstructed CT myocardium; independent anatomical validation remains open.",
+    "The imaged geometry is assumed stress-free for this numerical control; unloading or prestress is not estimated.",
+    "Arbitrary isotropic neo-Hookean/ST91 material, E=100000 Pa and nu=0.3; no fibers or tissue identification.",
+    "Internal follower pressure 1000 Pa acts on the supplied label-46 interface in its deformed configuration.",
+    "Every other surface is artificially clamped; these are not physiological supports.",
+    "Massless static pseudo-steps; no beating-heart, fluid-coupling or clinical prediction claim."
+  ],
+  "boundaries": [
+    {
+      "selection": { "type": "surface_interface", "adjacent_label": 46 },
+      "condition": { "type": "follower_pressure", "pressure_pa": 1000 }
+    },
+    {
+      "selection": { "type": "remaining" },
+      "condition": { "type": "zero_displacement", "directions": [true, true, true] }
+    }
+  ]
+}

@@ -1,0 +1,212 @@
+{
+  "schema": "heart-native-passive-analytical-acceptance-v1",
+  "passed": true,
+  "cases": [
+    {
+      "case": "hydrostatic-10000-n2",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        1.0407115030642013,
+        1.0407115030642013,
+        1.0407115030642013
+      ],
+      "maximum_component_error_m": 9.75072103865989e-15,
+      "component_limit_m": 5.071150306420134e-10,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "f0848b06b75c0a3373ecbff21655b247906e990f1bcbe26435e002eeac268f1b",
+      "execution_sha256": "24d7e194361be3841558b0ff6e54f4455307e9fa2f163fbaa3b9afa769678910"
+    },
+    {
+      "case": "uniaxial-10000-n2",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        1.1046063078965234,
+        0.9706883460857526,
+        0.9706883460857526
+      ],
+      "maximum_component_error_m": 8.093722712909993e-15,
+      "component_limit_m": 1.1460630789652338e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "64aedd1b5f5cc25e0064babf5e4849935cdc38ec3f8ae7b1d106fcd5bc44896d",
+      "execution_sha256": "903c24587978a6dc6af0022b78060d9b449737e89c5059d7ba9d3634c5f76046"
+    },
+    {
+      "case": "uniaxial--10000-n2",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        0.904797519564946,
+        1.030482745400548,
+        1.030482745400548
+      ],
+      "maximum_component_error_m": 9.001021222953126e-15,
+      "component_limit_m": 1.0520248043505398e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "bc550c3baafae9947a35a2a6a07cdadce44d7b6ed8c302a3b0461666ba7fea3d",
+      "execution_sha256": "cec8f413a3c4a7d29f32ecd5eda09cc919578e8ad74a0397700b948b9a0ecd4e"
+    },
+    {
+      "case": "uniaxial-50000-n2",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "stretches": [
+        1.6034567341742454,
+        0.8722006104647024,
+        0.8722006104647024
+      ],
+      "maximum_component_error_m": 1.195465570432253e-13,
+      "component_limit_m": 6.134567341742454e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "3744f9e07ba346d268df5bd6b7903ff7e5f882c9c0b06a66eb3600436e6daafd",
+      "execution_sha256": "de6af382128a2cf9895db9bbab308b95727c5fa1469a3925521a82714b5ac137"
+    },
+    {
+      "case": "hydrostatic-10000-n4",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.0407115030642013,
+        1.0407115030642013,
+        1.0407115030642013
+      ],
+      "maximum_component_error_m": 2.3176269633208736e-15,
+      "component_limit_m": 5.071150306420134e-10,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "6265c076de43d79bb3c14b435831be5d4d8af3632c6f77ee1c7a165ffc02bf4b",
+      "execution_sha256": "421189358f8922cfc18ca28b6423f3463394471dc508c7f9787cd722cfc692d7"
+    },
+    {
+      "case": "uniaxial-10000-n4",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.1046063078965234,
+        0.9706883460857526,
+        0.9706883460857526
+      ],
+      "maximum_component_error_m": 2.8682526172506552e-15,
+      "component_limit_m": 1.1460630789652338e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "6291e8b378977bb1a7cb01261f502f244fe1c11fce9e81cab9d72385f4b6a293",
+      "execution_sha256": "6a93754b95671fee9ebe8af9b9122566bf347e6b6508989bc64dbc0e4f2b551f"
+    },
+    {
+      "case": "uniaxial--10000-n4",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        0.904797519564946,
+        1.030482745400548,
+        1.030482745400548
+      ],
+      "maximum_component_error_m": 1.5420644880667788e-15,
+      "component_limit_m": 1.0520248043505398e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "f9cda95356a766cce1646353001daaf97ba03adcc26346e5efd2d66180d40a0c",
+      "execution_sha256": "f8c55a63a613d83e260c9ca53b30fa12581f2f93b2929765f0783d2e91ac91bd"
+    },
+    {
+      "case": "uniaxial-50000-n4",
+      "vertices": 125,
+      "tetrahedra": 384,
+      "stretches": [
+        1.6034567341742454,
+        0.8722006104647024,
+        0.8722006104647024
+      ],
+      "maximum_component_error_m": 1.8600173995047788e-14,
+      "component_limit_m": 6.134567341742454e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "a753864d5f07706d603b8fc8f52e92e6738ab912959c3e0b0d2f9492d7b8eede",
+      "execution_sha256": "0fbb8e1c395bb6d25a0b3c33d25fd1644e89614b38475222e7835e76ee760158"
+    },
+    {
+      "case": "hydrostatic-10000-n8",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        1.0407115030642013,
+        1.0407115030642013,
+        1.0407115030642013
+      ],
+      "maximum_component_error_m": 1.867961714886508e-15,
+      "component_limit_m": 5.071150306420134e-10,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "8252d41f0ca08baccb58c5a8d07c6d012dae31e3fcab20c305ffbfb48a6541a6",
+      "execution_sha256": "a46bc32a8914e75c03b866550b66c1d16798aa03b5d5736dfc0e01c809371127"
+    },
+    {
+      "case": "uniaxial-10000-n8",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        1.1046063078965234,
+        0.9706883460857526,
+        0.9706883460857526
+      ],
+      "maximum_component_error_m": 1.8694148869652628e-15,
+      "component_limit_m": 1.1460630789652338e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "fa976c06f6318d37d35129a064780a00c6855c0b0a08eda81a14af7d522765b6",
+      "execution_sha256": "2d35cec88ab6b35ad413a87c87c9c71bdd98a5e2af1afcc2b40f32cae4c01b9a"
+    },
+    {
+      "case": "uniaxial--10000-n8",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        0.904797519564946,
+        1.030482745400548,
+        1.030482745400548
+      ],
+      "maximum_component_error_m": 2.4214780570025506e-15,
+      "component_limit_m": 1.0520248043505398e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "0772e6fa0d5ea0f5daef6762c76e8533236e20ff1fcababd7c156cc4aeb5e163",
+      "execution_sha256": "3a0daf6d16226b50f4cefe6301cb0ae181901294cf26ec89d9ef7e62a2fb5ade"
+    },
+    {
+      "case": "uniaxial-50000-n8",
+      "vertices": 729,
+      "tetrahedra": 3072,
+      "stretches": [
+        1.6034567341742454,
+        0.8722006104647024,
+        0.8722006104647024
+      ],
+      "maximum_component_error_m": 5.727168396385886e-15,
+      "component_limit_m": 6.134567341742454e-09,
+      "independent_balance_passed": true,
+      "passed": true,
+      "case_sha256": "f99b34fe81266509bdbb604427bdea972a1317c012a1dfcc448590709f953968",
+      "execution_sha256": "07b01914985c6ace61ddfe847eb655d6f7258eccfb0b188dd67cdd659eec6746"
+    }
+  ],
+  "runner_sha256": "ecc0e3a877d89f8519f866b5aaf1a6e2e7a5ed1c6f8b69e7fbf47f0ac5096011",
+  "protocol_sha256": "ebcdab617534cec0fd4c2cbcadd8d1ce18af7e460e6d56a81c940fefe4368b83",
+  "scope": "Native nonlinear/follower-pressure analytical and independent equilibrium controls; no anatomical, spatial-convergence or medical validation.",
+  "largest_component_error_m": 1.195465570432253e-13,
+  "source_sha256": {
+    "crates/hemo-sim/src/svmp_solid.rs": "590d192b58c594db0dd97975bb4a392589058b1e0ff1e017132f178302b2434c",
+    "crates/hemo-sim/src/anatomy_solid.rs": "f83d3606f6adcecc76be809e1fba075bb496a67d921a9456cacda3a4547e067f",
+    "scripts/audit_native_passive_solid.py": "a40dd3f29a42c83b29f285ccfae76237e32355d7d5e277b97424907cae66bf30",
+    "scripts/audit_label_interface_case.py": "f59e811228f4e619eb63c98c3a0f21d7ce70349204a25be06184ae2d9704a934",
+    "scripts/run_native_passive_acceptance.py": "d69590f619649da1965dfe030b80a36b491a4a3d0735b5ba4215fccef4a507e8",
+    "scripts/test_native_passive_solid_audit.py": "a75469b9571d2c86823b58939e68216536a4d37f334d7de823904c7f499a51d6",
+    "examples/native-solid/ct-myocardium-passive-setup.json": "5160825748651feb4110b73300f59f5788446ce87372929304977e73f3b92a4f",
+    "docs/evidence/native-passive-solid-balance-protocol.json": "ebcdab617534cec0fd4c2cbcadd8d1ce18af7e460e6d56a81c940fefe4368b83"
+  }
+}

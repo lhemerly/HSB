@@ -6,6 +6,12 @@ explicit boundary faces, fixed directions and normal surface loads. Rust admits
 the model, writes native solver inputs, launches the trusted native solver and
 creates an offline result page. Python is not required at runtime.
 
+Current source also supports explicitly selected
+[neo-Hookean/ST91 finite-strain solids](native-passive-solid.md) with deformed-surface
+follower pressure. That extension has separate analytical and CT API controls;
+the linear examples and evidence below keep their original scope. The v24 archive
+predates the finite-strain extension.
+
 The separately selected `heart-native-solid-face-complex-v1` case schema also
 supports explicit local solid research on oriented face complexes with singular
 boundary edges/vertices. It preserves element and face checks, requires six
@@ -14,9 +20,9 @@ exception. Default manifold and exam/anatomy admission remain strict. The
 [CT-derived atrial control](cemrg-atrial-control.md) documents a successful native
 case, unchanged independent force/energy gates and its modeling limitations.
 
-This first native solid feature is useful for controlled elastic-load studies.
-It does not yet model finite-strain cardiac tissue, fibers, activation, inertia
-or fluid coupling. It is a research feature and has no medical-use acceptance.
+This native solid feature is useful for controlled elastic-load studies.
+It does not infer cardiac tissue properties or fibers, or provide activation,
+inertia or fluid coupling. It is a research feature and has no medical-use acceptance.
 
 ## Try the included analytical example
 

@@ -103,11 +103,16 @@ def audit(report_path, surface_path, mesh_path, case_path, adjacent_label, press
     key = lambda xyz: tuple(sorted(tuple(float(x) for x in p) for p in xyz))
     expected = {key(surface[faces[i]]) for i in expected_ids}
     unknown = {key(surface[faces[i]]) for i in unknown_ids}
-    actual = set()
+    actual, load_types = set(), set()
     for group in case['boundaries']:
-        if group['type'] != 'normal_traction':
+        if group['type'] not in ('normal_traction', 'follower_pressure'):
             continue
-        assert group['outward_pa'] == -pressure, 'wrong pressure sign or unexpected additional load'
+        load_types.add(group['type'])
+        if group['type'] == 'follower_pressure':
+            assert case['schema'] == 'heart-native-neo-hookean-solid-case-v1'
+            assert group['pressure_pa'] == pressure, 'wrong follower-pressure sign'
+        else:
+            assert group['outward_pa'] == -pressure, 'wrong pressure sign or unexpected additional load'
         for face in group['faces']:
             assert len(face) == 3 and all(isinstance(i, int) and 0 <= i < len(points) for i in face)
             k = key(points[face])
@@ -119,10 +124,14 @@ def audit(report_path, surface_path, mesh_path, case_path, adjacent_label, press
     area = float(np.linalg.norm(np.cross(xyz[:, 1] - xyz[:, 0], xyz[:, 2] - xyz[:, 0]), axis=1).sum() / 2)
     declared = next(g['area_m2'] for g in meta['groups'] if g['adjacent_label'] == adjacent_label)
     assert math.isclose(area, declared, rel_tol=1e-12, abs_tol=1e-16), 'source interface area mismatch'
+    assert len(load_types) == 1
+    load_type = next(iter(load_types))
+    load_metadata = ({'native_follower_pressure_pa': pressure} if load_type == 'follower_pressure'
+                     else {'native_outward_traction_pa': -pressure})
     return {'schema': 'heart-label-interface-pressure-binding-audit-v1',
             'scope': 'independent coordinate-set source-interface/pressure binding; not anatomy or medical validation',
             'passed': True, 'adjacent_label': adjacent_label, 'positive_pressure_pa': pressure,
-            'native_outward_traction_pa': -pressure, 'exact_pressure_facets': len(actual),
+            'load_type': load_type, **load_metadata, 'exact_pressure_facets': len(actual),
             'source_interface_area_m2': area, 'unclassified_facets_pressure_loaded': 0,
             'report_sha256': sha(report_raw), 'surface_sha256': sha(surface_raw),
             'mesh_sha256': sha(mesh_raw), 'case_sha256': sha(case_raw), 'clinical_validation': False}

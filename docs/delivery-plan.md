@@ -20,16 +20,21 @@ segmentation, owned meshing, explicit model setup and native static trials. The
 SC-N-03 public human cine control completes this API-library workflow and passes
 independent static balance checks, using supplied expert contours and arbitrary
 numerical-test material/support/load assumptions. Its success does not erase the
-earlier SC-N-02 failures. The verified v23 archive includes owned meshing; browser
-and network acceptance remain open.
+earlier SC-N-02 failures. The verified [v24 archive](linux-preview.md) includes the three reconstruction
+profiles and completes the corrected CT static linear control. Current source
+also adds [passive finite-strain mechanics](native-passive-solid.md), with twelve
+analytical controls and a fresh nonlinear CT API trial on 763,223 tetrahedra.
+Independent pressure/equilibrium checks and 67 restart downloads pass. The
+nonlinear extension postdates v24; browser and network acceptance remain open.
 
 The delivery priority is the [complete reconstruction API](exam-reconstruction-api.md).
 This repository supplies backend jobs and data contracts; visualization and label
 editing are a separate project. Prediction, corrected immutable revisions and
 pending-review anatomy selection are implemented. Verification covers the
-synthetic lifecycle and a published-model public CT control. Broader CT coverage,
-Broader independent anatomical accuracy and additional anatomical classes and solver-ready volume meshing of
-the new CT surfaces remain open. Patient physiology, full beating-heart
+synthetic lifecycle, published-model CT/cine MR/whole-heart MR controls and
+corrected CT myocardium meshing through native static execution. Broader scan and
+region coverage, independent anatomical accuracy, and reliable simulation meshes
+across datasets remain open. Patient physiology, full beating-heart
 interaction, GPU acceptance and intended-use medical validation remain
 requirements of the full project.
 
@@ -49,6 +54,8 @@ fails and OpenCL lists no GPU. See the [preflight and integration status](gpu-ex
 The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. The first PETSc CPU cycle was stopped after an iteration-cap mismatch produced linear warnings. The corrected 200-step CPU cycle now completes with all-step stopping/geometry checks and 1.68–2.15% probe errors; the original maximum-error gates still fail. Hardware execution remains unverified; no GPU simulation or speedup is claimed.
 
 ## Delivery order
+
+- [x] Extend the owned image-derived static API with explicit [neo-Hookean/ST91 mechanics](native-passive-solid.md) and follower pressure. Twelve analytical controls and corrected CT nonlinear equilibrium/interface/restart checks pass; patient calibration and anatomical mesh convergence remain open.
 
 - [x] Deliver [owned native static-solid API jobs](exam-solid-api.md), immutable anatomy/review snapshots, versioned retained trials, cancellation, restart handling and private report/JSON/VTU retrieval. Synthetic native execution and independent balance pass; the supplied human SC-N-03 control also completes, while earlier MRI failures/cancellation remain explicit.
 - [x] Implement the [exam-to-model-to-results workbench](workbench.md), owned study list, manual model forms, isolated 3D views and verified downloads; actual client-module/API/native and DOM checks pass.

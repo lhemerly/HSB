@@ -1,4 +1,4 @@
-//! Native static linear elasticity with explicit SI inputs and mesh-index faces.
+//! Native static linear/finite-strain elasticity with explicit SI inputs.
 //! Native process success and output decoding are not physical validation.
 use super::*;
 use hemo_geom::volume::{BoundaryFace, TetrahedralMesh, VolumeLimits};
@@ -7,6 +7,33 @@ use std::{collections::BTreeSet, ffi::OsString, fmt::Write as _};
 
 const MESH_BYTES: u64 = 100_000_000;
 const FACE_COMPLEX_SCHEMA: &str = "heart-native-solid-face-complex-v1";
+const NEO_HOOKEAN_SCHEMA: &str = "heart-native-neo-hookean-solid-case-v1";
+
+#[derive(Clone, Copy, Default, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum ConstitutiveModel {
+    #[default]
+    LinearElastic,
+    NeoHookeanSt91,
+}
+impl ConstitutiveModel {
+    pub fn schema(self) -> &'static str {
+        match self {
+            Self::LinearElastic => "heart-native-solid-case-v1",
+            Self::NeoHookeanSt91 => NEO_HOOKEAN_SCHEMA,
+        }
+    }
+    pub fn physics(self) -> &'static str {
+        match self {
+            Self::LinearElastic => {
+                "static isotropic small-strain linear elasticity; zero density; pseudo-time only"
+            }
+            Self::NeoHookeanSt91 => {
+                "static isotropic finite-strain split neo-Hookean with ST91 volumetric penalty; zero density; pseudo-time only; supplied geometry is the asserted stress-free reference"
+            }
+        }
+    }
+}
 const GAMG_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type gamg\n-pc_gamg_type agg\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 const ILU_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type ilu\n-pc_factor_levels 1\n-pc_factor_mat_ordering_type nd\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 
@@ -19,6 +46,15 @@ struct Case {
     young_modulus_pa: f64,
     poisson_ratio: f64,
     boundaries: Vec<Boundary>,
+}
+impl Case {
+    fn model(&self) -> ConstitutiveModel {
+        if self.schema == NEO_HOOKEAN_SCHEMA {
+            ConstitutiveModel::NeoHookeanSt91
+        } else {
+            ConstitutiveModel::LinearElastic
+        }
+    }
 }
 
 #[derive(serde::Deserialize)]
@@ -36,6 +72,9 @@ enum Condition {
     Fixed { directions: [bool; 3] },
     #[serde(rename = "normal_traction")]
     Traction { outward_pa: f64 },
+    /// Positive pressure acts inward on the current, deformed surface.
+    #[serde(rename = "follower_pressure")]
+    FollowerPressure { pressure_pa: f64 },
 }
 
 pub(super) fn limits() -> VolumeLimits {
@@ -85,7 +124,12 @@ pub(super) fn native_cell_order(mesh: &TetrahedralMesh) -> Vec<[u32; 4]> {
 }
 
 fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> {
-    if !["heart-native-solid-case-v1", FACE_COMPLEX_SCHEMA].contains(&case.schema.as_str())
+    if ![
+        "heart-native-solid-case-v1",
+        FACE_COMPLEX_SCHEMA,
+        NEO_HOOKEAN_SCHEMA,
+    ]
+    .contains(&case.schema.as_str())
         || case.coordinate_units != "m"
         || !case.young_modulus_pa.is_finite()
         || !(1.0..=1e12).contains(&case.young_modulus_pa)
@@ -140,8 +184,23 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
                 }
             }
             Condition::Traction { outward_pa } => {
+                if case.model() != ConstitutiveModel::LinearElastic {
+                    return Err(
+                        "finite-strain pressure must explicitly use follower_pressure".into(),
+                    );
+                }
                 if !outward_pa.is_finite() || outward_pa.abs() > 1e10 || outward_pa == 0.0 {
                     return Err("nonzero finite traction within 1e10 Pa required".into());
+                }
+                loaded = true;
+            }
+            Condition::FollowerPressure { pressure_pa } => {
+                if case.model() != ConstitutiveModel::NeoHookeanSt91
+                    || !pressure_pa.is_finite()
+                    || pressure_pa.abs() > 1e10
+                    || pressure_pa == 0.
+                {
+                    return Err("follower_pressure requires the neo-Hookean case and finite nonzero signed pressure within 1e10 Pa".into());
                 }
                 loaded = true;
             }
@@ -437,12 +496,17 @@ fn solver_xml(case: &Case) -> String {
         )
         .unwrap();
     }
-    write!(xml,"</Add_mesh><Add_equation type=\"linear_elasticity\"><Coupled>true</Coupled><Min_iterations>1</Min_iterations><Max_iterations>12</Max_iterations><Tolerance>1e-10</Tolerance><Density>0</Density><Elasticity_modulus>{}</Elasticity_modulus><Poisson_ratio>{}</Poisson_ratio><LS type=\"CG\"><Linear_algebra type=\"fsils\"><Preconditioner>fsils</Preconditioner></Linear_algebra><Tolerance>1e-12</Tolerance><Absolute_tolerance>1e-18</Absolute_tolerance><Max_iterations>2000</Max_iterations></LS><Output type=\"Spatial\"><Displacement>true</Displacement><VonMises_stress>true</VonMises_stress></Output>",case.young_modulus_pa,case.poisson_ratio).unwrap();
+    if case.model() == ConstitutiveModel::NeoHookeanSt91 {
+        write!(xml,"</Add_mesh><Add_equation type=\"struct\"><Coupled>true</Coupled><Min_iterations>3</Min_iterations><Max_iterations>32</Max_iterations><Tolerance>1e-10</Tolerance><Density>0</Density><Elasticity_modulus>{}</Elasticity_modulus><Poisson_ratio>{}</Poisson_ratio><Constitutive_model type=\"neoHookean\"></Constitutive_model><Dilational_penalty_model>ST91</Dilational_penalty_model><LS type=\"GMRES\"><Linear_algebra type=\"fsils\"><Preconditioner>fsils</Preconditioner></Linear_algebra><Tolerance>1e-12</Tolerance><Absolute_tolerance>1e-18</Absolute_tolerance><Max_iterations>2000</Max_iterations></LS><Output type=\"Spatial\"><Displacement>true</Displacement><VonMises_stress>true</VonMises_stress><Jacobian>true</Jacobian><Cauchy_stress>true</Cauchy_stress></Output>",case.young_modulus_pa,case.poisson_ratio).unwrap();
+    } else {
+        write!(xml,"</Add_mesh><Add_equation type=\"linear_elasticity\"><Coupled>true</Coupled><Min_iterations>1</Min_iterations><Max_iterations>12</Max_iterations><Tolerance>1e-10</Tolerance><Density>0</Density><Elasticity_modulus>{}</Elasticity_modulus><Poisson_ratio>{}</Poisson_ratio><LS type=\"CG\"><Linear_algebra type=\"fsils\"><Preconditioner>fsils</Preconditioner></Linear_algebra><Tolerance>1e-12</Tolerance><Absolute_tolerance>1e-18</Absolute_tolerance><Max_iterations>2000</Max_iterations></LS><Output type=\"Spatial\"><Displacement>true</Displacement><VonMises_stress>true</VonMises_stress></Output>",case.young_modulus_pa,case.poisson_ratio).unwrap();
+    }
     for (i, b) in case.boundaries.iter().enumerate() {
         write!(xml, "<Add_BC name=\"b{i}\">").unwrap();
         match b.condition {
             Condition::Fixed{directions:d} => write!(xml,"<Type>Dir</Type><Value>0</Value><Effective_direction>({}, {}, {})</Effective_direction><Impose_on_state_variable_integral>true</Impose_on_state_variable_integral><Zero_out_perimeter>false</Zero_out_perimeter>",u8::from(d[0]),u8::from(d[1]),u8::from(d[2])).unwrap(),
             Condition::Traction{outward_pa} => write!(xml,"<Type>Neu</Type><Value>{}</Value></Add_BC>", -outward_pa).unwrap(),
+            Condition::FollowerPressure{pressure_pa} => write!(xml,"<Type>Neu</Type><Value>{}</Value><Follower_pressure_load>true</Follower_pressure_load></Add_BC>", pressure_pa).unwrap(),
         }
         if matches!(b.condition, Condition::Fixed { .. }) {
             xml.push_str("</Add_BC>");
@@ -464,7 +528,7 @@ fn save(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity or explicit neo-Hookean/ST91 finite strain. Finite-strain loads use signed follower_pressure in Pa; positive pressure points inward on the deformed surface. SI metre mesh, Pa material/loads, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless static pseudo-steps; stress-free reference and isotropic material are caller assertions, not patient-specific tissue identification. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. The explicit heart-native-solid-face-complex-v1 case schema permits singular boundary edges/vertices for local solid research only and requires six constrained rigid modes per face-connected body; default manifold and exam admission remain strict. Cancellation kills and reaps the native child. See docs/native-solid.md."
         );
         return Ok(());
     }
@@ -623,8 +687,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     for (name, data) in &inputs {
         private_file(&work.join(name))?.write_all(data.as_bytes())?;
     }
-    let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":"static isotropic small-strain linear elasticity; zero density; pseudo-time only","coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
+    let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":case.model().physics(),"coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
     receipt["linear_backend"] = json!(backend);
+    receipt["constitutive_model"] = json!(case.model());
     receipt["case_schema"] = json!(case.schema);
     receipt["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
     receipt["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
@@ -787,11 +852,18 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         }
         let mut data = json!({"schema":"heart-solid-displacement-v1","coordinate_units":"m","displacement_units":"m","positions":mesh.vertices_m().iter().map(|p|[p.x,p.y,p.z]).collect::<Vec<_>>(),"displacement":final_values.chunks_exact(3).collect::<Vec<_>>(),"boundary_faces":mesh.boundary_faces().iter().map(BoundaryFace::vertices).collect::<Vec<_>>(),"tetrahedra":mesh.cells().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"solver_sha256":solver_hash});
         data["case_schema"] = json!(case.schema);
+        data["physics"] = json!(case.model().physics());
+        data["constitutive_model"] = json!(case.model());
         data["solid_face_complex"] = json!(case.schema == FACE_COMPLEX_SCHEMA);
         data["boundary_edge_statistics"] = boundary_edge_statistics(mesh);
         write_json(&output.join("displacement.json"), &data)?;
         let encoded = serde_json::to_string(&data)?.replace('<', "\\u003c");
-        let html = include_str!("solid.html").replace("__HEART_SOLID_DATA__", &encoded);
+        let mut template = include_str!("solid.html").to_owned();
+        if case.model() == ConstitutiveModel::NeoHookeanSt91 {
+            template = template.replace("Static linear elastic response computed by svMultiPhysics.", "Static finite-strain neo-Hookean/ST91 response computed by svMultiPhysics.")
+                .replace("The model omits inertia, finite strain, fibers, activation and fluid coupling.", "The model omits inertia, fibers, activation and fluid coupling. The supplied geometry is an asserted stress-free reference; that assumption is not inferred from imaging.");
+        }
+        let html = template.replace("__HEART_SOLID_DATA__", &encoded);
         private_file(&output.join("index.html"))?.write_all(html.as_bytes())?;
         receipt["report_sha256"] = json!(digest(html.as_bytes()));
         receipt["displacement_json_sha256"] = json!(digest(&bounded_file(
@@ -997,6 +1069,40 @@ fn save_prepared(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn finite_strain_requires_explicit_schema_and_follower_pressure() {
+        let mesh = decode_mesh(
+            include_bytes!("../../../examples/native-solid/mesh.vtu"),
+            &[],
+        )
+        .unwrap()
+        .into_si(1., limits(), || false)
+        .unwrap()
+        .mesh;
+        let mut value: Value =
+            serde_json::from_slice(include_bytes!("../../../examples/native-solid/case.json"))
+                .unwrap();
+        assert!(admit_case_bytes(&serde_json::to_vec(&value).unwrap(), &mesh).is_ok());
+        value["schema"] = json!(NEO_HOOKEAN_SCHEMA);
+        assert!(admit_case_bytes(&serde_json::to_vec(&value).unwrap(), &mesh).is_err());
+        for group in value["boundaries"].as_array_mut().unwrap() {
+            if group["type"] == "normal_traction" {
+                let pressure = -group["outward_pa"].as_f64().unwrap();
+                group.as_object_mut().unwrap().remove("outward_pa");
+                group["type"] = json!("follower_pressure");
+                group["pressure_pa"] = json!(pressure);
+            }
+        }
+        assert!(admit_case_bytes(&serde_json::to_vec(&value).unwrap(), &mesh).is_ok());
+        let case: Case = serde_json::from_value(value.clone()).unwrap();
+        let xml = solver_xml(&case);
+        assert!(xml.contains("<Add_equation type=\"struct\">"));
+        assert!(xml.contains("<Constitutive_model type=\"neoHookean\">"));
+        assert!(xml.contains("<Dilational_penalty_model>ST91</Dilational_penalty_model>"));
+        assert!(xml.contains("<Follower_pressure_load>true</Follower_pressure_load>"));
+        value["schema"] = json!("heart-native-solid-case-v1");
+        assert!(admit_case_bytes(&serde_json::to_vec(&value).unwrap(), &mesh).is_err());
+    }
 
     #[test]
     fn edge_attachment_does_not_supply_missing_body_constraints() {
