@@ -8,8 +8,9 @@ research assumptions. It does not generate a mesh, infer anatomical boundary
 names or establish a tissue model.
 
 This is the next preparation step after the [anatomy API](exam-anatomy-api.md).
-Native execution remains a local command; owned native simulation jobs and
-result retrieval through the exam API are still pending.
+The [native exam API](exam-solid-api.md) now exposes owned model preparation,
+execution and private result retrieval using these commands. A complete client
+and accepted image-derived heart mechanics remain open.
 
 ## Inputs and geometry contract
 
@@ -86,7 +87,7 @@ The new private directory retains `anatomy.json`, `source-surface.vtp`,
 `mesh.vtu`, `setup.json`, the native `case.json` and `preparation.json`. The
 preparation receipt records exact hashes, boundary counts, correspondence,
 volumes, source context and assumptions. Input reports are caller assertions,
-not authenticated exam identities. A future API job must obtain its source
+not authenticated exam identities. The native exam API obtains its source
 context from owned exam storage. Files contain image-derived research data and
 must remain private.
 
@@ -112,7 +113,7 @@ kills and reaps its native child and writes a cancelled receipt. Linux
 `setpriv --pdeathsig KILL` plus a parent-identity guard stops native computation
 if the Rust runner is terminated; no credentials or privileges are changed.
 The runtime therefore needs `setpriv` and `prlimit` from util-linux. These
-lifecycle checks prepare for API integration without implementing it yet.
+lifecycle checks also support the native exam API.
 
 ## Observed evidence and current blocker
 
@@ -135,7 +136,7 @@ The [aggregate receipt](evidence/anatomy-solid-preparation.json) links these che
   constraint, strain, geometry and pseudo-step checks.
 - Unit and lifecycle tests cover correspondence rejection, missing support,
   per-component constraints, cancellation and runner termination. Browser
-  appearance and network/API native-job execution remain unverified.
+  appearance remains unverified; native API execution has separate evidence.
 
 The MRI mask also retains its known contour defects and uncertain anatomical
 meaning. Those issues are not repaired by a successful mesh conversion.
@@ -145,5 +146,5 @@ information. The pinned bridge sets block size but does not provide those
 elasticity near-nullspace modes. This is a candidate performance gap; its causal
 role in these failures has not been isolated. Source-aware segmentation review
 and a suitable robust linear-solver path remain necessary before accepting this
-image-derived case. Further numerical tuning is not a prerequisite for wiring
-the prepared-case and failure-reporting workflow into the API.
+image-derived case. The prepared-case and failure-reporting workflow is now exposed through the
+native exam API; further numerical tuning remains separate.

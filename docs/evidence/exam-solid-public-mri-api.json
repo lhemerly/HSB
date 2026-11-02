@@ -1,0 +1,155 @@
+{
+  "cancelled_run": {
+    "artifacts": [
+      {
+        "artifact": "execution.json",
+        "bytes": 3195,
+        "sha256": "03dbe52ba35328f57f461e6575987d480431614f1909351a05357e28c5eb4745"
+      },
+      {
+        "artifact": "case.json",
+        "bytes": 9412047,
+        "sha256": "c0f6768f77e43dc6b260d9d9c00db42851ea8c80e7eccddf31d58c50c9e29310"
+      },
+      {
+        "artifact": "source.vtu",
+        "bytes": 15331412,
+        "sha256": "27be0a459b76bb9dceb94ab6f0f04c698de07e67bc99ed3631894b10152896e2"
+      },
+      {
+        "artifact": "solver.log",
+        "bytes": 128,
+        "sha256": "7670625dc6d210fb70280267a202d0ea3d734d5889f5ae21029e96a8467a4e02"
+      },
+      {
+        "artifact": "driver.log",
+        "bytes": 72,
+        "sha256": "ad6733f0251b8e0ef62e88e9584bf6d8ead071211aefcb47997ff7ef693ec40a"
+      }
+    ],
+    "clinical_validation": false,
+    "failure": null,
+    "gpu_numerical_execution_verified": false,
+    "model_id": "ed18aeed-aed1-483e-8616-d35cf191bd13",
+    "physical_validation": "not_evaluated",
+    "run_id": "74ae32ae-fd94-4984-8ef2-53db50bf7d9b",
+    "runtime": {
+      "build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+      "runner_sha256": "0defde3befe78837e5ecba39715f571b031b57bcb421943c9481ad69dd7ef845",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51"
+    },
+    "settings": {
+      "acknowledge_research_only": true,
+      "linear_backend": "fsils",
+      "resource_profile": "standard"
+    },
+    "status": "cancelled"
+  },
+  "clinical_validation": false,
+  "failed_run": {
+    "artifacts": [
+      {
+        "artifact": "execution.json",
+        "bytes": 3384,
+        "sha256": "b19b1675f4e4b9655057d08708be0816734254e68ee2a62d1a4cdd400895f411"
+      },
+      {
+        "artifact": "case.json",
+        "bytes": 9412047,
+        "sha256": "c0f6768f77e43dc6b260d9d9c00db42851ea8c80e7eccddf31d58c50c9e29310"
+      },
+      {
+        "artifact": "source.vtu",
+        "bytes": 15331412,
+        "sha256": "27be0a459b76bb9dceb94ab6f0f04c698de07e67bc99ed3631894b10152896e2"
+      },
+      {
+        "artifact": "solver.log",
+        "bytes": 1074,
+        "sha256": "b32218fe97ae1d75c67bf6e937ed682dc66ff8733ba7d747456028b7ed129e25"
+      },
+      {
+        "artifact": "driver.log",
+        "bytes": 72,
+        "sha256": "ad6733f0251b8e0ef62e88e9584bf6d8ead071211aefcb47997ff7ef693ec40a"
+      }
+    ],
+    "clinical_validation": false,
+    "failure": "solver_failed",
+    "gpu_numerical_execution_verified": false,
+    "model_id": "ed18aeed-aed1-483e-8616-d35cf191bd13",
+    "physical_validation": "not_evaluated",
+    "run_id": "86456b03-1a96-483a-8398-0f094d65e074",
+    "runtime": {
+      "build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+      "runner_sha256": "0defde3befe78837e5ecba39715f571b031b57bcb421943c9481ad69dd7ef845",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51"
+    },
+    "settings": {
+      "acknowledge_research_only": true,
+      "linear_backend": "fsils",
+      "resource_profile": "standard"
+    },
+    "status": "failed"
+  },
+  "first_failed_trial_preserved": true,
+  "model": {
+    "anatomy_id": "08d31901-1df9-4d0c-9a22-fad62e222159",
+    "anatomy_review": "caller_attested",
+    "artifacts": [
+      {
+        "artifact": "anatomy.json",
+        "bytes": 4188,
+        "sha256": "f2dd180d4a72f94ca52e2957f2f3b9fd36f717ed00b180f45957f757024117bf"
+      },
+      {
+        "artifact": "review.json",
+        "bytes": 3341,
+        "sha256": "8dbee775e4f1bb1ec432357c65514b29ff2d894c93abb8ef0007cc1d6a4de26c"
+      },
+      {
+        "artifact": "surface.vtp",
+        "bytes": 2444328,
+        "sha256": "3a229fa6228e4e5b0a1c4328d82fd3126affb58aacc5ff5bf08efc940c3ad6f9"
+      },
+      {
+        "artifact": "mesh.vtu",
+        "bytes": 15331412,
+        "sha256": "27be0a459b76bb9dceb94ab6f0f04c698de07e67bc99ed3631894b10152896e2"
+      },
+      {
+        "artifact": "setup.json",
+        "bytes": 830172,
+        "sha256": "0f043493b9f250704c700248778c7ad7eed837cb2fd7c9782148ac9f212eca71"
+      },
+      {
+        "artifact": "case.json",
+        "bytes": 9412047,
+        "sha256": "c0f6768f77e43dc6b260d9d9c00db42851ea8c80e7eccddf31d58c50c9e29310"
+      },
+      {
+        "artifact": "preparation.json",
+        "bytes": 6825,
+        "sha256": "825007076a2e1741cade2465566a4afa53753ab3bd7cd119f11913e107efc82c"
+      },
+      {
+        "artifact": "preparation.log",
+        "bytes": 203,
+        "sha256": "c99f2ff43ce809fc923b86dae96003b1908886c47c71c718c7844833250e5b8e"
+      }
+    ],
+    "clinical_validation": false,
+    "failure": null,
+    "model_id": "ed18aeed-aed1-483e-8616-d35cf191bd13",
+    "retention_policy_version": "private-exams-v3",
+    "runs": [],
+    "setup_sha256": "0f043493b9f250704c700248778c7ad7eed837cb2fd7c9782148ac9f212eca71",
+    "source_anatomy_report_sha256": "f2dd180d4a72f94ca52e2957f2f3b9fd36f717ed00b180f45957f757024117bf",
+    "source_mesh_sha256": "27be0a459b76bb9dceb94ab6f0f04c698de07e67bc99ed3631894b10152896e2",
+    "source_surface_sha256": "3a229fa6228e4e5b0a1c4328d82fd3126affb58aacc5ff5bf08efc940c3ad6f9",
+    "status": "ready"
+  },
+  "native_cancelled_receipt": true,
+  "schema": "heart-public-mri-native-api-integration-v1",
+  "scope": "actual private API upload, contour-derived anatomy, explicit caller attestation, exact volume preparation and native failure/cancellation; no accepted image-derived mechanics or clinical validation"
+}

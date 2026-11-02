@@ -54,6 +54,8 @@ fn schemas() -> Map<String, Value> {
     register::<crate::exams::ExamPreviewInput>(&mut input);
     register::<crate::exams::anatomy::AnatomyInput>(&mut input);
     register::<crate::exams::anatomy::AnatomyReviewInput>(&mut input);
+    register::<crate::exams::solid::SolidModelInput>(&mut input);
+    register::<hemo_exams::solid::RunInput>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
@@ -130,11 +132,16 @@ pub fn document(options: ApiOptions) -> Value {
 }
 /// Include the trusted host's private imaging capability flag.
 pub fn document_with_exams(options: ApiOptions, enabled: bool) -> Value {
+    document_with_native(options, enabled, false)
+}
+/// Include the host-configured native exam job capability.
+pub fn document_with_native(options: ApiOptions, enabled: bool, native: bool) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(endpoint, options, enabled);
-        paths.entry(endpoint.path()).or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] =
-            operation;
+        let operation = operation(endpoint, options, enabled, native);
+        paths
+            .entry(endpoint.path().replace("{*artifact}", "{artifact}"))
+            .or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] = operation;
     }
     json!({
         "openapi":"3.1.1",
@@ -167,9 +174,18 @@ pub fn document_with_exams(options: ApiOptions, enabled: bool) -> Value {
         }
     })
 }
-fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Value {
+fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, native: bool) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
-        Endpoint::AnatomyUpload
+        Endpoint::SolidUpload
+        | Endpoint::SolidStatus
+        | Endpoint::SolidDelete
+        | Endpoint::SolidCancel
+        | Endpoint::SolidArtifact
+        | Endpoint::SolidRun
+        | Endpoint::SolidRunStatus
+        | Endpoint::SolidRunCancel
+        | Endpoint::SolidRunArtifact
+        | Endpoint::AnatomyUpload
         | Endpoint::AnatomyReview
         | Endpoint::AnatomyCancel
         | Endpoint::AnatomyArtifact
@@ -451,7 +467,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Va
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities_with_exams(exams_enabled)}),
+            json!({"const":crate::routes::capabilities_with_native(exams_enabled, native)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",
@@ -485,7 +501,16 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool) -> Va
     let mut operation = json!({"operationId":operation_id,"summary":summary,"description":description,"security":security,"responses":{success_code:response("Successful response.",success_schema)}});
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
-        Endpoint::AnatomyUpload
+        Endpoint::SolidUpload
+        | Endpoint::SolidStatus
+        | Endpoint::SolidDelete
+        | Endpoint::SolidCancel
+        | Endpoint::SolidArtifact
+        | Endpoint::SolidRun
+        | Endpoint::SolidRunStatus
+        | Endpoint::SolidRunCancel
+        | Endpoint::SolidRunArtifact
+        | Endpoint::AnatomyUpload
         | Endpoint::AnatomyReview
         | Endpoint::AnatomyCancel
         | Endpoint::AnatomyArtifact

@@ -99,7 +99,13 @@ def audit(run, protocol):
         reader = InlineVtk(raw)
         p = reader.array('Points')
         assert np.array_equal(p, points) or np.array_equal(p, points.astype(np.float32).astype(np.float64))
-        assert np.array_equal(reader.array('Cells', 'connectivity').reshape(-1, 4), cells[:, [1, 0, 2, 3]])
+        # The pinned native convention is negative signed determinant. Preserve
+        # already-negative source cells; swap 0/1 only for positive ones.
+        dm = np.transpose(points[cells[:, 1:]] - points[cells[:, :1]], (0, 2, 1))
+        expected = cells.copy()
+        positive = np.linalg.det(dm) > 0
+        expected[positive] = expected[positive][:, [1, 0, 2, 3]]
+        assert np.array_equal(reader.array('Cells', 'connectivity').reshape(-1, 4), expected)
         assert np.array_equal(reader.array('Cells','offsets'),np.arange(1,len(cells)+1)*4)
         assert np.all(reader.array('Cells','types')==10)
         time=[node for node in reader.root.findall('./UnstructuredGrid/FieldData/DataArray')if node.get('Name')=='TimeValue']

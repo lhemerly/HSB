@@ -48,7 +48,13 @@ pub fn response(method: &str, path: &str, status: u16, headers: &HeaderMap, body
         .map(|(index, segment)| {
             if uuid::Uuid::parse_str(segment).is_ok() {
                 if path.starts_with("/v1/exams/") && index == 5 {
-                    "{anatomy_id}"
+                    if path.contains("/solid-models/") {
+                        "{model_id}"
+                    } else {
+                        "{anatomy_id}"
+                    }
+                } else if path.starts_with("/v1/exams/") && path.contains("/runs/") && index == 7 {
+                    "{run_id}"
                 } else {
                     "{id}"
                 }

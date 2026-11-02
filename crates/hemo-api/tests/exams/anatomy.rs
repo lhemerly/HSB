@@ -5,10 +5,10 @@ use hemo_io::{
 };
 use sha2::{Digest, Sha256};
 
-fn anatomy_request(id: &str, series: &str, mask: &[u8]) -> Request<Body> {
+pub(super) fn anatomy_request(id: &str, series: &str, mask: &[u8]) -> Request<Body> {
     anatomy_request_source(id, series, mask, 1, json!({"kind":"synthetic"}))
 }
-fn anatomy_request_source(
+pub(super) fn anatomy_request_source(
     id: &str,
     series: &str,
     mask: &[u8],
@@ -41,7 +41,7 @@ fn anatomy_request_source(
     );
     r
 }
-fn json_request(method: &str, path: &str, value: Value, token: &str) -> Request<Body> {
+pub(super) fn json_request(method: &str, path: &str, value: Value, token: &str) -> Request<Body> {
     let mut r = request(method, path, Some(token), Body::from(value.to_string()));
     r.headers_mut()
         .insert("content-type", "application/json".parse().unwrap());
@@ -57,7 +57,7 @@ fn demo_mask() -> Vec<u8> {
     bytes.extend(volume.voxels().iter().map(|&v| u8::from(v == 250.)));
     bytes
 }
-async fn wait(api: &Api, id: &str) -> Value {
+pub(super) async fn wait(api: &Api, id: &str) -> Value {
     tokio::time::timeout(Duration::from_secs(120), async {
         loop {
             let exam = decoded(

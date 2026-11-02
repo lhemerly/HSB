@@ -1,5 +1,6 @@
 //! Owned raw imaging stays outside the scientific publication repository.
 pub(crate) mod anatomy;
+pub(crate) mod solid;
 use crate::{
     Api, blocking,
     error::{ApiError, Result},
@@ -64,10 +65,15 @@ fn error(error: hemo_exams::Error) -> ApiError {
             "exam or artifact not found",
         ),
         hemo_exams::Error::Capacity => ApiError::busy(),
+        hemo_exams::Error::NativeUnavailable => ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "native_exam_unavailable",
+            "native exam simulation is not configured on this host",
+        ),
         hemo_exams::Error::Busy => ApiError(
             StatusCode::CONFLICT,
             "exam_busy",
-            "cancel processing and wait for completion before deletion or another preview",
+            "cancel processing and wait for completion before deletion or another exam job",
         ),
         hemo_exams::Error::Invalid(message) => {
             ApiError(StatusCode::UNPROCESSABLE_ENTITY, "invalid_exam", message)

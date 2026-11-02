@@ -67,10 +67,13 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         )?,
         (None, Some(_)) => return Err(std::io::Error::other("study pair publisher missing").into()),
     };
-    let api = api.with_exam_store(Arc::new(hemo_exams::ExamStore::open(
-        root.join("exams"),
-        hemo_exams::Options::default(),
-    )?))?;
+    let exams = hemo_exams::ExamStore::open(root.join("exams"), hemo_exams::Options::default())?;
+    let exams = if let Some(path) = std::env::var_os("HEMO_EXAM_NATIVE_CONFIG") {
+        exams.with_native_runtime(hemo_exams::solid::NativeRuntime::load(path)?)?
+    } else {
+        exams
+    };
+    let api = api.with_exam_store(Arc::new(exams))?;
     let recovery_api = api.clone();
     let startup_studies = studies.clone();
     tokio::task::spawn_blocking(move || -> hemo_lifecycle::Result<()> {

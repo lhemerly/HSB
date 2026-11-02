@@ -47,6 +47,15 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::AnatomyCancel => on(method, crate::exams::anatomy::cancel),
             Endpoint::AnatomyReview => on(method, crate::exams::anatomy::review),
             Endpoint::AnatomyArtifact => on(method, crate::exams::anatomy::artifact),
+            Endpoint::SolidUpload => on(method, crate::exams::solid::upload),
+            Endpoint::SolidStatus => on(method, crate::exams::solid::status),
+            Endpoint::SolidDelete => on(method, crate::exams::solid::delete),
+            Endpoint::SolidCancel => on(method, crate::exams::solid::cancel_model),
+            Endpoint::SolidArtifact => on(method, crate::exams::solid::model_artifact),
+            Endpoint::SolidRun => on(method, crate::exams::solid::run),
+            Endpoint::SolidRunStatus => on(method, crate::exams::solid::run_status),
+            Endpoint::SolidRunCancel => on(method, crate::exams::solid::cancel_run),
+            Endpoint::SolidRunArtifact => on(method, crate::exams::solid::run_artifact),
             Endpoint::Create => on(method, create_twin),
             Endpoint::Status => on(method, status),
             Endpoint::Configure => on(method, crate::study::configure),
@@ -86,8 +95,9 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Cases => on(method, list_cases),
             Endpoint::Case => on(method, case),
             Endpoint::Capabilities => on(method, |State(api): State<Api>| async move {
-                Json(crate::routes::capabilities_with_exams(
+                Json(crate::routes::capabilities_with_native(
                     api.0.exams.is_some(),
+                    api.0.exams.as_ref().is_some_and(|s| s.native_enabled()),
                 ))
             }),
             Endpoint::OpenApi => on(method, |State(api): State<Api>| async move {
@@ -134,7 +144,8 @@ async fn common(State(api): State<Api>, mut request: Request, next: Next) -> Res
             let limit = if request.method() == Method::POST
                 && (matches!(request.uri().path(), "/v1/twins" | "/v1/exams")
                     || (request.uri().path().starts_with("/v1/exams/")
-                        && request.uri().path().ends_with("/anatomy")))
+                        && (request.uri().path().ends_with("/anatomy")
+                            || request.uri().path().ends_with("/solid-models"))))
             {
                 api.0.options.upload_bytes
             } else {
@@ -257,7 +268,8 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
     if request.method() == Method::POST
         && (request.uri().path() == "/v1/exams"
             || (request.uri().path().starts_with("/v1/exams/")
-                && request.uri().path().ends_with("/anatomy")))
+                && (request.uri().path().ends_with("/anatomy")
+                    || request.uri().path().ends_with("/solid-models"))))
         && single_header(request.headers(), "x-hemo-exam-policy-ack")
             != Some(hemo_exams::POLICY_VERSION)
     {

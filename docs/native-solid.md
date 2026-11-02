@@ -171,3 +171,8 @@ audit. A subsequent [non-affine pressure-cylinder study](native-solid-cylinder.m
 passes its finer n=4/8/16 gates; the original n=2/4/8 stress failure stays failed.
 Next are finite-strain tissue acceptance, reviewed anatomical boundary
 preparation and coupling to circulation/activation.
+
+The optional [native exam API](exam-solid-api.md) now exposes geometry-linked
+model preparation, bounded static-solid jobs, cancellation and private result
+retrieval from owned exams. The same local commands provide its execution path;
+full image-derived heart dynamics and independent clinical validation remain open.

@@ -1,6 +1,8 @@
 #[path = "exams/anatomy.rs"]
 mod anatomy;
 mod contract;
+#[path = "exams/solid.rs"]
+mod solid;
 use axum::{
     Router,
     body::{Body, to_bytes},
@@ -23,14 +25,27 @@ use tower::ServiceExt;
 const TOKEN: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const FOREIGN: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 fn api(directory: &std::path::Path, enabled: bool) -> Api {
+    api_with_native(directory, enabled, None)
+}
+fn api_with_native(
+    directory: &std::path::Path,
+    enabled: bool,
+    native: Option<hemo_exams::solid::NativeRuntime>,
+) -> Api {
     let api = Api::new(
         Arc::new(FileDataset::open(directory.join("dataset")).unwrap()),
         Arc::new(FileOutbox::open(directory.join("outbox")).unwrap()),
         Arc::new(FileCheckpoints::open(directory.join("checkpoints")).unwrap()),
         Arc::new(
             StaticTokens::new(vec![
-                (TOKEN.to_owned().into(), OwnerId::default()),
-                (FOREIGN.to_owned().into(), OwnerId::default()),
+                (
+                    TOKEN.to_owned().into(),
+                    OwnerId::from_uuid(uuid::Uuid::from_u128(1)),
+                ),
+                (
+                    FOREIGN.to_owned().into(),
+                    OwnerId::from_uuid(uuid::Uuid::from_u128(2)),
+                ),
             ])
             .unwrap(),
         ),
@@ -39,10 +54,13 @@ fn api(directory: &std::path::Path, enabled: bool) -> Api {
     )
     .unwrap();
     if enabled {
-        api.with_exam_store(Arc::new(
-            ExamStore::open(directory.join("exams"), Options::default()).unwrap(),
-        ))
-        .unwrap()
+        let store = ExamStore::open(directory.join("exams"), Options::default()).unwrap();
+        let store = if let Some(native) = native {
+            store.with_native_runtime(native).unwrap()
+        } else {
+            store
+        };
+        api.with_exam_store(Arc::new(store)).unwrap()
     } else {
         api
     }

@@ -34,7 +34,7 @@ archives are not accepted.
 
 ```sh
 curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
-  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v2' \
+  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v3' \
   -F 'options={"kind":"provided_exam"};type=application/json' \
   -F "dicom=@$EXAM_FILE;type=application/dicom" \
   http://127.0.0.1:3000/v1/exams
@@ -110,3 +110,8 @@ This accepts one public MRI imaging path. It does not establish broad DICOM
 compatibility, reviewed heart anatomy, phase-to-velocity scaling or simulation
 of that patient's heart. New exams require anatomical review. The separate anatomy API can record a
 caller attestation for a prepared labelmap; `simulation_ready` remains false.
+
+The optional [native solid API](exam-solid-api.md) retains model/review snapshots,
+native trial diagnostics and results under the same owned exam. Its current
+policy is `private-exams-v3`; source anatomy replacement retains existing model
+snapshots until explicit model or exam deletion.

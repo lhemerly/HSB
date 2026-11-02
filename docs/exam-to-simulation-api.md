@@ -12,9 +12,9 @@ and validation for individual clinical uses remain the long-term objective.
 | --- | --- | --- |
 | Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and client integration. |
 | See a 3D heart | Background API jobs produce owned intensity previews and NRRD volumes. The [anatomy API](exam-anatomy-api.md) imports aligned labelmaps and serves versioned masks, surfaces and 3D label previews with caller review. | Independently review heart segmentation and labels, prepare a simulation mesh and verify the client. An intensity preview alone is not an anatomical heart model. |
-| Prepare the simulation | A [Rust preparation command](anatomy-solid.md) verifies exact anatomy/volume boundary correspondence and writes a native static-solid case with explicit properties and supports. The retained MRI mesh passes preparation but fails native iteration limits. | Connect the patient's anatomy, measurements, tissue/fibers and boundary conditions to a supported native case. The active-LV command currently uses pinned idealized geometry. |
-| Run it | Native 0D/1D and 3D research commands run. The full Rust mixed-LV case has independently checked outputs and 1.68%/2.15% probe trace error, with failed 0.5mm gates retained. | Integrate these native commands into owned asynchronous API jobs and generalize the cardiac case adapter to reviewed patient geometry. GPU execution remains unverified. |
-| Inspect results | Offline deformation, pressure–volume, cycle/balance and CSV/JSON reports exist. | Serve owned artifacts and frame/measurement data through the API, connect a client and verify the complete workflow. |
+| Prepare the simulation | The [native exam API](exam-solid-api.md) prepares an owned static-solid model from exact caller-reviewed anatomy, a supplied matching mesh and explicit setup, retaining immutable source/review snapshots. | External meshing, independent anatomy review and justified patient materials, fibers, measurements and boundaries. The active-LV command still uses pinned idealized geometry. |
+| Run it | Owned native static-solid API jobs execute, cancel and retain failures. Actual synthetic anatomy completes; the public MRI model prepares but its native solve fails. The local mixed-LV benchmark retains 1.68%/2.15% trace error and failed 0.5mm gates. | Accepted image-derived heart mechanics, richer native cardiac/circulation API adapters and GPU execution. |
+| Inspect results | The native exam API serves private static deformation HTML/JSON and both VTU results. Offline pressure–volume and circulation reports also exist. | Connect and visually verify a complete client; expose physiological time curves and richer cardiac results. |
 
 The existing `hemo-api` service provides authentication, twin/session ownership,
 upload limits, job/status/cancellation patterns, result/geometry endpoints,
@@ -22,7 +22,7 @@ OpenAPI and streaming infrastructure. The new `/v1/exams` routes reuse these
 authentication and resource limits with a separate private file store. Its current
 `POST /v1/twins` multipart fields are `options`, `mesh`, `clinical` and optional
 `inflow`; it does not implement the medical-exam journey above. Current generic
-simulation routes do not establish integration of the new native heart commands.
+simulation routes remain separate; the explicit solid-model routes integrate only the bounded native static-solid commands.
 
 ## Delivery sequence
 
@@ -38,12 +38,15 @@ simulation routes do not establish integration of the new native heart commands.
 - [x] Prepare a local static-solid case from an imported anatomy surface and supplied
       matching tetrahedral mesh, retaining source hashes and explicit assumptions.
       Full MRI native attempts remain failed.
-- [ ] Prepare an owned API simulation case using that uploaded anatomy, supported
-      physics, measurements and explicit model assumptions.
-- [ ] Run the mature native solver as a bounded API job with cancellation,
-      retained inputs/logs and separate execution/numerical/validation statuses.
-- [ ] Retrieve 3D deformation frames, numerical curves and downloadable artifacts
-      through owned API endpoints and verify a client consumes them.
+- [x] Prepare an owned API static-solid case using exact uploaded anatomy,
+      a supplied matching volume and explicit material/support/load assumptions.
+- [x] Run the mature static-solid solver as a bounded owned API job with cancellation,
+      retained inputs/logs, separate validation status and private result artifacts.
+      A synthetic source anatomy completes; public MRI failure/cancellation are retained.
+- [x] Retrieve both static 3D deformation frames, displacement JSON and diagnostics
+      through owned API endpoints with verified artifact hashes.
+- [ ] Connect and visually verify a client covering the complete journey, including
+      richer cardiac time curves and supported reviewed anatomy.
 - [ ] Run one public same-subject exam/model/measurement case through the entire
       journey. Verify the simulated geometry comes from the uploaded exam;
       retain failures and incomplete modeling requirements.

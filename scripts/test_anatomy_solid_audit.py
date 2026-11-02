@@ -16,6 +16,10 @@ class BalanceControl(unittest.TestCase):
         self.assertAlmostEqual(result['strain_energy_j'],1e-6,places=18)
         self.assertLess(result['energy_work_error_j'],1e-18)
         self.assertAlmostEqual(result['minimum_deformed_relative_jacobian'],(1+4e-6)**3,places=14)
+        # Reversing a cell's local order must leave the physical audit invariant.
+        reversed_result=evaluate(p,c[:,[1,0,2,3]],u,f,fixed,100000.,.3)
+        for key in result:
+            self.assertAlmostEqual(result[key],reversed_result[key],places=14)
         wrong=evaluate(p,c,-u,f,fixed,100000.,.3)
         self.assertGreater(wrong['free_residual_l2_n'],.1)
         self.assertGreater(wrong['energy_work_error_j'],1e-6)

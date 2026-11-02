@@ -52,7 +52,7 @@ ventricular myocardium or blood pool, left/right atrial blood pool, aorta or
 and `license` are optional provenance assertions. Use the actual positive
 integer label and coordinate scale; the example scale applies to millimetres.
 
-Uploads require `X-Hemo-Exam-Policy-Ack: private-exams-v2`. The versioned policy
+Uploads require `X-Hemo-Exam-Policy-Ack: private-exams-v3`. The versioned policy
 explicitly covers uploaded labelmaps and derived surfaces. New exams and
 anatomy records retain their policy version; older exam records still open
 with their original version. Host setup and ordinary DICOM upload remain as
@@ -122,3 +122,8 @@ These runs exercise the actual Axum router, private file store and background
 jobs in-process. They do not verify a network deployment, browser appearance,
 anatomical validity, a simulation of either case or medical predictive accuracy.
 Source images, masks and surfaces remain outside the repository.
+
+The [native solid API](exam-solid-api.md) can prepare a research model from an
+exact ready caller-attested revision and a supplied matching volume. It freezes
+that revision and review in the model; later anatomy replacement does not change
+or delete the model snapshot. This does not grant anatomical or clinical validity.

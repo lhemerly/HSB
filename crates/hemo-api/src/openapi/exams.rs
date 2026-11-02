@@ -2,6 +2,60 @@ use super::*;
 
 pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     let (name, summary, code, schema) = match endpoint {
+        Endpoint::SolidUpload => (
+            "prepareExamSolidModel",
+            "Prepare a private native solid model from exact owned reviewed anatomy",
+            "202",
+            reference("ExamSolidModel"),
+        ),
+        Endpoint::SolidStatus => (
+            "getExamSolidModel",
+            "Read the exact prepared model and retained native trials",
+            "200",
+            reference("ExamSolidModel"),
+        ),
+        Endpoint::SolidDelete => (
+            "deleteExamSolidModel",
+            "Delete a private model, its anatomy snapshot and all retained native trials",
+            "200",
+            reference("ExamDeleted"),
+        ),
+        Endpoint::SolidCancel => (
+            "cancelExamSolidPreparation",
+            "Cancel preparation of the exact model revision",
+            "200",
+            reference("ExamSolidModel"),
+        ),
+        Endpoint::SolidArtifact => (
+            "getExamSolidModelArtifact",
+            "Retrieve a private model input or preparation artifact",
+            "200",
+            json!({"type":"string","format":"binary"}),
+        ),
+        Endpoint::SolidRun => (
+            "runExamSolidModel",
+            "Start a bounded native static linear-solid trial",
+            "202",
+            reference("ExamSolidRun"),
+        ),
+        Endpoint::SolidRunStatus => (
+            "getExamSolidRun",
+            "Read exact native trial execution and validation status",
+            "200",
+            reference("ExamSolidRun"),
+        ),
+        Endpoint::SolidRunCancel => (
+            "cancelExamSolidRun",
+            "Stop the exact native trial and its computation",
+            "200",
+            reference("ExamSolidRun"),
+        ),
+        Endpoint::SolidRunArtifact => (
+            "getExamSolidRunArtifact",
+            "Retrieve a private native result, report or diagnostic",
+            "200",
+            json!({"type":"string","format":"binary"}),
+        ),
         Endpoint::AnatomyUpload => (
             "importExamAnatomy",
             "Import one aligned NRRD label and prepare a private surface",
@@ -104,6 +158,17 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             json!({"schema":{"type":"string","const":hemo_exams::POLICY_VERSION}});
     }
     let mut parameters = Vec::new();
+    for key in ["model_id", "run_id"] {
+        if endpoint.path().contains(&format!("{{{key}}}")) {
+            parameters.push(parameter(
+                key,
+                "path",
+                true,
+                uuid(),
+                "Exact owned immutable asset UUID; missing and foreign assets return404.",
+            ));
+        }
+    }
     if endpoint.path().contains("{anatomy_id}") {
         parameters.push(parameter(
             "anatomy_id",
@@ -117,6 +182,47 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         parameters.push(parameter("id", "path", true, uuid(), "Owned exam UUID."));
     }
     match endpoint {
+        Endpoint::SolidUpload => {
+            parameters.push(parameter(
+                "X-Hemo-Exam-Policy-Ack",
+                "header",
+                true,
+                json!({"type":"string","const":hemo_exams::POLICY_VERSION}),
+                hemo_exams::POLICY,
+            ));
+            value["requestBody"] = json!({"required":true,"description":format!("Exactly options JSON, mesh binary (linear tetrahedral VTU, <=100 MB) and setup JSON bytes (<=16 MB) multipart fields. Full encoded body <= {} bytes; options <= {} bytes. Setup uses heart-anatomy-solid-setup-v1 with explicit SI material, supports, loads and research assumptions. Exact ready caller-reviewed anatomy is required; surface/volume coordinates and exterior facets must match exactly. Authentication and current policy precede body polling. Trusted host native runtime must be configured.",options.upload_bytes,options.json_bytes),"content":{"multipart/form-data":{"schema":{"type":"object","additionalProperties":false,"required":["options","mesh","setup"],"properties":{"options":reference("SolidModelInput"),"mesh":{"type":"string","format":"binary"},"setup":{"type":"string","format":"binary"}}},"encoding":{"options":{"contentType":"application/json"},"mesh":{"contentType":"application/octet-stream"},"setup":{"contentType":"application/json"}}}}});
+        }
+        Endpoint::SolidRun => {
+            value["requestBody"] = body(reference("ExamSolidRunInput"));
+        }
+        Endpoint::SolidArtifact | Endpoint::SolidRunArtifact => {
+            let names = if endpoint == Endpoint::SolidArtifact {
+                json!([
+                    "anatomy.json",
+                    "review.json",
+                    "surface.vtp",
+                    "mesh.vtu",
+                    "setup.json",
+                    "case.json",
+                    "preparation.json",
+                    "preparation.log"
+                ])
+            } else {
+                json!([
+                    "execution.json",
+                    "case.json",
+                    "source.vtu",
+                    "solver.log",
+                    "driver.log",
+                    "index.html",
+                    "displacement.json",
+                    "native/1-procs/result_001.vtu",
+                    "native/1-procs/result_002.vtu"
+                ])
+            };
+            parameters.push(parameter("artifact","path",true,json!({"type":"string","enum":names}),"Allowlisted retained artifact; native/1-procs paths occupy the remaining URL path. Failed or cancelled trials do not expose result frames or deformation reports."));
+            value["responses"]["200"]["content"] = json!({"text/html":{"schema":{"type":"string"}},"text/plain":{"schema":{"type":"string"}},"application/octet-stream":{"schema":{"type":"string","format":"binary"}},"application/json":{"schema":{"type":"object"}}});
+        }
         Endpoint::AnatomyUpload => {
             parameters.push(parameter(
                 "X-Hemo-Exam-Policy-Ack",
@@ -154,6 +260,25 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             value["responses"]["200"]["content"] = json!({"text/html":{"schema":{"type":"string"}},"application/octet-stream":{"schema":{"type":"string","format":"binary"}}});
         }
         _ => {}
+    }
+    if matches!(
+        endpoint,
+        Endpoint::SolidUpload
+            | Endpoint::SolidStatus
+            | Endpoint::SolidDelete
+            | Endpoint::SolidCancel
+            | Endpoint::SolidArtifact
+            | Endpoint::SolidRun
+            | Endpoint::SolidRunStatus
+            | Endpoint::SolidRunCancel
+            | Endpoint::SolidRunArtifact
+    ) {
+        value["description"] = json!(
+            "Private research static isotropic small-strain elasticity only: no physical elapsed time, fibers, contraction, blood flow or clinical acceptance. Native executables/runtime are trusted host configuration, never request fields. Up to four immutable models per exam and four retained native trials per model. Each model retains its exact owned anatomy/review snapshot even after anatomy replacement. The host's artifact_bytes quota (default500 MB) is monitored over the entire model directory including all trials; each native file is additionally bounded at128 MiB. Wall/CPU/address-space limits and cancellation stop native computation. A restarted host marks unfinished jobs interrupted and never resumes them automatically. completed_unvalidated is execution/output integrity only; physical_validation remains not_evaluated, clinical_validation and GPU verification remain false. Missing and foreign assets return404. Reconcile GET model/run state after a lost response before retrying POST. Model/exam deletion removes retained private files after active work terminates; operator backups and in-flight responses are separate."
+        );
+        if matches!(endpoint, Endpoint::SolidUpload | Endpoint::SolidRun) {
+            value["responses"]["202"]["headers"]["Location"] = json!({"schema":{"type":"string"}});
+        }
     }
     value["parameters"] = json!(parameters);
     value

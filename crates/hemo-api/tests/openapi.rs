@@ -62,7 +62,7 @@ fn generated_contract_validates_against_pinned_openapi_and_json_schema_standards
             assert!(ids.insert(operation["operationId"].as_str().unwrap()));
         }
     }
-    assert_eq!(ids.len(), 51);
+    assert_eq!(ids.len(), 60);
     assert_eq!(doc["x-hemo-data-policy"], json!(policy::current_policy()));
     assert_eq!(
         doc["paths"]["/v1/twins"]["post"]["parameters"][0]["schema"]["const"],
