@@ -55,7 +55,7 @@ segmentation, richer dynamics and GPU execution can extend the first working cas
 
 Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow. The API also completes a public human MRI small-load control with independent force/energy checks and source/review snapshots. Browser rendering/network acceptance, independent anatomical review and physiological heart simulation remain open. Native execution uses the separately configured 3D backend.
 
-A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v22 archive passes extraction to a path with spaces, all 780 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. Its [packaged anatomy-meshing command](docs/evidence/linux-preview-anatomy-meshing-control.json) also regenerates the exact public-human mesh and pressure case using external TetGen. The earlier v21 executable completed that identical case with an external 3D installation and independent force/energy checks. Both native dependencies remain separately installed; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
+A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v23 archive passes extraction to a path with spaces, all 781 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. The [client/API-library/packaged-runner check](docs/evidence/linux-preview-owned-meshing-protocol.json) generates a mesh through the API, consumes it directly, preserves the model after mesh deletion and completes a native static-solid trial with independent balance checks. The separately recorded public-human generated-mesh API/native control also passes. TetGen and the 3D backend remain external; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
 
 The available research modules include the **exam-to-native API/workbench**, imaging tools and a **local circulation workbench**. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. The packaged commands need no Python at runtime:
 
@@ -84,8 +84,10 @@ Delivery checklist:
   public-human generated-mesh API/native control pass. Deleting a generated
   mesh preserves existing model copies. Browser/network acceptance, segmentation
   and physiological setup remain open.
-- [ ] Refresh the Linux preview with owned API/workbench meshing; the verified
-  v22 archive includes the CLI and predates this integration.
+- [x] Refresh the Linux preview with owned API/workbench meshing. The v23
+  archive passes 781 checksums, metadata/contract and native circulation checks,
+  plus a client/API-library workflow through the relocated packaged runner and
+  external mesher/3D backend. Server/network and browser acceptance remain open.
 - [x] Add [one-command anatomy meshing](docs/anatomy-meshing.md) through a
   separately installed TetGen. The public-human MRI produces the same admitted
   33,349-vertex/117,008-tetrahedron mesh and pressure case as the earlier manual

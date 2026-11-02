@@ -82,4 +82,5 @@ external installation. The earlier v21 archive predates this command.
 The [owned meshing API](exam-meshing-api.md) now runs this command as a bounded
 background job and connects its result to workbench model preparation. Automatic
 segmentation and independently justified physiological setup remain open. The
-v22 archive predates that API/workbench integration.
+v22 archive predates that API/workbench integration; the verified v23 archive
+includes it, with [separate package evidence](evidence/linux-preview-owned-meshing-protocol.json).

@@ -85,3 +85,10 @@ control byte for byte. The nested-process cancellation test, legacy-record
 recovery, owner/review gates and OpenAPI's 70-operation inventory also pass.
 Package observations remain separate. These tests do not establish a network listener or
 browser rendering, automatic segmentation, physiological setup or medical accuracy.
+
+The [v23 package protocol](evidence/linux-preview-owned-meshing-protocol.json)
+also runs the client and API library from the published source through a relocated
+packaged `hemo-sim`, with external TetGen/svMultiPhysics. Its generated-mesh/model
+flow and native static trial pass, including independent discrete balance. The
+packaged API executable's metadata and contract match separately; no server
+listener or browser acceptance is inferred from the library/stdio protocol.
