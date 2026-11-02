@@ -15,6 +15,7 @@ from compare_svmultiphysics_lv import timing
 from vtk_inline_reference import InlineVtk
 
 MANIFEST=ROOT/'docs/evidence/svmultiphysics-active-lv-reference.json'
+MIXED_MANIFEST=ROOT/'docs/evidence/svmultiphysics-active-lv-mixed-reference.json'
 PROTOCOL=ROOT/'docs/evidence/active-lv-comparison-protocol.json'
 LOADING_REFERENCE=ROOT/'docs/evidence/active-lv-loading-reference.json'
 PUBLISHED_LOADS=ROOT/'examples/svmultiphysics-active-lv/published-loads'
@@ -86,8 +87,10 @@ def reported_frames(run, execution):
 
 def audit(run,references):
     e=json.loads((run/'execution.json').read_bytes());assert e['status']=='completed_unvalidated' and e['exit_code']==0
-    assert e['case_manifest_sha256']==sha(MANIFEST)
-    m=json.loads(MANIFEST.read_bytes());original=run/'original-case';case=run/'case'
+    formulation=e.get('formulation','displacement');assert formulation in ['displacement','mixed']
+    manifest_path=MIXED_MANIFEST if formulation=='mixed' else MANIFEST
+    assert e['case_manifest_sha256']==sha(manifest_path)
+    m=json.loads(manifest_path.read_bytes());original=run/'original-case';case=run/'case'
     for name,d in m['files'].items():
         p=original/name;assert p.stat().st_size==d['size'] and sha(p)==d['sha256']
     build=json.loads((run/'build-record.json').read_bytes());assert build['solver_sha256']==e['solver_sha256'] and build['source']==build['source_after_build']
@@ -125,6 +128,8 @@ def audit(run,references):
         assert timing(vtk,time)['passed'];u=vtk.array('PointData','Displacement');assert u.shape==(4577,3)
         for field in LIMITS:
             values=vtk.array('PointData',field);assert np.isfinite(values).all()
+        if formulation=='mixed':
+            pressure=vtk.array('PointData','Pressure');assert pressure.shape==(4577,) and np.isfinite(pressure).all()
         gradient=np.einsum('nij,njk->nik',np.stack([u[cells[:,j]]-u[cells[:,0]] for j in [1,2,3]],axis=2),inverse)
         determinant=np.linalg.det(np.eye(3)+gradient);assert np.isfinite(determinant).all() and determinant.min()>0;jmin=min(jmin,float(determinant.min()))
         if step in frames:
@@ -152,7 +157,7 @@ def audit(run,references):
         relative=float(np.linalg.norm(error)/np.linalg.norm(median));maximum=float(np.linalg.norm(error,axis=1).max());criteria=protocol['criteria_per_probe']
         compared[name]={'relative_vector_trace_l2':relative,'maximum_vector_error_m':maximum,'passed':relative<=criteria['relative_vector_trace_l2_maximum'] and maximum<=criteria['maximum_vector_error_m'],
             'native_displacement_m':actual.tolist(),'independent_median_m':median.tolist(),'independent_min_m':ensemble.min(axis=0).tolist(),'independent_max_m':ensemble.max(axis=0).tolist()}
-    return {'schema':'heart-active-lv-cycle-comparison-v1','native_run_schema':e['schema'],'loading_profile':profile,'loading_reference_sha256':sha(LOADING_REFERENCE) if profile=='published-ode' else None,'execution_sha256':sha(run/'execution.json'),'source_build_record_sha256':sha(run/'build-record.json'),'protocol_sha256':sha(PROTOCOL),'reference_ranges_manifest_sha256':sha(references/'manifest.json'),'reference_groups':source_info,'steps':steps,'time_step_s':dt,'duration_s':1.0,'times_s':times.tolist(),'probes':locations,'comparison':compared,'trajectory_comparison_passed':all(v['passed'] for v in compared.values()),'native_status':status,'all_native_step_fields_time_and_geometry_checked':True,'offline_report_values_checked':report is not None,'minimum_reconstructed_P1_jacobian':jmin,'native_samples':outputs,'scope':'all native steps checked for time, finite selected fields and positive P1 geometry; actual Rust report values checked when present; two displacement probes at 99 shared interior times against eight independent solver groups; no independent stress/volume, refinement, circuit, physiology or medical acceptance'}
+    return {'schema':'heart-active-lv-cycle-comparison-v1','native_run_schema':e['schema'],'loading_profile':profile,'formulation':formulation,'loading_reference_sha256':sha(LOADING_REFERENCE) if profile=='published-ode' else None,'execution_sha256':sha(run/'execution.json'),'source_build_record_sha256':sha(run/'build-record.json'),'protocol_sha256':sha(PROTOCOL),'reference_ranges_manifest_sha256':sha(references/'manifest.json'),'reference_groups':source_info,'steps':steps,'time_step_s':dt,'duration_s':1.0,'times_s':times.tolist(),'probes':locations,'comparison':compared,'trajectory_comparison_passed':all(v['passed'] for v in compared.values()),'native_status':status,'all_native_step_fields_time_and_geometry_checked':True,'offline_report_values_checked':report is not None,'minimum_reconstructed_P1_jacobian':jmin,'native_samples':outputs,'scope':'all native steps checked for time, finite selected fields and positive P1 geometry; actual Rust report values checked when present; two displacement probes at 99 shared interior times against eight independent solver groups; no independent stress/volume, refinement, circuit, physiology or medical acceptance'}
 
 
 def main():

@@ -1,0 +1,41 @@
+{
+  "case_manifest_sha256": "87c8c4652e89df45aca98c8e4c5cc1629cf112b123cf871ab91419f99d887fe6",
+  "fields": {
+    "Cauchy_stress": {
+      "atol": 0.0001,
+      "rtol": 0.0001
+    },
+    "Displacement": {
+      "atol": 1e-10,
+      "rtol": 1e-10
+    },
+    "Jacobian": {
+      "atol": 1e-10,
+      "rtol": 1e-10
+    },
+    "Pressure": {
+      "atol": 1e-06,
+      "rtol": 1e-06
+    },
+    "Strain": {
+      "atol": 1e-10,
+      "rtol": 1e-10
+    },
+    "Velocity": {
+      "atol": 1e-07,
+      "rtol": 1e-07
+    },
+    "VonMises_stress": {
+      "atol": 0.001,
+      "rtol": 0.001
+    }
+  },
+  "revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "schema": "heart-active-lv-mixed-startup-protocol-v1",
+  "scope": "unchanged original seven ustruct test field gates plus native TimeValue and geometry checks; startup only",
+  "time_s": 0.001,
+  "upstream_test_sources": {
+    "conftest.py": "de199f7df9c3f098d5fca01cfbab6441671e187b",
+    "test_ustruct.py": "a12c6270f6927db38fae318a1aa8a5ed505fcf11"
+  }
+}

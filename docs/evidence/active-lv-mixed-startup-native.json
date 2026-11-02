@@ -1,0 +1,93 @@
+{
+  "case_manifest_sha256": "87c8c4652e89df45aca98c8e4c5cc1629cf112b123cf871ab91419f99d887fe6",
+  "execution_sha256": "44fdd89be9d4ddc10950c878ffbc9e0c9e328d8c135fb246ac89da48e57a6a54",
+  "fields": {
+    "Cauchy_stress": {
+      "absolute_and_relative_tolerance": 0.0001,
+      "components": 27462,
+      "failed_components": 0,
+      "max_absolute_error": 7.66053886991358e-12,
+      "rms_absolute_error": 1.4949670634569579e-12
+    },
+    "Displacement": {
+      "absolute_and_relative_tolerance": 1e-10,
+      "components": 13731,
+      "failed_components": 0,
+      "max_absolute_error": 1.1732621240996747e-19,
+      "rms_absolute_error": 1.6928500980210823e-20
+    },
+    "Jacobian": {
+      "absolute_and_relative_tolerance": 1e-10,
+      "components": 4577,
+      "failed_components": 0,
+      "max_absolute_error": 9.992007221626409e-16,
+      "rms_absolute_error": 1.9148931472733805e-16
+    },
+    "Pressure": {
+      "absolute_and_relative_tolerance": 1e-06,
+      "components": 4577,
+      "failed_components": 0,
+      "max_absolute_error": 1.163247276281254e-11,
+      "rms_absolute_error": 1.5055425617362269e-12
+    },
+    "Strain": {
+      "absolute_and_relative_tolerance": 1e-10,
+      "components": 27462,
+      "failed_components": 0,
+      "max_absolute_error": 5.3038662058222524e-17,
+      "rms_absolute_error": 3.275807316463999e-18
+    },
+    "Velocity": {
+      "absolute_and_relative_tolerance": 1e-07,
+      "components": 13731,
+      "failed_components": 0,
+      "max_absolute_error": 2.1998673837967699e-16,
+      "rms_absolute_error": 3.1740967839572644e-17
+    },
+    "VonMises_stress": {
+      "absolute_and_relative_tolerance": 0.001,
+      "components": 4577,
+      "failed_components": 0,
+      "max_absolute_error": 4.759748151172971e-12,
+      "rms_absolute_error": 2.9585945291814105e-12
+    }
+  },
+  "geometry": {
+    "maximum": 1.0000029764329874,
+    "minimum": 0.9999844741004353,
+    "positive": true
+  },
+  "native_reference_sha256": "adfd75bf8b27c261f2d93989eb192f8cb3370aa4326645cc5bf7ad38e68f6473",
+  "native_result_sha256": "7f92c53fd9db9072c6be4868d84803baa65f34939bb2006b961887a6c02fff94",
+  "native_status": {
+    "all_final_printed_residuals_passed": true,
+    "steps": [
+      {
+        "iteration": 6,
+        "linear_success": true,
+        "relative_residual": 1.684e-11,
+        "saved": true,
+        "step": 1
+      }
+    ],
+    "warnings": []
+  },
+  "passed": true,
+  "schema": "heart-active-lv-mixed-startup-native-v1",
+  "scope": "Seven unchanged pinned upstream ustruct field gates and output time, original one-step inputs and positive P1 geometry. Active tension remains zero at 1ms; no contraction-cycle, circulation or medical acceptance.",
+  "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+  "source_build_record_sha256": "46248b53d7070fe7626b7be86dcd13d6979caf705f315122976c9957226747ca",
+  "time": {
+    "absolute_tolerance": 0,
+    "expected_s": 0.001,
+    "observed_s": 0.001,
+    "passed": true,
+    "relative_tolerance": 1e-12,
+    "status": "checked"
+  },
+  "upstream_protocol_sha256": "db6794fae03c484d3572ee4c7de72d9326bca6998592b44b5b52621c6b18ff17",
+  "upstream_test_sources": {
+    "conftest.py": "de199f7df9c3f098d5fca01cfbab6441671e187b",
+    "test_ustruct.py": "a12c6270f6927db38fae318a1aa8a5ed505fcf11"
+  }
+}

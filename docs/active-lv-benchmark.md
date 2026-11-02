@@ -134,6 +134,44 @@ python3 scripts/prepare_active_lv_loading_reference.py \
 
 The runtime feature uses fixed bundled tables and needs no SciPy or Python.
 
+## Existing mixed formulation assessment
+
+The same pinned suite also provides the original
+[mixed displacement-pressure active-LV case](https://github.com/SimVascular/svMultiPhysics/tree/100b5ac4ea54e501e7750efb669339c63963fc14/tests/cases/ustruct/LV_HolzapfelOgden_active).
+Its [eleven inputs](../examples/svmultiphysics-active-lv/mixed-input/) are bundled
+under a separate [identity manifest](evidence/svmultiphysics-active-lv-mixed-reference.json).
+The mesh, fibers, surfaces, loading tables and upstream README are byte-identical
+to the displacement case. Differences are the original equation configuration
+and native reference: `ustruct`, pressure output, and the upstream momentum and
+continuity stabilization coefficients of 1e-5. Material, support and loading
+parameters are unchanged. This reuses another existing formulation rather than
+introducing a new constitutive solver or fitting parameters to the curves.
+
+The unchanged original startup completes in 7.93 s. All **seven** pinned upstream
+`test_ustruct.py` field gates pass with zero failed components, including pressure,
+and native time is 0.001 s. Coordinates/connectivity match the native reference;
+reconstructed P1 Jacobians are positive (0.999984–1.000003). The final printed
+relative residual is 1.684e-11 after six iterations, below 1e-9; no warnings occur.
+The [verification record](evidence/active-lv-mixed-startup-native.json) and
+[source-derived test protocol](evidence/active-lv-mixed-startup-protocol.json)
+bind the exact case, reference, test-source identities and tolerances. Active
+tension is still zero; startup does not accept contraction dynamics.
+
+A complete corrected-load mixed experiment is running with 200 steps at 5 ms,
+using the same eight independent groups and unchanged trajectory gates. No
+improvement or full-cycle accuracy is claimed yet. At the [same 0.2 s diagnostic](evidence/active-lv-mixed-partial-diagnostic.json), errors are 0.997/0.600 mm: p0 improves slightly over the displacement case and p1 worsens. Both exceed 0.5 mm. The complete trajectory comparison is still needed to assess the formulation over relaxation and the rest of the cycle. Its development bounds are
+3,600 CPU seconds, 3,900 wall seconds, 8 GiB address space and 128 MiB per file.
+The production Rust `contract-lv` command remains displacement-only while this
+variant is assessed.
+
+```sh
+python3 scripts/run_active_lv_benchmark.py \
+  ../validation/svmultiphysics-source-build-v1 \
+  ../validation/lv-coupled-release-v3 \
+  examples/svmultiphysics-active-lv/mixed-input /tmp/new-mixed-active-lv \
+  --formulation mixed --steps 200 --loading-profile published-ode
+```
+
 ## Run the Rust feature
 
 ```sh
