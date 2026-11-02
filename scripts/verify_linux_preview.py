@@ -200,7 +200,7 @@ def main():
     assert passive_setup['constitutive_model'] == 'neo_hookean_st91'
     assert passive_setup['boundaries'][0]['condition'] == {'type': 'follower_pressure', 'pressure_pa': 1000}
     passive_files = manifest['optional_passive_auditors_sha256']
-    assert len(passive_files) == 7
+    assert len(passive_files) == 8
     for name, identity in passive_files.items():
         assert sha(package / 'scripts' / name) == identity
     run([sys.executable, package / 'scripts/test_native_passive_solid_audit.py'], 'packaged-passive-auditor-unit')

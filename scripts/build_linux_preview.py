@@ -157,7 +157,7 @@ def main():
     for name in ['audit_native_passive_solid.py', 'run_native_passive_acceptance.py',
                  'test_native_passive_solid_audit.py', 'audit_native_solid_patch.py',
                  'audit_label_interface_case.py', 'vtk_inline_reference.py',
-                 'verify_upstream_build_source.py']:
+                 'vtk_stream_reference.py', 'verify_upstream_build_source.py']:
         copy(source_root / 'scripts' / name, output / 'scripts' / name)
         passive_audits[name] = sha(output / 'scripts' / name)
     source = source_root / 'examples/svmultiphysics-active-lv'
