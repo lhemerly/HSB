@@ -1,0 +1,300 @@
+{
+  "schema": "heart-anatomy-solid-feature-evidence-v1",
+  "observed_date_utc": "2026-11-02",
+  "scope": "Rust local anatomy-linked static solid case preparation, independent synthetic controls and retained failed preclinical MRI attempts; native exam API jobs are pending",
+  "status": "preparation_delivered_mri_simulation_failed",
+  "source_dataset": {
+    "repository": "https://github.com/WrightGroupSRI/ep-dataset",
+    "revision": "bc049db937a64261eb649b05369f9bcc8484a6ba",
+    "kind": "preclinical short-axis cardiac MRI and supplied inner/outer contours",
+    "selected_phase_files": 20,
+    "content_set_sha256": "7a41fc8f0ee65a2373e77d916125c5540a5f29894701f95d8a2cd7200950c435",
+    "labelmap_sha256": "ba0bd926afffdf545e7ce8f588e442ff7b10826ea82b3587d331ac08e629929e",
+    "source_images_or_geometry_distributed_in_this_receipt": false
+  },
+  "preparation": {
+    "status": "prepared_unvalidated",
+    "physics": "static isotropic small-strain linear elasticity; zero density; no physical elapsed time",
+    "coordinate_units": "m",
+    "anatomy_report_sha256": "26661d266c3024cee3c06514e0f85823313e27a6e7c0014757329706d4e2530c",
+    "surface_sha256": "3a229fa6228e4e5b0a1c4328d82fd3126affb58aacc5ff5bf08efc940c3ad6f9",
+    "mesh_sha256": "27be0a459b76bb9dceb94ab6f0f04c698de07e67bc99ed3631894b10152896e2",
+    "setup_sha256": "0f043493b9f250704c700248778c7ad7eed837cb2fd7c9782148ac9f212eca71",
+    "case_sha256": "c0f6768f77e43dc6b260d9d9c00db42851ea8c80e7eccddf31d58c50c9e29310",
+    "mesh": {
+      "boundary_faces": 133496,
+      "tetrahedra": 285611,
+      "vertices": 80594
+    },
+    "anatomy_mesh_link": {
+      "coordinate_maximum_difference_m": 0,
+      "exact_boundary_facets": 133496,
+      "exact_boundary_vertices": 66760,
+      "relative_volume_difference": 2.961258205761797e-14,
+      "relative_volume_limit": 1e-08,
+      "scope": "exact boundary correspondence and mesh admission; not nonadjacent-intersection, anatomical or physical certification",
+      "surface_volume_m3": 5.56058247895579e-05,
+      "tetrahedral_volume_m3": 5.560582478955955e-05
+    },
+    "clinical_validation": false,
+    "source_preparation_receipt_sha256": "a23760308f36d63012c34a31917a0e740fcedc9df386135f56d56a7f50f89996"
+  },
+  "explicit_test_assumptions": {
+    "young_modulus_pa": 100000.0,
+    "poisson_ratio": 0.3,
+    "load_outward_pa": 1.0,
+    "independent_components": 22,
+    "satellite_components": 21,
+    "satellite_fixed_faces": 1696,
+    "main_truncated_cap_fixed_faces": 8933,
+    "remaining_loaded_faces": 122867,
+    "material_and_supports_physiologically_validated": false,
+    "contact_or_attachment_added": false,
+    "components_removed": false
+  },
+  "source_limitations": [
+    "37 rasterized inner-contour pixels outside the outer contour",
+    "first and last contour planes discarded",
+    "pixel-origin convention unverified",
+    "no independent anatomical review",
+    "no tissue calibration or justified physiological supports/loads"
+  ],
+  "component_graph": {
+    "sha256": "3a2c11a6946b3c06765ff497f45c2cc829950b4a9192f9e9a4154adbb9623171",
+    "connected_components": 22,
+    "unused_vertices": 0,
+    "largest_component_vertices": 79704,
+    "largest_component_tetrahedra": 283913
+  },
+  "initial_rejection": {
+    "reason": "original single-connected-solid restriction",
+    "log_sha256": "5974b02ecb320ccc8e8552ff0b023b367ffc03e76efdc2c81d554e0258cce991",
+    "retained": true
+  },
+  "failed_mri_native_trials": [
+    {
+      "trial": "anatomy-solid-mri-run-v1",
+      "status": "failed",
+      "acceptance": "not_evaluated",
+      "diagnosis_from_retained_log": "linear nonconvergence warnings; unsuccessful termination near original CPU budget; exact termination signal not recorded",
+      "linear_backend": "fsils",
+      "resource_profile": "standard",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_seconds": 90,
+        "file_bytes": 134217728,
+        "wall_seconds": 120
+      },
+      "elapsed_seconds": 90.311114305,
+      "exit_code": null,
+      "termination_signal_recorded": false,
+      "native_result_vtu_files": 0,
+      "execution_sha256": "5055da244c515d79a26f465deb705987fb9132fb2c5422ed2a77d6e2eb543e68",
+      "solver_log_sha256": "30bb778dd016949aa28e57617ca96026d3fc02e2cab7e7d8f8ac5b8fea04f6b0",
+      "runner_sha256": "1056d231d2c681ab892e5744841cebd43f6457a6254dd66f2ffea209e9f9f06e",
+      "solver_sha256": "d29cfe4459f316cd16495deee7a72243614503657df3c9a54bd40f2034092a51",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "petsc_options_sha256": null,
+      "gpu_numerical_execution_verified": false
+    },
+    {
+      "trial": "anatomy-solid-mri-gamg-v1",
+      "status": "failed",
+      "acceptance": "not_evaluated",
+      "diagnosis_from_retained_log": "unsuccessful termination near original CPU budget; exact termination signal not recorded",
+      "linear_backend": "petsc-gamg",
+      "resource_profile": "standard",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_seconds": 90,
+        "file_bytes": 134217728,
+        "wall_seconds": 120
+      },
+      "elapsed_seconds": 90.267818014,
+      "exit_code": null,
+      "termination_signal_recorded": false,
+      "native_result_vtu_files": 0,
+      "execution_sha256": "53331c6d3fd98b04fe6c485979be5d076cdaabff486ff376bf8c69272d38bf85",
+      "solver_log_sha256": "fa1a8627357bb2cb688cf64c2da445ea810a3770d3367576c54348472858e46e",
+      "runner_sha256": "ced451b8b0799b3504f071df1a4d123c33b514414b58e78e7017fa17de394cc8",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "petsc_options_sha256": "cb2220f1c8fb1e082573b97f6556817a1633ad90cf0bcc827c17e9d6c1b2995e",
+      "gpu_numerical_execution_verified": false
+    },
+    {
+      "trial": "anatomy-solid-mri-gamg-v2",
+      "status": "failed",
+      "acceptance": "not_evaluated",
+      "diagnosis_from_retained_log": "PETSc DIVERGED_ITS at 2000 Krylov iterations; error handler aborts",
+      "linear_backend": "petsc-gamg",
+      "resource_profile": "anatomy",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_seconds": 600,
+        "file_bytes": 134217728,
+        "wall_seconds": 660
+      },
+      "elapsed_seconds": 121.269995573,
+      "exit_code": null,
+      "termination_signal_recorded": false,
+      "native_result_vtu_files": 0,
+      "execution_sha256": "c39c2a3f1fcf169e4e967b67207a8b673da80e7168f7b9b83b20e15d4eab3aea",
+      "solver_log_sha256": "579d347fa74ff2611799b84a9721987f871ea27239be26ed9ce0cc866d0b9656",
+      "runner_sha256": "b8a2e24510a8426645aabfd6818e223ef17219c603730aebdec372b580a66b05",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "petsc_options_sha256": "cb2220f1c8fb1e082573b97f6556817a1633ad90cf0bcc827c17e9d6c1b2995e",
+      "gpu_numerical_execution_verified": false
+    },
+    {
+      "trial": "anatomy-solid-mri-ilu-v1",
+      "status": "failed",
+      "acceptance": "not_evaluated",
+      "diagnosis_from_retained_log": "PETSc DIVERGED_ITS at 2000 Krylov iterations; error handler aborts",
+      "linear_backend": "petsc-ilu",
+      "resource_profile": "anatomy",
+      "limits": {
+        "address_space_bytes": 8589934592,
+        "cpu_seconds": 600,
+        "file_bytes": 134217728,
+        "wall_seconds": 660
+      },
+      "elapsed_seconds": 81.06186176,
+      "exit_code": null,
+      "termination_signal_recorded": false,
+      "native_result_vtu_files": 0,
+      "execution_sha256": "f16d1e84c6c685d1e9f823376e9d1a427d743586c1f4e33bb9bc508c8499cc82",
+      "solver_log_sha256": "597265fde7467b712bd6bc78fbcaaae33a9e4dc85244b269b8f1b352a97c689b",
+      "runner_sha256": "f40bfb1b7d0a3103a26e7acc31f7274e2f7ff1cef325da3f422c5531e9690c6a",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+      "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+      "petsc_options_sha256": "c2c42feb51849a6eb97faee4c539805028700296d5af0df696cba52f84c0333d",
+      "gpu_numerical_execution_verified": false
+    }
+  ],
+  "mri_simulation_accepted": false,
+  "mri_native_results_available": false,
+  "analytical_fsils_regression": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "coarse",
+        "passed": true,
+        "audit_sha256": "4e4301fb15672ea5028525a5e8fcfb510b9d798bb597279b89d9b06a9f2628eb"
+      },
+      {
+        "case": "medium",
+        "passed": true,
+        "audit_sha256": "055d462737775f72911a9601a664a4139cbbb80a4bf2b8bba7bed67d1099a196"
+      },
+      {
+        "case": "fine",
+        "passed": true,
+        "audit_sha256": "e15adf0baf9bfa2483c09cfbd8237adac382641a5118ba0c2b936a8f85eb757c"
+      },
+      {
+        "case": "stiffness",
+        "passed": true,
+        "audit_sha256": "b2d715b5dbb4a420b3281201cfd06ce05c58e1a72d4af3b8c0746bcc6bdfa7a0"
+      },
+      {
+        "case": "reverse",
+        "passed": true,
+        "audit_sha256": "8476f0459cb58ae4a89be625f85b8053c6d0630d308d8785458a507dfcf76f1e"
+      }
+    ],
+    "acceptance_sha256": "b940d460a2dbef4ab3dbc22f64fae6336e7df6cf386ec53379f1a311a271ba3a",
+    "runner_sha256": "b8a2e24510a8426645aabfd6818e223ef17219c603730aebdec372b580a66b05"
+  },
+  "petsc_synthetic_controls": [
+    {
+      "linear_backend": "petsc-gamg",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "execution_status": "completed_unvalidated",
+      "independent_balance_passed": true,
+      "audit_file": "anatomy-solid-petsc-gamg-cube-audit.json",
+      "audit_sha256": "f978f5f08b4b5623a61e58cbce5cc0387209045857ce13ff4710ad038e76eb05",
+      "runner_sha256": "ced451b8b0799b3504f071df1a4d123c33b514414b58e78e7017fa17de394cc8",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc"
+    },
+    {
+      "linear_backend": "petsc-ilu",
+      "vertices": 27,
+      "tetrahedra": 48,
+      "execution_status": "completed_unvalidated",
+      "independent_balance_passed": true,
+      "audit_file": "anatomy-solid-petsc-ilu-cube-audit.json",
+      "audit_sha256": "af1a55d44f9cda7ab35d1cbd4af8b47233e10b4376783dfa2b1c5148505b4079",
+      "runner_sha256": "f40bfb1b7d0a3103a26e7acc31f7274e2f7ff1cef325da3f422c5531e9690c6a",
+      "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc"
+    }
+  ],
+  "prospective_balance_protocol": {
+    "file": "anatomy-solid-balance-protocol.json",
+    "sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839",
+    "declared_before_reading_displacements": true,
+    "relaxed_after_failures": false
+  },
+  "verification": {
+    "binary_unit_tests_passed": 33,
+    "binary_unit_tests_ignored": 3,
+    "ignored_scope": "existing native LV cached-data tests; no new ignored test",
+    "linux_lifecycle_integration_tests_passed": 2,
+    "independent_auditor_tests_passed": 1,
+    "rust_msrv": "1.88.0",
+    "clippy_warnings_denied": true,
+    "node_report_logic_and_data_checks_passed": true,
+    "browser_appearance_verified": false,
+    "logs": {
+      "anatomy-solid-final-tests.log": {
+        "log_sha256": "ec5e71375aa29e9f1189eb89a09d5448a1339104b8b73575ac4e7d1ca6d06660",
+        "expected_success_text_observed": true
+      },
+      "anatomy-solid-release-build-final.log": {
+        "log_sha256": "dcfda3f9ea0687d5fc85827a35b0297ad7a7ad052b16a1c97d8d803e9d705d94",
+        "expected_success_text_observed": true
+      },
+      "anatomy-solid-clippy.log": {
+        "log_sha256": "2c914a3a31b497ed0bbd8c983b13b14f3f2da2327c550acbfb66847679f8a0ce",
+        "expected_success_text_observed": true
+      },
+      "anatomy-solid-rust-1.88.log": {
+        "log_sha256": "e83496c80e136d27fa823f3440c7c053e0510fc2ab4d4251458b6d3f29933663",
+        "expected_success_text_observed": true
+      },
+      "anatomy-solid-auditor-tests.log": {
+        "log_sha256": "d10ffbd9f0faa72cd6837063279524e199b59fbc3d035051302a1e8dbc4b36ad",
+        "expected_success_text_observed": true
+      },
+      "anatomy-solid-report-check.log": {
+        "log_sha256": "d4007721cf1ab5d4d2c6f9c0fd0fb52caa9bd06ccf672e6b432ff46c967b99e0",
+        "expected_success_text_observed": true
+      }
+    }
+  },
+  "implementation_sha256": {
+    "crates/hemo-sim/src/anatomy_solid.rs": "ec9c0a448d33d9637389fedfec777691ffe71b93d070de3880e47eee1bd0eb06",
+    "crates/hemo-sim/src/svmp_solid.rs": "13483fbb43cad1639e965183dbe2c63b911c18d07e1029da4564bb05e815a1d2",
+    "crates/hemo-sim/src/main.rs": "f7fe34cb67cf4e6cb044923910b8289775193a1d3d9e4414bf17488a5dc170d6",
+    "crates/hemo-sim/tests/native_solid_lifecycle.rs": "f9060823f830026f117ce54e056fc0edc6d3494fdba9382f84c4974eba182716",
+    "scripts/audit_anatomy_solid.py": "bbba5a4a25b16db69cfaca6b83378578610a7a34f9b2df366cc83d240fed9954",
+    "scripts/test_anatomy_solid_audit.py": "7b7d6f7fc78c667d4c0695c614cc462460f608e90b9f9fd2c51088f4c9530977"
+  },
+  "runner_identity": {
+    "preserved_failed_ilu_trial_and_ilu_cube_binary_sha256": "f40bfb1b7d0a3103a26e7acc31f7274e2f7ff1cef325da3f422c5531e9690c6a",
+    "final_release_binary_sha256": "dab10f92ba6e0f555e49d248348ef0e5aa70aef75f39d5530245bc516fd62189",
+    "final_binary_changes_since_preserved_ilu_binary": "help text and Unix native termination-signal receipt field; numerical options unchanged",
+    "final_binary_used_for_all_trials": false
+  },
+  "remaining": [
+    "owned exam API case preparation and native simulation jobs",
+    "owned API result/frame/curve retrieval and client workflow checks",
+    "successful image-derived mechanics with reviewed anatomy and explicit validated model assumptions",
+    "GPU numerical execution and CPU/GPU comparison",
+    "full coupled cardiac physics and independent validation for each medical use"
+  ],
+  "clinical_validation": false,
+  "gpu_numerical_execution_verified": false
+}

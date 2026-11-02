@@ -7,7 +7,8 @@ idealized LV benchmark, a useful baseline for the first research release. The
 completed upstream mixed-formulation experiment improves this to 1.68–2.15%,
 and is selectable with `contract-lv --formulation mixed`. The complete Rust run
 and report checks now pass for all 200 native steps. Delivery now
-prioritizes [GPU execution](docs/gpu-execution.md) and runnable modules. The
+prioritizes the exam-to-simulation API and runnable modules, with
+[GPU execution](docs/gpu-execution.md) pending device access. The
 original tighter benchmark gates remain recorded; patient-specific predictive
 accuracy and full coupled-heart validation are separate unfinished work.
 
@@ -21,9 +22,20 @@ maps each step to the existing components and the missing work. The new
 image groups and serves asynchronous 3D intensity previews and NRRD volumes.
 One public MRI passes upload, preview, artifact and deletion checks. The
 [anatomy API](docs/exam-anatomy-api.md) also imports aligned labelmaps, serves
-versioned masks/surfaces and records caller review. Independently reviewed heart
-anatomy, simulation-mesh preparation and patient-derived native simulation
-remain the missing connection; the complete exam-to-patient-heart workflow is not implemented.
+versioned masks/surfaces and records caller review. A local
+[case-preparation command](docs/anatomy-solid.md) connects a supplied matching
+tetrahedral mesh to that anatomy. Independently reviewed heart anatomy,
+owned native API jobs and accepted image-derived simulation remain missing;
+the complete exam-to-patient-heart workflow is not implemented.
+
+| Journey step | Current status |
+| --- | --- |
+| Upload CT/MRI | Private DICOM API, series selection and source hashes work on the retained public cases. |
+| See heart anatomy | Imported aligned labelmaps produce versioned masks, surfaces and 3D previews. Automatic heart segmentation and independent anatomical review remain open. |
+| Prepare a model | Local Rust command checks exact anatomy/volume correspondence and explicit material/support/load assumptions. Meshing is external. |
+| Simulate the uploaded anatomy | Native local runners exist. All four attempts on the retained MRI-derived solid failed; owned exam API simulation jobs remain pending. |
+| Inspect simulation results | Offline native reports exist. Serving their frames, curves and downloads through the exam API remains pending. |
+| Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
 
 ## What can be used now
 
@@ -51,7 +63,8 @@ Delivery checklist:
 
 - [ ] Deliver the [exam-to-simulation backend workflow](docs/exam-to-simulation-api.md): DICOM upload, 3D anatomy preparation/review, patient-derived native simulation jobs and API-accessible results, tested on public data.
 - [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
-- [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT and preclinical MRI contour-mask integrations pass; independent anatomical validity and native simulation preparation remain open.
+- [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT and preclinical MRI contour-mask integrations pass; independent anatomical validity and native API simulation remain open.
+- [x] Add [geometry-linked native case preparation](docs/anatomy-solid.md): exact anatomy/volume boundary checks, explicit material/support/load assumptions and per-component constraints. The full retained MRI mesh prepares, but its native solver attempts remain failed; native exam API jobs are still pending.
 
 - [x] Assemble and verify the [local Linux preview](docs/linux-preview.md): one launcher, Rust imaging, native circulation, mixed-LV inputs, checksums and dependency notices. The 3D backend stays external while its dependency terms are reviewed.
 
@@ -92,7 +105,7 @@ Delivery checklist:
 | Imaging | Private exam/anatomy APIs accept DICOM and aligned scalar labelmaps with versioned artifacts and caller review. A local CT/MR [DICOM viewer](docs/dicom-viewer.md) produces slice views and a sampled 3D preview, exports volumes to NRRD, creates a [seeded research mask](docs/dicom-segmentation.md), and [imports aligned scalar labelmaps](docs/dicom-labelmap.md). | Browser interaction and downstream-tool verification, broader scan compatibility, robust anatomy-specific segmentation and clinical validation. |
 | Active tissue | The Rust [active-LV command](docs/active-lv-benchmark.md) executes one-second prescribed-tension/pressure experiments on published anisotropic ventricular tissue. A Rust [native activation experiment](docs/activation-slab.md) selects three established active-stress models, runs 1–20 ms on a fixed TTP/anisotropic slab and reports voltage, calcium, tension, deformation and numerical status. | Accepted slab structural stopping, independent propagation/contraction accuracy, refinement, active LV/electrical/circulation connection and reviewed anatomy. |
 | Circulation | Local Rust runners use the established [svZeroDSolver for 0D circuits](docs/svzerod-cli.md) and [svOneDSolver for 1D vascular networks](docs/svoned-cli.md). It compares runs and supplied measurements, performs a [bounded one- or two-parameter grid fit with multiple observation fields and optional separate comparisons](docs/svzerod-fit.md), and can prepare a [simplified vessel resistance from surface sections](docs/surface-vessel-case.md). A synthetic four-chamber example runs for 30 cycles. | Visual verification of plots, a full case editor, verified units and model parameters, patient-specific calibration and independent clinical validation. |
-| 1D and 3D physics | A [source-matched native svMultiPhysics build](docs/svmultiphysics-source-build.md) reproduces one five-step 3D FSI regression. The [native solid command](docs/native-solid.md) accepts a connected tetrahedral volume, SI elastic properties, fixed boundary faces and normal traction, and reports displacement. A [pinned passive NeoHookean LV command](docs/svmultiphysics-lv.md) reproduces eight upstream fields and presents five deformation frames. [Inflation experiments](docs/lv-inflation.md) run complete prescribed ramps with explicit pressure/stiffness controls, with failed temporal acceptance retained. [Native LV/circulation coupling](docs/lv-coupling.md) reproduces a three-step mechanics–circuit startup with checked interface flow. The [active-LV feature](docs/active-lv-benchmark.md) runs a complete one-second anisotropic prescribed-tension/pressure experiment, with failed independent accuracy retained. Research solvers also include activation-driven previews. | Anatomical boundary preparation, nonlinear refinement and anisotropic/active tissue, robust full-cycle coupling, complete heart mechanics/electrical interaction and validation for medical applications. |
+| 1D and 3D physics | A [source-matched native svMultiPhysics build](docs/svmultiphysics-source-build.md) reproduces one five-step 3D FSI regression. The [native solid command](docs/native-solid.md) accepts tetrahedral volumes with separately constrained components, SI elastic properties, fixed boundary faces and normal traction, and reports displacement. A [pinned passive NeoHookean LV command](docs/svmultiphysics-lv.md) reproduces eight upstream fields and presents five deformation frames. [Inflation experiments](docs/lv-inflation.md) run complete prescribed ramps with explicit pressure/stiffness controls, with failed temporal acceptance retained. [Native LV/circulation coupling](docs/lv-coupling.md) reproduces a three-step mechanics–circuit startup with checked interface flow. The [active-LV feature](docs/active-lv-benchmark.md) runs a complete one-second anisotropic prescribed-tension/pressure experiment, with failed independent accuracy retained. Research solvers also include activation-driven previews. | Reviewed anatomical boundary labels and calibrated material/load choices, successful image-derived mechanics, nonlinear refinement, robust full-cycle coupling, complete heart mechanics/electrical interaction and validation for medical applications. |
 
 A [review of an external reduced-order workflow](docs/external-rom-assessment.md) identifies a possible route to branched image-derived networks; it has not yet been run or integrated.
 

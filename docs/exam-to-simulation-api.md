@@ -12,7 +12,7 @@ and validation for individual clinical uses remain the long-term objective.
 | --- | --- | --- |
 | Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and client integration. |
 | See a 3D heart | Background API jobs produce owned intensity previews and NRRD volumes. The [anatomy API](exam-anatomy-api.md) imports aligned labelmaps and serves versioned masks, surfaces and 3D label previews with caller review. | Independently review heart segmentation and labels, prepare a simulation mesh and verify the client. An intensity preview alone is not an anatomical heart model. |
-| Prepare the simulation | Units, provenance and bounded parameter contracts exist in individual modules. | Connect the patient's anatomy, measurements, tissue/fibers and boundary conditions to a supported native case. The active-LV command currently uses pinned idealized geometry. |
+| Prepare the simulation | A [Rust preparation command](anatomy-solid.md) verifies exact anatomy/volume boundary correspondence and writes a native static-solid case with explicit properties and supports. The retained MRI mesh passes preparation but fails native iteration limits. | Connect the patient's anatomy, measurements, tissue/fibers and boundary conditions to a supported native case. The active-LV command currently uses pinned idealized geometry. |
 | Run it | Native 0D/1D and 3D research commands run. The full Rust mixed-LV case has independently checked outputs and 1.68%/2.15% probe trace error, with failed 0.5mm gates retained. | Integrate these native commands into owned asynchronous API jobs and generalize the cardiac case adapter to reviewed patient geometry. GPU execution remains unverified. |
 | Inspect results | Offline deformation, pressure–volume, cycle/balance and CSV/JSON reports exist. | Serve owned artifacts and frame/measurement data through the API, connect a client and verify the complete workflow. |
 
@@ -35,7 +35,10 @@ simulation routes do not establish integration of the new native heart commands.
       artifacts. Public CT and preclinical contour-mask checks pass.
 - [ ] Establish independently reviewed heart segmentation and anatomical model
       preparation. Caller attestation and closed surfaces do not establish validity.
-- [ ] Prepare a versioned simulation case using that uploaded anatomy, supported
+- [x] Prepare a local static-solid case from an imported anatomy surface and supplied
+      matching tetrahedral mesh, retaining source hashes and explicit assumptions.
+      Full MRI native attempts remain failed.
+- [ ] Prepare an owned API simulation case using that uploaded anatomy, supported
       physics, measurements and explicit model assumptions.
 - [ ] Run the mature native solver as a bounded API job with cancellation,
       retained inputs/logs and separate execution/numerical/validation statuses.

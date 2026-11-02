@@ -88,20 +88,24 @@ surfaces with zero traction. All fixed values are zero. Positive `outward_pa`
 pulls outward; negative values apply compression. The adapter converts this
 sign to the solver's inward-pressure convention.
 
-The adapter requires one connected solid without unused vertices, a nonzero
-load and constraints that remove all six rigid-body modes. Mesh admission checks
+The adapter requires no unused vertices, a nonzero load and constraints that
+remove all six rigid-body modes separately in every connected solid. Multiple
+independent solids are supported under this check; no contact is introduced. Mesh admission checks
 element and boundary topology, but does not certify nonadjacent intersections
 or finite-element quality. Limits are 100,000 vertices, 500,000 linear tetrahedra,
 100 MB mesh input, 16 MB case JSON and 64 boundary groups. These are admission
-limits, not proven performance at those sizes. The existing MRI-derived mesh
-has not been run through this feature.
+limits, not proven performance at those sizes. The new [anatomy preparation path](anatomy-solid.md) checks exact correspondence
+for the existing MRI-derived mesh. Its actual native attempts fail their solver
+limits and remain unaccepted; successful geometry admission is not a solve.
 
 Material bounds are 1–1e12 Pa for E and -0.9–0.49 for nu. Traction magnitude is
 nonzero and at most 1e10 Pa. Numerical range admission does not justify a physical
 material choice or small-strain assumption. Units are caller-declared and are
 not inferred from a file name. Native execution has one singleton MPI rank,
 90 CPU seconds, 120 wall seconds, 8 GiB address space and 128 MiB per output
-file. A failed run retains an error receipt. A zero exit without valid results
+file. The explicit `--resource-profile anatomy` trial extends only CPU/wall
+limits to 600/660 seconds. Optional `petsc-gamg` and `petsc-ilu` linear backends
+are experimental and require a matching PETSc build record/library. A failed run retains an error receipt. A zero exit without valid results
 is rejected.
 
 Two massless pseudo-steps compute the static equilibrium; their time values
@@ -113,6 +117,10 @@ the retained original Float64 geometry and the corresponding native
 displacement. Full stress recovery is omitted: the pinned linear-elasticity
 path emitted zero `Stress` arrays in the first attempt. Native von Mises output
 is retained but has not received a separate general accuracy acceptance.
+
+The driver now supports `--cancel-file FILE` and uses util-linux `setpriv`
+with a parent-death signal and identity guard. Cancellation kills/reaps the
+native child; terminating the runner stops its native compute child.
 
 The raw `case.json` retains its original mesh path; `source.vtu` is its copied
 mesh. For a direct native replay, use the self-contained `native/solver.xml`

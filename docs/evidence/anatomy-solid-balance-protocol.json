@@ -1,0 +1,18 @@
+{
+  "schema": "heart-anatomy-linear-solid-audit-protocol-v1",
+  "scope": "independent discrete linear-elastic force/energy and strain sanity checks; no anatomical, spatial-convergence or medical validation",
+  "declared_before_reading_displacements": true,
+  "gates": {
+    "free_residual_relative_l2": 1e-05,
+    "free_residual_absolute_n": 1e-10,
+    "energy_work_relative_error": 1e-05,
+    "energy_work_absolute_j": 1e-14,
+    "reaction_force_relative_error": 1e-05,
+    "reaction_force_absolute_n": 1e-10,
+    "maximum_constraint_error_m": 1e-10,
+    "maximum_strain_frobenius": 0.01,
+    "minimum_deformed_relative_jacobian": 0.0,
+    "pseudo_step_relative_l2_difference": 1e-06,
+    "pseudo_step_absolute_m": 1e-12
+  }
+}

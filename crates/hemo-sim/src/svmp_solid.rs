@@ -8,6 +8,8 @@ use std::{collections::BTreeSet, ffi::OsString, fmt::Write as _};
 const MESH_BYTES: u64 = 100_000_000;
 const VERTICES: usize = 100_000;
 const CELLS: usize = 500_000;
+const GAMG_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type gamg\n-pc_gamg_type agg\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
+const ILU_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type ilu\n-pc_factor_levels 1\n-pc_factor_mat_ordering_type nd\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -37,7 +39,7 @@ enum Condition {
     Traction { outward_pa: f64 },
 }
 
-fn limits() -> VolumeLimits {
+pub(super) fn limits() -> VolumeLimits {
     VolumeLimits {
         maximum_vertices: VERTICES,
         maximum_cells: CELLS,
@@ -46,7 +48,7 @@ fn limits() -> VolumeLimits {
     }
 }
 
-fn decode_mesh(
+pub(super) fn decode_mesh(
     bytes: &[u8],
     fields: &[PointArrayRequest<'_>],
 ) -> Result<hemo_io::vtu::TetrahedralSource> {
@@ -105,9 +107,9 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
         .iter()
         .map(|f| (key(f.vertices()), *f))
         .collect();
-    // This first adapter accepts one connected solid. A global rigid-mode check
-    // would miss an unconstrained disconnected component.
+    // Every independent solid must have its own six rigid modes removed.
     let mut parent: Vec<_> = (0..mesh.vertices_m().len()).collect();
+    let mut used = vec![false; parent.len()];
     fn root(parent: &mut [usize], mut a: usize) -> usize {
         while parent[a] != a {
             parent[a] = parent[parent[a]];
@@ -116,18 +118,19 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
         a
     }
     for cell in mesh.cells() {
+        for &v in cell {
+            used[v as usize] = true;
+        }
         for &v in &cell[1..] {
             let a = root(&mut parent, cell[0] as usize);
             let b = root(&mut parent, v as usize);
             parent[b] = a;
         }
     }
-    let component = root(&mut parent, 0);
-    for i in 1..parent.len() {
-        if root(&mut parent, i) != component {
-            return Err("one connected solid with no unused vertices is required".into());
-        }
+    if used.iter().any(|v| !*v) {
+        return Err("solid contains unused vertices".into());
     }
+    let components: Vec<_> = (0..parent.len()).map(|i| root(&mut parent, i)).collect();
     let mut assigned = BTreeSet::new();
     let mut fixed = BTreeSet::new();
     let mut groups = Vec::new();
@@ -171,21 +174,49 @@ fn admit(case: &Case, mesh: &TetrahedralMesh) -> Result<Vec<Vec<BoundaryFace>>> 
         }
         groups.push(faces);
     }
-    if !loaded || rigid_rank(mesh, &fixed) != 6 {
+    let mut component_constraints = HashMap::<usize, BTreeSet<(u32, usize)>>::new();
+    for &component in &components {
+        component_constraints.entry(component).or_default();
+    }
+    for &(v, axis) in &fixed {
+        component_constraints
+            .get_mut(&components[v as usize])
+            .expect("known component")
+            .insert((v, axis));
+    }
+    if !loaded
+        || component_constraints
+            .values()
+            .any(|fixed| rigid_rank(mesh, fixed) != 6)
+    {
         return Err(
-            "a nonzero load and constraints removing all six rigid modes are required".into(),
+            "a nonzero load and constraints removing all six rigid modes in each connected component are required".into(),
         );
     }
     Ok(groups)
 }
 
+pub(super) fn admit_case_bytes(bytes: &[u8], mesh: &TetrahedralMesh) -> Result<()> {
+    let unique = serde_json::from_slice::<Unique>(bytes)?.0;
+    let case: Case = serde_json::from_value(unique)?;
+    admit(&case, mesh)?;
+    Ok(())
+}
+
 fn rigid_rank(mesh: &TetrahedralMesh, fixed: &BTreeSet<(u32, usize)>) -> usize {
-    let p0 = mesh.vertices_m()[0];
-    let scale = mesh.vertices_m().iter().fold(0.0_f64, |s, p| {
-        s.max((p.x - p0.x).abs())
-            .max((p.y - p0.y).abs())
-            .max((p.z - p0.z).abs())
-    });
+    let Some(&(first, _)) = fixed.first() else {
+        return 0;
+    };
+    let p0 = mesh.vertices_m()[first as usize];
+    let scale = fixed
+        .iter()
+        .map(|&(v, _)| &mesh.vertices_m()[v as usize])
+        .fold(0.0_f64, |s, p| {
+            s.max((p.x - p0.x).abs())
+                .max((p.y - p0.y).abs())
+                .max((p.z - p0.z).abs())
+        })
+        .max(f64::MIN_POSITIVE);
     let mut basis: Vec<(usize, [f64; 6])> = Vec::new();
     for &(node, axis) in fixed {
         let p = mesh.vertices_m()[node as usize];
@@ -291,7 +322,7 @@ fn mesh_xml(mesh: &TetrahedralMesh) -> String {
     xml
 }
 
-fn face_xml(mesh: &TetrahedralMesh, faces: &[BoundaryFace]) -> String {
+pub(super) fn face_xml(mesh: &TetrahedralMesh, faces: &[BoundaryFace]) -> String {
     let nodes: BTreeSet<_> = faces.iter().flat_map(BoundaryFace::vertices).collect();
     let ids: HashMap<_, _> = nodes.iter().enumerate().map(|(i, n)| (*n, i)).collect();
     let mut xml = format!(
@@ -385,7 +416,7 @@ fn save(output: &Path, receipt: &Value) -> Result<()> {
 pub(super) fn run(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && (args[0] == "--help" || args[0] == "-h") {
         println!(
-            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints, one connected tetrahedral solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. See docs/native-solid.md."
+            "Usage: hemo-sim solid-3d --solver SVMULTIPHYSICS --case CASE.json --runtime-prefix OPENMPI_PREFIX --library-dir DIR [--library-dir DIR ...] --output NEW_DIRECTORY [--build-record BUILD.json] [--linear-backend fsils|petsc-gamg|petsc-ilu] [--resource-profile standard|anatomy] [--cancel-file FILE]\nLinux native static linear elasticity. SI metre mesh, Pa material/normal tractions, zero displacement constraints that remove all six rigid modes separately in each connected solid. Two massless pseudo-steps; not a dynamic or cardiac tissue model. Retains input mesh, boundaries, solver inputs/logs, both results and a report. Completion is not physical or clinical validation. Resource profiles: standard 90 CPU/120 wall seconds, anatomy 600 CPU/660 wall seconds; both 8 GiB. PETSc backends are experimental. Cancellation kills and reaps the native child. See docs/native-solid.md."
         );
         return Ok(());
     }
@@ -410,6 +441,9 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             "--runtime-prefix",
             "--output",
             "--build-record",
+            "--linear-backend",
+            "--cancel-file",
+            "--resource-profile",
         ]
         .contains(&k)
             || options.insert(k, v).is_some()
@@ -417,7 +451,11 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             return Err("unknown or duplicate option".into());
         }
     }
-    if options.len() != 4 + usize::from(options.contains_key("--build-record"))
+    if options.len()
+        != 4 + usize::from(options.contains_key("--build-record"))
+            + usize::from(options.contains_key("--linear-backend"))
+            + usize::from(options.contains_key("--cancel-file"))
+            + usize::from(options.contains_key("--resource-profile"))
         || libraries.is_empty()
         || !["--solver", "--case", "--runtime-prefix", "--output"]
             .iter()
@@ -425,6 +463,32 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     {
         return Err("see solid-3d --help".into());
     }
+    let backend = options
+        .get("--linear-backend")
+        .map(|v| v.to_str().ok_or("invalid linear backend"))
+        .transpose()?
+        .unwrap_or("fsils");
+    let profile = options
+        .get("--resource-profile")
+        .map(|v| v.to_str().ok_or("invalid resource profile"))
+        .transpose()?
+        .unwrap_or("standard");
+    let (cpu_seconds, wall_seconds) = match profile {
+        "standard" => (90u64, 120u64),
+        "anatomy" => (600, 660),
+        _ => return Err("resource profile must be standard or anatomy".into()),
+    };
+    if !["fsils", "petsc-gamg", "petsc-ilu"].contains(&backend) {
+        return Err("linear backend must be fsils, petsc-gamg or petsc-ilu".into());
+    }
+    let petsc_options = if backend == "petsc-ilu" {
+        ILU_OPTIONS
+    } else {
+        GAMG_OPTIONS
+    };
+    let cancel_file = options
+        .get("--cancel-file")
+        .map(|p| PathBuf::from(p.as_os_str()));
     let case_path = Path::new(options["--case"]).canonicalize()?;
     let case_bytes = bounded_file(&case_path, 16_000_000)?;
     let unique = serde_json::from_slice::<Unique>(&case_bytes)?.0;
@@ -454,6 +518,26 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         .as_deref()
         .map(|b| svmp_pipe::build_context(b, &solver_hash))
         .transpose()?;
+    let petsc_context = if backend != "fsils" {
+        let bytes = build
+            .as_deref()
+            .ok_or("PETSc requires the matching source-build record")?;
+        let record = serde_json::from_slice::<Unique>(bytes)?.0;
+        let p = record["petsc"]["library_path"]
+            .as_str()
+            .ok_or("build record has no PETSc library")?;
+        let library = Path::new(p).canonicalize()?;
+        if record["petsc"]["library_sha256"] != digest(&bounded_file(&library, MAX_OUTPUT)?)
+            || !libraries
+                .iter()
+                .any(|p| Some(p.as_path()) == library.parent())
+        {
+            return Err("PETSc library identity or declared library directory mismatch".into());
+        }
+        Some(record["petsc"].clone())
+    } else {
+        None
+    };
     let output = Path::new(options["--output"]);
     private_dir(output)?;
     let output = output.canonicalize()?;
@@ -466,8 +550,18 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
     private_dir(&work)?;
     let mut inputs = vec![
         ("mesh.vtu".to_string(), mesh_xml(mesh)),
-        ("solver.xml".into(), solver_xml(&case)),
+        (
+            "solver.xml".into(),
+            if backend != "fsils" {
+                solver_xml(&case).replace("<Linear_algebra type=\"fsils\"><Preconditioner>fsils</Preconditioner></Linear_algebra>","<Linear_algebra type=\"petsc\"><Preconditioner>petsc-rcs</Preconditioner><Assembly>fsils</Assembly></Linear_algebra>")
+            } else {
+                solver_xml(&case)
+            },
+        ),
     ];
+    if backend != "fsils" {
+        inputs.push(("petsc-options.inp".into(), petsc_options.into()));
+    }
     for (i, faces) in groups.iter().enumerate() {
         inputs.push((format!("face-{i}.vtp"), face_xml(mesh, faces)));
     }
@@ -475,14 +569,43 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         private_file(&work.join(name))?.write_all(data.as_bytes())?;
     }
     let mut receipt = json!({"schema":"heart-native-solid-run-v1","status":"running","physics":"static isotropic small-strain linear elasticity; zero density; pseudo-time only","coordinate_units":"m","stress_units":"Pa","displacement_units":"m","solver_sha256":solver_hash,"runner_sha256":digest(&bounded_file(&env::current_exe()?,MAX_OUTPUT)?),"case_sha256":digest(&case_bytes),"source_mesh_sha256":digest(&mesh_bytes),"vertices":mesh.vertices_m().len(),"tetrahedra":mesh.cells().len(),"boundary_faces":mesh.boundary_faces().len(),"young_modulus_pa":case.young_modulus_pa,"poisson_ratio":case.poisson_ratio,"runtime_prefix_asserted":runtime,"library_directories_asserted":libraries,"source_build":context,"inputs":inputs.iter().map(|(p,b)|json!({"file":format!("native/{p}"),"sha256":digest(b.as_bytes())})).collect::<Vec<_>>(),"limits":{"wall_seconds":120,"cpu_seconds":90,"address_space_bytes":8589934592u64,"file_bytes":MAX_OUTPUT},"acceptance":"not_evaluated","coordinate_correspondence":"exact source order and connectivity; coordinates equal source Float64 values or their exact Float32 conversion; native cell-local order follows pinned check_tet_conn (swap vertices 0/1 for positive determinant)","limitations":"Mesh topology and output order/finite fields are checked, but nonadjacent intersections, mesh quality, solution accuracy, stress recovery and physiological suitability are not certified. Source/build records are not authenticated. Runtime libraries are caller supplied."});
+    receipt["linear_backend"] = json!(backend);
+    receipt["resource_profile"] = json!(profile);
+    receipt["limits"]["cpu_seconds"] = json!(cpu_seconds);
+    receipt["limits"]["wall_seconds"] = json!(wall_seconds);
+    receipt["gpu_numerical_execution_verified"] = json!(false);
+    receipt["petsc"] = json!(petsc_context);
+    if backend != "fsils" {
+        receipt["linear_profile"] = json!(if backend == "petsc-ilu" {
+            "gmres-ilu1-v1"
+        } else {
+            "gmres-gamg-v1"
+        });
+        receipt["petsc_options_sha256"] = json!(digest(petsc_options.as_bytes()));
+    }
+    receipt["parent_death_signal"] = json!("SIGKILL with post-setpriv parent identity guard");
     save(&output, &receipt)?;
     let result = (|| -> Result<Value> {
         let log = private_file(&output.join("solver.log"))?;
         let err = log.try_clone()?;
-        let mut command = Command::new("prlimit");
+        if cancel_file.as_ref().is_some_and(|p| p.exists()) {
+            return Err("native solid cancelled before launch".into());
+        }
+        let mut command = Command::new("setpriv");
         command
             .args([
-                "--cpu=90",
+                "--pdeathsig",
+                "KILL",
+                "--",
+                "/bin/sh",
+                "-c",
+                "[ \"$PPID\" = \"$1\" ] || exit 125; shift; exec \"$@\"",
+                "heart-native-parent-guard",
+            ])
+            .arg(std::process::id().to_string())
+            .arg("prlimit")
+            .arg(format!("--cpu={cpu_seconds}"))
+            .args([
                 "--as=8589934592",
                 "--fsize=134217728",
                 "--nofile=256",
@@ -507,27 +630,57 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
         if let Some(home) = env::var_os("HOME") {
             command.env("HOME", home);
         }
+        if backend != "fsils" {
+            command.env("PETSC_OPTIONS", "-options_file petsc-options.inp");
+        }
         let mut child = command.spawn()?;
         let start = Instant::now();
         let status = loop {
             if let Some(s) = child.try_wait()? {
                 break s;
             }
-            if start.elapsed() >= Duration::from_secs(120) {
+            if start.elapsed() >= Duration::from_secs(wall_seconds) {
                 let _ = child.kill();
                 let _ = child.wait();
                 return Err("native solid exceeded wall-time limit".into());
+            }
+            if cancel_file.as_ref().is_some_and(|p| p.exists()) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("native solid cancelled".into());
             }
             thread::sleep(Duration::from_millis(50));
         };
         receipt["elapsed_seconds"] = json!(start.elapsed().as_secs_f64());
         receipt["exit_code"] = json!(status.code());
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::ExitStatusExt;
+            receipt["termination_signal"] = json!(status.signal());
+        }
         receipt["solver_log_sha256"] = json!(digest(&bounded_file(
             &output.join("solver.log"),
             MAX_OUTPUT
         )?));
         if !status.success() {
             return Err("native solver failed; inspect solver.log".into());
+        }
+        let log = bounded_file(&output.join("solver.log"), MAX_OUTPUT)?;
+        for line in String::from_utf8_lossy(&log)
+            .lines()
+            .filter(|line| line.contains("WARNING"))
+        {
+            if backend == "fsils"
+                || !matches!(
+                    line.trim(),
+                    "WARNING <PETSC_CREATE_LINEARSOLVER>: precondition the linear system with RCS first."
+                        | "WARNING <PETSC_CREATE_LINEARSOLVER>: This will NOT be overwritten by petsc_option.inp!"
+                )
+            {
+                return Err(
+                    "native linear solver reported a warning; execution is not accepted".into(),
+                );
+            }
         }
         for (p, b) in &inputs {
             if bounded_file(&work.join(p), MESH_BYTES)? != b.as_bytes() {
@@ -592,7 +745,11 @@ pub(super) fn run(args: &[OsString]) -> Result<()> {
             receipt["results"] = v;
         }
         Err(e) => {
-            receipt["status"] = json!("failed");
+            receipt["status"] = json!(if cancel_file.as_ref().is_some_and(|p| p.exists()) {
+                "cancelled"
+            } else {
+                "failed"
+            });
             receipt["error"] = json!(e.to_string());
         }
     }
@@ -921,10 +1078,29 @@ mod tests {
         cells.extend(mesh.cells().iter().map(|c| c.map(|v| v + 27)));
         let disconnected = TetrahedralMesh::new(vertices, cells, limits(), || false).unwrap();
         assert!(
-            admit(&serde_json::from_value(value).unwrap(), &disconnected)
-                .unwrap_err()
-                .to_string()
-                .contains("one connected solid")
+            admit(
+                &serde_json::from_value(value.clone()).unwrap(),
+                &disconnected
+            )
+            .unwrap_err()
+            .to_string()
+            .contains("each connected component")
+        );
+        let mut both = value.clone();
+        let mut second = value["boundaries"].as_array().unwrap().clone();
+        for group in &mut second {
+            for face in group["faces"].as_array_mut().unwrap() {
+                for v in face.as_array_mut().unwrap() {
+                    *v = json!(v.as_u64().unwrap() + 27);
+                }
+            }
+        }
+        both["boundaries"].as_array_mut().unwrap().extend(second);
+        assert_eq!(
+            admit(&serde_json::from_value(both).unwrap(), &disconnected)
+                .unwrap()
+                .len(),
+            8
         );
     }
 

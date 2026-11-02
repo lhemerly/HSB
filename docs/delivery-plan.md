@@ -6,7 +6,7 @@ Assessment as of November 2, 2026. The full medical heart-simulation suite is un
 | --- | --- | --- |
 | Circulation | Native svZeroDSolver 0D and svOneDSolver 1D runners; one-command synthetic experiments; parameter comparisons; bounded fitting; cycle/balance reports; offline plots; retained provenance. | Visual verification, supported binaries, verified units/model parameters, broader solver convergence and independent measurement comparisons. The 0D and 1D examples are separate. |
 | Imaging | Rust DICOM loader, slice/3D intensity preview, NRRD export and aligned labelmap import. Real cardiac CT decoding and one preclinical MRI phase have focused checks. | Broader scan compatibility, direct imaging-tool/browser interoperability and expert anatomical review; no complete patient workflow. |
-| Volume preparation | The separate TetGen research workflow produces an admitted MRI-derived volume: 80,594 nodes, 285,611 tetrahedra, preserved source surface and positive audited elements. | Anatomical boundary labels, fibers, constitutive parameters, loads and simulation capacity. The experimental preview runners reject this mesh's size. TetGen is an optional external tool, not bundled into Heart. |
+| Volume preparation | The separate TetGen research workflow produces an admitted MRI-derived volume: 80,594 nodes, 285,611 tetrahedra, preserved source surface and positive audited elements. The Rust anatomy-linked case command prepares this entire mesh with explicit test assumptions. | Reviewed anatomical boundary labels, fibers, constitutive parameters and loads. All four native mechanics attempts fail; no image-derived result is accepted. TetGen is an optional external tool, not bundled into Heart. |
 | 3D blood flow and mechanics | A [source-matched native svMultiPhysics build and Rust runner](svmultiphysics-source-build.md) passes the five-step FSI pipe regression. The [native static solid feature](native-solid.md) accepts explicit tetrahedral meshes, SI elastic properties, fixed faces and normal loads, with an offline deformation view. Five affine traction controls and a finer pressure-cylinder study pass scoped checks. A [fixed passive NeoHookean LV startup](svmultiphysics-lv.md) passes all eight upstream field/time gates and has an offline five-frame view. [One-second inflation experiments](lv-inflation.md) add pressure/stiffness controls and twenty-frame reports, while both temporal studies remain failed. A [native coupled LV startup](lv-coupling.md) also exchanges flow/pressure with svZeroDSolver. [Finite-pressure filling](lv-filling.md) runs one-second experiments and passes scoped interface/volume checks; velocity temporal reduction remains unaccepted. The [active-LV command](active-lv-benchmark.md) runs a full one-second prescribed-tension/pressure case with anisotropic tissue, fibers and Robin support; its independent displacement comparison fails. | Visual review, accepted temporal/spatial refinement and anisotropic/active tissue, anatomical boundary preparation, full cardiac cycles and a matched Heart comparison. Earlier image-based and custom FSI failures remain failed. |
 | Electrical activation | A Rust [native activation experiment](activation-slab.md) with three mature active-stress models, 1–20 ms duration controls and voltage/calcium/tension/deformation reports with explicit failed stopping status. A [native assessment](native-electromechanics-assessment.md) reproduces thirteen startup fields and independently checks Regazzoni local tension. Synthetic Rust experiments, an isolated-cell comparison and a prepared CEPS package also exist. | Accepted native structural stopping and contraction transients; actual external CEPS tissue execution, spatial/temporal comparison, anatomical conductivities/fibers and electromechanical feedback. |
 | Medical applications | Contracts, bounded research data ingestion and provenance mechanisms. | Matched imaging and physiology, independently justified patient parameters, prediction uncertainty, independent outcomes and validation for each intended use. No clinical application is accepted. |
@@ -20,16 +20,18 @@ through the existing Rust API and tests a supported public patient-derived case.
 The private exam API now accepts DICOM files and returns asynchronous volume
 previews; a public MRI passes upload, retrieval and deletion checks. Native
 commands remain separate from this imaging flow. The anatomy API now imports aligned external labelmaps and records caller
-review for exact versions. Independent anatomical review and generalizing native
-case preparation to the uploaded anatomy remain part of this work. Continue the
-bounded PETSc/GPU checks alongside this integration rather than expanding
-unrelated numerical variants.
+review for exact versions. Local geometry-linked case preparation now admits the
+retained MRI mesh, while all four native attempts on it fail. Independent
+anatomical review, owned API model preparation and native job/result endpoints
+remain part of this work. Deliver that API workflow next, retaining explicit
+failure states. Further tuning of this uncertain MRI is follow-up work.
 
 The user accepts the current approximately 6–8% synthetic-LV displacement
 agreement as useful for the first research release and requests GPU execution.
 Preserve the original failed 5%/0.5 mm benchmark results. Further precision
-refinement is optional follow-up for this preview; current work prioritizes GPU
-execution and a runnable modular package. Full coupled-heart, patient and
+refinement is optional follow-up for this preview; current work prioritizes the
+exam-to-simulation API and a runnable modular package, with GPU execution pending
+device access. Full coupled-heart, patient and
 medical validation remain separate requirements of the full project.
 
 The first GPU target is the established 3D mechanics backend. Reuse its PETSc
@@ -41,7 +43,9 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 
 ## Delivery order
 
-- [x] Connect [anatomy import and caller review](exam-anatomy-api.md) to uploaded exams, with versioned private artifacts and public CT/preclinical MRI integration checks. Independent anatomical review, simulation-mesh preparation and native API jobs remain open.
+- [x] Deliver [anatomy-linked native solid case preparation](anatomy-solid.md), with exact surface/volume correspondence, explicit loads/materials, per-component supports and cancellation/parent-lifetime controls. The full retained MRI mesh prepares; all native MRI attempts remain failed. Connect prepared models and native job/failure artifacts to the API next.
+
+- [x] Connect [anatomy import and caller review](exam-anatomy-api.md) to uploaded exams, with versioned private artifacts and public CT/preclinical MRI integration checks. Independent anatomical review, owned API model preparation and native API jobs remain open.
 
 - [x] Deliver the [private exam API](exam-api.md): authenticated DICOM upload, source/group metadata, background preview, owned HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store journey; reviewed heart anatomy and patient-derived native simulation remain open.
 
@@ -67,7 +71,7 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 - [ ] Resolve the filling velocity temporal reduction failure (0.706 against 0.70), establish spatial/independent mechanical acceptance, resolve the original stiff-circuit warnings and prepare filling/ejection cycles with justified circuit parameters.
 - [ ] Resolve the **failed original and finer LV temporal studies**. All three trace-reduction gates fail, and velocity still differs by 30.5% between the finer pair. Successful runs are not accepted temporal accuracy.
 - [ ] Verify the solid/LV views visually and extend nonlinear tissue acceptance through full-loading validation, refinement and anisotropy. Neither the affine controls nor one cylinder refinement accepts dynamics or general anatomical mechanics.
-- [ ] Map reviewed MRI anatomy, boundary labels and justified material/load choices into the native adapter. No anatomical simulation has run; custom preview limits are not the delivery route.
+- [ ] Accept a simulation of reviewed MRI anatomy with justified boundary labels and material/load choices. The local preparation path admits the retained MRI mesh with explicit arbitrary numerical-test assumptions, but every native attempt fails. Custom preview limits are not the delivery route.
 - [x] Execute the [native three-model electromechanics startup](native-electromechanics-assessment.md), reproduce thirteen reference fields and compare all 4,305 Regazzoni nodal tensions against the authors' separate C++ implementation.
 - [x] Diagnose default zero linear corrections and tighter-control force stagnation with seven observation-only controls, retaining pristine output parity and every original failed nonlinear gate.
 - [x] Deliver a bounded Rust [activation-experiment interface](activation-slab.md) with native model/duration selection, field reports and explicit failed/converged/iteration-limit status. This research feature ships while predictive contraction acceptance remains open.

@@ -1,0 +1,66 @@
+{
+  "schema": "heart-anatomy-linear-solid-audit-v1",
+  "scope": "independent discrete linear-elastic force/energy and strain sanity checks; no anatomical, spatial-convergence or medical validation",
+  "passed": true,
+  "vertices": 27,
+  "tetrahedra": 48,
+  "boundary_faces": 48,
+  "execution_sha256": "8bfc3345b090573816981990575cfcdaee698a20706f33cdf16a9180f0aa6e16",
+  "protocol_canonical_json_sha256": "70f028a0c201a31213d658309bcf0f00e0945fe8bb3a3755c335006ab2340cf9",
+  "auditor_sha256": "bbba5a4a25b16db69cfaca6b83378578610a7a34f9b2df366cc83d240fed9954",
+  "results": [
+    {
+      "step": 1,
+      "values": {
+        "strain_energy_j": 5.0000000000000355e-08,
+        "external_work_j": 1.0000000000005409e-07,
+        "force_scale_n": 0.0037730771408905905,
+        "free_residual_l2_n": 4.5656759050189853e-17,
+        "reaction_force_error_n": 1.2558127964837558e-16,
+        "energy_work_error_j": 5.337631056682177e-20,
+        "energy_work_scale_j": 1.0000000000005409e-07,
+        "maximum_constraint_error_m": 3.902816376356083e-17,
+        "maximum_strain_frobenius": 0.0010862780491246906,
+        "minimum_deformed_relative_jacobian": 1.0003994900899946,
+        "maximum_displacement_m": 1.0862780491184015e-05
+      },
+      "checks": {
+        "free_force_residual": true,
+        "reaction_force": true,
+        "energy_work": true,
+        "constraints": true,
+        "small_strain": true,
+        "positive_deformed_elements": true
+      },
+      "passed": true
+    },
+    {
+      "step": 2,
+      "values": {
+        "strain_energy_j": 4.999999999999984e-08,
+        "external_work_j": 9.99999999999239e-08,
+        "force_scale_n": 0.0037730771408905905,
+        "free_residual_l2_n": 5.879494279333404e-17,
+        "reaction_force_error_n": 1.3203613866513262e-16,
+        "energy_work_error_j": 7.578297899965818e-20,
+        "energy_work_scale_j": 9.999999999999968e-08,
+        "maximum_constraint_error_m": 5.094396549940467e-17,
+        "maximum_strain_frobenius": 0.0010862780491233098,
+        "minimum_deformed_relative_jacobian": 1.0003994900899942,
+        "maximum_displacement_m": 1.0862780491221151e-05
+      },
+      "checks": {
+        "free_force_residual": true,
+        "reaction_force": true,
+        "energy_work": true,
+        "constraints": true,
+        "small_strain": true,
+        "positive_deformed_elements": true
+      },
+      "passed": true
+    }
+  ],
+  "pseudo_step_difference_l2_m": 2.97693183531607e-16,
+  "pseudo_step_limit_l2_m": 3.743487340446353e-11,
+  "protocol_file_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839"
+}
