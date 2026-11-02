@@ -26,16 +26,21 @@ CLI `import.json` with the same imported-labelmap schema also works. The
 path used for the retained preclinical example; TetGen is not bundled.
 
 The report's surface SHA-256 and coordinate declaration must match. Every
-anatomy surface vertex must appear at exactly the same numerical coordinates
-on the volume boundary, and all exterior facets must match exactly after
-point-index mapping. No nearest-point matching, snapping or silent boundary
-subdivision is permitted. Duplicate coordinates are rejected. The positive
-tetrahedral volume and oriented surface volume must agree within `1e-8`
-relative error. These checks establish correspondence and admission, not
-segmentation quality, nonadjacent-intersection absence or anatomical truth.
+original anatomy surface vertex must remain at exactly the same coordinates on
+the volume boundary. Exterior facets may be unchanged or subdivided into verified
+oriented planar partitions, as specified by the [meshing correspondence checks](anatomy-meshing.md).
+No snapping or approximate replacement of source coordinates is permitted.
+Duplicate coordinates are rejected. Label-interface selections follow all admitted
+descendants of each selected source facet. The positive tetrahedral volume and
+oriented surface volume must agree within `1e-8` relative error. These checks
+establish correspondence and admission, not segmentation quality, nonadjacent
+intersection absence or anatomical truth.
 
-Limits are 100,000 mesh vertices, 500,000 linear tetrahedra, 100 MB mesh input,
-64 MiB VTP, 1 MB anatomy report, 16 MB setup JSON and 64 boundary groups.
+There is no fixed vertex or tetrahedron count cap. Representable indices, checked
+size arithmetic, finite geometry and topology checks remain. Host resource budgets
+are separate: 100 MB mesh input, 250 MB decoded VTU arrays, 1 MB anatomy report,
+16 MB setup JSON and 64 boundary groups. VTP decoding has no additional geometry
+size ceiling; callers must provide process/storage budgets.
 
 ## Explicit setup
 

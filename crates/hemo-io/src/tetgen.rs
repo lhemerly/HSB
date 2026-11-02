@@ -49,7 +49,12 @@ pub fn read_linear_tetrahedral(
     }
     let count: usize = header[0].parse()?;
     let markers: usize = header[3].parse()?;
-    if count < 4 || count > limits.maximum_vertices || markers > 1 {
+    if count < 4
+        || count > limits.maximum_vertices
+        || count > u32::MAX as usize
+        || count > nodes.len() / 8
+        || markers > 1
+    {
         return Err("node count or marker limit".into());
     }
     let mut points = Vec::with_capacity(count);
@@ -85,7 +90,11 @@ pub fn read_linear_tetrahedral(
         return Err("only linear tetrahedra without attributes are supported".into());
     }
     let count: usize = header[0].parse()?;
-    if count == 0 || count > limits.maximum_cells {
+    if count == 0
+        || count > limits.maximum_cells
+        || count > u32::MAX as usize
+        || count > elements.len() / 10
+    {
         return Err("tetrahedron count limit".into());
     }
     let mut cells = Vec::with_capacity(count);

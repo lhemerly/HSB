@@ -1,4 +1,5 @@
 use super::*;
+use sha2::{Digest, Sha256};
 pub(super) fn mesh_request(exam: &str, anatomy: &str) -> Request<Body> {
     let mut r = super::anatomy::json_request(
         "POST",
@@ -96,4 +97,130 @@ async fn meshing_policy_precedes_body_and_capability_is_independent() {
     let id = e["exam_id"].as_str().unwrap();
     let r = mesh_request(id, "00000000-0000-4000-8000-000000000002");
     decoded(api.router(), r, StatusCode::NOT_FOUND).await;
+}
+
+#[tokio::test]
+#[ignore = "requires a private copy of the completed public CT reconstruction control and a current meshing runtime"]
+async fn public_ct_reconstruction_mesh_and_restart_downloads() {
+    let root = std::path::PathBuf::from(
+        std::env::var_os("HEART_RECONSTRUCTION_API_OUTPUT")
+            .expect("set private retained control copy"),
+    );
+    let runtime = hemo_exams::meshing::MeshingRuntime::load(
+        std::env::var_os("HEART_MESH_RUNTIME_CONFIG").expect("set current meshing runtime"),
+    )
+    .unwrap();
+    let api = api_with_runtimes(&root, true, None, Some(runtime));
+    let list = decoded(
+        api.router(),
+        request("GET", "/v1/exams", Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(list.as_array().unwrap().len(), 1);
+    let id = list[0]["exam_id"].as_str().unwrap();
+    let exam_path = format!("/v1/exams/{id}");
+    let exam = decoded(
+        api.router(),
+        request("GET", &exam_path, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert!(!exam["reconstructions"].as_array().unwrap().is_empty());
+    assert_eq!(exam["anatomy"]["status"], "ready");
+    let anatomy = exam["anatomy"]["anatomy_id"].as_str().unwrap();
+    let review = format!("{exam_path}/anatomy/{anatomy}/review");
+    decoded(api.router(), anatomy::json_request("PUT", &review,
+        json!({"geometry_checked":true,"anatomical_label_checked":true,"limitations_acknowledged":true}), TOKEN), StatusCode::OK).await;
+    let started = decoded(
+        api.router(),
+        mesh_request(id, anatomy),
+        StatusCode::ACCEPTED,
+    )
+    .await;
+    let path = format!(
+        "{exam_path}/meshes/{}",
+        started["mesh_id"].as_str().unwrap()
+    );
+    let ready = tokio::time::timeout(Duration::from_secs(330), async {
+        loop {
+            let value = decoded(
+                api.router(),
+                request("GET", &path, Some(TOKEN), Body::empty()),
+                StatusCode::OK,
+            )
+            .await;
+            if value["status"] != "processing" {
+                break value;
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(ready["status"], "ready", "{ready}");
+    assert_eq!(ready["clinical_validation"], false);
+    assert_eq!(ready["anatomy_id"], anatomy);
+    drop(api);
+    let api = super::api(&root, true);
+    let reopened = decoded(
+        api.router(),
+        request("GET", &path, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(ready, reopened);
+    decoded(
+        api.router(),
+        request("GET", &path, Some(FOREIGN), Body::empty()),
+        StatusCode::NOT_FOUND,
+    )
+    .await;
+    let mut bytes = 0usize;
+    let mut correspondence = Value::Null;
+    for entry in ready["artifacts"].as_array().unwrap() {
+        let name = entry["artifact"].as_str().unwrap();
+        let artifact_path = format!("{path}/artifacts/{name}");
+        let response = api
+            .router()
+            .oneshot(request("GET", &artifact_path, Some(TOKEN), Body::empty()))
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        let data = to_bytes(response.into_body(), 500_000_000).await.unwrap();
+        assert_eq!(data.len() as u64, entry["bytes"].as_u64().unwrap());
+        assert_eq!(format!("{:x}", Sha256::digest(&data)), entry["sha256"]);
+        if name == "meshing.json" {
+            let receipt: Value = serde_json::from_slice(&data).unwrap();
+            correspondence = receipt["result"]["anatomy_mesh_link"].clone();
+            assert_eq!(correspondence["coordinate_maximum_difference_m"], 0);
+            assert!(
+                correspondence["relative_volume_difference"]
+                    .as_f64()
+                    .unwrap()
+                    <= 1e-8
+            );
+        }
+        bytes += data.len();
+        decoded(
+            api.router(),
+            request("GET", &artifact_path, Some(FOREIGN), Body::empty()),
+            StatusCode::NOT_FOUND,
+        )
+        .await;
+    }
+    assert!(!correspondence.is_null());
+    std::fs::write(
+        root.join("mesh-control-private.json"),
+        serde_json::to_vec_pretty(&json!({
+            "schema":"heart-public-ct-reconstruction-meshing-api-control-v1", "mesh":ready,
+            "anatomy_mesh_link":correspondence,"restart_all_artifact_hashes_verified":true,
+            "artifact_download_bytes":bytes,"foreign_owner_not_found":true,
+            "caller_review":"test-owned research control; not independent anatomical validation",
+            "http_router_library_observed":true,"network_listener_observed":false,
+            "simulation_or_clinical_validation":false
+        }))
+        .unwrap(),
+    )
+    .unwrap();
 }

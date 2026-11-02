@@ -1,5 +1,6 @@
 //! Geometry-linked preparation for the existing native static solid adapter.
 //! Plane selectors are caller declarations, never inferred anatomical names.
+use super::anatomy_boundary::{AnatomyLink, link};
 use super::*;
 use hemo_geom::{HalfEdgeMesh, volume::TetrahedralMesh};
 use hemo_io::{BufferMeshParser, GeometryUnits, Limits, MeshFormat, MeshParser, ParseOptions};
@@ -47,79 +48,6 @@ fn face_key(mut v: [u32; 3]) -> [u32; 3] {
     v.sort_unstable();
     v
 }
-fn point_key(p: [f64; 3]) -> [u64; 3] {
-    p.map(|x| if x == 0.0 { 0 } else { x.to_bits() })
-}
-
-struct AnatomyLink {
-    receipt: Value,
-    ordered_surface_faces: Vec<[u32; 3]>,
-}
-
-fn link(surface: &HalfEdgeMesh, mesh: &TetrahedralMesh) -> Result<AnatomyLink> {
-    if !surface.is_closed() {
-        return Err("anatomy surface must be closed".into());
-    }
-    let mut vertices = HashMap::new();
-    for (id, p) in mesh.vertices_m().iter().enumerate() {
-        if vertices
-            .insert(point_key([p.x, p.y, p.z]), id as u32)
-            .is_some()
-        {
-            return Err("volume mesh has duplicate physical coordinates".into());
-        }
-    }
-    let mut mapping = Vec::new();
-    let mut used = HashSet::new();
-    for p in surface.mesh().vertices() {
-        let id = *vertices
-            .get(&point_key([p.x, p.y, p.z]))
-            .ok_or("volume boundary does not preserve exact anatomy coordinates")?;
-        if !used.insert(id) {
-            return Err("anatomy surface has duplicate physical coordinates".into());
-        }
-        mapping.push(id);
-    }
-    let mut faces = HashSet::new();
-    let mut ordered_surface_faces = Vec::with_capacity(surface.mesh().triangles().len());
-    for face in surface.mesh().triangles() {
-        let mapped = face.map(|i| mapping[i as usize]);
-        if !faces.insert(face_key(mapped)) {
-            return Err("duplicate anatomy surface facet".into());
-        }
-        ordered_surface_faces.push(mapped);
-    }
-    if faces.len() != mesh.boundary_faces().len()
-        || mesh
-            .boundary_faces()
-            .iter()
-            .any(|f| !faces.contains(&face_key(f.vertices())))
-    {
-        return Err("volume boundary facets do not match the anatomy surface exactly".into());
-    }
-    let surface_volume = surface.signed_volume_m3()?;
-    let mut volume = 0.;
-    let mut correction = 0.;
-    for cell in mesh.cell_geometry() {
-        let y = cell.volume_m3() - correction;
-        let sum = volume + y;
-        correction = (sum - volume) - y;
-        volume = sum;
-    }
-    let relative = (volume - surface_volume).abs() / volume;
-    if !surface_volume.is_finite()
-        || surface_volume <= 0.
-        || !relative.is_finite()
-        || relative > 1e-8
-    {
-        return Err("surface and tetrahedral volume disagree".into());
-    }
-    Ok(AnatomyLink {
-        receipt: json!({"exact_boundary_vertices":mapping.len(),"exact_boundary_facets":faces.len(),"coordinate_maximum_difference_m":0,"tetrahedral_volume_m3":volume,"surface_volume_m3":surface_volume,"relative_volume_difference":relative,"relative_volume_limit":1e-8,"scope":"exact boundary correspondence and mesh admission; not nonadjacent-intersection, anatomical or physical certification"}),
-        ordered_surface_faces,
-    })
-}
-
 fn interface_faces(
     report: &Value,
     link: &AnatomyLink,
@@ -178,7 +106,7 @@ fn interface_faces(
                 return Err("duplicate or invalid interface triangle".into());
             }
             if region == adjacent_label {
-                result.push(link.ordered_surface_faces[id]);
+                result.extend_from_slice(&link.ordered_surface_faces[id]);
             }
         }
     }
@@ -207,7 +135,7 @@ pub(super) fn read_surface(
     report_bytes: &[u8],
     surface_bytes: &[u8],
 ) -> Result<(Value, HalfEdgeMesh)> {
-    if report_bytes.len() > 1_000_000 || surface_bytes.len() > 64 * 1024 * 1024 {
+    if report_bytes.len() > 1_000_000 {
         return Err("anatomy surface input byte limit".into());
     }
     let report = serde_json::from_slice::<Unique>(report_bytes)?.0;
@@ -224,10 +152,10 @@ pub(super) fn read_surface(
         ParseOptions {
             units: GeometryUnits::Metres,
             limits: Limits {
-                input_bytes: 64 * 1024 * 1024,
-                decoded_bytes: 250_000_000,
-                vertices: 100_000,
-                triangles: 1_000_000,
+                input_bytes: surface_bytes.len(),
+                decoded_bytes: usize::MAX,
+                vertices: usize::MAX,
+                triangles: usize::MAX,
                 ..Limits::default()
             },
         },
@@ -245,7 +173,6 @@ fn prepare(
     setup_bytes: &[u8],
 ) -> Result<(Value, Value)> {
     if report_bytes.len() > 1_000_000
-        || surface_bytes.len() > 64 * 1024 * 1024
         || mesh_bytes.len() > 100_000_000
         || setup_bytes.len() > 16_000_000
     {
@@ -377,7 +304,7 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         return Err("see prepare-anatomy-solid --help".into());
     }
     let report = bounded_file(Path::new(options["--anatomy-report"]), 1_000_000)?;
-    let surface = bounded_file(Path::new(options["--surface"]), 64 * 1024 * 1024)?;
+    let surface = bounded_file(Path::new(options["--surface"]), u64::MAX)?;
     let mesh = bounded_file(Path::new(options["--mesh"]), 100_000_000)?;
     let setup = bounded_file(Path::new(options["--setup"]), 16_000_000)?;
     let (case, mut preparation) = prepare(&report, &surface, &mesh, &setup)?;
@@ -407,6 +334,84 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hemo_geom::Point3;
+    #[test]
+    fn interface_pressure_follows_all_verified_facet_descendants() {
+        let mut points = vec![
+            Point3::new(0., 0., 0.),
+            Point3::new(0.01, 0., 0.),
+            Point3::new(0., 0.01, 0.),
+            Point3::new(0., 0., 0.01),
+        ];
+        let original = TetrahedralMesh::new(
+            points.clone(),
+            vec![[0, 1, 2, 3]],
+            svmp_solid::limits(),
+            || false,
+        )
+        .unwrap();
+        let surface = svmp_solid::face_xml(&original, original.boundary_faces());
+        let pressure = original
+            .boundary_faces()
+            .iter()
+            .position(|f| face_key(f.vertices()) == [0, 1, 2])
+            .unwrap();
+        let exterior: Vec<_> = (0..4)
+            .filter(|&i| i != pressure)
+            .map(|i| [i, i + 1])
+            .collect();
+        let report = json!({
+            "schema":"heart-imported-labelmap-result-v1",
+            "coordinate_frame":"DICOM BIPED LPS; metres", "label":1,
+            "surface":{"sha256":digest(surface.as_bytes()),"closed":true},
+            "surface_interfaces":{
+                "schema":"heart-labelmap-surface-interfaces-v1", "selected_label":1,
+                "triangle_order":"surface.vtp Polys order; triangles only",
+                "triangle_range_format":"zero-based half-open [start,end)",
+                "groups":[
+                    {"adjacent_label":0,"triangles":3,"triangle_ranges":exterior},
+                    {"adjacent_label":2,"triangles":1,"triangle_ranges":[[pressure,pressure+1]]}
+                ],"unclassified_triangles":0,"unclassified_triangle_ranges":[]
+            }
+        });
+        points.push(Point3::new(0.01 / 3., 0.01 / 3., 0.));
+        let refined = TetrahedralMesh::new(
+            points,
+            vec![[0, 1, 4, 3], [1, 2, 4, 3], [2, 0, 4, 3]],
+            svmp_solid::limits(),
+            || false,
+        )
+        .unwrap();
+        let mut bytes = Vec::new();
+        hemo_io::tetgen::write_vtu(&refined, &mut bytes).unwrap();
+        let setup = json!({
+            "schema":"heart-anatomy-solid-setup-v1", "coordinate_units":"m",
+            "young_modulus_pa":100000,"poisson_ratio":0.3,
+            "acknowledge_research_only":true,
+            "assumptions":["Synthetic subdivided tetrahedron; arbitrary material and unit pressure."],
+            "boundaries":[
+                {"selection":{"type":"plane","origin_m":[0,0,0],"normal":[1,0,0],"tolerance_m":1e-9},"condition":{"type":"zero_displacement","directions":[true,true,true]}},
+                {"selection":{"type":"surface_interface","adjacent_label":2},"condition":{"type":"normal_traction","outward_pa":-1}}
+            ]
+        });
+        let (case, receipt) = prepare(
+            &serde_json::to_vec(&report).unwrap(),
+            surface.as_bytes(),
+            &bytes,
+            &serde_json::to_vec(&setup).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(receipt["boundary_selections"][1]["faces"], 3);
+        let faces = case["boundaries"][1]["faces"].as_array().unwrap();
+        assert_eq!(faces.len(), 3);
+        assert!(faces.iter().all(|f| {
+            f.as_array()
+                .unwrap()
+                .iter()
+                .all(|v| refined.vertices_m()[v.as_u64().unwrap() as usize].z == 0.)
+        }));
+    }
+
     #[test]
     fn exact_boundary_link_and_explicit_model_admission() {
         let bytes = include_bytes!("../../../examples/native-solid/mesh.vtu");

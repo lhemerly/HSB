@@ -3,7 +3,7 @@ use super::*;
 use hemo_io::tetgen;
 use std::io::BufWriter;
 
-const FLAGS: &str = "-pYq1.4/5S100000C";
+const FLAGS: &str = "-pYq1.4/5C";
 const NATIVE_WALL_SECONDS: u64 = 120;
 
 pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
@@ -31,7 +31,7 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         return Err("see mesh-anatomy --help".into());
     }
     let report = bounded_file(Path::new(options["--anatomy-report"]), 1_000_000)?;
-    let surface_bytes = bounded_file(Path::new(options["--surface"]), 64 * 1024 * 1024)?;
+    let surface_bytes = bounded_file(Path::new(options["--surface"]), u64::MAX)?;
     let (_, surface) = anatomy_solid::read_surface(&report, &surface_bytes)?;
     let mesher = Path::new(options["--mesher"]).canonicalize()?;
     let mesher_hash = digest(&bounded_file(&mesher, 64 * 1024 * 1024)?);
@@ -50,8 +50,8 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
         "schema":"heart-anatomy-meshing-v1", "status":"failed", "coordinate_units":"m",
         "anatomy_report_sha256":digest(&report), "surface_sha256":digest(&surface_bytes),
         "mesher_sha256":mesher_hash, "arguments":[FLAGS,"surface.smesh"],
-        "quality_targets":{"radius_edge_ratio":1.4,"minimum_dihedral_degrees":5,"maximum_added_points":100000,"guaranteed":false},
-        "limits":{"native_wall_seconds":NATIVE_WALL_SECONDS,"native_cpu_seconds":90,"native_address_space_bytes":2147483648u64,"native_file_bytes":100000000,"vertices":100000,"tetrahedra":500000,"admission_seconds":120},
+        "quality_targets":{"radius_edge_ratio":1.4,"minimum_dihedral_degrees":5,"maximum_added_points":null,"guaranteed":false},
+        "limits":{"native_wall_seconds":NATIVE_WALL_SECONDS,"native_cpu_seconds":90,"native_address_space_bytes":2147483648u64,"native_file_bytes":100000000,"vertices":null,"tetrahedra":null,"admission_seconds":120},
         "limitations":["Trusted external mesher selected by the operator; executable hash identifies bytes, not authenticated source.","Exact boundary/volume and library mesh admission; not anatomical validity, nonadjacent intersection certification or solver-quality convergence.","No smoothing, surface repair, invented hole/region points or anatomical boundary inference.","TetGen is separately installed and unbundled; its own licensing terms apply."],
         "clinical_validation":false
     });

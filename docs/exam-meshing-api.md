@@ -54,7 +54,9 @@ remain readable after restarting without native execution configured.
 The API uses an outer 280-second wall, 260-second CPU, 3 GiB address-space and
 100 MB per-file limit. The host's artifact-byte quota also bounds the job
 directory. The [CLI](anatomy-meshing.md) retains its own native and admission
-limits, strict manifold checks and exact boundary/volume correspondence. It does
+resource limits, strict manifold checks and verified original-coordinate/boundary
+partition correspondence. Vertex, tetrahedron and added-point count caps are
+removed; representable indices and storage/process budgets remain. It does
 not repair surfaces, infer hole points or guarantee a requested quality target.
 
 To prepare a model, send the existing multipart solid-model request with

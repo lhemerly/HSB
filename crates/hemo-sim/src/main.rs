@@ -1,4 +1,5 @@
 //! Local, bounded execution of a trusted svZeroDSolver executable. Research only.
+mod anatomy_boundary;
 mod anatomy_meshing;
 mod anatomy_solid;
 mod cardiac_balance;
@@ -127,7 +128,7 @@ fn bounded_file(path: &Path, max: u64) -> Result<Vec<u8>> {
     }
     let mut data = Vec::new();
     Read::by_ref(&mut file)
-        .take(max + 1)
+        .take(max.saturating_add(1))
         .read_to_end(&mut data)?;
     if data.is_empty() || data.len() as u64 > max {
         return Err("input size limit".into());

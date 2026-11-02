@@ -1,0 +1,132 @@
+{
+  "schema": "heart-reconstruction-boundary-subdivision-evidence-v1",
+  "scope": "CPU source control of public cardiac CT reconstruction-to-volume meshing; not simulation or anatomical validation",
+  "source": {
+    "name": "Slicer CTACardio public testing dataset",
+    "reference": "https://github.com/Slicer/SlicerTestingData",
+    "derived_dicom_instances": 321
+  },
+  "removed_count_caps": [
+    "reconstruction extraction and surface export (earlier source commit)",
+    "native anatomy surface parser vertex and triangle counts",
+    "volume admission vertex, tetrahedron and face-record counts",
+    "TetGen added-point count",
+    "owned meshing result count ceilings"
+  ],
+  "unchanged_controls": [
+    "exact original source coordinates",
+    "closed oriented manifold geometry",
+    "positive nondegenerate tetrahedra",
+    "representable indices and checked arithmetic",
+    "host CPU, wall-time, address-space, byte and retention budgets"
+  ],
+  "native_mesher_sha256": "88e25e25ebd0e031295588c835173d31e60123709050b59152e1fca0ecfb9942",
+  "native_arguments": [
+    "-pYq1.4/5C",
+    "surface.smesh"
+  ],
+  "runner_sha256": "a43934dcacfe1903de9fbab2a1d33a372ea64d20dfe8c809001657add62e94b3",
+  "original_ct_left_ventricle": {
+    "anatomy_mesh_link": {
+      "additional_boundary_vertices": 4,
+      "boundary_subdivision_verified": true,
+      "coordinate_check": "all original source vertices remain bit-identical; zero signs normalized",
+      "coordinate_maximum_difference_m": 0,
+      "exact_boundary_facets": 114304,
+      "exact_boundary_vertices": 57158,
+      "refined_surface_facets": 8,
+      "relative_volume_difference": 1.0057709862449433e-14,
+      "relative_volume_limit": 1e-08,
+      "scope": "original source vertices and oriented per-facet boundary partitions; not nonadjacent-intersection, anatomical or physical certification",
+      "source_surface_facets": 114312,
+      "subdivision_maximum_plane_distance_relative": 1.1669829471814628e-15,
+      "subdivision_maximum_relative_area_error": 4.884981308350689e-15,
+      "subdivision_relative_tolerance": 1e-09,
+      "surface_volume_m3": 9.297587488182115e-05,
+      "tetrahedral_volume_m3": 9.297587488182021e-05,
+      "volume_boundary_facets": 114320
+    },
+    "boundary_faces": 114320,
+    "element_sha256": "0c8182af7088ca79e76b0b2acb90fac6c977645a7349f37c19f229f738ef1257",
+    "mesh_sha256": "99eed58c3d297d57a9c8675b5cdfc257719dba21c8b47d36c6640940944603bb",
+    "node_sha256": "c47603b97b5c7a60e11b4e7a03a4f5d3995ef52b003ee2eab3fac140ddfa3237",
+    "tetrahedra": 352713,
+    "vertices": 86215,
+    "native_elapsed_seconds": 16.013382445,
+    "status": "meshed_unvalidated",
+    "surface_sha256": "b9fa5226175b2c15da891b52f3e34b8f7fb203648914583f66ae5514bbbf442b"
+  },
+  "owned_corrected_ct_left_ventricle": {
+    "summary": {
+      "boundary_faces": 114320,
+      "tetrahedra": 352577,
+      "vertices": 86217,
+      "volume_m3": 9.297478538462416e-05
+    },
+    "source_surface_sha256": "d6214abfb1a70d7adbdd719c19e99103b49915be06e2c520a1b6e64f9d689681",
+    "anatomy_mesh_link": {
+      "additional_boundary_vertices": 4,
+      "boundary_subdivision_verified": true,
+      "coordinate_check": "all original source vertices remain bit-identical; zero signs normalized",
+      "coordinate_maximum_difference_m": 0,
+      "exact_boundary_facets": 114304,
+      "exact_boundary_vertices": 57158,
+      "refined_surface_facets": 8,
+      "relative_volume_difference": 4.708229498246472e-14,
+      "relative_volume_limit": 1e-08,
+      "scope": "original source vertices and oriented per-facet boundary partitions; not nonadjacent-intersection, anatomical or physical certification",
+      "source_surface_facets": 114312,
+      "subdivision_maximum_plane_distance_relative": 1.1669829471814628e-15,
+      "subdivision_maximum_relative_area_error": 4.884981308350689e-15,
+      "subdivision_relative_tolerance": 1e-09,
+      "surface_volume_m3": 9.297478538462854e-05,
+      "tetrahedral_volume_m3": 9.297478538462416e-05,
+      "volume_boundary_facets": 114320
+    },
+    "artifacts_downloaded_after_restart": 7,
+    "artifact_download_bytes": 19185270,
+    "artifact_hashes_verified": true,
+    "foreign_owner_not_found": true,
+    "caller_review": "test-owned research control; not independent anatomical validation",
+    "http_router_library_observed": true,
+    "network_listener_observed": false
+  },
+  "ct_myocardium": {
+    "source_vertices": 129568,
+    "source_triangles": 259132,
+    "surface_sha256": "c250633b57e2d90e2c7a3e1c7fccbb1c147895e170d15846ce456cbdabbb2696",
+    "status": "failed",
+    "native_exit_code": 2,
+    "native_diagnostic": "Boundary recovery reports two exactly overlapping line segments and skips an intersecting segment. Root cause is not independently established.",
+    "native_log_sha256": "cfd9fcc00093f06ce09c5a04a0eed4c0a91169f0069f8fc6a93dea4dee0ac3f8",
+    "former_vertex_count_cap_passed": true,
+    "geometry_repair_applied": false,
+    "accepted_volume_mesh": false
+  },
+  "verification": {
+    "boundary_and_pressure_mapping_unit_tests": 7,
+    "all_sim_binary_unit_tests_passed": 40,
+    "sim_binary_unit_tests_explicitly_ignored": 3,
+    "io_geometry_tests_passed": 175,
+    "io_geometry_test_suites": 37,
+    "io_geometry_tests_explicitly_ignored": 1,
+    "meshing_store_tests_passed": 3,
+    "real_native_tetrahedron_cli_control_passed": true,
+    "nested_native_cancellation_passed": true,
+    "public_ct_owned_api_and_restart_control_passed": true,
+    "rust_1_88_scoped_check_passed": true,
+    "scoped_clippy_passed": true,
+    "clippy_preexisting_lint_allow": "clippy::collapsible_if",
+    "workspace_format_check_passed": true,
+    "api_default_tests_passed": 27,
+    "api_exam_tests_explicitly_ignored": 19
+  },
+  "pending": [
+    "reliable volume meshing across all automatic regions",
+    "independent anatomical validation",
+    "patient-specific physiological setup and simulation"
+  ],
+  "clinical_validation": false,
+  "gpu_execution_observed": false,
+  "release_archive_rebuilt": false
+}

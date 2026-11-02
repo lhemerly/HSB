@@ -25,6 +25,19 @@ impl Default for VolumeLimits {
         }
     }
 }
+impl VolumeLimits {
+    /// No caller-imposed mesh count caps. Index representation, checked size
+    /// arithmetic, determinant and topology checks still apply. The caller must
+    /// provide process/storage budgets when handling untrusted input.
+    pub fn unbounded() -> Self {
+        Self {
+            maximum_vertices: usize::MAX,
+            maximum_cells: usize::MAX,
+            maximum_face_records: usize::MAX,
+            ..Self::default()
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy)]
 pub struct CellGeometry {

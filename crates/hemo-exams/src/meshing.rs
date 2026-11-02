@@ -407,11 +407,11 @@ impl MeshJob {
         {
             return Err(Failure::InvalidOutput);
         }
-        let count = |key: &str, minimum: u64, maximum: u64| {
+        let count = |key: &str, minimum: u64| {
             result[key]
                 .as_u64()
-                .filter(|&n| n >= minimum && n <= maximum)
-                .map(|n| n as usize)
+                .filter(|&n| n >= minimum)
+                .and_then(|n| usize::try_from(n).ok())
                 .ok_or(Failure::InvalidOutput)
         };
         let volume = result["anatomy_mesh_link"]["tetrahedral_volume_m3"]
@@ -424,9 +424,9 @@ impl MeshJob {
             .ok_or(Failure::InvalidOutput)?;
         let _ = error;
         Ok(Summary {
-            vertices: count("vertices", 4, 100000)?,
-            tetrahedra: count("tetrahedra", 1, 500000)?,
-            boundary_faces: count("boundary_faces", 4, 1000000)?,
+            vertices: count("vertices", 4)?,
+            tetrahedra: count("tetrahedra", 1)?,
+            boundary_faces: count("boundary_faces", 4)?,
             volume_m3: volume,
         })
     }

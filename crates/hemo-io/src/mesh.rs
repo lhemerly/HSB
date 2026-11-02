@@ -93,7 +93,7 @@ impl MeshBuilder {
             .len()
             .checked_add(extra)
             .ok_or(Error::ResourceLimit("vertex count"))?;
-        if n > self.options.limits.vertices.min(5_000_000) {
+        if n > self.options.limits.vertices || n > u32::MAX as usize {
             return Err(Error::ResourceLimit("vertex count"));
         }
         let bytes = product(n, 24, self.options.limits.decoded_bytes)?;
@@ -109,12 +109,13 @@ impl MeshBuilder {
         if p.iter().any(|v| !v.is_finite()) {
             return Err(malformed());
         }
-        let index = self.vertices.len() as u32;
+        let index = u32::try_from(self.vertices.len())
+            .map_err(|_| Error::ResourceLimit("vertex index representation"))?;
         self.vertices.push(p * self.options.units.scale());
         Ok(index)
     }
     pub fn triangle(&mut self, triangle: [u32; 3]) -> Result<()> {
-        if self.triangles.len() >= self.options.limits.triangles.min(10_000_000) {
+        if self.triangles.len() >= self.options.limits.triangles {
             return Err(Error::ResourceLimit("triangle count"));
         }
         let bytes = product(

@@ -6,8 +6,6 @@ use hemo_io::vtu::{PointArrayRequest, VtuLimits, read_tetrahedral};
 use std::{collections::BTreeSet, ffi::OsString, fmt::Write as _};
 
 const MESH_BYTES: u64 = 100_000_000;
-const VERTICES: usize = 100_000;
-const CELLS: usize = 500_000;
 const FACE_COMPLEX_SCHEMA: &str = "heart-native-solid-face-complex-v1";
 const GAMG_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type gamg\n-pc_gamg_type agg\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
 const ILU_OPTIONS: &str = "-ksp_type gmres\n-ksp_gmres_restart 100\n-ksp_max_it 2000\n-ksp_rtol 1e-12\n-ksp_atol 1e-18\n-pc_type ilu\n-pc_factor_levels 1\n-pc_factor_mat_ordering_type nd\n-ksp_error_if_not_converged\n-on_error_abort\n-ksp_converged_reason\n-ksp_view\n-vec_type standard\n-mat_type aij\n";
@@ -41,12 +39,7 @@ enum Condition {
 }
 
 pub(super) fn limits() -> VolumeLimits {
-    VolumeLimits {
-        maximum_vertices: VERTICES,
-        maximum_cells: CELLS,
-        maximum_face_records: CELLS * 4,
-        ..VolumeLimits::default()
-    }
+    VolumeLimits::unbounded()
 }
 
 pub(super) fn decode_mesh(
@@ -59,8 +52,8 @@ pub(super) fn decode_mesh(
         VtuLimits {
             input_bytes: MESH_BYTES as usize,
             decoded_bytes: 250_000_000,
-            vertices: VERTICES,
-            cells: CELLS,
+            vertices: usize::MAX,
+            cells: usize::MAX,
             selected_arrays: 4,
         },
         || false,

@@ -29,7 +29,9 @@ zero-based half-open triangle ranges `[start,end)` in `surface.vtp` polygon orde
 with count and area summaries. These groups and the unclassified ranges partition
 the exact surface. Native preparation checks the partition, rejects duplicate,
 overlapping or out-of-range entries, and maps selected facets to the supplied
-volume through the existing exact coordinate/facet correspondence checks.
+volume through exact original-coordinate correspondence and verified oriented
+facet subdivisions. Every admitted descendant of a selected source facet receives
+the same boundary selection; a geometry change or unverified partition rejects.
 Reports supplied directly to the CLI remain caller assertions; the exam API
 generates and snapshots them from owned source data.
 
