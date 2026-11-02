@@ -12,7 +12,8 @@ from different time points merely because their spatial positions are distinct.
 Empty trigger attributes are treated as absent; nonfinite/invalid values reject.
 Equivalent numeric representations such as `40` and `4e1` identify the same
 trigger, and zero is retained as a value. No filename/InstanceNumber-based phase
-assignment, temporal interpolation or RR normalization is performed.
+assignment or temporal interpolation is performed. Exact timing remains the
+default; the explicit nominal-cycle option below supports varying RR intervals.
 
 These attributes follow the [DICOM MR image module](https://dicom.nema.org/medical/Dicom/current/output/chtml/part03/sect_C.8.3.html).
 The source timing values are metadata, not an independently validated cardiac
@@ -89,23 +90,67 @@ HEART_SUNNYBROOK_API_EVIDENCE=/private/new-api.json \
 
 The tests pin the original content set and require new evidence destinations.
 
-## Remaining timing and modeling work
+## Explicit nominal-cycle phase association
 
 Absolute trigger time is insufficient for studies with varying RR intervals.
 SC-N-03 has one source Series UID, 400 files and 20 source cardiac phases, but
 its nominal intervals vary from 1,034 to 1,111 ms. Exact-time grouping returns
 100 subsets, not 20 complete phase volumes. A complete SC-N-03 phase export is
-therefore **not accepted**. The raw values must not simply be ignored or rounded
-into a successful image group.
+therefore **not accepted under exact timing**. Callers can instead select
+`nominal_cardiac_cycle_bins` when uploading classic single-frame MR images.
+The choice assumes equally spaced nominal-cycle phases and computes the
+one-based index as `floor((TriggerTime / NominalInterval) * CardiacNumberOfImages) + 1`.
+It associates existing slices without rewriting headers, resampling intensities,
+interpolating time or registering motion. This is a caller-selected interpretation,
+not a phase label specified by DICOM or a measured ECG signal.
 
-A separate metadata probe of half-open nominal-cycle bins matches the
-publisher's image/contour phase ordering on all 180 SC-N-02 and 400 SC-N-03
-files. That probe is not an integrated or validated normalization feature.
-Next work must make any relative-cycle grouping explicit, retain original
-timing/provenance and verify it against independent source phase assignments.
+The mode requires positive integer Nominal Interval and Cardiac Number of
+Images (at most 1,000), finite `0 <= TriggerTime < NominalInterval`, and consistent
+declared image counts within a source series. Missing/invalid values, multi-frame
+or enhanced objects, CT, mixed derived phases, and contradictory source Temporal
+Position Identifiers reject. The existing spatial, duplicate-position, identity
+and resource checks still apply. Half-open bin boundaries do not wrap or clamp.
 
-SC-N-03 also has acquired slices before and after every expert epicardial
-contour, making it a candidate for the existing closed-surface anatomy contract.
-Its matched anatomy preparation, meaningful boundary/material setup, native
-simulation and browser journey remain pending. None of these image checks
-establishes anatomical or medical predictive accuracy.
+The multipart `options` JSON remains flat, for example:
+
+```json
+{"kind":"public_research","reference":"case reference","license":"CC0-1.0","cine_grouping":"nominal_cardiac_cycle_bins"}
+```
+
+Omitting `cine_grouping` selects `exact_timing`. The workbench has the same explicit
+choice before upload. Each normalized image group includes `cardiac_phase`
+with `index`, `count`, `trigger_time_range_ms` and `nominal_interval_range_ms`.
+`temporal_position` retains the source tag; it never becomes the derived index.
+`trigger_time_ms` is null when original trigger times vary. Study metadata,
+anatomy records/reports and immutable anatomy/model snapshots retain the choice
+and original ranges. Original per-file hashes and private DICOMs remain available.
+Old records missing these fields use exact timing and keep their original mappings.
+
+```sh
+target/release/hemo-viewer --cine-grouping nominal-cardiac-cycle-bins \
+  --list /private/cine-study
+target/release/hemo-viewer --cine-grouping nominal-cardiac-cycle-bins \
+  --series CODE --export-nrrd --output /private/new-phase.nrrd /private/cine-study
+```
+
+List and export with the same mode; normalized codes have a distinct namespace.
+The NRRD contains the spatial volume; retain the selected grouping and source
+context alongside CLI exports. The exam/anatomy API retains that context itself.
+
+## Variable-RR public human case
+
+The [variable-RR receipt](evidence/sunnybrook-variable-rr.json) records actual
+SC-N-03 execution: 400 original images form 20 groups of 20 slices. Every
+assignment matches the publisher evaluation code's independent image-number
+phase convention; runtime grouping never uses those filenames or numbers.
+All 26,214,400 float32 values and all 20 volume affines match a separate DICOM
+library. The source-built release CLI exports the same phase-20 NRRD, and the
+owned API passes phase-20/phase-1 preview, private artifacts and deletion.
+
+An [expert-contour preparation](sunnybrook-human-anatomy.md) now passes the actual
+anatomy API for that same phase, with timing provenance and source hashes retained.
+That anatomy-only test leaves review pending. A separate explicit caller-fixture
+attestation now exercises the full owned API-to-native small-load control,
+including independent discrete balance and restart recovery. Meaningful
+physiological setup, independent anatomical review and the browser journey remain
+open; these controls do not establish medical predictive accuracy.

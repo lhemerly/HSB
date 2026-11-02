@@ -1,0 +1,20 @@
+{
+  "schema": "heart-sunnybrook-variable-rr-cli-v1",
+  "source_case": "SC-N-03",
+  "grouping": "nominal_cardiac_cycle_bins",
+  "groups": 20,
+  "files_per_group": 20,
+  "selected_phase": 20,
+  "dimensions": [
+    256,
+    256,
+    20
+  ],
+  "native_child_exit_code": 0,
+  "nrrd_equals_independently_checked_volume": true,
+  "nrrd_sha256": "1c4ca28c2484fb4f31c89ca968bb6cfddfed2fb355fda473b4be4c5cc80b9788",
+  "runner_sha256": "818f474954735c4f3f81bd69cf9f06bc969dca1118e588eae6af9f39f33adcbb",
+  "default_policy_rejects_normalized_code_before_output": true,
+  "clinical_validation": false,
+  "prior_source_built_runner_sha256": "db4e6b849ce60146e1e9bdf8b58fb30bffa334d036e456b40991f53b87e4b2a6"
+}

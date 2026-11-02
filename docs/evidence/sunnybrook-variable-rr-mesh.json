@@ -1,0 +1,54 @@
+{
+  "scope": "geometric and size checks only; no anatomical, mechanical or clinical validation",
+  "sha256": {
+    "source.smesh": "418ba169d7bb8b00671369e5450e27f3f5d50252d87fcc7b2e6a13b038bfa3c0",
+    "source.1.node": "3930e5f8e5099c3792fe82a14700469dae2c5e1d5cb5738b51b3fb0c3b79911e",
+    "source.1.ele": "0eecb4225c7bba7cc79ceb705374e746b7dbd1b0fb9ebe68a8513cbe496d5e54",
+    "source.1.face": "091c8b621feffd1b82caf416d1d72938558200a35551163109303a16e2db2ada"
+  },
+  "input_points": 27946,
+  "input_triangles": 56100,
+  "mesh_points": 33349,
+  "mesh_tetrahedra": 117008,
+  "boundary_faces": 56100,
+  "missing_source_triangles": 0,
+  "new_boundary_triangles": 0,
+  "source_triangles_preserved_exactly": true,
+  "source_point_max_component_change_m": 0.0,
+  "signed_surface_volume_m3": 6.479166974404485e-05,
+  "signed_tetrahedron_volume_m3": 6.479166974404486e-05,
+  "relative_volume_error": 2.0917082720058237e-16,
+  "minimum_signed_tetrahedron_volume_m3": 2.2081725322814424e-12,
+  "minimum_determinant_over_maximum_edge_cubed": 0.0007570720548151163,
+  "tetrahedra_with_determinant_over_maximum_edge_cubed_below_1e_minus_8": 0,
+  "tetrahedra_at_or_below_heart_default_1e_minus_12": 0,
+  "boundary_subdivision_audit": {
+    "preserved": true,
+    "changed_parent_triangles": 0,
+    "maximum_plane_error_m": 0.0,
+    "maximum_relative_area_error": 0.0
+  },
+  "checks": {
+    "positive_finite_tetrahedra": true,
+    "manifold_tetrahedral_faces": true,
+    "boundary_file_matches_tetrahedra": true,
+    "source_vertices_unchanged": true,
+    "boundary_geometry_preserved_by_subdivision": true,
+    "within_heart_default_relative_determinant_limit": true,
+    "relative_volume_error_within_1e_minus_8": true,
+    "within_heart_preview_size_limits": false
+  },
+  "overall_auditor_exit_code": 1,
+  "rust_geometry_reimport_pass": true,
+  "native_anatomy_preparation_pass": true,
+  "native_anatomy_preparation_sha256": "c30786819c36fdce176b436fd81585ba1e47ed6f090bf96f5b449e40769fc003",
+  "tetrahedral_vtu_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "point_connected_bodies": 1,
+  "face_connected_bodies": 1,
+  "tetgen_executable_sha256": "88e25e25ebd0e031295588c835173d31e60123709050b59152e1fca0ecfb9942",
+  "tetgen_source_revision": "e05aca7df74e3f531bc35733ed87d36d437266c5",
+  "tetgen_flags": [
+    "-pYq1.4/5S100000C"
+  ],
+  "tetgen_is_external_unbundled": true
+}

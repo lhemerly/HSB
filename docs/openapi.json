@@ -163,6 +163,21 @@
             },
             "type": "array"
           },
+          "cardiac_phase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamCardiacPhase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "cine_grouping": {
+            "$ref": "#/components/schemas/ExamCineGrouping",
+            "default": "exact_timing"
+          },
           "dicom_source_sha256": {
             "items": {
               "type": "string"
@@ -224,6 +239,8 @@
           "anatomy_id",
           "retention_policy_version",
           "series_id",
+          "cine_grouping",
+          "cardiac_phase",
           "label",
           "labelmap_scale_to_m",
           "structure",
@@ -1755,6 +1772,10 @@
             },
             "type": "array"
           },
+          "cine_grouping": {
+            "$ref": "#/components/schemas/ExamCineGrouping",
+            "default": "exact_timing"
+          },
           "exam_id": {
             "format": "uuid",
             "type": "string"
@@ -1840,6 +1861,7 @@
           "retention_policy_version",
           "status",
           "source",
+          "cine_grouping",
           "input_files",
           "input_bytes",
           "source_sha256",
@@ -1884,6 +1906,53 @@
           "sha256"
         ],
         "type": "object"
+      },
+      "ExamCardiacPhase": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "index": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "nominal_interval_range_ms": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "trigger_time_range_ms": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          }
+        },
+        "required": [
+          "index",
+          "count",
+          "trigger_time_range_ms",
+          "nominal_interval_range_ms"
+        ],
+        "type": "object"
+      },
+      "ExamCineGrouping": {
+        "enum": [
+          "exact_timing",
+          "nominal_cardiac_cycle_bins"
+        ],
+        "type": "string"
       },
       "ExamDeleted": {
         "additionalProperties": false,
@@ -1991,6 +2060,17 @@
       "ExamSeries": {
         "additionalProperties": false,
         "properties": {
+          "cardiac_phase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExamCardiacPhase"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "files": {
             "format": "uint",
             "minimum": 0,
@@ -2043,7 +2123,8 @@
           "matrix",
           "multi_frame_object",
           "temporal_position",
-          "trigger_time_ms"
+          "trigger_time_ms",
+          "cardiac_phase"
         ],
         "type": "object"
       },
@@ -2325,6 +2406,34 @@
           "cancelled"
         ],
         "type": "string"
+      },
+      "ExamUploadInput": {
+        "additionalProperties": false,
+        "properties": {
+          "cine_grouping": {
+            "$ref": "#/components/schemas/ExamCineGrouping",
+            "default": "exact_timing"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ExamSourceKind"
+          },
+          "license": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
       },
       "ExamVolume": {
         "additionalProperties": false,
@@ -7089,7 +7198,7 @@
                     "type": "array"
                   },
                   "options": {
-                    "$ref": "#/components/schemas/ExamSourceInput"
+                    "$ref": "#/components/schemas/ExamUploadInput"
                   }
                 },
                 "required": [

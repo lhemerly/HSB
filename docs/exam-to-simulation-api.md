@@ -100,9 +100,16 @@ measurement/outcome validation beyond a successful research workflow.
 The [Sunnybrook human cine check](dicom-cine.md) now passes full 180-file upload,
 selection among 20 exact-time groups, independent pixels/affine, private results
 and deletion for SC-N-02. Matched expert contours are also retrieved. SC-N-03
-provides fully contained expert LV contours but has variable RR intervals;
-relative-cycle phase association remains a specific missing step before its
-anatomy/model integration. Neither case yet completes the patient-heart journey.
+now passes explicit nominal-cycle association for all 400 images, all 20 phases'
+independent pixels/affines, two API phase previews and matched expert-contour
+anatomy import. Original timing, source hashes and pending review survive the
+anatomy record/report. A matching exact tetrahedral mesh and explicit small-load
+setup also complete the owned asynchronous API-to-native path, with caller
+research-fixture attestation, immutable timing/source snapshots, private results
+and restart recovery. Both native outputs match the standalone run and pass
+unchanged independent discrete force/energy checks. Physiological model setup,
+independent anatomical review and browser acceptance remain open; this is not
+an accepted patient prediction.
 
 As of 2026-11-02, the actual workbench client/API/native protocol passes on a
 synthetic 15-vertex, 24-tetrahedron anatomy, including independent discrete force

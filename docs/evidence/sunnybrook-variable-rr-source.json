@@ -1,0 +1,12 @@
+{
+  "schema": "heart-sunnybrook-sc-n-03-source-v1",
+  "case": "SC-N-03",
+  "license": "CC0-1.0",
+  "source": "https://sourceforge.net/projects/cardiac-mr/files/",
+  "dicom_archive_sha256": "b0a54336316e09e801e8175edaa01a75c108bcfb87be7cacc16d5d044e01bd38",
+  "contour_archive_sha256": "7b5433b16a82ebc9dcd3fabbfc1197ab68b24c960af310da6ed99ccc6b43290c",
+  "original_dicom_files_equal_archive": 400,
+  "original_expert_annotation_files_equal_archive": 33,
+  "content_set_sha256": "bc73a22da146a0ad572e7d4b425f979333ff3b3939abac494a9c3708a470f392",
+  "clinical_validation": false
+}

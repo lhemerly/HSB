@@ -94,6 +94,10 @@ pub struct Anatomy {
     pub anatomy_id: Uuid,
     pub retention_policy_version: String,
     pub series_id: String,
+    #[serde(default)]
+    pub cine_grouping: CineGrouping,
+    #[serde(default)]
+    pub cardiac_phase: Option<CardiacPhase>,
     pub label: u32,
     pub labelmap_scale_to_m: f64,
     pub structure: Structure,
@@ -156,7 +160,15 @@ impl ExamStore {
         let anatomy = Anatomy {
             anatomy_id: job,
             retention_policy_version: POLICY_VERSION.into(),
-            series_id: input.series_id,
+            series_id: input.series_id.clone(),
+            cine_grouping: e.record.exam.cine_grouping,
+            cardiac_phase: e
+                .record
+                .exam
+                .series
+                .iter()
+                .find(|s| s.series_id == input.series_id)
+                .and_then(|s| s.cardiac_phase.clone()),
             label: input.label,
             labelmap_scale_to_m: input.scale_to_m,
             structure: input.structure,
@@ -411,7 +423,11 @@ impl AnatomyJob {
             files.push(b);
         }
         let refs: Vec<_> = files.iter().map(|b| b.as_slice()).collect();
-        let volume = NativeDicomParser.parse_series(&refs, self.store.0.options.limits())?;
+        let volume = NativeDicomParser.parse_series_with_timing_policy(
+            &refs,
+            self.store.0.options.limits(),
+            anatomy.cine_grouping.timing_policy(),
+        )?;
         if self.cancelled.load(Ordering::Acquire) {
             return Err(Error::Busy);
         }
@@ -448,6 +464,8 @@ impl AnatomyJob {
         report["exam_id"] = serde_json::json!(self.id);
         report["anatomy_id"] = serde_json::json!(self.job);
         report["dicom_source_sha256"] = serde_json::json!(anatomy.dicom_source_sha256);
+        report["cine_grouping"] = serde_json::json!(anatomy.cine_grouping);
+        report["cardiac_phase"] = serde_json::json!(anatomy.cardiac_phase);
         report["source_labelmap_sha256"] = serde_json::json!(anatomy.source_labelmap_sha256);
         report["structure_caller_asserted"] = serde_json::json!(anatomy.structure);
         report["source_provenance_caller_asserted"] = serde_json::json!(anatomy.source);

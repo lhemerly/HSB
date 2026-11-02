@@ -1,6 +1,6 @@
 use hemo_io::{
     Limits,
-    dicom::{DicomSeriesParser, NativeDicomParser},
+    dicom::{DicomSeriesParser, NativeDicomParser, TimingPolicy},
 };
 use hemo_viewer::{demo, discovery};
 use std::fs;
@@ -25,6 +25,78 @@ fn timed(mut bytes: Vec<u8>, position: Option<&str>, trigger: Option<&str>) -> V
         }
     }
     bytes
+}
+
+fn cardiac(mut bytes: Vec<u8>, rr: &str, count: &str) -> Vec<u8> {
+    // The demo is CT; explicitly turn this synthetic timing fixture into MR.
+    let modality = bytes.windows(4).position(|w| w == [8, 0, 0x60, 0]).unwrap();
+    bytes[modality + 8..modality + 10].copy_from_slice(b"MR");
+    for (tag, value) in [([0x18, 0, 0x62, 0x10], rr), ([0x18, 0, 0x90, 0x10], count)] {
+        let mut value = value.as_bytes().to_vec();
+        if value.len() % 2 != 0 {
+            value.push(b' ');
+        }
+        let mut field = tag.to_vec();
+        field.extend_from_slice(b"IS");
+        field.extend_from_slice(&(value.len() as u16).to_le_bytes());
+        field.extend(value);
+        let offset = bytes
+            .windows(4)
+            .position(|w| w == [0x20, 0, 0x0e, 0])
+            .unwrap();
+        bytes.splice(offset..offset, field);
+    }
+    bytes
+}
+
+#[test]
+fn nominal_cycle_discovery_preserves_timing_and_rechecks_the_selected_policy() {
+    let root = tempfile::tempdir().unwrap();
+    let images = demo::demo_images();
+    for (i, image) in images.into_iter().enumerate() {
+        let b = cardiac(
+            timed(image, None, Some(if i % 2 == 0 { "975" } else { "1072.5" })),
+            if i % 2 == 0 { "1000" } else { "1100" },
+            "20",
+        );
+        fs::write(root.path().join(format!("{i}.dcm")), b).unwrap();
+    }
+    let exact = discovery::discover(root.path(), Limits::default()).unwrap();
+    assert_eq!(exact.len(), 2);
+    let policy = TimingPolicy::NominalCardiacCycleBins;
+    let groups = discovery::discover_with_policy(root.path(), Limits::default(), policy).unwrap();
+    assert_eq!(groups.len(), 1);
+    let g = &groups[0];
+    assert_eq!(g.files.len(), 24);
+    assert_eq!(g.cardiac_phase.unwrap().index, 20);
+    assert_eq!(g.trigger_time_range_ms, Some([975., 1072.5]));
+    assert_eq!(g.nominal_interval_range_ms, Some([1000., 1100.]));
+    assert_eq!(g.trigger_time_ms, None);
+    assert!(exact.iter().all(|s| s.code != g.code));
+    let raw: Vec<_> = g.files.iter().map(|p| fs::read(p).unwrap()).collect();
+    for bytes in &raw {
+        assert!(discovery::has_series_code_with_policy(bytes, &g.code, policy).unwrap());
+        assert!(!discovery::has_series_code(bytes, &g.code).unwrap());
+    }
+    let refs: Vec<_> = raw.iter().map(Vec::as_slice).collect();
+    assert_eq!(
+        NativeDicomParser
+            .parse_series_with_timing_policy(&refs, Limits::default(), policy)
+            .unwrap()
+            .dimensions(),
+        [32, 32, 24]
+    );
+    // A changed cardiac image count must not silently form a second interpretation.
+    fs::write(
+        root.path().join("changed.dcm"),
+        cardiac(
+            timed(demo::demo_images()[0].clone(), None, Some("975")),
+            "1000",
+            "21",
+        ),
+    )
+    .unwrap();
+    assert!(discovery::discover_with_policy(root.path(), Limits::default(), policy).is_err());
 }
 
 #[test]
@@ -235,6 +307,185 @@ fn public_sunnybrook_cine_groups_and_pixels() {
         .unwrap();
     std::io::Write::write_all(
         &mut out,
+        serde_json::to_string_pretty(&value).unwrap().as_bytes(),
+    )
+    .unwrap();
+}
+
+#[test]
+#[ignore = "requires the publisher Sunnybrook SC-N-03 DICOM case"]
+fn public_variable_rr_cine_matches_publisher_phases_and_independent_pixels() {
+    use dicom_object::OpenFileOptions;
+    use dicom_pixeldata::PixelDecoder;
+    use sha2::{Digest, Sha256};
+    let root = std::path::PathBuf::from(
+        std::env::var_os("HEART_SUNNYBROOK_CASE").expect("set HEART_SUNNYBROOK_CASE"),
+    );
+    let output = std::path::PathBuf::from(
+        std::env::var_os("HEART_SUNNYBROOK_PIXEL_EVIDENCE")
+            .expect("set HEART_SUNNYBROOK_PIXEL_EVIDENCE"),
+    );
+    let mut files: Vec<_> = fs::read_dir(&root)
+        .unwrap()
+        .map(|p| p.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|e| e == "dcm"))
+        .collect();
+    files.sort();
+    assert_eq!(files.len(), 400);
+    let raw: Vec<_> = files.iter().map(|p| fs::read(p).unwrap()).collect();
+    let mut hashes: Vec<_> = raw.iter().map(Sha256::digest).collect();
+    hashes.sort_unstable();
+    let mut h = Sha256::new();
+    h.update(b"heart-dicom-content-set-v1\0");
+    h.update((hashes.len() as u64).to_le_bytes());
+    for hash in hashes {
+        h.update(hash);
+    }
+    let source_hash = format!("{:x}", h.finalize());
+    assert_eq!(
+        source_hash,
+        "bc73a22da146a0ad572e7d4b425f979333ff3b3939abac494a9c3708a470f392"
+    );
+    assert_eq!(
+        discovery::discover(&root, Limits::default()).unwrap().len(),
+        100
+    );
+    let policy = TimingPolicy::NominalCardiacCycleBins;
+    let groups = discovery::discover_with_policy(&root, Limits::default(), policy).unwrap();
+    assert_eq!(groups.len(), 20);
+    assert!(
+        NativeDicomParser
+            .parse_series_with_timing_policy(
+                &raw.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+                Limits::default(),
+                policy
+            )
+            .is_err()
+    );
+    let mut phases = Vec::new();
+    let mut assigned = 0;
+    for (index, g) in groups.iter().enumerate() {
+        let phase = g.cardiac_phase.unwrap();
+        assert_eq!((phase.index, phase.count), (index as u32 + 1, 20));
+        assert_eq!(g.files.len(), 20);
+        assert_eq!(g.nominal_interval_range_ms, Some([1034., 1111.]));
+        assert!(g.trigger_time_ms.is_none());
+        let selected: Vec<_> = g.files.iter().map(|p| fs::read(p).unwrap()).collect();
+        let refs: Vec<_> = selected.iter().map(Vec::as_slice).collect();
+        assert!(
+            NativeDicomParser
+                .parse_series(&refs, Limits::default())
+                .is_err()
+        );
+        let volume = NativeDicomParser
+            .parse_series_with_timing_policy(&refs, Limits::default(), policy)
+            .unwrap();
+        assert_eq!(volume.dimensions(), [256, 256, 20]);
+        let mut objects: Vec<_> = g
+            .files
+            .iter()
+            .map(|p| {
+                let o = OpenFileOptions::new().open_file(p).unwrap();
+                let instance = o
+                    .element_by_name("InstanceNumber")
+                    .unwrap()
+                    .to_int::<u32>()
+                    .unwrap();
+                // Independent publisher getPhase convention in evaluation_code/compare_contours.m.
+                assert_eq!((instance - 1) % 20 + 1, phase.index);
+                let filename_instance = p
+                    .file_stem()
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+                    .rsplit('-')
+                    .next()
+                    .unwrap()
+                    .parse::<u32>()
+                    .unwrap();
+                assert_eq!(instance, filename_instance);
+                assert!(
+                    discovery::has_series_code_with_policy(&fs::read(p).unwrap(), &g.code, policy)
+                        .unwrap()
+                );
+                assigned += 1;
+                o
+            })
+            .collect();
+        let iop = objects[0]
+            .element_by_name("ImageOrientationPatient")
+            .unwrap()
+            .to_multi_float64()
+            .unwrap();
+        let normal = [
+            iop[1] * iop[5] - iop[2] * iop[4],
+            iop[2] * iop[3] - iop[0] * iop[5],
+            iop[0] * iop[4] - iop[1] * iop[3],
+        ];
+        let projection = |o: &dicom_object::DefaultDicomObject| {
+            o.element_by_name("ImagePositionPatient")
+                .unwrap()
+                .to_multi_float64()
+                .unwrap()
+                .iter()
+                .zip(normal)
+                .map(|(a, b)| a * b)
+                .sum::<f64>()
+        };
+        objects.sort_by(|a, b| projection(a).total_cmp(&projection(b)));
+        let mut independent = Vec::new();
+        for o in &objects {
+            independent.extend(o.decode_pixel_data().unwrap().to_vec::<f32>().unwrap());
+        }
+        assert_eq!(volume.voxels(), independent);
+        let first = objects[0]
+            .element_by_name("ImagePositionPatient")
+            .unwrap()
+            .to_multi_float64()
+            .unwrap();
+        let last = objects[19]
+            .element_by_name("ImagePositionPatient")
+            .unwrap()
+            .to_multi_float64()
+            .unwrap();
+        let spacing = objects[0]
+            .element_by_name("PixelSpacing")
+            .unwrap()
+            .to_multi_float64()
+            .unwrap();
+        for k in 0..3 {
+            assert!((volume.origin_m()[k] - first[k] * 0.001).abs() < 1e-12);
+            assert!((volume.voxel_axes_m()[0][k] - iop[k] * spacing[1] * 0.001).abs() < 1e-12);
+            assert!((volume.voxel_axes_m()[1][k] - iop[k + 3] * spacing[0] * 0.001).abs() < 1e-12);
+            assert!(
+                (volume.voxel_axes_m()[2][k] - (last[k] - first[k]) * 0.001 / 19.).abs() < 1e-12
+            );
+        }
+        let mut pixels = Sha256::new();
+        for x in independent {
+            pixels.update(x.to_le_bytes());
+        }
+        phases.push(serde_json::json!({"phase":phase.index,"files":20,"dimensions":volume.dimensions(),"trigger_time_range_ms":g.trigger_time_range_ms,"nominal_interval_range_ms":g.nominal_interval_range_ms,"voxel_f32_le_sha256":format!("{:x}",pixels.finalize())}));
+        if phase.index == 20
+            && let Some(path) = std::env::var_os("HEART_SUNNYBROOK_PHASE_NRRD")
+        {
+            let mut file = fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)
+                .unwrap();
+            hemo_viewer::nrrd::write_nrrd(&volume, &mut file).unwrap();
+        }
+    }
+    assert_eq!(assigned, 400);
+    let value = serde_json::json!({"schema":"heart-sunnybrook-variable-rr-pixels-v1","source_case":"SC-N-03","content_set_sha256":source_hash,"cine_grouping":"nominal_cardiac_cycle_bins","publisher_phase_assignments_matched":400,"independent_pixel_values_compared":20*256*256*20,"independent_pixels_and_affines_pass":true,"default_exact_groups":100,"groups":20,"phases":phases,"clinical_validation":false});
+    let mut file = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(output)
+        .unwrap();
+    std::io::Write::write_all(
+        &mut file,
         serde_json::to_string_pretty(&value).unwrap().as_bytes(),
     )
     .unwrap();

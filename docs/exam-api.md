@@ -11,8 +11,17 @@ anatomical review and an accepted complete patient-heart workflow remain open.
 [Classic cine time-point selection](dicom-cine.md) now separates supported
 single-frame studies by temporal position/trigger time. A public human MRI
 passes 180-file upload, selection of two of its 20 time points, private
-preview/volume retrieval and deletion. Relative-cycle grouping for variable-RR
-studies remains pending.
+preview/volume retrieval and deletion. Explicit nominal-cycle grouping also
+passes a second, variable-RR human study: all 400 original images form 20 complete
+phases, and its matched expert-contour mask passes the anatomy API with original
+timing and source hashes retained. Add `"cine_grouping":"nominal_cardiac_cycle_bins"`
+to the upload options to select that interpretation; omitting it preserves exact
+timing. See [the timing contract](dicom-cine.md) and
+[matched-contour evidence](sunnybrook-human-anatomy.md). Anatomical review,
+physiological mechanics and browser acceptance remain open. A separate actual
+API-to-native small-load control now completes on the matched human case,
+including caller-fixture attestation, immutable timing snapshots, independent
+discrete balance and restart recovery.
 
 The host enables this feature under `HEMO_DATA_DIRECTORY/exams`, separately
 from the scientific dataset and publication outbox. Library users explicitly

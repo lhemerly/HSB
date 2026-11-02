@@ -1,5 +1,5 @@
 use hemo_io::Limits;
-use hemo_io::dicom::{DicomSeriesParser, NativeDicomParser};
+use hemo_io::dicom::{DicomSeriesParser, NativeDicomParser, TimingPolicy};
 use std::{
     env,
     fs::{self, File, OpenOptions},
@@ -14,7 +14,7 @@ fn usage() -> ! {
 }
 
 fn help() -> &'static str {
-    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --demo-labelmap --output NEW_LABEL.nrrd\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer list-labels --help\n  hemo-viewer import-labelmap --help\n  hemo-viewer mesh-mask --help\n  hemo-viewer --help | --version\nGenerated files contain image data. This research viewer is not for clinical use."
+    "Usage:\n  hemo-viewer --demo --output NEW_VIEWER.html\n  hemo-viewer --demo-labelmap --output NEW_LABEL.nrrd\n  hemo-viewer --list DICOM_DIRECTORY\n  hemo-viewer --series CODE [--export-nrrd] --output NEW_FILE DICOM_DIRECTORY\n  hemo-viewer [--export-nrrd] --output NEW_FILE DICOM_FILE_OR_DIRECTORY [...]\n  hemo-viewer segment --help\n  hemo-viewer list-labels --help\n  hemo-viewer import-labelmap --help\n  hemo-viewer mesh-mask --help\n  hemo-viewer --help | --version\nImage commands accept a leading --cine-grouping exact-timing|nominal-cardiac-cycle-bins.\nGenerated files contain image data. This research viewer is not for clinical use."
 }
 
 #[derive(Clone, Copy)]
@@ -25,7 +25,26 @@ enum OutputKind {
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = env::args_os().skip(1);
-    let first = args.next().unwrap_or_else(|| usage());
+    let mut first = args.next().unwrap_or_else(|| usage());
+    let mut timing_policy = TimingPolicy::Exact;
+    if first == "--cine-grouping" {
+        timing_policy = match args.next().as_deref().and_then(std::ffi::OsStr::to_str) {
+            Some("exact-timing") => TimingPolicy::Exact,
+            Some("nominal-cardiac-cycle-bins") => TimingPolicy::NominalCardiacCycleBins,
+            _ => {
+                return Err(
+                    "cine grouping must be exact-timing or nominal-cardiac-cycle-bins".into(),
+                );
+            }
+        };
+        first = args.next().unwrap_or_else(|| usage());
+        if !["--list", "--series", "--export-nrrd", "--output"]
+            .iter()
+            .any(|value| first == *value)
+        {
+            return Err("cine grouping applies to image discovery, preview and NRRD export".into());
+        }
+    }
     if first == "segment" {
         return segment::run(&args.collect::<Vec<_>>());
     }
@@ -101,18 +120,24 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if args.next().is_some() {
             usage();
         }
-        let series = discover::discover(Path::new(&directory), Limits::default())?;
+        let series = discover::discover_with_policy(
+            Path::new(&directory),
+            Limits::default(),
+            timing_policy,
+        )?;
         if series.is_empty() {
             return Err("no CT or MR DICOM series found".into());
         }
-        println!("CODE              MODALITY  FILES  MATRIX  TEMPORAL  TRIGGER_MS");
+        println!(
+            "CODE              MODALITY  FILES  MATRIX  TEMPORAL  TRIGGER_MS  NOMINAL_PHASE  RR_RANGE_MS"
+        );
         for group in series {
             let matrix = group
                 .matrix
                 .map(|(w, h)| format!("{w}x{h}"))
                 .unwrap_or_else(|| "unknown or varying".to_owned());
             println!(
-                "{}  {:8}  {:5}  {}  {}  {}",
+                "{}  {:8}  {:5}  {}  {}  {}  {}  {}",
                 group.code,
                 group.modality,
                 group.files.len(),
@@ -124,6 +149,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 group
                     .trigger_time_ms
                     .map(|n| n.to_string())
+                    .unwrap_or_else(|| group
+                        .trigger_time_range_ms
+                        .map(|[min, max]| format!("{min}..{max}"))
+                        .unwrap_or_else(|| "-".into())),
+                group
+                    .cardiac_phase
+                    .map(|p| format!("{}/{}", p.index, p.count))
+                    .unwrap_or_else(|| "-".into()),
+                group
+                    .nominal_interval_range_ms
+                    .map(|[min, max]| format!("{min}..{max}"))
                     .unwrap_or_else(|| "-".into())
             );
         }
@@ -155,7 +191,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         if args.next().is_some() {
             usage();
         }
-        let series = discover::discover(Path::new(&directory), Limits::default())?;
+        let series = discover::discover_with_policy(
+            Path::new(&directory),
+            Limits::default(),
+            timing_policy,
+        )?;
         let selected = series
             .into_iter()
             .find(|item| item.code == code)
@@ -165,7 +205,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             .into_iter()
             .map(|path| (path, false))
             .collect();
-        return render_paths(&output, paths, Some(code), kind);
+        return render_paths_with_policy(&output, paths, Some(code), kind, timing_policy);
     }
     let kind = if first == "--export-nrrd" {
         if args.next().as_deref() != Some(std::ffi::OsStr::new("--output")) {
@@ -202,25 +242,39 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if paths.len() > 10_000 {
         return Err("too many input files".into());
     }
-    render_paths(&output, paths, None, kind)
+    render_paths_with_policy(&output, paths, None, kind, timing_policy)
 }
 
-fn render_paths(
+fn render_paths_with_policy(
     output: &Path,
     paths: Vec<(PathBuf, bool)>,
     selected_code: Option<&str>,
     kind: OutputKind,
+    timing_policy: TimingPolicy,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let limits = Limits::default();
-    let instances = load_paths(&paths, selected_code, limits)?;
+    let instances = load_paths_with_policy(&paths, selected_code, limits, timing_policy)?;
     let slices: Vec<_> = instances.iter().map(|v| v.as_slice()).collect();
     match kind {
         OutputKind::Viewer => {
-            let html = hemo_viewer::render(&slices, limits)?;
+            let html = if timing_policy == TimingPolicy::Exact {
+                hemo_viewer::render(&slices, limits)?
+            } else {
+                let volume = NativeDicomParser.parse_series_with_timing_policy(
+                    &slices,
+                    limits,
+                    timing_policy,
+                )?;
+                hemo_viewer::render_volume(&volume)?
+            };
             write_new(output, html.as_bytes())?;
         }
         OutputKind::Nrrd => {
-            let volume = NativeDicomParser.parse_series(&slices, limits)?;
+            let volume = NativeDicomParser.parse_series_with_timing_policy(
+                &slices,
+                limits,
+                timing_policy,
+            )?;
             if !volume.biped_patient_coordinates() {
                 return Err("NRRD LPS export requires BIPED patient coordinates".into());
             }
@@ -243,6 +297,15 @@ fn load_paths(
     selected_code: Option<&str>,
     limits: Limits,
 ) -> Result<Vec<Zeroizing<Vec<u8>>>, Box<dyn std::error::Error>> {
+    load_paths_with_policy(paths, selected_code, limits, TimingPolicy::Exact)
+}
+
+fn load_paths_with_policy(
+    paths: &[(PathBuf, bool)],
+    selected_code: Option<&str>,
+    limits: Limits,
+    timing_policy: TimingPolicy,
+) -> Result<Vec<Zeroizing<Vec<u8>>>, Box<dyn std::error::Error>> {
     let mut total = 0usize;
     let mut instances = Vec::with_capacity(paths.len());
     for (path, from_directory) in paths {
@@ -263,7 +326,7 @@ fn load_paths(
             return Err("input file changed while reading".into());
         }
         if let Some(code) = selected_code
-            && !discover::has_series_code(&file, code)?
+            && !discover::has_series_code_with_policy(&file, code, timing_policy)?
         {
             return Err("selected DICOM series changed while reading; list again".into());
         }

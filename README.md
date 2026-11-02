@@ -23,20 +23,23 @@ image groups and serves asynchronous 3D intensity previews and NRRD volumes.
 Public MRI data passes upload, preview, artifact and deletion checks. The
 [classic cine path](docs/dicom-cine.md) also passes these checks on a human study,
 with 20 selectable time points and independent voxel/affine agreement. Variable
-RR timing still needs an explicit phase-association feature. The
+RR timing is supported through an explicit nominal-cycle grouping option,
+tested on a second human study and its matching expert-contour anatomy. The
 [anatomy API](docs/exam-anatomy-api.md) also imports aligned labelmaps, serves
 versioned masks/surfaces and records caller review. A local
 [case-preparation command](docs/anatomy-solid.md) connects a supplied matching
 tetrahedral mesh to that anatomy. Independently reviewed heart anatomy,
-browser-verified client operation and accepted reviewed exam-derived heart simulation remain missing;
-the complete exam-to-patient-heart workflow is not implemented.
+browser-verified client operation and accepted physiological heart simulation remain missing.
+One public human cine exam now completes the owned API-to-native path as an
+explicit small-load research control, including immutable source/timing snapshots,
+result hashes and restart recovery. It does not establish a patient prediction.
 
 | Journey step | Current status |
 | --- | --- |
 | Upload CT/MRI | The [same-origin workbench](docs/workbench.md) and private API support upload, owned study selection and scan previews. Public data passes API checks; browser/network acceptance remains open. |
 | See heart anatomy | Imported aligned labelmaps produce versioned masks, surfaces and 3D previews. Automatic heart segmentation and independent anatomical review remain open. |
 | Prepare a model | Local Rust command checks exact anatomy/volume correspondence and explicit material/support/load assumptions. Meshing is external. |
-| Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) prepare exact anatomy-linked cases and run the installed solver. A synthetic anatomy completes; the retained MRI case still fails. Full heart dynamics remain open. |
+| Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
 | Inspect simulation results | The workbench connects isolated 3D views, retained trial status and verified report/JSON/VTU downloads. Actual client-module/native protocol and DOM checks pass; browser/network acceptance and physiological time curves remain pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
 
@@ -50,7 +53,7 @@ segmentation, richer dynamics and GPU execution can extend the first working cas
 
 ## What can be used now
 
-Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow and independent force/energy checks. Browser rendering/network acceptance and a successful reviewed cardiac MRI simulation remain open. Native execution uses the separately configured 3D backend.
+Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow. The API also completes a public human MRI small-load control with independent force/energy checks and source/review snapshots. Browser rendering/network acceptance, independent anatomical review and physiological heart simulation remain open. Native execution uses the separately configured 3D backend.
 
 A [local Linux preview archive](docs/linux-preview.md) now packages the Rust tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. Extraction to a path with spaces, all 451 file checksums, synthetic image generation and the six-stage circulation workflow pass. The 3D backend remains a separately installed dependency; public binary publication, browser review and broader platform support remain pending.
 
@@ -77,8 +80,17 @@ Delivery checklist:
 - [x] Add [classic cine time-point selection](docs/dicom-cine.md) to DICOM
   discovery, the private exam API and workbench. A public human MRI's 180 files
   form 20 selectable groups; two phase previews, artifact ownership/deletion
-  and independent voxel/affine checks pass. Variable-RR phase association,
-  matched heart-model preparation and browser acceptance remain pending.
+  and independent voxel/affine checks pass.
+- [x] Add explicit [variable-RR phase association](docs/dicom-cine.md#explicit-nominal-cycle-phase-association):
+  400 original human images form 20 complete volumes; all phase assignments,
+  26.2 million independent voxel comparisons and spatial transforms pass.
+  Its [matched expert-contour mask](docs/sunnybrook-human-anatomy.md) passes the
+  anatomy API with source/timing provenance retained and review pending.
+  A matching 33,349-vertex/117,008-tetrahedron volume now completes a native
+  PETSc ILU small-load control through the owned API, with independent force/energy
+  checks, source/timing snapshots, private results and restart recovery. The
+  caller research-fixture attestation does not establish independent anatomical
+  review; meaningful physiological setup and browser acceptance remain open.
 - [x] Run a [public CT-derived atrial geometry control](docs/cemrg-atrial-control.md)
   through the existing native solid runner: 36,214 vertices, 153,052 preserved
   tetrahedra and unchanged independent force/energy checks pass. An explicit
@@ -86,11 +98,12 @@ Delivery checklist:
   per face-connected body. This isolated linear control uses assumed material,
   supports and load; it does not complete the exam workflow or reproduce the
   published nonlinear four-chamber case. Default anatomy admission stays strict.
-- [ ] Deliver the [exam-to-simulation backend workflow](docs/exam-to-simulation-api.md): DICOM upload, 3D anatomy preparation/review, patient-derived native simulation jobs and API-accessible results, tested on public data.
+- [x] Connect the [exam-to-native research API](docs/exam-to-simulation-api.md): public human DICOM upload/phase selection, supplied expert-contour anatomy and exact mesh/setup, caller research-fixture attestation, native control and owned results/recovery. This requires externally prepared segmentation/mesh and explicit assumptions.
+- [ ] Deliver the accepted patient-heart journey: independent anatomical review, meaningful physiological model setup, browser-verified results and intended-use validation.
 - [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
 - [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT and preclinical MRI contour-mask integrations pass; independent anatomical validity and successful image-derived heart mechanics remain open.
 - [x] Add [geometry-linked native case preparation](docs/anatomy-solid.md): exact anatomy/volume boundary checks, explicit material/support/load assumptions and per-component constraints. The full retained MRI mesh prepares, but its native solver attempts remain failed.
-- [x] Connect [native static-solid jobs](docs/exam-solid-api.md) to owned exams: immutable anatomy/review snapshots, bounded asynchronous model/run jobs, cancellation, failure diagnostics, result retrieval and restart recovery. Actual synthetic native execution and independent physical controls pass; successful MRI mechanics and client/browser acceptance remain open.
+- [x] Connect [native static-solid jobs](docs/exam-solid-api.md) to owned exams: immutable anatomy/review snapshots, bounded asynchronous model/run jobs, cancellation, failure diagnostics, result retrieval and restart recovery. Synthetic and public human small-load native controls pass independent discrete balance; physiological MRI mechanics and browser acceptance remain open.
 - [x] Implement the [same-origin workbench](docs/workbench.md), private study list, retained model/trial controls, isolated viewer integration and verified downloads. Actual client-module/API/native and DOM checks pass; direct browser/network verification remains pending.
 
 - [x] Assemble and verify the [local Linux preview](docs/linux-preview.md): one launcher, Rust imaging, native circulation, mixed-LV inputs, checksums and dependency notices. The 3D backend stays external while its dependency terms are reviewed.

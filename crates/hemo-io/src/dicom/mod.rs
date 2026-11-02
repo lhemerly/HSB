@@ -2,7 +2,10 @@
 //! comes from physical positions, never filenames or InstanceNumber. Enhanced
 //! shared/per-frame geometry and rescale functional groups are supported.
 mod codecs;
+mod timing;
 mod wire;
+
+pub use timing::{CardiacPhase, TimingPolicy, nominal_cardiac_phase};
 
 use crate::{
     Limits,
@@ -112,6 +115,17 @@ struct Identity {
 
 impl DicomSeriesParser for NativeDicomParser {
     fn parse_series(&self, instances: &[&[u8]], limits: Limits) -> Result<VoxelVolume> {
+        self.parse_series_with_timing_policy(instances, limits, TimingPolicy::Exact)
+    }
+}
+
+impl NativeDicomParser {
+    pub fn parse_series_with_timing_policy(
+        &self,
+        instances: &[&[u8]],
+        limits: Limits,
+        timing_policy: TimingPolicy,
+    ) -> Result<VoxelVolume> {
         if instances.is_empty() || instances.len() > 100_000 {
             return Err(Error::InvalidInput("DICOM series size"));
         }
@@ -120,6 +134,7 @@ impl DicomSeriesParser for NativeDicomParser {
         let mut identity: Option<Identity> = None;
         let mut temporal: Option<(Option<u32>, Option<u32>)> = None;
         let mut classic_trigger: Option<Option<f64>> = None;
+        let mut cardiac_phase: Option<CardiacPhase> = None;
         let mut biped_patient_coordinates = true;
         let mut frames = Vec::new();
         for &instance in instances {
@@ -261,6 +276,16 @@ impl DicomSeriesParser for NativeDicomParser {
             if count == 0 || count > 100_000 || frames.len() + count > 100_000 {
                 return Err(Error::ResourceLimit("DICOM frame count"));
             }
+            if timing_policy == TimingPolicy::NominalCardiacCycleBins
+                && (count != 1
+                    || modality != Modality::Mr
+                    || elements.contains_key(&(0x5200, 0x9229))
+                    || elements.contains_key(&(0x5200, 0x9230)))
+            {
+                return Err(Error::Unsupported(
+                    "nominal cycle bins require classic single-frame MR",
+                ));
+            }
             if count == 1 {
                 let value = if elements.contains_key(&(0x0018, 0x1060)) {
                     let text = text(&elements, (0x0018, 0x1060))?;
@@ -275,7 +300,30 @@ impl DicomSeriesParser for NativeDicomParser {
                 } else {
                     None
                 };
-                if let Some(expected) = classic_trigger {
+                if timing_policy == TimingPolicy::NominalCardiacCycleBins {
+                    let integer = |tag| -> Result<u32> {
+                        let value = text(&elements, tag)?;
+                        if value.len() > 12 {
+                            return Err(malformed());
+                        }
+                        let n = value.parse::<i32>().map_err(|_| malformed())?;
+                        if n <= 0 {
+                            return Err(malformed());
+                        }
+                        Ok(n as u32)
+                    };
+                    let nominal = integer((0x0018, 0x1062))?;
+                    let images = integer((0x0018, 0x1090))?;
+                    let phase = nominal_cardiac_phase(
+                        value.ok_or(Error::InvalidInput("cardiac trigger time required"))?,
+                        f64::from(nominal),
+                        images,
+                    )?;
+                    if cardiac_phase.is_some_and(|expected| expected != phase) {
+                        return Err(Error::InvalidInput("inconsistent nominal cardiac phase"));
+                    }
+                    cardiac_phase = Some(phase);
+                } else if let Some(expected) = classic_trigger {
                     if expected != value {
                         return Err(Error::InvalidInput(
                             "inconsistent DICOM trigger time; select one time point",
@@ -369,6 +417,13 @@ impl DicomSeriesParser for NativeDicomParser {
                     None
                 };
                 let marker = (classic, index);
+                if let Some(phase) = cardiac_phase
+                    && classic.is_some_and(|position| position != phase.index)
+                {
+                    return Err(Error::InvalidInput(
+                        "source temporal position contradicts nominal cardiac phase",
+                    ));
+                }
                 if let Some(expected) = temporal {
                     if expected != marker {
                         return Err(Error::InvalidInput("inconsistent DICOM temporal position"));

@@ -1,0 +1,136 @@
+{
+  "schema": "heart-public-human-cine-native-api-summary-v1",
+  "scope": "Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.",
+  "source_case": "SC-N-03",
+  "source_images": 400,
+  "selected_phase_images": 20,
+  "cine_grouping": "nominal_cardiac_cycle_bins",
+  "cardiac_phase": {
+    "count": 20,
+    "index": 20,
+    "nominal_interval_range_ms": [
+      1034.0,
+      1111.0
+    ],
+    "trigger_time_range_ms": [
+      1008.62073,
+      1083.33325
+    ]
+  },
+  "caller_research_fixture_attestation_exercised": true,
+  "model_preparation_before_review_rejected": true,
+  "independent_anatomical_review": false,
+  "timing_context_in_immutable_snapshots_pass": true,
+  "owner_artifacts_and_restart_recovery_pass": true,
+  "native_status": "completed_unvalidated",
+  "linear_backend": "petsc-ilu",
+  "resource_profile": "anatomy",
+  "elapsed_seconds": 78.859207278,
+  "vertices": 33349,
+  "tetrahedra": 117008,
+  "case_sha256": "80e31fb570a4b9e03747a1e97f0843f1ccb715509e471538540abdead2c2aa71",
+  "source_mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "runner_sha256": "0defde3befe78837e5ecba39715f571b031b57bcb421943c9481ad69dd7ef845",
+  "solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "source_build": {
+    "source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+    "source_manifest_sha256": "c0db52cad8953f514b27415d6e238118db46590ed8197dc9dcf5826e0f85a03b",
+    "record_sha256": "c48769c677783978e484080b2a3badab07d9b21163ea36225b1f415be730c87e"
+  },
+  "native_results": [
+    {
+      "bytes": 3526954,
+      "file": "native/1-procs/result_001.vtu",
+      "maximum_displacement_m": 3.4761866897493945e-07,
+      "sha256": "7f9811f6df1302e706ce7ddd2d3d052002b2cf0651f5aaf8d95f26d27fcea6da"
+    },
+    {
+      "bytes": 3527002,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_displacement_m": 3.47618668976723e-07,
+      "sha256": "e41785905202569a40791a7ba8846636da681ad922f56d7a3bd0a366b93b519f"
+    }
+  ],
+  "standalone_and_api_native_results_byte_identical": true,
+  "physical_validation_reported_by_api": "not_evaluated",
+  "independent_discrete_balance": {
+    "receipt": "sunnybrook-variable-rr-native-api-balance.json",
+    "sha256": "b2385b60f05b46e4c3cc44d63c80f057b35f0db7de573c5fda42e742eee12831"
+  },
+  "model_artifact_hashes": [
+    [
+      "anatomy.json",
+      "c52d7dbe08bd0c4848561bdd7a1f28181cf218fe91840d4329e318989abef7bf"
+    ],
+    [
+      "review.json",
+      "5ae716ae5e1940f9f9b788c68a1057a826e7c0bfc7622011b30d442bdf2ef846"
+    ],
+    [
+      "surface.vtp",
+      "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433"
+    ],
+    [
+      "mesh.vtu",
+      "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb"
+    ],
+    [
+      "setup.json",
+      "b1f09d172827b671c2a490dcfd3719bcc81ca215df03625fb9584f7363beb03b"
+    ],
+    [
+      "case.json",
+      "80e31fb570a4b9e03747a1e97f0843f1ccb715509e471538540abdead2c2aa71"
+    ],
+    [
+      "preparation.json",
+      "05292cddc860fcc0e43700e4b58168ab014b6d9df3f8c1c0d113c36bd71d8b9b"
+    ],
+    [
+      "preparation.log",
+      "b3cc64f72f48b20eef1afc5e010bb38a0bb4eb69f7221b880fe6ddf1add500b4"
+    ]
+  ],
+  "run_artifact_hashes": [
+    [
+      "execution.json",
+      "5ae0e988eebf1b8bfd3e0bdbcf79cebcc3ff33c61a2882a2d8cb00d3467ec685"
+    ],
+    [
+      "case.json",
+      "80e31fb570a4b9e03747a1e97f0843f1ccb715509e471538540abdead2c2aa71"
+    ],
+    [
+      "source.vtu",
+      "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb"
+    ],
+    [
+      "solver.log",
+      "a811136a4dba884f98757a00b2209602b2479f8daba5854f4015e1c9a35db36a"
+    ],
+    [
+      "driver.log",
+      "eb69190b41db4764642e10e8d0c826209e2b9f525c6305c24bff8f3d952c3338"
+    ],
+    [
+      "index.html",
+      "96118895aeac29ffc89be87005edae3f17500c83d37f082323ea119406a40e67"
+    ],
+    [
+      "displacement.json",
+      "45a9e093561b2598cbb226d484bae2d0e740f77161b1b1bae7ab9e69c1bd3bea"
+    ],
+    [
+      "native/1-procs/result_001.vtu",
+      "7f9811f6df1302e706ce7ddd2d3d052002b2cf0651f5aaf8d95f26d27fcea6da"
+    ],
+    [
+      "native/1-procs/result_002.vtu",
+      "e41785905202569a40791a7ba8846636da681ad922f56d7a3bd0a366b93b519f"
+    ]
+  ],
+  "private_full_api_evidence_sha256": "e5ea10e811a080343612597ecf7269b9ffe4946ec46cbdf776cf8216ed607d0d",
+  "clinical_validation": false,
+  "gpu_numerical_execution_verified": false,
+  "browser_rendering_verified": false
+}

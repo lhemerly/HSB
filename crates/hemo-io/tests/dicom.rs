@@ -862,6 +862,64 @@ fn classic_trigger_time_prevents_cross_phase_slice_stacks() {
 }
 
 #[test]
+fn nominal_cycle_timing_is_explicit_and_rejects_incompatible_slices() {
+    for encoding in [
+        Encoding::ExplicitLittle,
+        Encoding::ExplicitBig,
+        Encoding::Implicit,
+        Encoding::Deflated,
+    ] {
+        let make = |z, trigger: &str, rr: Option<&str>, count: &str| {
+            let mut e = dataset(z, encoding);
+            put(&mut e, (0x0008, 0x0060), "CS", "MR", encoding);
+            put(&mut e, (0x0018, 0x1060), "DS", trigger, encoding);
+            if let Some(rr) = rr {
+                put(&mut e, (0x0018, 0x1062), "IS", rr, encoding);
+            }
+            put(&mut e, (0x0018, 0x1090), "IS", count, encoding);
+            e
+        };
+        let first = make(0., "975", Some("1000"), "20");
+        let other = make(1.5, "1072.5", Some("1100"), "20");
+        let a = part10(first.clone(), encoding);
+        let b = part10(other.clone(), encoding);
+        assert!(
+            NativeDicomParser
+                .parse_series(&[&a, &b], Limits::default())
+                .is_err()
+        );
+        let parse = |a: &[u8], b: &[u8]| {
+            NativeDicomParser.parse_series_with_timing_policy(
+                &[a, b],
+                Limits::default(),
+                TimingPolicy::NominalCardiacCycleBins,
+            )
+        };
+        assert_eq!(parse(&a, &b).unwrap().dimensions(), [2, 2, 2]);
+        for mut e in [
+            make(1.5, "1020", Some("1100"), "20"),
+            make(1.5, "1072.5", None, "20"),
+            make(1.5, "1100", Some("1100"), "20"),
+            make(1.5, "1072.5", Some("0"), "20"),
+            make(1.5, "1072.5", Some("1100"), "21"),
+        ] {
+            assert!(parse(&a, &part10(e.clone(), encoding)).is_err());
+            e.remove(&(0x0018, 0x1060));
+            assert!(parse(&a, &part10(e, encoding)).is_err());
+        }
+        let mut contradiction = other.clone();
+        put(&mut contradiction, (0x0020, 0x0100), "IS", "19", encoding);
+        assert!(parse(&a, &part10(contradiction, encoding)).is_err());
+        let mut ct = other.clone();
+        put(&mut ct, (0x0008, 0x0060), "CS", "CT", encoding);
+        assert!(parse(&a, &part10(ct, encoding)).is_err());
+        let mut enhanced = other;
+        put(&mut enhanced, (0x0028, 0x0008), "IS", "2", encoding);
+        assert!(parse(&a, &part10(enhanced, encoding)).is_err());
+    }
+}
+
+#[test]
 fn enhanced_temporal_position_must_be_consistent_when_present() {
     for encoding in [
         Encoding::ExplicitLittle,

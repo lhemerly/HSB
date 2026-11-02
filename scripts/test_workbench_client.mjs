@@ -34,8 +34,8 @@ test('uploads carry the current policy and normalize identifying filenames',asyn
  const transport=server((path,init)=>path==='/v1/exams'&&init.method==='POST'?response({exam_id:A,solid_models:[],series:[],artifacts:[],source:{kind:'synthetic'}}):null);
  const client=new Workbench({...transport,autoPoll:false});await client.connect(TOKEN);
  await assert.rejects(()=>client.uploadExam([new File(['d'],'PRIVATE-NAME.dcm')],{kind:'synthetic'},false));
- await client.uploadExam([new File(['d'],'PRIVATE-NAME.dcm')],{kind:'synthetic'},true);
- const req=transport.requests.find(r=>r.init.method==='POST');assert.equal(req.init.headers.get('X-Hemo-Exam-Policy-Ack'),'private-exams-v3');assert.equal(req.init.body.get('dicom').name,'image.dcm');client.disconnect();
+ await client.uploadExam([new File(['d'],'PRIVATE-NAME.dcm')],{kind:'synthetic'},true,'nominal_cardiac_cycle_bins');
+ const req=transport.requests.find(r=>r.init.method==='POST');assert.equal(req.init.headers.get('X-Hemo-Exam-Policy-Ack'),'private-exams-v3');assert.equal(req.init.body.get('dicom').name,'image.dcm');assert.equal(JSON.parse(await req.init.body.get('options').text()).cine_grouping,'nominal_cardiac_cycle_bins');client.disconnect();
 });
 test('artifact content is rejected when its retained hash is wrong',async()=>{
  const transport=server(path=>path.endsWith('/artifacts/volume.nrrd')?new Response('abc'):null),client=new Workbench({...transport,autoPoll:false});await client.connect(TOKEN);await client.openStudy(A);

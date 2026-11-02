@@ -1,0 +1,153 @@
+{
+  "schema": "heart-sunnybrook-variable-rr-v1",
+  "observed_date_utc": "2026-11-02",
+  "status": "public_human_cine_to_expert_anatomy_and_native_small_load_research_api_pass",
+  "scope": "Original human cine to explicit phase, supplied expert-contour mask, exact external mesh/setup, caller research-fixture attestation, native small-load control, owned artifacts and restart recovery. Independent discrete balance passes. No independent anatomical review, physiological patient prediction, browser/network, GPU or medical validation.",
+  "source_receipt": "sunnybrook-variable-rr-source.json",
+  "source_case": "SC-N-03",
+  "content_set_sha256": "bc73a22da146a0ad572e7d4b425f979333ff3b3939abac494a9c3708a470f392",
+  "original_images": 400,
+  "nominal_interval_range_ms": [
+    1034,
+    1111
+  ],
+  "cardiac_phases": 20,
+  "slices_per_phase": 20,
+  "grouping": "nominal_cardiac_cycle_bins",
+  "grouping_contract": "floor((TriggerTime / NominalInterval) * CardiacNumberOfImages) + 1, half-open bins; explicit equal nominal-cycle assumption; no interpolation, registration, wrapping or header rewriting",
+  "publisher_phase_assignments_matched": 400,
+  "independent_pixel_values_compared": 26214400,
+  "independent_pixels_and_affines_pass": true,
+  "api_phase_1_and_20_payloads_match_independent_decoder": true,
+  "receipts": {
+    "pixels": {
+      "receipt": "sunnybrook-variable-rr-pixels.json",
+      "sha256": "abd9ea549962452689da1efb56696fcbe81b730cbeffde27c266b686660e87ed"
+    },
+    "api": {
+      "receipt": "sunnybrook-variable-rr-api.json",
+      "sha256": "6d1fc785ca1dc4ee5bf1498eac61e892ccceb383ce73ed2a1d2aa1d9a0e9e695"
+    },
+    "cli": {
+      "receipt": "sunnybrook-variable-rr-cli.json",
+      "sha256": "fbf4db91ec1eaec557eff4c1e2cc6053f8d24b8d27e23f04826052c168abf41b"
+    },
+    "anatomy": {
+      "receipt": "sunnybrook-variable-rr-anatomy.json",
+      "sha256": "8e2b8dbab578c6cdd31778bd3e7bdcf01f582b89d74b713fa7e02653879c8318"
+    },
+    "mask": {
+      "receipt": "sunnybrook-variable-rr-mask.json",
+      "sha256": "98c71fa5a5601a0a4687905a2a603786e94ae8212039faad0e3c52738d0de311"
+    },
+    "mesh": {
+      "receipt": "sunnybrook-variable-rr-mesh.json",
+      "sha256": "120b5af17fb878805a1f82094628bab1a4a7acdd90e4f0db06050abb721036d7"
+    },
+    "native_attempts": {
+      "receipt": "sunnybrook-variable-rr-native-attempts.json",
+      "sha256": "b683be25455179627e5e988ed9f9570d6bb0ff7721e3ac693092efdd9b895c12"
+    },
+    "native_balance": {
+      "receipt": "sunnybrook-variable-rr-native-balance.json",
+      "sha256": "7bf9cbaeab7c3e5c5fe0cb1eb5418a18669133a0e7e18204271460badecf3d88"
+    },
+    "native_api": {
+      "receipt": "sunnybrook-variable-rr-native-api.json",
+      "sha256": "4b3834c605d21dd4b07df90c7956b124dd4945679ec09909d85a1fd90d766ca4"
+    },
+    "native_api_balance": {
+      "receipt": "sunnybrook-variable-rr-native-api-balance.json",
+      "sha256": "b2385b60f05b46e4c3cc44d63c80f057b35f0db7de573c5fda42e742eee12831"
+    },
+    "source": {
+      "receipt": "sunnybrook-variable-rr-source.json",
+      "sha256": "470baf0e3cc9a358b5b24455f262b9a885de55f9c8872bb2c0e4900d2bb70244"
+    }
+  },
+  "verification": {
+    "focused_default_rust_tests_passed": 45,
+    "explicit_public_data_tests_passed": 4,
+    "workbench_client_tests_passed": 11,
+    "workbench_dom_tests_passed": 1,
+    "contour_preparation_tests_passed": 3,
+    "release_api_and_viewer_built": true,
+    "rust_1_88_check_pass": true,
+    "format_check_pass": true,
+    "scoped_clippy_pass": true,
+    "unqualified_strict_clippy_pass": false,
+    "scoped_clippy_legacy_allowances": [
+      "clippy::collapsible_if",
+      "clippy::collapsible_else_if",
+      "clippy::needless_range_loop",
+      "clippy::manual_is_multiple_of"
+    ],
+    "lint_limits": "Scoped all-targets --no-deps checks retain only the four listed existing-workspace allowances. Existing nom and quick-xml future-compatibility notices remain.",
+    "native_report_data_and_interaction_check_pass": true,
+    "unchanged_independent_discrete_balance_protocol": true
+  },
+  "release_binary_sha256": {
+    "hemo-api": "cdf90d7e2df952ff3d8491114d7fbbeeb025cf1eb1625c433bcf6409c26e59f1",
+    "hemo-viewer": "818f474954735c4f3f81bd69cf9f06bc969dca1118e588eae6af9f39f33adcbb"
+  },
+  "source_sha256": {
+    "crates/hemo-io/src/dicom/mod.rs": "6a0319ebd7fc21e103eaf43f9cfaecc8f65e91a3c58cfe780252d60eaf452782",
+    "crates/hemo-io/src/dicom/timing.rs": "bfccc61307a8d3a4421aef4c67b37ae4a73e1b0eed2aafb9a86377b087377a88",
+    "crates/hemo-io/tests/dicom.rs": "467eb8a6be9131b60ea1c15dce6f384938912be1f9fa7d59da87521f7f1f494d",
+    "crates/hemo-viewer/src/discover.rs": "88aee2fdef3170628ed66e0b2e406dfd8e56784fdba9f97a05ed121e4b9095ba",
+    "crates/hemo-viewer/src/main.rs": "75d71b4658fd8f3b3cd95d5d4346719b392604114f9f6a2cdd996ea4c23a8d81",
+    "crates/hemo-viewer/tests/discovery.rs": "269a13f487ea71918b9ebb369706594d5810e0e6c799036603c951b253c5e796",
+    "crates/hemo-exams/src/lib.rs": "b9aec2e89eaa44ff262bbc97646dc58c73a78b17debe1b40d444c247474d2dd1",
+    "crates/hemo-exams/src/anatomy.rs": "01b6029e784e686d845f8b4748aef2e9db9d6c19acdf72570ef0d2387e312094",
+    "crates/hemo-api/src/exams.rs": "7b760c9e21fd7342a60fb49d02e3a9c51dcb76c332e604c6b4eb410ef22dbdd6",
+    "crates/hemo-api/src/openapi/mod.rs": "a71f1e1b5e5f5ab8a3bd542daf2cb2639569063afb87e53944df11f3530d79ec",
+    "crates/hemo-api/src/openapi/exams.rs": "3e7c791a6846b782384e515119bcdd4e18e74154cca855e200a9309f40c6d755",
+    "crates/hemo-api/src/workbench/index.html": "25908151e985421b1f1a03d4d4d25b6cc8af6005d38da4a5b7614f211f0da0ef",
+    "crates/hemo-api/src/workbench/app.mjs": "6e209c65b4b656b55985515fa7d4834ace097b6850b815a8d600933b9821f34f",
+    "crates/hemo-api/src/workbench/client.mjs": "b7e0d5bb8483e32e9024aca9f9f7ea88300fb6ca3bdf1b9c2aca93220bd84898",
+    "crates/hemo-api/tests/exams/cine.rs": "f23bc1b904801739c2244c84d692a886379b075466413c9e1763233829add7a0",
+    "scripts/test_workbench_client.mjs": "9b796f57c356a63836582d2b37cd7d041ef8c74c987a2f38d2fb1f8096ff3554",
+    "scripts/test_workbench_dom.mjs": "71d7148ac287a62014b89d719134ccb09d20f27620926e78fca612e7d87c9693",
+    "scripts/prepare_sunnybrook_contour_mask.py": "aa5d6295a8676cbc7b4c0a94d4cfa1843f1516d616357d73af696a13cf9ff3cb",
+    "scripts/audit_sunnybrook_contour_mask.py": "ba76f7091b66b28207bf3502f3bec89e91a7855ab9b4f7b20f2d7a77e81baa90",
+    "scripts/test_sunnybrook_contour_mask.py": "254295da6a77b564e2e8c2bf476be868b497fc60e0018d61d768a3b1c6f9f3c4",
+    "docs/openapi.json": "abc78dd782a05045c414f98881225990f747e15d943a491afde5d8aa0e371742",
+    "crates/hemo-api/tests/exams/solid.rs": "b118002f535ecd15086bc63474826ed39c16d36e830fbbb97728c7f957573de7"
+  },
+  "verification_log_sha256": {
+    "cine-rr-tests-final.log": "718fe2124fd2238a3bd6ae6eecdfa2a0771fbf22a3443a51e1b558bae8c5638f",
+    "cine-rr-public-final.log": "d8c3163c83a6ec8066f6776bb8d93054c840ab2b314c5cb6889ab79c466c382c",
+    "cine-rr-client-final.log": "b2e8c8a45fae9a9c34d04362be653bfd57508bb151e98ef949c0cd97a4d01980",
+    "cine-rr-dom-final.log": "ebe443ac8951fdd062869cbc5ee730428153609e43832f7da49a0650d104a581",
+    "cine-rr-contour-tests-v2.log": "d1894faddc6142e7af0da1599cd873e7bd71e4023998d96cc3cee9f71f2cd2a1",
+    "cine-rr-expert-mask-audit-v2.log": "67f4558776e5c68c36babf468800fd37168165068099e5c9ab04216a1ee99ba0",
+    "cine-rr-clippy-final.log": "0f43cd517251e6c8764dcc8f87dd40dc1fdeab8e248cd6d8a41f1638c9c45312",
+    "cine-rr-msrv-final.log": "d291cfe1c783b9cc83cdc3fc5fba7bc3aa89ae384bc7dfe1005d3a72c94f2642",
+    "cine-rr-format-final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cine-rr-release-final.log": "72ac728c900bac20b8b6ece90f5f72ec5747b05aa0527813ece9bc66156c311b",
+    "cine-rr-expert-tetgen.log": "11e677935f3f5593fb5194585f5ee1ed5f1db7758e4b642ceee4be9bea168ed5",
+    "cine-rr-tetgen-rust-import.log": "7cefce2ffc27d3e9c4d7ba4227f68897ac29c361b81cab9294a15eeaaf6544d4",
+    "cine-rr-small-load-prepare-v2.log": "f78cdc535b5bdd1c094b3c4c9af5cb72a6e1c9bf8a4b7afb9ac3cb6a305150c4",
+    "cine-rr-human-native-api.log": "fab25f6e1c33b6a89792330bf0dd12c1f5f026917564d69a7a94719be274d8d2",
+    "cine-rr-human-native-api-balance.log": "4e22c8668fad1aa06e3900becdae65d58304f4c8aec5991bb05c00d0c37c788a",
+    "cine-rr-human-native-report-check.log": "b76ba8b2e5a61b7ca037939511f1e80ba3a1aca99a69e9cadf3bbf9a9e530f24",
+    "cine-rr-small-load-ilu-balance-v1.log": "4e22c8668fad1aa06e3900becdae65d58304f4c8aec5991bb05c00d0c37c788a",
+    "cine-rr-api-tests-final.log": "fa3973bfb094032a926bf27478e22c3eff9072f13317ffd00489768fdd655797"
+  },
+  "remaining": [
+    "independent anatomical/segmentation review and intended-use uncertainty",
+    "meaningful patient material/support/load setup and accepted physiological mechanics",
+    "actual browser/network journey and displayed results",
+    "GPU numerical execution and CPU/GPU comparison",
+    "coupled whole-heart dynamics and independent medical prediction validation"
+  ],
+  "anatomy_review": "anatomy-only check pending; separate native API check uses explicit caller research-fixture attestation; independent anatomical review pending",
+  "complete_patient_journey_accepted": false,
+  "clinical_validation": false,
+  "gpu_numerical_execution_verified": false,
+  "browser_rendering_verified": false,
+  "goal_complete": false,
+  "native_small_load_control_pass": true,
+  "owned_exam_to_native_research_api_pass": true,
+  "accepted_physiological_mechanics": false
+}

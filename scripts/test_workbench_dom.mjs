@@ -52,6 +52,9 @@ test('actual UI handlers connect, escape study references, review anatomy and su
   $('access-token').value='test-only-credential-aaaaaaaaaaaaaaaa';await $('connect-form').emit('submit');assert.equal($('access-token').value,'');assert.equal($('workspace').disabled,false);
   const item=$('study-list').children[0];assert.equal(item.children[0].textContent,exam.source.reference);await item.emit('click');assert.equal($('study-title').textContent,exam.source.reference);
   assert.match($('series').children.map(x=>x.textContent).join(' '),/temporal 1.*trigger 0 ms/);
+  assert.equal($('cine-grouping').value,'exact_timing');
+  exam.series[0].cardiac_phase={index:20,count:20,nominal_interval_range_ms:[1034,1111]};await $('refresh-status').emit('click');
+  assert.match($('series').children.map(x=>x.textContent).join(' '),/nominal phase 20\/20.*RR 1034–1111 ms/);
   assert.equal($('prepare-model').disabled,true);assert.equal($('review-form').hidden,false);
   $('geometry-checked').checked=$('label-checked').checked=$('review-limitations').checked=true;await $('review-form').emit('submit');assert.equal($('review-form').hidden,true);assert.equal($('prepare-model').disabled,false);
   $('policy-ack').checked=$('model-ack').checked=true;$('volume-mesh').files=[new File(['fixture'],'fixture.vtu')];

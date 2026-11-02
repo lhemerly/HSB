@@ -81,7 +81,7 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
     for (const tab of document.querySelectorAll('[data-step]')) tab.disabled = !state.connected || (tab.dataset.step !== 'scan' && !exam);
     $('upload-form').hidden = Boolean(exam); $('scan-controls').hidden = !exam;
     badge('scan-status',exam?.status,exam ? undefined : 'No study');
-    options($('series'),exam?.series.map(s=>[s.series_id,`${s.modality} · ${s.files} files${s.matrix ? ' · '+s.matrix.join(' × ') : ''}${s.temporal_position != null ? ' · temporal '+s.temporal_position : ''}${s.trigger_time_ms != null ? ' · trigger '+s.trigger_time_ms+' ms' : ''}`]) ?? [],exam?.selected_series ?? (exam?.series.length === 1 ? exam.series[0].series_id : undefined));
+    options($('series'),exam?.series.map(s=>[s.series_id,`${s.modality} · ${s.files} files${s.matrix ? ' · '+s.matrix.join(' × ') : ''}${s.temporal_position != null ? ' · temporal '+s.temporal_position : ''}${s.trigger_time_ms != null ? ' · trigger '+s.trigger_time_ms+' ms' : ''}${s.cardiac_phase ? ` · nominal phase ${s.cardiac_phase.index}/${s.cardiac_phase.count} · RR ${s.cardiac_phase.nominal_interval_range_ms.join('–')} ms` : ''}`]) ?? [],exam?.selected_series ?? (exam?.series.length === 1 ? exam.series[0].series_id : undefined));
     $('build-preview').disabled = !exam || state.busy || activeExam(exam); $('show-scan').disabled = !exam?.artifacts.some(a=>a.artifact === 'preview.html');
     $('cancel-preview').hidden = !['preview_processing','cancel_requested'].includes(exam?.status); $('cancel-preview').disabled = state.busy;
     badge('anatomy-status',anatomy?.status,anatomy?.status === 'ready' ? anatomy.review === 'caller_attested' ? 'Caller reviewed' : 'Review needed' : undefined);
@@ -159,7 +159,7 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
   $('disconnect').addEventListener('click',()=>client.disconnect()); $('new-study').addEventListener('click',()=>client.newStudy());
   $('refresh-studies').addEventListener('click',safe(()=>client.refreshStudies())); $('refresh-status').addEventListener('click',safe(()=>client.refresh()));
   $('dicom-files').addEventListener('change',()=>{const files = [...$('dicom-files').files]; $('dicom-count').textContent = `${files.length} files · ${bytesLabel(files.reduce((n,f)=>n+f.size,0))}`;});
-  $('upload-form').addEventListener('submit',safe(()=>client.uploadExam([...$('dicom-files').files],{kind:$('source-kind').value,reference:$('study-reference').value.trim() || null,license:null},$('policy-ack').checked)));
+  $('upload-form').addEventListener('submit',safe(()=>client.uploadExam([...$('dicom-files').files],{kind:$('source-kind').value,reference:$('study-reference').value.trim() || null,license:null},$('policy-ack').checked,$('cine-grouping').value)));
   $('build-preview').addEventListener('click',safe(()=>client.preview($('series').value))); $('cancel-preview').addEventListener('click',safe(()=>client.cancelPreview()));
   $('show-scan').addEventListener('click',safe(()=>preview({},client.state.exam.artifacts,'preview.html','Scan intensity preview','SCAN')));
   $('anatomy-form').addEventListener('submit',safe(async () => {const file = $('labelmap').files[0]; if (!file) throw new WorkflowError('Choose a segmentation file.');

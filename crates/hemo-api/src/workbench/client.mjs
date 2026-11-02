@@ -155,10 +155,11 @@ export class Workbench {
     const size = files.reduce((sum,file) => sum+file.size+512,extra);
     if (size > (this.state.limits?.upload_bytes ?? 500_000_000)) throw new WorkflowError('The selected files exceed this server’s upload limit.',{code:'upload_limit'});
   }
-  async uploadExam(files, source, acknowledged) {
+  async uploadExam(files, source, acknowledged, cineGrouping = 'exact_timing') {
     if (!acknowledged) throw new WorkflowError('Read and acknowledge the retention policy before uploading.');
     if (!files.length || files.length > 4096) throw new WorkflowError('Choose between 1 and 4096 DICOM files.');
-    this.#checkUpload(files); const form = new FormData(); form.append('options',new Blob([JSON.stringify(source)],{type:'application/json'}));
+    if (!['exact_timing','nominal_cardiac_cycle_bins'].includes(cineGrouping)) throw new WorkflowError('Select a supported cardiac timing interpretation.');
+    this.#checkUpload(files); const form = new FormData(); form.append('options',new Blob([JSON.stringify({...source,cine_grouping:cineGrouping})],{type:'application/json'}));
     for (const file of files) form.append('dicom',file,'image.dcm');
     return this.#work('Uploading and inspecting the scan…',async () => { const exam = await this.#request('/v1/exams',{method:'POST',body:form,policy:true}); this.#apply(exam); await this.refreshStudies(); this.#set({message:'Scan uploaded. Select its image group and build a preview.'}); return exam; });
   }

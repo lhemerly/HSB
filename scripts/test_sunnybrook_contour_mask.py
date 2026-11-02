@@ -52,6 +52,29 @@ class ContourMask(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('hash differs', result.stderr)
 
+    def test_manual_one_based_edges_and_all_acquired_planes_are_explicit(self):
+        for side, coordinates in [('o', '1 1\n3 1\n3 3\n1 3\n'), ('i', '2 2\n2.1 2\n2 2.1\n')]:
+            (self.contours / f'IM-0001-0004-{side}contour-manual.txt').write_text(coordinates)
+        out = self.root / 'manual'
+        cmd = [sys.executable, 'scripts/prepare_sunnybrook_contour_mask.py', '--image-nrrd', str(self.image), '--contours', str(self.contours), '--slice-instances', '1,2,3,4', '--keep-all-slices', '--contour-kind', 'manual', '--pixel-origin', 'one-based', '--unannotated-background', '--output', str(out)]
+        result = subprocess.run(cmd, env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        receipt = json.loads((out / 'preparation.json').read_text())
+        self.assertEqual(receipt['foreground_voxels'], 8)
+        self.assertEqual(receipt['excluded_boundary_planes'], [])
+        self.assertEqual(receipt['unannotated_planes_treated_as_background'], [0, 1, 2])
+        mask = (out / 'mask.nrrd').read_bytes().split(b'\n\n')[1]
+        self.assertEqual(mask[75], 1)  # first pixel of the last acquired plane
+        self.assertEqual(mask[75 + 6], 0)  # inner boundary is excluded from wall
+        audit = [sys.executable, 'scripts/audit_sunnybrook_contour_mask.py', '--prepared', str(out), '--image-nrrd', str(self.image), '--contours', str(self.contours)]
+        result = subprocess.run(audit, env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # A newly present half-pair invalidates the claimed unannotated background.
+        (self.contours / 'IM-0001-0001-icontour-manual.txt').write_text('1 1\n2 1\n1 2\n')
+        self.assertNotEqual(subprocess.run(audit, env=self.env, capture_output=True).returncode, 0)
+        cmd[cmd.index(str(out))] = str(self.root / 'half-pair')
+        self.assertNotEqual(subprocess.run(cmd, env=self.env, capture_output=True).returncode, 0)
+
 
 if __name__ == '__main__':
     unittest.main()

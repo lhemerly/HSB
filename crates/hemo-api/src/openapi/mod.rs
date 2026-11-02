@@ -51,6 +51,7 @@ fn schemas() -> Map<String, Value> {
     let mut input = settings.clone().for_deserialize().into_generator();
     register::<CreateOptions>(&mut input);
     register::<crate::exams::ExamSourceInput>(&mut input);
+    register::<crate::exams::ExamUploadInput>(&mut input);
     register::<crate::exams::ExamPreviewInput>(&mut input);
     register::<crate::exams::anatomy::AnatomyInput>(&mut input);
     register::<crate::exams::anatomy::AnatomyReviewInput>(&mut input);

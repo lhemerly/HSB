@@ -4,7 +4,7 @@ pub mod anatomy;
 pub mod solid;
 use hemo_io::{
     Limits,
-    dicom::{DicomSeriesParser, NativeDicomParser},
+    dicom::{NativeDicomParser, TimingPolicy},
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -110,6 +110,31 @@ pub enum SourceKind {
     PublicResearch,
     Synthetic,
 }
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(rename = "ExamCineGrouping")]
+pub enum CineGrouping {
+    #[default]
+    ExactTiming,
+    NominalCardiacCycleBins,
+}
+impl CineGrouping {
+    pub fn timing_policy(self) -> TimingPolicy {
+        match self {
+            Self::ExactTiming => TimingPolicy::Exact,
+            Self::NominalCardiacCycleBins => TimingPolicy::NominalCardiacCycleBins,
+        }
+    }
+}
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(rename = "ExamCardiacPhase")]
+pub struct CardiacPhase {
+    pub index: u32,
+    pub count: u32,
+    pub trigger_time_range_ms: [f64; 2],
+    pub nominal_interval_range_ms: [f64; 2],
+}
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(rename = "ExamStatus")]
@@ -134,6 +159,8 @@ pub struct Series {
     pub temporal_position: Option<u32>,
     #[serde(default)]
     pub trigger_time_ms: Option<f64>,
+    #[serde(default)]
+    pub cardiac_phase: Option<CardiacPhase>,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -192,6 +219,8 @@ pub struct Exam {
     pub retention_policy_version: String,
     pub status: Status,
     pub source: Source,
+    #[serde(default)]
+    pub cine_grouping: CineGrouping,
     pub input_files: usize,
     pub input_bytes: usize,
     pub source_sha256: Vec<String>,
@@ -481,6 +510,15 @@ impl ExamStore {
         self.0.options
     }
     pub fn create(&self, owner: Uuid, source: Source, instances: &[&[u8]]) -> Result<Exam> {
+        self.create_with_grouping(owner, source, instances, CineGrouping::ExactTiming)
+    }
+    pub fn create_with_grouping(
+        &self,
+        owner: Uuid,
+        source: Source,
+        instances: &[&[u8]],
+        cine_grouping: CineGrouping,
+    ) -> Result<Exam> {
         if instances.is_empty()
             || instances.len() > self.0.options.maximum_files
             || source.reference.as_ref().is_some_and(|s| s.len() > 512)
@@ -528,8 +566,12 @@ impl ExamStore {
                     series_id: String::new(),
                 });
             }
-            let groups = hemo_viewer::discovery::discover(&raw, self.0.options.limits())
-                .map_err(|_| Error::Invalid("could not inspect CT/MR series"))?;
+            let groups = hemo_viewer::discovery::discover_with_policy(
+                &raw,
+                self.0.options.limits(),
+                cine_grouping.timing_policy(),
+            )
+            .map_err(|_| Error::Invalid("could not inspect CT/MR series"))?;
             let mut series = Vec::new();
             let mut assigned = 0;
             for group in groups {
@@ -557,6 +599,7 @@ impl ExamStore {
                             multi_frame_object: true,
                             temporal_position: None,
                             trigger_time_ms: None,
+                            cardiac_phase: None,
                         });
                     } else {
                         single.push(index);
@@ -576,6 +619,21 @@ impl ExamStore {
                         multi_frame_object: false,
                         temporal_position: group.temporal_position,
                         trigger_time_ms: group.trigger_time_ms,
+                        cardiac_phase: group
+                            .cardiac_phase
+                            .map(|phase| -> Result<CardiacPhase> {
+                                Ok(CardiacPhase {
+                                    index: phase.index,
+                                    count: phase.count,
+                                    trigger_time_range_ms: group
+                                        .trigger_time_range_ms
+                                        .ok_or(Error::State)?,
+                                    nominal_interval_range_ms: group
+                                        .nominal_interval_range_ms
+                                        .ok_or(Error::State)?,
+                                })
+                            })
+                            .transpose()?,
                     });
                 }
             }
@@ -585,21 +643,28 @@ impl ExamStore {
                 ));
             }
             series.sort_by(|a, b| {
-                a.temporal_position
-                    .cmp(&b.temporal_position)
-                    .then_with(|| match (a.trigger_time_ms, b.trigger_time_ms) {
-                        (Some(a), Some(b)) => a.total_cmp(&b),
-                        (None, Some(_)) => std::cmp::Ordering::Less,
-                        (Some(_), None) => std::cmp::Ordering::Greater,
-                        (None, None) => std::cmp::Ordering::Equal,
+                a.cardiac_phase
+                    .as_ref()
+                    .map(|p| (p.count, p.index))
+                    .cmp(&b.cardiac_phase.as_ref().map(|p| (p.count, p.index)))
+                    .then_with(|| {
+                        a.temporal_position
+                            .cmp(&b.temporal_position)
+                            .then_with(|| match (a.trigger_time_ms, b.trigger_time_ms) {
+                                (Some(a), Some(b)) => a.total_cmp(&b),
+                                (None, Some(_)) => std::cmp::Ordering::Less,
+                                (Some(_), None) => std::cmp::Ordering::Greater,
+                                (None, None) => std::cmp::Ordering::Equal,
+                            })
+                            .then_with(|| a.series_id.cmp(&b.series_id))
                     })
-                    .then_with(|| a.series_id.cmp(&b.series_id))
             });
             let exam = Exam {
                 exam_id: id,
                 retention_policy_version: POLICY_VERSION.into(),
                 status: Status::Uploaded,
                 source,
+                cine_grouping,
                 input_files: inputs.len(),
                 input_bytes: bytes,
                 source_sha256: inputs.iter().map(|i| i.sha256.clone()).collect(),
@@ -738,6 +803,7 @@ impl ExamStore {
                     .collect(),
                 cancelled: entry.cancelled.clone(),
                 finished: false,
+                cine_grouping: entry.record.exam.cine_grouping,
             },
         ))
     }
@@ -809,6 +875,7 @@ pub struct PreviewJob {
     inputs: Vec<Input>,
     cancelled: Arc<AtomicBool>,
     finished: bool,
+    cine_grouping: CineGrouping,
 }
 impl PreviewJob {
     pub fn run(mut self) {
@@ -879,7 +946,11 @@ impl PreviewJob {
             bytes.push(b);
         }
         let refs: Vec<_> = bytes.iter().map(|b| b.as_slice()).collect();
-        let volume = NativeDicomParser.parse_series(&refs, self.store.0.options.limits())?;
+        let volume = NativeDicomParser.parse_series_with_timing_policy(
+            &refs,
+            self.store.0.options.limits(),
+            self.cine_grouping.timing_policy(),
+        )?;
         if self.cancelled.load(Ordering::Acquire) {
             return Err(Error::Busy);
         }

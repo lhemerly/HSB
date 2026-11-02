@@ -13,6 +13,13 @@ activation, blood flow or their coupling. `completed_unvalidated` means that the
 native runner and its output-integrity checks completed; physical validation is
 still `not_evaluated`, and clinical/GPU verification remain false.
 
+A [public human cine case](sunnybrook-human-anatomy.md) now completes this owned
+API workflow with a supplied expert-contour mask, exact external mesh and explicit
+small-load setup: 33,349 vertices and 117,008 tetrahedra through PETSc ILU.
+Independent discrete balance and immutable timing/source snapshots pass, as do
+private result hashes and restart recovery. The caller-fixture attestation is
+not independent anatomical review; physiological patient setup remains open.
+
 ## Trusted host setup
 
 Build `hemo-api` and `hemo-sim`. Install the separately source-built svMultiPhysics,

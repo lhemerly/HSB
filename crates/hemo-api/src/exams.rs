@@ -13,7 +13,7 @@ use axum::{
     http::{StatusCode, header},
     response::{IntoResponse, Response},
 };
-use hemo_exams::{Artifact, Exam, ExamStore, Source, SourceKind};
+use hemo_exams::{Artifact, CineGrouping, Exam, ExamStore, Source, SourceKind};
 use hemo_io::BoundedBuffer;
 use hemo_lifecycle::OwnerId;
 use schemars::JsonSchema;
@@ -27,6 +27,15 @@ pub(crate) struct ExamSourceInput {
     pub kind: SourceKind,
     pub reference: Option<String>,
     pub license: Option<String>,
+}
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ExamUploadInput {
+    pub kind: SourceKind,
+    pub reference: Option<String>,
+    pub license: Option<String>,
+    #[serde(default)]
+    pub cine_grouping: CineGrouping,
 }
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -122,7 +131,7 @@ pub(crate) async fn create(
             }
             if name == "options" {
                 source = Some(
-                    serde_json::from_slice::<ExamSourceInput>(bytes.as_bytes())
+                    serde_json::from_slice::<ExamUploadInput>(bytes.as_bytes())
                         .map_err(|_| ApiError::bad("invalid exam options or unknown fields"))?,
                 );
             } else {
@@ -149,7 +158,7 @@ pub(crate) async fn create(
     let exam = blocking(permit, move || {
         let refs: Vec<_> = instances.iter().map(|b| b.as_bytes()).collect();
         store
-            .create(
+            .create_with_grouping(
                 owner.as_uuid(),
                 Source {
                     kind: source.kind,
@@ -157,6 +166,7 @@ pub(crate) async fn create(
                     license: source.license,
                 },
                 &refs,
+                source.cine_grouping,
             )
             .map_err(error)
     })
