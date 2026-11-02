@@ -1,0 +1,79 @@
+{
+  "schema": "heart-native-model-and-run-restart-evidence-v1",
+  "scope": "Retrospective owned API/router checks reopening retained completed controls without native runtime, comparing every original model/run artifact size/hash and rejecting foreign-owner retrieval; no new simulation.",
+  "passed": true,
+  "cases": [
+    {
+      "case": "package",
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 13,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    },
+    {
+      "case": "passive-transient",
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 10,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    },
+    {
+      "case": "active-uniform",
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 13,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    },
+    {
+      "case": "active-cell",
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 13,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    },
+    {
+      "case": "active-cycle",
+      "foreign_owner_not_found": true,
+      "model_artifacts_verified_after_restart": 8,
+      "native_solver_launched": false,
+      "passed": true,
+      "run_artifacts_verified_after_restart": 13,
+      "schema": "heart-native-model-and-run-restart-probe-v1",
+      "scope": "Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."
+    }
+  ],
+  "application_code_scope": {
+    "published_package_application_commit": "1e02f20aa95b7808f58b9b7219fd8de30d1957f5",
+    "crate_files_outside_tests_compared": 583,
+    "all_match_package_source": true,
+    "probe_is_a_later_additional_ignored_test": true,
+    "native_solver_launched": false
+  },
+  "probe_source_sha256": "1b19135ac4218f85f0a5338acc1b6b09337194c3219a814018a9b048f1adde1c",
+  "retained_log_sha256": {
+    "package": "8b26556ced345ef92573d95484567325d3feba031b726914651269ca92e7cd52",
+    "passive-transient": "b6fe13dd594e6c56d2e51b4f5311d486c9ac647c470463fb9f8410c25c490577",
+    "active-uniform": "a54de4dca27c5d6b491ab997493013857bbe89308492bac927a918ace9e22b3e",
+    "active-cell": "088de26a63c973f406a5995a98660d1415df79b202efb1b0de50ade25a252afa",
+    "active-cycle": "f459b71b3c4e6e80984786960e2cb1e026ae39528bfb4dce11a9850ad04e5259"
+  },
+  "initial_probe_fixture_failure": {
+    "cause": "Directory listing initially counted the store lease file as an exam; filter to directories before selecting the one retained exam. No API or native process had been opened in that failed probe.",
+    "log_sha256": "8a62cac37b17e6ed3602b3ac8b87c21e6a5267b43cfc689487a90e9680dacccf"
+  },
+  "clinical_validation": false,
+  "network_listener_observed": false,
+  "gpu_execution_observed": false
+}

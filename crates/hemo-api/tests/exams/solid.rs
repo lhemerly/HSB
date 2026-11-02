@@ -219,6 +219,61 @@ enum SyntheticMode {
     ActiveCycle,
 }
 
+#[tokio::test]
+#[ignore = "requires retained completed native-exam-api-evidence.json under HEART_EXAM_RESTART_ROOT; no native solver is launched"]
+async fn retained_native_model_and_run_artifacts_after_restart() {
+    let root = PathBuf::from(
+        std::env::var_os("HEART_EXAM_RESTART_ROOT").expect("set HEART_EXAM_RESTART_ROOT"),
+    );
+    let evidence: Value =
+        serde_json::from_slice(&fs::read(root.join("native-exam-api-evidence.json")).unwrap())
+            .unwrap();
+    let mut exams: Vec<_> = fs::read_dir(root.join("exams"))
+        .unwrap()
+        .filter(|e| e.as_ref().unwrap().file_type().unwrap().is_dir())
+        .map(|e| e.unwrap().file_name().to_str().unwrap().to_owned())
+        .collect();
+    exams.sort();
+    assert_eq!(exams.len(), 1);
+    let id = &exams[0];
+    let api = api_with_native(&root, true, None);
+    let model_path = format!(
+        "/v1/exams/{id}/solid-models/{}",
+        evidence["model"]["model_id"].as_str().unwrap()
+    );
+    let model = decoded(
+        api.router(),
+        request("GET", &model_path, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    let expected_model: Vec<(String, String)> =
+        serde_json::from_value(evidence["model_artifact_hashes"].clone()).unwrap();
+    assert_eq!(
+        get_artifacts(&api, &format!("{model_path}/artifacts"), &model).await,
+        expected_model
+    );
+    let run_path = format!(
+        "{model_path}/runs/{}",
+        evidence["run"]["run_id"].as_str().unwrap()
+    );
+    let run = decoded(
+        api.router(),
+        request("GET", &run_path, Some(TOKEN), Body::empty()),
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(run["status"], "completed_unvalidated");
+    let expected_run: Vec<(String, String)> =
+        serde_json::from_value(evidence["run_artifact_hashes"].clone()).unwrap();
+    assert_eq!(
+        get_artifacts(&api, &format!("{run_path}/artifacts"), &run).await,
+        expected_run
+    );
+    api.shutdown().await.unwrap();
+    fs::write(root.join("restart-all-artifacts-probe.json"),serde_json::to_vec_pretty(&json!({"schema":"heart-native-model-and-run-restart-probe-v1","passed":true,"model_artifacts_verified_after_restart":expected_model.len(),"run_artifacts_verified_after_restart":expected_run.len(),"foreign_owner_not_found":true,"native_solver_launched":false,"scope":"Reopen retained completed exam without native runtime, verify owned model/run metadata and every artifact size/hash, reject foreign artifact requests; no new simulation or clinical validation."})).unwrap()).unwrap();
+}
+
 async fn synthetic_native_api(mode: SyntheticMode) {
     let transient = mode != SyntheticMode::Static;
     let active = matches!(
