@@ -960,7 +960,7 @@ impl SolidJob {
             }
             for (name, result) in schedule.iter().zip(results) {
                 let hash = file_hash(
-                    &dir.join("output").join(&name),
+                    &dir.join("output").join(name),
                     self.store.0.options.artifact_bytes,
                 )
                 .map_err(|_| Failure::InvalidOutput)?;

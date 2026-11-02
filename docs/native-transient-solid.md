@@ -40,6 +40,8 @@ clock by one-third of a step so pressure is evaluated at the same force stage.
 The physical waveform remains a linear ramp from zero to the declared pressure,
 clamped afterward. Integration coefficients and the clock offset are retained.
 All steps must pass nonlinear stopping, including steps without saved output.
+The integration scheme supplies numerical damping; no physical tissue viscosity
+is fitted in this profile.
 
 `displacement.json` retains final-frame positions/displacement for existing
 clients and adds a `frames` index with physical seconds, native artifact paths,
@@ -64,8 +66,23 @@ patient accuracy.
 The [synthetic API control](evidence/native-transient-synthetic-api.json) completes
 12 inertial steps, serves frames 4/8/12 and verifies every model/run artifact hash
 after restart. Foreign ownership and unsaved-frame requests reject; replacing
-anatomy preserves the model snapshot. A full corrected-CT transient control and
-final lint cleanup are in progress.
+anatomy preserves the model snapshot. The [corrected CT API control](evidence/native-transient-ct-api.json)
+also completes on 189,596 vertices and 763,223 tetrahedra: six 2 ms steps, with
+saved frames at 4, 8 and 12 ms. Native CPU execution takes 429.12 seconds; the
+complete API test takes 674.99 seconds. All 68 artifact downloads (566,310,765 bytes)
+pass size/hash checks after restart. The original reconstruction/correction is
+reused; inference is not rerun in this continuation control.
+
+Independent checks pass exact placement of 100,223 LV-interface pressure facets
+and all six steps of finite-strain internal force, consistent-mass inertia,
+support reaction/momentum balance, positive deformation and Newmark kinematics.
+Only three native frames are saved; odd-step states are reconstructed as described
+below. This accepts the specified discrete numerical control and does not establish
+anatomical time/space accuracy. [Focused verification](evidence/native-transient-verification.json)
+also records API/codec/store regressions, Rust 1.88, Clippy and format checks.
+All twelve legacy static nonlinear controls and the legacy static API/native
+restart control also pass; static defaults and their retained evidence remain
+available.
 
 Reproduce the component study with:
 

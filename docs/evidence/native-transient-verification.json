@@ -1,0 +1,84 @@
+{
+  "schema": "heart-native-transient-verification-v1",
+  "mechanics_and_api_feature_commit": "7116433b67f29717d616cef51bef4626d558e66e",
+  "scoped_rust_units": {
+    "passed": 47,
+    "ignored": 3
+  },
+  "vtu_integration_tests": {
+    "passed": 13
+  },
+  "exam_store_solid_tests": {
+    "passed": 2
+  },
+  "exam_store_frame_name_schedule_unit": {
+    "passed": 1
+  },
+  "independent_modal_reference_unit": {
+    "passed": 1,
+    "cell_orientations": 2
+  },
+  "api_regressions": {
+    "passed": 28,
+    "ignored": 22
+  },
+  "cli_anatomy_meshing_regressions": {
+    "passed": 4,
+    "ignored": 1
+  },
+  "observed_native_api_controls": {
+    "synthetic": true,
+    "corrected_ct": true
+  },
+  "modal_acceptance": {
+    "passed": true,
+    "cases": 8,
+    "evidence": "native-transient-acceptance.json"
+  },
+  "ct_force_inertia_kinematics_and_binding": {
+    "passed": true,
+    "evidence": "native-transient-ct-api.json"
+  },
+  "rust_1_88_check": "passed after two equivalent lint cleanups",
+  "scoped_clippy": "passed; -D warnings -A clippy::collapsible_if",
+  "cargo_fmt_check": "passed",
+  "post_control_source_edits": [
+    {
+      "path": "crates/hemo-sim/src/svmp_solid_transient.rs",
+      "change": "Equivalent positive-divisor remainder check uses is_multiple_of; Rust 1.88 and Clippy pass.",
+      "sha256": "502ac539fb0fc355ccfee0d403039ac12c4be16fc537a3ad9dc66102ba9161b4"
+    },
+    {
+      "path": "crates/hemo-exams/src/solid.rs",
+      "change": "Remove redundant borrow from Path::join; path value and canonical-name admission unchanged.",
+      "sha256": "13509c64e1b3b61126197782f2a1a3755bce8dc2a879f63ab121d08b39a44332"
+    }
+  ],
+  "retained_log_sha256": {
+    "native-transient-unit-final": "b1c8360b9d3f9d302f6e4eb9133fb356d3ad02429533eb31bb889167bfa43ae1",
+    "native-transient-vtu-v1": "edd982bb928e4672065185313e994ae2732d3dc53ab74bd5c95bf1aed77ce404",
+    "native-transient-store-v1": "c497279b6233c30c6bfe4394641a7e821214e14ba2a8a5963ab5828543a35d3c",
+    "native-transient-store-lib-final": "ce841def219c696203394b5e6752a7b64dff2cd250d48b39e7e33a6dd7b1016f",
+    "native-transient-reference-unit-v1": "439b00f50e409b8ea6ff578f1c945904d9aa00f5e4759fcb4e71d9f1615c4084",
+    "native-transient-api-regressions-final": "d5d3f901ba061c152b6afe1a38598c3c1c9b6a693570295883dd4106bc49912c",
+    "native-transient-cli-regressions-final": "485055411ea9fde406bc0178ab263eeda025f476a65fec4fecb5076e791898d3",
+    "native-transient-synthetic-api-v3": "8c37a1a60b7b65ae91bc9315b0d566701ac98cf16a0637445a6bfc719c23e5ae",
+    "native-transient-ct-api-v1": "0dd756dc33f7b6a91f44f40ef98c1c003db3fa54ca32371ec84fe528bfd7cd26",
+    "native-transient-clippy-v2": "83fd935cc51204d5ec348c72be32486e1e877b146236490866e20c588eaeaea6",
+    "native-transient-msrv-v2": "dfd275adbc114350b1f52e288269f2c50ff2a5c4938f07a870f15ee7389e74f4",
+    "native-transient-fmt-v2": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-transient-ct-balance-v1": "59c3bc1d90ecde73b382ce80ba958a4b2cf8e2d0a5c73cbc2e6d7a1deb3ea559",
+    "native-transient-ct-interface-v1": "7fcf1b8b80e9218dff40e5ceb36d237d154f6058a9aff94eeb9206752e92fc91",
+    "native-transient-legacy-passive-regression-v1": "9e2780434251a3553ccbc5bba30341dc789142bfdf075ccb89239882b6d10466",
+    "native-transient-legacy-static-api-v1": "fd6aaf381754a7ec78cac8d84fea0189fc7676d70c4da5df2548c4697cc04ab9"
+  },
+  "clinical_validation": false,
+  "gpu_execution_observed": false,
+  "legacy_static_compatibility": {
+    "native_nonlinear_analytical_cases_passed": 12,
+    "largest_displacement_component_error_m": 1.195465570432253e-13,
+    "runner_sha256": "4925413973b3ec4cc941fe557dda58935f4de331643d3edb6b712945eb0651c1",
+    "acceptance_sha256": "39dd1c7359b6cd93bcf7f056e2a26603a60787c00aebb8ea4d82ba79a3c70fd3",
+    "owned_static_native_api_and_restart_passed": true
+  }
+}

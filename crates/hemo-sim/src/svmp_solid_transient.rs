@@ -25,7 +25,9 @@ impl Dynamics {
             || end <= 0.
             || self.output_interval_steps == 0
             || self.number_of_steps > i32::MAX as u32
-            || self.number_of_steps % self.output_interval_steps != 0
+            || !self
+                .number_of_steps
+                .is_multiple_of(self.output_interval_steps)
             || !(2..=1024).contains(&(self.number_of_steps / self.output_interval_steps))
             || !self.pressure_ramp_seconds.is_finite()
             || self.pressure_ramp_seconds <= 0.

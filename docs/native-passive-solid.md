@@ -66,6 +66,10 @@ identify tissue properties, couple blood flow or simulate electrical activation.
 Density remains zero and both output frames are static pseudo-steps. This feature
 does not yet provide physiological heart contraction or clinical prediction.
 
+The subsequent [transient source option](native-transient-solid.md) adds explicitly
+declared density, physical time and pressure ramps to the same API. This document
+and its original audits describe the massless static profile.
+
 ## Reproduce the numerical checks
 
 The development acceptance script runs hydrostatic tension, uniaxial tension,

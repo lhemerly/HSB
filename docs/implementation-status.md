@@ -32,6 +32,20 @@ spatial convergence, dynamics and medical validation remain open. The [v25 archi
 includes this extension and passes 12 packaged analytical controls and the
 nonlinear CT API/restart protocol; v24 predates it.
 
+The [passive transient source extension](native-transient-solid.md) now adds explicit
+reference density, time-step/count and ramp controls to the image-derived API.
+It aligns generated pressure sampling with the native generalized-alpha force
+stage, requires all-step nonlinear stopping and serves every scheduled D/V/A VTU
+with physical-time and kinetic/deformation summaries. Eight independent modal/time
+controls and owned synthetic API/restart checks pass. The corrected CT myocardium
+also completes six inertial steps on 763,223 tetrahedra, with independent
+force/inertia/interface/kinematic checks and all 68 downloads after restart.
+Only three native frames are saved; the balance audit reconstructs intermediate
+odd-step states. Earlier tiny-load/acceleration failures remain unaccepted.
+Anatomical time/space convergence, physiological calibration, activation, valves,
+fluid/circulation feedback and medical validation remain open; v25 predates this
+source extension.
+
 The native [pressure-cylinder generator and refinement](native-solid-cylinder.md)
 adds one non-affine static case: original n=2/4/8 stress acceptance fails, while
 the predeclared n=4/8/16 follow-up passes unchanged accuracy/balance limits.

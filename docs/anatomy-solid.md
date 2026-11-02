@@ -52,6 +52,11 @@ complete [CT passive setup](../examples/native-solid/ct-myocardium-passive-setup
 uses artificial supports, an asserted stress-free reference and arbitrary isotropic
 properties. These choices require independent justification for patient prediction.
 
+Current source also accepts an explicit `dynamics` object with the neo-Hookean
+material, as described in [passive transient mechanics](native-transient-solid.md).
+It declares reference density, physical time controls, pressure-ramp duration and
+saved-frame cadence. Omitting it preserves the static setup below.
+
 The setup schema is `heart-anatomy-solid-setup-v1`. For example:
 
 ```json

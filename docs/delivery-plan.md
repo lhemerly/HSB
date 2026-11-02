@@ -55,6 +55,8 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 
 ## Delivery order
 
+- [x] Add [image-derived passive transient mechanics](native-transient-solid.md) with explicit density/time/ramp inputs, scheduled D/V/A frames and owned restart retrieval. Eight modal controls and the corrected CT six-step force/inertia/kinematic/interface/API control pass. This is current source; v25 predates it. Physiological calibration and anatomical refinement remain open.
+
 - [x] Extend the owned image-derived static API with explicit [neo-Hookean/ST91 mechanics](native-passive-solid.md) and follower pressure. Twelve analytical controls and corrected CT nonlinear equilibrium/interface/restart checks pass; patient calibration and anatomical mesh convergence remain open.
 
 - [x] Deliver [owned native static-solid API jobs](exam-solid-api.md), immutable anatomy/review snapshots, versioned retained trials, cancellation, restart handling and private report/JSON/VTU retrieval. Synthetic native execution and independent balance pass; the supplied human SC-N-03 control also completes, while earlier MRI failures/cancellation remain explicit.
