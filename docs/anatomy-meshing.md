@@ -73,6 +73,11 @@ and is retained; this feature uses the already established 100,000/500,000 anato
 profile. The case's earlier native/API solver checks remain separate evidence;
 the solver is not rerun merely because an identical mesh was regenerated.
 
+The [v22 package control](evidence/linux-preview-anatomy-meshing-control.json)
+also executes the command through a relocated Linux archive and reproduces the
+same mesh and prepared case. The source/file receipt checks 3,188 files against
+the published source tree before and after building. Native TetGen remains an
+external installation. The earlier v21 archive predates this command.
+
 This CLI is a local preparation feature; it does not add an asynchronous API
-meshing job or automatic segmentation to the workbench. The earlier v21 Linux
-archive predates this command; updated package verification remains separate.
+meshing job or automatic segmentation to the workbench.

@@ -1,0 +1,106 @@
+{
+  "archive_bytes": 18957103,
+  "archive_sha256": "a6ab3ad34434a08162b9ecbda2fd9609e2de85cb3958c4f3b6c84912e594154c",
+  "browser_rendering_verified": false,
+  "commands": [
+    {
+      "exit_code": 0,
+      "log_sha256": "0f7560abee6df316260faeb8e892c18d73361e2b4e7369f33d2ad544957fdbc1",
+      "test": "launcher-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "3dd58a38e452ce0e9d493ec4351e3ac2f994e2614a24093bb6590c64294c69a1",
+      "test": "meshing-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "04c47f84fe42a82f644d9abf4f678c167cc4330e61ff689ee2be7dde4aef2cd3",
+      "test": "workbench-help"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "ca0afd9a3e56e05e4fbc72a507882dc9ccd5c963dae5bee5698614a69805d6c7",
+      "test": "api-version"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "89ab31a36d9124cc77464e931d5391ab03303454532981816cfa244077f3dd5b",
+      "test": "api-openapi"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "38d29e30b1bc8512e63dccb544caab44fca54cfa2c26874de2a777a892deb0b4",
+      "test": "workbench-missing-config"
+    },
+    {
+      "exit_code": 2,
+      "log_sha256": "0f7560abee6df316260faeb8e892c18d73361e2b4e7369f33d2ad544957fdbc1",
+      "test": "workbench-unknown-argument"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "16db9449e9339293711e991174eb94a6b8e92cfa271fb389f11dc3c515bb5323",
+      "test": "api-unknown-argument"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "8aafcd7c179ba9653821c46082f1bdfb430fe5f4059dfaa683b9f7fedb3d3036",
+      "test": "contraction-help"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "60e20ec8fefd53b1bda5446ec5f2b244d116d5a739b29f040d8cbc02d0828b85",
+      "test": "missing-backend"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "5c078de0850f5193e58f5d9578893e9094882c5e0f751166b9ce8062d20f3355",
+      "test": "imaging"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "79d39a1a369b00746a1f559713d1519d68f7b787cc71b6d389fb7d514615e6a2",
+      "test": "refuse-existing-image"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "4fa92899b01c6aa0bfc53af3a5ed115f79adffdba683ee15176d2b8d8814e244",
+      "test": "circulation"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "a82d3e0e545d941caabefd915a174ae68035de4a6999fc59e52b8193657aca4b",
+      "test": "cycle-audit"
+    },
+    {
+      "exit_code": 0,
+      "log_sha256": "b63e94785d0593f28c4813f5a76a7458864c70ee94d9437de276fafff05e243a",
+      "test": "balance-audit"
+    },
+    {
+      "exit_code": 1,
+      "log_sha256": "21278a4245116b39b922e173a2a2e9dbea55f4a8b1af1e3acdafa186a1518d8e",
+      "test": "refuse-existing-suite"
+    }
+  ],
+  "external_3d_arguments": {
+    "passed": true,
+    "scope": "Argument forwarding and quoting with a stub; no native 3D simulation."
+  },
+  "files_verified": 780,
+  "manifest_sha256": "3491069c9492e5215759771df68d5efbef56e093d2b5e59a8f9aaa91d7296a38",
+  "modified_package_checksum_rejected": true,
+  "one_d_plotted_values_checked": 3618,
+  "packaged_api_contract_matches": true,
+  "passed": true,
+  "schema": "heart-local-linux-preview-verification-v2",
+  "scope": "Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No server/network/browser appearance, external 3D package execution, portability, redistribution or medical acceptance.",
+  "server_network_acceptance_verified": false,
+  "suite_artifacts_verified": 47,
+  "synthetic_image_sha256": "e1e04a6034844b83989de930d106a03661e98355a89f19c9aac6df446859292f",
+  "workbench_arguments": {
+    "passed": true,
+    "scope": "Exact workbench host environment/argv forwarding through a relocated launcher; stub only, no listener/browser acceptance."
+  }
+}

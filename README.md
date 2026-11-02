@@ -55,7 +55,7 @@ segmentation, richer dynamics and GPU execution can extend the first working cas
 
 Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow. The API also completes a public human MRI small-load control with independent force/energy checks and source/review snapshots. Browser rendering/network acceptance, independent anatomical review and physiological heart simulation remain open. Native execution uses the separately configured 3D backend.
 
-A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The refreshed v21 archive passes extraction to a path with spaces, all 779 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. Its packaged executable also completes the [public-human interface-pressure control](docs/evidence/linux-preview-api-human-control.json) with an external 3D installation and independent force/energy checks. The 3D backend remains a separately installed dependency; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
+A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The v22 archive passes extraction to a path with spaces, all 780 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. Its [packaged anatomy-meshing command](docs/evidence/linux-preview-anatomy-meshing-control.json) also regenerates the exact public-human mesh and pressure case using external TetGen. The earlier v21 executable completed that identical case with an external 3D installation and independent force/energy checks. Both native dependencies remain separately installed; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
 
 The available research modules include the **exam-to-native API/workbench**, imaging tools and a **local circulation workbench**. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. The packaged commands need no Python at runtime:
 
@@ -83,15 +83,12 @@ Delivery checklist:
   workflow. Native-success/changed-geometry and other failure controls reject;
   runtime conversion and correspondence checks stay Rust. This is a CLI feature;
   asynchronous workbench/API meshing and anatomical review remain open.
-- [ ] Refresh the Linux archive with this meshing command; the verified v21
-  archive predates it. Source builds include the command.
 - [x] Refresh and verify the [Linux research preview](docs/linux-preview.md)
-  with the current exam API/workbench, cine and supplied-interface features.
-  The v21 archive passes 779 file checksums, relocated metadata/contract/launcher
-  checks and actual native 0D/1D execution. Packaged interface preparation and
-  the public-human 3D unit-load control also pass with an external backend.
-  Server/network and browser acceptance remain open. The earlier v18 archive
-  predates these additions.
+  with anatomy meshing, the exam API/workbench, cine and supplied interfaces.
+  The v22 archive passes 780 file checksums, relocated metadata/contract/launcher
+  checks, actual native 0D/1D execution and externally backed public-human
+  meshing/case preparation. Server/network and browser acceptance remain open.
+  Earlier archives and their scoped evidence remain recorded separately.
 - [x] Preserve [supplied region interfaces](docs/label-interface-pressure.md)
   through anatomy reports, the workbench and native setup selection. The public
   human case runs a cavity-side 1 Pa unit-load control on 20,640 explicitly tagged

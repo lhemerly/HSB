@@ -49,6 +49,10 @@ credentials, storage or a listener. The printed contract must match the packaged
 Server/network and browser acceptance are separate from package metadata,
 launcher and command-line checks; they remain unverified in this restricted host.
 
+For anatomy meshing, use `./heart hemo-sim mesh-anatomy --help` and install
+TetGen separately; see [the meshing command](anatomy-meshing.md). The resulting
+exact-boundary VTU feeds the existing explicit model-preparation command.
+
 For supplied CT/MR series, run `./heart hemo-viewer --help`. The standalone
 Rust commands remain available through `./heart hemo-sim` and
 `./heart hemo-viewer`; their individual documentation and admission limits apply.
@@ -129,32 +133,44 @@ python3 scripts/verify_linux_preview.py \
   /tmp/new-heart-linux-preview.tar.gz /tmp/new-preview-verification
 ```
 
-The current local `heart-linux-x86_64-preview-v21.tar.gz` is 18,931,180 bytes,
-SHA-256 `7014cbef993a33a472b29e2a7c2b2b43bf6829db902f217055bcefa783e19529`.
-Its application source is commit `57fecb1fa351b1af1357b8fefdb32e9f3dc45921`;
-the included source receipt checks 3,178 files against that Git tree and rechecks
+The current local `heart-linux-x86_64-preview-v22.tar.gz` is 18,957,103 bytes,
+SHA-256 `a6ab3ad34434a08162b9ecbda2fd9609e2de85cb3958c4f3b6c84912e594154c`.
+Its application source is commit `58bb25f14dda9aba5bc5f4f69bed02778b0288bd`;
+the included source receipt checks 3,188 files against that Git tree and rechecks
 them before and after compilation. An unrelated local example change was
 preserved in the working checkout and excluded from the build snapshot.
 
-The [current verification record](evidence/linux-preview-api-verification.json)
-covers all 779 packaged files, extraction to a path containing spaces, packaged
-API metadata/OpenAPI agreement, launcher environment forwarding, native six-stage
+The [current verification record](evidence/linux-preview-anatomy-meshing-verification.json)
+covers all 780 packaged files, extraction to a path containing spaces, meshing
+command availability, API metadata/OpenAPI agreement, launcher environment forwarding, native six-stage
 circulation, 47 result artifacts, independent cycle/balance checks and all 3,618
 plotted 1D values. Synthetic image generation, overwrite refusal and modified
 checksum rejection also pass. The server/network and browser paths are not
 accepted by those command-line checks; both remain unverified here.
 
+The [packaged meshing control](evidence/linux-preview-anatomy-meshing-control.json)
+uses a separately installed TetGen on the public-human expert-contour surface.
+The command finishes in 4.48 seconds including conversion/admission, regenerating
+the exact 33,349-vertex/117,008-tetrahedron VTU and pressure case from the earlier
+manual workflow. Independent geometric checks pass; the legacy smaller preview
+size gate remains failed while the established anatomy limits pass.
+
 The launcher forwarding checks use stubs and make no native 3D execution claim.
-A [separate packaged-executable control](evidence/linux-preview-api-human-control.json)
-uses the installed external svMultiPhysics/PETSc backend on the public-human
-MRI-derived mesh: 33,349 vertices, 117,008 tetrahedra, a 1 Pa interface pressure
-and assumed material/support. It completes in 82 seconds and passes the unchanged
-independent force/energy protocol. Both native result files match the earlier
-source-run control byte for byte. This is a linear unit-load experiment, with
+The earlier v21 [packaged-executable control](evidence/linux-preview-api-human-control.json)
+ran this identical case with the external svMultiPhysics/PETSc installation:
+1 Pa interface pressure and assumed material/support, 82 seconds, and unchanged
+independent force/energy checks passing. Both native result files match the
+earlier source-run control byte for byte. The native 3D solver was not rerun for
+v22's identical-case meshing check. This is a linear unit-load experiment, with
 no physiological or anatomical acceptance. Package checks do not establish
 portability, patient prediction or medical acceptance. The packaged README
 describes its pre-verification source stage; this source document and receipts
 record the completed archive checks.
+
+The older v21 archive is 18,931,180 bytes, SHA-256
+`7014cbef993a33a472b29e2a7c2b2b43bf6829db902f217055bcefa783e19529`.
+Its [779-file verification](evidence/linux-preview-api-verification.json)
+covers the API/workbench, cine and supplied interfaces, and predates the meshing command.
 
 The older v18 archive is 13,700,037 bytes, SHA-256
 `25555c8a1561aa6a35afad1fbf0366091b55ccdd04e8856e28d368cfe973c014`.
