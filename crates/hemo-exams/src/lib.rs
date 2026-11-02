@@ -204,6 +204,18 @@ pub struct Exam {
     #[serde(default)]
     pub solid_models: Vec<solid::Model>,
 }
+#[derive(Clone, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExamListItem {
+    pub exam_id: Uuid,
+    pub source: Source,
+    pub status: Status,
+    pub input_files: usize,
+    pub input_bytes: usize,
+    pub anatomy_status: Option<anatomy::Status>,
+    pub model_count: usize,
+    pub processing: bool,
+}
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Input {
@@ -290,6 +302,29 @@ fn save(root: &Path, record: &Record) -> Result<()> {
 }
 
 impl ExamStore {
+    pub fn list(&self, owner: Uuid) -> Result<Vec<ExamListItem>> {
+        let state = self.0.state.lock().map_err(|_| Error::State)?;
+        let mut exams: Vec<_> = state
+            .entries
+            .values()
+            .filter(|e| e.record.owner == owner)
+            .map(|e| {
+                let x = &e.record.exam;
+                ExamListItem {
+                    exam_id: x.exam_id,
+                    source: x.source.clone(),
+                    status: x.status,
+                    input_files: x.input_files,
+                    input_bytes: x.input_bytes,
+                    anatomy_status: x.anatomy.as_ref().map(|a| a.status),
+                    model_count: x.solid_models.len(),
+                    processing: e.active,
+                }
+            })
+            .collect();
+        exams.sort_by_key(|e| e.exam_id);
+        Ok(exams)
+    }
     pub fn open(path: impl AsRef<Path>, options: Options) -> Result<Self> {
         options.validate()?;
         let path = path.as_ref();

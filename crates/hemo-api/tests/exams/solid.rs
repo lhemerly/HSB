@@ -88,7 +88,7 @@ fn one_voxel_mask() -> Vec<u8> {
 }
 // Independent fixture meshing: fan each facet of the convex one-voxel surface
 // to its interior centroid. This fixture mesher is not a product capability.
-fn fan_mesh(surface: &[u8]) -> (Vec<u8>, Vec<u8>) {
+pub(super) fn fan_mesh(surface: &[u8]) -> (Vec<u8>, Vec<u8>) {
     let m = BufferMeshParser
         .parse(
             MeshFormat::Vtp,

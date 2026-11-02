@@ -23,8 +23,9 @@ now prepares exact geometry-linked models, snapshots their source/review and
 runs bounded native jobs with cancellation and private results. Actual synthetic
 anatomy completes with independent force/energy checks. The retained public MRI
 prepares through the same API, but its native mechanics remains failed; a second
-trial cancels and preserves the first failure. Next connect a usable client and
-establish a supported reviewed image-derived cardiac model. Further tuning of
+trial cancels and preserves the first failure. The [workbench](workbench.md) now connects these steps, with actual client-module
+protocol and DOM checks. Direct browser/network verification and a supported
+reviewed image-derived cardiac model remain next. Further tuning of
 this uncertain MRI is follow-up work.
 
 The user accepts the current approximately 6–8% synthetic-LV displacement
@@ -45,7 +46,8 @@ The isolated PETSc/OpenCL native build and seven-field CPU startup check pass. T
 ## Delivery order
 
 - [x] Deliver [owned native static-solid API jobs](exam-solid-api.md), immutable anatomy/review snapshots, versioned retained trials, cancellation, restart handling and private report/JSON/VTU retrieval. Synthetic native execution and independent balance pass; public MRI failures/cancellation remain explicit.
-- [ ] Connect and visually verify the exam-to-model-to-results client and complete a supported public cardiac anatomy/measurement workflow.
+- [x] Implement the [exam-to-model-to-results workbench](workbench.md), owned study list, manual model forms, isolated 3D views and verified downloads; actual client-module/API/native and DOM checks pass.
+- [ ] Verify the workbench in a real browser/network deployment and complete a supported public cardiac anatomy/measurement workflow.
 
 - [x] Deliver [anatomy-linked native solid case preparation](anatomy-solid.md), with exact surface/volume correspondence, explicit loads/materials, per-component supports and cancellation/parent-lifetime controls. The full retained MRI mesh prepares; its native mechanics remains failed. The native exam API now exposes preparation, execution and failure artifacts.
 

@@ -180,6 +180,16 @@ pub(crate) async fn status(
     })
     .await
 }
+pub(crate) async fn list(
+    State(api): State<Api>,
+    Extension(owner): Extension<OwnerId>,
+) -> Result<Json<Vec<hemo_exams::ExamListItem>>> {
+    let store = store(&api)?;
+    blocking(api.control_permit()?, move || {
+        store.list(owner.as_uuid()).map(Json).map_err(error)
+    })
+    .await
+}
 pub(crate) async fn delete(
     State(api): State<Api>,
     Extension(owner): Extension<OwnerId>,

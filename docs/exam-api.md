@@ -115,3 +115,7 @@ The optional [native solid API](exam-solid-api.md) retains model/review snapshot
 native trial diagnostics and results under the same owned exam. Its current
 policy is `private-exams-v3`; source anatomy replacement retains existing model
 snapshots until explicit model or exam deletion.
+
+`GET /v1/exams` lists only the authenticated owner’s study summaries, bounded by
+the configured exam capacity. It omits source hash vectors and detailed model/run
+records. The [workbench](workbench.md) uses this list to reopen retained studies.

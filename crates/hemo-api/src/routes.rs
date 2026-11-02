@@ -25,6 +25,11 @@ macro_rules! endpoints {
 }
 endpoints! {
     ExamCreate => (POST, "/v1/exams", true),
+    ExamList => (GET, "/v1/exams", true),
+    Workbench => (GET, "/workbench", false),
+    WorkbenchApp => (GET, "/workbench/app.js", false),
+    WorkbenchClient => (GET, "/workbench/client.mjs", false),
+    WorkbenchStyle => (GET, "/workbench/style.css", false),
     ExamStatus => (GET, "/v1/exams/{id}", true),
     ExamDelete => (DELETE, "/v1/exams/{id}", true),
     ExamPreview => (POST, "/v1/exams/{id}/preview", true),

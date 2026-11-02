@@ -3,18 +3,18 @@
 The target product is a backend API through which a user uploads a supported
 CT/MRI exam, inspects a reconstructed 3D heart, reviews the model setup, starts
 a simulation and retrieves interactive 3D results and numerical measurements.
-This is the next product integration milestone. The complete medical system
+The [workbench](workbench.md) now implements the client connection for the bounded static-solid research path. The complete medical system
 and validation for individual clinical uses remain the long-term objective.
 
 ## Current position in the user journey
 
 | User step | Existing evidence | Remaining integration |
 | --- | --- | --- |
-| Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and client integration. |
+| Upload an exam | The [private exam API](exam-api.md) accepts CT/MR DICOM uploads, retains source hashes and offers selectable groups. One public MRI passes actual router/store checks. | Broader exam compatibility and browser/network verification of the new client. |
 | See a 3D heart | Background API jobs produce owned intensity previews and NRRD volumes. The [anatomy API](exam-anatomy-api.md) imports aligned labelmaps and serves versioned masks, surfaces and 3D label previews with caller review. | Independently review heart segmentation and labels, prepare a simulation mesh and verify the client. An intensity preview alone is not an anatomical heart model. |
 | Prepare the simulation | The [native exam API](exam-solid-api.md) prepares an owned static-solid model from exact caller-reviewed anatomy, a supplied matching mesh and explicit setup, retaining immutable source/review snapshots. | External meshing, independent anatomy review and justified patient materials, fibers, measurements and boundaries. The active-LV command still uses pinned idealized geometry. |
 | Run it | Owned native static-solid API jobs execute, cancel and retain failures. Actual synthetic anatomy completes; the public MRI model prepares but its native solve fails. The local mixed-LV benchmark retains 1.68%/2.15% trace error and failed 0.5mm gates. | Accepted image-derived heart mechanics, richer native cardiac/circulation API adapters and GPU execution. |
-| Inspect results | The native exam API serves private static deformation HTML/JSON and both VTU results. Offline pressure–volume and circulation reports also exist. | Connect and visually verify a complete client; expose physiological time curves and richer cardiac results. |
+| Inspect results | The native exam API serves private static deformation HTML/JSON and both VTU results. Offline pressure–volume and circulation reports also exist. | Visually/network-verify the implemented workbench; expose physiological time curves and richer cardiac results. |
 
 The existing `hemo-api` service provides authentication, twin/session ownership,
 upload limits, job/status/cancellation patterns, result/geometry endpoints,
@@ -45,8 +45,10 @@ simulation routes remain separate; the explicit solid-model routes integrate onl
       A synthetic source anatomy completes; public MRI failure/cancellation are retained.
 - [x] Retrieve both static 3D deformation frames, displacement JSON and diagnostics
       through owned API endpoints with verified artifact hashes.
-- [ ] Connect and visually verify a client covering the complete journey, including
-      richer cardiac time curves and supported reviewed anatomy.
+- [x] Implement the same-origin workbench and owner-scoped study list; run its actual
+      client module through upload, anatomy, native execution and result retrieval.
+- [ ] Verify the workbench in a real browser/network deployment and extend it with
+      richer cardiac time curves and a supported reviewed anatomy case.
 - [ ] Run one public same-subject exam/model/measurement case through the entire
       journey. Verify the simulated geometry comes from the uploaded exam;
       retain failures and incomplete modeling requirements.

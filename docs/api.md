@@ -4,6 +4,10 @@
 
 ## Start locally
 
+The same-origin [research workbench](workbench.md) is served at `/workbench`. It
+uses the current private exam/anatomy/native APIs and the owner-scoped
+`GET /v1/exams` study-summary list.
+
 The host also enables the separate [private exam API](exam-api.md) for DICOM
 uploads and asynchronous HTML/NRRD previews under `HEMO_DATA_DIRECTORY/exams`.
 Raw images stay outside the scientific dataset/outbox and require the private
@@ -12,7 +16,7 @@ aligned labelmaps and records caller review. The optional
 [native static-solid exam API](exam-solid-api.md), enabled with
 `HEMO_EXAM_NATIVE_CONFIG`, adds owned model preparation, bounded native jobs,
 cancellation and private result artifacts. Accepted patient-heart mechanics and
-a complete client remain pending.
+browser/network acceptance of the [workbench](workbench.md) remain pending.
 
 Build with `cargo build --release -p hemo-api --locked`. Supply a privately provisioned, random bearer token of at least 32 characters in `HEMO_API_TOKEN`, and a stable UUID identity in `HEMO_OWNER_ID`. Run `target/release/hemo-api`. The defaults bind `127.0.0.1:3000` and use separate `dataset`, `outbox` and `checkpoints` directories beneath `data/service`. `HEMO_BIND_ADDRESS` and `HEMO_DATA_DIRECTORY` override those defaults. No token is embedded in examples, returned by a route or logged.
 

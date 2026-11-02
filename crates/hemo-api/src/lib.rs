@@ -11,6 +11,7 @@ mod routes;
 pub mod stream;
 mod study;
 mod transport;
+mod workbench;
 
 use hemo_core::Error;
 use hemo_dataset::{CheckpointStore, DatasetRepository, PublicationOutbox};

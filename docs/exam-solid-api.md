@@ -120,8 +120,9 @@ owner's bearer credential and use `no-store` and `nosniff`.
 
 The HTML embeds its 3D deformation data and can be downloaded for local viewing.
 Its file-download links require the adjacent artifacts locally, or authenticated
-requests to the corresponding API URLs. A browser client covering upload,
-model setup, execution and results still needs integration and visual review.
+requests to the corresponding API URLs. The [workbench](workbench.md) now connects upload, model setup, execution and
+results, including authenticated downloads from its isolated viewers. Its actual
+client module and DOM checks pass; direct browser/network acceptance remains open.
 Clients can consume `displacement.json` and VTU directly; these two static frames
 are not a physical-time contraction curve.
 

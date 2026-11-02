@@ -71,6 +71,7 @@ fn schemas() -> Map<String, Value> {
     let mut output = settings.for_serialize().into_generator();
     register::<CreatedTwin>(&mut output);
     register::<hemo_exams::Exam>(&mut output);
+    register::<hemo_exams::ExamListItem>(&mut output);
     register::<crate::exams::ExamPolicy>(&mut output);
     register::<crate::exams::ExamDeleted>(&mut output);
     register::<StatusInfo>(&mut output);
@@ -189,6 +190,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
         | Endpoint::AnatomyReview
         | Endpoint::AnatomyCancel
         | Endpoint::AnatomyArtifact
+        | Endpoint::ExamList
         | Endpoint::ExamCreate
         | Endpoint::ExamStatus
         | Endpoint::ExamDelete
@@ -196,6 +198,34 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
         | Endpoint::ExamCancel
         | Endpoint::ExamArtifact
         | Endpoint::ExamPolicy => return exams::operation(endpoint, options),
+        Endpoint::Workbench => (
+            "getResearchWorkbench",
+            "Open the same-origin research workbench",
+            "Static client shell; no embedded credentials or medical data. Connect with a server-provisioned bearer token.",
+            "200",
+            json!({"type":"string"}),
+        ),
+        Endpoint::WorkbenchApp => (
+            "getWorkbenchApp",
+            "Load the workbench interface",
+            "Static JavaScript module.",
+            "200",
+            json!({"type":"string"}),
+        ),
+        Endpoint::WorkbenchClient => (
+            "getWorkbenchClient",
+            "Load the workbench API client",
+            "Static JavaScript module; tokens are held only in page memory.",
+            "200",
+            json!({"type":"string"}),
+        ),
+        Endpoint::WorkbenchStyle => (
+            "getWorkbenchStyle",
+            "Load the workbench styles",
+            "Static CSS.",
+            "200",
+            json!({"type":"string"}),
+        ),
         Endpoint::Create => (
             "createTwin",
             "Create an owned twin with retained scientific case disclosure",
@@ -499,6 +529,21 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
         json!([])
     };
     let mut operation = json!({"operationId":operation_id,"summary":summary,"description":description,"security":security,"responses":{success_code:response("Successful response.",success_schema)}});
+    let media = match endpoint {
+        Endpoint::Workbench => Some("text/html"),
+        Endpoint::WorkbenchApp | Endpoint::WorkbenchClient => Some("text/javascript"),
+        Endpoint::WorkbenchStyle => Some("text/css"),
+        _ => None,
+    };
+    if let Some(media) = media {
+        operation["responses"][success_code]["content"] =
+            json!({media:{"schema":{"type":"string"}}});
+    }
+    if endpoint == Endpoint::Workbench {
+        operation["responses"]["200"]["headers"]["Content-Security-Policy"] = json!({"schema":{"type":"string"},"description":"Same-origin assets/API with a fresh per-response nonce for isolated embedded viewers."});
+        operation["responses"]["200"]["headers"]["Referrer-Policy"] =
+            json!({"schema":{"type":"string","const":"no-referrer"}});
+    }
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
         Endpoint::SolidUpload
@@ -514,6 +559,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
         | Endpoint::AnatomyReview
         | Endpoint::AnatomyCancel
         | Endpoint::AnatomyArtifact
+        | Endpoint::ExamList
         | Endpoint::ExamCreate
         | Endpoint::ExamStatus
         | Endpoint::ExamDelete
@@ -555,7 +601,11 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
         | Endpoint::Stream
         | Endpoint::Ticket => &[400, 401, 404, 409, 410, 422, 503, 500],
         Endpoint::Cases | Endpoint::Case => &[400, 404, 503, 500],
-        Endpoint::Policy
+        Endpoint::Workbench
+        | Endpoint::WorkbenchApp
+        | Endpoint::WorkbenchClient
+        | Endpoint::WorkbenchStyle
+        | Endpoint::Policy
         | Endpoint::ComparisonPolicy
         | Endpoint::StudyPolicy
         | Endpoint::DatasetSchema

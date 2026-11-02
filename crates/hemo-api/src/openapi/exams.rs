@@ -80,6 +80,12 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             "200",
             json!({"type":"string","format":"binary"}),
         ),
+        Endpoint::ExamList => (
+            "listOwnedExams",
+            "List private studies owned by the authenticated caller",
+            "200",
+            json!({"type":"array","items":reference("ExamListItem"),"maxItems":128}),
+        ),
         Endpoint::ExamCreate => (
             "createExam",
             "Upload a private owned CT/MR DICOM exam",

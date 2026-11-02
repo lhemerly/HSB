@@ -37,6 +37,11 @@ pub(crate) fn router(api: Api) -> Router {
         let method = endpoint.filter();
         let handler = match endpoint {
             Endpoint::ExamCreate => on(method, crate::exams::create),
+            Endpoint::ExamList => on(method, crate::exams::list),
+            Endpoint::Workbench => on(method, crate::workbench::page),
+            Endpoint::WorkbenchApp => on(method, crate::workbench::app),
+            Endpoint::WorkbenchClient => on(method, crate::workbench::client),
+            Endpoint::WorkbenchStyle => on(method, crate::workbench::style),
             Endpoint::ExamStatus => on(method, crate::exams::status),
             Endpoint::ExamDelete => on(method, crate::exams::delete),
             Endpoint::ExamPreview => on(method, crate::exams::preview),

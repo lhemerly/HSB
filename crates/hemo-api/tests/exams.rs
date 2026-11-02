@@ -3,6 +3,8 @@ mod anatomy;
 mod contract;
 #[path = "exams/solid.rs"]
 mod solid;
+#[path = "exams/workbench.rs"]
+mod workbench;
 use axum::{
     Router,
     body::{Body, to_bytes},
