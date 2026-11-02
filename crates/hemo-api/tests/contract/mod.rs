@@ -50,6 +50,8 @@ pub fn response(method: &str, path: &str, status: u16, headers: &HeaderMap, body
                 if path.starts_with("/v1/exams/") && index == 5 {
                     if path.contains("/solid-models/") {
                         "{model_id}"
+                    } else if path.contains("/meshes/") {
+                        "{mesh_id}"
                     } else {
                         "{anatomy_id}"
                     }

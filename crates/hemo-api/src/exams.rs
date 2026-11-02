@@ -1,5 +1,6 @@
 //! Owned raw imaging stays outside the scientific publication repository.
 pub(crate) mod anatomy;
+pub(crate) mod meshing;
 pub(crate) mod solid;
 use crate::{
     Api, blocking,
@@ -74,6 +75,11 @@ fn error(error: hemo_exams::Error) -> ApiError {
             "exam or artifact not found",
         ),
         hemo_exams::Error::Capacity => ApiError::busy(),
+        hemo_exams::Error::MeshingUnavailable => ApiError(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "exam_meshing_unavailable",
+            "exam meshing is not configured on this host",
+        ),
         hemo_exams::Error::NativeUnavailable => ApiError(
             StatusCode::SERVICE_UNAVAILABLE,
             "native_exam_unavailable",

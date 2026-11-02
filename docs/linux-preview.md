@@ -49,6 +49,10 @@ credentials, storage or a listener. The printed contract must match the packaged
 Server/network and browser acceptance are separate from package metadata,
 launcher and command-line checks; they remain unverified in this restricted host.
 
+Source builds also support `HEMO_EXAM_MESH_CONFIG` for the independent
+[owned meshing API](exam-meshing-api.md), with `runner` and `mesher` paths in its
+host JSON. The verified v22 archive predates that API/workbench integration.
+
 For anatomy meshing, use `./heart hemo-sim mesh-anatomy --help` and install
 TetGen separately; see [the meshing command](anatomy-meshing.md). The resulting
 exact-boundary VTU feeds the existing explicit model-preparation command.

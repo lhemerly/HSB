@@ -88,6 +88,21 @@ fn one_voxel_mask() -> Vec<u8> {
 }
 // Independent fixture meshing: fan each facet of the convex one-voxel surface
 // to its interior centroid. This fixture mesher is not a product capability.
+pub(super) fn plane_setup(surface: &[u8]) -> Vec<u8> {
+    let mesh = BufferMeshParser
+        .parse(
+            MeshFormat::Vtp,
+            surface,
+            ParseOptions {
+                units: GeometryUnits::Metres,
+                limits: Limits::default(),
+            },
+        )
+        .unwrap();
+    let p = mesh.triangles()[0].map(|i| mesh.vertices()[i as usize]);
+    let normal = (p[1] - p[0]).cross(&(p[2] - p[0]));
+    serde_json::to_vec(&json!({"schema":"heart-anatomy-solid-setup-v1","coordinate_units":"m","young_modulus_pa":100000,"poisson_ratio":0.3,"acknowledge_research_only":true,"assumptions":["Synthetic one-voxel control; arbitrary material, first-surface-triangle support plane and unit traction; no physiological meaning."],"boundaries":[{"selection":{"type":"plane","origin_m":[p[0].x,p[0].y,p[0].z],"normal":[normal.x,normal.y,normal.z],"tolerance_m":1e-9},"condition":{"type":"zero_displacement","directions":[true,true,true]}},{"selection":{"type":"remaining"},"condition":{"type":"normal_traction","outward_pa":1}}]})).unwrap()
+}
 pub(super) fn fan_mesh(surface: &[u8]) -> (Vec<u8>, Vec<u8>) {
     let m = BufferMeshParser
         .parse(
@@ -490,16 +505,22 @@ async fn native_public_mri_model_api_retains_failed_and_cancelled_trials() {
 #[tokio::test]
 #[ignore = "requires original SC-N-03 cine, audited expert mask/mesh/setup and trusted PETSc native runtime"]
 async fn native_public_human_cine_small_load_api() {
-    native_public_human_cine_api(false).await;
+    native_public_human_cine_api(false, false).await;
 }
 
 #[tokio::test]
 #[ignore = "requires SC-N-03 wall/blood labels, exact mesh/interface setup and trusted source-built interface-capable native runner"]
 async fn native_public_human_cine_interface_pressure_api() {
-    native_public_human_cine_api(true).await;
+    native_public_human_cine_api(true, false).await;
 }
 
-async fn native_public_human_cine_api(interfaces: bool) {
+#[tokio::test]
+#[ignore = "requires original SC-N-03 cine, expert wall/blood labelmap, baseline mesh/setup and trusted native/meshing runtimes"]
+async fn native_public_human_cine_generated_mesh_api() {
+    native_public_human_cine_api(true, true).await;
+}
+
+async fn native_public_human_cine_api(interfaces: bool, generate: bool) {
     let env_path =
         |key| PathBuf::from(std::env::var_os(key).unwrap_or_else(|| panic!("set {key}")));
     let root = env_path("HEART_EXAM_API_OUTPUT");
@@ -512,7 +533,10 @@ async fn native_public_human_cine_api(interfaces: bool) {
     }
     let native =
         hemo_exams::solid::NativeRuntime::load(env_path("HEART_EXAM_NATIVE_CONFIG")).unwrap();
-    let api = api_with_native(&root, true, Some(native));
+    let meshing = generate.then(|| {
+        hemo_exams::meshing::MeshingRuntime::load(env_path("HEART_EXAM_MESH_CONFIG")).unwrap()
+    });
+    let api = api_with_runtimes(&root, true, Some(native), meshing);
     let mut files: Vec<_> = fs::read_dir(env_path("HEART_SUNNYBROOK_CASE"))
         .unwrap()
         .map(|p| p.unwrap().path())
@@ -586,12 +610,30 @@ async fn native_public_human_cine_api(interfaces: bool) {
     // This exercises the caller gate; it does not represent independent clinical review.
     let reviewed=decoded(api.router(),super::anatomy::json_request("PUT",&format!("/v1/exams/{id}/anatomy/{revision}/review"),json!({"geometry_checked":true,"anatomical_label_checked":true,"limitations_acknowledged":true}),TOKEN),StatusCode::OK).await;
     assert_eq!(reviewed["anatomy"]["review"], "caller_attested");
-    let model = decoded(
-        api.router(),
-        model_request(id, revision, &mesh, &setup),
-        StatusCode::ACCEPTED,
-    )
-    .await;
+    let generated_mesh = if generate {
+        let request = super::meshing::mesh_request(id, revision);
+        let m = decoded(api.router(), request, StatusCode::ACCEPTED).await;
+        let path = format!("/v1/exams/{id}/meshes/{}", m["mesh_id"].as_str().unwrap());
+        let m = wait(&api, &path, "status", &["processing", "cancel_requested"]).await;
+        assert_eq!(m["status"], "ready", "{m}");
+        get_artifacts(&api, &format!("{path}/artifacts"), &m).await;
+        let info = m["artifacts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|i| i["artifact"] == "mesh.vtu")
+            .unwrap();
+        assert_eq!(info["sha256"], format!("{:x}", Sha256::digest(&mesh)));
+        Some(m)
+    } else {
+        None
+    };
+    let model_upload = if let Some(m) = &generated_mesh {
+        super::meshing::owned_model_request(id, revision, m["mesh_id"].as_str().unwrap(), &setup)
+    } else {
+        model_request(id, revision, &mesh, &setup)
+    };
+    let model = decoded(api.router(), model_upload, StatusCode::ACCEPTED).await;
     let model_id = model["model_id"].as_str().unwrap();
     let model_path = format!("/v1/exams/{id}/solid-models/{model_id}");
     let model = wait(
@@ -603,6 +645,9 @@ async fn native_public_human_cine_api(interfaces: bool) {
     .await;
     assert_eq!(model["status"], "ready", "{model}");
     let model_hashes = get_artifacts(&api, &format!("{model_path}/artifacts"), &model).await;
+    if let Some(m) = &generated_mesh {
+        assert_eq!(model["source_mesh_id"], m["mesh_id"]);
+    }
     for name in ["anatomy.json", "review.json", "preparation.json"] {
         let response = api
             .router()
@@ -690,7 +735,39 @@ async fn native_public_human_cine_api(interfaces: bool) {
         get_artifacts(&recovered, &format!("{run_path}/artifacts"), &retained).await,
         run_hashes
     );
-    let evidence = json!({"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"interface_pressure_selected":interfaces,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
+    if let Some(m) = &generated_mesh {
+        let path = format!("/v1/exams/{id}/meshes/{}", m["mesh_id"].as_str().unwrap());
+        let retained = decoded(
+            recovered.router(),
+            request("GET", &path, Some(TOKEN), Body::empty()),
+            StatusCode::OK,
+        )
+        .await;
+        assert_eq!(retained["status"], "ready");
+        get_artifacts(&recovered, &format!("{path}/artifacts"), &retained).await;
+        decoded(
+            recovered.router(),
+            request("DELETE", &path, Some(TOKEN), Body::empty()),
+            StatusCode::OK,
+        )
+        .await;
+        let retained_model = decoded(
+            recovered.router(),
+            request("GET", &model_path, Some(TOKEN), Body::empty()),
+            StatusCode::OK,
+        )
+        .await;
+        assert_eq!(
+            get_artifacts(
+                &recovered,
+                &format!("{model_path}/artifacts"),
+                &retained_model
+            )
+            .await,
+            model_hashes
+        );
+    }
+    let evidence = json!({"generated_mesh":generated_mesh,"generated_mesh_deleted_after_recovery_preserves_model":generate,"schema":"heart-public-human-cine-native-api-v1","scope":"Original human cine to explicit nominal phase, supplied expert-contour raster, exact external mesh, caller research-fixture attestation, arbitrary small-load native control and owned artifacts/recovery; no independent anatomical/medical or browser/network acceptance.","source_case":"SC-N-03","source_images":400,"selected_phase_images":20,"cardiac_phase":group["cardiac_phase"],"cine_grouping":"nominal_cardiac_cycle_bins","model":model,"run":run,"model_artifact_hashes":model_hashes,"run_artifact_hashes":run_hashes,"timing_context_in_immutable_snapshots_pass":true,"interface_pressure_selected":interfaces,"owner_artifacts_and_restart_recovery_pass":true,"review":"caller_attested_research_fixture","independent_anatomical_review":false,"clinical_validation":false});
     fs::write(
         root.join("human-cine-native-api-evidence.json"),
         serde_json::to_vec_pretty(&evidence).unwrap(),

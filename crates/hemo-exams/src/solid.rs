@@ -60,7 +60,7 @@ pub struct RuntimeIdentity {
     pub solver_sha256: String,
     pub build_record_sha256: String,
 }
-fn read(path: &Path, limit: usize) -> Result<Zeroizing<Vec<u8>>> {
+pub(super) fn read(path: &Path, limit: usize) -> Result<Zeroizing<Vec<u8>>> {
     let mut bytes = Zeroizing::new(Vec::new());
     File::open(path)?
         .take(limit as u64 + 1)
@@ -70,7 +70,7 @@ fn read(path: &Path, limit: usize) -> Result<Zeroizing<Vec<u8>>> {
     }
     Ok(bytes)
 }
-fn file_hash(path: &Path, limit: usize) -> Result<(usize, String)> {
+pub(super) fn file_hash(path: &Path, limit: usize) -> Result<(usize, String)> {
     if !fs::symlink_metadata(path)?.file_type().is_file() {
         return Err(Error::State);
     }
@@ -240,6 +240,8 @@ pub struct Model {
     pub source_anatomy_report_sha256: String,
     pub source_surface_sha256: String,
     pub source_mesh_sha256: String,
+    #[serde(default)]
+    pub source_mesh_id: Option<Uuid>,
     pub setup_sha256: String,
     pub anatomy_review: anatomy::AnatomyReview,
     pub status: ModelStatus,
@@ -298,10 +300,52 @@ impl ExamStore {
         mesh: Zeroizing<Vec<u8>>,
         setup: Zeroizing<Vec<u8>>,
     ) -> Result<(Model, SolidJob)> {
+        self.start_solid_model_input(exam, owner, anatomy_id, mesh, setup, None)
+    }
+    pub fn start_solid_model_from_mesh(
+        &self,
+        exam: Uuid,
+        owner: Uuid,
+        anatomy_id: Uuid,
+        mesh_id: Uuid,
+        setup: Zeroizing<Vec<u8>>,
+    ) -> Result<(Model, SolidJob)> {
+        let (mesh, _) = self.mesh_artifact(exam, owner, mesh_id, "mesh.vtu")?;
+        self.start_solid_model_input(exam, owner, anatomy_id, mesh, setup, Some(mesh_id))
+    }
+    fn start_solid_model_input(
+        &self,
+        exam: Uuid,
+        owner: Uuid,
+        anatomy_id: Uuid,
+        mesh: Zeroizing<Vec<u8>>,
+        setup: Zeroizing<Vec<u8>>,
+        source_mesh_id: Option<Uuid>,
+    ) -> Result<(Model, SolidJob)> {
         let mut s = self.0.state.lock().map_err(|_| Error::State)?;
         let e = Self::entry(&mut s, exam, owner)?;
         if e.active {
             return Err(Error::Busy);
+        }
+        if let Some(id) = source_mesh_id {
+            let m = e
+                .record
+                .exam
+                .meshes
+                .iter()
+                .find(|m| m.mesh_id == id)
+                .ok_or(Error::NotFound)?;
+            if m.status != crate::meshing::Status::Ready
+                || m.anatomy_id != anatomy_id
+                || !m
+                    .artifacts
+                    .iter()
+                    .any(|i| i.artifact == "mesh.vtu" && i.sha256 == digest(&mesh))
+            {
+                return Err(Error::Invalid(
+                    "ready mesh from the exact selected anatomy required",
+                ));
+            }
         }
         let runtime = self.0.native.clone().ok_or(Error::NativeUnavailable)?;
         if mesh.is_empty()
@@ -342,6 +386,7 @@ impl ExamStore {
             source_anatomy_report_sha256: hash(anatomy::AnatomyArtifact::Report)?,
             source_surface_sha256: hash(anatomy::AnatomyArtifact::Surface)?,
             source_mesh_sha256: digest(&mesh),
+            source_mesh_id,
             setup_sha256: digest(&setup),
             anatomy_review: a.review,
             status: ModelStatus::Preparing,
@@ -540,14 +585,14 @@ pub struct SolidJob {
     input: Option<ModelInputs>,
     finished: bool,
 }
-struct ChildGuard(Child);
+pub(super) struct ChildGuard(pub(super) Child);
 impl Drop for ChildGuard {
     fn drop(&mut self) {
         let _ = self.0.kill();
         let _ = self.0.wait();
     }
 }
-fn disk_bytes(root: &Path, limit: usize) -> Result<usize> {
+pub(super) fn disk_bytes(root: &Path, limit: usize) -> Result<usize> {
     let mut stack = vec![root.to_path_buf()];
     let mut total = 0usize;
     let mut count = 0usize;
@@ -573,7 +618,7 @@ fn disk_bytes(root: &Path, limit: usize) -> Result<usize> {
     }
     Ok(total)
 }
-fn inventory(
+pub(super) fn inventory(
     root: &Path,
     files: &[(&str, &str)],
     limit: usize,

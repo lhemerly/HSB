@@ -10,7 +10,9 @@ Build and start the [API host](api.md), then open
 requires the browser's Web Crypto API. The operator provisions a bearer token
 and stable owner identity. Native simulations additionally require the trusted
 `HEMO_EXAM_NATIVE_CONFIG` described in [native exam jobs](exam-solid-api.md).
-Without that runtime, imaging remains available and simulation controls explain
+[Meshing jobs](exam-meshing-api.md) independently use `HEMO_EXAM_MESH_CONFIG`,
+so a host can generate volumes without installing the 3D solver. Without the 3D
+runtime, imaging and configured meshing remain available and simulation controls explain
 that execution is unavailable.
 
 The client is implemented and checked through DOM fixtures and actual API/native
@@ -34,7 +36,9 @@ surface. The current feature is a research client, not a validated medical produ
    its coordinate units, label, structure and source limitations. Inspect the
    selected-label preview against the scan and record all three review attestations.
    This records caller review, not independent expert anatomical acceptance.
-5. Supply a separately prepared tetrahedral VTU preserving that surface exactly.
+5. Generate a matching mesh on a configured host, or supply a separately prepared
+   tetrahedral VTU preserving the reviewed surface exactly. Select the generated
+   mesh directly when preparing a model; no volume-file download/reupload is needed.
    For a simple pressure test, enter material properties, a fixed LPS plane,
    selection tolerance, pressure and assumptions. Positive UI pressure acts inward;
    the client converts it to the native outward-normal sign. Values are not
@@ -48,7 +52,8 @@ surface. The current feature is a research client, not a validated medical produ
    as a separate research control.
 6. Prepare a model and inspect its status/artifacts. Select a retained model for
    inspection or deletion. Each model keeps the exact surface, anatomy report,
-   caller-review metadata, supplied mesh and setup used in preparation. Replacing
+   caller-review metadata, supplied or generated mesh and setup used in preparation.
+   Deleting a generated mesh preserves existing model copies. Replacing
    the current anatomy does not rewrite that model.
 7. Run a prepared model with an explicit CPU solver and time budget. PETSc options
    require a compatible host build. Status checks continue while the selected
@@ -61,10 +66,12 @@ surface. The current feature is a research client, not a validated medical produ
    pseudo-steps, not heartbeat timing or physiological time curves.
 
 The entire model is static isotropic small-strain elasticity. The workbench does
-not provide automatic segmentation/meshing, justified patient tissue properties,
+not provide automatic segmentation, justified patient tissue properties,
 active contraction, electrical activation, valves, flow/circulation coupling or
-clinical predictive accuracy. The current public MRI model still fails native
-mechanics; the client does not turn that failure into an accepted simulation.
+clinical predictive accuracy. A matched public-human MRI unit-load case passes
+through generated meshing and native mechanics with independent discrete balance;
+earlier preclinical MRI failures remain recorded. These controls do not establish
+a physiological patient prediction.
 
 ## Session and data behavior
 
@@ -90,7 +97,7 @@ frame never receives the credential. These choices follow the
 and account for [CSP inheritance](https://www.w3.org/TR/CSP3/#security-inherit-csp);
 browser enforcement still needs direct verification.
 
-The API's private storage and `private-exams-v3` disclosure remain authoritative.
+The API's private storage and `private-exams-v4` disclosure remain authoritative.
 `GET /v1/exams` returns owner-scoped summaries only, bounded by the host exam
 capacity (at most 128). Source images/labelmaps/models stay outside the scientific
 dataset/outbox. Deletion prompts identify the assets being removed; busy jobs
@@ -111,6 +118,7 @@ directory with the trusted runtime file:
 
 ```sh
 HEART_EXAM_NATIVE_CONFIG=/private/native-runtime.json \
+HEART_EXAM_MESH_CONFIG=/private/meshing-runtime.json \
 HEART_WORKBENCH_OUTPUT=/private/new-workbench-check \
   cargo test -p hemo-api --test exams \
   actual_workbench_client_runs_against_owned_router_and_native_solver \
@@ -120,7 +128,11 @@ HEART_WORKBENCH_OUTPUT=/private/new-workbench-check \
 This runs the actual client module through an owned stdio adapter into the actual
 Axum router/private store and source-built svMultiPhysics. It is not a browser or
 network-listener test. Synthetic DICOM and a single-voxel mask use an explicitly
-fixture-only external centroid-fan mesher; the product gains no meshing capability.
+fixture-only external centroid-fan mesher when meshing is unconfigured. With
+`HEART_EXAM_MESH_CONFIG`, the actual client generates the mesh through the API
+and external TetGen; only an explicitly arbitrary support/load setup is supplied
+by the fixture helper. It verifies mesh artifact hashes, direct model consumption
+and model preservation after mesh deletion.
 The check covers upload, preview/anatomy artifact hashing, caller review, model
 preparation, native results, a cancelled trial, invalid-model failure/deletion,
 anatomy replacement, study deletion and reopening after reconnect. Independent

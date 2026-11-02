@@ -93,7 +93,22 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
     $('review-form').querySelector('button').disabled = state.busy || activeExam(exam);
     badge('model-status',model?.status); badge('run-status',run?.status,run ? undefined : 'No run');
     const native = state.capabilities?.exams.native_static_solid_jobs;
-    $('prepare-model').disabled = !native || state.busy || activeExam(exam) || anatomy?.status !== 'ready' || anatomy?.review !== 'caller_attested';
+    const meshing = state.capabilities?.exams.native_meshing_jobs, mesh = client.mesh;
+    $('generate-mesh').disabled = !meshing || state.busy || activeExam(exam) || anatomy?.status !== 'ready' || anatomy?.review !== 'caller_attested';
+    $('meshing-hint').textContent = meshing ? 'Generate an exact-boundary research volume from the reviewed surface. Source snapshots and diagnostics remain retained.' : 'Meshing is unavailable on this host. You can upload a matching prepared volume.';
+    options($('mesh-select'),(exam?.meshes ?? []).map((m,i)=>[m.mesh_id,`Mesh ${i+1} · ${m.status === 'processing' ? 'Meshing' : statusLabel(m.status)}`]),state.meshId);
+    $('retained-meshes').hidden = !mesh; $('mesh-select').disabled = state.busy;
+    badge('mesh-status',mesh?.status,mesh?.status === 'processing' ? 'Meshing' : mesh ? undefined : 'No mesh');
+    $('mesh-summary').textContent = mesh?.summary ? `${mesh.summary.vertices.toLocaleString()} vertices · ${mesh.summary.tetrahedra.toLocaleString()} tetrahedra. ${mesh.anatomy_id === anatomy?.anatomy_id ? 'Matches this anatomy revision.' : 'Uses an earlier anatomy revision; choose a current mesh for a new model.'}` : mesh?.status === 'failed' ? `Meshing failed (${String(mesh.failure).replaceAll('_',' ')}). Inspect its retained diagnostics.` : mesh?.status === 'cancelled' ? 'Meshing was cancelled. Available inputs and diagnostics remain retained.' : '';
+    $('cancel-mesh').hidden = !working(mesh?.status); $('cancel-mesh').disabled = state.busy;
+    $('delete-mesh').hidden = !mesh; $('delete-mesh').disabled = state.busy || activeExam(exam);
+    $('generated-mesh-option').disabled = !meshing && !(exam?.meshes?.length);
+    if (!meshing && !exam?.meshes?.length && $('mesh-source').value === 'generated') $('mesh-source').value = 'file';
+    const generated = $('mesh-source').value === 'generated';
+    $('mesh-file-fields').hidden = generated; $('volume-mesh').disabled = generated; $('volume-mesh').required = !generated;
+    artifacts('mesh-artifacts',{mesh:mesh?.mesh_id},mesh?.artifacts);
+
+    $('prepare-model').disabled = !native || state.busy || activeExam(exam) || anatomy?.status !== 'ready' || anatomy?.review !== 'caller_attested' || (generated && (mesh?.status !== 'ready' || mesh.anatomy_id !== anatomy?.anatomy_id));
     $('cancel-model').hidden = !working(model?.status); $('cancel-model').disabled = state.busy;
     $('delete-model').hidden = !model; $('delete-model').disabled = state.busy || activeExam(exam);
     $('model-select').disabled = state.busy; $('model-select-prepare').disabled = state.busy;
@@ -172,15 +187,21 @@ export function mount(document, {fetch = globalThis.fetch.bind(globalThis), conf
   $('review-form').addEventListener('submit',safe(()=>client.reviewAnatomy({geometry_checked:$('geometry-checked').checked,anatomical_label_checked:$('label-checked').checked,limitations_acknowledged:$('review-limitations').checked})));
   $('setup-mode').addEventListener('change',setupMode);
   $('pressure-target').addEventListener('change',setupMode);
+  $('generate-mesh').addEventListener('click',safe(()=>client.generateMesh($('policy-ack').checked)));
+  $('mesh-select').addEventListener('change',()=>client.selectMesh($('mesh-select').value));
+  $('mesh-source').addEventListener('change',()=>render(client.state));
+  $('cancel-mesh').addEventListener('click',safe(()=>client.cancelMesh()));
+  $('delete-mesh').addEventListener('click',safe(async()=>{if(confirm('Delete this generated mesh and its source snapshots? Existing model copies remain retained.')) await client.deleteMesh();}));
   $('model-form').addEventListener('submit',safe(async () => {
     if (!$('model-ack').checked) throw new WorkflowError('Acknowledge the research model scope.');
-    const mesh = $('volume-mesh').files[0]; if (!mesh) throw new WorkflowError('Choose a matching volume mesh.');
+    const generated=$('mesh-source').value === 'generated', mesh = generated ? null : $('volume-mesh').files[0]; if (!generated && !mesh) throw new WorkflowError('Choose a matching volume mesh.');
+    const meshId = generated ? client.mesh?.mesh_id : null;
     const scopeAtRead = client.state.scope, anatomyAtRead = client.state.exam?.anatomy?.anatomy_id;
     let setup;
     if ($('setup-mode').value === 'file') {const file = $('setup-file').files[0]; if (!file || file.size > 16_000_000) throw new WorkflowError('Choose a setup JSON file up to 16 MB.'); try {JSON.parse(await file.text());} catch {throw new WorkflowError('The setup file is not valid JSON.');} setup = file;}
     else setup = pressureSetup({young:$('young').value,poisson:$('poisson').value,pressure:$('pressure').value,axis:$('support-axis').value,offset:$('support-offset').value,tolerance:$('support-tolerance').value,assumptions:$('assumptions').value,target:$('pressure-target').value,adjacentLabel:$('pressure-region').value});
     if (scopeAtRead !== client.state.scope || anatomyAtRead !== client.state.exam?.anatomy?.anatomy_id) return;
-    await client.prepareModel(mesh,setup,$('policy-ack').checked);
+    await client.prepareModel(mesh,setup,$('policy-ack').checked,meshId);
   }));
   $('cancel-model').addEventListener('click',safe(()=>client.cancelModel()));
   $('delete-model').addEventListener('click',safe(async () => {if (confirm('Delete this model, its source snapshot and all retained trials?')) await client.deleteModel();}));

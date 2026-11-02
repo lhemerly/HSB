@@ -15,6 +15,8 @@ fn native_store(api: &Api) -> Result<Arc<ExamStore>> {
 #[serde(deny_unknown_fields)]
 pub(crate) struct SolidModelInput {
     pub anatomy_id: Uuid,
+    #[serde(default)]
+    pub mesh_id: Option<Uuid>,
 }
 
 pub(crate) async fn upload(
@@ -70,7 +72,7 @@ pub(crate) async fn upload(
         }
         Ok::<_, ApiError>((
             options.ok_or_else(|| ApiError::bad("solid model options required"))?,
-            mesh.ok_or_else(|| ApiError::bad("mesh required"))?,
+            mesh,
             setup.ok_or_else(|| ApiError::bad("setup required"))?,
         ))
     };
@@ -84,9 +86,24 @@ pub(crate) async fn upload(
             )
         })??;
     let (model, job, permit) = tokio::task::spawn_blocking(move || {
-        let (m, j) = store
-            .start_solid_model(id, owner.as_uuid(), input.anatomy_id, mesh, setup)
-            .map_err(error)?;
+        let (m, j) = match (mesh, input.mesh_id) {
+            (Some(mesh), None) => {
+                store.start_solid_model(id, owner.as_uuid(), input.anatomy_id, mesh, setup)
+            }
+            (None, Some(mesh_id)) => store.start_solid_model_from_mesh(
+                id,
+                owner.as_uuid(),
+                input.anatomy_id,
+                mesh_id,
+                setup,
+            ),
+            _ => {
+                return Err(ApiError::bad(
+                    "supply either mesh bytes or one owned mesh_id",
+                ));
+            }
+        }
+        .map_err(error)?;
         Ok::<_, ApiError>((m, j, permit))
     })
     .await

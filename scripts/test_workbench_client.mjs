@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import {Workbench,pressureSetup,artifactPath} from '../crates/hemo-api/src/workbench/client.mjs';
+import {Workbench,pressureSetup,artifactPath,activeExam} from '../crates/hemo-api/src/workbench/client.mjs';
 import {bridgeSource,statusLabel} from '../crates/hemo-api/src/workbench/app.mjs';
 const A='00000000-0000-4000-8000-000000000001',B='00000000-0000-4000-8000-000000000002',TOKEN='test-only-bearer-credential-aaaaaaaaaaaaaaaaaaaaaaaa';
 const response=x=>new Response(JSON.stringify(x),{headers:{'content-type':'application/json'}});
@@ -71,4 +71,19 @@ test('a revoked credential clears the session instead of continuing status polli
 test('connection works with a single concurrent control-request slot',async()=>{
  let active=0,maximum=0;const base=server(),client=new Workbench({autoPoll:false,fetch:async(...args)=>{active++;maximum=Math.max(maximum,active);try{await new Promise(resolve=>setTimeout(resolve,1));return await base.fetch(...args);}finally{active--;}}});
  await client.connect(TOKEN);assert.equal(client.state.connected,true);assert.equal(maximum,1);client.disconnect();
+});
+test('generated meshes poll and feed model preparation without a mesh upload',async()=>{
+ const M='00000000-0000-4000-8000-000000000003';let exam={exam_id:A,source:{kind:'synthetic'},anatomy:{anatomy_id:B,status:'ready',review:'caller_attested'},meshes:[],solid_models:[]};
+ const transport=server(async(path,init)=>{
+  if(path===`/v1/exams/${A}`)return response(exam);
+  if(path===`/v1/exams/${A}/meshes`){assert.equal(init.headers.get('X-Hemo-Exam-Policy-Ack'),'private-exams-v3');assert.deepEqual(JSON.parse(init.body),{anatomy_id:B});const mesh={mesh_id:M,anatomy_id:B,status:'processing',artifacts:[]};exam.meshes=[mesh];return response(mesh);}
+  if(path.endsWith('/solid-models')){assert.equal(init.body.get('mesh'),null);assert.deepEqual(JSON.parse(await init.body.get('options').text()),{anatomy_id:B,mesh_id:M});exam.solid_models=[{model_id:B,anatomy_id:B,source_mesh_id:M,status:'preparing',runs:[]}];return response(exam.solid_models[0]);}
+  if(path.endsWith(`/meshes/${M}`)&&init.method==='DELETE'){exam.meshes=[];return response({deleted:true});}
+ });const client=new Workbench({...transport,autoPoll:false});await client.connect(TOKEN);await client.openStudy(A);await client.generateMesh(true);assert.ok(activeExam(client.state.exam));assert.equal(client.mesh.mesh_id,M);exam.meshes[0].status='ready';await client.refresh();assert.ok(!activeExam(client.state.exam));
+ await client.prepareModel(null,{schema:'fixture'},true,M);assert.equal(client.model.source_mesh_id,M);
+ assert.equal(artifactPath(A,{mesh:M},'meshing.json'),`/v1/exams/${A}/meshes/${M}/artifacts/meshing.json`);assert.throws(()=>artifactPath(A,{mesh:M,model:B},'mesh.vtu'));
+ await client.deleteMesh();assert.equal(client.mesh,null);assert.equal(client.model.source_mesh_id,M);client.disconnect();assert.equal(client.state.meshId,null);
+});
+test('generated mesh from another anatomy cannot prepare the current model',async()=>{
+ const transport=server(path=>path===`/v1/exams/${A}`?response({exam_id:A,anatomy:{anatomy_id:A},solid_models:[],meshes:[{mesh_id:B,anatomy_id:B,status:'ready'}]}):null);const client=new Workbench({...transport,autoPoll:false});await client.connect(TOKEN);await client.openStudy(A);await assert.rejects(()=>client.prepareModel(null,{},true,B),/this anatomy revision/);assert.ok(!transport.requests.some(r=>r.path.endsWith('/solid-models')));client.disconnect();
 });

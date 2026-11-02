@@ -3,6 +3,8 @@ mod anatomy;
 #[path = "exams/cine.rs"]
 mod cine;
 mod contract;
+#[path = "exams/meshing.rs"]
+mod meshing;
 #[path = "exams/solid.rs"]
 mod solid;
 #[path = "exams/workbench.rs"]
@@ -36,6 +38,14 @@ fn api_with_native(
     enabled: bool,
     native: Option<hemo_exams::solid::NativeRuntime>,
 ) -> Api {
+    api_with_runtimes(directory, enabled, native, None)
+}
+fn api_with_runtimes(
+    directory: &std::path::Path,
+    enabled: bool,
+    native: Option<hemo_exams::solid::NativeRuntime>,
+    meshing: Option<hemo_exams::meshing::MeshingRuntime>,
+) -> Api {
     let api = Api::new(
         Arc::new(FileDataset::open(directory.join("dataset")).unwrap()),
         Arc::new(FileOutbox::open(directory.join("outbox")).unwrap()),
@@ -61,6 +71,11 @@ fn api_with_native(
         let store = ExamStore::open(directory.join("exams"), Options::default()).unwrap();
         let store = if let Some(native) = native {
             store.with_native_runtime(native).unwrap()
+        } else {
+            store
+        };
+        let store = if let Some(runtime) = meshing {
+            store.with_meshing_runtime(runtime).unwrap()
         } else {
             store
         };

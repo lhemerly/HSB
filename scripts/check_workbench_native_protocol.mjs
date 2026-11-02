@@ -21,6 +21,10 @@ async function meshFixture(surface){
  const data=await(await promise).json();return {file:new File([Uint8Array.from(data.mesh)],'fixture.vtu'),setup:data.setup};
 }
 
+async function setupFixture(surface){
+ const id=++next,promise=new Promise(resolve=>pending.set(id,resolve));
+ process.stdout.write(JSON.stringify({kind:'setup_fixture',id,surface:Array.from(surface)})+'\n');return (await(await promise).json()).setup;
+}
 const served=await transport('/workbench/client.mjs');assert.equal(await served.text(),await fs.readFile(new URL('../crates/hemo-api/src/workbench/client.mjs',import.meta.url),'utf8'));
 const client=new Workbench({fetch:transport,autoPoll:false});await client.connect(TOKEN);assert.equal(client.state.studies.length,0);
 const names=(await fs.readdir(root+'/fixtures')).filter(n=>n.endsWith('.dcm')).sort();const files=await Promise.all(names.map(async n=>new File([await fs.readFile(root+'/fixtures/'+n)],n)));
@@ -30,8 +34,14 @@ const mask=new File([await fs.readFile(root+'/fixtures/mask.nrrd')],'fixture.nrr
 const anatomyOptions={series_id:series,label:1,labelmap_scale_to_m:.001,structure:'other',source:{kind:'synthetic',reference:'Single selected voxel',license:null}};
 await client.importAnatomy(mask,anatomyOptions,true);await wait(client,s=>s.exam.anatomy.status==='ready');await client.reviewAnatomy({geometry_checked:true,anatomical_label_checked:true,limitations_acknowledged:true});
 const anatomyId=client.state.exam.anatomy.anatomy_id,surfaceInfo=client.state.exam.anatomy.artifacts.find(a=>a.artifact==='surface.vtp');
-const surface=await client.artifact({anatomy:anatomyId},surfaceInfo);const fixture=await meshFixture(surface.bytes);
-await client.prepareModel(fixture.file,fixture.setup,true);await wait(client,s=>client.model.status==='ready');const modelId=client.model.model_id;
+const surface=await client.artifact({anatomy:anatomyId},surfaceInfo);let fixture,generatedMesh=null;
+if(client.state.capabilities.exams.native_meshing_jobs){
+ fixture={file:null,setup:await setupFixture(surface.bytes)};await client.generateMesh(true);await wait(client,()=>!['processing','cancel_requested'].includes(client.mesh.status));assert.equal(client.mesh.status,'ready');generatedMesh=structuredClone(client.mesh);
+ for(const info of generatedMesh.artifacts)await client.artifact({mesh:generatedMesh.mesh_id},info);
+ await client.prepareModel(null,fixture.setup,true,generatedMesh.mesh_id);
+}else{fixture=await meshFixture(surface.bytes);await client.prepareModel(fixture.file,fixture.setup,true);}
+await wait(client,s=>client.model.status==='ready');const modelId=client.model.model_id;
+if(generatedMesh){assert.equal(client.model.source_mesh_id,generatedMesh.mesh_id);await client.deleteMesh();assert.equal(client.mesh,null);assert.equal(client.model.status,'ready');}
 const snapshots=client.model.artifacts.map(a=>[a.artifact,a.sha256]);
 const settings={linear_backend:'fsils',resource_profile:'standard',acknowledge_research_only:true};await client.runModel(settings);await wait(client,()=>!['running','cancel_requested'].includes(client.run.status));assert.equal(client.run.status,'completed_unvalidated');
 const runId=client.run.run_id,run=structuredClone(client.run),hashes=[];
@@ -45,5 +55,5 @@ await client.importAnatomy(mask,anatomyOptions,true);await wait(client,s=>s.exam
 client.newStudy();await client.uploadExam(files,{kind:'synthetic',reference:'Disposable client control',license:null},true);await client.deleteExam();assert.equal(client.state.studies.length,1);
 client.disconnect();await client.connect(TOKEN);await client.openStudy(examId);client.selectRun(runId);assert.equal(client.run.status,'completed_unvalidated');assert.ok(!activeExam(client.state.exam));
 assert.ok(!JSON.stringify(client.state).includes(TOKEN));
-const evidence={schema:'heart-workbench-native-protocol-v1',scope:'Actual browser client module -> stdio adapter -> actual Axum router/store -> trusted source-built native solver; no browser or network-listener acceptance',exam_id:examId,anatomy_id:anatomyId,model_id:modelId,run_id:runId,requests,scan_preview_hash_checked:true,anatomy_review_and_model_preparation:true,native_run:run,artifact_hashes:hashes,invalid_model_failure_and_delete:true,anatomy_replacement_preserves_model:true,second_study_deleted:true,reconnect_resumes_study:true,cancellation_observed:cancellationObserved,clinical_validation:false};
+const evidence={generated_mesh:generatedMesh,generated_mesh_deleted_model_preserved:Boolean(generatedMesh),schema:'heart-workbench-native-protocol-v1',scope:'Actual browser client module -> stdio adapter -> actual Axum router/store -> trusted source-built native solver; no browser or network-listener acceptance',exam_id:examId,anatomy_id:anatomyId,model_id:modelId,run_id:runId,requests,scan_preview_hash_checked:true,anatomy_review_and_model_preparation:true,native_run:run,artifact_hashes:hashes,invalid_model_failure_and_delete:true,anatomy_replacement_preserves_model:true,second_study_deleted:true,reconnect_resumes_study:true,cancellation_observed:cancellationObserved,clinical_validation:false};
 client.disconnect();process.stdout.write(JSON.stringify({kind:'done',evidence})+'\n');input.close();process.stdin.pause();

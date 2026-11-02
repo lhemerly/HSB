@@ -8,17 +8,19 @@ export class WorkflowError extends Error {
 class StaleRequest extends Error { constructor() {super(); this.name = 'StaleRequest';} }
 const working = new Set(['preview_processing', 'processing', 'preparing', 'running', 'cancel_requested']);
 export const activeExam = exam => Boolean(exam && (working.has(exam.status) || working.has(exam.anatomy?.status) ||
-  exam.solid_models?.some(m => working.has(m.status) || m.runs.some(r => working.has(r.status)))));
+  exam.solid_models?.some(m => working.has(m.status) || m.runs.some(r => working.has(r.status))) || exam.meshes?.some(m => working.has(m.status))));
 export const id = value => {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value ?? '')) throw new WorkflowError('Select a valid study or model.');
   return value;
 };
-export function artifactPath(exam, {anatomy, model, run} = {}, name) {
+export function artifactPath(exam, {anatomy, model, run, mesh} = {}, name) {
+  if (mesh && (anatomy || model || run)) throw new WorkflowError('Select one exact artifact revision.');
   let base = `/v1/exams/${id(exam)}`;
-  const names = anatomy ? ['source-labelmap.nrrd','mask.nrrd','surface.vtp','preview.html','anatomy.json'] : model ? run ?
+  const names = mesh ? ['anatomy.json','review.json','surface.vtp','mesh.vtu','meshing.json','mesher.log','driver.log'] : anatomy ? ['source-labelmap.nrrd','mask.nrrd','surface.vtp','preview.html','anatomy.json'] : model ? run ?
     ['execution.json','case.json','source.vtu','solver.log','driver.log','index.html','displacement.json','native/1-procs/result_001.vtu','native/1-procs/result_002.vtu'] :
     ['anatomy.json','review.json','surface.vtp','mesh.vtu','setup.json','case.json','preparation.json','preparation.log'] : ['preview.html','volume.nrrd'];
   if (!names.includes(name)) throw new WorkflowError('This artifact is not supported.');
+  if (mesh) base += `/meshes/${id(mesh)}`;
   if (anatomy) base += `/anatomy/${id(anatomy)}`;
   if (model) base += `/solid-models/${id(model)}`;
   if (run) { if (!model) throw new WorkflowError('Select a model.'); base += `/runs/${id(run)}`; }
@@ -45,13 +47,13 @@ export class Workbench {
   constructor({fetch = globalThis.fetch.bind(globalThis), onChange = () => {}, autoPoll = true} = {}) {
     this.#fetch = fetch; this.#change = onChange; this.#autoPoll = autoPoll;
     this.state = {connected:false, busy:false, message:'Connect to your research workspace.', error:null,
-      studies:[], exam:null, modelId:null, runId:null, policy:null, capabilities:null, limits:null, scope:0, pollPaused:false};
+      studies:[], exam:null, modelId:null, runId:null, meshId:null, policy:null, capabilities:null, limits:null, scope:0, pollPaused:false};
   }
   #set(patch) { this.state = {...this.state, ...patch}; this.#change(this.state); }
   #clearScope() {
     this.#epoch++; this.#reads++; clearTimeout(this.#timer); this.#timer = null; this.#pollUntil = 0;
     for (const c of this.#requests) c.abort(); this.#requests.clear();
-    this.#set({scope:this.#epoch, busy:false, exam:null, modelId:null, runId:null, error:null, pollPaused:false});
+    this.#set({scope:this.#epoch, busy:false, exam:null, modelId:null, runId:null, meshId:null, error:null, pollPaused:false});
   }
   disconnect() { this.#token = ''; this.#clearScope(); this.#set({connected:false, studies:[], policy:null, capabilities:null, limits:null, message:'Disconnected. Server jobs continue until completed or cancelled.'}); }
   async #request(path, {method = 'GET', body, json, bytes = false, limit = 8_000_000, publicRequest = false, policy = false} = {}) {
@@ -120,18 +122,19 @@ export class Workbench {
     return this.#work('Opening study…',async () => { const exam = await this.#request(`/v1/exams/${id(examId)}`); this.#apply(exam); this.#set({message:'Study loaded.'}); return exam; });
   }
   #apply(exam) {
-    this.#reads++; const models = exam.solid_models ?? [];
+    this.#reads++; const models = exam.solid_models ?? [], meshes = exam.meshes ?? [];
+    const meshId = meshes.some(m=>m.mesh_id === this.state.meshId) ? this.state.meshId : meshes.at(-1)?.mesh_id ?? null;
     const modelId = models.some(m => m.model_id === this.state.modelId) ? this.state.modelId : models.at(-1)?.model_id ?? null;
     const model = models.find(m => m.model_id === modelId);
     const runId = model?.runs.some(r => r.run_id === this.state.runId) ? this.state.runId : model?.runs.at(-1)?.run_id ?? null;
     const run = model?.runs.find(r => r.run_id === runId);
     const message = working.has(exam.status) ? 'The scan preview is processing on the server.' : working.has(exam.anatomy?.status) ? 'The segmentation is processing on the server.' :
-      models.some(m => working.has(m.status)) ? 'The mechanics model is being prepared.' : models.some(m => m.runs.some(r => working.has(r.status))) ? 'A simulation trial is running. Its status updates automatically.' :
+      meshes.some(m => working.has(m.status)) ? 'The server is meshing the reviewed anatomy.' : models.some(m => working.has(m.status)) ? 'The mechanics model is being prepared.' : models.some(m => m.runs.some(r => working.has(r.status))) ? 'A simulation trial is running. Its status updates automatically.' :
       exam.anatomy?.status === 'ready' && exam.anatomy.review === 'pending' ? 'Anatomy is prepared. Inspect it and record your review.' : run?.status === 'failed' ? 'The selected trial failed. Its available diagnostics are retained.' :
       run?.status === 'completed_unvalidated' ? 'The selected trial completed. Inspect its unvalidated research result.' : model?.status === 'failed' ? 'Model preparation failed. Inspect its preparation log.' :
       model?.status === 'ready' ? 'The mechanics model is prepared for a research trial.' : exam.anatomy?.status === 'failed' ? 'Segmentation preparation failed. Check alignment and the supported labelmap format.' :
       exam.status === 'preview_ready' ? 'The scan preview is ready to inspect.' : 'Study loaded. Choose an image group and prepare a preview.';
-    this.#set({exam, modelId, runId, message, error:null});
+    this.#set({exam, modelId, runId, meshId, message, error:null});
   }
   async refresh() {
     if (!this.state.exam) return;
@@ -146,6 +149,14 @@ export class Workbench {
     if (Date.now() > this.#pollUntil) { this.#set({pollPaused:true, message:'Automatic status checks paused. Refresh to check the server job.'}); return; }
     this.#timer = setTimeout(async () => { this.#timer = null; try { await this.refresh(); } catch {} this.#schedule(); },1500);
   }
+  selectMesh(meshId) { if (!this.state.busy && this.state.exam?.meshes?.some(m=>m.mesh_id===meshId)) this.#set({meshId}); }
+  get mesh() { return this.state.exam?.meshes?.find(m=>m.mesh_id===this.state.meshId) ?? null; }
+  async generateMesh(acknowledged) {
+    if (!acknowledged) throw new WorkflowError('Acknowledge the current retention policy.');
+    return this.#work('Starting anatomy meshing…',async()=>{const mesh=await this.#request(`${this.#examPath()}/meshes`,{method:'POST',json:{anatomy_id:this.state.exam?.anatomy?.anatomy_id},policy:true});this.#set({meshId:mesh.mesh_id});await this.refresh();return mesh;});
+  }
+  async cancelMesh() { return this.#work('Cancelling meshing…',async()=>{await this.#request(`${this.#examPath()}/meshes/${id(this.mesh?.mesh_id)}/job`,{method:'DELETE'});await this.refresh();}); }
+  async deleteMesh() { return this.#work('Deleting the generated mesh…',async()=>{await this.#request(`${this.#examPath()}/meshes/${id(this.mesh?.mesh_id)}`,{method:'DELETE'});await this.refresh();}); }
   selectModel(modelId) { if (this.state.busy) return; if (!this.state.exam?.solid_models.some(m => m.model_id === modelId)) return; const m = this.state.exam.solid_models.find(m => m.model_id === modelId); this.#set({modelId,runId:m.runs.at(-1)?.run_id ?? null}); }
   selectRun(runId) { if (this.state.busy) return; if (this.model?.runs.some(r => r.run_id === runId)) this.#set({runId}); }
   get model() { return this.state.exam?.solid_models.find(m => m.model_id === this.state.modelId) ?? null; }
@@ -172,18 +183,23 @@ export class Workbench {
   }
   async reviewAnatomy(review) { return this.#work('Saving anatomy review…',async () => {const exam = await this.#request(`${this.#examPath()}/anatomy/${id(this.state.exam?.anatomy?.anatomy_id)}/review`,{method:'PUT',json:review}); this.#apply(exam); return exam;}); }
   async cancelAnatomy() { return this.#work('Cancelling anatomy preparation…',async () => {const exam = await this.#request(`${this.#examPath()}/anatomy/${id(this.state.exam?.anatomy?.anatomy_id)}/job`,{method:'DELETE'}); this.#apply(exam);}); }
-  async prepareModel(mesh, setup, acknowledged) {
+  async prepareModel(mesh, setup, acknowledged, meshId = null) {
     if (!acknowledged) throw new WorkflowError('Acknowledge the current retention policy.');
     const setupFile = setup instanceof Blob ? setup : new Blob([JSON.stringify(setup)],{type:'application/json'});
-    if (setupFile.size > 16_000_000) throw new WorkflowError('Choose a setup file up to 16 MB.'); this.#checkUpload([mesh,setupFile]);
-    const form = new FormData(); form.append('options',new Blob([JSON.stringify({anatomy_id:this.state.exam?.anatomy?.anatomy_id})],{type:'application/json'})); form.append('mesh',mesh,'mesh.vtu'); form.append('setup',setupFile,'setup.json');
+    if (setupFile.size > 16_000_000) throw new WorkflowError('Choose a setup file up to 16 MB.');
+    if (meshId) {
+      id(meshId); const selected=this.state.exam?.meshes?.find(m=>m.mesh_id===meshId);
+      if (mesh || selected?.status!=='ready' || selected.anatomy_id!==this.state.exam?.anatomy?.anatomy_id) throw new WorkflowError('Select a ready generated mesh from this anatomy revision.');
+    } else if (!mesh) throw new WorkflowError('Choose a matching volume mesh.');
+    this.#checkUpload(mesh ? [mesh,setupFile] : [setupFile]);
+    const form = new FormData(); form.append('options',new Blob([JSON.stringify({anatomy_id:this.state.exam?.anatomy?.anatomy_id,...(meshId ? {mesh_id:meshId} : {})})],{type:'application/json'})); if (mesh) form.append('mesh',mesh,'mesh.vtu'); form.append('setup',setupFile,'setup.json');
     return this.#work('Preparing the simulation model…',async () => {const m = await this.#request(`${this.#examPath()}/solid-models`,{method:'POST',body:form,policy:true}); this.#set({modelId:m.model_id,runId:null}); await this.refresh(); return m;});
   }
   async runModel(settings) { return this.#work('Starting the simulation…',async () => {const r = await this.#request(`${this.#examPath()}/solid-models/${id(this.model?.model_id)}/runs`,{method:'POST',json:settings}); this.#set({runId:r.run_id}); await this.refresh(); return r;}); }
   async cancelModel() { return this.#work('Cancelling model preparation…',async () => {await this.#request(`${this.#examPath()}/solid-models/${id(this.model?.model_id)}/preparation`,{method:'DELETE'}); await this.refresh();}); }
   async cancelRun() { return this.#work('Cancelling the simulation…',async () => {await this.#request(`${this.#examPath()}/solid-models/${id(this.model?.model_id)}/runs/${id(this.run?.run_id)}`,{method:'DELETE'}); await this.refresh();}); }
   async deleteModel() { return this.#work('Deleting the model and its trials…',async () => {await this.#request(`${this.#examPath()}/solid-models/${id(this.model?.model_id)}`,{method:'DELETE'}); await this.refresh(); await this.refreshStudies();}); }
-  async deleteExam() { return this.#work('Deleting the study…',async () => {await this.#request(this.#examPath(),{method:'DELETE'}); this.#set({exam:null,modelId:null,runId:null}); await this.refreshStudies(); this.#set({message:'Study deleted.'});}); }
+  async deleteExam() { return this.#work('Deleting the study…',async () => {await this.#request(this.#examPath(),{method:'DELETE'}); this.#set({exam:null,modelId:null,runId:null,meshId:null}); await this.refreshStudies(); this.#set({message:'Study deleted.'});}); }
   async artifact(options, info, {preview = false} = {}) {
     const epoch = this.#epoch;
     const path = artifactPath(this.state.exam?.exam_id,options,info.artifact);

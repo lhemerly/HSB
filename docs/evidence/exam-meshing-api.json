@@ -1,0 +1,283 @@
+{
+  "schema": "heart-owned-exam-meshing-api-v1",
+  "observed_date_utc": "2026-11-02",
+  "status": "owned_meshing_client_native_and_public_human_control_pass",
+  "scope": "Separate host meshing configuration; asynchronous owned anatomy meshes, direct solid-model consumption, retained source/review/runtime identities, cancellation and recovery. Public-human unit-load native control and independent numerical checks pass. No segmentation inference, browser/network, physiological patient prediction or medical acceptance.",
+  "development_base_commit": "2bc22288c54dce6b138d0fea58fb99ff9b51c3bb",
+  "implementation_and_test_source_sha256": {
+    "crates/hemo-api/src/exams.rs": "2d0233afcb100d378beb6db311b82c63acf3150385a89fe4f862ccb1ad7b4223",
+    "crates/hemo-api/src/exams/solid.rs": "7a2dd6d3a44367afb320a21c36fb6d84a7a53db9846bc6505732ad0bb78f6d9d",
+    "crates/hemo-api/src/lib.rs": "baedd4b939140c1b552e6c1a865335c6ce50f8e782be98d5377da3e2323c46a7",
+    "crates/hemo-api/src/main.rs": "3be30e2a08a1711a871b481f6174bcec042bdf29a9d8c509664d556403dae7d1",
+    "crates/hemo-api/src/openapi/exams.rs": "94a5d64dede666410f04ef2eddbf10a4bf7f3e4d5e79ce72d3775377a53614a6",
+    "crates/hemo-api/src/openapi/mod.rs": "928779189f942c865f384932a6f816f18c937b2a99bf9d7d10e8f1694d04fb6e",
+    "crates/hemo-api/src/routes.rs": "474982002410274e4271b590e03106a07fc09629fd834e31698331904dd45a03",
+    "crates/hemo-api/src/transport.rs": "d0a7dc1a22b7b7915479f7ffd4671fbeff1ba30665335585ca1c8700604d0f5d",
+    "crates/hemo-api/src/workbench/app.mjs": "321b01b5a43da411c5745271907522f7a7fbc186801bfa2711161afd55fd80ab",
+    "crates/hemo-api/src/workbench/client.mjs": "25f756c834f8927256463195f6964ad5c45cdb7fed549abc2300655cc2b08b87",
+    "crates/hemo-api/src/workbench/index.html": "6b8e0945babd3148194b18f41551532b76396f884c44dce3479d39d10f339139",
+    "crates/hemo-api/tests/contract/mod.rs": "37f54f24c903fe82097911bdf492bb6d3db0bbfb0eb523aeff62553d3145571b",
+    "crates/hemo-api/tests/exams.rs": "cf84fc5bbdbc403c0ce384bc0bbc2cc3670faa06d87d7af97f304bd8d09cbea5",
+    "crates/hemo-api/tests/exams/solid.rs": "804a691141bb4d410aa0a9612de56b336e4b445d93a84c35dc77b7cb1766d292",
+    "crates/hemo-api/tests/exams/workbench.rs": "03862d990d682893663cc710351ce6d6168073e321cb6edcf8681f4ad766f183",
+    "crates/hemo-exams/src/lib.rs": "def303a4f452a577f79dc544c863ed9d8aebbb5eb2b7d348c2f2c6b9f127154c",
+    "crates/hemo-exams/src/solid.rs": "7caab9c1ad49f6f982d1d28e56abb3b0571a85a51d681e8254b4aa3ad1d6a62d",
+    "crates/hemo-sim/src/anatomy_meshing.rs": "235af798aa5354ecb5699bf2ef261179ba9212e28d93e8ff633ca990f4e776aa",
+    "docs/openapi.json": "0792dbf9b43701537d5104b98fdc2211ee7c660068212a87d7a8d60059803407",
+    "scripts/check_workbench_native_protocol.mjs": "6821b01d5a0c2a8bedceebad60040e2f19556c485d423897ff1778b8ea566f9e",
+    "scripts/test_workbench_client.mjs": "8b68106724496d960da0ed0cbb25fb46e6f2eb0291d664af08eb75bcec394ba3",
+    "scripts/test_workbench_dom.mjs": "bf9b66f8b81795c906b1bb149cca9833f1c456d34f43981fa54ddc06c810784a",
+    "crates/hemo-exams/src/meshing.rs": "3db03df5c106b757ac51f91387bbedee030fbfacc2996257303041234b34bc1e",
+    "crates/hemo-exams/tests/meshing.rs": "04c43b10e92d0f854d6996315675942fe6e7b9b56fbe3c1365d90b3e00cd6749",
+    "crates/hemo-api/src/exams/meshing.rs": "5f855322d5cbd6e7cfd8fe53ee275bc3740e77d14d83fa1698cffa5fe9c64d91",
+    "crates/hemo-api/tests/exams/meshing.rs": "bb67d4d682d3843ca35faf751f390d08067b4832239d04de843ee01f2964652f",
+    "crates/hemo-api/tests/openapi.rs": "6159d03a80f525e728835f9358242e7cd0cb21103eb497b3bcc83bfc6a17528c"
+  },
+  "development_source_receipt_sha256": "d4f5f5ce0fa448a56bd34375444324b14255b4665685fa7b966de220a53e0ee0",
+  "unrelated_checkout_rcr_drift_preserved_and_excluded": true,
+  "runner_sha256": "2bebca97a79376c4b6be6c181fa90d2e4d7e9508b822d0f4f7356b1204fea437",
+  "retention_policy_version": "private-exams-v4",
+  "source_human_case": "Sunnybrook SC-N-03",
+  "source_images": 400,
+  "selected_phase_images": 20,
+  "cardiac_phase": {
+    "count": 20,
+    "index": 20,
+    "nominal_interval_range_ms": [
+      1034.0,
+      1111.0
+    ],
+    "trigger_time_range_ms": [
+      1008.62073,
+      1083.33325
+    ]
+  },
+  "cine_grouping": "nominal_cardiac_cycle_bins",
+  "mesh_summary": {
+    "boundary_faces": 56100,
+    "tetrahedra": 117008,
+    "vertices": 33349,
+    "volume_m3": 6.479166974404486e-05
+  },
+  "source_surface_sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433",
+  "generated_mesh_runtime": {
+    "mesher_sha256": "88e25e25ebd0e031295588c835173d31e60123709050b59152e1fca0ecfb9942",
+    "runner_sha256": "2bebca97a79376c4b6be6c181fa90d2e4d7e9508b822d0f4f7356b1204fea437"
+  },
+  "generated_mesh_artifact_hashes": [
+    {
+      "artifact": "anatomy.json",
+      "bytes": 135436,
+      "sha256": "489b5461c3d9a6ea1fe3c1fb96e922036d1d7360622b26d4201a5c4f1e0ddcf1"
+    },
+    {
+      "artifact": "review.json",
+      "bytes": 4019,
+      "sha256": "a6a60122bad3e6fe57c5046458e71cc2ef5d1fb4a8861fa9157619c5d83016e3"
+    },
+    {
+      "artifact": "surface.vtp",
+      "bytes": 1229958,
+      "sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433"
+    },
+    {
+      "artifact": "mesh.vtu",
+      "bytes": 6202340,
+      "sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb"
+    },
+    {
+      "artifact": "meshing.json",
+      "bytes": 2345,
+      "sha256": "bc8ceae72d81bc77fa4abd4e581dbf4539c624d8c7ff73456445503b862034b6"
+    },
+    {
+      "artifact": "mesher.log",
+      "bytes": 1660,
+      "sha256": "2d9e5411764795d31dbdeb6b5794c2b5d13ca5dad0da18309357d0b2731156aa"
+    },
+    {
+      "artifact": "driver.log",
+      "bytes": 220,
+      "sha256": "b6324208d768440cc9d9155db7bddebfdcdf8cef53314b628491ff4dc4d9fd3d"
+    }
+  ],
+  "prepared_case_sha256": "6ee35f30762108d6b85c2645f9797b2eecc8fb48c4e97dfe29e6f7e70d056cb5",
+  "mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+  "model_artifact_hashes": [
+    [
+      "anatomy.json",
+      "489b5461c3d9a6ea1fe3c1fb96e922036d1d7360622b26d4201a5c4f1e0ddcf1"
+    ],
+    [
+      "review.json",
+      "a6a60122bad3e6fe57c5046458e71cc2ef5d1fb4a8861fa9157619c5d83016e3"
+    ],
+    [
+      "surface.vtp",
+      "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433"
+    ],
+    [
+      "mesh.vtu",
+      "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb"
+    ],
+    [
+      "setup.json",
+      "7db11f5dbce3263c1d385da49fd775bb897605cf48ec67cba711023ae07d8b3c"
+    ],
+    [
+      "case.json",
+      "6ee35f30762108d6b85c2645f9797b2eecc8fb48c4e97dfe29e6f7e70d056cb5"
+    ],
+    [
+      "preparation.json",
+      "143ce5f32d8b548ca9ea581f79b864a135159acce28c9dbb49f7e1aef8a48463"
+    ],
+    [
+      "preparation.log",
+      "abd9b18277fef35635d9afbf0492b02f7353c99f5bdb117967fa28f04f9d2360"
+    ]
+  ],
+  "native_solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "native_solver_source_revision": "100b5ac4ea54e501e7750efb669339c63963fc14",
+  "native_elapsed_seconds": 82.036459228,
+  "native_result_files": [
+    {
+      "bytes": 3526702,
+      "file": "native/1-procs/result_001.vtu",
+      "maximum_displacement_m": 4.695012951896447e-05,
+      "sha256": "b8142c6025648ef13ebf61f26b469e8a0a5272e9f3b0c000b7e434eeb928125f"
+    },
+    {
+      "bytes": 3526654,
+      "file": "native/1-procs/result_002.vtu",
+      "maximum_displacement_m": 4.695012951897207e-05,
+      "sha256": "16f5b201080cdd13f248fd81214956ba3ccd54011f8beef5b2df7ea0ecb19671"
+    }
+  ],
+  "native_results_byte_identical_to_prior_unit_load_control": true,
+  "independent_discrete_balance": {
+    "schema": "heart-anatomy-linear-solid-audit-v1",
+    "scope": "independent discrete linear-elastic force/energy and strain sanity checks; no anatomical, spatial-convergence or medical validation",
+    "passed": true,
+    "vertices": 33349,
+    "tetrahedra": 117008,
+    "boundary_faces": 56100,
+    "execution_sha256": "f735e8baf2e2bf14bfc1533cd9dbd6eceecff6aa5298d674497251006c5736d3",
+    "protocol_canonical_json_sha256": "70f028a0c201a31213d658309bcf0f00e0945fe8bb3a3755c335006ab2340cf9",
+    "auditor_sha256": "437cce1977e1a5e04cd06d8c8a4a3a7b49a41ea26ce9b3f6da89f461fba91a73",
+    "results": [
+      {
+        "step": 1,
+        "values": {
+          "strain_energy_j": 1.684518529706999e-08,
+          "external_work_j": 3.36903705941416e-08,
+          "force_scale_n": 0.00014535242560111028,
+          "free_residual_l2_n": 2.0506870906555596e-16,
+          "reaction_force_error_n": 6.8470972520437e-17,
+          "energy_work_error_j": 1.61465655570351e-21,
+          "energy_work_scale_j": 3.36903705941416e-08,
+          "maximum_constraint_error_m": 0.0,
+          "maximum_strain_frobenius": 0.004729144739431763,
+          "minimum_deformed_relative_jacobian": 0.9992792824933189,
+          "maximum_displacement_m": 4.695012951896447e-05
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "values": {
+          "strain_energy_j": 1.6845185297073267e-08,
+          "external_work_j": 3.369037059414487e-08,
+          "force_scale_n": 0.00014535242560111028,
+          "free_residual_l2_n": 2.1735300796368701e-16,
+          "reaction_force_error_n": 9.106482237248497e-17,
+          "energy_work_error_j": 1.6609786700064796e-21,
+          "energy_work_scale_j": 3.3690370594146534e-08,
+          "maximum_constraint_error_m": 0.0,
+          "maximum_strain_frobenius": 0.00472914473943216,
+          "minimum_deformed_relative_jacobian": 0.9992792824933189,
+          "maximum_displacement_m": 4.695012951897207e-05
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      }
+    ],
+    "pseudo_step_difference_l2_m": 5.570143990231529e-16,
+    "pseudo_step_limit_l2_m": 2.9409850246064707e-09,
+    "protocol_file_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839"
+  },
+  "independent_pressure_binding": {
+    "schema": "heart-label-interface-pressure-binding-audit-v1",
+    "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+    "passed": true,
+    "adjacent_label": 2,
+    "positive_pressure_pa": 1.0,
+    "native_outward_traction_pa": -1.0,
+    "exact_pressure_facets": 20640,
+    "source_interface_area_m2": 0.013143342760688733,
+    "unclassified_facets_pressure_loaded": 0,
+    "report_sha256": "489b5461c3d9a6ea1fe3c1fb96e922036d1d7360622b26d4201a5c4f1e0ddcf1",
+    "surface_sha256": "ee157274a0ec90be9ba7d5bde101787908499e2eab5d31773ba4a865811e7433",
+    "mesh_sha256": "ba0b85a4a726e194a1730c978e13ead4d37222e4ba77b1e81fa09a4285a4cddb",
+    "case_sha256": "6ee35f30762108d6b85c2645f9797b2eecc8fb48c4e97dfe29e6f7e70d056cb5",
+    "clinical_validation": false
+  },
+  "workbench_protocol": {
+    "scope": "Actual client module -> owned stdio adapter -> actual Axum router/store -> configured TetGen and native svMultiPhysics; not a browser or network listener",
+    "requests": 123,
+    "generated_mesh_ready": true,
+    "no_uploaded_volume_needed_for_first_model": true,
+    "model_preserved_after_mesh_deletion": true,
+    "artifact_hashes_verified": true,
+    "native_run_status": "completed_unvalidated"
+  },
+  "checks": {
+    "meshing_available_without_solid_runtime": true,
+    "policy_ack_before_body_polling": true,
+    "caller_review_and_owner_gates": true,
+    "legacy_exam_without_meshes_recovers": true,
+    "runtime_change_and_invalid_outputs_reject": true,
+    "cancellation_stops_nested_mesher": true,
+    "processing_job_recovery_marks_interrupted": true,
+    "generated_mesh_and_owned_native_results_survive_restart": true,
+    "generated_mesh_deletion_preserves_model_artifacts": true,
+    "human_interface_and_timing_snapshots_retained": true,
+    "openapi_schema_and_70_unique_operations_pass": true,
+    "scoped_clippy_with_four_existing_allowances_pass": true,
+    "rust_1_88_check_pass": true
+  },
+  "verification_log_sha256": {
+    "meshing-api-focused-tests.log": "4906c7ced20794d7c02f2a0bb27c1fd4be12f18106d1353c0594edd68c0cc006",
+    "meshing-api-store-regressions.log": "2c680029373c81162002f1270f8ffc84f17b7b5c9dfd85b813078f0e8c45b5ca",
+    "meshing-api-native-cancellation.log": "8a921d5b29d2c160dba9e974148fdac8745351972b383f4d162bd5f48bde0afe",
+    "meshing-api-workbench-native-protocol.log": "122a6b1f442db8ee567a0ba1282bb0653da08f0658af2d07e94f038d2e253469",
+    "meshing-api-public-human-native.log": "bd1b20f77e28ba26de52a71964ff8ecfcb4417e295655e813a07aba661729e2b",
+    "meshing-api-client-direct-tests.log": "286e31fbf17c70d6761bb1efe5294a354c250887ffbca529ce8294966cd26430",
+    "meshing-api-dom-direct-tests-v4.log": "3f82ba0a637ed8765d0f10a16ae20e7508b9f2fe64579531a76f989b7ed7d087",
+    "meshing-api-clippy.log": "5de73f115109cda1acaeb7fe6a22b23cd7339a6ac91abeb561f4ef785c4327af",
+    "meshing-api-msrv.log": "f9c20933ead38ba3123c61ab68bb6c01ba8a0861990eeda9a7f424a686014709",
+    "meshing-api-openapi-tests-v2.log": "2caffcbf5dcbb87f8e8724d8cebcc4d502b005815518c67fdc03c645a1257602"
+  },
+  "independent_anatomical_review": false,
+  "physiological_setup_accepted": false,
+  "server_network_acceptance_verified": false,
+  "browser_rendering_verified": false,
+  "gpu_numerical_execution_verified": false,
+  "clinical_validation": false,
+  "goal_complete": false
+}

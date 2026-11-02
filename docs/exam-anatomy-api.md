@@ -57,7 +57,7 @@ ventricular myocardium or blood pool, left/right atrial blood pool, aorta or
 and `license` are optional provenance assertions. Use the actual positive
 integer label and coordinate scale; the example scale applies to millimetres.
 
-Uploads require `X-Hemo-Exam-Policy-Ack: private-exams-v3`. The versioned policy
+Uploads require `X-Hemo-Exam-Policy-Ack: private-exams-v4`. The versioned policy
 explicitly covers uploaded labelmaps and derived surfaces. New exams and
 anatomy records retain their policy version; older exam records still open
 with their original version. Host setup and ordinary DICOM upload remain as

@@ -38,7 +38,7 @@ result hashes and restart recovery. It does not establish a patient prediction.
 | --- | --- |
 | Upload CT/MRI | The [same-origin workbench](docs/workbench.md) and private API support upload, owned study selection and scan previews. Public data passes API checks; browser/network acceptance remains open. |
 | See heart anatomy | Imported aligned labelmaps produce versioned masks, surfaces and 3D previews. Automatic heart segmentation and independent anatomical review remain open. |
-| Prepare a model | A [Rust meshing command](docs/anatomy-meshing.md) runs separately installed TetGen and checks exact surface/volume correspondence. Model preparation requires explicit material/support/load assumptions. API meshing jobs remain open. |
+| Prepare a model | [Owned meshing jobs](docs/exam-meshing-api.md) and the Rust CLI run separately installed TetGen and check exact surface/volume correspondence. The workbench can consume a generated mesh directly. Explicit material/support/load assumptions and independent anatomical review remain necessary. |
 | Simulate the uploaded anatomy | [Native static-solid API jobs](docs/exam-solid-api.md) complete on synthetic anatomy and a [matched human MRI small-load control](docs/sunnybrook-human-anatomy.md). The public human API/native run passes independent discrete balance checks. Meaningful patient loading/materials and full heart dynamics remain open; earlier preclinical MRI attempts stay failed. |
 | Inspect simulation results | The workbench connects isolated 3D views, retained trial status and verified report/JSON/VTU downloads. Actual client-module/native protocol and DOM checks pass; browser/network acceptance and physiological time curves remain pending. |
 | Run on GPU | No verified GPU execution; this environment exposes no GPU device nodes. |
@@ -77,12 +77,21 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
+- [x] Connect [owned asynchronous anatomy meshing](docs/exam-meshing-api.md)
+  to the workbench and native model preparation. Runtime configuration is
+  separate from the 3D solver; jobs retain source/review snapshots, artifact
+  hashes, cancellation and recovery. The client/native synthetic flow and
+  public-human generated-mesh API/native control pass. Deleting a generated
+  mesh preserves existing model copies. Browser/network acceptance, segmentation
+  and physiological setup remain open.
+- [ ] Refresh the Linux preview with owned API/workbench meshing; the verified
+  v22 archive includes the CLI and predates this integration.
 - [x] Add [one-command anatomy meshing](docs/anatomy-meshing.md) through a
   separately installed TetGen. The public-human MRI produces the same admitted
   33,349-vertex/117,008-tetrahedron mesh and pressure case as the earlier manual
   workflow. Native-success/changed-geometry and other failure controls reject;
-  runtime conversion and correspondence checks stay Rust. This is a CLI feature;
-  asynchronous workbench/API meshing and anatomical review remain open.
+  runtime conversion and correspondence checks stay Rust. Workbench/API meshing
+  is now connected separately; independent anatomical review remains open.
 - [x] Refresh and verify the [Linux research preview](docs/linux-preview.md)
   with anatomy meshing, the exam API/workbench, cine and supplied interfaces.
   The v22 archive passes 780 file checksums, relocated metadata/contract/launcher

@@ -57,6 +57,7 @@ fn schemas() -> Map<String, Value> {
     register::<crate::exams::anatomy::AnatomyReviewInput>(&mut input);
     register::<crate::exams::solid::SolidModelInput>(&mut input);
     register::<hemo_exams::solid::RunInput>(&mut input);
+    register::<hemo_exams::meshing::Input>(&mut input);
     register::<InterventionBatch>(&mut input);
     register::<RunInput>(&mut input);
     register::<ComparisonInput>(&mut input);
@@ -72,6 +73,7 @@ fn schemas() -> Map<String, Value> {
     let mut output = settings.for_serialize().into_generator();
     register::<CreatedTwin>(&mut output);
     register::<hemo_exams::Exam>(&mut output);
+    register::<hemo_exams::meshing::Mesh>(&mut output);
     register::<hemo_exams::ExamListItem>(&mut output);
     register::<crate::exams::ExamPolicy>(&mut output);
     register::<crate::exams::ExamDeleted>(&mut output);
@@ -138,9 +140,18 @@ pub fn document_with_exams(options: ApiOptions, enabled: bool) -> Value {
 }
 /// Include the host-configured native exam job capability.
 pub fn document_with_native(options: ApiOptions, enabled: bool, native: bool) -> Value {
+    document_with_meshing(options, enabled, native, false)
+}
+/// Include independently configured anatomy meshing jobs.
+pub fn document_with_meshing(
+    options: ApiOptions,
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+) -> Value {
     let mut paths = Map::<String, Value>::new();
     for &endpoint in Endpoint::ALL {
-        let operation = operation(endpoint, options, enabled, native);
+        let operation = operation(endpoint, options, enabled, native, meshing);
         paths
             .entry(endpoint.path().replace("{*artifact}", "{artifact}"))
             .or_insert(json!({}))[endpoint.method().to_ascii_lowercase()] = operation;
@@ -176,9 +187,20 @@ pub fn document_with_native(options: ApiOptions, enabled: bool, native: bool) ->
         }
     })
 }
-fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, native: bool) -> Value {
+fn operation(
+    endpoint: Endpoint,
+    options: ApiOptions,
+    exams_enabled: bool,
+    native: bool,
+    meshing: bool,
+) -> Value {
     let (operation_id, summary, description, success_code, success_schema) = match endpoint {
-        Endpoint::SolidUpload
+        Endpoint::MeshCreate
+        | Endpoint::MeshStatus
+        | Endpoint::MeshCancel
+        | Endpoint::MeshDelete
+        | Endpoint::MeshArtifact
+        | Endpoint::SolidUpload
         | Endpoint::SolidStatus
         | Endpoint::SolidDelete
         | Endpoint::SolidCancel
@@ -498,7 +520,7 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
             "Read currently available scientific capabilities",
             "Only supported capabilities are advertised. This service has not established clinical predictive accuracy.",
             "200",
-            json!({"const":crate::routes::capabilities_with_native(exams_enabled, native)}),
+            json!({"const":crate::routes::capabilities_with_meshing(exams_enabled, native, meshing)}),
         ),
         Endpoint::OpenApi => (
             "getOpenApi",
@@ -547,7 +569,12 @@ fn operation(endpoint: Endpoint, options: ApiOptions, exams_enabled: bool, nativ
     }
     // Explicit adapter statuses, with a plain-text alternative only for extractor-level rejection.
     let errors: &[u16] = match endpoint {
-        Endpoint::SolidUpload
+        Endpoint::MeshCreate
+        | Endpoint::MeshStatus
+        | Endpoint::MeshCancel
+        | Endpoint::MeshDelete
+        | Endpoint::MeshArtifact
+        | Endpoint::SolidUpload
         | Endpoint::SolidStatus
         | Endpoint::SolidDelete
         | Endpoint::SolidCancel

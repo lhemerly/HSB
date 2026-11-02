@@ -40,6 +40,11 @@ endpoints! {
     AnatomyCancel => (DELETE, "/v1/exams/{id}/anatomy/{anatomy_id}/job", true),
     AnatomyReview => (PUT, "/v1/exams/{id}/anatomy/{anatomy_id}/review", true),
     AnatomyArtifact => (GET, "/v1/exams/{id}/anatomy/{anatomy_id}/artifacts/{artifact}", true),
+    MeshCreate => (POST, "/v1/exams/{id}/meshes", true),
+    MeshStatus => (GET, "/v1/exams/{id}/meshes/{mesh_id}", true),
+    MeshCancel => (DELETE, "/v1/exams/{id}/meshes/{mesh_id}/job", true),
+    MeshDelete => (DELETE, "/v1/exams/{id}/meshes/{mesh_id}", true),
+    MeshArtifact => (GET, "/v1/exams/{id}/meshes/{mesh_id}/artifacts/{artifact}", true),
     SolidUpload => (POST, "/v1/exams/{id}/solid-models", true),
     SolidStatus => (GET, "/v1/exams/{id}/solid-models/{model_id}", true),
     SolidDelete => (DELETE, "/v1/exams/{id}/solid-models/{model_id}", true),
@@ -91,12 +96,16 @@ endpoints! {
     OpenApi => (GET, "/v1/openapi.json", false),
 }
 
-pub(crate) fn capabilities_with_native(enabled: bool, native: bool) -> serde_json::Value {
+pub(crate) fn capabilities_with_meshing(
+    enabled: bool,
+    native: bool,
+    meshing: bool,
+) -> serde_json::Value {
     serde_json::json!({
         "solvers":hemo_service::capabilities::SOLVERS, "interventions":hemo_service::capabilities::INTERVENTIONS,
         "geometry_fields":[], "mesh_formats":["stl","ply","vtp","gltf","glb"],
         "waveform_stream":{"protocol":"hemo.waveforms.v1","cadence_hz":60,"browser_tickets":true},
         "clinical_validation":false
-        ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"labelmap_import":true,"caller_anatomy_review":true,"native_static_solid_jobs":native,"patient_simulation":false}
+        ,"exams":{"enabled":enabled,"formats":["dicom_ct","dicom_mr"],"preview":true,"labelmap_import":true,"caller_anatomy_review":true,"native_static_solid_jobs":native,"native_meshing_jobs":meshing,"patient_simulation":false}
     })
 }

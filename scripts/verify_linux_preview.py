@@ -166,6 +166,8 @@ def main():
     contract = json.loads((output / 'api-openapi.log').read_text())
     assert contract == json.loads((package / 'docs/openapi.json').read_text())
     assert '/workbench' in contract['paths'] and '/v1/exams' in contract['paths']
+    assert '/v1/exams/{id}/meshes' in contract['paths']
+    assert 'HEMO_EXAM_MESH_CONFIG' in (output / 'workbench-help.log').read_text()
     assert any('solid-models' in path for path in contract['paths'])
     run([heart, 'workbench'], 'workbench-missing-config', success=False)
     run([heart, 'workbench', '--unknown'], 'workbench-unknown-argument', success=False)

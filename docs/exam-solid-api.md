@@ -14,11 +14,19 @@ native runner and its output-integrity checks completed; physical validation is
 still `not_evaluated`, and clinical/GPU verification remain false.
 
 A [public human cine case](sunnybrook-human-anatomy.md) now completes this owned
-API workflow with a supplied expert-contour mask, exact external mesh and explicit
+API workflow with a supplied expert-contour mask, exact mesh and explicit
 small-load setup: 33,349 vertices and 117,008 tetrahedra through PETSc ILU.
 Independent discrete balance and immutable timing/source snapshots pass, as do
 private result hashes and restart recovery. The caller-fixture attestation is
 not independent anatomical review; physiological patient setup remains open.
+
+[Owned meshing jobs](exam-meshing-api.md) now generate the same exact volume
+through server-configured TetGen. Model upload can send `options.mesh_id` plus
+`setup` instead of uploading a `mesh` file. The mesh must be ready, owned by this
+exam and tied to the selected anatomy revision. The model copies it into its own
+immutable input snapshot; deleting the mesh later preserves that model. Existing
+uploaded-mesh requests remain supported. Supplying both sources, or neither,
+rejects before preparation.
 
 ## Trusted host setup
 
@@ -67,7 +75,7 @@ The API does not infer supports, material parameters or physiological loads.
 
 ```sh
 curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
-  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v3' \
+  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v4' \
   -F 'options={"anatomy_id":"ANATOMY_UUID"};type=application/json' \
   -F 'mesh=@/private/mesh.vtu;type=application/octet-stream' \
   -F 'setup=@/private/setup.json;type=application/json' \
@@ -154,7 +162,7 @@ Preparation is limited to 120 CPU/150 wall seconds and 8 GiB.
 after work terminates. Exam deletion removes all exam/model data. Foreign and
 missing identifiers both return 404. Delete or wait for a terminal state before
 reclaiming capacity. A restart cleans orphan model directories. Current policy
-is `private-exams-v3`; previous exam records retain their original policy version.
+is `private-exams-v4`; previous exam records retain their original policy version.
 In-flight responses and operator backups require separate handling. After a lost
 POST response, reconcile the exam's model/run list before retrying: there is no
 idempotency-key contract.

@@ -50,7 +50,7 @@ archives are not accepted.
 
 ```sh
 curl --fail -H "Authorization: Bearer $HEMO_API_TOKEN" \
-  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v3' \
+  -H 'X-Hemo-Exam-Policy-Ack: private-exams-v4' \
   -F 'options={"kind":"provided_exam"};type=application/json' \
   -F "dicom=@$EXAM_FILE;type=application/dicom" \
   http://127.0.0.1:3000/v1/exams
@@ -129,7 +129,7 @@ caller attestation for a prepared labelmap; `simulation_ready` remains false.
 
 The optional [native solid API](exam-solid-api.md) retains model/review snapshots,
 native trial diagnostics and results under the same owned exam. Its current
-policy is `private-exams-v3`; source anatomy replacement retains existing model
+policy is `private-exams-v4`; source anatomy replacement retains existing model
 snapshots until explicit model or exam deletion.
 
 `GET /v1/exams` lists only the authenticated owner’s study summaries, bounded by

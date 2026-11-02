@@ -1,6 +1,7 @@
 //! Private owned medical-exam assets and bounded preview jobs. Raw images never
 //! enter the scientific dataset/publication repository.
 pub mod anatomy;
+pub mod meshing;
 pub mod solid;
 use hemo_io::{
     Limits,
@@ -22,11 +23,11 @@ use std::{
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
-pub const POLICY_VERSION: &str = "private-exams-v3";
+pub const POLICY_VERSION: &str = "private-exams-v4";
 fn legacy_policy_version() -> String {
     "private-exams-v1".into()
 }
-pub const POLICY: &str = "Raw exams, uploaded labelmaps and derived previews, masks and surfaces are retained in private host storage until owner deletion or replacement of their derived version. Native solid models retain private anatomy/review snapshots, supplied meshes/setups, inputs, logs and simulation artifacts until model or exam deletion; replacing anatomy does not delete those snapshots. Failed native trials remain retained. They are not automatically published or used for training. Cancel processing and wait for a terminal state before deleting a busy exam or model. In-flight responses and operator backups require separate handling. Images, models and results may contain identifying information. Caller review is an attestation, not independent anatomical or clinical validation.";
+pub const POLICY: &str = "Raw exams, uploaded labelmaps and derived previews, masks and surfaces are retained in private host storage until owner deletion or replacement of their derived version. Generated meshes retain private anatomy/review snapshots, mesher inputs and diagnostics until mesh or exam deletion. Native solid models retain private anatomy/review snapshots, supplied or generated meshes/setups, inputs, logs and simulation artifacts until model or exam deletion; replacing anatomy or deleting a generated mesh does not delete model snapshots. Failed native trials remain retained. They are not automatically published or used for training. Cancel processing and wait for a terminal state before deleting a busy exam or model. In-flight responses and operator backups require separate handling. Images, models and results may contain identifying information. Caller review is an attestation, not independent anatomical or clinical validation.";
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -38,6 +39,8 @@ pub enum Error {
     Busy,
     #[error("native exam runtime is not configured")]
     NativeUnavailable,
+    #[error("exam meshing runtime is not configured")]
+    MeshingUnavailable,
     #[error("invalid exam input: {0}")]
     Invalid(&'static str),
     #[error("exam image processing failed: {0}")]
@@ -236,6 +239,8 @@ pub struct Exam {
     pub anatomy: Option<anatomy::Anatomy>,
     #[serde(default)]
     pub solid_models: Vec<solid::Model>,
+    #[serde(default)]
+    pub meshes: Vec<meshing::Mesh>,
 }
 #[derive(Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -271,6 +276,7 @@ struct Entry {
     active: bool,
     active_anatomy: bool,
     active_solid: Option<Uuid>,
+    active_mesh: Option<Uuid>,
     cancelled: Arc<AtomicBool>,
 }
 struct State {
@@ -283,6 +289,7 @@ struct Inner {
     state: Mutex<State>,
     _lease: File,
     native: Option<solid::NativeRuntime>,
+    meshing: Option<meshing::MeshingRuntime>,
 }
 #[derive(Clone)]
 pub struct ExamStore(Arc<Inner>);
@@ -453,6 +460,9 @@ impl ExamStore {
             if solid::recover(&mut record)? {
                 save(&root, &record)?;
             }
+            if meshing::recover(&mut record)? {
+                save(&root, &record)?;
+            }
             for child in fs::read_dir(item.path())? {
                 let child = child?;
                 let name = child.file_name();
@@ -460,6 +470,10 @@ impl ExamStore {
                 if child.file_type()?.is_dir()
                     && (name.starts_with(".job-")
                         || name.starts_with(".anatomy-job-")
+                        || name
+                            .strip_prefix("mesh-")
+                            .and_then(|s| Uuid::parse_str(s).ok())
+                            .is_some_and(|id| !record.exam.meshes.iter().any(|m| m.mesh_id == id))
                         || name
                             .strip_prefix("solid-")
                             .and_then(|s| Uuid::parse_str(s).ok())
@@ -487,6 +501,7 @@ impl ExamStore {
                     active: false,
                     active_anatomy: false,
                     active_solid: None,
+                    active_mesh: None,
                     cancelled: Arc::new(AtomicBool::new(false)),
                 },
             );
@@ -504,6 +519,7 @@ impl ExamStore {
             }),
             _lease: lease,
             native: None,
+            meshing: None,
         })))
     }
     pub fn options(&self) -> Options {
@@ -678,6 +694,7 @@ impl ExamStore {
                 simulation_ready: false,
                 anatomy: None,
                 solid_models: Vec::new(),
+                meshes: Vec::new(),
             };
             let record = Record {
                 version: 1,
@@ -708,6 +725,7 @@ impl ExamStore {
                         active: false,
                         active_anatomy: false,
                         active_solid: None,
+                        active_mesh: None,
                         cancelled: Arc::new(AtomicBool::new(false)),
                     },
                 );
@@ -810,7 +828,7 @@ impl ExamStore {
     pub fn cancel(&self, id: Uuid, owner: Uuid) -> Result<Exam> {
         let mut state = self.0.state.lock().map_err(|_| Error::State)?;
         let e = Self::entry(&mut state, id, owner)?;
-        if e.active && !e.active_anatomy && e.active_solid.is_none() {
+        if e.active && !e.active_anatomy && e.active_solid.is_none() && e.active_mesh.is_none() {
             e.cancelled.store(true, Ordering::Release);
             e.record.exam.status = Status::CancelRequested;
             save(&self.0.root, &e.record)?;

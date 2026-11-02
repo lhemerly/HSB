@@ -60,7 +60,15 @@ pub(super) fn run(args: &[std::ffi::OsString]) -> Result<()> {
             .args([
                 "--pdeathsig",
                 "KILL",
-                "prlimit",
+                "--",
+                "/bin/sh",
+                "-c",
+                "[ \"$PPID\" = \"$1\" ] || exit 125; shift; exec \"$@\"",
+                "heart-mesher-parent-guard",
+            ])
+            .arg(std::process::id().to_string())
+            .arg("prlimit")
+            .args([
                 "--cpu=90",
                 "--as=2147483648",
                 "--fsize=100000000",

@@ -79,5 +79,7 @@ same mesh and prepared case. The source/file receipt checks 3,188 files against
 the published source tree before and after building. Native TetGen remains an
 external installation. The earlier v21 archive predates this command.
 
-This CLI is a local preparation feature; it does not add an asynchronous API
-meshing job or automatic segmentation to the workbench.
+The [owned meshing API](exam-meshing-api.md) now runs this command as a bounded
+background job and connects its result to workbench model preparation. Automatic
+segmentation and independently justified physiological setup remain open. The
+v22 archive predates that API/workbench integration.

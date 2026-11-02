@@ -2,6 +2,36 @@ use super::*;
 
 pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
     let (name, summary, code, schema) = match endpoint {
+        Endpoint::MeshCreate => (
+            "createExamMesh",
+            "Start private exact-boundary anatomy meshing",
+            "202",
+            reference("ExamMesh"),
+        ),
+        Endpoint::MeshStatus => (
+            "getExamMesh",
+            "Read an owned meshing job and retained artifacts",
+            "200",
+            reference("ExamMesh"),
+        ),
+        Endpoint::MeshCancel => (
+            "cancelExamMeshing",
+            "Cancel an exact owned meshing job",
+            "200",
+            reference("ExamMesh"),
+        ),
+        Endpoint::MeshDelete => (
+            "deleteExamMesh",
+            "Delete a generated mesh and its snapshots; existing model copies remain",
+            "200",
+            reference("ExamDeleted"),
+        ),
+        Endpoint::MeshArtifact => (
+            "getExamMeshArtifact",
+            "Retrieve an allowlisted private meshing artifact",
+            "200",
+            json!({"type":"string","format":"binary"}),
+        ),
         Endpoint::SolidUpload => (
             "prepareExamSolidModel",
             "Prepare a private native solid model from exact owned reviewed anatomy",
@@ -164,7 +194,7 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
             json!({"schema":{"type":"string","const":hemo_exams::POLICY_VERSION}});
     }
     let mut parameters = Vec::new();
-    for key in ["model_id", "run_id"] {
+    for key in ["model_id", "run_id", "mesh_id"] {
         if endpoint.path().contains(&format!("{{{key}}}")) {
             parameters.push(parameter(
                 key,
@@ -188,6 +218,21 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
         parameters.push(parameter("id", "path", true, uuid(), "Owned exam UUID."));
     }
     match endpoint {
+        Endpoint::MeshCreate => {
+            parameters.push(parameter(
+                "X-Hemo-Exam-Policy-Ack",
+                "header",
+                true,
+                json!({"type":"string","const":hemo_exams::POLICY_VERSION}),
+                hemo_exams::POLICY,
+            ));
+            value["requestBody"] = json!({"required":true,"description":"Exact caller-reviewed anatomy revision. Uses a host-configured runner and external TetGen under bounded execution. No executable or shell settings accepted from the caller.","content":{"application/json":{"schema":reference("ExamMeshInput")}}});
+            value["responses"]["202"]["headers"]["Location"] = json!({"schema":{"type":"string"},"description":"Owned mesh status URL; also retained on the exam for lost-response reconciliation."});
+        }
+        Endpoint::MeshArtifact => {
+            parameters.push(parameter("artifact","path",true,json!({"type":"string","enum":["anatomy.json","review.json","surface.vtp","mesh.vtu","meshing.json","mesher.log","driver.log"]}),"Allowlisted retained artifact; failed/cancelled jobs never expose mesh.vtu."));
+            value["responses"]["200"]["content"] = json!({"application/octet-stream":{"schema":{"type":"string","format":"binary"}},"application/json":{"schema":{"type":"object"}},"text/plain":{"schema":{"type":"string"}}});
+        }
         Endpoint::SolidUpload => {
             parameters.push(parameter(
                 "X-Hemo-Exam-Policy-Ack",
@@ -196,7 +241,7 @@ pub(super) fn operation(endpoint: Endpoint, options: ApiOptions) -> Value {
                 json!({"type":"string","const":hemo_exams::POLICY_VERSION}),
                 hemo_exams::POLICY,
             ));
-            value["requestBody"] = json!({"required":true,"description":format!("Exactly options JSON, mesh binary (linear tetrahedral VTU, <=100 MB) and setup JSON bytes (<=16 MB) multipart fields. Full encoded body <= {} bytes; options <= {} bytes. Setup uses heart-anatomy-solid-setup-v1 with explicit SI material, supports, loads and research assumptions. Exact ready caller-reviewed anatomy is required; surface/volume coordinates and exterior facets must match exactly. Authentication and current policy precede body polling. Trusted host native runtime must be configured.",options.upload_bytes,options.json_bytes),"content":{"multipart/form-data":{"schema":{"type":"object","additionalProperties":false,"required":["options","mesh","setup"],"properties":{"options":reference("SolidModelInput"),"mesh":{"type":"string","format":"binary"},"setup":{"type":"string","format":"binary"}}},"encoding":{"options":{"contentType":"application/json"},"mesh":{"contentType":"application/octet-stream"},"setup":{"contentType":"application/json"}}}}});
+            value["requestBody"] = json!({"required":true,"description":format!("Options JSON and setup JSON bytes (<=16 MB), plus either mesh binary (linear tetrahedral VTU, <=100 MB) or options.mesh_id naming a ready owned mesh from the exact anatomy; never both. Full encoded body <= {} bytes; options <= {} bytes. Setup uses heart-anatomy-solid-setup-v1 with explicit SI material, supports, loads and research assumptions. Exact ready caller-reviewed anatomy is required; surface/volume coordinates and exterior facets must match exactly. Authentication and current policy precede body polling. Trusted host native runtime must be configured.",options.upload_bytes,options.json_bytes),"content":{"multipart/form-data":{"schema":{"type":"object","additionalProperties":false,"required":["options","setup"],"properties":{"options":reference("SolidModelInput"),"mesh":{"type":"string","format":"binary"},"setup":{"type":"string","format":"binary"}}},"encoding":{"options":{"contentType":"application/json"},"mesh":{"contentType":"application/octet-stream"},"setup":{"contentType":"application/json"}}}}});
         }
         Endpoint::SolidRun => {
             value["requestBody"] = body(reference("ExamSolidRunInput"));

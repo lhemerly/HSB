@@ -52,6 +52,11 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::AnatomyCancel => on(method, crate::exams::anatomy::cancel),
             Endpoint::AnatomyReview => on(method, crate::exams::anatomy::review),
             Endpoint::AnatomyArtifact => on(method, crate::exams::anatomy::artifact),
+            Endpoint::MeshCreate => on(method, crate::exams::meshing::create),
+            Endpoint::MeshStatus => on(method, crate::exams::meshing::status),
+            Endpoint::MeshCancel => on(method, crate::exams::meshing::cancel),
+            Endpoint::MeshDelete => on(method, crate::exams::meshing::delete),
+            Endpoint::MeshArtifact => on(method, crate::exams::meshing::artifact),
             Endpoint::SolidUpload => on(method, crate::exams::solid::upload),
             Endpoint::SolidStatus => on(method, crate::exams::solid::status),
             Endpoint::SolidDelete => on(method, crate::exams::solid::delete),
@@ -100,9 +105,10 @@ pub(crate) fn router(api: Api) -> Router {
             Endpoint::Cases => on(method, list_cases),
             Endpoint::Case => on(method, case),
             Endpoint::Capabilities => on(method, |State(api): State<Api>| async move {
-                Json(crate::routes::capabilities_with_native(
+                Json(crate::routes::capabilities_with_meshing(
                     api.0.exams.is_some(),
                     api.0.exams.as_ref().is_some_and(|s| s.native_enabled()),
+                    api.0.exams.as_ref().is_some_and(|s| s.meshing_enabled()),
                 ))
             }),
             Endpoint::OpenApi => on(method, |State(api): State<Api>| async move {
@@ -274,7 +280,8 @@ async fn authenticate(State(api): State<Api>, mut request: Request, next: Next) 
         && (request.uri().path() == "/v1/exams"
             || (request.uri().path().starts_with("/v1/exams/")
                 && (request.uri().path().ends_with("/anatomy")
-                    || request.uri().path().ends_with("/solid-models"))))
+                    || request.uri().path().ends_with("/solid-models")
+                    || request.uri().path().ends_with("/meshes"))))
         && single_header(request.headers(), "x-hemo-exam-policy-ack")
             != Some(hemo_exams::POLICY_VERSION)
     {

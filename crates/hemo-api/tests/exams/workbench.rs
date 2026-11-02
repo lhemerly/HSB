@@ -130,7 +130,9 @@ async fn actual_workbench_client_runs_against_owned_router_and_native_solver() {
         std::env::var_os("HEART_EXAM_NATIVE_CONFIG").expect("set HEART_EXAM_NATIVE_CONFIG"),
     )
     .unwrap();
-    let api = api_with_native(&root, true, Some(native));
+    let meshing = std::env::var_os("HEART_EXAM_MESH_CONFIG")
+        .map(|p| hemo_exams::meshing::MeshingRuntime::load(p).unwrap());
+    let api = api_with_runtimes(&root, true, Some(native), meshing);
     let script = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../scripts/check_workbench_native_protocol.mjs");
     let mut child = Command::new("node")
@@ -171,6 +173,18 @@ async fn actual_workbench_client_runs_against_owned_router_and_native_solver() {
         let message: Message = serde_json::from_str(&line).unwrap();
         if message.kind == "done" {
             evidence = message.evidence;
+            continue;
+        }
+        if message.kind == "setup_fixture" {
+            let setup = super::solid::plane_setup(&message.surface.unwrap());
+            let bytes = serde_json::to_vec(
+                &json!({"setup":serde_json::from_slice::<Value>(&setup).unwrap()}),
+            )
+            .unwrap();
+            let result = json!({"id":message.id.unwrap(),"status":200,"headers":[["content-type","application/json"]],"body":bytes});
+            serde_json::to_writer(&mut input, &result).unwrap();
+            input.write_all(b"\n").unwrap();
+            input.flush().unwrap();
             continue;
         }
         if message.kind == "mesh_fixture" {
