@@ -75,3 +75,11 @@ original `1e-12` gate. Earlier immutable records retain their original summaries
 and failed diagnostics. Spatial convergence, broader anatomy coverage and
 physiological or clinical validation remain open. The v23 archive predates this
 source feature and was not rebuilt.
+
+
+The [v24 local archive](linux-preview.md#current-local-archive-v24) now includes
+this API, the explicit setup example and optional model adapters. The
+[relocated packaged-runner control](evidence/linux-preview-v24-ct-native-api.json)
+repeats meshing, model preparation, native execution, both independent audits and
+67 restart downloads using its actual `hemo-sim` binary. Native 3D and pretrained
+model environments/weights remain external; no live listener or GPU is claimed.

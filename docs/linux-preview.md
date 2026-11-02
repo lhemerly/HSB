@@ -9,6 +9,33 @@ and pinned model weights; the package supplies only the adapters, requirements
 and configuration examples. Python also assembles and audits the development
 artifact.
 
+## Current local archive: v24
+
+`heart-linux-x86_64-preview-v24.tar.gz` is 19,434,051 bytes, SHA-256
+`821770b9a00b44828a89a687a85ad23bb25d609860645155d794d514798f0a84`.
+Its application source is commit
+[`650fedf2b2a3a019c4db52f4191cd23096bb3c0e`](https://github.com/lhemerly/heart/commit/650fedf2b2a3a019c4db52f4191cd23096bb3c0e).
+The [build receipt](evidence/linux-preview-v24-build.json) checks 4,459 included
+source files against that Git tree before/after building and after the packaged
+CT protocol. The 27 unavailable historical documentation artifacts are explicitly
+omitted; the unrelated local RCR example edit is preserved and excluded.
+
+[Archive verification](evidence/linux-preview-v24-verification.json) passes all
+799 packaged files, all ten optional reconstruction adapter/configuration files,
+the three-profile API contract, launcher forwarding, imaging and native
+circulation controls. The [packaged CT protocol](evidence/linux-preview-v24-ct-native-api.json)
+uses the relocated `hemo-sim` through the published-source API router/store with
+external TetGen and svMultiPhysics/PETSc: 763,223-tetrahedron myocardium meshing,
+model preparation, static unit-load execution, both independent audits and 67
+artifact downloads after restart pass. It resumes a previously verified CT upload
+and immutable pretrained correction; inference is not rerun in that package
+protocol. It is not a network-listening API-process or browser test.
+
+This is a local research archive, not a public binary release or a clinically
+validated product. Optional model environments, weights and the native 3D runtime
+remain separately installed. The packaged README captures the assembly source
+stage; these source receipts record the completed archive acceptance checks.
+
 From the extracted directory, choose output paths that do not exist:
 
 ```sh
@@ -70,9 +97,9 @@ The adapter requirements and available runtime examples are packaged from the
 verified source. Install the vendor environments and exact weights separately
 under their terms, and set paths to this extracted package. These optional
 environments are distinct from the Rust API. Their CPU/GPU device setting must
-match the operator's verified installation. The existing v23 archive predates
-automatic reconstruction; assembly and acceptance of the updated archive are
-still pending. The [corrected CT static API control](automatic-ct-simulation-api.md)
+match the operator's verified installation. The earlier v23 archive predates automatic reconstruction. The v24 archive
+includes the updated API and adapter files; its local acceptance is recorded
+above. The [corrected CT static API control](automatic-ct-simulation-api.md)
 provides a concrete explicit setup and records the current source evidence.
 
 For anatomy meshing, use `./heart hemo-sim mesh-anatomy --help` and install
@@ -159,14 +186,14 @@ python3 scripts/verify_linux_preview.py \
   /tmp/new-heart-linux-preview.tar.gz /tmp/new-preview-verification
 ```
 
-The current local `heart-linux-x86_64-preview-v23.tar.gz` is 19,137,117 bytes,
+The earlier local `heart-linux-x86_64-preview-v23.tar.gz` is 19,137,117 bytes,
 SHA-256 `236b22fa3b56ce0a5907f97d08311f730a9b7d71cd1c1aa3e2cca2409854b701`.
 Its application source is commit `b964ef3b471ff44ec102dd5132e24a9ef62b8022`;
 the included source receipt checks 4,427 files against that Git tree and rechecks
 them before and after compilation. An unrelated local example change was
 preserved in the working checkout and excluded from the build snapshot.
 
-The [current verification record](evidence/linux-preview-owned-meshing-verification.json)
+The [v23 verification record](evidence/linux-preview-owned-meshing-verification.json)
 covers all 781 packaged files, extraction to a path containing spaces, meshing
 command availability, API metadata/OpenAPI agreement, launcher environment forwarding, native six-stage
 circulation, 47 result artifacts, independent cycle/balance checks and all 3,618
@@ -174,7 +201,7 @@ plotted 1D values. Synthetic image generation, overwrite refusal and modified
 checksum rejection also pass. The server/network and browser paths are not
 accepted by those command-line checks; both remain unverified here.
 
-The [current packaged-runner protocol](evidence/linux-preview-owned-meshing-protocol.json)
+The [v23 packaged-runner protocol](evidence/linux-preview-owned-meshing-protocol.json)
 runs the actual client and API library from the published source over owned stdio
 transport. It uses the relocated packaged runner, external TetGen and external
 svMultiPhysics: generated mesh, direct model consumption, model preservation

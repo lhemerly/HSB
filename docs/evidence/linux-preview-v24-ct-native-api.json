@@ -1,0 +1,123 @@
+{
+  "schema": "heart-linux-preview-v24-ct-native-api-control-v1",
+  "scope": "Published-source API router/store with relocated packaged hemo-sim, external TetGen and external svMultiPhysics/PETSc; not a network-listening API-process test",
+  "source_commit": "650fedf2b2a3a019c4db52f4191cd23096bb3c0e",
+  "source_tree": "2575047d54641b53aa7ee8c157a0ecf25db6325a",
+  "source_files_rechecked_after_protocol": 4459,
+  "archive_sha256": "821770b9a00b44828a89a687a85ad23bb25d609860645155d794d514798f0a84",
+  "archive_bytes": 19434051,
+  "packaged_files_rechecked_after_protocol": 799,
+  "relocation_path_contains_spaces": true,
+  "source_case": "Previously verified public CTACardio upload, pretrained labels and immutable one-voxel correction; inference not rerun in this control.",
+  "selected_label": 44,
+  "mesh": {
+    "boundary_faces": 259132,
+    "tetrahedra": 763223,
+    "vertices": 189596,
+    "volume_m3": 0.00010982912542457431
+  },
+  "model_status": "ready",
+  "case_sha256": "ae14ed4871367ad719ec86d31d25eab2dfbf47d3649b6b9ae503102933959680",
+  "setup_sha256": "d482b57bff3073dc71893c4f67c2bfc49d995b7577af28c7e9fa8d5bb3af012d",
+  "packaged_setup_identity_verified": true,
+  "run_status": "completed_unvalidated",
+  "physical_validation_status_in_api": "not_evaluated",
+  "native_runner_matches_packaged_binary": true,
+  "native_runner_sha256": "5e841c9bb2b28192fc4c8500bf2ddc64bf87cc0405de39803a9910b7bc367512",
+  "external_solver_sha256": "4addc298d77e1ea73d7ffa9a0d70126d608aed1fcdb7e13ac103e88c949f36dc",
+  "linear_backend": "petsc-gamg",
+  "native_elapsed_seconds": 50.451924438,
+  "artifacts_verified_after_restart": 67,
+  "artifact_download_bytes": 481378351,
+  "foreign_owner_not_found": true,
+  "source_reconstruction_records_unchanged": true,
+  "independent_interface_audit": {
+    "schema": "heart-label-interface-pressure-binding-audit-v1",
+    "scope": "independent coordinate-set source-interface/pressure binding; not anatomy or medical validation",
+    "passed": true,
+    "adjacent_label": 46,
+    "positive_pressure_pa": 1.0,
+    "native_outward_traction_pa": -1.0,
+    "exact_pressure_facets": 100223,
+    "source_interface_area_m2": 0.014127262620456858,
+    "unclassified_facets_pressure_loaded": 0,
+    "report_sha256": "497042229ff213a5bf714e739d32633bc9020bbb2e90242d52faa204bbaec47d",
+    "surface_sha256": "876f629625904e21d99277390e6da36df9664735e70a0f50d91fe030ea618600",
+    "mesh_sha256": "bdb7ee2b214b7778505df4946766984367e3f2a5d009a87405ac9a318caf852a",
+    "case_sha256": "ae14ed4871367ad719ec86d31d25eab2dfbf47d3649b6b9ae503102933959680",
+    "clinical_validation": false
+  },
+  "independent_balance_audit": {
+    "schema": "heart-anatomy-linear-solid-audit-v1",
+    "scope": "independent discrete linear-elastic force/energy and strain sanity checks; no anatomical, spatial-convergence or medical validation",
+    "passed": true,
+    "vertices": 189596,
+    "tetrahedra": 763223,
+    "boundary_faces": 259132,
+    "execution_sha256": "b08efb3526c7f59a854ddd9966cd9f307a77fdef80996f5494f174772f408b64",
+    "protocol_canonical_json_sha256": "70f028a0c201a31213d658309bcf0f00e0945fe8bb3a3755c335006ab2340cf9",
+    "auditor_sha256": "dca00935983ae239f0a3cc127b04199110460027c15d49f77c6528eeef751e13",
+    "results": [
+      {
+        "step": 1,
+        "values": {
+          "strain_energy_j": 2.927902586766914e-10,
+          "external_work_j": 5.855805173533744e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 4.921429777293645e-18,
+          "reaction_force_error_n": 1.2998399419607616e-16,
+          "energy_work_error_j": 8.375203702099405e-24,
+          "energy_work_scale_j": 5.855805173533828e-10,
+          "maximum_constraint_error_m": 1.216541671363165e-19,
+          "maximum_strain_frobenius": 5.310332701221043e-05,
+          "minimum_deformed_relative_jacobian": 0.9999605274307909,
+          "maximum_displacement_m": 9.81501240933431e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      },
+      {
+        "step": 2,
+        "values": {
+          "strain_energy_j": 2.927902586766905e-10,
+          "external_work_j": 5.855805173533706e-10,
+          "force_scale_n": 5.868676588814726e-05,
+          "free_residual_l2_n": 5.592107285645631e-18,
+          "reaction_force_error_n": 1.2559751000698947e-16,
+          "energy_work_error_j": 1.0443155233481974e-23,
+          "energy_work_scale_j": 5.85580517353381e-10,
+          "maximum_constraint_error_m": 2.504673381393269e-19,
+          "maximum_strain_frobenius": 5.3103327012147067e-05,
+          "minimum_deformed_relative_jacobian": 0.9999605274307909,
+          "maximum_displacement_m": 9.815012409334047e-08
+        },
+        "checks": {
+          "free_force_residual": true,
+          "reaction_force": true,
+          "energy_work": true,
+          "constraints": true,
+          "small_strain": true,
+          "positive_deformed_elements": true
+        },
+        "passed": true
+      }
+    ],
+    "pseudo_step_difference_l2_m": 2.7444241522650572e-18,
+    "pseudo_step_limit_l2_m": 1.6361895235728988e-11,
+    "protocol_file_sha256": "d4d797a48aea4c756cc89c9f216fd655a5c2205fb92f7d5a032f83084e1b0839"
+  },
+  "tolerances_unchanged": true,
+  "assumptions": "Arbitrary E=100000 Pa, nu=0.3, 1 Pa internal pressure on LV-interface label 46; all other surfaces clamped. Static pseudo-steps, not physiological heart contraction.",
+  "http_router_library_observed": true,
+  "network_listener_observed": false,
+  "gpu_execution_observed": false,
+  "clinical_validation": false,
+  "public_binary_release": false
+}
