@@ -3,9 +3,11 @@
 This package combines the Rust exam API/workbench, imaging and simulation tools, native 0D/1D
 solvers and the pinned mixed-LV inputs. It needs Linux x86-64, compatible
 system C/C++ libraries and `prlimit` (util-linux). It was assembled on glibc
-2.44; compatibility with older systems is unverified. The installed commands
-need no Rust compiler or Python interpreter. Python is used only to assemble
-and audit the development artifact.
+2.44; compatibility with older systems is unverified. The core installed commands need no Rust compiler or Python interpreter.
+Optional pretrained reconstruction uses separately installed Python environments
+and pinned model weights; the package supplies only the adapters, requirements
+and configuration examples. Python also assembles and audits the development
+artifact.
 
 From the extracted directory, choose output paths that do not exist:
 
@@ -21,7 +23,7 @@ compares a resistance change and exports cycle, balance and endpoint plots.
 Units and physiological parameters remain unverified. Browser appearance and
 broader platform compatibility remain open.
 
-## Start the exam workbench
+## Start the backend API
 
 The refreshed package includes `hemo-api` and its embedded workbench, cine
 selection and supplied-interface controls. Use private storage outside the
@@ -31,17 +33,21 @@ extracted package and configure an operator-provided bearer token and owner UUID
 export HEMO_API_TOKEN=YOUR_PRIVATE_TOKEN_OF_AT_LEAST_32_CHARACTERS
 export HEMO_OWNER_ID=YOUR_OWNER_UUID
 export HEMO_DATA_DIRECTORY=/private/heart-service
-./heart workbench
+./heart api
 ```
 
-Open `http://127.0.0.1:3000/workbench` with the default bind address and enter that
-token. `HEMO_BIND_ADDRESS` can select another address. The launcher requires the
+The API binds to `http://127.0.0.1:3000` by default. Configure the separate
+visualizer to use that API and token. `HEMO_BIND_ADDRESS` can select another
+address. `./heart workbench` remains a legacy alias for the same host and its
+research demonstration UI. The launcher requires the
 three explicit configuration values; credentials and storage are not bundled.
 For native static-solid jobs, set `HEMO_EXAM_NATIVE_CONFIG` to your external
 runtime JSON and point its `runner` to this package's `bin/hemo-sim`. See
 [the exam API](exam-api.md), [workbench](workbench.md) and
-[native host setup](exam-solid-api.md). Segmentation, matching meshing and model
-assumptions remain explicit inputs. No patient images or models are bundled.
+[native host setup](exam-solid-api.md). The [reconstruction workflow](exam-reconstruction-api.md) can supply automatic
+labels; [meshing jobs](exam-meshing-api.md) can generate matching volumes.
+Materials, supports and loads remain explicit reviewed inputs. No patient images,
+model weights or third-party inference installations are bundled.
 
 `./heart hemo-api --help`, `--version` and `--print-openapi` work without
 credentials, storage or a listener. The printed contract must match the packaged
@@ -51,7 +57,23 @@ launcher and command-line checks; they remain unverified in this restricted host
 
 Source builds also support `HEMO_EXAM_MESH_CONFIG` for the independent
 [owned meshing API](exam-meshing-api.md), with `runner` and `mesher` paths in its
-host JSON. The v23 archive includes this integration; v22 predates it.
+host JSON. The v23 archive includes this meshing integration; v22 predates it.
+Current source additionally supports these separately installed workers:
+
+| Host variable | Profile and packaged adapter |
+| --- | --- |
+| `HEMO_EXAM_RECONSTRUCTION_CONFIG` | CT; `integrations/totalsegmentator/` |
+| `HEMO_EXAM_MR_RECONSTRUCTION_CONFIG` | Short-axis cine MR; `integrations/nnunet_acdc/` |
+| `HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG` | Seven-region 3D MR; `integrations/linflonet/` |
+
+The adapter requirements and available runtime examples are packaged from the
+verified source. Install the vendor environments and exact weights separately
+under their terms, and set paths to this extracted package. These optional
+environments are distinct from the Rust API. Their CPU/GPU device setting must
+match the operator's verified installation. The existing v23 archive predates
+automatic reconstruction; assembly and acceptance of the updated archive are
+still pending. The [corrected CT static API control](automatic-ct-simulation-api.md)
+provides a concrete explicit setup and records the current source evidence.
 
 For anatomy meshing, use `./heart hemo-sim mesh-anatomy --help` and install
 TetGen separately; see [the meshing command](anatomy-meshing.md). The resulting

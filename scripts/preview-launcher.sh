@@ -8,6 +8,7 @@ HEART local research preview
   ./heart dicom-demo NEW_VIEWER.html
   ./heart circulation-demo NEW_DIRECTORY
   ./heart contract-lv NEW_DIRECTORY [experiment options]
+  ./heart api [--help]
   ./heart workbench [--help]
   ./heart hemo-api [--help | --version | --print-openapi]
   ./heart hemo-sim [arguments]
@@ -19,9 +20,13 @@ It requires a separately installed pinned native backend, configured with:
   HEART_MPI_PREFIX=/path/to/openmpi
   HEART_VTK_PREFIX=/path/to/vtk
 See README.txt for platform, accuracy and redistribution limits.
-workbench requires HEMO_API_TOKEN, HEMO_OWNER_ID and HEMO_DATA_DIRECTORY.
-Open http://127.0.0.1:3000/workbench with the default bind address.
+api requires HEMO_API_TOKEN, HEMO_OWNER_ID and HEMO_DATA_DIRECTORY.
+workbench is a legacy alias for the same host; visualization is a separate project.
 HEMO_EXAM_NATIVE_CONFIG optionally enables the separately installed 3D solver.
+HEMO_EXAM_MESH_CONFIG configures the separately installed TetGen mesher.
+HEMO_EXAM_RECONSTRUCTION_CONFIG configures the optional CT worker.
+HEMO_EXAM_MR_RECONSTRUCTION_CONFIG configures the optional cine MR worker.
+HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG configures the optional whole-heart MR worker.
 EOF
 }
 command=${1:---help}
@@ -29,7 +34,7 @@ if [ "$#" -gt 0 ]; then shift; fi
 case "$command" in
     --help|-h|help) usage ;;
     hemo-sim|hemo-viewer|hemo-api) exec "$root/bin/$command" "$@" ;;
-    workbench)
+    api|workbench)
         if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
             exec "$root/bin/hemo-api" --help
         fi

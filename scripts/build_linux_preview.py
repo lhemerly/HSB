@@ -135,8 +135,22 @@ def main():
                  'svmultiphysics-source-build.md', 'gpu-execution.md', 'linux-preview.md',
                  'api.md', 'workbench.md', 'exam-api.md', 'exam-anatomy-api.md', 'exam-solid-api.md',
                  'dicom-cine.md', 'label-interface-pressure.md', 'anatomy-solid.md', 'native-solid.md',
-                 'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'anatomy-meshing.md', 'exam-meshing-api.md', 'openapi.json']:
+                 'sunnybrook-human-anatomy.md', 'exam-to-simulation-api.md', 'anatomy-meshing.md', 'exam-meshing-api.md',
+                 'exam-reconstruction-api.md', 'automatic-ct-simulation-api.md', 'openapi.json']:
         copy(ROOT / 'docs' / name, output / 'docs' / name)
+    for name in ['exam-reconstruction-api.json', 'exam-mr-reconstruction-api.json',
+                 'exam-whole-mr-reconstruction-api.json', 'image-grid-anatomy-meshing.json',
+                 'automatic-ct-native-api.json']:
+        copy(ROOT / 'docs/evidence' / name, output / 'docs/evidence' / name)
+    worker_files = {}
+    for profile in ['totalsegmentator', 'nnunet_acdc', 'linflonet']:
+        for path in sorted((source_root / 'integrations' / profile).iterdir()):
+            if path.is_file() and path.suffix in ('.py', '.txt', '.json', '.md'):
+                relative = path.relative_to(source_root)
+                copy(path, output / relative)
+                worker_files[str(relative)] = sha(output / relative)
+    copy(source_root / 'examples/native-solid/ct-myocardium-unit-load-setup.json',
+         output / 'examples/native-solid/ct-myocardium-unit-load-setup.json')
     source = source_root / 'examples/svmultiphysics-active-lv'
     shutil.copytree(source, output / 'examples/svmultiphysics-active-lv')
     for name in ['svZeroDSolver-BSD-3-Clause.txt', 'LICENSE-svOneDSolver.txt',
@@ -154,6 +168,8 @@ def main():
               'source_verification_sha256': sha(args.source_verification) if source_record is not None else None,
               'source_files_verified_in_receipt': len(source_record['files']) if source_record is not None else 0,
               'source_files_rechecked_after_build': source_record is not None,
+              'optional_reconstruction_adapters_sha256': worker_files,
+              'reconstruction_runtime_scope': 'Adapters/configuration examples only; install Python environments, vendor packages and pinned weights separately.',
               'host': {'system': platform.system(), 'machine': platform.machine(),
                        'libc': platform.libc_ver()},
               'rustc': subprocess.check_output(['rustc', '--version'], text=True).strip(),

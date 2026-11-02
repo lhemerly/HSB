@@ -91,16 +91,25 @@ def check_workbench_arguments(package, output, environment):
     shutil.copyfile(package / 'heart', stub / 'heart')
     (stub / 'heart').chmod(0o755)
     executable = stub / 'bin/hemo-api'
-    executable.write_text('#!/bin/sh\nprintf \'%s\\0\' "$HEMO_DATA_DIRECTORY" "$HEMO_OWNER_ID" "$HEMO_BIND_ADDRESS" "$HEMO_EXAM_NATIVE_CONFIG" "$@"\n')
+    variables = ['HEMO_DATA_DIRECTORY', 'HEMO_OWNER_ID', 'HEMO_BIND_ADDRESS',
+                 'HEMO_EXAM_NATIVE_CONFIG', 'HEMO_EXAM_MESH_CONFIG',
+                 'HEMO_EXAM_RECONSTRUCTION_CONFIG', 'HEMO_EXAM_MR_RECONSTRUCTION_CONFIG',
+                 'HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG']
+    executable.write_text('#!/bin/sh\nprintf \'%s\\0\' ' +
+                          ' '.join('"$' + name + '"' for name in variables) + ' "$@"\n')
     executable.chmod(0o755)
     values = [str(output / 'private exam storage'), '00000000-0000-4000-8000-000000000001',
-              '127.0.0.1:3187', str(output / 'external native config.json')]
+              '127.0.0.1:3187', str(output / 'external native config.json'),
+              str(output / 'external mesher config.json'), str(output / 'CT model config.json'),
+              str(output / 'cine MR model config.json'), str(output / 'whole MR model config.json')]
     env = dict(environment, HEMO_API_TOKEN='test-only-credential-aaaaaaaaaaaaaaaa',
-               **dict(zip(['HEMO_DATA_DIRECTORY','HEMO_OWNER_ID','HEMO_BIND_ADDRESS','HEMO_EXAM_NATIVE_CONFIG'], values)))
-    result = subprocess.run([str(stub / 'heart'), 'workbench'], env=env, capture_output=True, timeout=10, check=True)
-    actual = result.stdout.decode().split('\0'); assert actual.pop() == ''
-    assert actual == values
-    return {'passed': True, 'scope': 'Exact workbench host environment/argv forwarding through a relocated launcher; stub only, no listener/browser acceptance.'}
+               **dict(zip(variables, values)))
+    for command in ['api', 'workbench']:
+        result = subprocess.run([str(stub / 'heart'), command], env=env, capture_output=True, timeout=10, check=True)
+        actual = result.stdout.decode().split('\0'); assert actual.pop() == ''
+        assert actual == values
+    return {'passed': True, 'commands': ['api', 'workbench'], 'variables': variables,
+            'scope': 'Exact API host environment/argv forwarding through relocated API and legacy launcher aliases; stub only, no listener/browser acceptance.'}
 
 
 def main():
@@ -141,6 +150,13 @@ def main():
     manifest = json.loads((package / 'release-manifest.json').read_bytes())
     for name, identity in manifest['binaries_sha256'].items():
         assert sha(package / 'bin' / name) == identity
+    workers = manifest.get('optional_reconstruction_adapters_sha256', {})
+    for profile in ['totalsegmentator', 'nnunet_acdc', 'linflonet']:
+        assert 'integrations/' + profile + '/predict_heart.py' in workers
+        assert 'integrations/' + profile + '/requirements.txt' in workers
+    for relative, identity in workers.items():
+        assert sha(package / relative) == identity
+    assert (package / 'examples/native-solid/ct-myocardium-unit-load-setup.json').is_file()
     environment = {'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'}
     if 'HOME' in os.environ:
         environment['HOME'] = os.environ['HOME']
@@ -161,16 +177,24 @@ def main():
     run([heart, '--help'], 'launcher-help')
     run([heart, 'hemo-sim', 'mesh-anatomy', '--help'], 'meshing-help')
     run([heart, 'workbench', '--help'], 'workbench-help')
+    run([heart, 'api', '--help'], 'api-help')
     run([heart, 'hemo-api', '--version'], 'api-version')
     run([heart, 'hemo-api', '--print-openapi'], 'api-openapi')
     contract = json.loads((output / 'api-openapi.log').read_text())
     assert contract == json.loads((package / 'docs/openapi.json').read_text())
     assert '/workbench' in contract['paths'] and '/v1/exams' in contract['paths']
     assert '/v1/exams/{id}/meshes' in contract['paths']
-    assert 'HEMO_EXAM_MESH_CONFIG' in (output / 'workbench-help.log').read_text()
+    assert '/v1/exams/{id}/reconstructions' in contract['paths']
+    assert contract['components']['schemas']['ExamReconstructionProfile']['enum'] == [
+        'ct_whole_heart', 'mr_cine_ventricles', 'mr_3d_whole_heart']
+    for variable in ['HEMO_EXAM_MESH_CONFIG', 'HEMO_EXAM_RECONSTRUCTION_CONFIG',
+                     'HEMO_EXAM_MR_RECONSTRUCTION_CONFIG', 'HEMO_EXAM_MR_WHOLE_RECONSTRUCTION_CONFIG']:
+        assert variable in (output / 'api-help.log').read_text()
     assert any('solid-models' in path for path in contract['paths'])
     run([heart, 'workbench'], 'workbench-missing-config', success=False)
+    run([heart, 'api'], 'api-missing-config', success=False)
     run([heart, 'workbench', '--unknown'], 'workbench-unknown-argument', success=False)
+    run([heart, 'api', '--unknown'], 'api-unknown-argument', success=False)
     run([heart, 'hemo-api', '--unknown'], 'api-unknown-argument', success=False)
     assert not (output / 'data').exists()
     run([heart, 'contract-lv', '--help'], 'contraction-help')
@@ -205,6 +229,7 @@ def main():
               'one_d_plotted_values_checked': values, 'synthetic_image_sha256': image_hash,
               'modified_package_checksum_rejected': True, 'external_3d_arguments': arguments,
               'workbench_arguments': workbench_arguments, 'packaged_api_contract_matches': True,
+              'optional_reconstruction_adapter_files_verified': len(workers),
               'server_network_acceptance_verified': False, 'browser_rendering_verified': False,
               'scope': 'Archive extraction to a path with spaces, all package digests, packaged API metadata/contract and launcher forwarding, native six-stage circulation execution, independent cycle/balance and 1D plot arithmetic, imaging file generation and overwrite refusal. No server/network/browser appearance, external 3D package execution, portability, redistribution or medical acceptance.'}
     (output / 'verification.json').write_text(json.dumps(record, indent=2, sort_keys=True) + '\n')
