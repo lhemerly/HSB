@@ -55,9 +55,9 @@ segmentation, richer dynamics and GPU execution can extend the first working cas
 
 Build the API host and open `/workbench` for the [exam-to-simulation research client](docs/workbench.md): owned studies, scan/anatomy views, explicit model setup, native jobs and retained results. The actual client module passes a synthetic API/native workflow. The API also completes a public human MRI small-load control with independent force/energy checks and source/review snapshots. Browser rendering/network acceptance, independent anatomical review and physiological heart simulation remain open. Native execution uses the separately configured 3D backend.
 
-A [local Linux preview archive](docs/linux-preview.md) now packages the Rust tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. Extraction to a path with spaces, all 451 file checksums, synthetic image generation and the six-stage circulation workflow pass. The 3D backend remains a separately installed dependency; public binary publication, browser review and broader platform support remain pending.
+A [local Linux preview archive](docs/linux-preview.md) now packages the current Rust exam API/workbench, imaging and simulation tools, native 0D/1D solvers and mixed-LV inputs behind one launcher. The refreshed v21 archive passes extraction to a path with spaces, all 779 file checksums, packaged API metadata/OpenAPI agreement, synthetic image generation and the six-stage circulation workflow. Its packaged executable also completes the [public-human interface-pressure control](docs/evidence/linux-preview-api-human-control.json) with an external 3D installation and independent force/energy checks. The 3D backend remains a separately installed dependency; server/network acceptance, browser review, public binary publication and broader platform support remain pending.
 
-The current deliverable is a **local circulation research workbench**, alongside the imaging module. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. It needs no Python at runtime:
+The available research modules include the **exam-to-native API/workbench**, imaging tools and a **local circulation workbench**. One Rust command runs bundled synthetic four-chamber and vascular-network examples through native svZeroDSolver and svOneDSolver, compares a resistance change, and collects plots, chamber-cycle and volume-balance reports into one offline results page. The packaged commands need no Python at runtime:
 
 ```sh
 cargo build --release -p hemo-sim --locked
@@ -77,9 +77,13 @@ The Rust [active-LV contraction feature](docs/active-lv-benchmark.md) now runs a
 
 Delivery checklist:
 
-- [ ] Refresh and verify the [Linux research preview](docs/linux-preview.md)
+- [x] Refresh and verify the [Linux research preview](docs/linux-preview.md)
   with the current exam API/workbench, cine and supplied-interface features.
-  The earlier v18 archive predates these additions; current source builds include them.
+  The v21 archive passes 779 file checksums, relocated metadata/contract/launcher
+  checks and actual native 0D/1D execution. Packaged interface preparation and
+  the public-human 3D unit-load control also pass with an external backend.
+  Server/network and browser acceptance remain open. The earlier v18 archive
+  predates these additions.
 - [x] Preserve [supplied region interfaces](docs/label-interface-pressure.md)
   through anatomy reports, the workbench and native setup selection. The public
   human case runs a cavity-side 1 Pa unit-load control on 20,640 explicitly tagged
@@ -110,8 +114,8 @@ Delivery checklist:
 - [x] Connect the [exam-to-native research API](docs/exam-to-simulation-api.md): public human DICOM upload/phase selection, supplied expert-contour anatomy and exact mesh/setup, caller research-fixture attestation, native control and owned results/recovery. This requires externally prepared segmentation/mesh and explicit assumptions.
 - [ ] Deliver the accepted patient-heart journey: independent anatomical review, meaningful physiological model setup, browser-verified results and intended-use validation.
 - [x] Deliver the [private DICOM upload and preview API](docs/exam-api.md): owned exams, source hashes, series selection, bounded preview jobs, HTML/NRRD retrieval, cancellation and deletion. A public 560 × 560 × 200 MRI passes the actual router/store integration; browser appearance and anatomical validity remain unverified.
-- [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT and preclinical MRI contour-mask integrations pass; independent anatomical validity and successful image-derived heart mechanics remain open.
-- [x] Add [geometry-linked native case preparation](docs/anatomy-solid.md): exact anatomy/volume boundary checks, explicit material/support/load assumptions and per-component constraints. The full retained MRI mesh prepares, but its native solver attempts remain failed.
+- [x] Add [anatomy import and caller review](docs/exam-anatomy-api.md) to the exam API: aligned external labelmaps, source hashes, versioned mask/surface/3D-preview artifacts, cancellation, replacement and deletion. Public CT, preclinical MRI and matched human cine contour-mask integrations pass; independent anatomical validity and predictive image-derived heart mechanics remain open.
+- [x] Add [geometry-linked native case preparation](docs/anatomy-solid.md): exact anatomy/volume boundary checks, explicit material/support/load assumptions and per-component constraints. The matched human MRI small-load control completes; the earlier retained preclinical MRI solver attempts remain failed.
 - [x] Connect [native static-solid jobs](docs/exam-solid-api.md) to owned exams: immutable anatomy/review snapshots, bounded asynchronous model/run jobs, cancellation, failure diagnostics, result retrieval and restart recovery. Synthetic and public human small-load native controls pass independent discrete balance; physiological MRI mechanics and browser acceptance remain open.
 - [x] Implement the [same-origin workbench](docs/workbench.md), private study list, retained model/trial controls, isolated viewer integration and verified downloads. Actual client-module/API/native and DOM checks pass; direct browser/network verification remains pending.
 
@@ -146,7 +150,7 @@ Delivery checklist:
 - [x] Compare the native TTP cell equations and 500 ms trajectories with a separate CEPS reference, and expose the existing ionic integration step. The 0.01 ms default passes the scoped cell comparison; tissue propagation and structural convergence remain open.
 - [ ] Resolve the retained LV temporal failures and complete spatial/dynamic validation before accepting predictive heart mechanics.
 - [ ] Extend 3D acceptance to refinement/conservation checks, anatomical cases, full coupled cardiac cycles and a matched Heart comparison.
-- [ ] Simulate the admitted real MRI-derived mesh with justified boundary labels, tissue properties and loads; geometry admission alone is complete.
+- [ ] Establish justified anatomy, tissue properties and physiological loads for image-derived simulation. The human MRI unit-load control passes numerical checks with assumed supports/material; the earlier preclinical mesh remains a failed mechanics case.
 - [ ] Complete matched patient imaging/measurement workflows, coupled heart physics and validation for each medical use.
 
 | Module | Current delivery | What is still missing |
@@ -170,7 +174,7 @@ A [limited FDA nozzle inlet comparison](docs/fda-nozzle-inlet-piv.md) exercises 
 
 A [published laboratory pressure-and-flow dataset](docs/macsim-reference-assessment.md) is a candidate for a peripheral-vessel benchmark. Its download was blocked in this environment, and no comparison has been run; matching its measurement locations and boundary conditions is still required.
 
-The imaging and circulation modules are research previews. They do not yet form an end-to-end patient-data workflow and must not be used for diagnosis or treatment. Prefer mature solvers where they meet a module's needs; custom numerical components and integrations remain subject to comparison and validation.
+The imaging and circulation modules are research previews. The exam API connects a controlled public-human exam-to-native path using externally prepared anatomy/mesh and assumed loads/materials; a general, physiologically justified patient workflow remains unfinished. These modules must not be used for diagnosis or treatment. Prefer mature solvers where they meet a module's needs; custom numerical components and integrations remain subject to comparison and validation.
 
 ## First module: DICOM viewer
 

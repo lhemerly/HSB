@@ -129,21 +129,37 @@ python3 scripts/verify_linux_preview.py \
   /tmp/new-heart-linux-preview.tar.gz /tmp/new-preview-verification
 ```
 
-The earlier local `heart-linux-x86_64-preview-v18.tar.gz` is 13,700,037 bytes,
-SHA-256 `25555c8a1561aa6a35afad1fbf0366091b55ccdd04e8856e28d368cfe973c014`.
-The [verification record](evidence/linux-preview-verification.json) covers all
-451 packaged files, extraction to a path containing spaces, native six-stage
-circulation, 47 result artifacts, independent cycle/balance checks and all
-3,618 plotted 1D values. Synthetic image generation, overwrite refusal,
-changed-checksum rejection and 3D argument forwarding also pass. The argument
-test uses a stub and makes no 3D simulation claim. Browser appearance and
-cross-platform compatibility remain unverified.
+The current local `heart-linux-x86_64-preview-v21.tar.gz` is 18,931,180 bytes,
+SHA-256 `7014cbef993a33a472b29e2a7c2b2b43bf6829db902f217055bcefa783e19529`.
+Its application source is commit `57fecb1fa351b1af1357b8fefdb32e9f3dc45921`;
+the included source receipt checks 3,178 files against that Git tree and rechecks
+them before and after compilation. An unrelated local example change was
+preserved in the working checkout and excluded from the build snapshot.
 
-That earlier archive predates the exam API/workbench, cine and interface features.
-The updated builder and verifier cover the API-enabled successor; a fresh
-archive identity and scoped verification record are required before claiming
-that successor has passed. Package checks do not establish network/browser,
-patient prediction or medical acceptance.
+The [current verification record](evidence/linux-preview-api-verification.json)
+covers all 779 packaged files, extraction to a path containing spaces, packaged
+API metadata/OpenAPI agreement, launcher environment forwarding, native six-stage
+circulation, 47 result artifacts, independent cycle/balance checks and all 3,618
+plotted 1D values. Synthetic image generation, overwrite refusal and modified
+checksum rejection also pass. The server/network and browser paths are not
+accepted by those command-line checks; both remain unverified here.
+
+The launcher forwarding checks use stubs and make no native 3D execution claim.
+A [separate packaged-executable control](evidence/linux-preview-api-human-control.json)
+uses the installed external svMultiPhysics/PETSc backend on the public-human
+MRI-derived mesh: 33,349 vertices, 117,008 tetrahedra, a 1 Pa interface pressure
+and assumed material/support. It completes in 82 seconds and passes the unchanged
+independent force/energy protocol. Both native result files match the earlier
+source-run control byte for byte. This is a linear unit-load experiment, with
+no physiological or anatomical acceptance. Package checks do not establish
+portability, patient prediction or medical acceptance. The packaged README
+describes its pre-verification source stage; this source document and receipts
+record the completed archive checks.
+
+The older v18 archive is 13,700,037 bytes, SHA-256
+`25555c8a1561aa6a35afad1fbf0366091b55ccdd04e8856e28d368cfe973c014`.
+Its [historical record](evidence/linux-preview-verification.json) covers 451
+files and predates the exam API/workbench, cine and supplied-interface features.
 
 The [native dependency record](evidence/native-3d-package-dependency-review.json)
 binds the exact retained license files and build flags behind the decision to
