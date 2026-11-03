@@ -242,11 +242,14 @@ reconstruction control.
 
 Broader CT/MRI coverage, independent anatomical accuracy and intended-use
 medical validation remain open. Surface reconstruction does not establish a
-solver-ready tetrahedral mesh: the current CT myocardium exceeds the existing
-volume profile's 100,000-vertex limit, and TetGen's LV boundary subdivision fails
-the unchanged exact-facet correspondence rule. Neither failure is reclassified
-as success. The v23 Linux archive predates this API; its existing verified
-capabilities and receipts remain separate.
+solver-ready tetrahedral mesh. Earlier CT attempts hit the former 100,000-vertex
+cap and exact-facet correspondence restriction; those failures remain recorded.
+Current source removes the fixed count caps and verifies valid boundary
+subdivisions. The [conditioned CT meshing control](evidence/image-grid-anatomy-meshing.json)
+now passes on 763,223 tetrahedra, followed by separate native mechanics controls.
+Reliable meshes across datasets and regions remain open. The v23 archive
+predates reconstruction; the [v26 archive](linux-preview.md) includes the current
+reconstruction and mechanics profiles.
 
 ## Public MRI acceptance evidence
 

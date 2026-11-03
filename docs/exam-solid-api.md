@@ -52,7 +52,11 @@ patient fibers, electromechanics and physiological calibration remain open.
 
 The [periodic profile](native-active-cycle.md) additionally supplies repeating
 prescribed contraction and relaxation. Eight independently integrated finite-strain
-controls and the synthetic API/restart path pass; full MRI cycle acceptance is pending.
+controls, the synthetic API/restart path and the full 100-step MRI numerical/API
+control pass. The latter includes independent all-step audits and all 65 model/run
+artifact downloads after restart. A separate [external proposed-fiber control](native-fiber-proposals.md)
+passes four short ramp steps. These profiles are included in the v26 archive;
+the new fiber-audit development scripts are later source additions.
 Longer anatomy time budgets are trusted operator configuration, not request inputs.
 
 ## Trusted host setup

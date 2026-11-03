@@ -1,6 +1,8 @@
 # REST adapter and local server
 
-`hemo-api` connects the existing IO, intervention, twin, lifecycle and dataset interfaces. Those modules have no HTTP dependency. The server exposes the CPU 1D wave/RCR and explicitly configured closed 0D/1D solvers, plus a separate stateless synthetic 0D comparison route; live WebSocket streaming is implemented, and a generated OpenAPI 3.1 contract is served at `/v1/openapi.json`. The separate [MCP adapter](mcp.md) shares scientific types and construction through `hemo-service`. Trained 3D inference remains pending. Geometry export contains the actual surface with no fabricated pressure or shear fields. These are research components without established clinical predictive accuracy.
+`hemo-api` connects the existing IO, intervention, twin, lifecycle and dataset interfaces. Those modules have no HTTP dependency. The server exposes the CPU 1D wave/RCR and explicitly configured closed 0D/1D solvers, plus a separate stateless synthetic 0D comparison route; live WebSocket streaming is implemented, and a generated OpenAPI 3.1 contract is served at `/v1/openapi.json`. The separate [MCP adapter](mcp.md) shares scientific types and construction through `hemo-service`. Learned 3D hemodynamics remains unavailable (`neural3d` returns 501). Separately configured [CT/MRI reconstruction workers](exam-reconstruction-api.md) provide anatomical segmentation. Geometry export contains the actual surface with no fabricated pressure or shear fields. These are research components without established clinical predictive accuracy.
+
+For installation, feature configuration, service operation and deployment smoke checks, start with the [backend deployment guide](../README.md).
 
 ## Start locally
 
