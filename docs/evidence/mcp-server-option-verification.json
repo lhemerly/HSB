@@ -1,0 +1,82 @@
+{
+  "schema": "heart-mcp-server-option-verification-v1",
+  "scope": "Deployable local Rust MCP stdio option with CLI metadata/catalog and client configuration; existing 28-tool twin/circulation/research scope, no exam/REST parity or remote HTTP transport.",
+  "base_commit": "08573b6537cf0cf4d1bb92c10a9ddfb611ba733d",
+  "source_files_sha256": {
+    "crates/hemo-mcp/src/main.rs": "b039b33c1d58d3f01307ceb060e97a74a64996b280ff78e9fb1d57d2ba91f086",
+    "crates/hemo-mcp/tests/comparison_process.rs": "7e242516772432388c91696c0de81a3f1079d1d9dae621b50121aba1a1594e15",
+    "crates/hemo-mcp/tests/metadata.rs": "3fc5abc04c36ba169ae8f71de5430788b5b436fe2c6e38bef6abc2f2e91d739d",
+    "scripts/validate_mcp_workflow.py": "66a8091d28f23d41cd3dd145c7944019c7beb38f24b2e4a6aeb7cbc383d82aea",
+    "examples/mcp/client.json": "51c7c9da441a7c81d898182f26ff7e22548bc8e3b647dee956075659a84fd924"
+  },
+  "checks": {
+    "mcp_crate_tests_passed": 46,
+    "tests_log_sha256": "4ed77b878e58333e83e8111b8cf8bdfaac3c0aa7afdc1c19ef9d49704d86fbfb",
+    "clippy_MCP_all_targets_no_deps_passed": true,
+    "clippy_log_sha256": "bf7ecbc87137d0df1d0f48d16a49a2e9204c2f7776b1323f867a98914ec8d8c8",
+    "release_build_passed": true,
+    "build_log_sha256": "a1c344a00763913798b3188635809e9d8ce78b8f4b8f2636b7c7e72ae39a43a2",
+    "format_passed": true,
+    "format_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release_metadata_and_catalog_parity_passed": true,
+    "documentation_shell_and_link_checks_passed": true
+  },
+  "standalone_release_smoke": {
+    "schema": "heart-mcp-server-deployment-smoke-v1",
+    "passed": true,
+    "transport": "stdio",
+    "explicit_launch_args": [
+      "--stdio"
+    ],
+    "binary_sha256": "a0bc40abe4289c8c0efb9a56529923c59b39a19c7cd3cd5076b8a945b1ef508b",
+    "protocol_version": "2025-06-18",
+    "tool_count": 28,
+    "discovery_matches_catalog": true,
+    "client_example_used": true,
+    "private_storage_path_with_spaces": true,
+    "calls": [
+      {
+        "method": "initialize",
+        "response_id": 1,
+        "passed": true
+      },
+      {
+        "method": "tools/list",
+        "response_id": 2,
+        "passed": true
+      },
+      {
+        "method": "resources/list",
+        "response_id": 3,
+        "passed": true
+      },
+      {
+        "method": "resources/read",
+        "response_id": 4,
+        "passed": true
+      },
+      {
+        "method": "resources/read",
+        "response_id": 5,
+        "passed": true
+      },
+      {
+        "method": "ping",
+        "response_id": 6,
+        "passed": true
+      }
+    ],
+    "eof_shutdown_exit_code": 0,
+    "stderr_empty": true,
+    "network_listener_used": false,
+    "scope": "Actual standalone release process, initialization/discovery/resources/ping and EOF shutdown. Scientific workflow execution is covered separately by the MCP process tests; no exam or patient validation."
+  },
+  "limits": {
+    "dependency_inclusive_clippy": "Stopped at an existing collapsible_if warning in unchanged hemo-coupling/src/lib.rs:490. Focused --no-deps MCP Clippy passes; unrelated physics source was not modified.",
+    "official_Python_SDK_workflow_rerun": false,
+    "official_Python_SDK_workflow_note": "Runner stale six-tool assertion updated to accept the catalog; syntax checked. SDK is not installed in the current Python environment. Actual current transport/process behavior is covered by Rust tests and the standalone release smoke.",
+    "initial_smoke_controller": "Full result equality incorrectly included standard policy _meta fields. Corrected probe requires exact tool-array equality and separately checks policy metadata; no server or schema change."
+  },
+  "gpu_execution_verified": false,
+  "clinical_validation": false
+}

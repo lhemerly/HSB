@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "heart": {
+      "command": "/absolute/path/to/heart/target/release/hemo-mcp",
+      "args": ["--stdio"],
+      "env": {
+        "HEMO_OWNER_ID": "00000000-0000-4000-8000-000000000001",
+        "HEMO_DATA_DIRECTORY": "/absolute/private/path/to/heart-mcp"
+      }
+    }
+  }
+}

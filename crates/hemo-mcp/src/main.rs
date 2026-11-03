@@ -7,6 +7,14 @@ use hemo_mcp::{
 };
 use std::{path::PathBuf, sync::Arc, time::Duration};
 fn main() {
+    match handle_arguments() {
+        Ok(true) => return,
+        Ok(false) => {}
+        Err(_) => {
+            eprintln!("use hemo-mcp --help for supported arguments");
+            std::process::exit(2);
+        }
+    }
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -18,6 +26,34 @@ fn main() {
     if result.is_err() {
         eprintln!("hemo-mcp failed; check private configuration or transport/storage availability");
         std::process::exit(1);
+    }
+}
+/// Metadata must not read private configuration, open stores or start workers.
+fn handle_arguments() -> Result<bool, Box<dyn std::error::Error>> {
+    let arguments: Vec<_> = std::env::args_os().skip(1).collect();
+    match arguments.as_slice() {
+        [] => Ok(false),
+        [arg] if arg == "--stdio" => Ok(false),
+        [arg] if arg == "--help" || arg == "-h" => {
+            println!(
+                "hemo-mcp [--stdio | --help | --version | --print-catalog]\n\nStart without arguments or with --stdio for the local MCP server.\nThe MCP client launches this process and owns stdin/stdout.\nRequired environment:\n  HEMO_OWNER_ID        stable owner UUID\nOptional environment:\n  HEMO_DATA_DIRECTORY  private storage (defaults to data/mcp-service)\n  HEMO_COMPARISON_RECOVERY  set to 1 to enable managed repair comparisons\n  HEMO_STUDY_RECOVERY       set to 1 alongside comparison recovery for studies\n\nUse a storage root separate from hemo-api and other MCP processes.\nNo bearer token or network listener is used by the stdio transport.\nThe 28 tools cover twin/circulation and synthetic research workflows.\nDICOM/reconstruction/native exam jobs remain on the HTTP API.\nMCP protocol: 2025-06-18. Remote HTTP/SSE transport is not implemented.\nMetadata commands do not open storage or read private configuration.\nResearch use; no medical acceptance."
+            );
+            Ok(true)
+        }
+        [arg] if arg == "--version" => {
+            println!("hemo-mcp {}", env!("CARGO_PKG_VERSION"));
+            Ok(true)
+        }
+        [arg] if arg == "--print-catalog" => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &serde_json::json!({"tools":hemo_mcp::catalog::tools()})
+                )?
+            );
+            Ok(true)
+        }
+        _ => Err(std::io::Error::other("unsupported MCP host arguments").into()),
     }
 }
 async fn run() -> Result<(), Box<dyn std::error::Error>> {

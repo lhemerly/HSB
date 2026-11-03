@@ -2,8 +2,8 @@
 
 HEART is a Rust backend for uploading CT/MRI exams, reconstructing cardiac
 anatomy, accepting corrected labels, preparing meshes and running supported
-research simulations. It serves an HTTP API and downloadable masks, surfaces and
-simulation results. Visualization and interactive editing belong to a separate
+research simulations. It serves an HTTP API, an optional local MCP server, and downloadable masks,
+surfaces and simulation results. Visualization and interactive editing belong to a separate
 client project.
 
 This guide deploys the current backend from source. This is a **research release**;
@@ -26,13 +26,13 @@ Install these prerequisites using your host's package manager:
 ```bash
 git clone --branch main https://github.com/lhemerly/heart.git
 cd heart
-cargo build --release --locked -p hemo-api -p hemo-sim
+cargo build --release --locked -p hemo-api -p hemo-sim -p hemo-mcp
 ./target/release/hemo-api --version
 ./target/release/hemo-api --help
 ```
 
-`hemo-api` is the server. `hemo-sim` is the runner used by meshing and native
-mechanics jobs. Building them does not install model weights, TetGen or
+`hemo-api` is the HTTP server. `hemo-mcp` is the optional local MCP server.
+`hemo-sim` is the runner used by meshing and native mechanics jobs. Building them does not install model weights, TetGen or
 svMultiPhysics. The core Rust API does not need Python at runtime.
 The [local Linux preview](docs/linux-preview.md) is an alternative research
 artifact; its versioned contents and platform limitations are recorded separately.
@@ -226,10 +226,67 @@ clinical validation remain separate. Current native mechanics supports
 [passive inertia](docs/native-transient-solid.md), [prescribed fiber ramps](docs/native-active-solid.md)
 and [prescribed stress cycles](docs/native-active-cycle.md).
 
-## 6. Run as a service
+## 6. MCP server option
+
+An MCP client can launch the Rust `hemo-mcp` binary over
+[stdio](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio).
+Use this option for agent access to the existing twin, intervention, circulation
+simulation and synthetic research tools. The server currently exposes **28 tools**
+and negotiates MCP `2025-06-18`. DICOM upload, cardiac reconstruction, exam meshing
+and image-derived native simulation jobs remain on the HTTP API; this MCP option
+covers the tool catalog, rather than all OpenAPI operations.
+
+The build in step 1 includes the binary. Inspect it without opening storage:
+
+```bash
+./target/release/hemo-mcp --help
+./target/release/hemo-mcp --version
+./target/release/hemo-mcp --print-catalog > /tmp/heart-mcp-tools.json
+```
+
+Add an entry to a compatible client's MCP server configuration. A copyable
+[client configuration example](examples/mcp/client.json) is included:
+
+```json
+{
+  "mcpServers": {
+    "heart": {
+      "command": "/absolute/path/to/heart/target/release/hemo-mcp",
+      "args": ["--stdio"],
+      "env": {
+        "HEMO_OWNER_ID": "00000000-0000-4000-8000-000000000001",
+        "HEMO_DATA_DIRECTORY": "/absolute/private/path/to/heart-mcp"
+      }
+    }
+  }
+}
+```
+
+Replace both paths and choose a stable owner UUID. The client account must be
+able to execute the binary and create/write the private storage root. Keep that
+root separate from `hemo-api` and every other concurrently launched MCP process;
+the stores use exclusive leases. HTTP and MCP processes do not share live twins
+or exam state. Set `HEMO_COMPARISON_RECOVERY=1` in the client environment for managed
+comparisons; also set `HEMO_STUDY_RECOVERY=1` for managed studies.
+
+The client launches the process and owns stdin/stdout. A standalone systemd
+service with closed stdin is unsuitable for this transport: EOF ends the
+connection. There is no `/mcp` HTTP endpoint or remote HTTP/SSE transport in this
+version. The process-launch boundary provides access control, so no
+`HEMO_API_TOKEN` is required. Keep diagnostic output on stderr and JSON-RPC on
+stdout.
+
+To verify the connection, have the client initialize, discover tools, and read
+`hemo://capabilities` and `hemo://data-policy`. Compare discovery with the
+[checked-in tool catalog](docs/mcp-tools.json) or the CLI export above.
+Creating a twin requires `policy_ack: "individual-cases-v1"`; closure can retain
+a generalized scientific case under that disclosure. See the
+[MCP tool and retention contract](docs/mcp.md) before using patient-derived data.
+
+## 7. Run the HTTP backend as a service
 
 For a persistent systemd installation, create a dedicated `heart` service account,
-install the two binaries under `/opt/heart/bin`, and give that account a private
+install the binaries under `/opt/heart/bin`, and give that account a private
 `/var/lib/heart` storage directory. Place the environment in
 `/etc/heart/backend.env` with mode `0600`, owned by root. Set
 `HEMO_DATA_DIRECTORY=/var/lib/heart` there and use absolute runtime/config paths.
@@ -241,7 +298,7 @@ For a fresh installation on a Linux host with `useradd` and systemd:
 ```bash
 sudo useradd --system --user-group --home-dir /var/lib/heart --shell /usr/sbin/nologin heart
 sudo install -d -m 0755 /opt/heart/bin
-sudo install -m 0755 target/release/hemo-api target/release/hemo-sim /opt/heart/bin/
+sudo install -m 0755 target/release/hemo-api target/release/hemo-sim target/release/hemo-mcp /opt/heart/bin/
 sudo install -d -o heart -g heart -m 0700 /var/lib/heart
 sudo install -d -o root -g heart -m 0750 /etc/heart
 sudo install -m 0600 .env /etc/heart/backend.env

@@ -57,6 +57,7 @@ fn call(
 fn standalone_host_runs_and_retains_a_managed_comparison() {
     let root = tempfile::tempdir().unwrap();
     let child = Command::new(env!("CARGO_BIN_EXE_hemo-mcp"))
+        .arg("--stdio")
         .env("HEMO_DATA_DIRECTORY", root.path())
         .env("HEMO_OWNER_ID", "00000000-0000-4000-8000-000000000001")
         .env("HEMO_COMPARISON_RECOVERY", "1")

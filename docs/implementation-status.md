@@ -64,6 +64,7 @@ noncommercial terms. The separate 3D whole-heart MRI profile uses LinFlo-Net and
 adds atrial and proximal great-vessel labels; it has no independent anatomical
 accuracy estimate yet.
 
+- [x] Optional [local MCP server deployment](../README.md#6-mcp-server-option), with 28 twin/circulation/research tools, explicit stdio launch, offline tool-catalog export and a client configuration example. Exam/reconstruction MCP parity and remote HTTP transport remain open.
 - [x] Automatic CT five-region reconstruction API.
 - [x] Automatic short-axis cine MR ventricular reconstruction API.
 - [x] Full-grid labels, per-region surfaces, immutable correction lineage and restart recovery.

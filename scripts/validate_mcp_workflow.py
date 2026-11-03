@@ -58,7 +58,7 @@ def case_files(path, expected):
 
 async def sdk_run(binary, path):
     owner = str(uuid.uuid4())
-    params = StdioServerParameters(command=str(binary), args=[], env={"HEMO_OWNER_ID": owner,
+    params = StdioServerParameters(command=str(binary), args=["--stdio"], env={"HEMO_OWNER_ID": owner,
                                   "HEMO_DATA_DIRECTORY": str(path)})
     calls = []
     with (path / "stderr.log").open("w") as stderr:
@@ -69,8 +69,8 @@ async def sdk_run(binary, path):
                 assert "retains de-identified individual cases" in initialized.instructions
                 listing = await session.list_tools()
                 schemas = {tool.name: tool for tool in listing.tools}
-                assert set(schemas) == {"create_twin_from_mesh", "apply_intervention", "run_simulation",
-                                       "query_clinical_metrics", "export_visualization_payload", "destroy_twin"}
+                assert {"create_twin_from_mesh", "apply_intervention", "run_simulation",
+                        "query_clinical_metrics", "export_visualization_payload", "destroy_twin"}.issubset(schemas)
                 frozen = json.loads((Path(__file__).resolve().parents[1] / "docs/mcp-tools.json").read_text())
                 assert {t.name: t.inputSchema for t in listing.tools} == {t["name"]: t["inputSchema"] for t in frozen["tools"]}
                 assert {t.name: t.outputSchema for t in listing.tools} == {t["name"]: t["outputSchema"] for t in frozen["tools"]}
