@@ -225,6 +225,8 @@ fibers and timing remain explicit model inputs. A run marked
 clinical validation remain separate. Current native mechanics supports
 [passive inertia](docs/native-transient-solid.md), [prescribed fiber ramps](docs/native-active-solid.md)
 and [prescribed stress cycles](docs/native-active-cycle.md).
+For a static view of an actual source slice alongside returned 3D surfaces, use
+the optional [DICOM/heart preview renderer](docs/reconstruction-preview.md).
 
 ## 6. MCP server option
 

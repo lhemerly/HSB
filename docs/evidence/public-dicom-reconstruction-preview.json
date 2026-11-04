@@ -1,0 +1,217 @@
+{
+  "schema": "heart-public-dicom-reconstruction-preview-v1",
+  "status": "completed",
+  "observed_at_utc": "2026-11-04T00:42:48.197317+00:00",
+  "backend_source_commit": "7dd43b5748478e85b1c5fdbe5c8c30bb1a6856fd",
+  "dataset": {
+    "title": "CoA_MRIData",
+    "source": "https://kcl.figshare.com/articles/dataset/CoA_MRIData/16473654",
+    "doi": "10.18742/RDM01-55",
+    "case": "CoA_1_bSSFP.dcm",
+    "license": "CC BY-NC-SA 4.0",
+    "previously_cached_public_download": true,
+    "original_archive_member_sha256_verified": true,
+    "dicom_sha256": "5849c3d9e0b077c027c1d2356a54c020e2c2d03b77b42e19f3b0c37789841ebb"
+  },
+  "local_run": {
+    "fresh_model_prediction": true,
+    "profile": "mr_3d_whole_heart",
+    "runtime": {
+      "python_sha256": "6145fea0259d56765987ab1c5a3bd82de22bacade83d34f356261376c4a5430e",
+      "worker_sha256": "95ff9eef5caba15b4424dc8ddd2ed1d4bdbfc0437da896a9bc2e5ab2bc195551",
+      "model": "LinFlo-Net 0.6.0 combined4 MR",
+      "model_files_sha256": {
+        "best_model.pth": "445c4500feb84433c33cbdc84a473297eeb7f343a887233ef63c20643c52b63d",
+        "highres_template.vtp": "ea46da4c431949e0e4df28e9248d9a5a70b6d56d613e1353b7975be4475a7a47",
+        "linflonet-0.6.0-py3-none-any.whl": "52ab98e91f525f85454cbe7309dcb62a31b9738b7b3976a2cb4e2fc3ffc44dc3"
+      },
+      "device": "cpu",
+      "threads": 4,
+      "profile": "mr_3d_whole_heart"
+    },
+    "dimensions": [
+      560,
+      560,
+      200
+    ],
+    "prediction_status": "ready",
+    "parts": [
+      {
+        "label": 44,
+        "status": "ready",
+        "selected_voxels": 1092157
+      },
+      {
+        "label": 45,
+        "status": "ready",
+        "selected_voxels": 471439
+      },
+      {
+        "label": 46,
+        "status": "ready",
+        "selected_voxels": 569068
+      },
+      {
+        "label": 47,
+        "status": "ready",
+        "selected_voxels": 645277
+      },
+      {
+        "label": 48,
+        "status": "ready",
+        "selected_voxels": 464591
+      },
+      {
+        "label": 49,
+        "status": "ready",
+        "selected_voxels": 234530
+      },
+      {
+        "label": 50,
+        "status": "ready",
+        "selected_voxels": 483253
+      }
+    ],
+    "http_router_library_observed": true,
+    "network_listener_observed": false,
+    "network_listener_limit": "Current environment rejects loopback bind with EPERM; the actual Axum API router/store is run in process.",
+    "recovery_checks": "passed",
+    "API_control_elapsed_seconds": 1010.339954725,
+    "full_test_elapsed_seconds": 1090.34,
+    "original_prediction_unchanged_after_correction": true,
+    "caller_anatomy_review": "pending",
+    "restart_artifact_verification": {
+      "all_artifact_hashes_match": true,
+      "bytes": 334637428,
+      "clinical_validation": false,
+      "downloads": 55,
+      "foreign_label_downloads_return_404": true,
+      "restart_preserved_records": true,
+      "review": "pending",
+      "schema": "heart-public-whole-mr-reconstruction-downloads-v1"
+    },
+    "native_model_inference_rerun": true,
+    "test_passed": true
+  },
+  "render": {
+    "dimensions_xyz": [
+      560,
+      560,
+      200
+    ],
+    "slice_index_zero_based": 72,
+    "slice_count": 200,
+    "slice_selection": "maximum LV blood-pool area",
+    "window_percentiles": [
+      1,
+      99.5
+    ],
+    "window_values": [
+      0.0,
+      351.0
+    ],
+    "maximum_grid_coefficient_error_mm": 2.220446049250313e-16,
+    "maximum_origin_error_mm": 0.0,
+    "dicom_sha256": "5849c3d9e0b077c027c1d2356a54c020e2c2d03b77b42e19f3b0c37789841ebb",
+    "labels_sha256": "19e846cd484e635695739fa7d4e3d7a170bfa13ce317d61aee2e634b17db63d4",
+    "schema": "heart-public-dicom-reconstruction-render-v1",
+    "surfaces": [
+      {
+        "label": 44,
+        "name": "LV myocardium",
+        "source_sha256": "d58eabb7be6b22e8c042b6cc57d09b294926cf8d63c38df92ec0c31960f1b707",
+        "source_triangles": 1211048,
+        "render_triangles": 10447
+      },
+      {
+        "label": 45,
+        "name": "Left atrium",
+        "source_sha256": "d7f7f7c9da038f15d7aa8d211c96f6f59c1d6eddd3a05aefe6757f47fa2102cb",
+        "source_triangles": 428968,
+        "render_triangles": 3699
+      },
+      {
+        "label": 46,
+        "name": "Left ventricle",
+        "source_sha256": "999eeff51b33290fe17182d13c1eb1f8ffa38b99bca8108424ba893d744f6441",
+        "source_triangles": 525360,
+        "render_triangles": 4531
+      },
+      {
+        "label": 47,
+        "name": "Right atrium",
+        "source_sha256": "1072172578b5abb375aa8d7bd6c4c92bdafd2ba257b75abc5b5f2d33d3981ae4",
+        "source_triangles": 620628,
+        "render_triangles": 5353
+      },
+      {
+        "label": 48,
+        "name": "Right ventricle",
+        "source_sha256": "b5be6c63f2a5c37d41b1017509fd0415e6df92cece498ea234c636098397c398",
+        "source_triangles": 698044,
+        "render_triangles": 6021
+      },
+      {
+        "label": 49,
+        "name": "Ascending aorta",
+        "source_sha256": "cda7cd74806532dc230faaede6505793f4045ebd928b360d652c002b36426503",
+        "source_triangles": 230984,
+        "render_triangles": 1991
+      },
+      {
+        "label": 50,
+        "name": "Pulmonary artery",
+        "source_sha256": "a28be2d85a60add123d24f0f87391cf4ab367c659e29fbab27d87df4906b6e9e",
+        "source_triangles": 921264,
+        "render_triangles": 7947
+      }
+    ],
+    "render_units": "LPS millimetres",
+    "render_decimation": "Display-only quadric decimation; original backend surfaces unchanged.",
+    "clinical_validation": false,
+    "attribution": "Data: van Engelen et al., CoA_MRIData (2017), doi:10.18742/RDM01-55; paper doi:10.1186/s12968-017-0341-y. Images: CC BY-NC-SA 4.0.",
+    "model": "LinFlo-Net 0.6.0 / seven-region MRI",
+    "images": [
+      {
+        "file": "dicom-and-3d.png",
+        "sha256": "dad3b3cb2d5ee94115a642b3fd68348ea3bbd81935f9ddcdcaffc3db82bde712",
+        "bytes": 942517
+      },
+      {
+        "file": "flat-dicom.png",
+        "sha256": "2a5a498cca0bae186483f49ee830c6e6acee1fb433065d0fdbfd704d1555b3d2",
+        "bytes": 387576
+      },
+      {
+        "file": "heart-model.png",
+        "sha256": "8922293eb6ffa87af2e06ffb439d1ac7e13a21a10714014709eb0beebee344c5",
+        "bytes": 636400
+      },
+      {
+        "file": "slice-overlay.png",
+        "sha256": "dcd4e78bdbb8cde6195bc52d922bfe1559eb13860b53fddd979663449b51c556",
+        "bytes": 411688
+      }
+    ]
+  },
+  "all_rendered_surfaces_bound_to_API_artifact_hashes": true,
+  "renderer_sha256": "0404e8b0a9466711830aeda9c15a6bcf8cf76018f845715ec456e81e002fc5b2",
+  "requirements_sha256": "a95ed38979d8e8af652e4194d1f52ba014fc7098b7f022dc960e2bd346ac102c",
+  "images_and_patient_geometry_published_in_repository": false,
+  "image_license": "CC BY-NC-SA 4.0; attribution accompanies each image and ATTRIBUTION.txt",
+  "render_backend": "headless Matplotlib Agg, VTK mesh processing only, CPU",
+  "clinical_validation": false,
+  "anatomical_accuracy_estimate": "not_established",
+  "review": "pending",
+  "validation": {
+    "public_API_integration_tests_passed": 1,
+    "test_log_sha256": "a317e605662ce076ecbd6037d17688b1588c34f451b7c2d3bebae694f17ad8ec",
+    "private_control_receipt_sha256": "e64f081656018c91bab90e6ad7ed151b1f06801df0d2ac78dabae0a7c54a87ca",
+    "private_recovery_receipt_sha256": "971fdeabd512b5f9a6b4ff34cef3d0b9325677c3588f4c065158ae28d571e8b6",
+    "renderer_cli_help_passed": true,
+    "renderer_syntax_checked": true,
+    "documentation_links_and_shell_syntax_passed": true,
+    "fresh_images_visually_inspected": true,
+    "initial_attempts": "Hardware offscreen VTK rendering lacked an X connection; final renderer uses CPU Matplotlib. The initial artifact-selector expected API ready instead of the report value ready_unvalidated; corrected selector was used without changing the backend or model."
+  }
+}
