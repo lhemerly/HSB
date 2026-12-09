@@ -4,6 +4,15 @@ HEART is a pure-Rust cardiovascular physics, cardiac geometry, and digital-twin 
 
 > **Research use only:** Outputs carry explicit `research_only: true` and `clinical_validation: false` provenance metadata. Patient predictive accuracy and clinical use are not validated.
 
+## Agent workflow: scan → model → virtual intervention
+
+| 1. Reconstruct from DICOM | 2. Refine the model in Blender | 3. Plan a virtual patch |
+| :---: | :---: | :---: |
+| ![Axial slices from the public CTACardio DICOM series](docs/media/dicom-input.gif) | ![Rotating Blender render of the reconstructed heart](docs/media/blender-heart.gif) | ![Three-step virtual patch schematic on a synthetic septum](docs/media/virtual-patch.gif) |
+| Heart builds a preview and reports missing or invalid geometry. | The agent iterates via Blender MCP and imports the corrected mesh for validation. | The agent can prepare a baseline and a modified mesh for a research comparison. |
+
+The scan and Blender render use the same public [3D Slicer CTACardio sample](https://slicer.readthedocs.io/en/latest/user_guide/modules/sampledata.html), converted to DICOM and shown under the [3D Slicer license](https://github.com/Slicer/Slicer/blob/main/License.txt). The virtual patch is a separate synthetic illustration. Native mechanics was verified on a synthetic ventricle. See the [research workflow](docs/dicom-blender-research.md) for the validation and replay steps.
+
 ## 1. Architecture
 
 - **Pure-Rust, MCP-only entrypoint (`hemo-mcp`):** Single local stdio JSON-RPC server for bounded DICOM ingestion, registered-label previews, and cardiac mechanics. Raw-image segmentation requires an explicitly configured offline worker and preinstalled model.
