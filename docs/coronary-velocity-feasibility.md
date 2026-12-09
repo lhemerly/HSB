@@ -64,13 +64,13 @@ and maximum pressure-difference error stays at 4.391% for every export.
 
 ## Verification and artifacts
 
-The [check record](evidence/coronary-velocity-feasibility-checks.json) pins
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-feasibility-checks.json) pins
 **350 sources**, with all preceding 348 unchanged. Four commands pass:
 syntax, 86 authored algebra/guard checks, the diagnostic fit, and an independent
 audit. Fitting takes 34.50 seconds including interpreter startup; the audit
 takes 42.02 seconds. No native, GPU or full-workspace rerun is claimed.
 
-The [audit](evidence/coronary-velocity-feasibility-audit.json) independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-feasibility-audit.json) independently
 reconstructs geometry contexts and weighted systems, performs reversed-row
 QR plus LAPACK `gelsd` solves, checks factor Gram matrices, verifies every frozen
 coefficient and recomputes all metrics and acceptance decisions. It replays all

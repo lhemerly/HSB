@@ -17,7 +17,7 @@ scaled by `0.01`; velocity and pressure outputs would use factors `0.01` and
 `0.1`, respectively. The existing Heart pipe probes instead use a numerical
 one-metre, one-kilogram, one-second mapping. They are not a CGS-scaled run.
 
-The [comparison tool](svmultiphysics-pipe-comparison.md) requires explicit
+The [comparison tool](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-pipe-comparison.md) requires explicit
 length, mass and time scales. The arguments `--length-m 0.01 --mass-kg 0.001 --time-s 1`
 describe this hypothesis only. A valid comparison also requires a
 Heart trace generated with those scales and matched physics, not just these

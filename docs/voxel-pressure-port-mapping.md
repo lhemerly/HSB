@@ -1,7 +1,7 @@
 # Exploratory voxel pressure-node mapping
 
 The opt-in mapper converts complete, classified fluid-to-solid source links into
-pressure-node candidates under the restrictive rule in the [plan](voxel-pressure-port-mapping-plan.md).
+pressure-node candidates under the restrictive rule in the [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-pressure-port-mapping-plan.md).
 It admits only same-port incident links with one axis-adjacent original fluid
 center, preserves the original fluid mask, and blocks classified or uncertain
 fluid-to-fluid intersections in both directions. It reports every rejection and
@@ -33,14 +33,14 @@ anatomical accuracy or clinical validity.
 An earlier 1 m cube comparison **failed** the unchanged 1e-11 kg absolute
 transfer-difference gate: the second-step port-2 difference was 5.43e-10 kg.
 The later scaled case is separate and does not repair or explain that failure.
-The earlier observed values are [recorded](evidence/voxel-pressure-mapping-failed-preflight.json),
+The earlier observed values are [recorded](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-pressure-mapping-failed-preflight.json),
 but standalone original logs and an exact original test-source snapshot were
 not retained. The ignored 1 m hardware test remains a known failing test.
 
-The [run manifest](evidence/voxel-pressure-map-run.json),
-[independent audit](evidence/voxel-pressure-map-audit.json),
-[complete source candidate report](evidence/voxel-pressure-map-source-report.json)
-and [synthetic reports](evidence/voxel-pressure-map-synthetic-reports.json)
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-pressure-map-run.json),
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-pressure-map-audit.json),
+[complete source candidate report](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-pressure-map-source-report.json)
+and [synthetic reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-pressure-map-synthetic-reports.json)
 retain the observed results and hashes. Archived raw inputs and output arrays
 remain in ignored local data directories. Exact triangle geometry for every
 source link, adequate anatomical port sampling, flow accuracy, and coupled

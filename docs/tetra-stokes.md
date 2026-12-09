@@ -34,7 +34,7 @@ absolute gauge; no offset is removed after the run. An independent Python
 assembly and dense solve matched all saved unknowns within `2.25e-14` absolute.
 That checks the implementation against the same discrete formulation; it does
 not establish the accuracy or stability of the formulation. The
-[fixed plan](tetra-stokes-plan.md), [audit](../../validation/tetra-stokes-manufactured-v2/audit.json),
+[fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-stokes-plan.md), [audit](../../validation/tetra-stokes-manufactured-v2/audit.json),
 [run record](../../validation/tetra-stokes-manufactured-v2/run.json), and
 [verification](../../validation/tetra-stokes-manufactured-verification-v2/verification.json)
 preserve the gates, source snapshots, bounded processes and failed scientific

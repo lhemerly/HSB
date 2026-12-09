@@ -28,7 +28,7 @@ grad-div block and matched all unknowns within `3.04e-13`; the second-step
 comparison agreed within `1.19e-13`. Eight- and twelve-point volume quadratures
 agreed within `3.53e-13` in the reported metrics. Weak nodal divergence passed
 its fixed limit, but that is not pointwise or cellwise incompressibility.
-The [plan](tetra-oseen-grad-div-plan.md),
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-oseen-grad-div-plan.md),
 [audit](../../validation/tetra-oseen-grad-div-v2/audit.json),
 [run record](../../validation/tetra-oseen-grad-div-v2/run.json) and
 [verification](../../validation/tetra-oseen-grad-div-verification-v2/verification.json)

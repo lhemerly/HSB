@@ -1,6 +1,6 @@
 # Vulkan reservoir coupling: reversed-flow refinement
 
-The [predeclared follow-up](pressure-reservoir-vulkan-refinement-plan.md) replays
+The [predeclared follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-vulkan-refinement-plan.md) replays
 the exact saved 12³ and 24³ reversed-flow CPU initial states against two
 asymmetric compliant reservoirs. The same staggered channel/reservoir transaction,
 collision correction and `1e-8` accumulated source budget run on CPU and
@@ -50,13 +50,13 @@ kills it if the available sampled VRAM drops below 1 GiB. The full campaign
 took 93.82 s including its release build. These measurements do not establish
 performance on other hardware or geometries.
 
-The [independent audit](evidence/pressure-reservoir-vulkan-refinement-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan-refinement-audit.json)
 reconstructs pressure, volumes, signed transfers, collision-adjusted mass and
 saved fields; recomputes parity and all refinement/sensitivity outcomes; and
 checks the reference via a separate matrix eigensystem. Maximum normalized
 reference disagreement was `6.64e-13` for pressure and `9.50e-13` for flow.
-The [campaign summary](evidence/pressure-reservoir-vulkan-refinement.json) and
-[build record](evidence/pressure-reservoir-vulkan-refinement-build.json) retain
+The [campaign summary](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan-refinement.json) and
+[build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan-refinement-build.json) retain
 source and binary hashes and resource measurements. Scoped CPU and hardware
 GPU tests, strict Clippy, default dependency checks and workspace checks passed
 on the recorded Rust toolchains. Full trajectories, fields, source snapshots,

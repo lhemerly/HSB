@@ -27,13 +27,13 @@ energy-state absolute tolerance of about `1.33e-10 J`, before the relative
 term. Cumulative values begin at zero at the first requested time. Positivity
 is checked at sampled output times, not at every internal stage.
 
-The original [fixed campaign](circuit-energy-plan.md) **failed its long-run
+The original [fixed campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-energy-plan.md) **failed its long-run
 energy-balance gate in all nine cases**. The largest residual was 0.002660 J
 over a recorded interval extending 398.4 s. Although its independent
 last-two-cycle component-work comparisons passed, long-duration relative
 error control depends on the accumulated work, which reached hundreds of
 joules. The failure and exact evidence are retained in the
-[original results](evidence/circuit-energy-failed.json); the API does not
+[original results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-failed.json); the API does not
 automatically reject a trajectory for failing a caller's balance criterion.
 
 `ClosedLoop::simulate_with_windowed_energy` carries volume and time across
@@ -43,13 +43,13 @@ across the entire call. Output times also end a window, so changing the output
 schedule or window size can change the adaptive trajectory. A window is a
 numerical control, not an accuracy guarantee. With the fixed 0.2 s window,
 only one of nine cases passed all gates; its maximum residual was 8.43e-6 J.
-See the [window plan](circuit-energy-window-plan.md) and
-[failed results](evidence/circuit-energy-window-02-failed.json). A separate
-[audit](evidence/circuit-energy-failures-audit.json) rechecks the stored
+See the [window plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-energy-window-plan.md) and
+[failed results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-window-02-failed.json). A separate
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-failures-audit.json) rechecks the stored
 failures against their archived data and source hashes.
 
 After those failures, a separate predeclared
-[refinement plan](circuit-energy-window-refinement-plan.md) tested 0.05 s and
+[refinement plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-energy-window-refinement-plan.md) tested 0.05 s and
 0.025 s windows against the original thresholds. Both campaigns passed all nine
 cases at both integration settings. Their maximum absolute balance residuals
 over the recorded intervals were 1.30e-6 J and 1.20e-6 J, respectively; the
@@ -58,9 +58,9 @@ activation and dissipation history agreed with an independent fixed-step
 reference for the final two cycles. That reference starts from the saved state
 after 498 cycles and does not independently reproduce the long equilibration.
 Final-cycle component results also passed the predeclared window-sensitivity
-check. The [0.05 s results](evidence/circuit-energy-window-005.json),
-[0.025 s results](evidence/circuit-energy-window-0025.json), and independent
-[archive audit](evidence/circuit-energy-window-audit.json) preserve the
+check. The [0.05 s results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-window-005.json),
+[0.025 s results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-window-0025.json), and independent
+[archive audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-window-audit.json) preserve the
 individual outcomes, source snapshots, exact binary, resources and hashes.
 
 For the nominal synthetic circuit, the 0.025 s-window model gave approximately
@@ -71,6 +71,6 @@ circuit only; they do not establish the benefit or safety of a repair.
 
 The 0.05 s and 0.025 s campaigns took 31.71 s and 33.91 s respectively while
 run concurrently on the local CPU. Individual solver processes used at most
-30,524 KiB peak RSS and 1.74 s. The [build checks](evidence/circuit-energy-build-checks.json)
+30,524 KiB peak RSS and 1.74 s. The [build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-energy-build-checks.json)
 passed formatting, tests and Clippy on Rust 1.88 and 1.99, plus a workspace
 check. The 3D pressure-refinement failure remains unresolved.

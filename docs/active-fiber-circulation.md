@@ -25,11 +25,11 @@ and absolute fluid-plus-circuit volume changes were below `2e-20 m³` on the
 recorded steps. These are solver and arithmetic checks on one fixture, not
 accuracy bounds.
 
-The [saved trace](evidence/active-fsi-circulation-trace.json) is checked by an
-independent [solid and active-work reassembly](evidence/active-fsi-circulation-solid-audit.json)
-and a separate [pressure-law and recorded-volume audit](evidence/active-fsi-circulation-circuit-audit.json).
-Their guard tests reject altered [solid](evidence/active-fsi-circulation-solid-guards.txt)
-and [circulation](evidence/active-fsi-circulation-circuit-guards.txt) data.
+The [saved trace](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-circulation-trace.json) is checked by an
+independent [solid and active-work reassembly](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-circulation-solid-audit.json)
+and a separate [pressure-law and recorded-volume audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-circulation-circuit-audit.json).
+Their guard tests reject altered [solid](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-circulation-solid-guards.txt)
+and [circulation](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-circulation-circuit-guards.txt) data.
 The latter audit uses the recorded circuit totals and source waveforms; it
 does not independently integrate the 0D/1D trajectory or reassemble the fluid
 and interface. Neither test establishes spatial or temporal refinement,

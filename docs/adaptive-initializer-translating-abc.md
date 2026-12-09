@@ -7,7 +7,7 @@ usual-equilibrium control passed the declared checks. This is a new comparison
 for the initializer on a previously observed synthetic field, not an independent
 patient or anatomical validation case.
 
-The [predeclared plan](adaptive-initializer-translating-abc-plan.md) uses the
+The [predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/adaptive-initializer-translating-abc-plan.md) uses the
 frozen initial populations, exact translated analytical velocity and mean-free
 pressure, and legacy centered voxel collision on CPU and hardware Vulkan.
 Velocity error is normalized by the norm of the fluctuating field after removing
@@ -38,7 +38,7 @@ isolate. The 48³ adaptive run stopped at 1,088 of 4,608 allowed iterations;
 the two final checkpoint ratios were `9.50e-6` and `8.51e-6`. A satisfied
 stopping criterion does not by itself establish accurate pressure.
 
-The [independent audit](evidence/adaptive-initializer-translating-abc-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-initializer-translating-abc-audit.json)
 reconstructs every seed and final field from populations, checks the exact
 archived input hashes, recomputes both checkpoint ratios, the stop decisions and
 all planned gates, and compares a vectorized independent initializer step for
@@ -46,7 +46,7 @@ each seed. Maximum one-step population difference was `9.81e-14`; maximum
 CPU/Vulkan differences were `1.74e-5` of the fluctuating velocity norm and
 `2.77e-4` of the analytical pressure norm. The previous analytical-field
 identities and source hashes were checked before running. The
-[run record](evidence/adaptive-initializer-translating-abc-results.json) retains
+[run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-initializer-translating-abc-results.json) retains
 all failed gates, source/seed/output hashes, process limits and timings.
 
 On this machine, the 48³ adaptive initialization took 17.38 s and about

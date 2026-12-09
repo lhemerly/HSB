@@ -1,6 +1,6 @@
 # Experimental diagonal-neighbor pressure nodes
 
-The [fixed follow-up](oblique-diagonal-node-plan.md) extends the compact
+The [fixed follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-diagonal-node-plan.md) extends the compact
 pressure-domain API with an explicitly named experimental constructor. It
 allows a direct, unblocked, nonwrapping D3Q19 face-diagonal interior neighbor;
 the existing constructor remains axis-only. The pressure reconstruction uses
@@ -41,9 +41,9 @@ rejects diagonals and that the experimental path rejects blocked, wrapped,
 long and three-axis links, cancellation and invalid input.
 
 The twelve-run campaign took 28.79 s; the independent audit took 3.36 s and
-about 672 MiB peak RSS. The [run manifest](evidence/oblique-diagonal-node-run.json),
-[audit](evidence/oblique-diagonal-node-audit.json), and
-[per-step reports](evidence/oblique-diagonal-node-reports.json) retain the
+about 672 MiB peak RSS. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-diagonal-node-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-diagonal-node-audit.json), and
+[per-step reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-diagonal-node-reports.json) retain the
 results and hashes. Raw arrays, executable, source snapshots and logs remain
 local. The result remains exploratory on already observed grids; a corrected
 boundary formulation and independent geometry and refinement are still needed.

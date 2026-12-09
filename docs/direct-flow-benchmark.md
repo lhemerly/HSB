@@ -15,7 +15,7 @@ clinically validated solver.
 
 ## Synthetic analytical checks
 
-The [frozen plan](direct-flow-benchmark-plan.md) tests a transient, force-driven
+The [frozen plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-benchmark-plan.md) tests a transient, force-driven
 planar channel and a periodic shear wave at three grid resolutions, plus a
 nonuniform one-step comparison and fixed-grid time sensitivity. The channel uses
 periodic streamwise and spanwise directions; its imposed pressure gradient is a
@@ -31,8 +31,8 @@ are shown below; `N` is cells per axis.
 | Shear Vulkan | 9.988% | 2.511% | 0.629% |
 
 The fine-grid channel flow error was 0.0115% on CPU and 0.0069% on Vulkan.
-The [results](evidence/direct-flow-channel-shear-results.json) and
-[independent audit](evidence/direct-flow-channel-shear-audit.json) preserve the
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-channel-shear-results.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-channel-shear-audit.json) preserve the
 fixed gates, raw-array reconstruction and independent one-step comparison. The
 shear case does not validate nonlinear advection.
 
@@ -45,7 +45,7 @@ records the host timing and memory instrumentation.
 
 ## Failed nonlinear pressure refinement
 
-The separate [Beltrami plan](direct-flow-beltrami-plan.md) tests a periodic,
+The separate [Beltrami plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-beltrami-plan.md) tests a periodic,
 three-component nonlinear flow and its pressure variation. The fine-grid
 velocity and pressure errors individually meet their bounds, but the plan also
 requires pressure error to decrease at every refinement. It **fails** on both
@@ -58,9 +58,9 @@ backends because the N=16 pressure error is worse than N=8.
 | Velocity Vulkan | 7.381% | 1.818% | 0.452% |
 | Pressure Vulkan | 3.986% | 4.927% | 1.281% |
 
-The [results](evidence/direct-flow-beltrami-results.json) and
-[independent audit](evidence/direct-flow-beltrami-audit.json) retain the failure.
-The post-failure [pressure trace](direct-flow-pressure-diagnostic-plan.md) finds
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-beltrami-results.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-beltrami-audit.json) retain the failure.
+The post-failure [pressure trace](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-pressure-diagnostic-plan.md) finds
 oscillation consistent with the predicted lattice acoustic period. That is an
 exploratory correlation, not proof of cause or a correction; the gate remains
 failed. Pressure here is derived from the lattice equation of state and compared
@@ -68,14 +68,14 @@ after removal of its mean.
 
 ## Initialization follow-up
 
-A [controlled CPU experiment](direct-flow-initialization-experiment-plan.md)
+A [controlled CPU experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-initialization-experiment-plan.md)
 compared the original equilibrium initialization with proposed stress,
 continuity, and combined corrections on the original cases. The stress term
 reduced velocity error but pressure remained nonmonotone. The continuity-only
 variant produced monotone pressure errors on those already-observed grids,
 while increasing the coarse-grid pressure error; the combined variant remained
-nonmonotone. The [results](evidence/direct-flow-initialization-experiment.json)
-and [independent audit](evidence/direct-flow-initialization-audit.json) include
+nonmonotone. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-initialization-experiment.json)
+and [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-initialization-audit.json) include
 exact control replays, separately calculated derivatives and every sampled frame.
 These are exploratory results, not a replacement for the original failed gate.
 
@@ -117,7 +117,7 @@ incompressible reference. The corrected start fails the pressure timestep
 sensitivity trend on both CPU and Vulkan, despite lower fine-grid pressure
 error. This is a failed correction gate, not general 3D acceptance.
 
-The [follow-up plan](direct-flow-continuity-holdout-plan.md) fixed new grid
+The [follow-up plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-continuity-holdout-plan.md) fixed new grid
 sizes, amplitude, duration and checks before execution. Both the uncorrected
 control and continuity candidate passed on CPU and Vulkan. CPU gauge-free
 pressure errors at N=12,24,48 were 7.899%, 2.267%, 0.882% for the control
@@ -133,10 +133,10 @@ The plan's time-sensitivity gate applied to velocity; pressure differences were
 reported separately and were not gated. The corresponding CPU/Vulkan pressure
 difference at 4x steps was 7.58% relative to the CPU pressure norm, also reported
 rather than gated. This warrants further pressure and precision investigation.
-The [full results](evidence/direct-flow-continuity-holdout.json) and
-[independent audit](evidence/direct-flow-continuity-holdout-audit.json) retain
-all 20 runs and the declared gates. Existing [channel/shear](evidence/direct-flow-after-continuity-channel-replay.json)
-and [failed Beltrami](evidence/direct-flow-after-continuity-beltrami-replay.json)
+The [full results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-continuity-holdout.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-continuity-holdout-audit.json) retain
+all 20 runs and the declared gates. Existing [channel/shear](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-after-continuity-channel-replay.json)
+and [failed Beltrami](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-after-continuity-beltrami-replay.json)
 arrays replayed bit for bit with the new example executable.
 
 For the N=48 candidate, one CPU run took 4.89 s and one Vulkan run took 0.38 s
@@ -147,77 +147,77 @@ measurements for this synthetic case and do not establish a general speedup.
 
 ## Pressure precision investigation
 
-A [saved-state diagnostic](direct-flow-pressure-roundoff-plan.md) reconstructed
+A [saved-state diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-pressure-roundoff-plan.md) reconstructed
 pressure from the same f32 populations using both the original f32 summation
 and f64 summation. For the N=24 continuity case, the 2x-to-4x timestep pressure
 difference changed from 5.74% to 5.59% of the analytical pressure norm. Thus
 most of that discrepancy is already present in the evolved populations, rather
 than arising solely when the final density is summed. The
-[results](evidence/direct-flow-pressure-roundoff.json) cover 30 saved CPU/GPU
-runs and were [independently checked](evidence/direct-flow-pressure-roundoff-audit.json).
+[results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-roundoff.json) cover 30 saved CPU/GPU
+runs and were [independently checked](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-roundoff-audit.json).
 
-A separate [f64 CPU evolution](direct-flow-f64-evolution-plan.md) started from
+A separate [f64 CPU evolution](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-f64-evolution-plan.md) started from
 the exact same saved f32 populations and used the same f32-rounded relaxation
 coefficient. For that case its 2x-to-4x pressure difference was 0.62% using
 f32-rounded weights. This is evidence that evolution precision matters in these
 cases; it does not separate every initialization and discretization effect.
 Both f64 weight modes passed a full independent one-step comparison and a
-[separate final-state audit](evidence/direct-flow-f64-evolution-audit.json).
+[separate final-state audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-f64-evolution-audit.json).
 At 656 steps the relative mass drift was about 1.86e-5 with f32-rounded weights
 and 7.2e-14 with exact f64 rational weights. The f64 reference is a CPU
 discrete-lattice comparison, not an independent continuum or GPU solver.
 
-A [centered-population f32 CPU prototype](direct-flow-shifted-population-plan.md)
+A [centered-population f32 CPU prototype](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-shifted-population-plan.md)
 stores each population relative to its fixed lattice weight. On nine previously
 observed cases, all predeclared comparison gates passed: the largest pressure
 difference from the f64 rounded-weight reference was 0.0125% of the analytical
 pressure norm, below the fixed 1% target. Its rounded-weight mass drift remains
-present. The [results](evidence/direct-flow-shifted-precision.json) and
-[independent audit](evidence/direct-flow-shifted-precision-audit.json) preserve
+present. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-shifted-precision.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-shifted-precision-audit.json) preserve
 the numerical evidence. Source portability edits were followed by bit-for-bit
-replays of the [f64](evidence/direct-flow-f64-evolution-replay.json) and
-[centered f32](evidence/direct-flow-shifted-precision-replay.json) outputs.
+replays of the [f64](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-f64-evolution-replay.json) and
+[centered f32](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-shifted-precision-replay.json) outputs.
 This candidate is not the production solver; it still needs independent-case
 and general-boundary validation. The original nonlinear pressure gate
 remains failed.
 
 ## Centered Vulkan and adjusted-initialization follow-up
 
-The [centered Vulkan plan](direct-flow-centered-vulkan-plan.md) compared the
+The [centered Vulkan plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-centered-vulkan-plan.md) compared the
 centered CPU and hardware Vulkan implementations with the f64 CPU reference on
 15 saved periodic cases. All declared precision, parity and resource checks
 passed. The largest centered pressure difference from f64 was 0.0125% of the
 analytical pressure norm; the largest CPU/Vulkan pressure difference was 0.0152%.
-The [results](evidence/direct-flow-centered-vulkan.json) and
-[independent audit](evidence/direct-flow-centered-vulkan-audit.json) include
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-vulkan.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-vulkan-audit.json) include
 all 45 runs. The GPU was an AMD Radeon RX 6600 XT using Vulkan RADV. For one
 N=48 continuity case, CPU and GPU process wall times were 3.20 s and 0.24 s;
 the GPU timestamp was 0.071 s. These are individual synthetic-case measurements,
 not a general speedup or real-time claim. The experimental GPU runner also
-[rejected malformed and oversized inputs](evidence/direct-flow-centered-vulkan-guards.json)
+[rejected malformed and oversized inputs](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-vulkan-guards.json)
 without writing numerical results.
 
 The original equilibrium-initialized pressure errors remained nonmonotone on
 all three implementations, including f64. In a separate
-[follow-up](direct-flow-centered-continuity-original-plan.md), the continuity
+[follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-centered-continuity-original-plan.md), the continuity
 adjustment was applied to the initial populations. With those **altered initial
 states**, CPU pressure errors at N=8,16,32 were 8.011%, 3.209%, 0.753% and
 the specified refinement, fine-grid and velocity time-sensitivity checks passed
-on CPU, Vulkan and f64. The [results](evidence/direct-flow-centered-continuity.json)
-and [independent audit](evidence/direct-flow-centered-continuity-audit.json)
+on CPU, Vulkan and f64. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-continuity.json)
+and [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-continuity-audit.json)
 record all 15 runs and check the initial perturbation. The maximum prescribed
 initial velocity change was 1.33e-5 m/s. These were already-observed cases;
 the adjusted-state result does not change the original frozen failure or
 establish independent physical validation.
 
-The ordinary solver's original [channel/shear](evidence/direct-flow-centered-channel-replay.json)
-and [Beltrami](evidence/direct-flow-centered-beltrami-replay.json) outputs
+The ordinary solver's original [channel/shear](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-channel-replay.json)
+and [Beltrami](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-beltrami-replay.json) outputs
 again matched their frozen arrays bit for bit. Centered execution remains in
 separate research examples and has no general coupled-solver support.
 
 ## Centered forced channel
 
-The [forced-channel plan](direct-flow-centered-forced-channel-plan.md) extends
+The [forced-channel plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-centered-forced-channel-plan.md) extends
 the centered research examples with uniform Guo forcing and stationary halfway
 bounce-back walls. On the five saved channel configurations, centered CPU,
 hardware Vulkan and the f64 CPU reference all passed the declared precision,
@@ -226,28 +226,28 @@ velocity relative L2 errors were 0.1039% on CPU and 0.1040% on Vulkan; flow
 errors were 0.0056% and 0.0059%, respectively. The largest CPU/Vulkan velocity
 difference across the five cases was 0.000435% of the analytical velocity norm.
 
-The independent [audit](evidence/direct-flow-centered-forced-channel-audit.json)
+The independent [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-forced-channel-audit.json)
 checks the saved populations, analytical errors and gates, and verifies that
 both the wall reflection and force contribute in the nonuniform one-step case.
-The [results](evidence/direct-flow-centered-forced-channel.json) include 15
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-forced-channel.json) include 15
 runs and the measured resources. In one N=32 case, CPU and Vulkan process wall
 times were 2.62 s and 0.19 s; the GPU timestamp was 0.10 s. These are individual
 synthetic-case observations. The channel uses an imposed body force, not a
 resolved inlet or outlet pressure boundary.
 
-The [first preflight](evidence/direct-flow-centered-channel-first-preflight.json)
+The [first preflight](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-channel-first-preflight.json)
 found that adding the wall and force branches changed the existing periodic GPU
 output at the bit level, so the campaign stopped. Preserving the earlier periodic
-shader separately restored [bit-for-bit periodic replay](evidence/direct-flow-centered-channel-preflight.json)
+shader separately restored [bit-for-bit periodic replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-channel-preflight.json)
 before the channel runs. The current GPU runner also
-[rejects malformed inputs](evidence/direct-flow-centered-channel-guards.json).
+[rejects malformed inputs](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-channel-guards.json).
 The centered method remains a research implementation; curved anatomy, general
 pressure boundaries, moving walls, coupling and clinical validation remain
 unverified. The original Beltrami benchmark remains failed.
 
 ## Voxelized circular tube
 
-The [circular-tube plan](direct-flow-circular-tube-plan.md) extends the
+The [circular-tube plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-circular-tube-plan.md) extends the
 centered CPU, Vulkan and f64 research examples to a rigid circular cross-section
 represented by fluid and solid lattice cells. Halfway bounce-back reflects
 fluid-solid links; the streamwise direction is periodic and flow is driven by
@@ -262,16 +262,16 @@ cross-sectional area differed from the exact circle by 13.18%, 0.97%, and
 0.97% at those grids; flow integration used the actual voxel area without
 renormalization. CPU and f64 results were comparable.
 
-The [preflight](evidence/direct-flow-centered-tube-preflight.json) checks a
+The [preflight](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-tube-preflight.json) checks a
 nonuniform one-step reflection and forcing update against independent f64
 arithmetic, and replays the earlier planar and periodic outputs bit for bit.
-The [independent audit](evidence/direct-flow-centered-tube-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-tube-audit.json)
 reconstructs fluid-only mass and fields, checks fluid-solid links, and compares
 the analytical reference with a separate radial finite-volume calculation.
-The [full results](evidence/direct-flow-centered-tube.json) retain all nine
+The [full results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-tube.json) retain all nine
 runs and measured resources. For one N=48 case, CPU and Vulkan process wall
 times were 1.63 s and 0.24 s, with a 0.077 s GPU timestamp; these are single
-synthetic-case observations. The GPU input [guards](evidence/direct-flow-centered-tube-guards.json)
+synthetic-case observations. The GPU input [guards](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-centered-tube-guards.json)
 were also checked.
 
 This result validates the stated idealized circular-tube case only. General
@@ -299,14 +299,14 @@ A separately planned [pulsatile pressure-plane test](direct-flow-pulsatile-press
 also passes CPU/Vulkan refinement and flow-reversal checks on the aligned
 channel, with substantial coarse-grid error and no anatomical coupling claim.
 
-The [build record](evidence/direct-flow-build-checks.json) records 15 successful
+The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-build-checks.json) records 15 successful
 commands: formatting, CPU and GPU tests and Clippy on Rust 1.88 and 1.99,
 explicit GPU hardware tests on both, a workspace check, and release builds.
-The [CPU-only check](evidence/direct-flow-cpu-only-checks.json) verifies that
+The [CPU-only check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-cpu-only-checks.json) verifies that
 the default CPU build has no GPU runtime dependency and rejects an explicit
 Vulkan request. Independent replay checks show the current build reproduces
-the earlier [channel/shear](evidence/direct-flow-channel-replay.json) and
-[Beltrami](evidence/direct-flow-beltrami-replay.json) numerical arrays bit for
+the earlier [channel/shear](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-channel-replay.json) and
+[Beltrami](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-beltrami-replay.json) numerical arrays bit for
 bit, including the failed gate. The drivers now return a failing exit status
 when declared gates fail; the earlier result and exit behavior are preserved.
 

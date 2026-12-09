@@ -6,7 +6,7 @@ previously observed translating and zero-drift ABC cases. The candidate
 **failed the fixed comparison overall**: its fine-grid pressure remained worse
 than the matched equilibrium control on both CPU and hardware Vulkan.
 
-The [predeclared plan](pressure-reanchored-relaxed-initializer-plan.md) restores
+The [predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reanchored-relaxed-initializer-plan.md) restores
 moments of the stored original populations using exact rational D3Q19 weights,
 then rounds once to f32. It applies no fitted pressure scale or analytical
 pressure input. The result retains the portion of the relaxed population
@@ -35,7 +35,7 @@ threshold was fixed before the run and has not been changed. This outcome is
 not a claim of general initializer acceptance.
 
 All eight projected seeds passed the fixed positivity and moment checks. The
-[independent audit](evidence/pressure-reanchored-relaxed-audit.json) reproduced
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reanchored-relaxed-audit.json) reproduced
 all projected f32 bytes and checked f64 populations, initial moments, final
 fields, analytical errors and the frozen comparison outputs. Maximum f64
 projection discrepancy was `2.23e-16`; maximum local moment discrepancy was
@@ -45,7 +45,7 @@ not preserve every individual higher-order moment unchanged. Input tests reject
 truncated, oversized, nonfinite and nonpositive populations and verify source
 files remain unchanged. Reads are bounded by the declared grid size.
 
-The [run record](evidence/pressure-reanchored-relaxed-results.json) retains the
+The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reanchored-relaxed-results.json) retains the
 eight seed preparations, 16 CPU/Vulkan runs, prior-run bindings, gates,
 resource limits and hashes. After adding bounded input reads and finite-moment
 checks, all 80 saved numerical arrays reproduced the earlier attempt bit for

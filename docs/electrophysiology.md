@@ -1,17 +1,17 @@
 # Experimental electrical activation
 
-The [electrical mesh runner](electrical-cli.md) exposes the experimental BR77 tissue model for bounded serial VTU inputs and synthetic examples. It does not provide a validated human model or external-solver comparison.
+The [electrical mesh runner](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/electrical-cli.md) exposes the experimental BR77 tissue model for bounded serial VTU inputs and synthetic examples. It does not provide a validated human model or external-solver comparison.
 
 `hemo-electrophysiology` provides CPU reaction–diffusion models on the
 existing immutable tetrahedral mesh, including experimental
-[Beeler–Reuter mammalian tissue](beeler-reuter-tissue-plan.md). These are
+[Beeler–Reuter mammalian tissue](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/beeler-reuter-tissue-plan.md). These are
 **research models**, not validated patient-specific simulation or software for
 medical decisions. The reduced FitzHugh–Nagumo tissue model uses dimensionless
 voltage and recovery; Beeler–Reuter voltage uses millivolts, with cell kinetics
 in milliseconds and the tissue clock in seconds. The [initial tissue spatial
-study](beeler-reuter-spatial-plan.md) and a volume-preserving projection
+study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/beeler-reuter-spatial-plan.md) and a volume-preserving projection
 follow-up both failed their far-face point gates, while a separate finer study
-passed; an [independent CEPS comparison](ceps-br77-comparison.md) remains unrun.
+passed; an [independent CEPS comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/ceps-br77-comparison.md) remains unrun.
 
 ## Equations and inputs
 
@@ -84,7 +84,7 @@ or electrical checkpoint support.
 
 Run `cargo test -p hemo-electrophysiology --locked -- --nocapture`. The
 focused tests and their historical source hashes are recorded in the
-[verification receipt](evidence/electrophysiology-research.json). They include:
+[verification receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/electrophysiology-research.json). They include:
 
 - A hand-computed anisotropic single-tetrahedron diffusion update and
   mass-lumped conservation, plus invalid-input and cancellation checks.
@@ -115,7 +115,7 @@ focused tests and their historical source hashes are recorded in the
   step and continued through a second synthetic step. It rejected mismatched
   meshes, clocks and prior tension, exhausted work budgets and cancellation,
   with the original states unchanged. The
-  [coupling receipt](evidence/electrical-fsi-wrapper.json) binds these checks
+  [coupling receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/electrical-fsi-wrapper.json) binds these checks
   to their tested source and logs. This is not a full cardiac cycle or an
   independent physical validation.
 - Repeated synthetic pulses exercise threshold reset, refractory rejection,
@@ -128,9 +128,9 @@ The [FDA verification catalog](https://www.fda.gov/medical-devices/regulatory-sc
 describes manufactured test problems for cardiac electrophysiology models;
 the [Niederer et al. benchmark](https://pmc.ncbi.nlm.nih.gov/articles/PMC3263775/)
 provides an independently developed multi-solver comparison. A
-[3D FDA exact-solution test](fda-monodomain-3d-plan.md#observed-result)
+[3D FDA exact-solution test](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fda-monodomain-3d-plan.md#observed-result)
 passes its declared combined space/time refinement gates using a test-harness
-cell model. A [separated refinement study](fda-monodomain-refinement-plan.md#observed-results)
+cell model. A [separated refinement study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fda-monodomain-refinement-plan.md#observed-results)
 passed its predeclared voltage spatial-rate and temporal-difference checks; the
 fixed time step and limited meshes do not establish a limiting asymptotic
 order. The isolated historical Beeler–Reuter cell is not a clinically validated human

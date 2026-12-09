@@ -2,7 +2,7 @@
 
 The original [corrected-initializer coupling campaign](pressure-reservoir-initialization-followup.md)
 failed its pressure timestep-sensitivity trend. This separately planned
-[diagnostic](pressure-reservoir-precision-diagnostic-plan.md) investigates
+[diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-precision-diagnostic-plan.md) investigates
 whether f32 arithmetic explains that observation. It does not replace the
 frozen campaign or change its acceptance criteria.
 
@@ -34,7 +34,7 @@ flow discretization. The cause remains unresolved. The f64 flow-sensitivity
 trend passes, as in the original run.
 
 Each case satisfies the declared positive-population, positive-volume, Mach and
-collision-adjusted mass checks. The [independent audit](evidence/pressure-reservoir-precision-audit.json)
+collision-adjusted mass checks. The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-precision-audit.json)
 recomputes the first streaming/collision and link transfers from the saved
 seed, checks the full recorded mass ledgers and final stored mass, and
 reproduces the trend and both-port phase comparisons. Maximum first-step
@@ -42,7 +42,7 @@ transfer or collision disagreement is `2.08e-25 kg`; maximum saved-final mass
 comparison disagreement is `1.85e-18 kg`. The audit confirms the implemented
 scheme and recorded results, not independent clinical validity.
 
-The [campaign record](evidence/pressure-reservoir-precision.json) records
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-precision.json) records
 source and binary hashes, measurements and all case outcomes. Full f64 final
 fields, step histories, logs, and source snapshots are in
 `data/direct-flow-validation/pressure-reservoir-precision-v1`. The diagnostic

@@ -8,7 +8,7 @@ experiment. Per-workgroup records retain each step's oriented link transfers and
 interior collision mass change for f64 host accumulation. This is not yet a
 reusable anatomical port, circulation coupling interface or clinical solver.
 
-The [fixed parity plan](direct-flow-pressure-boundary-vulkan-plan.md) passed on
+The [fixed parity plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-pressure-boundary-vulkan-plan.md) passed on
 the AMD Radeon RX 6600 XT with Mesa RADV Vulkan. GPU velocity and pressure
 relative L2 errors were:
 
@@ -26,12 +26,12 @@ the largest pressure difference was 0.00755% of the analytical pressure norm.
 These are comparisons on the same already-observed CPU cases, not independent
 anatomical validation.
 
-The [independent audit](evidence/direct-flow-pressure-boundary-vulkan-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary-vulkan-audit.json)
 reconstructed the preflight, final fields, pressure, link ledgers and CPU/GPU
 comparisons from saved arrays. The maximum one-step population difference from
 the independent f64 calculation was 1.02e-9. The
-[campaign record](evidence/direct-flow-pressure-boundary-vulkan.json) and
-[build record](evidence/direct-flow-pressure-boundary-vulkan-build.json) bind
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary-vulkan.json) and
+[build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary-vulkan-build.json) bind
 the sources and binary. CPU and GPU-feature tests and focused GPU Clippy passed
 on Rust 1.88 and 1.99; the hardware preflight arrays and ledger replayed exactly.
 The default test suites' hardware-only tests remain ignored; the campaign and

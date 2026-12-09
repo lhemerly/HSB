@@ -7,7 +7,7 @@ predeclared 0.01 limit. Individual accuracy and the conservation/interface
 checks passed, but those do not override the failed spatial-sensitivity gates.
 The 0.060 s experiment spans the approximately 0.0230 s midpoint and
 0.0460 s one-way wave travel times. The original experiment and gates are in
-[the plan](inertial-network-wavefront-plan.md).
+[the plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-wavefront-plan.md).
 
 | Vessel cells | Maximum pressure error | Maximum endpoint flow error | Maximum wall error | Maximum midpoint flow error |
 | ---: | ---: | ---: | ---: | ---: |
@@ -29,14 +29,14 @@ is retained. A separately derived linearized distributed-vessel Laplace
 reference, with analytical wavefront subtraction, subsequently qualified;
 an independently assembled five-variable endpoint system passed its audit.
 Its worst inversion-function error was 2.536e-6 against a 1e-5 limit, so that
-check has limited margin. The [reference plan](inertial-network-wavefront-laplace-plan.md),
+check has limited margin. The [reference plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-wavefront-laplace-plan.md),
 [reference](../../validation/inertial-network-wavefront-campaign-v1/reference.json)
 and [independent audit](../../validation/inertial-network-wavefront-campaign-v1/reference-audit.json)
 contain the derivation and results.
 
 ## Separate finer-grid follow-up
 
-The [predeclared follow-up](inertial-network-wavefront-fine-plan.md) used
+The [predeclared follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-wavefront-fine-plan.md) used
 128, 256 and 512 cells with a fivefold smaller maximum network substep and
 replayed the original 128-cell configuration exactly. **It also failed**:
 the 128-to-256 midpoint phase difference was 0.02114, above 0.01. The

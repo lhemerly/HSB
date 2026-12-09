@@ -30,9 +30,9 @@ Tests check analytical isotropic dilation and uniaxial loading, material
 objectivity under rotation, energy-to-stress and stress-to-tangent finite
 differences, tangent symmetry, assembled force/energy consistency, invalid
 inputs and a nonlinear static solve. A separate
-[pipe-geometry affine patch](svmultiphysics-solid-patch.md) passes both native
+[pipe-geometry affine patch](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-solid-patch.md) passes both native
 and independent field reassembly checks. A separate [finite-strain dynamic
-state](hyperelastic-dynamics.md) supports bounded Newmark trials and a
+state](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-dynamics.md) supports bounded Newmark trials and a
 [standalone matching-interface FSI path](hyperelastic-matching-fsi.md).
 Finite-strain matching and fixed-reference mortar circulation runs support
 checkpoints; [objective-interface circulation runs](hyperelastic-objective-run.md)

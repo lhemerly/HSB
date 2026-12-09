@@ -32,23 +32,23 @@ An opt-in [directional mode](circuit-directional-comparison.md) also returns
 separate forward and reverse transfers, with explicit additional work and
 trace limits.
 
-The fixed [verification plan](circuit-comparison-plan.md) replayed baseline,
+The fixed [verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-comparison-plan.md) replayed baseline,
 fourfold shunt resistance and closure across three systemic-resistance scenarios.
 All nine runs passed. Saved volumes and transfers matched the previously
 archived synthetic cases within the declared tolerances; independently
 reconstructed final-cycle flows, sampled pressure ranges and differences also
-matched. A separate [archive audit](evidence/circuit-comparison-audit.json)
+matched. A separate [archive audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-comparison-audit.json)
 recomputed the periodicity, volume and node-balance checks directly from the
 raw traces. The largest periodic volume difference was 8.72e-8 and the largest
 node-balance residual used 0.102% of its interval tolerance. See the full
-[results and source hashes](evidence/circuit-comparison.json).
+[results and source hashes](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-comparison.json).
 
 The first attempt completed all nine numerical cases, then failed while
 serializing a NumPy boolean in the audit report. That attempt remains in the
 local `data/circuit-comparison-v1` directory. The corrected audit was run in a
 new directory and passed without changing the numerical criteria. The complete
 replay and audit took 3.12 s locally; its comparison process peaked at 35,676
-KiB RSS. [Build checks](evidence/circuit-comparison-build-checks.json) passed
+KiB RSS. [Build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-comparison-build-checks.json) passed
 tests, formatting and Clippy on Rust 1.88 and 1.99, plus a workspace check.
 
 The Rust interface is illustrated by the fixed `synthetic_comparison` example.

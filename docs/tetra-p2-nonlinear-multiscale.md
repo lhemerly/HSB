@@ -26,7 +26,7 @@ Against an eight-step numerical reference, 1/2/4-step endpoint compartment
 volume differences were 3.29e-12, 1.42e-12 and 4.76e-13 m³ over 0.0002 s.
 The finest difference is below the 1e-12 m³ ledger tolerance, so this is a
 limited numerical comparison rather than a demonstrated convergence rate.
-The [plan](tetra-p2-nonlinear-multiscale-plan.md),
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-p2-nonlinear-multiscale-plan.md),
 [bounded run](../../validation/tetra-p2-nonlinear-multiscale-v1/run.json), and
 [verification](../../validation/tetra-p2-nonlinear-multiscale-verification-v1/verification.json)
 retain the tests and prior default-GMRES failure. Verification checks selected

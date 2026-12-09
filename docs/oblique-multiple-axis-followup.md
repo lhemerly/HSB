@@ -1,6 +1,6 @@
 # Multiple-axis pressure-node follow-up
 
-This [fixed follow-up](oblique-multiple-axis-followup-plan.md) tested a single
+This [fixed follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-multiple-axis-followup-plan.md) tested a single
 experimental change on the previously failed synthetic oblique pressure
 channel: admit a ghost node touched by multiple axis-adjacent interior cells
 when all incident links have the same unambiguous port label, and choose the
@@ -37,9 +37,9 @@ oblique failure. The test uses the previously observed geometry and joint
 space/time refinement, so it is not independent validation.
 
 The twelve runs took 28.58 s; the independent audit took 3.33 s and about
-672 MiB peak RSS. The [run manifest](evidence/oblique-multiple-axis-followup-run.json),
-[audit](evidence/oblique-multiple-axis-followup-audit.json) and
-[per-step reports](evidence/oblique-multiple-axis-followup-reports.json)
+672 MiB peak RSS. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-multiple-axis-followup-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-multiple-axis-followup-audit.json) and
+[per-step reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-multiple-axis-followup-reports.json)
 retain measurements, gate outcomes and hashes. The larger arrays, binary,
 source snapshots and logs remain local. No anatomical pressure simulation was
 run; the mapped coronary domain remains ineligible. Further work must address

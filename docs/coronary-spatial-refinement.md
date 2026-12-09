@@ -53,7 +53,7 @@ unverified, as recorded in the original reference contract.
 
 ## Verification
 
-The [check record](evidence/coronary-spatial-refinement-checks.json) pins
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-refinement-checks.json) pins
 **345 sources**, with all preceding 343 unchanged, and four successful commands.
 It records 12 new optimizer checks, including 24 scalar finite-difference
 comparisons on unequal-length trajectories, with maximum gradient discrepancy
@@ -61,7 +61,7 @@ comparisons on unequal-length trajectories, with maximum gradient discrepancy
 change the float32 training precision. The 59 spatial and 18 operator checks
 also pass.
 
-The [independent audit](evidence/coronary-spatial-refinement-audit.json) verifies
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-refinement-audit.json) verifies
 all **66 reported case trajectories**, ordinary losses, regional metrics,
 optimizer counters, selection, unchanged base parameters and exact initial and
 exported endpoint replay. The independent serialized kernels match exactly;
@@ -76,7 +76,7 @@ A separate training-input-only diagnostic checks the six shared flow columns
 and the three shared outlet-pressure lag columns. It weights cases equally and,
 for pressure, also averages over each case's outlets. Independent scalar
 condition reconstruction exactly matches the saved float32 boundary inputs.
-The [diagnostic audit](evidence/coronary-spatial-refinement-conditioning.json)
+The [diagnostic audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-refinement-conditioning.json)
 uses scalar `math.fsum` Gram entries, SciPy `gesvd` singular values and `evr`
 eigensystems to check the NumPy results.
 

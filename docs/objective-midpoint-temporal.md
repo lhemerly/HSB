@@ -1,6 +1,6 @@
 # Objective midpoint temporal refinement result
 
-The predeclared [pressure-ramp study](objective-midpoint-temporal-plan.md) completed all five timestep levels, but **failed its overall refinement gate**. Structural displacement and velocity passed; fluid velocity and pressure failed.
+The predeclared [pressure-ramp study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-temporal-plan.md) completed all five timestep levels, but **failed its overall refinement gate**. Structural displacement and velocity passed; fluid velocity and pressure failed.
 
 | Endpoint field | Adjacent L2 differences, from coarse to fine | Gate |
 | --- | --- | --- |

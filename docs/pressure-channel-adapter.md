@@ -31,16 +31,16 @@ checks that residual rather than demanding zero net flux or zero storage.
 Pressure power, interface mapping and atomic multi-participant commit are not
 implemented.
 
-The [fixed verification plan](pressure-channel-adapter-plan.md) replayed the
+The [fixed verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-adapter-plan.md) replayed the
 archived nonuniform preflight, three steady cases and 20 pulsatile snapshots.
 All 24 final population arrays matched their archived CPU outputs bit for bit;
-the independent [audit](evidence/pressure-channel-audit.json) rechecked the
+the independent [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-audit.json) rechecked the
 inputs, schedules, SI storage and signed transfer ledgers. The largest relative
 mass-balance residual was 1.97e-15. Tests cover unequal boundary pressures,
 split-step equivalence, restoration, rejected and cancelled trials, invalid
 inputs, and non-advancing floating-point time. The
-[campaign](evidence/pressure-channel-adapter.json) and
-[build checks](evidence/pressure-channel-build.json) record source, binary,
+[campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-adapter.json) and
+[build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-build.json) record source, binary,
 outputs and resource use. CPU and GPU-feature tests and focused Clippy passed
 on Rust 1.88 and 1.99. A later [reusable Vulkan backend](pressure-channel-vulkan-adapter.md)
 implements the same trial contract and was checked against those CPU cases.

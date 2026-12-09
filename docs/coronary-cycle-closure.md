@@ -8,7 +8,7 @@ understood and an appropriately specified new validation succeeds. It does not
 invalidate the decoded files or establish why the fields differ.
 
 The comparison uses all 701,795 volume nodes and 3,831,813 tetrahedra at source
-steps 10020 and 11020. The earlier [source-time check](coronary-healthy-time-consistency.md)
+steps 10020 and 11020. The earlier [source-time check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-healthy-time-consistency.md)
 found the inlet waveform consistent with a one-period separation, but did not
 establish the exporter's actual timestamps or physical units. No phase or scale
 was fitted here.
@@ -30,7 +30,7 @@ own cycle RMS is recorded; all exceeded the specified small-flow reporting
 floor, and the largest was 0.181%. The port balance and closure checks do not
 establish that the interior fields repeat.
 
-The [independent audit](evidence/coronary-cycle-closure-audit.json) recomputes
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-closure-audit.json) recomputes
 the original mass-lumped norm by direct cell integration and also uses the exact
 P1 tetrahedral mass matrix. The latter gives a **45.499%** endpoint velocity
 error and **1.818%** mean-free pressure error. The 2,048-node sample's unweighted
@@ -41,21 +41,21 @@ norm. Both calculations reproduce the three full-field/sample witness pairs and
 the prior input hashes. They use the same already observed case and do not
 provide independent patient validation.
 
-The [fixed diagnostic plan](coronary-cycle-closure-plan.md),
-[results](evidence/coronary-cycle-closure.json),
-[post-failure audit plan](coronary-cycle-closure-audit-plan.md) and audit retain
+The [fixed diagnostic plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cycle-closure-plan.md),
+[results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-closure.json),
+[post-failure audit plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cycle-closure-audit-plan.md) and audit retain
 all gates, the 26 port values, data hashes, raw findings and resource use. The
 first diagnostic took 1.28 s and the audit 6.71 s; each process reported about
 672 MiB peak RSS on this machine. A later input-shape guard was added to the
 diagnostic source after the run; the exact script used for the result is saved
-under `data/coronary-healthy-validation/cycle-closure-v1`. A [replay](evidence/coronary-cycle-closure-replay.json)
+under `data/coronary-healthy-validation/cycle-closure-v1`. A [replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-closure-replay.json)
 of the tightened version reproduced all scientific metrics and the same failed
 gates exactly. Tests cover gauge invariance, invalid or zero norms, mesh indices
 and boundary handling.
 
 A [post-failure exploration](coronary-cycle-mismatch-diagnostic.md) found that a single amplitude fit leaves a 44.69% full-volume residual and that all four geometric distance groups contain substantial mismatch. Its one-sided sample phase search does not change the failed gates.
 
-An [explicit periodic-reference admission path](coronary-periodic-reference-contract.md) now rejects this case before loading targets, using the bound diagnostic and audit. It does not alter or intercept the existing nonperiodic loader.
+An [explicit periodic-reference admission path](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-periodic-reference-contract.md) now rejects this case before loading targets, using the bound diagnostic and audit. It does not alter or intercept the existing nonperiodic loader.
 
 The model's training split, prior outputs, rejected validation result and sealed
 evaluation cases were not changed. This case remains a development asset; the

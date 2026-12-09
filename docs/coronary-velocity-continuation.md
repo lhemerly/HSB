@@ -49,7 +49,7 @@ The constraint objective continues descending through the last recorded
 interval. The run does not establish convergence, a representational lower
 bound or scientific acceptance.
 
-The subsequent [exact optimizer resume](coronary-velocity-resume.md) restores
+The subsequent [exact optimizer resume](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-velocity-resume.md) restores
 this final saved state and completes a newly declared 5,000-call budget under
 the same gates. Its worst regional training error reaches 20.107%, still
 rejected. Neither run changes clinical or native integration status.
@@ -74,7 +74,7 @@ changes.
 
 ## Verification and artifacts
 
-The [check record](evidence/coronary-velocity-continuation-checks.json) pins
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-continuation-checks.json) pins
 **356 sources**, with all preceding 353 unchanged. Four commands pass:
 syntax, analytic checks, the full continuation and the independent audit.
 Checks cover 42 existing velocity-module properties, 24 finite-difference
@@ -82,7 +82,7 @@ parameter scalars and **14 checkpoint checks**. Authored float32 and float64
 optimization fixtures compare uninterrupted and restored trajectories exactly;
 mismatched bindings, models/settings and corrupt tensors are rejected.
 
-The [audit](evidence/coronary-velocity-continuation-audit.json) independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-continuation-audit.json) independently
 rebuilds geometry and kernels, recomputes every reported metric and gate, and
 exactly replays **33 case trajectories / 594 frames**. All pressure fields,
 reference parameters and unused pressure rows remain exact. The full continuation

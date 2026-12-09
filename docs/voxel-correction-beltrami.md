@@ -7,7 +7,7 @@ CPU and hardware Vulkan: pressure error rises from 8³ to 16³ before falling
 at 32³. All other declared checks in this scoped comparison passed. The
 original ordinary-solver benchmark remains failed under its own frozen rules.
 
-The [fixed plan](voxel-correction-beltrami-plan.md) uses the exact archived
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-correction-beltrami-plan.md) uses the exact archived
 initial populations and five previously observed grid/time-step settings. It
 compares periodic all-fluid voxel states with both collision modes against the
 analytical velocity and mean-free pressure and the archived rounded-weight
@@ -42,7 +42,7 @@ implementation; maximum absolute population differences across those five
 cases were at most `4.43e-9`. This is a comparison of different execution
 paths, and the discrepancy is retained rather than treated as an exact replay.
 
-The [independent audit](evidence/voxel-correction-beltrami-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-correction-beltrami-audit.json)
 reconstructed every saved final density and velocity from the centered
 populations, checked archived input and f64 hashes, recomputed the analytical
 references, divergence, mass and fixed gates, and reproduced all four failed
@@ -53,7 +53,7 @@ previously established reference implementation. A first test used a `1e-18`
 absolute pressure-mean check, which was below observed floating-point roundoff;
 its final `1e-16` test checks zero gauge without changing any scientific gate.
 
-The [run record](evidence/voxel-correction-beltrami-results.json) preserves
+The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-correction-beltrami-results.json) preserves
 source and output hashes, all 20 runs, preflights, timings and resource limits.
 The hardware was an AMD Radeon RX 6600 XT with RADV Mesa 26.2.3. The 20-run
 campaign took approximately 2.59 s; peak process RSS was about 47.2 MiB, and

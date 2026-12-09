@@ -1,6 +1,6 @@
 # Linearized reference for the inertial network coupling
 
-The fixed [comparison plan](inertial-network-reference-plan.md) checks the
+The fixed [comparison plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-reference-plan.md) checks the
 inertial cavity and existing 0D/1D circulation against a separately coded
 linearized vessel, chamber and dynamic-wall reference. The reference uses a
 staggered pressure/flow discretization and RK4; it is an approximation to the

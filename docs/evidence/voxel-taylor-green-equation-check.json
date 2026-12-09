@@ -1,8 +1,0 @@
-{
-  "finite_difference_points": 3,
-  "normalized_divergence_max": 1.0783847344984357e-13,
-  "normalized_momentum_residual_max": 6.909326977692582e-08,
-  "spacing_m": 4.0000000000000003e-07,
-  "time_spacing_s": 5e-06,
-  "pressure_sign": "positive coefficient for sin(x) cos(y) orientation"
-}

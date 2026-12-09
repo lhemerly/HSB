@@ -1,6 +1,6 @@
 # N=16 pressure-error and cap-interpolation decomposition
 
-This [post-hoc diagnostic](fractional-pressure-error-decomposition-plan.md)
+This [post-hoc diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-pressure-error-decomposition-plan.md)
 reanalyzes the archived shifted-angle N=16 fields under the 0.25 fraction
 floor, the 0.5 floor and uniform ghost pressure. It separates central-region
 pressure error into mutually orthogonal constant, axial-profile and residual
@@ -35,9 +35,9 @@ not establish a valid physical surface-pressure or flux mapping.
 The independent audit reconstructed pressures from saved populations, checked
 the decomposition against a separate least-squares calculation, recovered the
 previous reported errors, and verified all cap proxies and source hashes. The
-[run manifest](evidence/fractional-pressure-error-decomposition-run.json),
-[results](evidence/fractional-pressure-error-decomposition-results.json), and
-[audit](evidence/fractional-pressure-error-decomposition-audit.json) retain
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-error-decomposition-run.json),
+[results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-error-decomposition-results.json), and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-error-decomposition-audit.json) retain
 all cases and their CPU/Vulkan observations. The two analysis processes took
 about 0.31 s combined on this machine. This N=16 synthetic analysis does not
 validate an anatomical boundary or clinical result.

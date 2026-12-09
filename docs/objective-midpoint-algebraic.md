@@ -1,6 +1,6 @@
 # Objective midpoint fluid algebraic-tolerance sensitivity
 
-The predeclared [fluid-solver tolerance follow-up](objective-midpoint-algebraic-plan.md) completed all five runs but **failed overall** because the pressure refinement gate failed. Velocity, structural displacement, and structural velocity passed their refinement gates. All four matched algebraic-sensitivity checks passed.
+The predeclared [fluid-solver tolerance follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-algebraic-plan.md) completed all five runs but **failed overall** because the pressure refinement gate failed. Velocity, structural displacement, and structural velocity passed their refinement gates. All four matched algebraic-sensitivity checks passed.
 
 At 16 steps the pressure endpoint difference between the 1e-11 and 1e-13 sparse residual targets was 1.290e-11 Pa in nodal L2 norm. For the tighter target, the 8-to-16-step pressure difference was 2.936e-6 Pa. The maximum reported relative algebraic residual dropped from approximately 7.86e-12 in the saved baseline to 5.78e-14 in this follow-up; the maximum reported sparse iteration count was 44. Thus tightening this particular linear-solver target changed the endpoint pressure far less than the observed temporal difference in this fixture. It does not establish the cause of the pressure behavior or exclude other numerical errors.
 

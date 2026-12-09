@@ -27,7 +27,7 @@ candidate-minus-baseline ratio difference is computed only when both ratios are
 available. An envelope is emitted only when every specified scenario has a
 valid pair. Existing metric outputs retain their prior structure.
 
-The [fixed plan](circuit-flow-ratio-sensitivity-plan.md) reuses the previously
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-flow-ratio-sensitivity-plan.md) reuses the previously
 observed three-scenario, eight-compartment toy shunt bundle. Independently
 reconstructing the cycle-mean flows from saved cumulative net transfers gave:
 
@@ -42,7 +42,7 @@ Across these scenarios, candidate-minus-baseline ratio differences ranged from
 closure. These are toy-model outputs, not a ranking or a treatment conclusion;
 the ranges are not probability intervals or bounds beyond the chosen scenarios.
 
-The [audit](evidence/circuit-flow-ratio-sensitivity.json) checks all six pairs
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-flow-ratio-sensitivity.json) checks all six pairs
 and their envelope endpoints within `1e-10`, verifies source and input hashes,
 and replays the previous net-only and directional-only analyses with identical
 results except for the executable hash. The source bundle is reused; the circuit

@@ -1,6 +1,6 @@
 # Objective midpoint coupling-tolerance sensitivity
 
-The predeclared [tolerance follow-up](objective-midpoint-tolerance-plan.md) completed all ten runs. The study **failed overall**: both tightened cases passed the fluid-velocity, structural-displacement, and structural-velocity refinement gates, but both failed the pressure gate. The pressure sensitivity gate also failed.
+The predeclared [tolerance follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-tolerance-plan.md) completed all ten runs. The study **failed overall**: both tightened cases passed the fluid-velocity, structural-displacement, and structural-velocity refinement gates, but both failed the pressure gate. The pressure sensitivity gate also failed.
 
 | Field | tight-10 refinement | tight-100 refinement | Finest matched tolerance sensitivity |
 | --- | --- | --- | --- |

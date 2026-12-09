@@ -1,6 +1,6 @@
 # Experimental bounded fractional pressure boundary
 
-The [fixed plan](oblique-fractional-pressure-plan.md) tests a non-oracle
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-fractional-pressure-plan.md) tests a non-oracle
 alternative for the synthetic oblique channel. An explicitly experimental
 pressure-domain constructor accepts a fraction along each selected interior-to-
 ghost link. At each step it linearly extrapolates ghost pressure from the
@@ -43,15 +43,15 @@ second-step transfers and collision, and final fields. CPU/Vulkan population,
 velocity, pressure, and ledger parity passed. Focused tests cover fraction
 bounds, invalid inputs, midpoint interpolation, rollback and fraction-one
 compatibility on CPU and hardware Vulkan. Because the Vulkan metadata layout
-changed, a separate [legacy replay](evidence/oblique-fractional-legacy-replay.json)
+changed, a separate [legacy replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-fractional-legacy-replay.json)
 verified bit-for-bit saved N=8 aligned and oblique populations and topology on
 each backend against the previously frozen diagonal implementation; this is
 a limited compatibility sample, not an exhaustive regression proof.
 
 The twelve-run campaign took 28.39 s and the audit took 3.43 s, using about
-672 MiB peak RSS. The [run manifest](evidence/oblique-fractional-pressure-run.json),
-[independent audit](evidence/oblique-fractional-pressure-audit.json), and
-[reports](evidence/oblique-fractional-pressure-reports.json) contain gates,
+672 MiB peak RSS. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-fractional-pressure-run.json),
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-fractional-pressure-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-fractional-pressure-reports.json) contain gates,
 measurements and hashes. Raw arrays, source snapshots, executable and logs
 remain local. An independent angle/geometry holdout, pure timestep and grid
 sensitivity, the consequences of fraction clamping, and a justified surface

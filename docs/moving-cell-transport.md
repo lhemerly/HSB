@@ -32,7 +32,7 @@ An opt-in [constant-physical-flux guard](moving-flux-reversal.md) detects comput
 
 A separate [sign-resolved transport path](moving-flux-gross-transport.md) integrates both directions under constant physical face flux and uses a gross outgoing CFL check.
 
-The [fixed checks](moving-cell-transport-plan.md) pass for expansion,
+The [fixed checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/moving-cell-transport-plan.md) pass for expansion,
 translation and nonuniform motion on a six-tetrahedron cube. Every cell's
 swept-volume sum matches its volume change, and a constant scalar remains
 constant under zero physical flux with matching boundary values. A separate
@@ -41,12 +41,12 @@ through-flow. Mismatched mesh identity, altered boundary ledger, divergent
 physical flux, missing inflow, invalid scalar values, excessive CFL, work
 limits and cancellation are rejected.
 
-The [independent audit](evidence/moving-cell-flux-audit.json) reconstructs cell
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/moving-cell-flux-audit.json) reconstructs cell
 incidence and outward orientation and uses four-point Gaussian integration for
 all 18 faces, including six shared faces. It checks the per-cell volumes and
 uniform-scalar ledger against the fixture; the maximum discrepancy across its
 reported quantities was `1.78e-15`, below `1e-12`. The
-[check record](evidence/moving-cell-transport-checks.json) contains the
+[check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/moving-cell-transport-checks.json) contains the
 two-toolchain results and source hashes.
 
 This is a synthetic moving-grid transport component, not a velocity or

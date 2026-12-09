@@ -1,6 +1,6 @@
 # Rounded-input isolation in the three-domain f64 experiment
 
-The [predeclared study](pressure-channel-circulation-rounding-isolation-plan.md)
+The [predeclared study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-rounding-isolation-plan.md)
 replays the synthetic 24³ channel, 0D circuit and 512-cell 1D vessel at three
 exchange intervals. For each interval it compares the previous f64 baseline
 with three separate perturbations: f64 boundary-pressure conversion, f64
@@ -13,8 +13,8 @@ matched model perturbation, not an isolated mass-ledger switch.
 All twelve runs met the declared per-step mass, pressure and Mach checks,
 source budget, reference limits, matched-substep and baseline-comparison
 gates. Each baseline reproduced the previous f64 step history and first/final
-fields exactly. The [campaign](evidence/pressure-channel-circulation-rounding.json)
-and [independent audit](evidence/pressure-channel-circulation-rounding-audit.json)
+fields exactly. The [campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-rounding.json)
+and [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-rounding-audit.json)
 record all signed phase results, input and source hashes, and checks.
 
 | Single change | Maximum phase pressure change | Maximum phase channel-flow change |
@@ -44,7 +44,7 @@ not validate the linear reference as a nonlinear or anatomical solution.
 The twelve single-process runs took 2.69–10.16 s each; peak process RSS was
 97,408 KiB and the complete campaign took 76.30 s including build. Scoped
 network and coupling tests, hardware GPU regressions and strict Clippy passed
-on Rust 1.88 and 1.99; the [build record](evidence/pressure-channel-circulation-rounding-build.json)
+on Rust 1.88 and 1.99; the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-rounding-build.json)
 contains the commands and source hashes. This remains
 one rigid, aligned synthetic case. Changing the timestep also changes lattice
 relaxation and sound speed, so the remaining trend has no established cause or

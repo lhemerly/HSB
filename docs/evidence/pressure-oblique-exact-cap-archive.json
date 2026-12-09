@@ -1,7 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-exact-cap.tar.gz",
-  "sha256": "90dfb708c52cd92db3ca834114ebda17008f474b4968528bae8b86548480af75",
-  "members_verified": 70,
-  "verification": "Every regular-file path, size and SHA-256 checked against source.",
-  "scope": "Run outputs, exact fractions, stencils, ledgers, stopped states, logs, selected scripts and audit; original input fixtures and prior controls remain in earlier archives."
-}

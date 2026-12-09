@@ -23,7 +23,7 @@ pressure gauge. The method assumes a periodic constant-density incompressible
 approximation and cannot represent anatomical pressure boundaries or retain
 compressible/acoustic pressure components.
 
-The [fixed parity plan](periodic-pressure-rust-plan.md) compares the Rust
+The [fixed parity plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/periodic-pressure-rust-plan.md) compares the Rust
 output with the previously audited Python output for ten saved Beltrami and
 20 saved mixed-flow CPU/Vulkan velocity fields. The largest normalized pressure
 and velocity differences were `3.98e-15` and `5.04e-16`, respectively, below
@@ -31,7 +31,7 @@ the declared `1e-9` limits. This is **implementation parity**; the Python
 outputs are not independent clinical accuracy evidence. Analytical tests cover
 Taylor–Green and Beltrami fields, odd and even grids, filtering, cancellation,
 invalid inputs, a state query after an actual lattice trial, and input/state
-immutability. A separate [audit](evidence/periodic-pressure-rust-audit.json)
+immutability. A separate [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-rust-audit.json)
 reconstructs the comparisons and checks selected fields with direct Fourier
 transforms.
 
@@ -39,8 +39,8 @@ A later [translating ABC challenge](translated-abc-pressure.md) ran the diagnost
 
 A later [translation-invariance correction](periodic-pressure-translation.md) avoids cancellation from a uniform background velocity and has separate analytical, direct-DFT and saved-field checks.
 
-The [original Beltrami and mixed-flow failures](evidence/periodic-pressure-failed-gates-recheck.json)
-were reaudited and remain failures. The [check record](evidence/periodic-pressure-rust-checks.json)
+The [original Beltrami and mixed-flow failures](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-failed-gates-recheck.json)
+were reaudited and remain failures. The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-rust-checks.json)
 contains commands, selected source hashes, feature-isolation verification,
 and Rust 1.88/default tests and strict Clippy with the feature disabled and
 enabled. It does not claim a new hardware-GPU run or hash the full transitive

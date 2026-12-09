@@ -73,6 +73,6 @@ both resolutions, the 512-to-1024 differences were 0.198% for fluid velocity,
 1.32% for solid velocity and 1.29% for wall velocity. The difference between
 tolerance settings is therefore material when interpreting the wall result.
 
-A separate [0D/1D discrete replay](objective-network-replay.md) now checks
+A separate [0D/1D discrete replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-network-replay.md) now checks
 the accepted vessel and compartment updates for the 32-, 128- and 256-step
 fixture runs. It does not replace continuum or physiological validation.

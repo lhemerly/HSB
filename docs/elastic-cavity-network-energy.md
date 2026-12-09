@@ -1,6 +1,6 @@
 # Synthetic cavity/circulation energy diagnostic
 
-A [predeclared endpoint diagnostic](elastic-cavity-network-energy-plan.md) now
+A [predeclared endpoint diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/elastic-cavity-network-energy-plan.md) now
 estimates a continuum energy balance for the synthetic quasi-static cavity,
 two 0D compartments and 128-cell 1D vessel. It reconstructs wall, compartment,
 vessel elastic and vessel kinetic energy; direct, cavity and port resistor
@@ -23,15 +23,15 @@ residual magnitude is smaller than the coarsest. The residual changes sign, so
 it cannot be presented as a measured positive numerical dissipation. The last
 column is an additional descriptive normalization, not a predeclared gate.
 
-The [audit](evidence/elastic-cavity-network-energy.json) also independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-network-energy.json) also independently
 checks volume, pressure, port-resistance and cavity-step work arithmetic. For
 the finest run, the cavity's recorded backward-Euler wall dissipation is
 `2.337e-13 J`; it is reported separately from the unresolved network residual.
 Analytical tests check the vessel potential's pressure derivative, equilibrium
 power and signed port flux, and corruption tests check rejection of altered
-inputs. The prior vessel trajectory was [replayed bit for bit](evidence/elastic-cavity-network-energy-prior-replay.json)
+inputs. The prior vessel trajectory was [replayed bit for bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-network-energy-prior-replay.json)
 with the old selected-source hashes checked after removing only the new example
-entry from the manifest. The [check record](evidence/elastic-cavity-network-energy-checks.json)
+entry from the manifest. The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-network-energy-checks.json)
 contains the two-toolchain coupling tests, strict Clippy and selected source
 hashes. The hashes do not cover the entire dependency closure. Full endpoint
 trajectories and logs are in the local ignored directory

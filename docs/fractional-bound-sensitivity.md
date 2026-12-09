@@ -1,6 +1,6 @@
 # N=16 pressure-fraction bound sensitivity
 
-The [fixed comparison](fractional-bound-sensitivity-plan.md) tested the
+The [fixed comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-bound-sensitivity-plan.md) tested the
 previously observed synthetic N=16 channel at three time-step/relaxation
 settings. It compared the archived 0.25 fraction floor with a 0.5 floor and
 uniform pressure at each ghost node. Geometry, node choices, physical inputs,
@@ -36,9 +36,9 @@ The independent audit reconstructed source links, chosen neighbors, true and
 bounded fractions, seed, first f64 step, second-step mass ledger and final
 fields. All completed mass/Mach and CPU–Vulkan parity checks passed. The new
 uniform 1x cases reproduced the archived masks, topology and saved
-populations bit for bit on each backend. The [run manifest](evidence/fractional-bound-sensitivity-run.json),
-[audit](evidence/fractional-bound-sensitivity-audit.json), and
-[reports](evidence/fractional-bound-sensitivity-reports.json) preserve results
+populations bit for bit on each backend. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-bound-sensitivity-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-bound-sensitivity-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-bound-sensitivity-reports.json) preserve results
 and hashes. Twelve processes took 13.14 s; the audit took 2.03 s and about
 672 MiB peak RSS. Raw arrays, source snapshots, executable and logs remain
 local. This N=16 synthetic comparison does not validate anatomical ports or

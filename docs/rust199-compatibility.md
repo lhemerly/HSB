@@ -4,9 +4,9 @@ The hosted stable toolchain advanced to Rust 1.99. Its `clippy::chunks_exact_to_
 
 The compatibility patch replaces constant-size `chunks_exact` and `chunks_exact_mut` iteration with the array-based `as_chunks` and `as_chunks_mut` interfaces available at the Rust 1.88 minimum. It preserves grouping, order and ignored-remainder behavior. Runtime-sized chunk iteration remains as before. One independent glTF test now passes the fixed-size byte array directly to `f32::from_le_bytes`.
 
-Ten files change across geometry, intervention examples, input formats and the experimental surrogate. There are no changes to equations, units, dependency versions, acceptance thresholds, generated wire contracts or retention behavior. The preceding [physical-field acceptance record](evidence/volume-fields-checks.json) remains frozen.
+Ten files change across geometry, intervention examples, input formats and the experimental surrogate. There are no changes to equations, units, dependency versions, acceptance thresholds, generated wire contracts or retention behavior. The preceding [physical-field acceptance record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/volume-fields-checks.json) remains frozen.
 
-The [local acceptance record](evidence/rust199-checks.json) pins 251 source/contract/fixture/script files, 23 successful commands, six numerical artifacts and three native executables. It records:
+The [local acceptance record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/rust199-checks.json) pins 251 source/contract/fixture/script files, 23 successful commands, six numerical artifacts and three native executables. It records:
 
 - **318 workspace tests** on Rust 1.99 with default features and **318** on Rust 1.88 with CPU-only release features; Clippy with warnings denied and formatting on both toolchains.
 - A GPU-enabled compile check and **four actual Vulkan hardware regressions** on the AMD Radeon RX 6600 XT.

@@ -1,6 +1,6 @@
 # Pre-run measurement addendum
 
-The [frozen benchmark plan](direct-flow-benchmark-plan.md) specifies GNU
+The [frozen benchmark plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-benchmark-plan.md) specifies GNU
 `/usr/bin/time -v` for per-run peak host RSS. The selected host has no GNU
 `time` executable. Before any benchmark campaign run, substitute Linux
 `wait4` on the direct solver child and record its `ru_maxrss` in KiB. The solver

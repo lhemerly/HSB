@@ -10,7 +10,7 @@ also supplies the actual old fluid and rebound endpoint fluid states to that
 observer. Callback effects are not rolled back if a later step
 fails, and a partial sequence is not reported as complete.
 
-The [plan](hyperelastic-fsi-sequence-plan.md) covers work-reservation overflow,
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-fsi-sequence-plan.md) covers work-reservation overflow,
 invalid counts or varying loads, cancellation, and observer failure. The
 bounded fixture completed five consecutive steps and checked time,
 solid displacement, velocity, acceleration and force continuity, as well as
@@ -21,6 +21,6 @@ circulation or checkpointing, and it does not establish a five-step pipe
 solution, reference-unit provenance, matched physics, cross-solver agreement or
 clinical validity.
 
-A separate [nonlinear-fluid sequence](hyperelastic-nonlinear-fsi-sequence.md)
+A separate [nonlinear-fluid sequence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-nonlinear-fsi-sequence.md)
 supports the same bounded matching-interface state handoff without the
 Stokes-only coupling-iterate warm start.

@@ -14,7 +14,7 @@ does not recursively carry that prior endpoint perturbation, but it can have
 its own discretization and stage errors. This observation does not establish
 the cause of the earlier FSI pressure sensitivity.
 
-The [predeclared post-hoc analysis](objective-midpoint-pressure-estimate-plan.md)
+The [predeclared post-hoc analysis](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-pressure-estimate-plan.md)
 reconstructed midpoint stages from the archived fixed-mesh synthetic trajectory.
 It uses only the 2-, 4-, 8- and 16-step levels; the original five-level gates
 are unchanged. The independently audited results are:
@@ -34,7 +34,7 @@ identifies the more accurate endpoint pressure without an independent reference.
 
 The compact [input](evidence/objective-midpoint-pressure-estimate-input.json),
 [results](evidence/objective-midpoint-pressure-estimate-result.json) and
-[independent audit](evidence/objective-midpoint-pressure-estimate-audit.json)
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/objective-midpoint-pressure-estimate-audit.json)
 retain the extracted endpoint trajectories, calculated values and digest of the
 original local trace. The auditor compares that extraction against the original
 trace when it is available; the compact file alone does not prove its origin.
@@ -46,7 +46,7 @@ A subsequent direct replay recorded the actual stage pressures for all 93
 accepted steps in the original profiles. Its endpoint pressures matched the
 archived trajectory exactly, and its directly observed two-stage estimates
 matched the reconstructed-stage estimates within 2.78e-17 Pa. The
-[direct-stage audit](evidence/objective-midpoint-pressure-estimate-direct-audit.json)
+[direct-stage audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/objective-midpoint-pressure-estimate-direct-audit.json)
 records the checks and the replay digest; the full replay trace is kept in the
 local validation record. This confirms the reconstruction for this fixture,
 not the accuracy of either endpoint estimate.
@@ -54,6 +54,6 @@ not the accuracy of either endpoint estimate.
 The original pressure-refinement and sensitivity failures remain failures.
 This exploratory reconstruction does not establish temporal error, spatial
 convergence, general 3D/FSI accuracy, anatomical validity or clinical use.
-In a later [manufactured unsteady pressure comparison](midpoint-pressure-manufactured.md),
+In a later [manufactured unsteady pressure comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/midpoint-pressure-manufactured.md),
 the recursive endpoint was more accurate for all tested sequences. The
 two-stage estimate remains optional and is not promoted to solver state.

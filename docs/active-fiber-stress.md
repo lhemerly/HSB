@@ -31,5 +31,5 @@ an anatomical heart model.
 
 An active full-cycle circulation run, checkpoint binding of fibers and activation, fiber generation,
 electrophysiology and clinical validation remain open. The existing
-[synthetic activated-cycle run](hyperelastic-active-cycle-plan.md) still uses
+[synthetic activated-cycle run](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-active-cycle-plan.md) still uses
 a passive 3D wall.

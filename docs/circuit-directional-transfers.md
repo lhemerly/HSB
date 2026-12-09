@@ -19,7 +19,7 @@ mechanics, pressure work, physiological validity or clinical benefit. The
 separate [comparison mode](circuit-directional-comparison.md) can expose these
 quantities through local replay, HTTP and MCP.
 
-The [fixed verification plan](circuit-directional-transfers-plan.md) checks
+The [fixed verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-directional-transfers-plan.md) checks
 analytical forward and reverse equilibration, the time origin and two parallel
 links. A separate reversing-flow fixture is independently integrated in Python
 with two fixed RK4 step sizes. At every sampled time the adaptive directional
@@ -29,10 +29,10 @@ residual was 4.09e-19 m³. Across two synthetic seconds the model transferred
 9.668 ml forward and 0.508 ml reverse, for 9.160 ml net. These are illustrative
 numbers for the chosen circuit, not patient measurements.
 
-The [verification record](evidence/circuit-directional-transfers.json) retains
+The [verification record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-transfers.json) retains
 checks, hashes, timings and resource usage; the exact fixture output, reference
 arrays and source snapshots remain in the local validation directory. Tests,
 Clippy and formatting passed on Rust 1.88 and 1.99 as applicable, along with a
-workspace check; see the [build record](evidence/circuit-directional-transfers-build.json).
+workspace check; see the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-transfers-build.json).
 The first Clippy run identified two iterator-style warnings; they were fixed
 before the recorded checks and the numerical validation was repeated.

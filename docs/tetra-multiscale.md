@@ -16,7 +16,7 @@ pressure, clock agreement, source accounting and total circulation volume.
 All network evaluations, steps and attempts use caller-supplied work limits;
 cancellation and failures leave the original joint state unchanged.
 
-The [test plan](tetra-multiscale-plan.md) is exercised on a synthetic vessel,
+The [test plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-multiscale-plan.md) is exercised on a synthetic vessel,
 two compliant compartments, and a small rigid tetrahedral mesh. Tests cover
 both flow directions, changes in all three domains, direct 3D traction replay,
 and a separately constructed 1D/circuit replay with the final per-port

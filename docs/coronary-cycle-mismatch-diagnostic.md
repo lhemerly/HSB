@@ -8,7 +8,7 @@ the initial field to the final field gives 0.893 and still leaves a **44.69%**
 residual relative to the initial norm. The fit is an explanatory calculation;
 it does not modify the data or identify the cause of the mismatch.
 
-To show spatial distribution, the [post-failure plan](coronary-cycle-mismatch-diagnostic-plan.md)
+To show spatial distribution, the [post-failure plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cycle-mismatch-diagnostic-plan.md)
 divided the full volume into four equal-volume groups ordered by Euclidean
 distance from the inlet centroid. The groups are geometric shells, not
 anatomical regions. Their local velocity differences relative to their own
@@ -30,13 +30,13 @@ boundary observations and the small integrated port-flow differences do not
 establish identical full boundary conditions or determine why interior velocity
 changed.
 
-The [independent audit](evidence/coronary-cycle-mismatch-audit.json) reconstructs
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-mismatch-audit.json) reconstructs
 the field inner products and all four shell contributions directly from
 individual tetrahedra instead of the node-weight assembly. It also checks all
 21 phase candidates, the boundary calculations, source hashes and the earlier
 failed-gate record. Analytical tests cover scaling, orthogonal changes, invalid
 norms, quartile partitioning and phase-search bounds. The
-[diagnostic record](evidence/coronary-cycle-mismatch-diagnostic.json) retains
+[diagnostic record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-mismatch-diagnostic.json) retains
 all measurements, selected hashes and resource use; raw shell membership is in
 `data/coronary-healthy-validation/cycle-mismatch-v1`. The initial diagnostic
 and audit took 1.35 s and 3.44 s, respectively, and each process reported about

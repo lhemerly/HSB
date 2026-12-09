@@ -7,7 +7,7 @@ viscous-source work plus stage viscous loss, boundary-flux correction work,
 increment reconstruction work and a storage-evaluation gap. Their sum
 reconstructs the previously reported signed vessel residual.
 
-For the [predeclared synthetic case](vessel-energy-residual-decomposition-plan.md),
+For the [predeclared synthetic case](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/vessel-energy-residual-decomposition-plan.md),
 the accumulated terms over 0.08 s are:
 
 | Algebraic term | Work (J) |
@@ -26,7 +26,7 @@ individual terms are not independent physical losses or unique explanations of
 the residual. The storage gap includes finite-precision evaluation and
 summation effects. The residual remains signed and is not assumed dissipative.
 
-The [arithmetic audit](evidence/vessel-energy-decomposition-audit.json) checks
+The [arithmetic audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/vessel-energy-decomposition-audit.json) checks
 every saved outer-step sum against the earlier vessel residual, reconstructs
 endpoint energies from cell states and verifies that the previously saved
 physical and energy fields are unchanged. The maximum per-step reconstruction
@@ -35,8 +35,8 @@ replay every internal stage. Separate manufactured tests check the analytical
 energy gradient, a one-step boundary correction, uniform-flow friction and the
 full decomposition identity.
 
-Eight earlier trajectories were [replayed bit-for-bit](evidence/vessel-energy-decomposition-replays.json).
-The [check record](evidence/vessel-energy-decomposition-checks.json) contains
+Eight earlier trajectories were [replayed bit-for-bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/vessel-energy-decomposition-replays.json).
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/vessel-energy-decomposition-checks.json) contains
 both Rust toolchains, strict Clippy, solver regressions, corruption checks and
 selected source hashes. Those hashes do not cover the full transitive dependency
 closure. The full trajectory and logs remain in the local ignored

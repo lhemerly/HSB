@@ -22,7 +22,7 @@ anatomy throughout, or certify source mesh topology.
 
 ## Public coronary development case
 
-The fixed [plan](tetra-voxel-boundary-links-plan.md) uses the already observed
+The fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-voxel-boundary-links-plan.md) uses the already observed
 `0066_H_CORO_H` mesh with the same unverified 0.01 metres per source-coordinate
 unit assumption as the earlier [voxel map](tetra-voxel-map.md). Every labeled
 boundary face was matched by its exact sorted source node IDs, and the resulting
@@ -50,12 +50,12 @@ usable physical boundary. The earlier 48³ mask has 72 D3Q19-connected fluid
 components. These results expose significant resolution and topology gaps before
 any anatomical flow experiment can be trusted.
 
-The [study record](evidence/tetra-voxel-links-study.json) pins source and output
+The [study record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-links-study.json) pins source and output
 hashes and reports 680,025 traversal-work units. The final native CPU run took
 3.52 s and reached approximately 782 MiB peak RSS under a 6 GiB address-space
 limit and a 180 s limit. After a more conservative BVH padding correction, the
 mask and link records matched the first run byte for byte. The independent
-[audit](evidence/tetra-voxel-links-audit.json) enumerated all 9,198 links and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-links-audit.json) enumerated all 9,198 links and
 checked 22 selected links by testing all 221,382 source triangles: six walls,
 one for each represented port, and all seven multiple crossings. The maximum
 sampled fraction difference was `3.56e-15`. It does not independently verify

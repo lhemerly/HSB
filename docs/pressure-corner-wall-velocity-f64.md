@@ -1,6 +1,6 @@
 # Experimental wall-aware pressure-ghost velocity
 
-The [predeclared experiment](pressure-corner-wall-velocity-plan.md) keeps the
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-corner-wall-velocity-plan.md) keeps the
 saved cap-first source links and prescribed pressure interpolation. At a
 pressure ghost beyond a planar wall, it instead linearly extrapolates the
 selected interior velocity through zero at the wall. The ghost's equilibrium
@@ -47,8 +47,8 @@ timesteps, and was a no-op on the saved N=32 geometry. The aligned experiment
 does not resolve shifted wall-location error or validate GPU, anatomical or
 clinical behavior.
 
-The [run manifest](evidence/pressure-corner-wall-velocity-f64-run.json) and
-[independent audit](evidence/pressure-corner-wall-velocity-f64-audit.json)
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-wall-velocity-f64-run.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-wall-velocity-f64-audit.json)
 retain every case, gate, baseline comparison and source hash. The first
 shifted baseline was reused from the earlier f64 archive; fifteen new runs
 used at most 45,812 KiB RSS and took 28.38 s in total. The audit took 1.10 s

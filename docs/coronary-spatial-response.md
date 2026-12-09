@@ -11,7 +11,7 @@ validation or reserved evaluation fields.
 
 ## Contract and comparison
 
-The initializer is the frozen [nonlinear refinement](coronary-feature-refinement.md),
+The initializer is the frozen [nonlinear refinement](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-feature-refinement.md),
 model SHA-256 `9279c4749c67273feb868ef9e8d16f9f738a5379442aa959506b9db20e140d24`.
 All 205,028 original parameters remain frozen. Two residual MLPs add 84,516
 trainable parameters; their final layers start at zero, reproducing all 54
@@ -38,10 +38,10 @@ unacquired.
 
 ## Evidence at this checkpoint
 
-The [check record](evidence/coronary-spatial-checks.json) pins **343 source
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-checks.json) pins **343 source
 files**, including all preceding 340 unchanged, and three successful commands:
 syntax, analytic checks and an independent audit of the current smoke run.
-The [audit](evidence/coronary-spatial-audit.json) verifies 59 spatial checks,
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-audit.json) verifies 59 spatial checks,
 18 original operator checks, 24 reported case trajectories, exact initial and
 endpoint replays, frozen-base identity, serialized kernels and independent
 float64 contraction. Maximum contraction discrepancy is below `1.48e-6` in

@@ -1,6 +1,0 @@
-valid accepted
-force rejected
-displacement rejected
-tension rejected
-mass rejected
-work rejected

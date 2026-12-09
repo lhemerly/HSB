@@ -1,7 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-wall-anchored-convex.tar.gz",
-  "sha256": "2fb142741e70cb5431b0b8e410386b04699a5678b104321c7638f79f74725e5e",
-  "members_verified": 97,
-  "verification": "Every regular-file path, size and SHA-256 checked against source.",
-  "scope": "Run outputs, stencils, full ledgers, logs, selected scripts and audit; original source fixtures and prior comparison runs remain in earlier archives."
-}

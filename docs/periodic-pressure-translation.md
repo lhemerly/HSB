@@ -24,22 +24,22 @@ passed the existing `1e-9` normalized parity bounds on all 30 frozen
 Beltrami and mixed-flow fields; maximum pressure and velocity differences were
 `4.34e-15` and `5.42e-16`. It also reproduced ten saved translating ABC
 outputs, with maximum pressure difference `1.77e-15` of the analytical norm.
-A [direct-DFT audit](evidence/periodic-pressure-translation-audit.json)
+A [direct-DFT audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-translation-audit.json)
 independently checks the analytical inputs, saved output hashes, pressure and
 velocity differences, and the replayed arrays. The direct DFT also subtracts a
 constant to avoid the same cancellation; it does not provide anatomical or
 clinical validation.
 
-The [fixed follow-up plan](periodic-pressure-translation-plan.md),
-[before/after results](evidence/periodic-pressure-translation-comparison-v2.json)
-and [frozen-field parity](evidence/periodic-pressure-translation-parity-v2.json)
+The [fixed follow-up plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/periodic-pressure-translation-plan.md),
+[before/after results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-translation-comparison-v2.json)
+and [frozen-field parity](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/periodic-pressure-translation-parity-v2.json)
 retain the inputs, selected source and executable hashes, numerical values and
 outputs. The regression was first observed before implementation; the follow-up
 plan and remaining checks were written after that observation. An initial
 Clippy failure was corrected with an iterator-only change, and the comparisons
 were rerun on the final implementation. A further projection/filter test was
 added after those runs; its prior test-file snapshot and current hash are
-recorded by the audit. A [reaudit](evidence/translated-abc-pressure-audit-v5.json)
+recorded by the audit. A [reaudit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/translated-abc-pressure-audit-v5.json)
 verifies the earlier ABC results against their preserved historical source and
 records current source drift. Rust 1.88 and 1.95 focused tests and strict Clippy
 passed; default feature isolation remains intact. Source hashes are selected,

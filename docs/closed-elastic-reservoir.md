@@ -19,7 +19,7 @@ reservoir volumes and negative candidate pressures are rejected; there is no
 automatic recovery from an inadmissible pressure bracket. Initialization also
 checks that the requested reservoir pressure is representable by its volume.
 
-For the [predeclared synthetic case](closed-elastic-reservoir-plan.md), the
+For the [predeclared synthetic case](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/closed-elastic-reservoir-plan.md), the
 independent two-compliance solution has equilibrium pressure `73.3333 Pa`,
 time constant `0.0495238 s` and cavity pressure `72.3934 Pa` at `0.2 s`:
 
@@ -36,12 +36,12 @@ full-history audit finds cumulative combined-energy residual below
 transfer and the separate numerical terms. Reverse flow, equilibrium,
 discarded and split trials, model identity, nonconvergence, invalid reservoir
 states and cancellation immediately before acceptance are also tested.
-The prior fixed-pressure trajectory was [replayed bit for bit](evidence/resistive-fixed-pressure-replay.json)
+The prior fixed-pressure trajectory was [replayed bit for bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/resistive-fixed-pressure-replay.json)
 after the shared pressure-step refactor.
 
-The [audit](evidence/closed-elastic-reservoir-audit.json) records all histories,
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/closed-elastic-reservoir-audit.json) records all histories,
 analytical comparisons and a local process measurement including Cargo setup;
-the [check record](evidence/closed-elastic-reservoir-checks.json) contains
+the [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/closed-elastic-reservoir-checks.json) contains
 source hashes and two-toolchain regressions. Linear solid behavior follows
 the [small-strain isotropic model](https://www.sandia.gov/files/sierra/SM_LAME_5_28/main/models/elastic.html).
 

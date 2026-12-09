@@ -11,7 +11,7 @@ split steps and commits retain it. `from_shifted` restores legacy mode, so a
 caller restoring a corrected run must explicitly reselect the mode. Changing
 modes does not alter the saved populations.
 
-The [predeclared experiment](pressure-channel-conservative-collision-plan.md)
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-conservative-collision-plan.md)
 replayed identical saved synthetic pressure histories for 363, 726 and 1452
 steps with both modes on CPU and hardware Vulkan. Across these cases, absolute
 cumulative collision mass was at most `3.82e-6` of the matched legacy result
@@ -29,7 +29,7 @@ Maximum normalized outlet-flow differences were `1.35e-5` and `7.99e-6`.
 These are paired comparisons on the specified prescribed-pressure histories,
 not independent anatomical accuracy validation.
 
-The [independent audit](evidence/pressure-channel-rest-collision-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-rest-collision-audit.json)
 reconstructed endpoint masses and collision-adjusted ledgers from saved
 fields and histories, and compared one streamed/collided step with a separate
 f64 calculation. Its maximum one-step interior population difference was
@@ -42,10 +42,10 @@ support. The current workspace check passes.
 The GPU was an AMD Radeon RX 6600 XT using RADV/Mesa 26.2.3. The 12 final
 campaign runs used at most 3.93 MB of allocated GPU buffers and about 47.5 MiB
 peak process RSS; their elapsed times and device timings are in the
-[campaign record](evidence/pressure-channel-rest-collision.json). The final
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-rest-collision.json). The final
 campaign took 4.61 s including its cached build. Earlier
-[records](evidence/pressure-channel-rest-collision-v1.json) and
-[rerun evidence](evidence/pressure-channel-rest-collision-v2.json) are preserved.
+[records](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-rest-collision-v1.json) and
+[rerun evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-rest-collision-v2.json) are preserved.
 After fixing a GPU test-module layout issue and adding an explicit corrected-mode
 rejection test, the campaign was rerun against the final source and binary.
 All 12 final field files match both earlier campaigns exactly; the final binary

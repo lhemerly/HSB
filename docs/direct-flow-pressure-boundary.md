@@ -9,7 +9,7 @@ Stationary walls use halfway bounce-back, the spanwise direction is periodic,
 and there is no body force. This is not yet an inlet/outlet mode of the reusable
 voxel adapter or a circulation-coupling interface.
 
-The [fixed plan](direct-flow-pressure-boundary-plan.md) imposed a −100 Pa/m
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-pressure-boundary-plan.md) imposed a −100 Pa/m
 gradient and compared the interior with the transient planar Poiseuille
 solution. The pressure-plane nodes are separated by `(N−1)H/N`, so their
 separation changes slightly with resolution while the gradient stays fixed.
@@ -30,12 +30,12 @@ accounts for transient density storage. These link rates are divided by the
 fixed reference density to give nominal volume rates, not a general
 compressible port model.
 
-A separate [audit](evidence/direct-flow-pressure-boundary-audit.json) rebuilt
+A separate [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary-audit.json) rebuilt
 the one-step populations, oriented link transfers, and final pressure and
 velocity from saved arrays. Its maximum one-step population difference was
-1.02e-9. The [campaign](evidence/direct-flow-pressure-boundary.json) records
+1.02e-9. The [campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary.json) records
 the numerical results, source and executable hashes, and resource observations;
-the [build checks](evidence/direct-flow-pressure-boundary-build.json) include
+the [build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pressure-boundary-build.json) include
 Rust 1.88 and 1.99 CPU tests and focused strict Clippy, plus an exact 8³ array
 replay. The 32³ CPU process took 4.19 s and 40,820 KiB peak RSS with four Rayon
 threads on this machine. No GPU boundary implementation or parity result is

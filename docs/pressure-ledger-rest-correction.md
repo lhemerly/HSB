@@ -1,6 +1,6 @@
 # Matched pressure-end collision correction
 
-The [fixed experiment](pressure-ledger-rest-correction-plan.md) replayed the
+The [fixed experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-ledger-rest-correction-plan.md) replayed the
 same archived initial populations, geometry, pressure schedules, step counts
 and hardware backends with the existing opt-in rest-population collision
 correction. It tested aligned and oblique synthetic N=16 channels at three
@@ -39,14 +39,14 @@ treated as independent corrections. This observation motivates investigating
 the pressure boundary and its transient response; it does not prove a unique
 cause or validate a particular replacement boundary.
 
-The [run manifest](evidence/pressure-ledger-rest-correction-run.json) and
-[independent audit](evidence/pressure-ledger-rest-correction-audit.json)
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-ledger-rest-correction-run.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-ledger-rest-correction-audit.json)
 preserve the inputs, hashes, metrics and failed gates. The audit reconstructs
 the geometry, first corrected step, selected ledger, final fields and continuum
 comparison. Its v3 additionally records the post-hoc port decomposition and
 checks the original numerical results against the retained
-[v2 audit](evidence/pressure-ledger-rest-correction-audit-v2.json). An
-[earlier audit attempt](evidence/pressure-ledger-rest-correction-audit-early-failure.json)
+[v2 audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-ledger-rest-correction-audit-v2.json). An
+[earlier audit attempt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-ledger-rest-correction-audit-early-failure.json)
 failed while constructing its report because a hash helper received the wrong
 path type; it did not rerun or change the simulations. The twelve runs took
 13.80 s, used at most 61,060 KiB process RSS and retained at least 7.77 GB GPU

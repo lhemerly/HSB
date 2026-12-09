@@ -1,6 +1,6 @@
 # Wall-patch balance in the oblique channel
 
-The [fixed diagnostic](pressure-oblique-wall-patch-balance-plan.md) changes
+The [fixed diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-oblique-wall-patch-balance-plan.md) changes
 only the placement of the interpolated wall's rest-population correction.
 Instead of cancelling each cell's wall-link change independently, it spreads
 the total change evenly over the cells adjacent to each of the two planar
@@ -39,7 +39,7 @@ uses the rest population; changing density can nevertheless change later flow
 and pressure. Cancellation over an entire wall does not rule out spurious
 mass transfer between distant wall cells.
 
-The [independent audit](evidence/pressure-oblique-wall-patch-balance-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-patch-balance-audit.json)
 rebuilt wall-side classifications and reconstructed the first and terminal
 updates on all four planes, per-wall correction, first/last port ledgers and
 reference metrics. Its largest population difference was `3.82e-17` and
@@ -49,9 +49,9 @@ positivity, Mach and wall-patch balance at each step. A repeated audit
 reproduced the checks and metrics.
 
 The four runs took 3.37 s total with maximum child RSS 108,828 KiB; the repeat
-audit took 2.59 s and 115,084 KiB. The [run](evidence/pressure-oblique-wall-patch-balance-run.json),
-[audit resource record](evidence/pressure-oblique-wall-patch-balance-audit-resource.json),
-[archive record](evidence/pressure-oblique-wall-patch-balance-archive.json) and
+audit took 2.59 s and 115,084 KiB. The [run](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-patch-balance-run.json),
+[audit resource record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-patch-balance-audit-resource.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-patch-balance-archive.json) and
 [verified archive](../data/direct-flow-validation/pressure-oblique-wall-patch-balance.tar.gz)
 preserve states, ledgers, selected source snapshots and logs. An initial archive
 verification used the wrong prior-member prefix and stopped before archive

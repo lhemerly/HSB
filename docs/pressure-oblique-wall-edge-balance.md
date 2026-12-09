@@ -1,6 +1,6 @@
 # One-hop wall correction with an edge ledger
 
-The [fixed experiment](pressure-oblique-wall-edge-balance-plan.md) replaced
+The [fixed experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-oblique-wall-edge-balance-plan.md) replaced
 the previous whole-wall averaging with a symmetric one-neighbor correction
 over each wall's fluid-cell graph. It explicitly records antisymmetric
 numerical transfers on those graph edges. These rest-population adjustments
@@ -41,7 +41,7 @@ was **1.58–1.94%** across the cases. This is a sum of repeated gross numerical
 transfers, not net loss, physical blood flow, or a clinical measurement; it
 shows that pairwise cancellation does not make the intervention negligible.
 
-The [independent audit](evidence/pressure-oblique-wall-edge-balance-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-edge-balance-audit.json)
 rebuilt both graphs and the full-3D first and terminal updates, edge ledger,
 wall/collision corrections, port ledgers and reference errors. Its largest
 population discrepancy was `2.95e-17` and largest ledger discrepancy
@@ -50,9 +50,9 @@ intermediate steps; forward runs check validity and edge balances every step.
 The repeated audit reproduced the reported checks and metrics.
 
 The four runs took 3.40 s with maximum child RSS 109,260 KiB; the repeat audit
-took 2.68 s and 116,020 KiB. The [run](evidence/pressure-oblique-wall-edge-balance-run.json),
-[audit resource record](evidence/pressure-oblique-wall-edge-balance-audit-resource.json),
-[archive record](evidence/pressure-oblique-wall-edge-balance-archive.json) and
+took 2.68 s and 116,020 KiB. The [run](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-edge-balance-run.json),
+[audit resource record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-edge-balance-audit-resource.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-wall-edge-balance-archive.json) and
 [verified archive](../data/direct-flow-validation/pressure-oblique-wall-edge-balance.tar.gz)
 preserve states, ledgers, selected sources and logs, and verify selected prior
 control members. The snapshots do not include the complete dependency

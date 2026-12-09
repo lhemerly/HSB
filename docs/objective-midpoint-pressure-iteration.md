@@ -1,6 +1,6 @@
 # Midpoint pressure-iterate convergence study
 
-The predeclared [pressure-iterate study](objective-midpoint-pressure-iteration-plan.md) completed all ten fixed-mesh synthetic runs but **failed overall**. The 1e-8 Pa profile failed its pressure refinement gate; the 1e-9 Pa profile passed all four field refinement gates. Pressure sensitivity between the two profiles failed, while the other three sensitivity gates passed.
+The predeclared [pressure-iterate study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-pressure-iteration-plan.md) completed all ten fixed-mesh synthetic runs but **failed overall**. The 1e-8 Pa profile failed its pressure refinement gate; the 1e-9 Pa profile passed all four field refinement gates. Pressure sensitivity between the two profiles failed, while the other three sensitivity gates passed.
 
 | Field | 1e-8 Pa refinement | 1e-9 Pa refinement | Finest profile sensitivity |
 | --- | --- | --- | --- |

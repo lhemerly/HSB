@@ -1,6 +1,6 @@
 # Sparse tetrahedral Oseen experiment
 
-The [fixed refinement experiment](tetra-oseen-sparse-plan.md) **fails its
+The [fixed refinement experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-oseen-sparse-plan.md) **fails its
 scientific acceptance gate**: the finest full-volume relative pressure error
 is 0.534847, above the predeclared limit of 0.50. The earlier Oseen and
 grad-div failures remain unchanged. Completing the run and verifying its

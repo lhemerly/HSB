@@ -1,6 +1,6 @@
 # Supplied fields on candidate coronary sections
 
-The [fixed diagnostic](coronary-cut-fields-plan.md) integrates the supplied
+The [fixed diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cut-fields-plan.md) integrates the supplied
 P1 velocity and pressure witnesses on the two previously checked sections of
 the public development case. The sections **do not pass** the predeclared 1%
 endpoint velocity or mean-free pressure limits. Their three sampled cut-flow
@@ -30,7 +30,7 @@ the earlier boundary-loop area within the fixed tolerance. Polygons were
 restricted to the specified local disk. These checks do not certify
 nonadjacent tetrahedral nonintersection or construct a closed subdomain.
 
-The [independent audit](evidence/coronary-cut-fields-audit.json) rebuilt each
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-fields-audit.json) rebuilt each
 selected polygon, used a centroid fan and three-point quadratic-exact
 quadrature, and reconstructed section topology, flow, pressure and endpoint
 metrics. Its largest absolute endpoint-error difference was `1.05e-12`.
@@ -45,8 +45,8 @@ source and failure record are retained alongside the corrected run; the
 scientific gates fail in both. The final forward calculation took 12.25 s and
 357,500 KiB peak RSS; the audit took 1.95 s and 219,916 KiB.
 
-The [results](evidence/coronary-cut-fields-result.json),
-[archive record](evidence/coronary-cut-fields-archive.json) and
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-fields-result.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-fields-archive.json) and
 [verified archive](../data/coronary-healthy-validation/cycle-cut-fields.tar.gz)
 preserve all selected polygons, inputs' hashes, tests and selected source
 snapshots. Large source arrays are in earlier private backups; the snapshots

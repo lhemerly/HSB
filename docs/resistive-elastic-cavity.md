@@ -35,7 +35,7 @@ residual is bounded at `1e-9 J` for this synthetic case. The numerical term is
 reported explicitly; it is not physical tissue dissipation. This bookkeeping
 does not establish a general fluid–structure energy balance.
 
-The [predeclared verification](resistive-elastic-cavity-plan.md) compares a
+The [predeclared verification](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/resistive-elastic-cavity-plan.md) compares a
 20-to-100 Pa pressure transition against an independent RC solution with time
 constant `0.0742857 s`:
 
@@ -50,10 +50,10 @@ The analytical pressure is 94.5820 Pa. The two error ratios are 0.502 and
 step also agrees with an independent backward-Euler recurrence to within
 `2e-8 Pa`; reverse flow, equilibrium, split replay, staged-state rejection,
 bounded failure and cancellation are tested. The
-[independent history audit](evidence/resistive-elastic-cavity-audit.json)
+[independent history audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/resistive-elastic-cavity-audit.json)
 records the full run, volume and energy checks, source hashes and a local
 process measurement that includes Cargo setup. The
-[check record](evidence/resistive-elastic-cavity-checks.json) contains the
+[check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/resistive-elastic-cavity-checks.json) contains the
 two-toolchain regressions and exact commands.
 
 Fluid inertia and momentum, time-dependent solid inertia, realistic wall

@@ -4,7 +4,7 @@
 
 ## Run the synthetic example
 
-Build `hemo-sim` and create the synthetic electrical run as described in [the electrical instructions](electrical-cli.md). Then choose a new output directory:
+Build `hemo-sim` and create the synthetic electrical run as described in [the electrical instructions](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/electrical-cli.md). Then choose a new output directory:
 
 ```sh
 ./target/release/hemo-sim electrical-dynamics \
@@ -33,4 +33,4 @@ The default run does not propagate supplied standard deviations into motion. Opt
 
 ## Evidence
 
-The [synthetic study](measured-pressure-mechanics-plan.md) checks interpolation, source identity, geometry, forces, energy and work. It also compares the measurement and 0D replay paths using the same synthetic waveform. These checks do not establish accuracy for real measurements or validate a medical application.
+The [synthetic study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/measured-pressure-mechanics-plan.md) checks interpolation, source identity, geometry, forces, energy and work. It also compares the measurement and 0D replay paths using the same synthetic waveform. These checks do not establish accuracy for real measurements or validate a medical application.

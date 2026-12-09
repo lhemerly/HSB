@@ -2,7 +2,7 @@
 
 An opt-in rest-population correction has now been tested in the live synthetic
 channel/two-reservoir exchange, using a separately fixed
-[follow-up plan](pressure-reservoir-conservative-collision-plan.md). The same
+[follow-up plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-conservative-collision-plan.md). The same
 saved initial populations, physical parameters, four reference phases and
 numerical thresholds as the failed legacy campaign were used. Reservoir
 pressures evolved from the channel transfers; this was not a prescribed-history
@@ -36,7 +36,7 @@ were already observed, and changing steps changes lattice relaxation as well
 as timestep. This follow-up does not establish temporal order, general 3D
 coupling or a causal explanation of the legacy failure.
 
-The [independent audit](evidence/pressure-reservoir-conservative-collision-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-conservative-collision-audit.json)
 checks stored population and source hashes, reconstructs channel/reservoir
 mass changes, signed transfer and collision budgets, independently evaluates
 the frozen finite-mode reference, and reproduces every reported numerical
@@ -49,7 +49,7 @@ physical experiment.
 A new coupled-mode test verifies opt-in persistence across trial, split, commit,
 explicit restoration and cancellation. The coupling tests and strict Clippy
 pass on Rust 1.88 and 1.99, and the current workspace checks successfully.
-The [campaign record](evidence/pressure-reservoir-conservative-collision.json)
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-conservative-collision.json)
 contains source, binary, seed and reference hashes, all measured comparisons
 and resource use. The finest case took 32.92 s; the five-case campaign took
 46.08 s including build, with maximum process RSS about 43.2 MiB. Full fields,

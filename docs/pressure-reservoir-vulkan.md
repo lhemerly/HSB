@@ -9,7 +9,7 @@ transaction, interface checks, collision-source budget, checkpoint and rollback
 rules. Backend failures retain the channel failure detail when available;
 failed or cancelled trials return no committable partial state.
 
-The [predeclared experiment](pressure-reservoir-vulkan-plan.md) compares live
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-vulkan-plan.md) compares live
 CPU and Vulkan runs on the frozen symmetric 8³/91 and reversed-flow asymmetric
 12³/123 synthetic cases. The CPU fields and per-step histories reproduce the
 frozen CPU cases exactly. Both GPU cases pass the fixed per-step pressure,
@@ -36,16 +36,16 @@ channel trials** with host/device setup and readback. The GPU reports 182 and
 0.0132 s and 0.0183 s, while setup, host submission/wait, transfers and readback
 also contribute to wall time. Maximum allocated GPU buffers per channel trial
 were 117,112 and 394,968 bytes; sampled device-wide VRAM and host RSS are in
-the [campaign record](evidence/pressure-reservoir-vulkan.json). The 14.53 s
+the [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan.json). The 14.53 s
 campaign time includes the release build.
 
-The [independent audit](evidence/pressure-reservoir-vulkan-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan-audit.json)
 reconstructs field masses, reservoir pressures, signed transfers,
 collision-adjusted ledgers and the source budgets, recomputes CPU/GPU parity,
 and independently evaluates the frozen finite-mode references. Maximum
 reference pressure and flow disagreements with that matrix evaluation were
 `1.85e-12` and `2.07e-12` normalized. The audit checks exact source and binary
-hashes and the [build record](evidence/pressure-reservoir-vulkan-build.json).
+hashes and the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-vulkan-build.json).
 Tests pass on Rust 1.88 and 1.99, including hardware Vulkan split/rollback,
 cancellation, rejection, budget and checkpoint cases. A simulated backend
 failure verifies propagation of cell and GPU-status details; it is not a

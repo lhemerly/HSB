@@ -21,7 +21,7 @@ geometry Clippy passes on both, the example passes 1.88 strict Clippy, and the
 
 ## Public development geometry
 
-The [predeclared study](tetra-voxel-connectivity-refinement-plan.md) uses the
+The [predeclared study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-voxel-connectivity-refinement-plan.md) uses the
 same admitted `0066_H_CORO_H` mesh and exact face-label node IDs as the prior
 48³ [boundary study](tetra-voxel-boundary-links.md). The assumed 0.01 m per
 source-coordinate unit and the source timestamps remain unverified. The 48³
@@ -47,7 +47,7 @@ connectivity or adequate port representation. Boundary traces also contain
 respectively 7, 7, 5 and 2 multiple-crossing links, retained as unresolved.
 No endpoint or near-parallel fluid-link classification occurred in this case.
 
-The [study record](evidence/tetra-voxel-connectivity-study.json) contains all
+The [study record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-connectivity-study.json) contains all
 per-port counts, volume comparisons, limits, work, timing and source/output
 hashes. Each CPU grid process completed in 3.8–4.6 s and peaked at about 782 MiB
 RSS, under a 6 GiB address-space and 180 s limit. These are geometry-preparation
@@ -56,7 +56,7 @@ running a grid because `/usr/bin/time` was unavailable; the later run used
 `wait4` process accounting under the original limits. That failed launch is
 preserved locally.
 
-The independent [audit](evidence/tetra-voxel-connectivity-audit.json) reconstructs
+The independent [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-connectivity-audit.json) reconstructs
 all fluid and boundary link enumerations and both component graphs directly
 from the saved masks and link records. It also checks 25 selected links per
 grid against all 221,382 source triangles, including six detected fluid hits

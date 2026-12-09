@@ -16,7 +16,7 @@ committed. Nonpositive volumes, an exhausted iteration budget, a failed
 residual or cancellation reject the trial. The two domains share a clock and
 each trial performs `port_count + 2` fluid solves.
 
-The [plan](tetra-circuit-plan.md) was exercised on a synthetic two-compartment
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-circuit-plan.md) was exercised on a synthetic two-compartment
 circuit with a vascular pressure law, a time-varying chamber and an asymmetric
 connection. Tests check forward and reverse exchange, a valve-direction
 change within a timestep, independently replayed fluid tractions, multi-step

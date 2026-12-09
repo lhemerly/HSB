@@ -1,6 +1,6 @@
 # Periodic wall control at the holdout angle
 
-The [fixed control](angle-wall-timestep-control-plan.md) tests a periodic
+The [fixed control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/angle-wall-timestep-control-plan.md) tests a periodic
 body-force channel at the atan(2/3) holdout angle and the same N=16 time-step
 settings used in the failed pressure-ended study. It removes pressure ends and
 uses a periodic stripe. Although the coordinate shift parameters, width, fluid
@@ -29,9 +29,9 @@ contributor, but it neither proves that conclusion nor validates pressure.
 The independent audit reconstructed periodic masks and pull sources,
 hydrostatic seed, forced f64 first step, final fields, closed mass and the
 analytical reference. CPU–Vulkan parity passed for all six paired cases. The
-[run manifest](evidence/angle-wall-timestep-control-run.json),
-[audit](evidence/angle-wall-timestep-control-audit.json), and
-[reports](evidence/angle-wall-timestep-control-reports.json) preserve results
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/angle-wall-timestep-control-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/angle-wall-timestep-control-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/angle-wall-timestep-control-reports.json) preserve results
 and hashes. Twelve processes took 1.42 s; the audit took 1.89 s and about
 672 MiB peak RSS. Raw arrays, executable, snapshots and logs remain local.
 The frozen pressure-end failures remain unchanged, and no anatomical or

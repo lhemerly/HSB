@@ -33,10 +33,10 @@ A separate-process writer and reader split the frozen synthetic reversed-flow
 channel field, 1D cells, circuit volumes, collision ledger, clock and complete
 checkpoint bytes matched exactly; the history and final fields also matched the
 prior saved 3D/0D/1D study. The checkpoint was 131,928 bytes. The
-[independent audit](evidence/pressure-channel-circulation-checkpoint-audit.json)
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-checkpoint-audit.json)
 parses both envelopes and digests, reconstructs channel mass and vessel volume,
 and checks the saved files, histories, source and executable hashes. The
-[campaign record](evidence/pressure-channel-circulation-checkpoint.json)
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-checkpoint.json)
 contains commands and resource measurements; raw files, logs and source
 snapshots are local in
 `data/direct-flow-validation/pressure-channel-circulation-checkpoint-v2`.
@@ -47,7 +47,7 @@ rehashed invalid state, clock and volume mismatches, invalid 1D cells, size
 bounds, and collision-ledger continuity. Network and coupling tests, hardware
 Vulkan regression tests for the existing reservoir path, and strict Clippy
 passed on Rust 1.88 and 1.99. The workspace and formatting checks passed on Rust
-1.99; see the [build record](evidence/pressure-channel-circulation-checkpoint-build.json).
+1.99; see the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-checkpoint-build.json).
 The separate experiment covers one synthetic CPU case. It does not resolve the orientation discrepancy, general
 coupling, GPU restart, anatomical or clinical validation, or the original
 Beltrami and legacy-coupling failures.

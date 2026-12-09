@@ -6,9 +6,9 @@ The explicit hardware Vulkan backend shares the rollback-safe 3D pressure-channe
 CPU/Vulkan parity, independent linear-reference, conservation, collision-source,
 resource and identical-substep gates. The independent audit reproduced these
 checks. The CPU runs also reproduced the frozen prior histories and final field.
-See the [plan](pressure-channel-circulation-vulkan-plan.md),
-[results](evidence/pressure-channel-circulation-vulkan.json) and
-[audit](evidence/pressure-channel-circulation-vulkan-audit.json).
+See the [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-vulkan-plan.md),
+[results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-vulkan.json) and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-vulkan-audit.json).
 
 The hardware was an AMD Radeon RX 6600 XT using RADV Vulkan. One process per
 configuration took 4.74 s CPU and 5.46 s Vulkan for 128 cells, and 4.68 s CPU

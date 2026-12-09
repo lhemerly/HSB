@@ -2,10 +2,10 @@
 
 The [512-cell exchange study](pressure-channel-circulation-exchange.md) passed
 its frozen sensitivity limits, but pressure and channel-flow errors against the
-linear reference increased as the step decreased. This [separately planned](pressure-channel-circulation-exchange-diagnostic-plan.md)
+linear reference increased as the step decreased. This [separately planned](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-exchange-diagnostic-plan.md)
 diagnostic examines the already observed cases; it does not alter their verdict.
-The [data record](evidence/pressure-channel-exchange-sampling-diagnostic.json)
-contains every signed phase value, and an [independent audit](evidence/pressure-channel-exchange-sampling-audit.json)
+The [data record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-exchange-sampling-diagnostic.json)
+contains every signed phase value, and an [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-exchange-sampling-audit.json)
 recomputed the seed moments and comparisons.
 
 At each endpoint, channel flow represents the previous exchange interval and is

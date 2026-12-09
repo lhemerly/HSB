@@ -1,6 +1,6 @@
 # Constrained non-equilibrium initialization experiment
 
-The [fixed experiment](constrained-lattice-initializer-plan.md) tested an
+The [fixed experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/constrained-lattice-initializer-plan.md) tested an
 iterative way to prepare lattice populations while preserving each archived
 seed's density and momentum. It repeatedly streams and collides, then projects
 the resulting moments back to the original values. This approach is motivated
@@ -10,7 +10,7 @@ implementation here is an exploratory research prototype.
 All five seeds passed the declared finite, moment-preservation and iteration
 checks. After rounding to f32, the largest local density or momentum change was
 2.05e-8 in lattice units. The largest 64-to-96-iteration change was 0.083% of
-the total population change. An [independent audit](evidence/constrained-lattice-initializer-audit.json)
+the total population change. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/constrained-lattice-initializer-audit.json)
 reconstructed every candidate seed and reproduced the saved field errors.
 
 The candidate **failed the pressure-refinement check** on CPU, Vulkan and f64.
@@ -31,7 +31,7 @@ refinement requirement. Its pressure differences at N=16 for nominal-to-2×
 and 2×-to-4× steps were 2.164% and 0.682% of the analytical pressure norm;
 the original plan reports those values without a pressure sensitivity gate.
 
-The full [results](evidence/constrained-lattice-initializer.json) retain
+The full [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/constrained-lattice-initializer.json) retain
 preflight, backend, resource and failure data. All cases were already observed
 and this candidate is not adopted into the general solver. The original
 frozen benchmark remains failed. This result indicates that preparing kinetic

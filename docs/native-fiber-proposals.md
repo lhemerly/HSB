@@ -9,7 +9,7 @@ svMultiPhysics; Python/NumPy provide independent development audits.
 
 ## Observed controls
 
-The [published-example preflight](evidence/native-fiber-preflight-acceptance.json)
+The [published-example preflight](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-fiber-preflight-acceptance.json)
 passes an analytical zero-angle slab, its proper rotated counterpart and the
 published idealized LV: 1,816, 1,816 and 74,488 tetrahedra. The independent audit
 checks unit orthogonal frames, exact source-cell correspondence, slab directions
@@ -17,7 +17,7 @@ and affine harmonic fields. PVTU export is explicit and lifeX's Cartesian fallba
 for NaN fibers is disabled. `FI_PROVIDER=shm` resolves the observed default MPI
 transport initialization failure using the supported shared-memory provider.
 
-The [MRI proposal](evidence/native-fiber-mr-proposal.json) retains all 33,349
+The [MRI proposal](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-fiber-mr-proposal.json) retains all 33,349
 original vertices and 117,008 tetrahedra with unchanged source positions and
 connectivity. Source label-2 interfaces propose endocardium; background interfaces
 outside the acquisition-plane base propose epicardium. The existing artificial
@@ -33,7 +33,7 @@ The latter is a cancellation diagnostic, not a calibrated confidence score:
 56 cells fall below 0.25 and 1,031 below 0.5. Their field/mesh context needs review.
 No nearest-point registration or hidden fallback is used.
 
-The [actual owned API control](evidence/native-proposed-fiber-mr-api.json) uploads
+The [actual owned API control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-proposed-fiber-mr-api.json) uploads
 400 original DICOMs, selects the 20-image phase and supplied expert-contour raster,
 prepares the annotated mesh and runs the
 [explicit four-step setup](../examples/native-solid/mr-myocardium-proposed-fiber-ramp-setup.json)
@@ -75,7 +75,7 @@ meshes, vector fields and patient geometry remain in private validation storage.
 The image-specific tagging/export controller is still a prototype rather than a
 shipped producer command.
 
-[Focused verification](evidence/native-fiber-integration-verification.json) records
+[Focused verification](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-fiber-integration-verification.json) records
 28 API regressions, Clippy/format, two existing reference regressions, four current
 fiber audits and actual native/restart controls. Integrating a bounded external
 producer into owned jobs, preserving editable field lineage and resolving

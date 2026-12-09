@@ -41,19 +41,19 @@ The stdio host drains admitted workers on shutdown. The focused tests verify a
 cancellation notification suppresses the response and ping remains responsive;
 they do not prove an already running solve stops immediately.
 
-The [fixed plan](circuit-mcp-plan.md) exercised both saved synthetic budgets
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-mcp-plan.md) exercised both saved synthetic budgets
 through an in-process MCP stdio connection. At 200,000 attempts the nominal
 baseline failed its work limit and both candidate differences were withheld.
 At 250,000 attempts all nine runs passed the numerical gates. For both budgets
 the complete MCP data matched the saved HTTP response, and the text copy
-matched structured content. The independent [audit](evidence/circuit-mcp-audit.json)
+matched structured content. The independent [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-mcp-audit.json)
 reconstructed the saved volume, periodicity, transfer-balance, flow and sampled
-pressure checks. The [results](evidence/circuit-mcp.json) preserve both
+pressure checks. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-mcp.json) preserve both
 responses, source hashes, executable identity and resource measurements.
 
 The stdio replay process took 5.97 s and peaked at 36,380 KiB RSS on this
 machine. The complete validation, including the release build, took 54.56 s.
-[Focused build checks](evidence/circuit-mcp-build-checks.json) passed on Rust
+[Focused build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-mcp-build-checks.json) passed on Rust
 1.88 and 1.99, including tool and protocol schemas, cancellation, limits,
 solver tests, Clippy and a workspace check. This is a replay of previously
 observed synthetic cases, not independent physiological validation. The

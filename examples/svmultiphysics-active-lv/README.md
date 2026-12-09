@@ -9,7 +9,7 @@ contains independently checked solutions of the published loading equations.
 The BSD-3-Clause notice applies to both original upstream cases and is retained
 beside this file.
 
-See the [benchmark assessment](../../docs/active-lv-benchmark.md) for verified
+See the [benchmark assessment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/active-lv-benchmark.md) for verified
 startup results, independent comparison protocol and remaining work. This
 idealized case uses prescribed nonphysiological pressure and active tension;
 it is not a patient or medical model. The original input runs one 1ms step.

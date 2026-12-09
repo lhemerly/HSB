@@ -27,7 +27,7 @@ prior [MacCormack comparison](inertial-network-wavefront.md) remains failed.
 
 The limited path reduced the observed midpoint errors but increased endpoint
 errors on every tested grid. This is an experiment, not a reason to change the
-default. The [predeclared plan](inertial-network-limited-plan.md),
+default. The [predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-limited-plan.md),
 [campaign audit](../../validation/inertial-network-wavefront-limited-campaign-v2/audit.json),
 [manifest](../../validation/inertial-network-wavefront-limited-campaign-v2/run.json),
 and [verification](../../validation/inertial-network-wavefront-limited-verification-v2/verification.json)

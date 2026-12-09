@@ -1,6 +1,6 @@
 # Common-cell wall-phase field comparison
 
-This [post-hoc diagnostic](pressure-wall-phase-field-comparison-plan.md)
+This [post-hoc diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-wall-phase-field-comparison-plan.md)
 reuses the saved cap/wall phase sweep. It pairs each shifted and unshifted
 wall case on the same original interior cells and evaluates both simulated
 velocity fields against both analytic wall positions. It performs no new
@@ -32,15 +32,15 @@ the topology change but does not prove it causes the observed field
 differences. Wall-position representation and end-corner treatment remain
 coupled in the existing formulation.
 
-The [analysis](evidence/pressure-wall-phase-fields-results.json) records all
+The [analysis](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-wall-phase-fields-results.json) records all
 12 pairs, swapped-reference errors, port-flow differences, common-normalization
-sensitivities and source hashes. A separate [scalar audit](evidence/pressure-wall-phase-fields-audit.json)
+sensitivities and source hashes. A separate [scalar audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-wall-phase-fields-audit.json)
 independently checked the eight links and the 4x CPU field norms for both cap
 phases; the exact changed cell, direction and source identities are in that
 audit. The full source snapshots remain in
 `data/direct-flow-validation/pressure-wall-phase-fields-v1` and its audit
 directory. The analysis took 0.43 s and 131,592 KiB peak RSS; the scalar audit
-took 0.12 s and 27,844 KiB. An [initial attempt](evidence/pressure-wall-phase-fields-early-failure.json)
+took 0.12 s and 27,844 KiB. An [initial attempt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-wall-phase-fields-early-failure.json)
 failed before creating output because two CPU hard limits conflicted; the
 successful rerun retained the helper's limits. The original 3D pressure,
 oblique and clinical validation limitations remain unchanged.

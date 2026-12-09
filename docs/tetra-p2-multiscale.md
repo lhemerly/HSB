@@ -29,7 +29,7 @@ final pressure mismatch was 5.46e-12 Pa and the volume checks passed. The
 default failure remains recorded. These observations do not establish general
 high-flow convergence.
 
-The [plan](tetra-p2-multiscale-plan.md),
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-p2-multiscale-plan.md),
 [bounded run](../../validation/tetra-p2-multiscale-v1/run.json), and
 [integrity verification](../../validation/tetra-p2-multiscale-verification-v1/verification.json)
 retain the default failure, restart follow-up and refinement output. The

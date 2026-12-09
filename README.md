@@ -23,7 +23,7 @@ The showcase follows one original contrast-enhanced CT series from the full voxe
   - `hemo-io`: Bounded in-memory geometry & simulation I/O (`.glb`/glTF 2.0, `.obj`, `.stl`, `.ply`, `.vtp`, `.vtu`, TetGen `.smesh`, clinical JSON/CSV).
   - `hemo-fields`, `hemo-twin-state`, `hemo-lifecycle`, `hemo-service`: Twin state assembly, intervention orchestration, durable checkpoints/outbox, and shared service DTOs.
   - `hemo-mcp`: Local stdio MCP server owning `HEMO_DATA_DIRECTORY`.
-  - `hemo-sim` and physics/solver crates (`hemo-mechanics`, `hemo-solver-0d`, `hemo-solver-1d`, `hemo-solver-3d`, `hemo-coupling`, `hemo-electrophysiology`, `hemo-intervene`, `hemo-dataset`, `hemo-research`, `hemo-surrogate-3d`): Bounded external `tetgen` / `svMultiPhysics` wrappers and supporting physics/research libraries.
+  - `hemo-sim` and physics/solver crates (`hemo-mechanics`, `hemo-solver-0d`, `hemo-solver-1d`, `hemo-solver-3d`, `hemo-coupling`, `hemo-electrophysiology`, `hemo-intervene`, `hemo-dataset`, `hemo-research`): Bounded external `tetgen` / `svMultiPhysics` wrappers and supporting physics/research libraries.
 - **Safety & lint invariants:** Rust 2024 edition (`rust-version = "1.88"`), `#![forbid(unsafe_code)]` workspace-wide, `clippy::dbg_macro = "deny"`, `clippy::todo = "deny"`, strict SI units via `uom`, and deterministic `sha256:...` content-hashed revisions.
 
 ## 2. Build & Verify
@@ -101,6 +101,8 @@ HSB standardizes 3D cardiac anatomy around Blender-authored surface meshes witho
 ## 5. Further Documentation
 
 - [MCP adapter contract](docs/mcp.md) and [tool catalog](docs/mcp-tools.json)
-- [Native solid solver notes](docs/native-solid.md), [anatomy meshing](docs/anatomy-meshing.md), and [anatomy solid setup](docs/anatomy-solid.md)
+- [Native solid solver notes](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-solid.md), [anatomy meshing](docs/anatomy-meshing.md), and [anatomy solid setup](docs/anatomy-solid.md)
 - [Project vision](HEART_VISION.md) and [specification adjustment](HEART_SPEC_ADJUSTMENT.md)
-- [Implementation status](docs/implementation-status.md) and [delivery assessment](docs/delivery-plan.md)
+- [Implementation status](docs/implementation-status.md) and [delivery assessment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/delivery-plan.md)
+
+[Research archive](docs/research-archive.md) · [Current implementation status](docs/implementation-status.md)

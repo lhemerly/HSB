@@ -4,7 +4,7 @@ The experimental dynamic solid can replay a pressure waveform with a caller-sele
 
 ## Run the synthetic example
 
-Build `hemo-sim` and create the electrical run described in [the electrical instructions](electrical-cli.md). The following uses the fabricated pressure CSV and three included configurations; all destinations must be new:
+Build `hemo-sim` and create the electrical run described in [the electrical instructions](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/electrical-cli.md). The following uses the fabricated pressure CSV and three included configurations; all destinations must be new:
 
 ```sh
 for scenario in lower nominal upper; do
@@ -37,4 +37,4 @@ Only the two selected pressure perturbations are compared. Time-correlation assu
 
 ## Evidence
 
-The [synthetic study](measured-pressure-sensitivity-plan.md) independently audits each shifted load and solid run, and checks the report against the saved probe traces. Tests cover missing standard deviations, bounds on the multiplier, mismatched source and altered trace. The included study is one numerical example, not a general uncertainty analysis.
+The [synthetic study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/measured-pressure-sensitivity-plan.md) independently audits each shifted load and solid run, and checks the report against the saved probe traces. Tests cover missing standard deviations, bounds on the multiplier, mismatched source and altered trace. The included study is one numerical example, not a general uncertainty analysis.

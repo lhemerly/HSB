@@ -1,6 +1,6 @@
 # Manufactured pressure at ghost-node centers
 
-This [fixed diagnostic](oblique-cap-location-oracle-plan.md) asks whether the
+This [fixed diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-cap-location-oracle-plan.md) asks whether the
 position of the prescribed pressure explains the remaining failure in the
 synthetic [diagonal-node channel](oblique-diagonal-node.md). It uses the
 analytical pressure gradient to continue the known linear reference pressure
@@ -34,9 +34,9 @@ The independent audit reconstructed the unique-port maps, ghost targets,
 first f64 step, grouped second-step mass transfers, collision, final fields and
 reference metrics. CPU–Vulkan parity, mass and Mach gates passed. The twelve
 processes took 28.73 s in total; the audit took 3.37 s and about 672 MiB peak
-RSS. The [run manifest](evidence/oblique-cap-location-oracle-run.json),
-[audit](evidence/oblique-cap-location-oracle-audit.json), and
-[reports](evidence/oblique-cap-location-oracle-reports.json) retain results
+RSS. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-cap-location-oracle-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-cap-location-oracle-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-cap-location-oracle-reports.json) retain results
 and hashes. Raw arrays, source snapshots, executable and logs remain local.
 
 Neither the frozen failure nor anatomical eligibility has changed. A general

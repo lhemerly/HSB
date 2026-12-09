@@ -1,6 +1,6 @@
 # Fixed-grid timestep and relaxation sensitivity
 
-The [fixed follow-up](fractional-angle-timestep-plan.md) reran the new-angle
+The [fixed follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-angle-timestep-plan.md) reran the new-angle
 synthetic channel at the same geometry and physical duration with half and
 quarter time steps. It compared the fractional boundary at N=16 and N=32 with
 the saved holdout states, and reran the rejected N=8 uniform control. Changing
@@ -34,9 +34,9 @@ also remains unchanged.
 The independent audit reconstructed the fixed geometry, fractions, seed,
 modified first f64 step, selected mass ledger, final fields and analytical
 metrics, and verified the frozen holdout hashes. The
-[run manifest](evidence/fractional-angle-timestep-run.json),
-[audit](evidence/fractional-angle-timestep-audit.json), and
-[reports](evidence/fractional-angle-timestep-reports.json) preserve all cases
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-timestep-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-timestep-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-timestep-reports.json) preserve all cases
 and gate outcomes. Twelve processes took 85.03 s; the audit took 2.96 s and about
 672 MiB peak RSS. Raw arrays, executable, source snapshots and logs remain
 local. This synthetic result does not validate anatomical pressure ports.

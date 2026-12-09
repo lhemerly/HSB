@@ -1,6 +1,6 @@
 # Synthetic three-port collision-source comparison
 
-The fixed [plan](sparse-multiscale-collision-comparison-plan.md) compared the
+The fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/sparse-multiscale-collision-comparison-plan.md) compared the
 existing legacy and opt-in rest-mass-corrected collision modes on the previously
 observed three-port shared-compartment fixture. Both began from identical
 reimported populations and the same synthetic 0D/1D circulation. Each completed

@@ -1,9 +1,0 @@
-{
-  "passed": true,
-  "old_result_sha256": "849eadc5868c1ecac98c5110929c5299bf085019e6ed2c5bb0d86fb72c2d11f3",
-  "new_result_sha256": "8cecbbbdac8b31c47f5e4d99da9e81bf2fa0e1c4a495447e6e0c5bf7e3976034",
-  "prior_executable_sha256": "54479c38cca56ee35e632ce54af83c19f943a66bd6c40090b6ef74b5daf530e2",
-  "current_executable_sha256": "6042d15532ad4df272a2e91feb3f380b9ee5ed09057d5223d1e10b9de9d878a5",
-  "identical_except_executable_sha256": true,
-  "note": "replay of previously observed net-only sensitivity, not new physiology validation"
-}

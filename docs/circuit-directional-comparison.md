@@ -27,18 +27,18 @@ trace caps. In particular, the full nine-run example with 200 samples per
 cycle exceeds the directional trace cap; submit its scenarios separately to
 HTTP or MCP. Response-size and transport limits still apply.
 
-The [fixed plan](circuit-directional-comparison-plan.md) replayed all nine
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-directional-comparison-plan.md) replayed all nine
 archived synthetic shunt cases locally at the original 250,000-attempt budget.
 All passed. Across all sampled points, the largest volume difference from the
 archived net-only runs was 1.17e-11 m³, and the largest cycle-mean net-flow
 difference was 3.85e-12 m³/s. The extra integrated states can alter adaptive
-steps, so exact equality is not expected. The [results](evidence/circuit-directional-comparison.json)
-and [independent audit](evidence/circuit-directional-comparison-audit.json)
+steps, so exact equality is not expected. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-comparison.json)
+and [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-comparison-audit.json)
 retain the outcomes, hashes and reconstructed means, candidate differences,
 node balances and directional checks. This is a replay of observed synthetic
 cases, not independent physiological validation.
 
-The [build record](evidence/circuit-directional-comparison-build.json) covers
+The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-comparison-build.json) covers
 solver and replay tests, authenticated HTTP, MCP tool and stdio parity,
 response limits, schemas, Clippy, formatting and workspace checks. Focused
 tests passed on Rust 1.88 and 1.99. The local release comparison took 3.32 s

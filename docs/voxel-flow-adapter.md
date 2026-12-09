@@ -44,18 +44,18 @@ preservation. They do not prove recovery for every possible driver failure.
 
 ## Evidence and limits
 
-The [fixed plan](voxel-flow-adapter-plan.md) reuses the three frozen circular
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-flow-adapter-plan.md) reuses the three frozen circular
 tube cases and adds a nonuniform mask with fluid/solid variation in all three
-axes. Its [preflight](evidence/voxel-adapter-preflight.json) and
-[independent audit](evidence/voxel-adapter-audit.json) verify every one-step
+axes. Its [preflight](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-preflight.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-audit.json) verify every one-step
 population against a separate f64 calculation, including 1,138 reflected links
 and 217 periodic wrap links. CPU tube populations match the frozen specialized
 CPU results bit for bit; Vulkan meets the declared comparisons against the
 specialized Vulkan and f64 results. The fine tube velocity and flow errors
 remain 3.77% and 3.61%, respectively. See the
-[full results](evidence/voxel-adapter-results.json).
+[full results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-results.json).
 
-A separate [Taylor–Green plan](voxel-taylor-green-plan.md) tests pressure and
+A separate [Taylor–Green plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-taylor-green-plan.md) tests pressure and
 velocity on a distinct analytical vortex, repeated in the third dimension.
 Both the original analytical initial velocity and a small continuity-adjusted
 initial velocity passed the fixed CPU, Vulkan and f64 checks. For the unadjusted
@@ -64,23 +64,23 @@ errors were 9.97%, 2.51%, 0.63%. The pressure bound applies to the fine grid;
 the coarse error is reported rather than hidden. Pressure also changed by
 about 5.86% and 2.31% of the analytical pressure norm across the two fixed-grid
 timestep/relaxation comparisons; those pressure differences were reported,
-not gated. The [results](evidence/voxel-taylor-green-results.json) and
-[independent audit](evidence/voxel-taylor-green-audit.json) retain both
+not gated. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-taylor-green-results.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-taylor-green-audit.json) retain both
 initializations, all 30 runs and the pressure-sign and seed checks. Passing
 this two-dimensional analytical field does not resolve the separate original
 Beltrami failure or establish general three-dimensional pressure accuracy.
-The [build binding](evidence/voxel-taylor-green-build-binding.json) ties the
+The [build binding](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-taylor-green-build-binding.json) ties the
 benchmark executable and seed generator to the preserved sources and the
-subsequent [two-toolchain checks](evidence/voxel-taylor-green-build-checks.json).
-The updated [CPU-only check](evidence/voxel-taylor-green-cpu-only.json) also
+subsequent [two-toolchain checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-taylor-green-build-checks.json).
+The updated [CPU-only check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-taylor-green-cpu-only.json) also
 confirms explicit rejection of a Vulkan request without GPU support.
 
-The [build record](evidence/voxel-adapter-build-checks.json) records the CPU,
+The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-build-checks.json) records the CPU,
 GPU and actual hardware tests, formatting and Clippy on Rust 1.88 and 1.99,
 plus a workspace check and CPU/GPU release builds. The
-[CPU-only check](evidence/voxel-adapter-cpu-only.json) verifies its normal
+[CPU-only check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-cpu-only.json) verifies its normal
 dependency tree, exact CPU output and explicit Vulkan rejection. The
-[replay record](evidence/voxel-adapter-replay.json) confirms bit-for-bit
+[replay record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-adapter-replay.json) confirms bit-for-bit
 numerical results after the device-loss correction.
 
 On one N=48 tube case, CPU and Vulkan process wall times were 1.35 s and 0.32 s;
@@ -101,19 +101,19 @@ the periodic wrap. The reported nominal volume rate divides mass rate by the
 fixed density scale. These observations are not physical boundary ports or
 pressure-flow power and do not establish a coupling law.
 
-The [fixed plan](voxel-observation-plan.md) was exercised on saved synthetic
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-observation-plan.md) was exercised on saved synthetic
 irregular-mask, Taylor–Green and circular-tube states. An independent scalar
 link enumeration checked every plane, both orientations and both gauges before
 and after one CPU and hardware Vulkan trial. All six checks passed; the maximum
 pressure discrepancy was 2.78e-17 Pa and maximum slab mass-balance residual was
 2.25e-21 kg. Each slab calculation reports its collision mass change separately
 instead of assuming collision is exactly mass preserving in floating point.
-The [audit record](evidence/voxel-observations.json) preserves source and data
+The [audit record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-observations.json) preserves source and data
 hashes, device identification, timings, memory measurements and per-case
 results. The first attempted audit stopped while copying sources before any
 simulation because the script path was absolute; the corrected run was saved
 separately and completed. This bookkeeping validation does not resolve the
 earlier Beltrami pressure failure or validate anatomical flow.
-The [build checks](evidence/voxel-observation-build-checks.json) pass formatting,
+The [build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-observation-build-checks.json) pass formatting,
 CPU and GPU tests, actual hardware tests, Clippy on Rust 1.88 and 1.99, the
 workspace check and CPU/GPU release builds.

@@ -1,8 +1,0 @@
-{
-  "status": "failed_during_report_construction",
-  "exit_code": 1,
-  "run_sha256": "6ba5ff3bc86fb445de0b4e6b1abb0c84162f19fc106fa76732ee49ad6cdb55fb",
-  "audit_source_sha256": "2ad145fc4bcabf47627f35851a8ecc6b85c3095d0df1c2a726dc8a2b2787a4f3",
-  "reason": "A loop variable overwrote the earlier audit path with a file-name string before the final SHA-256 calculation.",
-  "resolution": "A separate v3 audit uses a distinct variable name and repeats the independent baseline evolution and checks. The paired replays and their outputs were unchanged."
-}

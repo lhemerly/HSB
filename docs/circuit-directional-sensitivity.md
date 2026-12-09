@@ -28,7 +28,7 @@ target/release/hemo-research sensitivity /path/to/bundle \
 The [example selection](../examples/synthetic-circuit-directional-sensitivity.json)
 includes shunt forward, reverse and net flow, plus both directions on connection
 6, where this particular synthetic fixture exhibits reversal. The
-[predeclared plan](circuit-directional-sensitivity-plan.md) was extended after
+[predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-directional-sensitivity-plan.md) was extended after
 inspecting that already-observed connection; this is a replay, not a new holdout.
 
 Across the three existing scenarios, the fourfold-resistance candidate's
@@ -38,7 +38,7 @@ gross forward flow by −25.852 to −20.255 mL/s and gross reverse flow by
 +0.332 to +0.764 mL/s. Those directions would be obscured by a net-only summary.
 The values describe the toy circuit and the selected scenarios only.
 
-The [audit](evidence/circuit-directional-sensitivity-v2.json) independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-directional-sensitivity-v2.json) independently
 reconstructed all 24 candidate/scenario/direction comparisons from the raw
 cumulative transfer arrays, including closure remapping, and checked scenario
 identities and envelope endpoints to `1e-12 m³/s`. The saved bundle was reused;

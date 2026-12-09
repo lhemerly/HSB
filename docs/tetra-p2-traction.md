@@ -30,7 +30,7 @@ agree within 8.18e-9 relative.
 **The original audit verdict is failed:** its separately specified 81/121-term
 agreement limit was 1e-7 relative, but the observed difference was 4.88e-7.
 The longer-series follow-up passes and gives the flow errors above; it does not
-replace that failed check. The [plan](tetra-p2-traction-plan.md),
+replace that failed check. The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-p2-traction-plan.md),
 [run](../../validation/tetra-p2-duct-v1/run.json),
 [audit](../../validation/tetra-p2-duct-v1/audit.json) and
 [verification](../../validation/tetra-p2-duct-verification-v1/verification.json)

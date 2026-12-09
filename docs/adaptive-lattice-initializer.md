@@ -3,7 +3,7 @@
 The research initializer can now stop early after two consecutive 32-iteration
 checkpoint changes are each at most `1e-5` of the total population change.
 It is capped at the original `2*N*N` iterations; an indeterminate or unmet
-criterion falls back to the fixed result. The [fixed plan](adaptive-lattice-initializer-plan.md)
+criterion falls back to the fixed result. The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/adaptive-lattice-initializer-plan.md)
 specifies the calculation and comparison thresholds. The rule is a practical
 residual check, not a proof of convergence for arbitrary fields.
 
@@ -25,13 +25,13 @@ f64 and halfway arrays bit for bit. The adaptive initialization process used
 are separate process timings, not an end-to-end GPU speedup or a timing
 guarantee for other fields.
 
-The [results](evidence/adaptive-lattice-initializer.json) retain every stop
-decision, run and resource measurement. An [independent audit](evidence/adaptive-lattice-initializer-audit.json)
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-lattice-initializer.json) retain every stop
+decision, run and resource measurement. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-lattice-initializer-audit.json)
 recomputes the final two checkpoint ratios, moment preservation, archived
 comparisons, refinement, sensitivity and CPU/Vulkan parity. No benchmark case
 used the fallback. A deliberately nonphysical tiny-density fixture separately
 exercises the indeterminate-denominator fallback and verifies its output
-matches the fixed iteration result. The [build record](evidence/adaptive-lattice-initializer-build.json)
+matches the fixed iteration result. The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-lattice-initializer-build.json)
 also records CPU-only solver tests, focused Clippy checks on Rust 1.88 and
 1.99, and the unchanged original fixed-case replay. The GPU benchmark used the
 archived hardware Vulkan path; the build record does not claim hardware test

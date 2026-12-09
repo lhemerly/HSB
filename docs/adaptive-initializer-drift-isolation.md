@@ -1,6 +1,6 @@
 # Matched zero-drift initializer control
 
-The [fixed comparison](adaptive-initializer-drift-isolation-plan.md) **did not
+The [fixed comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/adaptive-initializer-drift-isolation-plan.md) **did not
 support the proposed large-drift-effect criterion**. At 48³, the relaxed seed's
 initial lattice-pressure error was 7.490% without uniform drift and 9.166%
 with the previously tested drift. The ratio was **0.817**, above the
@@ -34,7 +34,7 @@ fine-pressure-not-worse requirement on both backends. The drifted case's
 original failure remains unchanged. These are the same field family and
 previously observed conditions, not a new held-out physiological case.
 
-The [independent audit](evidence/adaptive-initializer-drift-isolation-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-initializer-drift-isolation-audit.json)
 checks all saved population and input hashes, independently reconstructs the
 matched starting moments, initializer step, checkpoint ratios, stop decisions,
 fields, analytical errors and fixed gates. The largest one-step population
@@ -42,7 +42,7 @@ difference was `1.34e-13`. At 48³ the adaptive zero-drift seed stopped after
 832 of 4,608 allowed iterations with two final ratios below `1e-5`; that
 stopping result does not establish accurate pressure. Separate checks verify
 the zero-drift analytical divergence, curl and momentum identities. The
-[run record](evidence/adaptive-initializer-drift-isolation-results.json) binds
+[run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/adaptive-initializer-drift-isolation-results.json) binds
 previous inputs and outputs, new source and executable snapshots, resource
 limits and all run hashes.
 

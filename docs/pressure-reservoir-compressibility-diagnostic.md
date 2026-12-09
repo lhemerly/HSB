@@ -1,20 +1,20 @@
 # Compressible channel and reservoir diagnostic
 
 The synthetic lattice/channel coupling still fails its fixed pressure
-sensitivity trend. A [separately planned diagnostic](pressure-reservoir-compressibility-plan.md)
+sensitivity trend. A [separately planned diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-compressibility-plan.md)
 compares it with a linear compressible channel containing viscous transverse
 modes and two compliant reservoirs. The reduced model is inspired by viscous,
 compressible [fluid transmission-line models](https://msc.fe.uni-lj.si/Papers/MCS_Blazic2004.pdf),
 but is an approximation for this rectangular channel; it does not include
 all three-dimensional or nonlinear effects.
 
-The [first study](evidence/pressure-reservoir-compressibility-first.json)
+The [first study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-compressibility-first.json)
 completed all runs and passed its storage and passive-energy checks, but failed
 its fixed convergence criterion for the 363-step case: the 32-to-64 axial
 pressure and flow differences were `2.70e-6` and `1.13e-5`, above the
 respective `1e-6` and `1e-5` limits. That failed result is preserved.
 
-A separately specified [finer follow-up](pressure-reservoir-compressibility-refinement-plan.md)
+A separately specified [finer follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-compressibility-refinement-plan.md)
 compared 128 versus 256 axial intervals, 64 versus 128 transverse modes, and
 128,000 versus 256,000 maximum RK4 steps. All three sound-speed cases passed
 the same convergence, storage and passive-energy limits. Across all cases,
@@ -39,7 +39,7 @@ proof of the lattice failure's cause: the reduced model omits three-dimensional
 and nonlinear effects, and the lattice relaxation and discretization also vary.
 The original coupling and Beltrami acceptance failures remain unchanged.
 
-The [audit](evidence/pressure-reservoir-compressibility-audit.json) independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-compressibility-audit.json) independently
 rebuilds the smaller reduced system as a matrix and compares its eigen-solution
 with all saved RK4 phase observations. Maximum normalized pressure and flow
 discrepancies were `2.75e-13` and `4.90e-13`. It also checks the source and
@@ -48,7 +48,7 @@ and signed changes across the separate refinements. This verifies the model's
 implementation and reported convergence, not its adequacy as a physical
 reference for general 3D flow.
 
-The [follow-up record](evidence/pressure-reservoir-compressibility-refinement.json)
+The [follow-up record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-compressibility-refinement.json)
 contains the complete measurements and input/source/binary hashes; raw reports
 and logs are in `data/direct-flow-validation/pressure-reservoir-compressibility-v1`
 and `data/direct-flow-validation/pressure-reservoir-compressibility-refinement-v1`.

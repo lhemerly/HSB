@@ -1,8 +1,0 @@
-{
-  "checks_passed": true,
-  "control_sha256": "8cd9598d1b0fb04d6deb39c2633d1b3d550a2c053b00ab74ec5043c2668e661f",
-  "gated_sha256": "e51a505c920c8166eb2e81e92bb9179b2b4c0b30887e6581bc21d8893321f9e3",
-  "schema": "heart-pipe-continuity-controls-v1",
-  "scope": "Matched fixed-wall numerical controls only; not FSI, upstream or clinical validation.",
-  "velocity_and_pressure_exactly_equal": true
-}

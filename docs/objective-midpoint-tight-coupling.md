@@ -1,6 +1,6 @@
 # Objective midpoint tighter coupling sensitivity
 
-The predeclared [tighter coupling study](objective-midpoint-tight-coupling-plan.md) completed all ten fixed-grid synthetic runs but **failed overall**. Both profiles passed each fluid velocity, pressure, structural displacement and structural velocity refinement gate. Pressure failed the matched tolerance-sensitivity gate; the other three fields passed it.
+The predeclared [tighter coupling study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-tight-coupling-plan.md) completed all ten fixed-grid synthetic runs but **failed overall**. Both profiles passed each fluid velocity, pressure, structural displacement and structural velocity refinement gate. Pressure failed the matched tolerance-sensitivity gate; the other three fields passed it.
 
 | Field | tight-1000 refinement | tight-10000 refinement | Finest tolerance sensitivity |
 | --- | --- | --- | --- |

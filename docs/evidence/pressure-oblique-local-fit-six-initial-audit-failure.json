@@ -1,4 +1,0 @@
-{
-  "error": "Initial audit failed a source-hash assertion because the copied auditor still excluded the previous experiment auditor filename.",
-  "resolution": "Corrected the auditor self-snapshot exception, independently checked geometry and the unchanged baselines, and retained all failed runs."
-}

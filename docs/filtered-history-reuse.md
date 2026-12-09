@@ -30,7 +30,7 @@ The pipe probe offers `filtered_continuity_80_sequence` and
 `preflight_filtered_continuity` and `preflight_reused_filtered_continuity`.
 Both retain the strict displacement and row-wise continuity gates and use the
 same filtered method, limits and initial conditions; only history reuse differs.
-The [comparison protocol and start receipt](filtered-history-pipe-plan.md#observed-start)
+The [comparison protocol and start receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/filtered-history-pipe-plan.md#observed-start)
 define the independent checks and remaining limits. Both arms have started; no
 accepted step is recorded yet.
 

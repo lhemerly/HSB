@@ -1,7 +1,0 @@
-{
-  "status": "failed",
-  "phase": "first independent geometry audit",
-  "cause": "The auditor reused a cached geometry reconstructed from the previous oblique baseline rather than initializing the cache from the new aligned control. The comparison correctly rejected the mismatch.",
-  "handling": "A separate v2 audit initializes its geometry cache from the aligned run and repeats every check against the frozen outputs and unchanged gates.",
-  "evidence_limits": "Failure recorded from tool output; no standalone v1 audit log was retained."
-}
