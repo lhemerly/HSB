@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import bpy
+from mathutils import Vector
 
 REQUIRED = {"epi", "lv_endo", "base"}
 BOUNDARIES = REQUIRED | {"rv_endo", "scar", "aorta", "la", "ra", "mitral_ring", "aortic_ring"}
@@ -71,6 +72,18 @@ def prepare(args):
     bpy.ops.import_scene.gltf(filepath=str(args.source), merge_vertices=True)
     meshes = [ob for ob in scene.objects if ob.type == "MESH"]
     require(meshes, "GLB has no mesh")
+    corners = [ob.matrix_world @ Vector(p) for ob in meshes for p in ob.bound_box]
+    low, high = (Vector([f(p[i] for p in corners) for i in range(3)]) for f in (min, max))
+    span = max(high-low)
+    require(span > 0, "Zero-size preview")
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                space = area.spaces.active
+                space.region_3d.view_location = (high + low) * .5
+                space.region_3d.view_distance = span * 2
+                space.clip_start = max(span * .0001, .000001)
+                space.shading.color_type = "MATERIAL"
     scene["heart_source_sha256"] = digest(args.source)
     scene["heart_provenance_sha256"] = digest(args.provenance)
     scene["heart_source_frame"] = "glTF Y-up metres imported into Blender Z-up metres"
