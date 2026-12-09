@@ -289,7 +289,7 @@ fn normalize_point(p: Point3<f64>) -> Point3<f64> {
     )
 }
 
-/// Locked 8-code diagnostic enum for heart geometry validation.
+/// Diagnostic codes for heart geometry validation.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, JsonSchema,
 )]
@@ -302,6 +302,7 @@ pub enum DiagnosticCode {
     MissingRequiredTag,
     UntaggedFaces,
     SelfIntersectingTriangles,
+    SelfIntersectionCheckIncomplete,
     PoorTriangleQuality,
 }
 
@@ -343,7 +344,10 @@ pub struct TopologySummary {
     pub non_manifold_edges: usize,
     pub non_manifold_vertices: usize,
     pub outward_normals: bool,
+    /// Number detected; a lower bound when the traversal was incomplete.
     pub self_intersecting_pairs: usize,
+    #[serde(default)]
+    pub self_intersection_check_complete: bool,
     pub signed_volume_m3: f64,
 }
 
@@ -429,7 +433,10 @@ pub struct MeshingReadinessReport {
     pub max_aspect_ratio: f64,
     pub min_edge_m: f64,
     pub max_edge_m: f64,
+    /// Number detected; a lower bound when the traversal was incomplete.
     pub self_intersecting_pairs: usize,
+    #[serde(default)]
+    pub self_intersection_check_complete: bool,
     pub diagnostics: Vec<ValidationDiagnostic>,
     pub research_only: bool,
     pub clinical_validation: bool,
@@ -479,6 +486,20 @@ struct TopologyMetrics {
 }
 
 fn analyze_heart_mesh(mesh: &TaggedTriangleMesh, strict_meshing: bool) -> AnalysisOutcome {
+    let max_work = mesh.triangles.len().saturating_mul(256).max(1_000_000);
+    analyze_with_pair_budget(mesh, strict_meshing, max_work)
+}
+
+// Preserve multi-diagnostic feedback on small candidates. For a large, wholly
+// untagged preview, semantic review is already required before meshing. Defer
+// the expensive intersection traversal explicitly until it has meaningful tags.
+const UNTAGGED_PREVIEW_FACE_LIMIT: usize = 32_768;
+
+fn analyze_with_pair_budget(
+    mesh: &TaggedTriangleMesh,
+    strict_meshing: bool,
+    max_work: usize,
+) -> AnalysisOutcome {
     let model_id = mesh.canonical_model_hash();
     let bounding_box_m = compute_bounding_box(&mesh.vertices);
     let max_dim_m = bounding_box_m.extents[0]
@@ -616,21 +637,29 @@ fn analyze_heart_mesh(mesh: &TaggedTriangleMesh, strict_meshing: bool) -> Analys
     }
 
     // 4. Self-intersection check on clean submesh
-    let clean_tri_mesh = if !clean.triangles.is_empty()
-        && clean
-            .vertices
-            .iter()
-            .all(|p| p.coords.iter().all(|v| v.abs() <= 1e6))
+    let (self_intersecting_pairs, incomplete_reason) = if clean.triangles.is_empty() {
+        (0, Some("no usable triangles".to_string()))
+    } else if clean.triangles.len() > UNTAGGED_PREVIEW_FACE_LIMIT
+        && clean.tags.iter().all(Option::is_none)
     {
-        TriangleMesh::new(clean.vertices.clone(), clean.triangles.clone()).ok()
+        (0, Some("deferred for large untagged preview".to_string()))
     } else {
-        None
+        match TriangleMesh::new(clean.vertices.clone(), clean.triangles.clone()) {
+            Ok(tm) => count_self_intersections(&tm, max_dim_m, max_work),
+            Err(err) => (0, Some(err.to_string())),
+        }
     };
-
-    let self_intersecting_pairs = clean_tri_mesh
-        .as_ref()
-        .map(|tm| count_self_intersections(tm, max_dim_m))
-        .unwrap_or(0);
+    let self_intersection_check_complete = incomplete_reason.is_none();
+    if let Some(reason) = incomplete_reason {
+        diagnostics.push(ValidationDiagnostic {
+            code: DiagnosticCode::SelfIntersectionCheckIncomplete,
+            severity: DiagnosticSeverity::Error,
+            message: format!(
+                "Self-intersection check incomplete ({reason}); {self_intersecting_pairs} pair(s) detected before stopping."
+            ),
+            blender_hint: "Review the surface tags, remove duplicate or excessive geometry and resubmit the corrected mesh for a complete intersection check.".to_string(),
+        });
+    }
 
     if self_intersecting_pairs > 0 {
         diagnostics.push(ValidationDiagnostic {
@@ -732,6 +761,7 @@ fn analyze_heart_mesh(mesh: &TaggedTriangleMesh, strict_meshing: bool) -> Analys
             non_manifold_vertices: topo.non_manifold_vertices,
             outward_normals: topo.outward_normals,
             self_intersecting_pairs,
+            self_intersection_check_complete,
             signed_volume_m3: topo.signed_volume_m3,
         },
         tags: TagSummary {
@@ -749,6 +779,7 @@ fn analyze_heart_mesh(mesh: &TaggedTriangleMesh, strict_meshing: bool) -> Analys
         && topo.watertight
         && topo.manifold
         && topo.outward_normals
+        && self_intersection_check_complete
         && self_intersecting_pairs == 0;
 
     let readiness = MeshingReadinessReport {
@@ -760,6 +791,7 @@ fn analyze_heart_mesh(mesh: &TaggedTriangleMesh, strict_meshing: bool) -> Analys
         min_edge_m: quality.min_edge_m,
         max_edge_m: quality.max_edge_m,
         self_intersecting_pairs,
+        self_intersection_check_complete,
         diagnostics,
         research_only: true,
         clinical_validation: false,
@@ -1067,14 +1099,17 @@ fn analyze_topology(clean: &CleanSubmesh) -> TopologyMetrics {
     }
 }
 
-fn count_self_intersections(mesh: &TriangleMesh, max_dim_m: f64) -> usize {
+fn count_self_intersections(
+    mesh: &TriangleMesh,
+    max_dim_m: f64,
+    max_work: usize,
+) -> (usize, Option<String>) {
     let scale = max_dim_m.max(1e-6);
     let tol = (scale * 1e-11).max(1e-12);
-    let max_work = mesh.triangles().len().saturating_mul(256).max(1_000_000);
     let index = SurfaceIndex::new(mesh);
     let mut count = 0usize;
 
-    let _ = index.overlapping_pairs(tol, max_work, |fa, fb| {
+    let traversal = index.overlapping_pairs(tol, max_work, |fa, fb| {
         let ia = mesh.triangles()[fa];
         let ib = mesh.triangles()[fb];
         let pa = ia.map(|i| mesh.vertices()[i as usize]);
@@ -1149,7 +1184,7 @@ fn count_self_intersections(mesh: &TriangleMesh, max_dim_m: f64) -> usize {
         Ok(())
     });
 
-    count
+    (count, traversal.err().map(|err| err.to_string()))
 }
 
 fn segment_intersects_triangle_at(
@@ -1835,6 +1870,7 @@ mod tests {
         assert_eq!(report.topology.non_manifold_edges, 0);
         assert_eq!(report.topology.non_manifold_vertices, 0);
         assert_eq!(report.topology.self_intersecting_pairs, 0);
+        assert!(report.topology.self_intersection_check_complete);
 
         assert_eq!(
             report.tags.missing_required,
@@ -2034,6 +2070,37 @@ mod tests {
                 .iter()
                 .any(|d| d.code == DiagnosticCode::SelfIntersectingTriangles)
         );
+    }
+
+    #[test]
+    fn exhausted_intersection_budget_never_admits_a_clean_shell() {
+        let mesh = make_canonical_lv_shell(0.035, 0.075, 0.022, 0.058, 24, 10, false);
+        let result = analyze_with_pair_budget(&mesh, true, 1);
+        assert_eq!(result.report.status, ValidationStatus::NeedsRepair);
+        assert!(!result.readiness.ready);
+        assert_eq!(result.report.topology.self_intersecting_pairs, 0);
+        assert!(!result.report.topology.self_intersection_check_complete);
+        assert!(!result.readiness.self_intersection_check_complete);
+        assert!(result.readiness.diagnostics.iter().any(|d| {
+            d.code == DiagnosticCode::SelfIntersectionCheckIncomplete
+                && d.severity == DiagnosticSeverity::Error
+                && d.message.contains("resource limit")
+        }));
+    }
+
+    #[test]
+    fn large_untagged_preview_defers_intersections_with_repair_diagnostics() {
+        let mut mesh = make_canonical_lv_shell(0.035, 0.075, 0.022, 0.058, 128, 65, false);
+        assert!(mesh.triangles.len() > UNTAGGED_PREVIEW_FACE_LIMIT);
+        mesh.face_tags.fill(None);
+        let report = validate_heart_model(&mesh);
+        assert_eq!(report.status, ValidationStatus::NeedsRepair);
+        assert!(!report.topology.self_intersection_check_complete);
+        assert_eq!(report.tags.missing_required.len(), 3);
+        assert!(report.diagnostics.iter().any(|d| {
+            d.code == DiagnosticCode::SelfIntersectionCheckIncomplete
+                && d.message.contains("deferred for large untagged preview")
+        }));
     }
 
     #[test]
