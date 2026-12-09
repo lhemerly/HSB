@@ -13720,7 +13720,7 @@
             "type": "object"
           },
           "DiagnosticCode": {
-            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "description": "Diagnostic codes for heart geometry validation.",
             "enum": [
               "SCALE_OUT_OF_RANGE",
               "NON_WATERTIGHT_SURFACE",
@@ -13729,6 +13729,7 @@
               "MISSING_REQUIRED_TAG",
               "UNTAGGED_FACES",
               "SELF_INTERSECTING_TRIANGLES",
+              "SELF_INTERSECTION_CHECK_INCOMPLETE",
               "POOR_TRIANGLE_QUALITY"
             ],
             "type": "string"
@@ -13900,9 +13901,14 @@
                 "type": "boolean"
               },
               "self_intersecting_pairs": {
+                "description": "Number detected; a lower bound when the traversal was incomplete.",
                 "format": "uint",
                 "minimum": 0,
                 "type": "integer"
+              },
+              "self_intersection_check_complete": {
+                "default": false,
+                "type": "boolean"
               },
               "signed_volume_m3": {
                 "format": "double",
@@ -13933,6 +13939,7 @@
               "non_manifold_vertices",
               "outward_normals",
               "self_intersecting_pairs",
+              "self_intersection_check_complete",
               "signed_volume_m3"
             ],
             "type": "object"
@@ -14174,7 +14181,7 @@
             "type": "object"
           },
           "DiagnosticCode": {
-            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "description": "Diagnostic codes for heart geometry validation.",
             "enum": [
               "SCALE_OUT_OF_RANGE",
               "NON_WATERTIGHT_SURFACE",
@@ -14183,6 +14190,7 @@
               "MISSING_REQUIRED_TAG",
               "UNTAGGED_FACES",
               "SELF_INTERSECTING_TRIANGLES",
+              "SELF_INTERSECTION_CHECK_INCOMPLETE",
               "POOR_TRIANGLE_QUALITY"
             ],
             "type": "string"
@@ -14354,9 +14362,14 @@
                 "type": "boolean"
               },
               "self_intersecting_pairs": {
+                "description": "Number detected; a lower bound when the traversal was incomplete.",
                 "format": "uint",
                 "minimum": 0,
                 "type": "integer"
+              },
+              "self_intersection_check_complete": {
+                "default": false,
+                "type": "boolean"
               },
               "signed_volume_m3": {
                 "format": "double",
@@ -14387,6 +14400,7 @@
               "non_manifold_vertices",
               "outward_normals",
               "self_intersecting_pairs",
+              "self_intersection_check_complete",
               "signed_volume_m3"
             ],
             "type": "object"
@@ -14528,7 +14542,7 @@
             "type": "object"
           },
           "DiagnosticCode": {
-            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "description": "Diagnostic codes for heart geometry validation.",
             "enum": [
               "SCALE_OUT_OF_RANGE",
               "NON_WATERTIGHT_SURFACE",
@@ -14537,6 +14551,7 @@
               "MISSING_REQUIRED_TAG",
               "UNTAGGED_FACES",
               "SELF_INTERSECTING_TRIANGLES",
+              "SELF_INTERSECTION_CHECK_INCOMPLETE",
               "POOR_TRIANGLE_QUALITY"
             ],
             "type": "string"
@@ -14591,9 +14606,14 @@
                 "type": "boolean"
               },
               "self_intersecting_pairs": {
+                "description": "Number detected; a lower bound when the traversal was incomplete.",
                 "format": "uint",
                 "minimum": 0,
                 "type": "integer"
+              },
+              "self_intersection_check_complete": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -14605,6 +14625,7 @@
               "min_edge_m",
               "max_edge_m",
               "self_intersecting_pairs",
+              "self_intersection_check_complete",
               "diagnostics",
               "research_only",
               "clinical_validation"
