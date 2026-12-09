@@ -6,7 +6,7 @@ use schemars::{JsonSchema, generate::SchemaSettings};
 use serde::Serialize;
 use serde_json::{Value, json};
 
-pub const NAMES: [&str; 36] = [
+pub const NAMES: [&str; 42] = [
     "create_twin_from_mesh",
     "apply_intervention",
     "run_simulation",
@@ -43,6 +43,12 @@ pub const NAMES: [&str; 36] = [
     "generate_cardiac_fibers",
     "run_mechanics_simulation",
     "export_simulation_frame_glb",
+    "start_dicom_ingest",
+    "start_dicom_reconstruction",
+    "inspect_dicom_job",
+    "cancel_dicom_job",
+    "export_dicom_preview",
+    "check_corrected_simulation_readiness",
 ];
 #[derive(Serialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -193,6 +199,30 @@ pub fn tools() -> Vec<Value> {
             input::<inputs::ExportSimulationFrameGlb>(),
             output::<ExportSimulationFrameGlbResult>(),
         ),
+        (
+            input::<crate::dicom::Ingest>(),
+            output::<crate::dicom::Job>(),
+        ),
+        (
+            input::<crate::dicom::Reconstruct>(),
+            output::<crate::dicom::Job>(),
+        ),
+        (
+            input::<crate::dicom::JobId>(),
+            output::<crate::dicom::Job>(),
+        ),
+        (
+            input::<crate::dicom::JobId>(),
+            output::<crate::dicom::Job>(),
+        ),
+        (
+            input::<crate::dicom::Export>(),
+            output::<crate::dicom::Exported>(),
+        ),
+        (
+            input::<crate::corrected::Input>(),
+            output::<crate::corrected::Readiness>(),
+        ),
     ];
     let descriptions = [
         "Create a twin from inline base64 mesh and explicit clinical/model inputs. Defaults only for the specified cuff/heart-rate readings; cardiac output/provenance, wall and inflow remain explicit. geometry_units must be metres for glTF/GLB. Read hemo://data-policy and pass policy_ack=individual-cases-v1 before ingestion. Raw payload is decoded only after acknowledgment. Successful creation includes a verified de-identified checkpoint. Individual cases are retained indefinitely on close, expiry or crash recovery; no clinical accuracy or complete memory erasure guarantee.",
@@ -231,12 +261,18 @@ pub fn tools() -> Vec<Value> {
         "Generate pure-Rust P1 Laplace-Dirichlet rule-based cardiac fiber, sheet, and sheet-normal fields on a persisted tetrahedral volume mesh using its tagged surfaces (epi, lv_endo, base, optional rv_endo), resolving vector-cancellation regions and writing FIB_DIR/SHEET_DIR/NORMAL_DIR to mesh_fibers.vtu. Research use only.",
         "Run bounded svMultiPhysics 3D cardiac solid mechanics (linear_elastic or neo_hookean_st91, optional transient dynamics and active fiber stress) on a persisted volume mesh via hemo-sim (configured via host HEMO_SVMULTIPHYSICS_BIN), validating output result frames and persisting the simulation under HEMO_DATA_DIRECTORY/simulations/. Research use only; not clinically validated.",
         "Export a deformed simulation .vtu frame (or the final step when step is omitted) back onto the stored reference tetrahedral mesh and boundary tags, transform canonical Z-up to glTF 2.0 Y-up metres, and atomically write a binary .glb with research_only, step, time_seconds, and maximum_displacement_m metadata.",
+        "Inspect a bounded local public or synthetic DICOM series using directory and optional series UID. Returns a job ID. Inspect until ingest_ready, then start reconstruction. Raw input stays local.",
+        "Reconstruct a reviewed or explicitly unvalidated registered label map as a local Blender GLB preview. Supply labelmap_path and manifest_path together, or omit both to request a host-configured offline worker. Missing workers produce an inspectable worker_unavailable state.",
+        "Read private DICOM job progress, terminal diagnostics, source-grid and preview provenance by ID. A preview never certifies mechanics readiness.",
+        "Request cooperative cancellation of an exact local job. Inspect until terminal status.",
+        "Export an immutable hash-verified preview GLB to a local file in glTF Y-up metres, with direct voxel label names and research provenance.",
+        "Verify correction provenance, tagged geometry, meshing checks and persisted volume evidence for a corrected research model.",
     ];
     NAMES.into_iter().zip(schemas).zip(descriptions).enumerate().map(|(i,((name,(mut input,output)),description))| {
         // MCP requires an object root even for a tagged union.
         input["type"]=json!("object");
         json!({"name":name,"description":description,"inputSchema":input,"outputSchema":output,
-            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23|25|27|29|30),"destructiveHint":matches!(i,1|5|15|24|26),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23|25|27|28|29|30|31|33|35),"openWorldHint":false}})
+            "annotations":{"readOnlyHint":matches!(i,3|4|6|7|8|9|11|14|16|18|21|22|23|25|27|29|30|38|41),"destructiveHint":matches!(i,1|5|15|24|26),"idempotentHint":matches!(i,3..=9|11|13|14|16|18|20|21|22|23|25|27|28|29|30|31|33|35|38|39|40|41),"openWorldHint":false}})
     }).collect()
 }
 pub fn tool_result(result: Result<Value>) -> Value {
@@ -272,6 +308,8 @@ pub fn capabilities() -> Value {
         "metrics": ["whole_branch_mean_pressure_drop"],
         "anatomical_labels": false,
         "three_dimensional_fields": false,
+        "dicom_jobs": ["start_dicom_ingest","start_dicom_reconstruction","inspect_dicom_job","cancel_dicom_job","export_dicom_preview"],
+        "corrected_readiness": "check_corrected_simulation_readiness",
         "heart_geometry_contract": "heart-geometry-contract-v1",
         "heart_tools": [
             "import_heart_model",

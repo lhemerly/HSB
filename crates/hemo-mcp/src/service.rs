@@ -460,6 +460,7 @@ pub struct Service {
     pub clock: Arc<dyn Clock>,
     pub options: ServiceOptions,
     heart_store: HeartStore,
+    dicom_jobs: crate::dicom::Jobs,
 }
 impl Service {
     pub fn new(
@@ -502,6 +503,7 @@ impl Service {
             clock,
             options,
             heart_store,
+            dicom_jobs: Default::default(),
         })
     }
     pub fn heart_store(&self) -> &HeartStore {
@@ -738,6 +740,29 @@ impl Service {
                         .close(input.twin_id, self.owner, CloseReason::Explicit)?;
                 Ok(json!(session_info(status, self.clock.now())))
             }
+            "check_corrected_simulation_readiness" => {
+                crate::corrected::check(&self.heart_store, parse(arguments)?).map(|v| json!(v))
+            }
+            "start_dicom_ingest" => self
+                .dicom_jobs
+                .ingest(&self.heart_store, parse(arguments)?)
+                .map(|v| json!(v)),
+            "start_dicom_reconstruction" => self
+                .dicom_jobs
+                .reconstruct(&self.heart_store, parse(arguments)?)
+                .map(|v| json!(v)),
+            "inspect_dicom_job" => self
+                .dicom_jobs
+                .inspect(&self.heart_store, parse(arguments)?)
+                .map(|v| json!(v)),
+            "cancel_dicom_job" => self
+                .dicom_jobs
+                .cancel(&self.heart_store, parse(arguments)?)
+                .map(|v| json!(v)),
+            "export_dicom_preview" => self
+                .dicom_jobs
+                .export(&self.heart_store, parse(arguments)?)
+                .map(|v| json!(v)),
             "import_heart_model" => self
                 .import_heart_model(parse(arguments)?, cancel)
                 .map(|v| json!(v)),
@@ -2039,9 +2064,9 @@ mod tests {
     }
 
     #[test]
-    fn catalog_contains_36_valid_tool_schemas() {
+    fn catalog_contains_valid_tool_schemas() {
         let tools = crate::catalog::tools();
-        assert_eq!(tools.len(), 36);
+        assert_eq!(tools.len(), crate::catalog::NAMES.len());
         for tool in tools {
             assert_eq!(tool["inputSchema"]["type"], "object");
             assert!(jsonschema::meta::is_valid(&tool["inputSchema"]));

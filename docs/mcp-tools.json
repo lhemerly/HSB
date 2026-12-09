@@ -15894,6 +15894,1080 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Inspect a bounded local public or synthetic DICOM series using directory and optional series UID. Returns a job ID. Inspect until ingest_ready, then start reconstruction. Raw input stays local.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "dicom_dir": {
+            "type": "string"
+          },
+          "series_uid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "dicom_dir"
+        ],
+        "title": "Ingest",
+        "type": "object"
+      },
+      "name": "start_dicom_ingest",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Job": {
+            "properties": {
+              "details": true,
+              "diagnostic": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Diagnostic"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsed_ms": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "job_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "simulation_ready": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "kind",
+              "status",
+              "elapsed_ms",
+              "diagnostic",
+              "details",
+              "research_only",
+              "simulation_ready"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Job"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Reconstruct a reviewed or explicitly unvalidated registered label map as a local Blender GLB preview. Supply labelmap_path and manifest_path together, or omit both to request a host-configured offline worker. Missing workers produce an inspectable worker_unavailable state.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "ingest_job_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "labelmap_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "manifest_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "ingest_job_id"
+        ],
+        "title": "Reconstruct",
+        "type": "object"
+      },
+      "name": "start_dicom_reconstruction",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Job": {
+            "properties": {
+              "details": true,
+              "diagnostic": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Diagnostic"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsed_ms": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "job_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "simulation_ready": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "kind",
+              "status",
+              "elapsed_ms",
+              "diagnostic",
+              "details",
+              "research_only",
+              "simulation_ready"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Job"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read private DICOM job progress, terminal diagnostics, source-grid and preview provenance by ID. A preview never certifies mechanics readiness.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "JobId",
+        "type": "object"
+      },
+      "name": "inspect_dicom_job",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Job": {
+            "properties": {
+              "details": true,
+              "diagnostic": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Diagnostic"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsed_ms": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "job_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "simulation_ready": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "kind",
+              "status",
+              "elapsed_ms",
+              "diagnostic",
+              "details",
+              "research_only",
+              "simulation_ready"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Job"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Request cooperative cancellation of an exact local job. Inspect until terminal status.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "JobId",
+        "type": "object"
+      },
+      "name": "cancel_dicom_job",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Diagnostic": {
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "Job": {
+            "properties": {
+              "details": true,
+              "diagnostic": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Diagnostic"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsed_ms": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "job_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "simulation_ready": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "job_id",
+              "kind",
+              "status",
+              "elapsed_ms",
+              "diagnostic",
+              "details",
+              "research_only",
+              "simulation_ready"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Job"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export an immutable hash-verified preview GLB to a local file in glTF Y-up metres, with direct voxel label names and research provenance.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "path"
+        ],
+        "title": "Export",
+        "type": "object"
+      },
+      "name": "export_dicom_preview",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Exported": {
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "job_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "sha256",
+              "bytes",
+              "job_id"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Exported"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Verify correction provenance, tagged geometry, meshing checks and persisted volume evidence for a corrected research model.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "correction_dir": {
+            "description": "Directory produced by the Blender reimport command.",
+            "type": "string"
+          },
+          "edited_blend": {
+            "type": "string"
+          },
+          "handoff": {
+            "type": "string"
+          },
+          "review": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_provenance": {
+            "type": "string"
+          },
+          "volume_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volume_id",
+          "correction_dir",
+          "handoff",
+          "review",
+          "source",
+          "source_provenance",
+          "edited_blend"
+        ],
+        "title": "Input",
+        "type": "object"
+      },
+      "name": "check_corrected_simulation_readiness",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "Readiness": {
+            "properties": {
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "correction_sha256": {
+                "type": "string"
+              },
+              "meshing_receipt_sha256": {
+                "type": "string"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              },
+              "volume_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "model_id",
+              "volume_id",
+              "correction_sha256",
+              "meshing_receipt_sha256",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Readiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

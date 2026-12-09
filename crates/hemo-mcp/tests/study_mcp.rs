@@ -652,7 +652,7 @@ async fn stdio_study_round_trip_obeys_discovered_schemas() {
     .await;
     let discovered = recv(&mut reader).await;
     let tools = discovered["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 36);
+    assert_eq!(tools.len(), 42);
     let args = start(id);
     let tool = tools
         .iter()

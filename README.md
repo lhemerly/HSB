@@ -6,7 +6,7 @@ HEART is a pure-Rust cardiovascular physics, cardiac geometry, and digital-twin 
 
 ## 1. Architecture
 
-- **Pure-Rust, MCP-only entrypoint (`hemo-mcp`):** Single local stdio JSON-RPC server. No human-facing HTTP server, web UI, DICOM ingestion, or Python workers are used.
+- **Pure-Rust, MCP-only entrypoint (`hemo-mcp`):** Single local stdio JSON-RPC server for bounded DICOM ingestion, registered-label previews, and cardiac mechanics. Raw-image segmentation requires an explicitly configured offline worker and preinstalled model.
 - **Core workspace crates:**
   - `hemo-core`: SI dimensional types (`uom`), errors, and hemodynamic/constitutive primitives.
   - `hemo-geom`: Half-edge triangle meshes, spatial BVH (`SurfaceIndex`), tetrahedral meshes, geodesics, and cardiac geometry/fiber modeling.

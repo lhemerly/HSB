@@ -122,6 +122,29 @@ impl HeartStore {
             .as_path())
     }
 
+    pub(crate) fn dicom_jobs_dir(&self) -> Result<PathBuf> {
+        let dir = self.root_dir()?.join("dicom-jobs");
+        ensure_private_dir(&dir).map_err(|_| storage_unavailable())?;
+        Ok(dir)
+    }
+    pub(crate) fn create_dicom_job_dir(&self, id: Uuid) -> Result<PathBuf> {
+        let parent = self.dicom_jobs_dir()?;
+        if fs::read_dir(&parent)
+            .map_err(|_| storage_unavailable())?
+            .take(128)
+            .count()
+            >= 128
+        {
+            return Err(ToolError {
+                code: "resource_limit",
+                message: "DICOM job directory limit reached (128); select another private storage root",
+            });
+        }
+        let path = parent.join(id.to_string());
+        ensure_private_dir(&path).map_err(|_| storage_unavailable())?;
+        Ok(path)
+    }
+
     fn models_dir(&self) -> Result<PathBuf> {
         let dir = self.root_dir()?.join("models");
         ensure_private_dir(&dir).map_err(|_| storage_unavailable())?;
@@ -392,6 +415,16 @@ impl HeartStore {
             mesh_fibers_vtu_bytes,
             boundary_tags,
         })
+    }
+
+    pub(crate) fn verified_meshing_receipt(&self, volume_id: &str) -> Result<Vec<u8>> {
+        let dir = self.volumes_dir()?.join(parse_sha256_id(volume_id)?);
+        let mesh = read_bounded_regular_file(&dir.join("mesh.vtu"), MAX_VOLUME_BYTES)?;
+        let tags = read_bounded_regular_file(&dir.join("boundary_tags.json"), MAX_MANIFEST_BYTES)?;
+        if compute_volume_id(&mesh, &tags) != volume_id {
+            return Err(storage_corrupt("volume content hash mismatch"));
+        }
+        read_bounded_regular_file(&dir.join("meshing.json"), MAX_MANIFEST_BYTES)
     }
 
     /// Persist generated cardiac fiber VTU (`mesh_fibers.vtu`) and metadata (`fibers.json`).

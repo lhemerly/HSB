@@ -100,7 +100,7 @@ impl McpProcess {
 
         let list = self.request("tools/list", json!({}));
         let tools = list["result"]["tools"].as_array().unwrap().clone();
-        assert_eq!(tools.len(), 36);
+        assert_eq!(tools.len(), 42);
         for tool in &tools {
             assert_eq!(tool["inputSchema"]["type"], "object");
             assert!(jsonschema::meta::is_valid(&tool["inputSchema"]));
