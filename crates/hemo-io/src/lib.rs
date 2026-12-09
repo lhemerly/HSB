@@ -1,9 +1,11 @@
-//! Bounded, in-memory clinical and geometry IO. Parsers never open files,
-//! resolve URLs, or retain arbitrary source metadata. Every format uses the
-//! bounded admission. Surface parsers produce SI geometry; the VTU research
-//! reader retains declared source units until an explicit SI conversion.
+//! Bounded clinical and geometry IO. The local DICOM workflow reads explicitly
+//! selected files. Parsers never resolve URLs or retain arbitrary source
+//! metadata. Every format uses bounded admission. Surface parsers produce SI
+//! geometry; the VTU research reader retains declared source units until an
+//! explicit SI conversion.
 pub mod centerline;
 pub mod clinical;
+pub mod dicom_workflow;
 pub mod export;
 mod gltf;
 pub mod heart_gltf;
