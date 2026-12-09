@@ -6,15 +6,15 @@ Evolve the existing cardiovascular project into a reusable, variable-fidelity ca
 
 This document proposes a specification adjustment. It does not claim that the architecture, numerical solvers, interfaces, or roadmap below already exist. The agreed direction is broad cardiac scope, incremental multiphysics, and serious investigation of consumer-GPU numerical simulation. Module names, numerical formulations, acceptance tolerances, budgets, and implementation sequence within each stage remain design decisions.
 
-The reviewed baseline is commit [`19f603359812c2f663aa66392f2ef6f837b76d1a`](https://github.com/lhemerly/heart/tree/19f603359812c2f663aa66392f2ef6f837b76d1a). This adjustment should accompany the [original specification](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md), not silently rewrite the historical record.
+The reviewed baseline is commit [`19f603359812c2f663aa66392f2ef6f837b76d1a`](https://github.com/lhemerly/HSB/tree/19f603359812c2f663aa66392f2ef6f837b76d1a). This adjustment should accompany the [original specification](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md), not silently rewrite the historical record.
 
 ## Baseline and scope change
 
 The original specification combines zero-dimensional vascular circuits and elastance chambers with diode-like valves, one-dimensional elastic vessels, and a three-dimensional surrogate path. Its analytical signed-distance geometry avoids nonlinear structural finite-element analysis, and its roadmap emphasizes coronary intervention and fractional flow reserve. These choices are useful for that scope; they do not supply general tissue mechanics, fluid-structure interaction, resolved moving valves, electrophysiology, or surgical search.
 
-The repository supports analysis of supplied public CFD fields independently of learned inference; supplied pressure is not inferred pressure. Preserve that separation. Its [rigid multiport adapter](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/multiport-coupling.md) can match supplied static-pressure/flow maps with outward flow signs and zero net flow per query. That does not establish interface energy conservation. Accepted three-dimensional map integration across domain history, compliant storage, twin orchestration, and API wiring remains absent. Neither field analysis nor a training pipeline establishes a validated general-purpose CFD solver.
+The repository supports analysis of supplied public CFD fields independently of learned inference; supplied pressure is not inferred pressure. Preserve that separation. Its [rigid multiport adapter](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/multiport-coupling.md) can match supplied static-pressure/flow maps with outward flow signs and zero net flow per query. That does not establish interface energy conservation. Accepted three-dimensional map integration across domain history, compliant storage, twin orchestration, and API wiring remains absent. Neither field analysis nor a training pipeline establishes a validated general-purpose CFD solver.
 
-The [current checkpoint record](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/checkpoint-current.md) reinforces this distinction: a reported regional training result passed its gate at 19.502%, but validation failed with reported global and regional velocity errors of 94.957% and 155.405%, together with pressure failures; the model was rejected. Those results describe that checkpoint and evaluation, not the feasibility of every learned model or numerical method.
+The [current checkpoint record](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/checkpoint-current.md) reinforces this distinction: a reported regional training result passed its gate at 19.502%, but validation failed with reported global and regional velocity errors of 94.957% and 155.405%, together with pressure failures; the model was rejected. Those results describe that checkpoint and evaluation, not the feasibility of every learned model or numerical method.
 
 ### Traceability to the original specification
 
@@ -125,6 +125,6 @@ The next specification deliverable should be an executable benchmark plan with i
 
 ## References
 
-- [Reviewed repository tree](https://github.com/lhemerly/heart/tree/19f603359812c2f663aa66392f2ef6f837b76d1a), the baseline for implementation and documentation observations.
-- [Original cardiovascular digital twin specification](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md), the architecture and roadmap being adjusted.
-- [Current checkpoint record at the reviewed commit](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/checkpoint-current.md), the reported training gate and rejected validation result.
+- [Reviewed repository tree](https://github.com/lhemerly/HSB/tree/19f603359812c2f663aa66392f2ef6f837b76d1a), the baseline for implementation and documentation observations.
+- [Original cardiovascular digital twin specification](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md), the architecture and roadmap being adjusted.
+- [Current checkpoint record at the reviewed commit](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/docs/checkpoint-current.md), the reported training gate and rejected validation result.

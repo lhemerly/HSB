@@ -1,17 +1,18 @@
-# HEART — Pure-Rust MCP Cardiovascular Physics & Digital-Twin Engine
+# HSB · Heart Shaped Box
 
-HEART is a pure-Rust cardiovascular physics, cardiac geometry, and digital-twin compute engine served exclusively as a local Model Context Protocol ([MCP `2025-06-18`](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio)) stdio server (`hemo-mcp`). It models 0D/1D hemodynamics, vascular interventions, Blender-compatible 3D cardiac surface geometry, tetrahedral meshing, rule-based cardiac fibers, and 3D solid mechanics through a single local storage root (`HEMO_DATA_DIRECTORY`).
+**An agent-first research harness for cardiac modeling and virtual repair.** HSB gives an assistant local MCP tools to reconstruct anatomy from DICOM, refine it through Blender, check geometry, and compare simulated interventions. A clinician can direct the workflow in medical language; the assistant operates the tools and returns the evidence for review.
+
+The Rust workspace serves a local [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports#stdio) endpoint (`hemo-mcp`). It provides Blender-compatible geometry, tetrahedral meshes, cardiovascular mechanics, and research simulation tools. The workflow is designed to keep the geometry and its provenance separate from the physics model.
 
 > **Research use only:** Outputs carry explicit `research_only: true` and `clinical_validation: false` provenance metadata. Patient predictive accuracy and clinical use are not validated.
 
-## Agent workflow: scan → model → virtual intervention
+## Watch the real-CT workflow
 
-| 1. Reconstruct from DICOM | 2. Refine the model in Blender | 3. Plan a virtual patch |
-| :---: | :---: | :---: |
-| ![Axial slices from the public CTACardio DICOM series](docs/media/dicom-input.gif) | ![Rotating Blender render of the reconstructed heart](docs/media/blender-heart.gif) | ![Three-step virtual patch schematic on a synthetic septum](docs/media/virtual-patch.gif) |
-| Heart builds a preview and reports missing or invalid geometry. | The agent iterates via Blender MCP and imports the corrected mesh for validation. | The agent can prepare a baseline and a modified mesh for a research comparison. |
+[![Play the 42-second HSB real-CT showcase](docs/media/hsb-real-ct-cover.jpg)](https://raw.githubusercontent.com/lhemerly/HSB/main/docs/media/hsb-real-ct-showcase.mp4)
 
-The scan and Blender render use the same public [3D Slicer CTACardio sample](https://slicer.readthedocs.io/en/latest/user_guide/modules/sampledata.html), converted to DICOM and shown under the [3D Slicer license](https://github.com/Slicer/Slicer/blob/main/License.txt). The virtual patch is a separate synthetic illustration. Native mechanics was verified on a synthetic ventricle. See the [research workflow](docs/dicom-blender-research.md) for the validation and replay steps.
+[Watch or download the 42-second film](docs/media/hsb-real-ct-showcase.mp4) · [Demo scope and source data](docs/hsb-showcase.md)
+
+The showcase follows one original contrast-enhanced CT series from the full voxel anatomy through smoothing, an in-place 3D patch, and matched pre- and post-patch simulations. Pressure, gradients, and velocity appear inside the 3D cutaway. The wide view shows the four chambers and the pulmonary anatomy; computed flow covers the pulmonary trunk and both branches.
 
 ## 1. Architecture
 
@@ -84,9 +85,9 @@ Creating a retained twin requires acknowledging the retention disclosure (`hemo:
 
 ## 4. Blender Heart Geometry Contract v1 & 3D Simulation Roadmap
 
-HEART standardizes 3D cardiac anatomy around Blender-authored surface meshes without voxel labelmaps:
+HSB standardizes 3D cardiac anatomy around Blender-authored surface meshes without voxel labelmaps:
 
-- **Formats & Units:** Binary glTF 2.0 (`.glb`) primary and Wavefront `.obj` fallback, strictly in **SI metres** (`1.0` = `1 m`; cardiac bounding box `0.04 m`–`0.25 m`). `.glb` imports deterministically convert glTF right-handed Y-up coordinates into HEART's canonical Z-up frame and invert on export for round-tripping.
+- **Formats & Units:** Binary glTF 2.0 (`.glb`) primary and Wavefront `.obj` fallback, strictly in **SI metres** (`1.0` = `1 m`; cardiac bounding box `0.04 m`–`0.25 m`). `.glb` imports deterministically convert glTF right-handed Y-up coordinates into HSB’s canonical Z-up frame and invert on export for round-tripping.
 - **Semantic Surface Tags:** Mapped from Blender Material Slots (or Object/Node/Group names):
   - **Required:** `epi`, `lv_endo`, `base`
   - **Optional:** `rv_endo`, `scar`, `aorta`, `la`, `ra`, `mitral_ring`, `aortic_ring`

@@ -53,7 +53,7 @@ The [earlier engineering checkpoint](checkpoint-2026-10-27.md) is retained.
 
 The cardiovascular digital twin is substantially implemented but incomplete. No
 clinical, production or full-system acceptance is claimed. The source and research
-artifacts through the earlier checkpoint are backed up in the private [lhemerly/heart](https://github.com/lhemerly/heart)
+artifacts through the earlier checkpoint are backed up in the private [lhemerly/heart](https://github.com/lhemerly/HSB)
 repository. The [specification tracker](implementation-status.md) retains the
 requirement-level evidence and experiment history; the original
 [October 25 checkpoint](../CHECKPOINT.md) remains frozen.
@@ -804,7 +804,7 @@ snapshots, exact validation executables, logs and failed attempts. Rebuildable
 are retained. External research assets remain private backups under their source
 terms. No public redistribution or patient validation is asserted.
 
-The latest [healthy-case release](https://github.com/lhemerly/heart/releases/tag/healthy-coronary-case-2026-10-26)
+The latest [healthy-case release](https://github.com/lhemerly/HSB/releases/tag/healthy-coronary-case-2026-10-26)
 adds the stratified case, training cohort, native witnesses and independent checks.
 The [backup coverage record](evidence/healthy-coronary-case-backup-coverage.json)
 reconciles **9,625 validation files (44,820,859,744 bytes)** against **38 private
@@ -812,10 +812,10 @@ release manifests**. Local archive-member verification and remote uploaded asset
 size/digest verification are separate checks.
 
 
-The new [direct-flow private release](https://github.com/lhemerly/heart/releases/tag/direct-flow-checkpoint-2026-10-26) preserves the complete synthetic direct-flow validation directory, including failures, source snapshots and exact executables. The earlier 38-release coverage record is historical and does not include these new files. Rebuildable `target/`, environments and caches are not backed up. Restore the new files with `gh release download direct-flow-checkpoint-2026-10-26 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the `.tar.zst` archive from the repository root.
+The new [direct-flow private release](https://github.com/lhemerly/HSB/releases/tag/direct-flow-checkpoint-2026-10-26) preserves the complete synthetic direct-flow validation directory, including failures, source snapshots and exact executables. The earlier 38-release coverage record is historical and does not include these new files. Rebuildable `target/`, environments and caches are not backed up. Restore the new files with `gh release download direct-flow-checkpoint-2026-10-26 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the `.tar.zst` archive from the repository root.
 
 
-The [October 27 research checkpoint](https://github.com/lhemerly/heart/releases/tag/checkpoint-research-2026-10-27)
+The [October 27 research checkpoint](https://github.com/lhemerly/HSB/releases/tag/checkpoint-research-2026-10-27)
 adds new validation files since those earlier releases. Its manifest identifies
 files by path and SHA-256, and its `SHA256SUMS` covers the archive and manifest.
 For restoration, download earlier release assets as required, then download this
@@ -824,9 +824,9 @@ verify `SHA256SUMS`, and extract its archive from the repository root. The Git
 commit contains the corresponding source, tests, plans and reports. Rebuildable
 `target/`, caches and local Python environments are excluded.
 
-The later [reservoir-coupling checkpoint](https://github.com/lhemerly/heart/releases/tag/reservoir-coupling-checkpoint-2026-10-27) backs up 2,550 subsequent research files (186,188,251 bytes) and their per-file manifest. The [coverage record](evidence/reservoir-checkpoint-backup-coverage.json) describes the comparison against earlier manifests and the verified archive members. Download it after the earlier releases, verify `SHA256SUMS`, and extract from the repository root. The descriptions of work as local in individual historical reports refer to their time of writing. Rebuildable environments, caches, nested Git metadata, and symlinks are excluded.
+The later [reservoir-coupling checkpoint](https://github.com/lhemerly/HSB/releases/tag/reservoir-coupling-checkpoint-2026-10-27) backs up 2,550 subsequent research files (186,188,251 bytes) and their per-file manifest. The [coverage record](evidence/reservoir-checkpoint-backup-coverage.json) describes the comparison against earlier manifests and the verified archive members. Download it after the earlier releases, verify `SHA256SUMS`, and extract from the repository root. The descriptions of work as local in individual historical reports refer to their time of writing. Rebuildable environments, caches, nested Git metadata, and symlinks are excluded.
 
-The [circulation and Vulkan checkpoint](https://github.com/lhemerly/heart/releases/tag/circulation-gpu-checkpoint-2026-10-27)
+The [circulation and Vulkan checkpoint](https://github.com/lhemerly/HSB/releases/tag/circulation-gpu-checkpoint-2026-10-27)
 adds 3,228 new or changed research files, including failed attempts, CPU/GPU
 studies, source snapshots, executables and logs. The [coverage record](evidence/circulation-checkpoint-backup-coverage.json)
 reconciles current data against local copies of 41 preceding release manifests
@@ -857,7 +857,7 @@ and `cargo +1.88.0 test -p hemo-coupling --features pressure-channel --test
 tetra_voxel_map --locked --offline` (one test) pass. This targeted checkpoint
 check is not a fresh full-workspace test campaign or clinical acceptance.
 
-The private [current checkpoint release](https://github.com/lhemerly/heart/releases/tag/working-checkpoint-2026-10-27)
+The private [current checkpoint release](https://github.com/lhemerly/HSB/releases/tag/working-checkpoint-2026-10-27)
 supplements the earlier releases with the newly added or changed research data.
 Its manifest records file paths and hashes; verify `SHA256SUMS` and extract the
 archive from the repository root after restoring the earlier releases. Git holds
@@ -970,6 +970,6 @@ walls and independent physiological validation remain open; this work and its
 raw evidence remain local.
 
 
-The [boundary research supplement](https://github.com/lhemerly/heart/releases/tag/boundary-research-checkpoint-2026-10-27) backs up the later data described above. The [coverage record](evidence/boundary-research-backup-coverage.json) records 5,726 new or changed files and independent verification of each archive member. Earlier release archives were not redownloaded for this reconciliation. Restore prior releases first, then download this supplement with `gh release download boundary-research-checkpoint-2026-10-27 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the archive from the repository root. Historical statements above that describe work as local refer to when those studies were performed. Rebuildable environments, caches, nested Git metadata and symlinks remain excluded.
+The [boundary research supplement](https://github.com/lhemerly/HSB/releases/tag/boundary-research-checkpoint-2026-10-27) backs up the later data described above. The [coverage record](evidence/boundary-research-backup-coverage.json) records 5,726 new or changed files and independent verification of each archive member. Earlier release archives were not redownloaded for this reconciliation. Restore prior releases first, then download this supplement with `gh release download boundary-research-checkpoint-2026-10-27 --repo lhemerly/heart`, verify `SHA256SUMS`, and extract the archive from the repository root. Historical statements above that describe work as local refer to when those studies were performed. Rebuildable environments, caches, nested Git metadata and symlinks remain excluded.
 
 A [vascular-compliance action and synthetic grid](circuit-vascular-action-grid.md) now pass standard/refined and independent terminal-cycle checks for eight model states. This is local numerical evidence, not patient-specific or clinical validation.

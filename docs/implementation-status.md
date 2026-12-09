@@ -388,7 +388,7 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo fmt --all -- --check
 ```
 
-The default tests do not require an external service, model download or GPU; hardware GPU tests are ignored unless explicitly selected. WebSocket integration tests bind a loopback socket and require an environment that permits it. Optional features and hardware experiments are described in the relevant component documentation. The existing [GitHub Actions](https://github.com/lhemerly/heart/actions) workflow was disabled when checked on October 31, 2026; local results do not imply a hosted run has completed.
+The default tests do not require an external service, model download or GPU; hardware GPU tests are ignored unless explicitly selected. WebSocket integration tests bind a loopback socket and require an environment that permits it. Optional features and hardware experiments are described in the relevant component documentation. The existing [GitHub Actions](https://github.com/lhemerly/HSB/actions) workflow was disabled when checked on October 31, 2026; local results do not imply a hosted run has completed.
 
 ## Workspace modules
 

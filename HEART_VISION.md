@@ -42,4 +42,4 @@ Success means answering a defined cardiac question with a model whose limitation
 
 ## Source baseline
 
-This direction builds on the [repository at the reviewed commit](https://github.com/lhemerly/heart/tree/19f603359812c2f663aa66392f2ef6f837b76d1a). The [original specification](https://github.com/lhemerly/heart/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md) remains historical context; the adjustment document records the proposed changes.
+This direction builds on the [repository at the reviewed commit](https://github.com/lhemerly/HSB/tree/19f603359812c2f663aa66392f2ef6f837b76d1a). The [original specification](https://github.com/lhemerly/HSB/blob/19f603359812c2f663aa66392f2ef6f837b76d1a/cardiovascular_digital_twin_system_specification.md) remains historical context; the adjustment document records the proposed changes.
