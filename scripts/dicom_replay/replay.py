@@ -52,11 +52,15 @@ class Replay:
         return data
 
     def terminal(self, job):
-        deadline = time.monotonic() + 1200
+        deadline = time.monotonic() + 1860
+        next_update = time.monotonic() + 30
         while True:
             job = self.tool('inspect_dicom_job', job_id=job['job_id'])
             if job['status'] not in ('queued', 'running', 'processing', 'cancel_requested'):
                 return job
+            if time.monotonic() >= next_update:
+                print(f"{job['kind']} {job['job_id']} {job['status']} at {time.monotonic()-self.start:.0f}s", flush=True)
+                next_update = time.monotonic() + 30
             if time.monotonic() > deadline:
                 raise TimeoutError(job['job_id'])
             time.sleep(1)
