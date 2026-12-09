@@ -9,7 +9,10 @@ license.workspace = true
 hemo-core.workspace = true
 nalgebra.workspace = true
 serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
 zeroize.workspace = true
+schemars = { version = "1.2", features = ["uuid1"] }
 spade = "2.15.1"
 simple_delaunay_lib = "0.2.0"
 boolmesh = { version = "=0.2.1", default-features = false }

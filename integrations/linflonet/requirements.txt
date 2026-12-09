@@ -1,9 +1,0 @@
-# Install torch first, then the optional LinFlo-Net environment.
-# PyTorch3D 0.7.9 must be built separately; see README.md.
-linflonet==0.6.0
-monai==1.4.0
-numpy==1.26.4
-SimpleITK==2.4.1
-vtk==9.3.1
-pandas==2.2.3
-PyYAML==6.0.3

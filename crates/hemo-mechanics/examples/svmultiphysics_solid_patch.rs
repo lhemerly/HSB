@@ -55,11 +55,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut constraints = Vec::new();
     for (vertex, &is_boundary) in boundary.iter().enumerate() {
         if is_boundary {
-            for axis in 0..3 {
+            for (axis, &displacement_m) in reference[vertex].iter().enumerate() {
                 constraints.push(Constraint {
                     vertex,
                     axis,
-                    displacement_m: reference[vertex][axis],
+                    displacement_m,
                 });
             }
         }

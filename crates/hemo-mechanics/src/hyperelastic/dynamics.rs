@@ -353,9 +353,9 @@ impl<'body, 'mesh> State<'body, 'mesh> {
         let mut diagonal = vec![0.0; n];
         for i in 0..n {
             diagonal[i] = body.mass_kg[i] / factor;
-            for axis in 0..3 {
+            for (axis, pred) in predicted[i].iter_mut().enumerate() {
                 if !body.fixed[i][axis] {
-                    predicted[i][axis] = self.displacement_m[i][axis]
+                    *pred = self.displacement_m[i][axis]
                         + dt * self.velocity_m_s[i][axis]
                         + factor * self.acceleration_m_s2[i][axis];
                 }

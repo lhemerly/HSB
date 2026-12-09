@@ -668,17 +668,16 @@ fn assemble_impl(
                 {
                     return Err(Error::InvalidInput("reference area provenance"));
                 }
-                if let Some(plane) = supplied.plane {
-                    if plane
+                if let Some(plane) = supplied.plane
+                    && (plane
                         .origin_m
                         .coords
                         .iter()
                         .any(|x| !x.is_finite() || x.abs() > 1e6)
                         || plane.unit_normal.iter().any(|x| !x.is_finite())
-                        || (plane.unit_normal.norm() - 1.).abs() > 1e-10
-                    {
-                        return Err(Error::InvalidInput("reference area plane"));
-                    }
+                        || (plane.unit_normal.norm() - 1.).abs() > 1e-10)
+                {
+                    return Err(Error::InvalidInput("reference area plane"));
                 }
                 (
                     supplied.area,

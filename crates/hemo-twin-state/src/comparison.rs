@@ -559,7 +559,7 @@ fn means(
         };
         for branch in &frame.branches {
             visited = visited.wrapping_add(1);
-            if visited % 4096 == 0 && cancellation.baseline.is_cancelled() {
+            if visited.is_multiple_of(4096) && cancellation.baseline.is_cancelled() {
                 return Err(Error::Cancelled.into());
             }
             for end in [false, true] {

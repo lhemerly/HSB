@@ -1,19 +1,37 @@
 //! Synchronous MCP application adapter. The protocol supplies a trusted owner;
 //! arguments cannot impersonate another owner or choose local files/URLs.
+use crate::heart_store::{
+    HeartStore, parse_sha256_id, read_bounded_regular_file, sha256_prefixed,
+    write_atomic_regular_file,
+};
 use crate::inputs::*;
 use base64::{Engine, engine::general_purpose::STANDARD};
 use hemo_core::{
-    Error, Length, Pressure, Time,
-    uom::si::{length::meter, pressure::pascal, time::second},
+    Error, Length, MassDensity, Pressure, Time,
+    uom::si::{
+        length::meter, mass_density::kilogram_per_cubic_meter, pressure::pascal, time::second,
+    },
     wall::ElasticWall,
 };
 use hemo_dataset::policy;
 use hemo_geom::extraction::{CenterlineOptions, VoronoiCenterlines};
+use hemo_geom::fibers::{FiberConfig, TaggedBoundaryFace, TaggedBoundaryFaces, generate_fibers};
+use hemo_geom::heart::{
+    CardiacSurfaceTag, ValidationStatus, check_meshing_readiness, validate_heart_model,
+};
+use hemo_geom::volume::VolumeLimits;
 use hemo_intervene::{
     CpuDeformer,
     revision::{BranchInterval, Intervention, InterventionEngine, RevisionOptions},
 };
-use hemo_io::{Limits, export::*};
+use hemo_io::{
+    Limits,
+    export::*,
+    heart_gltf::{export_tagged_glb, import_tagged_glb},
+    obj::{ObjUpAxis, parse_tagged_obj},
+    vtu::{VtuLimits, read_tetrahedral},
+    vtu_heart::{TaggedBoundaryMap, export_reference_vtu_frame_to_glb, write_vtu_with_fibers},
+};
 use hemo_lifecycle::{Clock, CloseReason, OwnerId, SessionError, SessionRegistry};
 use hemo_service::{
     comparison::{ComparisonFramePage, ComparisonPage, ComparisonState, FramePageError},
@@ -24,6 +42,11 @@ use hemo_service::{
         StudyUncertaintyPage, build_scenarios,
     },
 };
+use hemo_sim::heart_adapter::{
+    HeartActiveFiberStress, HeartBoundaryCondition, HeartBoundaryGroup, HeartConstitutiveModel,
+    HeartDynamics, HeartMechanicsRequest, HeartSimError, SvMultiPhysicsConfig, TetgenConfig,
+    TetgenMeshingParams, mesh_heart_surface, run_heart_mechanics,
+};
 use hemo_twin_state::{
     DigitalTwin, SimulationRequest, TwinError, TwinLimits,
     comparison::{ComparisonCancellation, ComparisonStudyCancellation},
@@ -33,6 +56,7 @@ use schemars::JsonSchema;
 use serde::Serialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use std::path::Path;
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, Ordering},
@@ -323,11 +347,119 @@ pub struct ComparisonCancelData {
     pub cancel_requested: bool,
 }
 
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportHeartModelResult {
+    pub model_id: String,
+    pub path: String,
+    pub bytes: usize,
+    pub sha256: String,
+    pub material_slots: Vec<String>,
+    pub coordinate_frame: &'static str,
+    pub research_only: bool,
+    pub clinical_validation: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MeshHeartVolumeResult {
+    pub model_id: String,
+    pub volume_id: String,
+    pub node_count: usize,
+    pub cell_count: usize,
+    pub boundary_faces: usize,
+    pub max_radius_edge_ratio: f64,
+    pub min_dihedral_deg: f64,
+    pub tetgen_sha256: String,
+    pub research_only: bool,
+    pub clinical_validation: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GenerateCardiacFibersResult {
+    pub volume_id: String,
+    pub cell_count: usize,
+    pub fallback_cells: usize,
+    pub max_unit_norm_error: f64,
+    pub fibers_sha256: String,
+    pub alpha_endo_deg: f64,
+    pub alpha_epi_deg: f64,
+    pub beta_endo_deg: f64,
+    pub beta_epi_deg: f64,
+    pub research_only: bool,
+    pub clinical_validation: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SimulationFrameSummary {
+    pub step: u32,
+    pub time_seconds: Option<f64>,
+    pub vtu_rel_path: String,
+    pub sha256: String,
+    pub bytes: usize,
+    pub maximum_displacement_m: f64,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunMechanicsSimulationResult {
+    pub simulation_id: String,
+    pub volume_id: String,
+    pub constitutive_model: HeartConstitutiveModelInput,
+    pub frames: Vec<SimulationFrameSummary>,
+    pub maximum_displacement_m: f64,
+    pub research_only: bool,
+    pub clinical_validation: bool,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportSimulationFrameGlbResult {
+    pub simulation_id: String,
+    pub step: u32,
+    pub time_seconds: Option<f64>,
+    pub maximum_displacement_m: f64,
+    pub path: String,
+    pub bytes: usize,
+    pub sha256: String,
+    pub coordinate_frame: String,
+    pub vertex_count: usize,
+    pub triangle_count: usize,
+    pub research_only: bool,
+    pub clinical_validation: bool,
+}
+
+impl From<HeartSimError> for ToolError {
+    fn from(e: HeartSimError) -> Self {
+        match e {
+            HeartSimError::MesherUnavailable(_) => Self {
+                code: "mesher_unavailable",
+                message: "TetGen executable is not configured or unavailable",
+            },
+            HeartSimError::SolverUnavailable(_) => Self {
+                code: "solver_unavailable",
+                message: "svMultiPhysics executable or runtime is not configured or unavailable",
+            },
+            HeartSimError::InvalidInput(_) => Self {
+                code: "invalid_input",
+                message: "invalid heart meshing or simulation input",
+            },
+            HeartSimError::ExecutionFailed(_) => Self {
+                code: "execution_failed",
+                message: "external mesher or solver execution failed",
+            },
+        }
+    }
+}
+
 pub struct Service {
     pub registry: Arc<SessionRegistry>,
     pub owner: OwnerId,
     pub clock: Arc<dyn Clock>,
     pub options: ServiceOptions,
+    heart_store: HeartStore,
 }
 impl Service {
     pub fn new(
@@ -335,6 +467,28 @@ impl Service {
         owner: OwnerId,
         clock: Arc<dyn Clock>,
         options: ServiceOptions,
+    ) -> Result<Self> {
+        Self::build(registry, owner, clock, options, HeartStore::ephemeral())
+    }
+    pub fn new_with_storage_root(
+        registry: Arc<SessionRegistry>,
+        owner: OwnerId,
+        clock: Arc<dyn Clock>,
+        options: ServiceOptions,
+        storage_root: impl AsRef<Path>,
+    ) -> Result<Self> {
+        let heart_store = HeartStore::open(storage_root).map_err(|_| ToolError {
+            code: "retention_unavailable",
+            message: "heart model storage unavailable",
+        })?;
+        Self::build(registry, owner, clock, options, heart_store)
+    }
+    fn build(
+        registry: Arc<SessionRegistry>,
+        owner: OwnerId,
+        clock: Arc<dyn Clock>,
+        options: ServiceOptions,
+        heart_store: HeartStore,
     ) -> Result<Self> {
         if !(1..=500_000_000).contains(&options.input_bytes)
             || !(1..=16_000_000).contains(&options.signal_bytes)
@@ -347,7 +501,11 @@ impl Service {
             owner,
             clock,
             options,
+            heart_store,
         })
+    }
+    pub fn heart_store(&self) -> &HeartStore {
+        &self.heart_store
     }
     pub fn execute(&self, name: &str, arguments: Value, cancel: &Cancellation) -> Result<Value> {
         cancel.check()?;
@@ -580,6 +738,28 @@ impl Service {
                         .close(input.twin_id, self.owner, CloseReason::Explicit)?;
                 Ok(json!(session_info(status, self.clock.now())))
             }
+            "import_heart_model" => self
+                .import_heart_model(parse(arguments)?, cancel)
+                .map(|v| json!(v)),
+            "inspect_heart_model" => self
+                .inspect_heart_model(parse(arguments)?)
+                .map(|v| json!(v)),
+            "check_meshing_readiness" => self
+                .check_heart_meshing_readiness(parse(arguments)?)
+                .map(|v| json!(v)),
+            "export_heart_model" => self.export_heart_model(parse(arguments)?).map(|v| json!(v)),
+            "mesh_heart_volume" => self
+                .mesh_heart_volume(parse(arguments)?, cancel)
+                .map(|v| json!(v)),
+            "generate_cardiac_fibers" => self
+                .generate_cardiac_fibers(parse(arguments)?, cancel)
+                .map(|v| json!(v)),
+            "run_mechanics_simulation" => self
+                .run_mechanics_simulation(parse(arguments)?, cancel)
+                .map(|v| json!(v)),
+            "export_simulation_frame_glb" => self
+                .export_simulation_frame_glb(parse(arguments)?)
+                .map(|v| json!(v)),
             _ => Err(ToolError {
                 code: "unknown_tool",
                 message: "unknown tool",
@@ -1128,6 +1308,489 @@ impl Service {
             twin,
         })
     }
+    fn import_heart_model(
+        &self,
+        input: ImportHeartModel,
+        cancel: &Cancellation,
+    ) -> Result<hemo_geom::heart::HeartValidationReport> {
+        cancel.check()?;
+        if input.path.is_empty() {
+            return Err(ToolError::invalid());
+        }
+        let path = Path::new(&input.path);
+        let format = match input.format {
+            Some(fmt) => fmt,
+            None => match path
+                .extension()
+                .and_then(|e| e.to_str())
+                .map(str::to_ascii_lowercase)
+                .as_deref()
+            {
+                Some("glb") => HeartModelFormat::Glb,
+                Some("gltf") => HeartModelFormat::Gltf,
+                Some("obj") => HeartModelFormat::Obj,
+                _ => return Err(ToolError::invalid()),
+            },
+        };
+        let limits = Limits {
+            input_bytes: Limits::default().input_bytes.min(self.options.input_bytes),
+            ..Limits::default()
+        };
+        let bytes = read_bounded_regular_file(path, limits.input_bytes)?;
+        cancel.check()?;
+        let mesh = match format {
+            HeartModelFormat::Glb | HeartModelFormat::Gltf => import_tagged_glb(&bytes, &limits)?,
+            HeartModelFormat::Obj => {
+                let up_axis = match input.obj_up_axis.unwrap_or_default() {
+                    HeartObjUpAxis::ZUp => ObjUpAxis::ZUp,
+                    HeartObjUpAxis::YUp => ObjUpAxis::YUp,
+                };
+                parse_tagged_obj(&bytes, &limits, up_axis)?
+            }
+        };
+        cancel.check()?;
+        let report = validate_heart_model(&mesh);
+        if report.status == ValidationStatus::Valid {
+            let glb_bytes = export_tagged_glb(&mesh, Some(&report.model_id), None)?;
+            self.heart_store.persist_model(&mesh, &report, &glb_bytes)
+        } else {
+            Ok(report)
+        }
+    }
+    fn inspect_heart_model(
+        &self,
+        input: HeartModelId,
+    ) -> Result<hemo_geom::heart::HeartValidationReport> {
+        let _ = parse_sha256_id(&input.model_id)?;
+        self.heart_store.load_model_manifest(&input.model_id)
+    }
+    fn check_heart_meshing_readiness(
+        &self,
+        input: HeartModelId,
+    ) -> Result<hemo_geom::heart::MeshingReadinessReport> {
+        let _ = parse_sha256_id(&input.model_id)?;
+        let mesh = self.heart_store.load_model_mesh(&input.model_id)?;
+        Ok(check_meshing_readiness(&mesh))
+    }
+    fn export_heart_model(&self, input: ExportHeartModel) -> Result<ExportHeartModelResult> {
+        let _ = parse_sha256_id(&input.model_id)?;
+        if input.path.is_empty() {
+            return Err(ToolError::invalid());
+        }
+        let mesh = self.heart_store.load_model_mesh(&input.model_id)?;
+        let glb_bytes = export_tagged_glb(&mesh, Some(&input.model_id), None)?;
+        let sha256 = sha256_prefixed(&glb_bytes);
+        let mut material_slots: Vec<String> = CardiacSurfaceTag::ALL_TAGS
+            .iter()
+            .filter(|tag| mesh.face_tags().contains(&Some(**tag)))
+            .map(|tag| tag.as_str().to_string())
+            .collect();
+        if mesh.face_tags().iter().any(Option::is_none) {
+            material_slots.push("untagged".to_string());
+        }
+        write_atomic_regular_file(Path::new(&input.path), &glb_bytes)?;
+        Ok(ExportHeartModelResult {
+            model_id: input.model_id,
+            path: input.path,
+            bytes: glb_bytes.len(),
+            sha256,
+            material_slots,
+            coordinate_frame: "glTF 2.0 Y-up metres",
+            research_only: true,
+            clinical_validation: false,
+        })
+    }
+    fn mesh_heart_volume(
+        &self,
+        input: MeshHeartVolume,
+        cancel: &Cancellation,
+    ) -> Result<MeshHeartVolumeResult> {
+        let _ = parse_sha256_id(&input.model_id)?;
+        let max_radius_edge_ratio = input.max_radius_edge_ratio.unwrap_or(1.4);
+        let min_dihedral_deg = input.min_dihedral_deg.unwrap_or(5.0);
+        if !max_radius_edge_ratio.is_finite()
+            || !(1.0..=10.0).contains(&max_radius_edge_ratio)
+            || !min_dihedral_deg.is_finite()
+            || !(0.1..=45.0).contains(&min_dihedral_deg)
+        {
+            return Err(ToolError::invalid());
+        }
+        let mesh = self.heart_store.load_model_mesh(&input.model_id)?;
+        let readiness = check_meshing_readiness(&mesh);
+        if !readiness.ready {
+            return Err(ToolError {
+                code: "not_ready_for_meshing",
+                message: "heart model failed pre-TetGen meshing readiness checks",
+            });
+        }
+        let config = TetgenConfig::from_env()?;
+        cancel.check()?;
+        let staging = self.heart_store.create_volume_staging_dir()?;
+        let output = match mesh_heart_surface(
+            &mesh,
+            TetgenMeshingParams {
+                max_radius_edge_ratio,
+                min_dihedral_deg,
+            },
+            &staging,
+            &config,
+        ) {
+            Ok(out) => out,
+            Err(err) => {
+                let _ = std::fs::remove_dir_all(&staging);
+                return Err(err.into());
+            }
+        };
+        let node_count = output.node_count;
+        let cell_count = output.cell_count;
+        let boundary_faces = output.boundary_tags.len();
+        let tetgen_sha256 = output.tetgen_sha256.clone();
+        let volume_id = self.heart_store.persist_meshed_volume(staging, &output)?;
+        Ok(MeshHeartVolumeResult {
+            model_id: input.model_id,
+            volume_id,
+            node_count,
+            cell_count,
+            boundary_faces,
+            max_radius_edge_ratio,
+            min_dihedral_deg,
+            tetgen_sha256,
+            research_only: true,
+            clinical_validation: false,
+        })
+    }
+    fn generate_cardiac_fibers(
+        &self,
+        input: GenerateCardiacFibers,
+        cancel: &Cancellation,
+    ) -> Result<GenerateCardiacFibersResult> {
+        let _ = parse_sha256_id(&input.volume_id)?;
+        let mut config = FiberConfig::default();
+        if let Some(v) = input.alpha_endo_deg {
+            config.alpha_endo_deg = v;
+        }
+        if let Some(v) = input.alpha_epi_deg {
+            config.alpha_epi_deg = v;
+        }
+        if let Some(v) = input.beta_endo_deg {
+            config.beta_endo_deg = v;
+        }
+        if let Some(v) = input.beta_epi_deg {
+            config.beta_epi_deg = v;
+        }
+        config.validate()?;
+
+        let vol = self.heart_store.load_volume(&input.volume_id)?;
+        let vtu_limits = VtuLimits {
+            input_bytes: Limits::default().input_bytes.min(self.options.input_bytes),
+            ..VtuLimits::default()
+        };
+        let decoded = read_tetrahedral(&vol.mesh_vtu_bytes, &[], vtu_limits, || {
+            cancel.is_cancelled()
+        })?;
+        let imported = decoded.into_si(1.0, VolumeLimits::default(), || cancel.is_cancelled())?;
+        let mesh = imported.mesh;
+        let boundary = TaggedBoundaryFaces::new(
+            vol.boundary_tags
+                .into_iter()
+                .map(|bt| TaggedBoundaryFace {
+                    vertices: bt.vertices,
+                    tag: bt.tag,
+                })
+                .collect(),
+        );
+        let fibers = generate_fibers(&mesh, &boundary, &config)?;
+        cancel.check()?;
+        let vtu_bytes = write_vtu_with_fibers(&mesh, &fibers)?;
+        let fibers_sha256 = sha256_prefixed(&vtu_bytes);
+        let cell_count = mesh.cells().len();
+        let receipt = json!({
+            "schema": "heart-cardiac-fibers-v1",
+            "volume_id": input.volume_id,
+            "cell_count": cell_count,
+            "fallback_cells": fibers.fallback_cells,
+            "max_unit_norm_error": fibers.max_unit_norm_error,
+            "fibers_sha256": fibers_sha256,
+            "alpha_endo_deg": config.alpha_endo_deg,
+            "alpha_epi_deg": config.alpha_epi_deg,
+            "beta_endo_deg": config.beta_endo_deg,
+            "beta_epi_deg": config.beta_epi_deg,
+            "research_only": true,
+            "clinical_validation": false,
+        });
+        self.heart_store
+            .persist_fibers(&input.volume_id, &vtu_bytes, &receipt)?;
+        Ok(GenerateCardiacFibersResult {
+            volume_id: input.volume_id,
+            cell_count,
+            fallback_cells: fibers.fallback_cells,
+            max_unit_norm_error: fibers.max_unit_norm_error,
+            fibers_sha256,
+            alpha_endo_deg: config.alpha_endo_deg,
+            alpha_epi_deg: config.alpha_epi_deg,
+            beta_endo_deg: config.beta_endo_deg,
+            beta_epi_deg: config.beta_epi_deg,
+            research_only: true,
+            clinical_validation: false,
+        })
+    }
+    fn run_mechanics_simulation(
+        &self,
+        input: RunMechanicsSimulation,
+        cancel: &Cancellation,
+    ) -> Result<RunMechanicsSimulationResult> {
+        let _ = parse_sha256_id(&input.volume_id)?;
+        if !input.young_modulus_pa.is_finite()
+            || !(1.0..=1e12).contains(&input.young_modulus_pa)
+            || !input.poisson_ratio.is_finite()
+            || !(-0.9..=0.49).contains(&input.poisson_ratio)
+        {
+            return Err(ToolError::invalid());
+        }
+        if input.lv_pressure_pa.is_some_and(|p| !p.is_finite())
+            || input.rv_pressure_pa.is_some_and(|p| !p.is_finite())
+        {
+            return Err(ToolError::invalid());
+        }
+
+        let vol = self.heart_store.load_volume(&input.volume_id)?;
+        let constitutive_model = input.constitutive_model.map(|m| match m {
+            HeartConstitutiveModelInput::LinearElastic => HeartConstitutiveModel::LinearElastic,
+            HeartConstitutiveModelInput::NeoHookeanSt91 => HeartConstitutiveModel::NeoHookeanSt91,
+        });
+        let effective_model = constitutive_model.unwrap_or_else(|| {
+            if input.lv_pressure_pa.is_some()
+                || input.rv_pressure_pa.is_some()
+                || input.dynamics.is_some()
+                || input.active_fiber_stress.is_some()
+            {
+                HeartConstitutiveModel::NeoHookeanSt91
+            } else {
+                HeartConstitutiveModel::LinearElastic
+            }
+        });
+
+        let dynamics = match input.dynamics {
+            Some(d) => {
+                if effective_model != HeartConstitutiveModel::NeoHookeanSt91 {
+                    return Err(ToolError {
+                        code: "invalid_input",
+                        message: "transient dynamics requires neo_hookean_st91 constitutive_model",
+                    });
+                }
+                if !d.density_kg_m3.is_finite()
+                    || d.density_kg_m3 <= 0.0
+                    || !d.time_step_seconds.is_finite()
+                    || d.time_step_seconds <= 0.0
+                    || d.number_of_steps == 0
+                    || d.output_interval_steps == 0
+                    || !d.number_of_steps.is_multiple_of(d.output_interval_steps)
+                    || !(2..=1024).contains(&(d.number_of_steps / d.output_interval_steps))
+                    || !d.pressure_ramp_seconds.is_finite()
+                    || d.pressure_ramp_seconds < 0.0
+                    || d.nonlinear_relative_tolerance
+                        .is_some_and(|t| !t.is_finite() || t <= 0.0)
+                {
+                    return Err(ToolError::invalid());
+                }
+                Some(HeartDynamics {
+                    density: MassDensity::new::<kilogram_per_cubic_meter>(d.density_kg_m3),
+                    time_step: Time::new::<second>(d.time_step_seconds),
+                    number_of_steps: d.number_of_steps,
+                    output_interval_steps: d.output_interval_steps,
+                    pressure_ramp_duration: Time::new::<second>(d.pressure_ramp_seconds),
+                    nonlinear_relative_tolerance: d.nonlinear_relative_tolerance,
+                })
+            }
+            None => None,
+        };
+
+        let active_fiber_stress = match input.active_fiber_stress {
+            Some(a) => {
+                if dynamics.is_none() || effective_model != HeartConstitutiveModel::NeoHookeanSt91 {
+                    return Err(ToolError {
+                        code: "invalid_input",
+                        message: "active_fiber_stress requires dynamics and neo_hookean_st91",
+                    });
+                }
+                if !a.peak_second_piola_stress_pa.is_finite()
+                    || a.peak_second_piola_stress_pa <= 0.0
+                    || a.ramp_seconds.is_some() == a.cycle_period_seconds.is_some()
+                    || a.ramp_seconds.is_some_and(|v| !v.is_finite() || v <= 0.0)
+                    || a.cycle_period_seconds
+                        .is_some_and(|v| !v.is_finite() || v <= 0.0)
+                {
+                    return Err(ToolError::invalid());
+                }
+                if vol.mesh_fibers_vtu_bytes.is_none() {
+                    return Err(ToolError {
+                        code: "invalid_input",
+                        message: "active_fiber_stress requires generated cardiac fibers (run generate_cardiac_fibers first)",
+                    });
+                }
+                Some(HeartActiveFiberStress {
+                    peak_second_piola_stress: Pressure::new::<pascal>(
+                        a.peak_second_piola_stress_pa,
+                    ),
+                    ramp_duration: a.ramp_seconds.map(Time::new::<second>),
+                    cycle_period: a.cycle_period_seconds.map(Time::new::<second>),
+                    fiber_array_name: Some("FIB_DIR".to_string()),
+                })
+            }
+            None => None,
+        };
+
+        let boundaries = match input.boundaries {
+            Some(groups) => {
+                if input.lv_pressure_pa.is_some() || input.rv_pressure_pa.is_some() {
+                    return Err(ToolError::invalid());
+                }
+                if groups.is_empty() || groups.len() > 64 {
+                    return Err(ToolError::invalid());
+                }
+                let mut converted = Vec::with_capacity(groups.len());
+                for g in groups {
+                    let cond = match g.condition {
+                        HeartBoundaryConditionInput::ZeroDisplacement { directions } => {
+                            HeartBoundaryCondition::ZeroDisplacement { directions }
+                        }
+                        HeartBoundaryConditionInput::NormalTraction { outward_pa } => {
+                            if !outward_pa.is_finite()
+                                || effective_model != HeartConstitutiveModel::LinearElastic
+                            {
+                                return Err(ToolError::invalid());
+                            }
+                            HeartBoundaryCondition::NormalTraction { outward_pa }
+                        }
+                        HeartBoundaryConditionInput::FollowerPressure { pressure_pa } => {
+                            if !pressure_pa.is_finite()
+                                || effective_model != HeartConstitutiveModel::NeoHookeanSt91
+                            {
+                                return Err(ToolError::invalid());
+                            }
+                            HeartBoundaryCondition::FollowerPressure { pressure_pa }
+                        }
+                    };
+                    converted.push(HeartBoundaryGroup {
+                        tag: g.tag,
+                        condition: cond,
+                    });
+                }
+                Some(converted)
+            }
+            None => None,
+        };
+
+        let mesh_vtu_bytes = vol.mesh_fibers_vtu_bytes.unwrap_or(vol.mesh_vtu_bytes);
+        let request = HeartMechanicsRequest {
+            mesh_vtu_bytes,
+            boundary_tags: vol.boundary_tags.clone(),
+            young_modulus: Pressure::new::<pascal>(input.young_modulus_pa),
+            poisson_ratio: input.poisson_ratio,
+            constitutive_model,
+            dynamics,
+            lv_pressure: input.lv_pressure_pa.map(Pressure::new::<pascal>),
+            rv_pressure: input.rv_pressure_pa.map(Pressure::new::<pascal>),
+            active_fiber_stress,
+            boundaries,
+        };
+
+        let config = SvMultiPhysicsConfig::from_env()?;
+        cancel.check()?;
+        let staging = self.heart_store.create_simulation_staging_dir()?;
+        let output = match run_heart_mechanics(&request, &staging, &config) {
+            Ok(out) => out,
+            Err(err) => {
+                let _ = std::fs::remove_dir_all(&staging);
+                return Err(err.into());
+            }
+        };
+        let simulation_id = self.heart_store.persist_simulation(
+            staging,
+            &input.volume_id,
+            &vol.boundary_tags,
+            &output,
+        )?;
+        let out_model = match output.constitutive_model {
+            HeartConstitutiveModel::LinearElastic => HeartConstitutiveModelInput::LinearElastic,
+            HeartConstitutiveModel::NeoHookeanSt91 => HeartConstitutiveModelInput::NeoHookeanSt91,
+        };
+        Ok(RunMechanicsSimulationResult {
+            simulation_id,
+            volume_id: input.volume_id,
+            constitutive_model: out_model,
+            frames: output
+                .frames
+                .into_iter()
+                .map(|f| SimulationFrameSummary {
+                    step: f.step,
+                    time_seconds: f.time_seconds,
+                    vtu_rel_path: f.vtu_rel_path,
+                    sha256: f.sha256,
+                    bytes: f.bytes,
+                    maximum_displacement_m: f.maximum_displacement_m,
+                })
+                .collect(),
+            maximum_displacement_m: output.maximum_displacement_m,
+            research_only: true,
+            clinical_validation: false,
+        })
+    }
+    fn export_simulation_frame_glb(
+        &self,
+        input: ExportSimulationFrameGlb,
+    ) -> Result<ExportSimulationFrameGlbResult> {
+        let _ = parse_sha256_id(&input.simulation_id)?;
+        if input.path.is_empty() {
+            return Err(ToolError::invalid());
+        }
+        let loaded = self
+            .heart_store
+            .load_simulation_frame(&input.simulation_id, input.step)?;
+        let limits = Limits {
+            input_bytes: Limits::default().input_bytes.min(self.options.input_bytes),
+            ..Limits::default()
+        };
+        let vtu_limits = VtuLimits {
+            input_bytes: limits.input_bytes,
+            ..VtuLimits::default()
+        };
+        let decoded = read_tetrahedral(&loaded.ref_mesh_vtu_bytes, &[], vtu_limits, || false)?;
+        let ref_mesh = decoded
+            .into_si(1.0, VolumeLimits::default(), || false)?
+            .mesh;
+        let boundary = TaggedBoundaryMap::new(
+            loaded
+                .boundary_tags
+                .into_iter()
+                .map(|bt| TaggedBoundaryFace {
+                    vertices: bt.vertices,
+                    tag: bt.tag,
+                })
+                .collect(),
+        )?;
+        let exported = export_reference_vtu_frame_to_glb(
+            &ref_mesh,
+            &boundary,
+            &loaded.result_vtu_bytes,
+            &limits,
+        )?;
+        write_atomic_regular_file(Path::new(&input.path), &exported.glb_bytes)?;
+        Ok(ExportSimulationFrameGlbResult {
+            simulation_id: input.simulation_id,
+            step: loaded.step,
+            time_seconds: exported.time_value_s,
+            maximum_displacement_m: exported.maximum_displacement_m,
+            path: input.path,
+            bytes: exported.glb_bytes.len(),
+            sha256: exported.sha256,
+            coordinate_frame: exported.coordinate_frame,
+            vertex_count: exported.vertex_count,
+            triangle_count: exported.triangle_count,
+            research_only: true,
+            clinical_validation: false,
+        })
+    }
 }
 fn intervention(input: Apply, twin: &DigitalTwin) -> std::result::Result<Intervention, TwinError> {
     let mm = |value| Length::new::<meter>(value * 0.001);
@@ -1210,4 +1873,304 @@ fn intervention(input: Apply, twin: &DigitalTwin) -> std::result::Result<Interve
         Apply::BypassGraft { parameters, .. } => parameters.convert()?,
         Apply::Resection { parameters, .. } => parameters.convert()?,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use hemo_dataset::{FileCheckpoints, FileDataset, FileOutbox};
+    use hemo_geom::Point3;
+    use hemo_geom::heart::TaggedTriangleMesh;
+    use hemo_geom::volume::TetrahedralMesh;
+    use hemo_lifecycle::{MonotonicClock, SessionOptions};
+    use std::fs;
+
+    fn test_service(root: &Path) -> Service {
+        let repository = Arc::new(FileDataset::open(root.join("dataset")).unwrap());
+        let outbox = Arc::new(FileOutbox::open(root.join("outbox")).unwrap());
+        let checkpoints = Arc::new(FileCheckpoints::open(root.join("checkpoints")).unwrap());
+        let clock = Arc::new(MonotonicClock::default());
+        let registry = Arc::new(
+            SessionRegistry::new(
+                repository,
+                outbox,
+                checkpoints,
+                clock.clone(),
+                SessionOptions::default(),
+            )
+            .unwrap(),
+        );
+        Service::new_with_storage_root(
+            registry,
+            OwnerId::default(),
+            clock,
+            ServiceOptions::default(),
+            root,
+        )
+        .unwrap()
+    }
+
+    fn make_lv_shell(scale: f64) -> TaggedTriangleMesh {
+        let outer_rx = 0.036 * scale;
+        let outer_rz = 0.070 * scale;
+        let inner_rx = 0.024 * scale;
+        let inner_rz = 0.056 * scale;
+        let n_theta = 16usize;
+        let n_phi = 8usize;
+        let phi_max: f64 = 1.95;
+        let z_base = -outer_rz * phi_max.cos();
+        let inner_phi_max = (-z_base / inner_rz).clamp(-0.99, 0.99).acos();
+
+        let mut vertices = Vec::new();
+        let mut triangles = Vec::new();
+        let mut face_tags = Vec::new();
+
+        let epi_apex = 0u32;
+        vertices.push(Point3::new(0.0, 0.0, -outer_rz));
+        let mut epi_rings = Vec::with_capacity(n_phi);
+        for p in 1..=n_phi {
+            let phi = phi_max * (p as f64) / (n_phi as f64);
+            let r = outer_rx * phi.sin();
+            let z = -outer_rz * phi.cos();
+            let start = vertices.len() as u32;
+            for t in 0..n_theta {
+                let theta = 2.0 * std::f64::consts::PI * (t as f64) / (n_theta as f64);
+                vertices.push(Point3::new(r * theta.cos(), r * theta.sin(), z));
+            }
+            epi_rings.push(start);
+        }
+        let ring0 = epi_rings[0];
+        for t in 0..n_theta {
+            let tn = (t + 1) % n_theta;
+            triangles.push([epi_apex, ring0 + tn as u32, ring0 + t as u32]);
+            face_tags.push(Some(CardiacSurfaceTag::Epi));
+        }
+        for p in 0..n_phi - 1 {
+            let r0 = epi_rings[p];
+            let r1 = epi_rings[p + 1];
+            for t in 0..n_theta {
+                let tn = (t + 1) % n_theta;
+                let a = r0 + t as u32;
+                let b = r0 + tn as u32;
+                let c = r1 + tn as u32;
+                let d = r1 + t as u32;
+                triangles.push([a, b, c]);
+                face_tags.push(Some(CardiacSurfaceTag::Epi));
+                triangles.push([a, c, d]);
+                face_tags.push(Some(CardiacSurfaceTag::Epi));
+            }
+        }
+
+        let lv_apex = vertices.len() as u32;
+        vertices.push(Point3::new(0.0, 0.0, -inner_rz));
+        let mut lv_rings = Vec::with_capacity(n_phi);
+        for p in 1..=n_phi {
+            let phi = inner_phi_max * (p as f64) / (n_phi as f64);
+            let r = inner_rx * phi.sin();
+            let z = if p == n_phi {
+                z_base
+            } else {
+                -inner_rz * phi.cos()
+            };
+            let start = vertices.len() as u32;
+            for t in 0..n_theta {
+                let theta = 2.0 * std::f64::consts::PI * (t as f64) / (n_theta as f64);
+                vertices.push(Point3::new(r * theta.cos(), r * theta.sin(), z));
+            }
+            lv_rings.push(start);
+        }
+        let lring0 = lv_rings[0];
+        for t in 0..n_theta {
+            let tn = (t + 1) % n_theta;
+            triangles.push([lv_apex, lring0 + t as u32, lring0 + tn as u32]);
+            face_tags.push(Some(CardiacSurfaceTag::LvEndo));
+        }
+        for p in 0..n_phi - 1 {
+            let r0 = lv_rings[p];
+            let r1 = lv_rings[p + 1];
+            for t in 0..n_theta {
+                let tn = (t + 1) % n_theta;
+                let a = r0 + t as u32;
+                let b = r0 + tn as u32;
+                let c = r1 + tn as u32;
+                let d = r1 + t as u32;
+                triangles.push([a, c, b]);
+                face_tags.push(Some(CardiacSurfaceTag::LvEndo));
+                triangles.push([a, d, c]);
+                face_tags.push(Some(CardiacSurfaceTag::LvEndo));
+            }
+        }
+
+        let epi_top = epi_rings[n_phi - 1];
+        let lv_top = lv_rings[n_phi - 1];
+        for t in 0..n_theta {
+            let tn = (t + 1) % n_theta;
+            let eo = epi_top + t as u32;
+            let e1 = epi_top + tn as u32;
+            let li = lv_top + t as u32;
+            let l1 = lv_top + tn as u32;
+            triangles.push([eo, e1, l1]);
+            face_tags.push(Some(CardiacSurfaceTag::Base));
+            triangles.push([eo, l1, li]);
+            face_tags.push(Some(CardiacSurfaceTag::Base));
+        }
+
+        TaggedTriangleMesh::from_raw_parts(vertices, triangles, face_tags).unwrap()
+    }
+
+    fn call_checked(service: &Service, name: &str, args: Value) -> Value {
+        let tool = crate::catalog::tools()
+            .into_iter()
+            .find(|v| v["name"] == name)
+            .unwrap();
+        assert!(
+            jsonschema::is_valid(&tool["inputSchema"], &args),
+            "invalid input args for {name}: {args}"
+        );
+        let res =
+            crate::catalog::tool_result(service.execute(name, args, &Cancellation::default()));
+        let validator = jsonschema::validator_for(&tool["outputSchema"]).unwrap();
+        let errors: Vec<_> = validator
+            .iter_errors(&res["structuredContent"])
+            .map(|e| e.to_string())
+            .collect();
+        assert!(errors.is_empty(), "{name}: {}", errors.join("\n"));
+        res
+    }
+
+    #[test]
+    fn catalog_contains_36_valid_tool_schemas() {
+        let tools = crate::catalog::tools();
+        assert_eq!(tools.len(), 36);
+        for tool in tools {
+            assert_eq!(tool["inputSchema"]["type"], "object");
+            assert!(jsonschema::meta::is_valid(&tool["inputSchema"]));
+            assert!(jsonschema::meta::is_valid(&tool["outputSchema"]));
+            jsonschema::validator_for(&tool["inputSchema"]).unwrap();
+            jsonschema::validator_for(&tool["outputSchema"]).unwrap();
+        }
+        assert_eq!(
+            crate::catalog::capabilities()["heart_geometry_contract"],
+            "heart-geometry-contract-v1"
+        );
+    }
+
+    #[test]
+    fn heart_phase1b_and_phase2_tools_round_trip_and_handle_errors() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = test_service(dir.path());
+
+        let valid_mesh = make_lv_shell(1.0);
+        let glb_bytes = export_tagged_glb(&valid_mesh, None, None).unwrap();
+        let glb_path = dir.path().join("valid_heart.glb");
+        fs::write(&glb_path, &glb_bytes).unwrap();
+
+        let imported = call_checked(
+            &service,
+            "import_heart_model",
+            json!({"path": glb_path.to_str().unwrap()}),
+        );
+        assert_eq!(imported["isError"], false, "{imported}");
+        assert_eq!(imported["structuredContent"]["data"]["status"], "valid");
+        assert_eq!(imported["structuredContent"]["data"]["persisted"], true);
+        let model_id = imported["structuredContent"]["data"]["model_id"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        let inspected = call_checked(
+            &service,
+            "inspect_heart_model",
+            json!({"model_id": model_id}),
+        );
+        assert_eq!(inspected["isError"], false);
+        assert_eq!(
+            inspected["structuredContent"]["data"]["research_only"],
+            true
+        );
+
+        let readiness = call_checked(
+            &service,
+            "check_meshing_readiness",
+            json!({"model_id": model_id}),
+        );
+        assert_eq!(readiness["isError"], false);
+        assert_eq!(readiness["structuredContent"]["data"]["ready"], true);
+
+        let exported_path = dir.path().join("roundtrip.glb");
+        let exported = call_checked(
+            &service,
+            "export_heart_model",
+            json!({"model_id": model_id, "path": exported_path.to_str().unwrap()}),
+        );
+        assert_eq!(exported["isError"], false, "{exported}");
+        assert!(exported_path.is_file());
+
+        // Millimetre-scale mesh should return Ok(HeartValidationReport) with status="rejected", persisted=false
+        let mm_mesh = make_lv_shell(1000.0);
+        let mm_glb = export_tagged_glb(&mm_mesh, None, None).unwrap();
+        let mm_path = dir.path().join("mm_heart.glb");
+        fs::write(&mm_path, &mm_glb).unwrap();
+        let rejected = call_checked(
+            &service,
+            "import_heart_model",
+            json!({"path": mm_path.to_str().unwrap()}),
+        );
+        assert_eq!(rejected["isError"], false, "{rejected}");
+        assert_eq!(rejected["structuredContent"]["data"]["status"], "rejected");
+        assert_eq!(rejected["structuredContent"]["data"]["persisted"], false);
+
+        // Stage a tetrahedral volume mesh via HeartStore::store_volume_mesh and generate fibers
+        let tet_mesh = TetrahedralMesh::new(
+            vec![
+                Point3::new(0.0, 0.0, 0.0),
+                Point3::new(0.02, 0.0, 0.0),
+                Point3::new(0.0, 0.02, 0.0),
+                Point3::new(0.0, 0.0, 0.02),
+            ],
+            vec![[0, 1, 2, 3]],
+            VolumeLimits::unbounded(),
+            || false,
+        )
+        .unwrap();
+        let boundary = TaggedBoundaryMap::from_boundary_tags(
+            &tet_mesh,
+            &[
+                CardiacSurfaceTag::Base,
+                CardiacSurfaceTag::LvEndo,
+                CardiacSurfaceTag::Epi,
+                CardiacSurfaceTag::Epi,
+            ],
+        )
+        .unwrap();
+        let volume_id = service
+            .heart_store()
+            .store_volume_mesh(&tet_mesh, &boundary)
+            .unwrap();
+
+        let fibers = call_checked(
+            &service,
+            "generate_cardiac_fibers",
+            json!({"volume_id": volume_id}),
+        );
+        assert_eq!(fibers["isError"], false, "{fibers}");
+        assert_eq!(fibers["structuredContent"]["data"]["cell_count"], 1);
+        assert_eq!(fibers["structuredContent"]["data"]["research_only"], true);
+
+        // Missing simulation step export returns structured not_found error
+        let missing_sim = format!("sha256:{}", "0".repeat(64));
+        let sim_export = call_checked(
+            &service,
+            "export_simulation_frame_glb",
+            json!({
+                "simulation_id": missing_sim,
+                "path": dir.path().join("frame.glb").to_str().unwrap()
+            }),
+        );
+        assert_eq!(sim_export["isError"], true);
+        assert_eq!(
+            sim_export["structuredContent"]["error"]["code"],
+            "not_found"
+        );
+    }
 }

@@ -11,6 +11,7 @@ hemo-research = { path = "../hemo-research" }
 hemo-core.workspace = true
 hemo-geom.workspace = true
 hemo-io.workspace = true
+hemo-sim = { path = "../hemo-sim" }
 hemo-intervene.workspace = true
 hemo-dataset.workspace = true
 hemo-lifecycle.workspace = true

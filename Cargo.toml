@@ -24,6 +24,7 @@ nalgebra = { version = "0.34", features = ["serde-serialize"] }
 rayon = "1.11"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
+sha2 = "0.10"
 thiserror = "2"
 uom = { version = "0.38", default-features = false, features = ["autoconvert", "f64", "si", "std", "serde"] }
 zeroize = { version = "1.8", features = ["derive"] }
@@ -38,4 +39,14 @@ todo = "deny"
 [profile.release]
 lto = "thin"
 codegen-units = 1
+
+# Keep routine development and test builds compact. Opt in when debugging with
+# CARGO_PROFILE_DEV_DEBUG=2 / CARGO_PROFILE_TEST_DEBUG=2 and CARGO_INCREMENTAL=1.
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false
 

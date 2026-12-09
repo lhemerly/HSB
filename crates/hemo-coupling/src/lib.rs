@@ -487,10 +487,10 @@ impl Circulation {
                     } else {
                         None
                     };
-                    if let Some(next) = next {
-                        if !reachable.contains(&next) {
-                            reachable.push(next);
-                        }
+                    if let Some(next) = next
+                        && !reachable.contains(&next)
+                    {
+                        reachable.push(next);
                     }
                 }
             }

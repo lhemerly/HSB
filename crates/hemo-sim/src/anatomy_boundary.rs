@@ -6,7 +6,7 @@ use hemo_geom::{HalfEdgeMesh, Point3, SurfaceIndex, Vector3, volume::Tetrahedral
 
 const RELATIVE_TOLERANCE: f64 = 1e-9;
 
-pub(super) struct AnatomyLink {
+pub(crate) struct AnatomyLink {
     pub receipt: Value,
     /// Original surface-facet order, with all admitted descendant boundary faces.
     pub ordered_surface_faces: Vec<Vec<[u32; 3]>>,
@@ -163,7 +163,7 @@ fn partition(
     Ok((maximum_plane_distance / facet.scale, area_error))
 }
 
-pub(super) fn link(surface: &HalfEdgeMesh, mesh: &TetrahedralMesh) -> Result<AnatomyLink> {
+pub(crate) fn link(surface: &HalfEdgeMesh, mesh: &TetrahedralMesh) -> Result<AnatomyLink> {
     if !surface.is_closed() {
         return Err("anatomy surface must be closed".into());
     }

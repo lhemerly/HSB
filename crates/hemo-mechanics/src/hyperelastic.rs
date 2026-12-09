@@ -308,8 +308,8 @@ pub fn evaluate(
         min_j = min_j.min(state.jacobian);
         energy += geom.volume_m3() * state.energy_density_j_m3;
         for (a, &id) in ids.iter().enumerate() {
-            for i in 0..3 {
-                forces[id as usize][i] += geom.volume_m3()
+            for (i, force) in forces[id as usize].iter_mut().enumerate() {
+                *force += geom.volume_m3()
                     * (0..3)
                         .map(|j| {
                             state.first_piola_pa[i][j] * geom.basis_gradients_per_meter()[a][j]

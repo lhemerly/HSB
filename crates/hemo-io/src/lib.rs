@@ -4,10 +4,11 @@
 //! reader retains declared source units until an explicit SI conversion.
 pub mod centerline;
 pub mod clinical;
-pub mod dicom;
 pub mod export;
 mod gltf;
+pub mod heart_gltf;
 mod mesh;
+pub mod obj;
 mod ply;
 mod stl;
 pub mod tetgen;
@@ -15,6 +16,7 @@ mod util;
 mod vtk_xml;
 mod vtp;
 pub mod vtu;
+pub mod vtu_heart;
 
 use hemo_core::{Error, Result};
 pub use mesh::{BufferMeshParser, GeometryUnits, MeshFormat, MeshParser, ParseOptions};

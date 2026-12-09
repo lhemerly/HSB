@@ -23,9 +23,17 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo test -p hemo-intervene --no-default-features --locked
       - run: cargo check -p hemo-surrogate-3d --features gpu --all-targets --locked
-      - run: cargo test -p hemo-coupling -p hemo-twin-state -p hemo-lifecycle -p hemo-service -p hemo-api -p hemo-mcp --locked
+      - run: cargo test -p hemo-coupling -p hemo-twin-state -p hemo-lifecycle -p hemo-service -p hemo-mcp --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo fmt --all -- --check
+      - name: Verify zero Python files remain
+        run: |
+          py_files="$(find . -name '*.py' -not -path './target/*')"
+          if [ -n "$py_files" ]; then
+            echo "Unexpected Python files found:"
+            echo "$py_files"
+            exit 1
+          fi
       - name: Record disk usage
         if: always()
         run: |

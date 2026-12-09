@@ -445,11 +445,10 @@ impl SessionRegistry {
         let State::Active(active) = &mut guard.state else {
             return Err(SessionError::Closed);
         };
-        if let Some(expected) = expected_job {
-            if !matches!(&active.comparison, Some(ComparisonSlot::Running { token, .. }) if *token == expected)
-            {
-                return Err(SessionError::NotFound);
-            }
+        if let Some(expected) = expected_job
+            && !matches!(&active.comparison, Some(ComparisonSlot::Running { token, .. }) if *token == expected)
+        {
+            return Err(SessionError::NotFound);
         }
         if matches!(active.comparison, Some(ComparisonSlot::Pending { .. })) {
             return Err(SessionError::ComparisonRetentionPending);

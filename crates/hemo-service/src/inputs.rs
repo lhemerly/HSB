@@ -409,7 +409,7 @@ pub struct InterventionBatch {
 pub enum SolverInput {
     Wave1d,
     Coupled0d1d,
-    /// Recognized but unavailable: returns HTTP 501.
+    /// Recognized but unavailable: returns unsupported error.
     Neural3d,
 }
 impl SolverInput {

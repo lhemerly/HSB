@@ -111,10 +111,10 @@ fn active_stress_has_expected_force_rotation_and_consistent_tangent() {
         false
     })
     .unwrap();
-    for i in 0..4 {
-        for j in 0..3 {
+    for (i, row) in action.iter().enumerate() {
+        for (j, &val) in row.iter().enumerate() {
             close(
-                action[i][j],
+                val,
                 (p.internal_force_n[i][j] - m.internal_force_n[i][j]) / (2. * eps),
                 2e-7,
                 1e-5,

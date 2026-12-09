@@ -292,16 +292,15 @@ pub fn project_comparison(
 
 pub fn project(twin: &DigitalTwin, context: CaseContext) -> Result<DeidentifiedCase> {
     let anatomy = twin.active_revision();
-    if let Some(result) = twin.latest_result() {
-        if result.twin_id != twin.id()
+    if let Some(result) = twin.latest_result()
+        && (result.twin_id != twin.id()
             || result.anatomy_revision != anatomy.id()
             || result.generation != twin.generation()
-            || result.frames.len() < 2
-        {
-            return Err(Error::InvalidInput(
-                "simulation provenance does not match final anatomy",
-            ));
-        }
+            || result.frames.len() < 2)
+    {
+        return Err(Error::InvalidInput(
+            "simulation provenance does not match final anatomy",
+        ));
     }
     project_case(anatomy, twin.latest_result().map(|r| r.as_ref()), context)
 }

@@ -297,10 +297,10 @@ pub fn measure(
     }
     let mut selected = None;
     for (i, p) in polygons.iter().enumerate() {
-        if inside([0., 0.], p, tol, &mut work, options.maximum_pair_checks)? {
-            if selected.replace(i).is_some() {
-                return Err(Error::InvalidInput("ambiguous section seed"));
-            }
+        if inside([0., 0.], p, tol, &mut work, options.maximum_pair_checks)?
+            && selected.replace(i).is_some()
+        {
+            return Err(Error::InvalidInput("ambiguous section seed"));
         }
     }
     let polygon =

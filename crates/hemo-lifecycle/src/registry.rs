@@ -514,22 +514,19 @@ impl SessionRegistry {
         let generation = active.twin.generation();
         let result = operation(&mut active.twin, active.context)?;
         if active.twin.generation() != generation {
-            if matches!(active.study, Some(managed_study::StudySlot::Running { .. })) {
-                if let Some(managed_study::StudySlot::Running { cancellation, .. }) =
+            if matches!(active.study, Some(managed_study::StudySlot::Running { .. }))
+                && let Some(managed_study::StudySlot::Running { cancellation, .. }) =
                     active.study.take()
-                {
-                    cancellation.cancel();
-                }
+            {
+                cancellation.cancel();
             }
             if matches!(
                 active.comparison,
                 Some(managed_comparison::ComparisonSlot::Running { .. })
-            ) {
-                if let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
-                    active.comparison.take()
-                {
-                    cancellation.cancel();
-                }
+            ) && let Some(managed_comparison::ComparisonSlot::Running { cancellation, .. }) =
+                active.comparison.take()
+            {
+                cancellation.cancel();
             }
             active.checkpoint_pending = true;
             active.projection_pending = true;
@@ -968,18 +965,18 @@ impl SessionRegistry {
             .collect::<Result<Vec<_>>>()?;
         // Startup scans also progress when no active comparison/session exists.
         // Failures remain reflected in publisher recovery status and are retried.
-        if let Some(publisher) = &self.comparison_publisher {
-            if matches!(
+        if let Some(publisher) = &self.comparison_publisher
+            && matches!(
                 publisher.status(),
                 Ok(crate::comparison_recovery::RecoveryStatus::Recovering { .. })
-            ) {
-                let _ = publisher.recover_next(self.options.maintenance_batch);
-            }
+            )
+        {
+            let _ = publisher.recover_next(self.options.maintenance_batch);
         }
-        if let Some(publisher) = &self.study_publisher {
-            if publisher.status().is_ok_and(|s| !s.is_ready()) {
-                let _ = publisher.recover_next(self.options.maintenance_batch);
-            }
+        if let Some(publisher) = &self.study_publisher
+            && publisher.status().is_ok_and(|s| !s.is_ready())
+        {
+            let _ = publisher.recover_next(self.options.maintenance_batch);
         }
         Ok(statuses)
     }

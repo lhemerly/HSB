@@ -1,10 +1,11 @@
 use hemo_dataset::record::{DataOrigin, ValueOrigin};
+use hemo_geom::heart::CardiacSurfaceTag;
 use hemo_io::{GeometryUnits, MeshFormat};
 use hemo_service::inputs::{
     BypassInput, InflowInput, InterventionInput, ResectionInput, RestrictionInput, WallInput,
 };
 use schemars::JsonSchema;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 #[derive(Deserialize, JsonSchema)]
@@ -322,4 +323,122 @@ pub struct StudyFrameQuery {
     #[serde(default = "comparison_page_limit")]
     #[schemars(range(min = 1, max = 100))]
     pub limit: usize,
+}
+
+#[derive(Deserialize, JsonSchema, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum HeartModelFormat {
+    Glb,
+    Gltf,
+    Obj,
+}
+
+#[derive(Deserialize, JsonSchema, Clone, Copy, PartialEq, Eq, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum HeartObjUpAxis {
+    #[default]
+    ZUp,
+    YUp,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ImportHeartModel {
+    pub path: String,
+    pub format: Option<HeartModelFormat>,
+    pub obj_up_axis: Option<HeartObjUpAxis>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HeartModelId {
+    pub model_id: String,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportHeartModel {
+    pub model_id: String,
+    pub path: String,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MeshHeartVolume {
+    pub model_id: String,
+    pub max_radius_edge_ratio: Option<f64>,
+    pub min_dihedral_deg: Option<f64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct GenerateCardiacFibers {
+    pub volume_id: String,
+    pub alpha_endo_deg: Option<f64>,
+    pub alpha_epi_deg: Option<f64>,
+    pub beta_endo_deg: Option<f64>,
+    pub beta_epi_deg: Option<f64>,
+}
+
+#[derive(Deserialize, Serialize, JsonSchema, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum HeartConstitutiveModelInput {
+    LinearElastic,
+    NeoHookeanSt91,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HeartDynamicsInput {
+    pub density_kg_m3: f64,
+    pub time_step_seconds: f64,
+    pub number_of_steps: u32,
+    pub output_interval_steps: u32,
+    pub pressure_ramp_seconds: f64,
+    pub nonlinear_relative_tolerance: Option<f64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HeartActiveFiberStressInput {
+    pub peak_second_piola_stress_pa: f64,
+    pub ramp_seconds: Option<f64>,
+    pub cycle_period_seconds: Option<f64>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
+pub enum HeartBoundaryConditionInput {
+    ZeroDisplacement { directions: [bool; 3] },
+    NormalTraction { outward_pa: f64 },
+    FollowerPressure { pressure_pa: f64 },
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct HeartBoundaryGroupInput {
+    pub tag: CardiacSurfaceTag,
+    pub condition: HeartBoundaryConditionInput,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RunMechanicsSimulation {
+    pub volume_id: String,
+    pub young_modulus_pa: f64,
+    pub poisson_ratio: f64,
+    pub constitutive_model: Option<HeartConstitutiveModelInput>,
+    pub dynamics: Option<HeartDynamicsInput>,
+    pub lv_pressure_pa: Option<f64>,
+    pub rv_pressure_pa: Option<f64>,
+    pub active_fiber_stress: Option<HeartActiveFiberStressInput>,
+    pub boundaries: Option<Vec<HeartBoundaryGroupInput>>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ExportSimulationFrameGlb {
+    pub simulation_id: String,
+    pub step: Option<u32>,
+    pub path: String,
 }

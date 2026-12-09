@@ -188,14 +188,13 @@ pub(super) fn solve_problem(
     {
         return Err(Error::InvalidInput("hyperelastic static fields"));
     }
-    if let Some(s) = shift {
-        if s.diagonal.len() != n
+    if let Some(s) = shift
+        && (s.diagonal.len() != n
             || s.center.len() != n
             || s.diagonal.iter().any(|v| !v.is_finite() || *v < 0.0)
-            || s.center.iter().flatten().any(|v| !v.is_finite())
-        {
-            return Err(Error::InvalidInput("hyperelastic diagonal shift"));
-        }
+            || s.center.iter().flatten().any(|v| !v.is_finite()))
+    {
+        return Err(Error::InvalidInput("hyperelastic diagonal shift"));
     }
     if !options.relative_tolerance.is_finite()
         || !(0.0..=0.1).contains(&options.relative_tolerance)

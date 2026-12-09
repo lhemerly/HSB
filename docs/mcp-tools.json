@@ -13515,6 +13515,2385 @@
         "title": "Outcome",
         "type": "object"
       }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Ingest a bounded local .glb, .gltf, or .obj cardiac surface mesh in SI metres, convert glTF Y-up into canonical Z-up metres, validate the Blender-compatible heart geometry contract v1, and persist an immutable content-hashed model revision under HEMO_DATA_DIRECTORY/models/ only when status is valid. Returns structured HeartValidationReport diagnostics (with persisted=false) when status is needs_repair or rejected. Research use only; not clinically validated.",
+      "inputSchema": {
+        "$defs": {
+          "HeartModelFormat": {
+            "enum": [
+              "glb",
+              "gltf",
+              "obj"
+            ],
+            "type": "string"
+          },
+          "HeartObjUpAxis": {
+            "enum": [
+              "z_up",
+              "y_up"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartModelFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "obj_up_axis": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartObjUpAxis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "ImportHeartModel",
+        "type": "object"
+      },
+      "name": "import_heart_model",
+      "outputSchema": {
+        "$defs": {
+          "AnatomyMetrics": {
+            "description": "Anatomical sanity metrics computed from the validated cardiac surface.",
+            "properties": {
+              "bounding_box_m": {
+                "$ref": "#/$defs/BoundingBoxMeters"
+              },
+              "lv_cavity_volume_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "lv_endo_enclosed_in_epi": {
+                "type": "boolean"
+              },
+              "mean_lv_wall_thickness_mm": {
+                "format": "double",
+                "type": "number"
+              },
+              "myocardium_volume_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "rv_cavity_volume_ml": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rv_endo_enclosed_in_epi": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "bounding_box_m",
+              "myocardium_volume_ml",
+              "lv_cavity_volume_ml",
+              "rv_cavity_volume_ml",
+              "mean_lv_wall_thickness_mm",
+              "lv_endo_enclosed_in_epi",
+              "rv_endo_enclosed_in_epi"
+            ],
+            "type": "object"
+          },
+          "BoundingBoxMeters": {
+            "description": "Axis-aligned bounding box in canonical metres.",
+            "properties": {
+              "extents": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "max": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "min": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "extents"
+            ],
+            "type": "object"
+          },
+          "CardiacSurfaceTag": {
+            "description": "Semantic cardiac surface regions mapped from Blender Material Slots or Object/Node Names.",
+            "enum": [
+              "epi",
+              "lv_endo",
+              "base",
+              "rv_endo",
+              "scar",
+              "aorta",
+              "la",
+              "ra",
+              "mitral_ring",
+              "aortic_ring"
+            ],
+            "type": "string"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "DiagnosticCode": {
+            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "enum": [
+              "SCALE_OUT_OF_RANGE",
+              "NON_WATERTIGHT_SURFACE",
+              "NON_MANIFOLD_GEOMETRY",
+              "INVERTED_NORMALS",
+              "MISSING_REQUIRED_TAG",
+              "UNTAGGED_FACES",
+              "SELF_INTERSECTING_TRIANGLES",
+              "POOR_TRIANGLE_QUALITY"
+            ],
+            "type": "string"
+          },
+          "DiagnosticSeverity": {
+            "description": "Severity level for geometry diagnostics.",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "HeartValidationReport": {
+            "description": "Complete v1 heart geometry contract validation report.",
+            "properties": {
+              "anatomy_metrics": {
+                "$ref": "#/$defs/AnatomyMetrics"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "coordinate_frame": {
+                "type": "string"
+              },
+              "diagnostics": {
+                "items": {
+                  "$ref": "#/$defs/ValidationDiagnostic"
+                },
+                "type": "array"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "persisted": {
+                "type": "boolean"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "schema": {
+                "type": "string"
+              },
+              "status": {
+                "$ref": "#/$defs/ValidationStatus"
+              },
+              "tags": {
+                "$ref": "#/$defs/TagSummary"
+              },
+              "topology": {
+                "$ref": "#/$defs/TopologySummary"
+              }
+            },
+            "required": [
+              "schema",
+              "status",
+              "model_id",
+              "persisted",
+              "research_only",
+              "clinical_validation",
+              "coordinate_frame",
+              "topology",
+              "tags",
+              "anatomy_metrics",
+              "diagnostics"
+            ],
+            "type": "object"
+          },
+          "RegionTagSummary": {
+            "description": "Face count and surface area for a single semantic tag.",
+            "properties": {
+              "area_m2": {
+                "format": "double",
+                "type": "number"
+              },
+              "tag": {
+                "$ref": "#/$defs/CardiacSurfaceTag"
+              },
+              "triangles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tag",
+              "triangles",
+              "area_m2"
+            ],
+            "type": "object"
+          },
+          "TagSummary": {
+            "description": "Semantic tag inventory summary.",
+            "properties": {
+              "missing_required": {
+                "items": {
+                  "$ref": "#/$defs/CardiacSurfaceTag"
+                },
+                "type": "array"
+              },
+              "regions": {
+                "items": {
+                  "$ref": "#/$defs/RegionTagSummary"
+                },
+                "type": "array"
+              },
+              "required_present": {
+                "items": {
+                  "$ref": "#/$defs/CardiacSurfaceTag"
+                },
+                "type": "array"
+              },
+              "untagged_faces": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "required_present",
+              "missing_required",
+              "untagged_faces",
+              "regions"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "TopologySummary": {
+            "description": "Topology summary for a heart surface mesh.",
+            "properties": {
+              "connected_components": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "manifold": {
+                "type": "boolean"
+              },
+              "non_manifold_edges": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "non_manifold_vertices": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "open_boundary_edges": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "outward_normals": {
+                "type": "boolean"
+              },
+              "self_intersecting_pairs": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "signed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "triangles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vertices": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "watertight": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "vertices",
+              "triangles",
+              "connected_components",
+              "watertight",
+              "manifold",
+              "open_boundary_edges",
+              "non_manifold_edges",
+              "non_manifold_vertices",
+              "outward_normals",
+              "self_intersecting_pairs",
+              "signed_volume_m3"
+            ],
+            "type": "object"
+          },
+          "ValidationDiagnostic": {
+            "description": "Actionable diagnostic entry with Blender remediation hint.",
+            "properties": {
+              "blender_hint": {
+                "type": "string"
+              },
+              "code": {
+                "$ref": "#/$defs/DiagnosticCode"
+              },
+              "message": {
+                "type": "string"
+              },
+              "severity": {
+                "$ref": "#/$defs/DiagnosticSeverity"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "message",
+              "blender_hint"
+            ],
+            "type": "object"
+          },
+          "ValidationStatus": {
+            "description": "Overall validation outcome status.",
+            "enum": [
+              "valid",
+              "needs_repair",
+              "rejected"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartValidationReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read an immutable persisted heart model manifest by sha256 model_id, returning full topology, semantic surface tag inventory, anatomical metrics, and provenance metadata. Research use only; not clinically validated.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "model_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id"
+        ],
+        "title": "HeartModelId",
+        "type": "object"
+      },
+      "name": "inspect_heart_model",
+      "outputSchema": {
+        "$defs": {
+          "AnatomyMetrics": {
+            "description": "Anatomical sanity metrics computed from the validated cardiac surface.",
+            "properties": {
+              "bounding_box_m": {
+                "$ref": "#/$defs/BoundingBoxMeters"
+              },
+              "lv_cavity_volume_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "lv_endo_enclosed_in_epi": {
+                "type": "boolean"
+              },
+              "mean_lv_wall_thickness_mm": {
+                "format": "double",
+                "type": "number"
+              },
+              "myocardium_volume_ml": {
+                "format": "double",
+                "type": "number"
+              },
+              "rv_cavity_volume_ml": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rv_endo_enclosed_in_epi": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "bounding_box_m",
+              "myocardium_volume_ml",
+              "lv_cavity_volume_ml",
+              "rv_cavity_volume_ml",
+              "mean_lv_wall_thickness_mm",
+              "lv_endo_enclosed_in_epi",
+              "rv_endo_enclosed_in_epi"
+            ],
+            "type": "object"
+          },
+          "BoundingBoxMeters": {
+            "description": "Axis-aligned bounding box in canonical metres.",
+            "properties": {
+              "extents": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "max": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "min": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "extents"
+            ],
+            "type": "object"
+          },
+          "CardiacSurfaceTag": {
+            "description": "Semantic cardiac surface regions mapped from Blender Material Slots or Object/Node Names.",
+            "enum": [
+              "epi",
+              "lv_endo",
+              "base",
+              "rv_endo",
+              "scar",
+              "aorta",
+              "la",
+              "ra",
+              "mitral_ring",
+              "aortic_ring"
+            ],
+            "type": "string"
+          },
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "DiagnosticCode": {
+            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "enum": [
+              "SCALE_OUT_OF_RANGE",
+              "NON_WATERTIGHT_SURFACE",
+              "NON_MANIFOLD_GEOMETRY",
+              "INVERTED_NORMALS",
+              "MISSING_REQUIRED_TAG",
+              "UNTAGGED_FACES",
+              "SELF_INTERSECTING_TRIANGLES",
+              "POOR_TRIANGLE_QUALITY"
+            ],
+            "type": "string"
+          },
+          "DiagnosticSeverity": {
+            "description": "Severity level for geometry diagnostics.",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "HeartValidationReport": {
+            "description": "Complete v1 heart geometry contract validation report.",
+            "properties": {
+              "anatomy_metrics": {
+                "$ref": "#/$defs/AnatomyMetrics"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "coordinate_frame": {
+                "type": "string"
+              },
+              "diagnostics": {
+                "items": {
+                  "$ref": "#/$defs/ValidationDiagnostic"
+                },
+                "type": "array"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "persisted": {
+                "type": "boolean"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "schema": {
+                "type": "string"
+              },
+              "status": {
+                "$ref": "#/$defs/ValidationStatus"
+              },
+              "tags": {
+                "$ref": "#/$defs/TagSummary"
+              },
+              "topology": {
+                "$ref": "#/$defs/TopologySummary"
+              }
+            },
+            "required": [
+              "schema",
+              "status",
+              "model_id",
+              "persisted",
+              "research_only",
+              "clinical_validation",
+              "coordinate_frame",
+              "topology",
+              "tags",
+              "anatomy_metrics",
+              "diagnostics"
+            ],
+            "type": "object"
+          },
+          "RegionTagSummary": {
+            "description": "Face count and surface area for a single semantic tag.",
+            "properties": {
+              "area_m2": {
+                "format": "double",
+                "type": "number"
+              },
+              "tag": {
+                "$ref": "#/$defs/CardiacSurfaceTag"
+              },
+              "triangles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "tag",
+              "triangles",
+              "area_m2"
+            ],
+            "type": "object"
+          },
+          "TagSummary": {
+            "description": "Semantic tag inventory summary.",
+            "properties": {
+              "missing_required": {
+                "items": {
+                  "$ref": "#/$defs/CardiacSurfaceTag"
+                },
+                "type": "array"
+              },
+              "regions": {
+                "items": {
+                  "$ref": "#/$defs/RegionTagSummary"
+                },
+                "type": "array"
+              },
+              "required_present": {
+                "items": {
+                  "$ref": "#/$defs/CardiacSurfaceTag"
+                },
+                "type": "array"
+              },
+              "untagged_faces": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "required_present",
+              "missing_required",
+              "untagged_faces",
+              "regions"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "TopologySummary": {
+            "description": "Topology summary for a heart surface mesh.",
+            "properties": {
+              "connected_components": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "manifold": {
+                "type": "boolean"
+              },
+              "non_manifold_edges": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "non_manifold_vertices": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "open_boundary_edges": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "outward_normals": {
+                "type": "boolean"
+              },
+              "self_intersecting_pairs": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "signed_volume_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "triangles": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vertices": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "watertight": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "vertices",
+              "triangles",
+              "connected_components",
+              "watertight",
+              "manifold",
+              "open_boundary_edges",
+              "non_manifold_edges",
+              "non_manifold_vertices",
+              "outward_normals",
+              "self_intersecting_pairs",
+              "signed_volume_m3"
+            ],
+            "type": "object"
+          },
+          "ValidationDiagnostic": {
+            "description": "Actionable diagnostic entry with Blender remediation hint.",
+            "properties": {
+              "blender_hint": {
+                "type": "string"
+              },
+              "code": {
+                "$ref": "#/$defs/DiagnosticCode"
+              },
+              "message": {
+                "type": "string"
+              },
+              "severity": {
+                "$ref": "#/$defs/DiagnosticSeverity"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "message",
+              "blender_hint"
+            ],
+            "type": "object"
+          },
+          "ValidationStatus": {
+            "description": "Overall validation outcome status.",
+            "enum": [
+              "valid",
+              "needs_repair",
+              "rejected"
+            ],
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartValidationReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Run strict pre-TetGen surface meshing readiness checks on a persisted heart model, reporting minimum/maximum triangle angles, maximum aspect ratio, edge-length range, self-intersecting pairs, and actionable Blender remediation hints. Research use only.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "model_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id"
+        ],
+        "title": "HeartModelId",
+        "type": "object"
+      },
+      "name": "check_meshing_readiness",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "DiagnosticCode": {
+            "description": "Locked 8-code diagnostic enum for heart geometry validation.",
+            "enum": [
+              "SCALE_OUT_OF_RANGE",
+              "NON_WATERTIGHT_SURFACE",
+              "NON_MANIFOLD_GEOMETRY",
+              "INVERTED_NORMALS",
+              "MISSING_REQUIRED_TAG",
+              "UNTAGGED_FACES",
+              "SELF_INTERSECTING_TRIANGLES",
+              "POOR_TRIANGLE_QUALITY"
+            ],
+            "type": "string"
+          },
+          "DiagnosticSeverity": {
+            "description": "Severity level for geometry diagnostics.",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "type": "string"
+          },
+          "MeshingReadinessReport": {
+            "description": "Strict pre-TetGen meshing readiness report.",
+            "properties": {
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "diagnostics": {
+                "items": {
+                  "$ref": "#/$defs/ValidationDiagnostic"
+                },
+                "type": "array"
+              },
+              "max_angle_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "max_aspect_ratio": {
+                "format": "double",
+                "type": "number"
+              },
+              "max_edge_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "min_angle_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "min_edge_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "self_intersecting_pairs": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "model_id",
+              "ready",
+              "min_angle_deg",
+              "max_angle_deg",
+              "max_aspect_ratio",
+              "min_edge_m",
+              "max_edge_m",
+              "self_intersecting_pairs",
+              "diagnostics",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          },
+          "ValidationDiagnostic": {
+            "description": "Actionable diagnostic entry with Blender remediation hint.",
+            "properties": {
+              "blender_hint": {
+                "type": "string"
+              },
+              "code": {
+                "$ref": "#/$defs/DiagnosticCode"
+              },
+              "message": {
+                "type": "string"
+              },
+              "severity": {
+                "$ref": "#/$defs/DiagnosticSeverity"
+              }
+            },
+            "required": [
+              "code",
+              "severity",
+              "message",
+              "blender_hint"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MeshingReadinessReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export a persisted heart model to a normalized, meter-scaled glTF 2.0 Y-up binary .glb file atomically at path with standardized material slots per semantic tag and research_only metadata.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "model_id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id",
+          "path"
+        ],
+        "title": "ExportHeartModel",
+        "type": "object"
+      },
+      "name": "export_heart_model",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ExportHeartModelResult": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "coordinate_frame": {
+                "type": "string"
+              },
+              "material_slots": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "sha256": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "model_id",
+              "path",
+              "bytes",
+              "sha256",
+              "material_slots",
+              "coordinate_frame",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ExportHeartModelResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Tetrahedralize a meshing-ready persisted heart model using bounded TetGen via hemo-sim (configured via host HEMO_TETGEN_BIN), verify exact surface-to-volume boundary correspondence, transfer semantic surface tags, and persist an immutable volume under HEMO_DATA_DIRECTORY/volumes/. Research use only.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "max_radius_edge_ratio": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "min_dihedral_deg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "model_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model_id"
+        ],
+        "title": "MeshHeartVolume",
+        "type": "object"
+      },
+      "name": "mesh_heart_volume",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "MeshHeartVolumeResult": {
+            "additionalProperties": false,
+            "properties": {
+              "boundary_faces": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "cell_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "max_radius_edge_ratio": {
+                "format": "double",
+                "type": "number"
+              },
+              "min_dihedral_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "model_id": {
+                "type": "string"
+              },
+              "node_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "tetgen_sha256": {
+                "type": "string"
+              },
+              "volume_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "model_id",
+              "volume_id",
+              "node_count",
+              "cell_count",
+              "boundary_faces",
+              "max_radius_edge_ratio",
+              "min_dihedral_deg",
+              "tetgen_sha256",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MeshHeartVolumeResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Generate pure-Rust P1 Laplace-Dirichlet rule-based cardiac fiber, sheet, and sheet-normal fields on a persisted tetrahedral volume mesh using its tagged surfaces (epi, lv_endo, base, optional rv_endo), resolving vector-cancellation regions and writing FIB_DIR/SHEET_DIR/NORMAL_DIR to mesh_fibers.vtu. Research use only.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "alpha_endo_deg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "alpha_epi_deg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "beta_endo_deg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "beta_epi_deg": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volume_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "volume_id"
+        ],
+        "title": "GenerateCardiacFibers",
+        "type": "object"
+      },
+      "name": "generate_cardiac_fibers",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "GenerateCardiacFibersResult": {
+            "additionalProperties": false,
+            "properties": {
+              "alpha_endo_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "alpha_epi_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "beta_endo_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "beta_epi_deg": {
+                "format": "double",
+                "type": "number"
+              },
+              "cell_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "fallback_cells": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "fibers_sha256": {
+                "type": "string"
+              },
+              "max_unit_norm_error": {
+                "format": "double",
+                "type": "number"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "volume_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "volume_id",
+              "cell_count",
+              "fallback_cells",
+              "max_unit_norm_error",
+              "fibers_sha256",
+              "alpha_endo_deg",
+              "alpha_epi_deg",
+              "beta_endo_deg",
+              "beta_epi_deg",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GenerateCardiacFibersResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Run bounded svMultiPhysics 3D cardiac solid mechanics (linear_elastic or neo_hookean_st91, optional transient dynamics and active fiber stress) on a persisted volume mesh via hemo-sim (configured via host HEMO_SVMULTIPHYSICS_BIN), validating output result frames and persisting the simulation under HEMO_DATA_DIRECTORY/simulations/. Research use only; not clinically validated.",
+      "inputSchema": {
+        "$defs": {
+          "CardiacSurfaceTag": {
+            "description": "Semantic cardiac surface regions mapped from Blender Material Slots or Object/Node Names.",
+            "enum": [
+              "epi",
+              "lv_endo",
+              "base",
+              "rv_endo",
+              "scar",
+              "aorta",
+              "la",
+              "ra",
+              "mitral_ring",
+              "aortic_ring"
+            ],
+            "type": "string"
+          },
+          "HeartActiveFiberStressInput": {
+            "additionalProperties": false,
+            "properties": {
+              "cycle_period_seconds": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "peak_second_piola_stress_pa": {
+                "format": "double",
+                "type": "number"
+              },
+              "ramp_seconds": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "peak_second_piola_stress_pa"
+            ],
+            "type": "object"
+          },
+          "HeartBoundaryConditionInput": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "directions": {
+                    "items": {
+                      "type": "boolean"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "type": {
+                    "const": "zero_displacement",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "directions"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "outward_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": {
+                    "const": "normal_traction",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "outward_pa"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "pressure_pa": {
+                    "format": "double",
+                    "type": "number"
+                  },
+                  "type": {
+                    "const": "follower_pressure",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "pressure_pa"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "HeartBoundaryGroupInput": {
+            "additionalProperties": false,
+            "properties": {
+              "condition": {
+                "$ref": "#/$defs/HeartBoundaryConditionInput"
+              },
+              "tag": {
+                "$ref": "#/$defs/CardiacSurfaceTag"
+              }
+            },
+            "required": [
+              "tag",
+              "condition"
+            ],
+            "type": "object"
+          },
+          "HeartConstitutiveModelInput": {
+            "enum": [
+              "linear_elastic",
+              "neo_hookean_st91"
+            ],
+            "type": "string"
+          },
+          "HeartDynamicsInput": {
+            "additionalProperties": false,
+            "properties": {
+              "density_kg_m3": {
+                "format": "double",
+                "type": "number"
+              },
+              "nonlinear_relative_tolerance": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "number_of_steps": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "output_interval_steps": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "pressure_ramp_seconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "time_step_seconds": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "required": [
+              "density_kg_m3",
+              "time_step_seconds",
+              "number_of_steps",
+              "output_interval_steps",
+              "pressure_ramp_seconds"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "active_fiber_stress": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartActiveFiberStressInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "boundaries": {
+            "items": {
+              "$ref": "#/$defs/HeartBoundaryGroupInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "constitutive_model": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartConstitutiveModelInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dynamics": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/HeartDynamicsInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lv_pressure_pa": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "poisson_ratio": {
+            "format": "double",
+            "type": "number"
+          },
+          "rv_pressure_pa": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "volume_id": {
+            "type": "string"
+          },
+          "young_modulus_pa": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "volume_id",
+          "young_modulus_pa",
+          "poisson_ratio"
+        ],
+        "title": "RunMechanicsSimulation",
+        "type": "object"
+      },
+      "name": "run_mechanics_simulation",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "HeartConstitutiveModelInput": {
+            "enum": [
+              "linear_elastic",
+              "neo_hookean_st91"
+            ],
+            "type": "string"
+          },
+          "RunMechanicsSimulationResult": {
+            "additionalProperties": false,
+            "properties": {
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "constitutive_model": {
+                "$ref": "#/$defs/HeartConstitutiveModelInput"
+              },
+              "frames": {
+                "items": {
+                  "$ref": "#/$defs/SimulationFrameSummary"
+                },
+                "type": "array"
+              },
+              "maximum_displacement_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "simulation_id": {
+                "type": "string"
+              },
+              "volume_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "simulation_id",
+              "volume_id",
+              "constitutive_model",
+              "frames",
+              "maximum_displacement_m",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "SimulationFrameSummary": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "maximum_displacement_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "step": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "time_seconds": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vtu_rel_path": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "step",
+              "time_seconds",
+              "vtu_rel_path",
+              "sha256",
+              "bytes",
+              "maximum_displacement_m"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RunMechanicsSimulationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Export a deformed simulation .vtu frame (or the final step when step is omitted) back onto the stored reference tetrahedral mesh and boundary tags, transform canonical Z-up to glTF 2.0 Y-up metres, and atomically write a binary .glb with research_only, step, time_seconds, and maximum_displacement_m metadata.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "simulation_id": {
+            "type": "string"
+          },
+          "step": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "simulation_id",
+          "path"
+        ],
+        "title": "ExportSimulationFrameGlb",
+        "type": "object"
+      },
+      "name": "export_simulation_frame_glb",
+      "outputSchema": {
+        "$defs": {
+          "DataPolicy": {
+            "properties": {
+              "acknowledgment_required": {
+                "type": "boolean"
+              },
+              "disclosure": {
+                "type": "string"
+              },
+              "publication_unit": {
+                "type": "string"
+              },
+              "raw_input_handling": {
+                "type": "string"
+              },
+              "raw_input_retained": {
+                "type": "boolean"
+              },
+              "retention": {
+                "type": "string"
+              },
+              "schema_version": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "version",
+              "schema_version",
+              "disclosure",
+              "publication_unit",
+              "retention",
+              "raw_input_retained",
+              "raw_input_handling",
+              "acknowledgment_required"
+            ],
+            "type": "object"
+          },
+          "ExportSimulationFrameGlbResult": {
+            "additionalProperties": false,
+            "properties": {
+              "bytes": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "clinical_validation": {
+                "type": "boolean"
+              },
+              "coordinate_frame": {
+                "type": "string"
+              },
+              "maximum_displacement_m": {
+                "format": "double",
+                "type": "number"
+              },
+              "path": {
+                "type": "string"
+              },
+              "research_only": {
+                "type": "boolean"
+              },
+              "sha256": {
+                "type": "string"
+              },
+              "simulation_id": {
+                "type": "string"
+              },
+              "step": {
+                "format": "uint32",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "time_seconds": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "triangle_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "vertex_count": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "simulation_id",
+              "step",
+              "time_seconds",
+              "maximum_displacement_m",
+              "path",
+              "bytes",
+              "sha256",
+              "coordinate_frame",
+              "vertex_count",
+              "triangle_count",
+              "research_only",
+              "clinical_validation"
+            ],
+            "type": "object"
+          },
+          "ToolError": {
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ExportSimulationFrameGlbResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy": {
+            "$ref": "#/$defs/DataPolicy"
+          }
+        },
+        "required": [
+          "policy",
+          "data",
+          "error"
+        ],
+        "title": "Outcome",
+        "type": "object"
+      }
     }
   ]
 }

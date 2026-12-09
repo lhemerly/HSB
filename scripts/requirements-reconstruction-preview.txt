@@ -1,6 +1,0 @@
-# Optional scientific rendering tool; separate from the Rust backend runtime.
-numpy==1.26.4
-pydicom==3.0.1
-SimpleITK==2.4.1
-vtk==9.3.1
-matplotlib==3.9.4

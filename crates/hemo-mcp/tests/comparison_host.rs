@@ -1,5 +1,5 @@
 #![cfg(unix)]
-#[path = "../../hemo-api/tests/common/comparison_host.rs"]
+#[path = "common/comparison_host.rs"]
 mod common;
 use hemo_dataset::{DatasetRepository, FileDataset};
 use std::{
