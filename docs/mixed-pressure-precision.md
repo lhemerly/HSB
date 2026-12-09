@@ -1,6 +1,6 @@
 # Mixed-flow pressure sensitivity and evolution precision
 
-The [fixed diagnostic plan](mixed-pressure-precision-plan.md) asks whether the
+The [fixed diagnostic plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/mixed-pressure-precision-plan.md) asks whether the
 corrected initialization's failed time-sensitivity trend persists in f64.
 It evolves the exact six archived N=24 f32 initial-population arrays with a
 separate f64 stream-and-collision implementation. Rounded f32 lattice weights
@@ -21,10 +21,10 @@ also differ in population representation and operation order. The timestep
 change alters relaxation and Mach number, so the result is not a pure temporal
 order measurement.
 
-The [results](evidence/mixed-pressure-precision.json) retain all twelve runs,
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-pressure-precision.json) retain all twelve runs,
 fields, comparisons and resource measurements. Independent array operations
 reproduce the f64 one-step update within 2.09e-17 absolute population units.
-The [audit](evidence/mixed-pressure-precision-audit.json) separately computes
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-pressure-precision-audit.json) separately computes
 the updates, moments and pressure trends, and checks archived data and binary
 hashes. Its independently reconstructed gauge-free pressures differ from those
 derived from the saved density fields by at most 5.04e-10 of the reference

@@ -18,7 +18,7 @@ configured absolute and relative tolerances before a trial can be committed.
 The fully prescribed path retains its existing pre-solve compatibility check
 and pressure gauge. Failures and cancellation leave the old state unchanged.
 
-The [fixed test plan](tetra-traction-plan.md) covers absolute pressure under
+The [fixed test plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-traction-plan.md) covers absolute pressure under
 uniform loading and an affine transient field with exact mixed traction, both
 on the dense and sparse MINI solvers. Both pass; uniform pressure also passes
 the equal-order, lagged-convection, and grad-div dense modes. Invalid face

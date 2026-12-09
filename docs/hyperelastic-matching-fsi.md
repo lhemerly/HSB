@@ -39,15 +39,15 @@ gates remain open.
 
 ## Bounded check
 
-The [post-implementation test plan](hyperelastic-matching-fsi-plan.md) records
+The [post-implementation test plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-matching-fsi-plan.md) records
 the scope and acceptance thresholds. Two pressure-driven steps passed for each
 of backward Euler and midpoint on a six-tetrahedron solid. An independent
 reassembly of the saved fluid reactions and nonlinear solid forces found a
 maximum free-equilibrium residual of `8.36e-10 N`, maximum transfer discrepancy
 of `1.39e-17 N`, and minimum solid Jacobian of `0.999999634`. The largest
 displacement was about `2.0e-7 m`: this fixture exercises the finite-strain
-implementation at very small strain. The [audit](evidence/hyperelastic-matching-fsi-audit.json)
-and [compressed trace](evidence/hyperelastic-matching-fsi-trace.json.gz) are
+implementation at very small strain. The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/hyperelastic-matching-fsi-audit.json)
+and [compressed trace](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/hyperelastic-matching-fsi-trace.json.gz) are
 available for inspection; mutation checks rejected corrupted histories and forces.
 
 This trace was selected after the functional test and is not blinded. No

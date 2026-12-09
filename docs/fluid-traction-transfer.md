@@ -20,7 +20,7 @@ the resulting forces to structural nodes. Kinematics map in the opposite
 direction with the same operator, preserving discrete interface virtual power
 up to floating-point rounding.
 
-The [predeclared verification](fluid-traction-transfer-plan.md) passes on two
+The [predeclared verification](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fluid-traction-transfer-plan.md) passes on two
 tetrahedra sharing a planar interface. Constant and affine pressure and an
 affine fluid velocity with tangential and normal viscous stresses agree with
 independent exact triangular integrals. The tests check total force, moment,
@@ -29,14 +29,14 @@ fluid vertices. They also exercise absent pressure, wrong mesh identity,
 incorrect normals, duplicate/invalid faces, bad correspondence and
 cancellation. The three-point triangle rule is degree-two accurate for a
 single smooth P1-to-P1 mapping; see the [quadrature rule catalog](https://people.math.sc.edu/Burkardt/datasets/quadrature_rules_tri/quadrature_rules_tri.html).
-The [check record](evidence/fluid-traction-transfer-checks.json) records the
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fluid-traction-transfer-checks.json) records the
 toolchains, commands, selected source hashes and logs. An initial Rust 1.88
 Clippy run caught an unnecessary test allocation; it was fixed before the final
 checks.
 
 For the original per-fluid-face rule, if a triangle crosses structural element boundaries, the mapped basis is
 piecewise and this three-point rule is **not** guaranteed to integrate the
-interface correctly. A subsequent [coplanar overlap builder](coplanar-interface-overlap.md)
+interface correctly. A subsequent [coplanar overlap builder](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coplanar-interface-overlap.md)
 subdivides such intersections for fixed near-planar patches; general curved
 surface intersection and convergence studies remain necessary. This component also does not
 advance either domain, update the mapping after deformation, enforce

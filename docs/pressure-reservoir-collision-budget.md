@@ -26,12 +26,12 @@ one step can still cancel across cells. It is therefore not a per-cell bound or
 a complete physical mass-conservation guarantee. A rejected trial returns no
 committable partial state; its last completed diagnostic remains uncommitted.
 
-The [predeclared plan](pressure-reservoir-collision-budget-plan.md) covers both
+The [predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-collision-budget-plan.md) covers both
 collision modes, exact passing limits, zero and malformed budgets, rejection
 before and after completed work, cancellation, split trials, explicit restore,
 invalid checkpoint ledgers and numerical overflow. Tests also verify that a
 committed split cannot reset the ledger and that the unmodified original state
-survives failure. The [build record](evidence/pressure-reservoir-collision-budget-build.json)
+survives failure. The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-collision-budget-build.json)
 shows the affected unit/integration tests and strict Clippy passing on Rust
 1.88 and 1.99, plus workspace, formatting and default-dependency checks.
 
@@ -39,11 +39,11 @@ The frozen reversed-flow holdout was rerun with a `1e-8` relative source
 budget. All four cases passed their original numerical gates and the new
 budget. The largest independently reconstructed absolute per-step source sum
 was `7.23e-10` of initial channel mass; the 24³/1968 case was `1.08e-10`.
-The [audit](evidence/pressure-reservoir-collision-budget-audit.json)
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-collision-budget-audit.json)
 recomputes the budget from every saved step, checks source and binary hashes,
 reproduces reference and mass checks, and verifies exact initial and final
 populations and step histories against the previous holdout. The
-[campaign record](evidence/pressure-reservoir-collision-budget-holdout.json)
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-collision-budget-holdout.json)
 contains the full outcomes and hashes. Raw results and source snapshots are in
 `data/direct-flow-validation/pressure-reservoir-holdout-v3`; the four-case
 rerun took 40.30 s. The saved executable matches the current release binary.

@@ -1,6 +1,6 @@
 # Eight-link pressure-corner counterfactual
 
-The [predeclared experiment](pressure-corner-link-counterfactual-plan.md)
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-corner-link-counterfactual-plan.md)
 replayed the saved aligned x-phase-zero, shifted-wall cases in f64. In each
 paired replay, the initial state, compact domain, all pressure nodes,
 fractions, schedule and every source except eight original-fluid incoming
@@ -33,8 +33,8 @@ wall. Their replacement with bounceback conflicts with the fixture's declared
 first-intersection convention, so the counterfactual is not a justified
 physical correction.
 
-The [run manifest](evidence/pressure-corner-link-f64-run.json) and
-[independent audit](evidence/pressure-corner-link-f64-audit.json) preserve all
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-link-f64-run.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-link-f64-audit.json) preserve all
 six outcomes, comparison values, eight source identities and hashes. The
 audit independently reconstructed the first f64 step and selected final
 ledger; the maximum first-step discrepancy was `1.74e-18` population units
@@ -44,7 +44,7 @@ every intermediate step. The unchanged f64/f32 velocity and mean-free
 pressure differences were at most 0.000295% and 0.001586% of their analytic
 norms, respectively.
 
-The first audit [failed its first-step check](evidence/pressure-corner-link-f64-audit-early-failure.json)
+The first audit [failed its first-step check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-link-f64-audit-early-failure.json)
 because it introduced extra f32 rounding of the interpolated ghost target.
 The corrected audit used a component-wise f64 reconstruction; the original
 replays and outputs were unchanged. The six CPU processes took 11.63 s and

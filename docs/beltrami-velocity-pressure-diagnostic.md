@@ -1,6 +1,6 @@
 # Velocity-derived pressure on the frozen Beltrami fields
 
-A [post-processing diagnostic](beltrami-velocity-pressure-diagnostic-plan.md)
+A [post-processing diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/beltrami-velocity-pressure-diagnostic-plan.md)
 uses the archived three-dimensional Beltrami velocity fields to calculate a
 mean-free incompressible pressure. It projects the velocity onto a periodic
 divergence-free field, applies a two-thirds spectral cutoff and solves the
@@ -33,11 +33,11 @@ Mach number. The 2× CPU velocity-derived pressure error is 3.714%, versus
 the derived pressure is always closer to the analytical solution.
 
 The formulation reproduces analytical Beltrami pressure and a separate
-Taylor–Green pressure test. An [independent audit](evidence/beltrami-velocity-pressure-audit.json)
+Taylor–Green pressure test. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/beltrami-velocity-pressure-audit.json)
 checks archived field hashes, recomputes errors and Poisson residuals, and
 compares both N=8 CPU and Vulkan results with an explicit direct Fourier
-transform. The [diagnostic record](evidence/beltrami-velocity-pressure.json)
-and [check record](evidence/beltrami-velocity-pressure-checks.json) include all
+transform. The [diagnostic record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/beltrami-velocity-pressure.json)
+and [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/beltrami-velocity-pressure-checks.json) include all
 ten runs, hashes and local resource use. The first local diagnostic attempt
 stopped on a missing Python import before writing its report; the import was
 fixed and the unchanged plan was rerun.

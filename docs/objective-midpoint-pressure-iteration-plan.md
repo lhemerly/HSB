@@ -1,7 +1,0 @@
-# Midpoint pressure-iterate convergence study plan
-
-This fixed-mesh synthetic pressure-ramp study repeats the five timestep levels 1, 2, 4, 8, and 16 of the [algebraic control](objective-midpoint-algebraic-plan.md). It retains its tight-100 displacement, wall and history tolerances, its 1e-13 fluid sparse residual target, and all other geometry, force, history, work and iteration limits. It adds the optional maximum endpoint nodal pressure change between successive FSI iterations, separately limited to 1e-8 Pa and 1e-9 Pa. The maximum remains 30 coupling iterations per step; report any failure rather than changing limits.
-
-All ten runs must complete, their existing power, wall, coupling and algebraic limits must hold, and the recorded pressure-iterate change for each accepted step must not exceed its profile's limit. For velocity, pressure, structural displacement, and structural velocity, adjacent endpoint L2 differences must decrease by at least 20% at each refinement. The 16-step matched difference between pressure-iterate profiles must be no more than one quarter of the 1e-8 profile's 8-to-16-step temporal difference for each field. Report every field and failed gate. A passing iterate-change check is not a bound on pressure error and does not guarantee convergence or validity.
-
-Freeze this plan, fixture source and baseline before running. This diagnostic does not revise prior failures or establish exact temporal error, spatial convergence, full-cycle, anatomical or clinical validity.

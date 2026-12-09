@@ -295,7 +295,7 @@ this affine expansion; a general moving-boundary time integral requires its
 own accounting. Solver tests and strict Clippy checks passed on Rust 1.88 and
 1.95.
 
-The [plan](tetra-ale-plan.md), [run](../../validation/tetra-ale-v3/run.json),
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-ale-plan.md), [run](../../validation/tetra-ale-v3/run.json),
 [audit](../../validation/tetra-ale-v3/audit.json), and
 [verification](../../validation/tetra-ale-verification-v3/verification.json)
 retain the checked case and prior outcomes. The first v1 audit stopped on a

@@ -1,6 +1,6 @@
 # Local growth in the oblique pressure-ghost replay
 
-The [predeclared comparison](pressure-oblique-local-growth-plan.md) replays
+The [predeclared comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-oblique-local-growth-plan.md) replays
 the two failed oblique f64 cases with unchanged and wall-aware ghost updates
 from identical initial populations. It records the velocity difference at one
 scaled pressure ghost, its selected interior cell, and a second pressure ghost
@@ -24,11 +24,11 @@ first-invalid states matched the earlier chronology exactly, and independent
 component-wise reconstructions checked both boundary modes at the crossing
 and the candidate's first-invalid step.
 
-The [run manifest](evidence/pressure-oblique-local-growth-run.json) and
-[audit](evidence/pressure-oblique-local-growth-audit.json) record the fixed
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-local-growth-run.json) and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-local-growth-audit.json) record the fixed
 windows, per-step metrics, source hashes and checks. The earlier
-[successful audit](evidence/pressure-oblique-local-growth-audit-v1.json) is
-retained. An intermediate re-audit [failed during reporting](evidence/pressure-oblique-local-growth-audit-early-failure.json)
+[successful audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-local-growth-audit-v1.json) is
+retained. An intermediate re-audit [failed during reporting](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-local-growth-audit-early-failure.json)
 because a loop variable overwrote a path; the final audit repeated the checks
 and independent baseline evolution without changing either replay. The two
 paired processes took 2.03 s and at most 48,172 KiB RSS; the final audit took

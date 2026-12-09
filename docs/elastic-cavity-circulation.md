@@ -18,10 +18,10 @@ A failed network advance aborts the trial; its diagnostic counts successful
 completed advances and cannot separately report work inside the rejected call.
 Endpoint port observations are instantaneous, not integrated transfers.
 
-The [fixed synthetic plan](elastic-cavity-circulation-plan.md) uses a 16-cell
+The [fixed synthetic plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/elastic-cavity-circulation-plan.md) uses a 16-cell
 vessel, two vascular compartments and a small-strain synthetic cavity, with six
 0.002 s exchanges and three 0D/1D maximum substeps. The independently scripted
-[trajectory audit](evidence/elastic-cavity-circulation-audit.json) reconstructs
+[trajectory audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-circulation-audit.json) reconstructs
 compartment pressures, vessel volume from all cell areas, cavity volume from
 an analytical slab compliance, source and combined-volume ledgers, resistor
 and port laws, clocks, and pressure-bracket residual arithmetic. Endpoint
@@ -39,9 +39,9 @@ an order of temporal convergence. Reverse flow and vessel orientation,
 equilibrium, trial discard and split replay, bracket and work-budget failures,
 model identity, clock consistency and cancellation are covered by tests. The
 previous fixed-pressure and closed-reservoir trajectories were both
-[replayed bit for bit](evidence/elastic-cavity-circulation-replays.json).
+[replayed bit for bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-circulation-replays.json).
 
-The [check record](evidence/elastic-cavity-circulation-checks.json) records
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-circulation-checks.json) records
 commands, logs and selected source hashes; those hashes do not cover the full
 transitive dependency closure. The audit's local process measurement includes
 Cargo and is not a hardware performance benchmark.
@@ -53,7 +53,7 @@ Independent anatomical validation, outer exchange time refinement, 1D spatial
 refinement, full energy accounting and physiological acceptance remain open.
 The original 3D Beltrami pressure-refinement failure remains unresolved.
 
-A subsequent [outer exchange-step refinement](elastic-cavity-exchange-refinement.md)
+A subsequent [outer exchange-step refinement](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/elastic-cavity-exchange-refinement.md)
 keeps the inner network step fixed and passes its predeclared sensitivity and
 volume checks for this synthetic case. It does not establish independent
 physical accuracy or vessel spatial convergence.

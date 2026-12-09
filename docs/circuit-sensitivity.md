@@ -39,7 +39,7 @@ Bundle checksums are not signatures and do not prove provenance or that an
 untrusted report's scientific claims are true. The result itself is not a
 signed or crash-recoverable bundle.
 
-The [fixed verification plan](circuit-sensitivity-plan.md) reused the three
+The [fixed verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-sensitivity-plan.md) reused the three
 synthetic shunt scenarios and two restrictions. An independent calculation
 from the saved volumes, integrated transfers and pressure laws reproduced all
 24 paired differences and their scenario envelope endpoints. For illustration,
@@ -51,8 +51,8 @@ other physiological conditions.
 
 Rejection tests cover incomplete comparisons, invalid metrics, malformed
 summaries, missing identities, corrupted bundles and overwrite attempts. The
-[numerical evidence](evidence/circuit-sensitivity.json) and
-[build evidence](evidence/circuit-sensitivity-build.json) record the run,
+[numerical evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-sensitivity.json) and
+[build evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-sensitivity-build.json) record the run,
 source and executable hashes and passing Rust 1.88 and 1.99 tests and strict
 Clippy. The comparison process took 2.90 s and the analysis 0.031 s on the
 recorded local machine. Raw artifacts are in `data/circuit-sensitivity-v2`.

@@ -28,7 +28,7 @@ The caller must validate topology and provenance and rebuild the operator when
 the reference geometry or sample locations change. There is no automatic
 projection, kinematic update or geometric-conservation law.
 
-The [fixed verification plan](interface-transfer-plan.md) passes the synthetic
+The [fixed verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/interface-transfer-plan.md) passes the synthetic
 nonmatching-surface, force, moment, virtual-work, gap and invalid-input checks.
 An additional tetrahedral test compares a transferred centroid quadrature load
 against the existing elasticity solver's constant face-traction assembly;
@@ -36,7 +36,7 @@ nodal loads, displacements, reactions and strain energy agree at the declared
 tolerances. The complete `hemo-coupling` default-feature test suite and strict
 Clippy passed with Rust 1.88 and the installed Rust 1.95, as did formatting.
 Pressure-channel feature results are recorded separately in the
-[check record](evidence/interface-transfer-checks.json).
+[check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/interface-transfer-checks.json).
 
 This is an interface building block and static mechanics integration test, not
 an evolving fluid–structure simulation. Moving-wall flow, interface normals

@@ -1,6 +1,6 @@
 # Exact intersection order at the changed corner links
 
-The [predeclared check](pressure-corner-intersection-plan.md) reconstructed
+The [predeclared check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-corner-intersection-plan.md) reconstructed
 the sixteen changed links from the saved cells and D3Q19 directions. It used
 exact rational arithmetic in grid-cell units to compare the idealized planar
 pressure-cap and wall intersections. All saved sources matched the fixture's
@@ -24,7 +24,7 @@ sources agree with these orderings. These are discrete link-intersection
 facts; they do not prove that the ghost-node pressure reconstruction is
 accurate near the corner or determine the appropriate mixed-boundary scheme.
 
-The [machine-readable check](evidence/pressure-corner-intersections.json)
+The [machine-readable check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-intersections.json)
 records every cell, direction, exact fraction and source identity, and verifies
 the prior sweep and counterfactual records. Source snapshots are in
 `data/direct-flow-validation/pressure-corner-intersections-v1`. The audit took

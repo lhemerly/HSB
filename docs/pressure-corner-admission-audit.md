@@ -1,6 +1,6 @@
 # Corner-node admission and archived topology equivalence
 
-The [audit plan](pressure-corner-admission-audit-plan.md) examined whether the
+The [audit plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-corner-admission-audit-plan.md) examined whether the
 eight-link f64 lead can be expressed through the existing sparse-domain and
 pressure-node rules. In the x-phase-zero shifted case, all eight changed links
 are the selected interior links of pressure nodes. The sparse barrier is
@@ -32,7 +32,7 @@ approximately 4.72–4.73%, close to the 5% limit. The physical wall-position
 error remains, and choosing the unshifted corner topology does not by itself
 justify a wall/end classification rule for oblique or anatomical cases.
 
-The [machine-readable audit](evidence/pressure-corner-admission-audit.json)
+The [machine-readable audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-corner-admission-audit.json)
 records all node edits, field comparisons, gates, source hashes and resources.
 It verified the saved inputs and independently rebuilt the unshifted sparse
 topology. Its source snapshots are in

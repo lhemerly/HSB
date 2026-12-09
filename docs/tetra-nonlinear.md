@@ -18,7 +18,7 @@ multiple steps, reassembly with the returned advector, invalid options and
 rollback. These tests do not prove general nonlinear convergence or energy
 stability.
 
-The [predeclared non-affine comparison](tetra-nonlinear-plan.md) **fails its
+The [predeclared non-affine comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-nonlinear-plan.md) **fails its
 scientific acceptance gate**: finest full-volume relative pressure error is
 0.534852, above the 0.50 limit. Relative volume errors were:
 

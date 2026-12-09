@@ -52,16 +52,16 @@ either compared run fails its numerical checks. Inputs that cannot be parsed or
 converted are rejected before a bundle is created. Input size and comparison
 work and output are bounded.
 
-The [fixed validation plan](circuit-manifest-plan.md) exercised all nine
+The [fixed validation plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circuit-manifest-plan.md) exercised all nine
 synthetic cases, a byte-for-byte same-executable replay, malformed and oversized
 inputs, rejected candidates, exhausted work, existing destinations, file
 corruption, missing files and a different executable. All cases and expected
 failure checks passed; all saved numerical traces matched the earlier synthetic
-comparison exactly on this machine. The [results](evidence/circuit-manifest.json)
-and independent [audit](evidence/circuit-manifest-audit.json) bind the
+comparison exactly on this machine. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-manifest.json)
+and independent [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-manifest-audit.json) bind the
 manifest, executable, source snapshots, checksums and raw records. The full
 validation took 14.08 s; the longest process took 2.98 s and the largest peak
-process RSS was 42,836 KiB. [Build checks](evidence/circuit-manifest-build-checks.json)
+process RSS was 42,836 KiB. [Build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/circuit-manifest-build-checks.json)
 passed tests, formatting and Clippy on Rust 1.88 and 1.99, a workspace check and
 a release build.
 

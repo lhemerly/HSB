@@ -12,7 +12,7 @@ collision density change proportional to `omega*(sum(weights)-1)*rho`.
 That identifies a mechanism for the source; nonzero velocity and f32 rounding
 also affect the full calculation.
 
-A separately planned [diagnostic](pressure-reservoir-weight-normalization-plan.md)
+A separately planned [diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-weight-normalization-plan.md)
 normalizes the rounded weights in the existing f64 diagnostic and translates
 the centered seed so every physical population remains unchanged. It keeps the
 same f32-rounded relaxation and pressure target conversions. This changes the
@@ -40,12 +40,12 @@ weight normalization substantially reduces the numerical mass source but does
 not, by itself, resolve the observed pressure trend. It does not change either
 previously failed acceptance result.
 
-An [independent audit](evidence/pressure-reservoir-normalized-weight-audit.json)
+An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-normalized-weight-audit.json)
 reconstructs the two first steps from the original seeds, verifies initial
 physical-population equivalence, source/binary/report hashes, all saved mass
 ledgers and final field masses, and reproduces the failed sensitivity trend.
 The maximum first-step transfer or collision disagreement is `2.52e-20 kg`.
-The [campaign record](evidence/pressure-reservoir-normalized-weight.json)
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-normalized-weight.json)
 contains all outcomes and comparisons. Raw final fields, histories, logs and
 source snapshots are in
 `data/direct-flow-validation/pressure-reservoir-normalized-weight-v1`; the

@@ -14,8 +14,8 @@ The vessel residual is final minus initial vessel energy plus stage viscous
 loss and boundary work. It is signed and includes numerical and quadrature
 effects; it is not classified as positive numerical dissipation.
 
-For the [predeclared 128-cell synthetic case](cavity-vessel-stage-energy-plan.md),
-the [independent arithmetic audit](evidence/cavity-vessel-stage-energy-audit.json)
+For the [predeclared 128-cell synthetic case](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/cavity-vessel-stage-energy-plan.md),
+the [independent arithmetic audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-vessel-stage-energy-audit.json)
 reconstructs vessel energy from all saved cells and checks the port work and
 combined circuit/cavity/vessel identity. Maximum per-step port kinetic-work
 mismatch is `1.58e-29 J`; maximum combined-identity discrepancy is
@@ -41,8 +41,8 @@ cause of the vessel residual.
 Tests verify analytic uniform-flow energy and predictor-stage viscous loss,
 restriction multipliers, port orientation, internal-junction transport, an RCR
 face, cancellation, diagnostic overflow, budget rollback and bit-identical
-physical states. Seven earlier trajectories were [replayed bit-for-bit](evidence/cavity-vessel-stage-energy-replays.json).
-The [check record](evidence/cavity-vessel-stage-energy-checks.json) records
+physical states. Seven earlier trajectories were [replayed bit-for-bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-vessel-stage-energy-replays.json).
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-vessel-stage-energy-checks.json) records
 both Rust toolchains, strict Clippy, corruption checks and selected source
 hashes. The hashes do not cover the full dependency closure; trajectories and
 logs remain in the local ignored `data/cavity-vessel-stage-energy-v1` directory.

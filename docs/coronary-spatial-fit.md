@@ -60,13 +60,13 @@ establish clinical accuracy or intervention generalization.
 
 ## Independent verification and artifacts
 
-The [check record](evidence/coronary-spatial-fit-checks.json) pins the same
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-fit-checks.json) pins the same
 **343 source files** as the preflight, with no source changes. Four commands
 pass: syntax, analytic checks, full training and independent audit. Training
 takes 126.61 seconds and the independent audit 8.56 seconds on the recorded
 four-thread CPU environment; these are workflow times, not inference latency.
 
-The [audit](evidence/coronary-spatial-fit-audit.json) covers 59 spatial checks,
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-fit-audit.json) covers 59 spatial checks,
 18 operator checks and **78 reported case trajectories**. It independently
 recomputes geometry descriptors, frozen geometry stages, regional metrics,
 losses and selection. Initial predictions exactly match the frozen initializer.

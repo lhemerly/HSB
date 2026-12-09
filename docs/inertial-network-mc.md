@@ -27,7 +27,7 @@ current 128-cell minmod replay reproduced the prior trajectory exactly.
 Errors are maximum normalized errors at the four fixed phases. The MC maximum
 endpoint error occurs at 0.045 s for each grid, just before the approximately
 0.0460 s wave transit. Improvement on two fine grids does not establish the
-required sensitivity across all three grids. See the [plan](inertial-network-mc-plan.md),
+required sensitivity across all three grids. See the [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/inertial-network-mc-plan.md),
 [campaign audit](../../validation/inertial-network-wavefront-mc-campaign-v2/audit.json),
 [manifest](../../validation/inertial-network-wavefront-mc-campaign-v2/run.json)
 and [verification](../../validation/inertial-network-wavefront-mc-verification-v2/verification.json).

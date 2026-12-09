@@ -2,7 +2,7 @@
 
 The native interior-section primitive reproduces the independently integrated
 LAD and RCA section fields for all three saved development-case witnesses.
-Under the [fixed replay plan](native-coronary-section-replay-plan.md), the
+Under the [fixed replay plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-coronary-section-replay-plan.md), the
 maximum absolute difference in endpoint relative-error metrics was
 `1.03e-12`. Section areas, signed flows, mean pressures, polygon counts and
 boundary/internal edge counts also met their declared comparison tolerances.
@@ -13,7 +13,7 @@ boundary/internal edge counts also met their declared comparison tolerances.
 | RCA path | 2,083 | 14.233% | 30.797% | `9.03e-17 W` |
 
 The pressure-power comparison uses an independent centroid-fan, three-point
-quadrature over all selected polygons. The [audit](evidence/native-coronary-section-replay-audit.json)
+quadrature over all selected polygons. The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-coronary-section-replay-audit.json)
 also verifies the source arrays against the earlier native full-volume audit,
 the saved section edge identities, and the vertex sets of all selected
 tetrahedra. The first audit assumed matching local vertex order and failed;
@@ -36,8 +36,8 @@ The debug native run processed 701,795 vertices and 3,831,813 tetrahedra in
 clippy with warnings denied on Rust 1.95 and 1.88. This is not a GPU or
 full-system performance benchmark.
 
-The [run record](evidence/native-coronary-section-replay-run.json),
-[archive record](evidence/native-coronary-section-replay-archive.json), and
+The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-coronary-section-replay-run.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-coronary-section-replay-archive.json), and
 [verified archive](../data/native-coronary-section-replay-v1.tar.gz) bind the
 request, output, selected source snapshots, tests, audit failures and exact
 native executable. An initial archive attempt stopped before creating an

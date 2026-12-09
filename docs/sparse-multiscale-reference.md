@@ -1,6 +1,6 @@
 # Compact 3D/0D/1D reference check
 
-The fixed [plan](sparse-multiscale-reference-plan.md) tested the compact CPU
+The fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/sparse-multiscale-reference-plan.md) tested the compact CPU
 coupling on the previously observed aligned channel, two-compartment circuit
 and 16-cell 1D vessel family. Initial populations were regenerated from the
 current analytic initializer; unavailable archived populations were not used.

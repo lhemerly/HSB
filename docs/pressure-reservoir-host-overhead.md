@@ -1,6 +1,6 @@
 # Pressure-reservoir coupling host overhead
 
-The [predeclared experiment](pressure-reservoir-host-overhead-plan.md) reduces
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-host-overhead-plan.md) reduces
 host work in the existing aligned-channel coupling without changing either of
 its two GPU channel trials per step. Pressure roundtrip checking now evaluates
 only the two pressure planes instead of materializing the whole field. The GPU
@@ -14,7 +14,7 @@ the same saved 12³/123 and 24³/492 reversed-flow inputs. All 16 processes
 reproduced their corresponding previously frozen CPU or Vulkan step histories,
 initial and final population hashes, and collision-source ledgers exactly.
 Each process satisfied the predeclared resource checks. The
-[independent audit](evidence/pressure-reservoir-host-overhead-audit.json)
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-host-overhead-audit.json)
 checks the saved reports and hashes against the prior campaign, source and
 binary snapshots, resource records and timings.
 
@@ -42,8 +42,8 @@ validation against the original mass and peak calculations. Channel and
 coupling tests, hardware Vulkan split/rollback and rejection tests, and strict
 Clippy on both affected crates passed on Rust 1.88 and 1.99. Formatting and
 workspace checks passed on Rust 1.99, as recorded in the
-[build evidence](evidence/pressure-reservoir-host-overhead-build.json).
-The [campaign summary](evidence/pressure-reservoir-host-overhead.json) records
+[build evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-host-overhead-build.json).
+The [campaign summary](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-host-overhead.json) records
 all measurements, source and binary hashes. Full reports, fields, logs and
 executables are local in `data/direct-flow-validation/pressure-reservoir-host-overhead-v1`.
 

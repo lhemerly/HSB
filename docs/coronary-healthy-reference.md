@@ -62,7 +62,7 @@ or physical accuracy. The source-step interval inferred from solver input is
 
 ## Verification
 
-The [check record](evidence/coronary-healthy-reference-checks.json) pins **369
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-healthy-reference-checks.json) pins **369
 sources**: 362 of the preceding 365 are unchanged, and all 359 sources from the
 earlier model-validation checkpoint remain unchanged. Three research adapter/
 preparation files changed, and four isolated source files were added.
@@ -76,7 +76,7 @@ preparation files changed, and four isolated source files were added.
   Rust 1.99 and 1.88: **six successful commands**.
 - Preparation takes **274.99 seconds** in the recorded run. All six full-volume
   witness arrays match native import exactly.
-- The separate [audit](evidence/coronary-healthy-reference-audit.json) takes
+- The separate [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-healthy-reference-audit.json) takes
   **74.93 seconds** and passes **14 checks**. It verifies eleven original encoded
   geometry/field blocks byte for byte against the source ZIP, independently
   recomputes sample volumes, checks conditioning separation, and compares the six
@@ -111,8 +111,8 @@ acceptance remain separate unfinished requirements.
 The [private release](https://github.com/lhemerly/heart/releases/tag/coronary-healthy-reference-2026-10-26)
 preserves all new inputs, outputs, binaries, successful and failed logs, scripts
 and snapshots, supplementing the preceding 35 releases. Source and the
-[preparation record](evidence/coronary-healthy-reference-preparation.json) are in
-Git; the [archive manifest](evidence/coronary-healthy-reference-archive.json) and
-[coverage record](evidence/coronary-healthy-reference-backup-coverage.json) identify
+[preparation record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-healthy-reference-preparation.json) are in
+Git; the [archive manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-healthy-reference-archive.json) and
+[coverage record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-healthy-reference-backup-coverage.json) identify
 every retained artifact. The private backup does not deploy the planned public
 scientific dataset.

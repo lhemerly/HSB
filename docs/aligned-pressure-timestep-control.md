@@ -1,6 +1,6 @@
 # Shifted aligned pressure-end timestep control
 
-The [fixed aligned control](aligned-pressure-timestep-control-plan.md) uses the
+The [fixed aligned control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/aligned-pressure-timestep-control-plan.md) uses the
 same N=16 physical inputs, time-step settings and coordinate-shift parameters
 as the failed oblique pressure-end study, with the channel aligned to the
 lattice. The sampled wall and cap topology and pressure-node fractions change
@@ -26,11 +26,11 @@ body-force control uses different forcing and topology.
 The independent audit rebuilt geometry, candidate links, fractions, seed,
 topology, first f64 step, second-step ledger and final fields; CPU–Vulkan parity
 passed. Its first attempt incorrectly reused a cached oblique geometry and
-failed; that [audit failure](evidence/aligned-pressure-timestep-control-early-audit-failure.json)
+failed; that [audit failure](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/aligned-pressure-timestep-control-early-audit-failure.json)
 and the corrected separate rerun are retained. The
-[run manifest](evidence/aligned-pressure-timestep-control-run.json),
-[audit](evidence/aligned-pressure-timestep-control-audit.json), and
-[reports](evidence/aligned-pressure-timestep-control-reports.json) preserve
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/aligned-pressure-timestep-control-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/aligned-pressure-timestep-control-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/aligned-pressure-timestep-control-reports.json) preserve
 all results and hashes. Six processes took 6.51 s; the audit took 1.47 s and
 about 672 MiB peak RSS. Raw arrays, source snapshots, executable and logs
 remain local. Earlier oblique failures are unchanged; no anatomical or clinical

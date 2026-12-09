@@ -1,6 +1,6 @@
 # Translating ABC synthetic pressure challenge
 
-A [predeclared](translated-abc-pressure-plan.md) analytical, unequal-amplitude,
+A [predeclared](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/translated-abc-pressure-plan.md) analytical, unequal-amplitude,
 translating three-component Beltrami flow passed all ten CPU and hardware Vulkan
 run gates for the opt-in periodic Rust pressure diagnostic. This is another
 synthetic case in the Beltrami family; it is not independent anatomical or
@@ -36,11 +36,11 @@ measurements, not general performance claims. Maximum measured process RSS was
 128.8 MiB; minimum sampled device-wide VRAM headroom was 7.23 GiB. The entire
 campaign took 4.80 s.
 
-The [results](evidence/translated-abc-pressure-results.json) retain all gates,
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/translated-abc-pressure-results.json) retain all gates,
 run commands, source hashes, resources, and saved artifact hashes; the raw
 artifacts and executable are under `data/direct-flow-validation/translated-abc-pressure-v2`.
 The first snapshot attempt stopped before any simulation due to an absolute-path
-copy error and remains at `translated-abc-pressure-v1`. The [independent audit](evidence/translated-abc-pressure-audit-v2.json)
+copy error and remains at `translated-abc-pressure-v1`. The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/translated-abc-pressure-audit-v2.json)
 reconstructs density and velocity from saved populations, checks analytical
 errors and matched backend differences, verifies source and artifact hashes, and
 checks 12³ fields against direct DFT. Direct pressure differences normalized by

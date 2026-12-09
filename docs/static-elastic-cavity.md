@@ -30,7 +30,7 @@ this static pressure traction; it is not a moving-wall flow solution.
 Cancellation callbacks must be observational; they must not perform external
 side effects that an uncommitted calculation could not undo.
 
-The [predeclared benchmark](static-elastic-cavity-plan.md) uses `E=1e6 Pa`,
+The [predeclared benchmark](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/static-elastic-cavity-plan.md) uses `E=1e6 Pa`,
 `ν=0.3`, `p0=100 Pa` and `B=1e6 Pa`. A separate high-precision bisection audit
 uses the analytical constrained-slab relation derived from
 [linear isotropic elasticity](https://www.sandia.gov/files/sierra/SM_LAME_5_28/main/models/elastic.html):
@@ -42,9 +42,9 @@ uses the analytical constrained-slab relation derived from
 
 Zero-pressure and zero-bulk controls also match their analytical solutions.
 Tests check nonconvergence, cancellation, invalid configurations and repeated
-solves without changing the case. The [independent audit](evidence/static-elastic-cavity-audit.json)
+solves without changing the case. The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/static-elastic-cavity-audit.json)
 records all four cases and numerical errors; the
-[check record](evidence/static-elastic-cavity-checks.json) pins commands, source
+[check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/static-elastic-cavity-checks.json) pins commands, source
 hashes and two-toolchain results.
 
 This is a **static** pressure–deformation feedback experiment, not an

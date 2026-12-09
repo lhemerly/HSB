@@ -11,7 +11,7 @@ This is the next preparation step after the [anatomy API](exam-anatomy-api.md).
 The [native exam API](exam-solid-api.md) now exposes owned model preparation,
 execution and private result retrieval using these commands. The client is
 implemented; browser/network acceptance and a successful reviewed exam-derived
-heart simulation remain open. A separate [CT-derived atrial geometry control](cemrg-atrial-control.md)
+heart simulation remain open. A separate [CT-derived atrial geometry control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/cemrg-atrial-control.md)
 now completes locally under an explicit solid face-complex contract; that path
 does not change this anatomy-matching contract or the retained MRI failures.
 
@@ -22,7 +22,7 @@ tetrahedral VTU in LPS metres. The [Rust meshing command](anatomy-meshing.md)
 can produce that VTU through a separately installed TetGen and exact-boundary
 checks. An older
 CLI `import.json` with the same imported-labelmap schema also works. The
-[TetGen research workflow](tetgen-preclinical-probe.md) describes the meshing
+[TetGen research workflow](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetgen-preclinical-probe.md) describes the meshing
 path used for the retained preclinical example; TetGen is not bundled.
 
 The report's surface SHA-256 and coordinate declaration must match. Every
@@ -46,19 +46,19 @@ size ceiling; callers must provide process/storage budgets.
 
 Current source supports optional `constitutive_model: "neo_hookean_st91"` with
 explicit `follower_pressure` loads, as described in
-[passive finite-strain mechanics](native-passive-solid.md). Omitting the model
+[passive finite-strain mechanics](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-passive-solid.md). Omitting the model
 selects linear elasticity with the existing `normal_traction` semantics. The
 complete [CT passive setup](../examples/native-solid/ct-myocardium-passive-setup.json)
 uses artificial supports, an asserted stress-free reference and arbitrary isotropic
 properties. These choices require independent justification for patient prediction.
 
 Current source also accepts an explicit `dynamics` object with the neo-Hookean
-material, as described in [passive transient mechanics](native-transient-solid.md).
+material, as described in [passive transient mechanics](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-transient-solid.md).
 It declares reference density, physical time controls, pressure-ramp duration and
 saved-frame cadence. Omitting it preserves the static setup below.
 
 With that material and dynamics, optional
-[`active_fiber_stress`](native-active-solid.md) adds prescribed contraction using
+[`active_fiber_stress`](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-active-solid.md) adds prescribed contraction using
 explicit uniform LPS fibers or a three-component source VTU cell array. The
 preparation step validates the field and retains its source/order hashes. The
 [active CT setup](../examples/native-solid/ct-myocardium-active-ramp-setup.json)
@@ -97,7 +97,7 @@ an anatomical recommendation. A plane selects faces whose three vertices lie
 within its tolerance, in `(0, 1e-5]` metres. `faces` selection accepts explicit
 zero-based source-volume point triplets; `remaining` selects unassigned boundary
 faces. Empty, overlapping and non-boundary selections reject. Native material
-bounds and load-sign conventions remain those in [native solid mechanics](native-solid.md).
+bounds and load-sign conventions remain those in [native solid mechanics](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/native-solid.md).
 
 Every disconnected solid must have all six rigid-body modes removed by its own
 specified constraints. The adapter accepts multiple independent solids only
@@ -121,7 +121,7 @@ not authenticated exam identities. The native exam API obtains its source
 context from owned exam storage. Files contain image-derived research data and
 must remain private.
 
-Multi-region anatomy can also retain [numeric surface interfaces](label-interface-pressure.md).
+Multi-region anatomy can also retain [numeric surface interfaces](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/label-interface-pressure.md).
 Select one with `{"type":"surface_interface","adjacent_label":2}` in the setup.
 The selector requires a complete, non-overlapping provenance partition bound to
 the exact source surface. Mixed/unknown interfaces are never assigned a region
@@ -155,7 +155,7 @@ lifecycle checks also support the native exam API.
 
 ## Observed evidence and current blocker
 
-The [aggregate receipt](evidence/anatomy-solid-preparation.json) links these checks:
+The [aggregate receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/anatomy-solid-preparation.json) links these checks:
 
 - The retained preclinical MRI mesh preserves all 66,760 source surface vertices
   and 133,496 boundary facets. Preparation admits its 80,594 nodes and 285,611

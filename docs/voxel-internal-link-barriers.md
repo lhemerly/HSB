@@ -26,7 +26,7 @@ run through this adapter without separate resource-design work.
 ## Synthetic two-box test
 
 Two closed tetrahedral boxes have adjacent fluid centers on opposite sides of
-a gap. The [fixed plan](voxel-internal-link-barriers-plan.md) compares the
+a gap. The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-internal-link-barriers-plan.md) compares the
 same density-initialized mask with and without mapped barriers. The tracer found
 296 clear and 64 boundary-hit fluid links. With barriers, observed transfer
 across the gap is zero; the mask-only case reports 1.388886 kg over its first
@@ -42,7 +42,7 @@ This is a small synthetic parity check, not a performance benchmark or a
 physical validation. Focused tests pass on Rust 1.88 and 1.95, strict solver
 Clippy passes on both, the coupling test passes 1.88 strict Clippy with GPU
 features, and the Rust 1.88 workspace check passes. The
-[verification record](evidence/voxel-internal-link-barriers-checks.json) pins
+[verification record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-internal-link-barriers-checks.json) pins
 source and log hashes and the test commands. Exact test logs and source
 snapshots are retained locally under
 `data/direct-flow-validation/voxel-barriers-v1`; source hashes cover selected

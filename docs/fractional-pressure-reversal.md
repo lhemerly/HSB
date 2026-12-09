@@ -1,6 +1,6 @@
 # N=16 pressure-sign reversal diagnostic
 
-The [fixed reversal test](fractional-pressure-reversal-plan.md) negated the
+The [fixed reversal test](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-pressure-reversal-plan.md) negated the
 prescribed cap pressures and the initial linear pressure on the same shifted
 synthetic N=16 geometry, node mapping, fractions and physical duration. The
 expected analytical pressure and velocity also reverse. This swaps inlet and
@@ -31,9 +31,9 @@ pull sources, a negated initial seed, the first f64 step, selected per-cap
 transfer and collision ledger, final fields and the forward/reverse error
 components. All six CPU–Vulkan parity and mass/Mach checks passed. Linkwise
 true-crossing cap values are recorded as linear proxies, not physical surface
-measurements. The [run manifest](evidence/fractional-pressure-reversal-run.json),
-[audit](evidence/fractional-pressure-reversal-audit.json), and
-[reports](evidence/fractional-pressure-reversal-reports.json) preserve results
+measurements. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-reversal-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-reversal-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-reversal-reports.json) preserve results
 and hashes. Six processes took 6.55 s; the audit took 1.48 s and about 672 MiB
 peak RSS. Raw arrays, source snapshots, executable and logs remain local.
 

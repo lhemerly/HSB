@@ -1,15 +1,15 @@
 # Prescribed-pressure channel precision diagnostic
 
-The [predeclared diagnostic](pressure-channel-exchange-prescribed-precision-plan.md)
+The [predeclared diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-exchange-prescribed-precision-plan.md)
 replays the saved 512-cell joint-circulation experiment's channel using its
 exact initial f32 populations and recorded compartment pressures as prescribed
 boundary conditions. Each f32 replay reproduced the original channel's complete
 transfer, collision-source and mass histories and its final field exactly. A
 separate f64 channel implementation then used the same pressure history,
 f32-rounded weights, relaxation and pressure targets. The f64 rest-population
-correction uses compensated f64 arithmetic. The [campaign](evidence/pressure-channel-prescribed-precision.json),
-[independent audit](evidence/pressure-channel-prescribed-precision-audit.json)
-and [build record](evidence/pressure-channel-prescribed-precision-build.json)
+correction uses compensated f64 arithmetic. The [campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-prescribed-precision.json),
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-prescribed-precision-audit.json)
+and [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-prescribed-precision-build.json)
 record inputs, sources, checks, timing and results.
 
 | Steps | Maximum f32 flow error | Maximum f64 flow error | Maximum f32–f64 flow difference, all steps | Final pressure difference | Final velocity difference |

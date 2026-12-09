@@ -32,7 +32,7 @@ An independent Python assembly retained all bubble unknowns instead of applying
 static condensation. Its largest difference from the first-step solution was
 `7.78e-15` across the three cases. A separate N=2 second-step audit included
 the previously recovered bubbles and agreed within `9.89e-15`; its weak
-nodal divergence was `1.50e-17 m³/s`. The [plan](tetra-stokes-mini-plan.md),
+nodal divergence was `1.50e-17 m³/s`. The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-stokes-mini-plan.md),
 [audit](../../validation/tetra-stokes-mini-v3/audit.json),
 [run manifest](../../validation/tetra-stokes-mini-v3/run.json) and
 [verification](../../validation/tetra-stokes-mini-verification-v3/verification.json)

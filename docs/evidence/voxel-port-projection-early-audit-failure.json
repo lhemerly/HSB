@@ -1,8 +1,0 @@
-{
-  "status": "failed",
-  "phase": "first audit of archived projected area vectors",
-  "failed_check": "Signed equality between oriented area vectors saved in mesh.npz and the input vectors reconstructed from face vertex order",
-  "observation": "110691 of 221382 face vectors had opposite global orientation; after allowing exactly one sign per face, maximum relative vector discrepancy was 1.402e-12. Projection uses absolute components and is orientation-independent.",
-  "handling": "The auditor was corrected to check per-face collinearity up to a single sign, retaining strict numeric tolerance, and a new v2 run was created. This v1 failure is not relabeled as passed.",
-  "evidence_limits": "Values recorded from diagnostic tool output; no standalone v1 audit log was retained."
-}

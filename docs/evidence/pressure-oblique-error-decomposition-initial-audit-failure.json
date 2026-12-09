@@ -1,5 +1,0 @@
-{
-  "stage": "independent audit bin counts",
-  "error": "Compared one periodic plane of independent samples against the four-plane count without multiplying by four.",
-  "resolution": "Retained the unchanged states and thresholds, multiplied the independently counted plane by four, and reran the full audit. The recorded traceback is an exact re-execution of the initial source in the project scripts directory. An intermediate attempt to rerun the source from /dev/shm failed earlier because root discovery depends on the script path."
-}

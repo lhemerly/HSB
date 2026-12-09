@@ -28,9 +28,9 @@ path rejects it. Two boundary faces also reverse. This demonstrates why endpoint
 sign checks or a net volume alone cannot establish a single upwind direction.
 It does not establish the correct result for that unsplit step.
 
-The [fixed plan](moving-flux-reversal-plan.md) covers an analytical interior
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/moving-flux-reversal-plan.md) covers an analytical interior
 extremum, independent triangle evaluations, zero/tangent cases, fixed and
-translating meshes, malformed input and cancellation. The [independent audit](evidence/moving-flux-reversal-audit.json)
+translating meshes, malformed input and cancellation. The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/moving-flux-reversal-audit.json)
 reconstructs all seven face quadratics from different time samples, integrates
 swept volumes with Gaussian quadrature, and checks the original scalar ledger;
 the maximum discrepancy is `4.86e-17`, below `1e-12`. The earlier six-cell

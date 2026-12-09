@@ -1,6 +1,6 @@
 # Matched pressure-channel wall control
 
-The [predeclared comparison](pressure-matched-walls-plan.md) used identical
+The [predeclared comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-matched-walls-plan.md) used identical
 64 × 16 × 4 interior cell counts, pressure planes, half-link cap fractions,
 initial pressure and physical parameters for a y-periodic channel and a
 halfway no-slip wall channel. Both remained periodic in z. The two cases have
@@ -31,14 +31,14 @@ differences motivate a separately controlled cap/phase experiment; neither
 the original timestep failures nor the oblique and anatomical limitations
 are changed by this result.
 
-The [run manifest](evidence/pressure-matched-walls-run.json) and
-[audit](evidence/pressure-matched-walls-audit.json) contain all fixed gates,
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-matched-walls-run.json) and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-matched-walls-audit.json) contain all fixed gates,
 measurements, resources and hashes. The audit independently rebuilt both masks,
 pressure nodes, periodic/bounceback sources, initialization, first fractional
 step, selected ledger, final fields and references. Its largest first-step
 population discrepancy was `2.22e-9`. The final audit also verified the
 previous plug-control archive and reproduced the numerical values in the
-retained [first audit](evidence/pressure-matched-walls-audit-v1.json).
+retained [first audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-matched-walls-audit-v1.json).
 Full raw fields, executable and snapshots remain in
 `data/direct-flow-validation/pressure-matched-walls-v1`. The twelve processes
 took 12.82 s, used at most 57,656 KiB RSS and retained at least 7.76 GB GPU

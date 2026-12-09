@@ -8,8 +8,8 @@ candidate. Only the chosen candidate's work appears in its trial report;
 committed physical state changes only when that trial is committed. The
 existing `trial` method does not request the diagnostic.
 
-For the [predeclared 128-cell synthetic case](cavity-stage-energy-plan.md), the
-[independent arithmetic audit](evidence/cavity-stage-energy-audit.json) finds a
+For the [predeclared 128-cell synthetic case](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/cavity-stage-energy-plan.md), the
+[independent arithmetic audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-energy-audit.json) finds a
 maximum per-step discrepancy of `2.42e-20 J` between reconstructed 0D stored
 energy change and stage source/port work less direct resistor loss. The maximum
 port-work decomposition discrepancy is `4.65e-27 J`. The results use the 0D
@@ -29,8 +29,8 @@ trajectory bit-for-bit with ordinary trials and exercise reverse flow,
 orientation, equilibrium, discard, cancellation, invalid brackets, model
 identity and resource limits. Five earlier fixed-pressure, closed-reservoir,
 exchange, vessel-grid and endpoint-energy trajectories were
-[replayed bit-for-bit](evidence/cavity-stage-energy-replays.json). The
-[check record](evidence/cavity-stage-energy-checks.json) records two-toolchain
+[replayed bit-for-bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-energy-replays.json). The
+[check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-energy-checks.json) records two-toolchain
 regressions, strict Clippy, audit corruption checks and selected source hashes;
 the hashes are not a full transitive dependency snapshot. Full stage
 trajectories and logs remain in the local ignored `data/cavity-stage-energy-v1`

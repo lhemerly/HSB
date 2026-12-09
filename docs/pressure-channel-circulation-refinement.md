@@ -1,6 +1,6 @@
 # Independent linear reference and 3D/0D/1D refinement
 
-The [predeclared comparison](pressure-channel-circulation-reference-plan.md)
+The [predeclared comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-reference-plan.md)
 replays the frozen 12³ and 24³ reversed-flow channel populations with the
 same two-compartment circuit and 16-cell nonlinear 1D vessel. The reference
 is a separately derived **linearized** compliant-vessel transmission line in
@@ -13,17 +13,17 @@ convergence limit. A separately planned 512-to-1024-cell follow-up also failed:
 the largest normalized differences were 0.002814 for the 12³ channel length
 and 0.002941 for the 24³ length, versus the fixed 0.002 limit. An independent
 matrix/RK4 audit agreed on the finite-dimensional equations; it did not turn
-the failed spatial gates into passes. The original [reference](evidence/pressure-channel-circulation-linear-reference.json),
-[finer 12³](evidence/pressure-channel-circulation-linear-reference-fine-n12.json),
-[finer 24³](evidence/pressure-channel-circulation-linear-reference-fine-n24.json)
-and [audit](evidence/pressure-channel-circulation-linear-reference-fine-audit.json)
+the failed spatial gates into passes. The original [reference](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-linear-reference.json),
+[finer 12³](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-linear-reference-fine-n12.json),
+[finer 24³](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-linear-reference-fine-n24.json)
+and [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-linear-reference-fine-audit.json)
 retain those failures.
 
 The subsequent continuous transmission-line formulation avoided the spatial
 mesh but its first numerical inverse Laplace transform failed near delayed
-wavefronts, including a delayed-step test. The [failed result](evidence/pressure-channel-circulation-laplace-reference.json)
-and its [audit](evidence/pressure-channel-circulation-laplace-reference-audit.json)
-are preserved. A [separately specified follow-up](pressure-channel-circulation-wavefront-reference-plan.md)
+wavefronts, including a delayed-step test. The [failed result](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-laplace-reference.json)
+and its [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-laplace-reference-audit.json)
+are preserved. A [separately specified follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-wavefront-reference-plan.md)
 analytically subtracts the leading one-way and round-trip flow jumps before
 numerical inversion and adds them back at their arrival times. Its normal/fine
 inversion, modal, storage, known-function and isolated-channel checks passed.
@@ -33,8 +33,8 @@ The method uses Fourier-series inversion with Euler summation; see the primary
 [Abate–Whitt paper](https://www.columbia.edu/~ww2040/FourierSeries1992.pdf).
 A separately assembled four-equation endpoint system and independently
 implemented summation reproduced the saved phase results within `7.39e-12`
-normalized. See the [frozen reference](evidence/pressure-channel-circulation-wavefront-reference.json)
-and its [audit](evidence/pressure-channel-circulation-wavefront-reference-audit.json).
+normalized. See the [frozen reference](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-wavefront-reference.json)
+and its [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-wavefront-reference-audit.json).
 These checks do not establish accuracy exactly at a discontinuity.
 
 All four CPU lattice cases met the fixed reference, mass and collision-budget
@@ -68,13 +68,13 @@ The largest accumulated absolute per-step aggregate collision source was
 The maximum recorded CPU RSS was 29,680 KiB; the full campaign took 36.38 s
 including the release build.
 
-The [independent campaign audit](evidence/pressure-channel-circulation-refinement-audit.json)
+The [independent campaign audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-refinement-audit.json)
 reconstructs both field masses, reservoir and vessel storage, port resistance,
 step ledgers, source budget and all reference and refinement metrics. The
-[campaign record](evidence/pressure-channel-circulation-refinement.json)
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-refinement.json)
 contains hashes, limits and outcomes. Network and coupling tests and strict
 Clippy passed on Rust 1.88 and 1.99; workspace and formatting checks passed on
-Rust 1.99. The [build record](evidence/pressure-channel-circulation-refinement-build.json)
+Rust 1.99. The [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-refinement-build.json)
 contains the commands and source hashes. Full fields, reports and source snapshots
 are local in `data/direct-flow-validation/pressure-channel-circulation-refinement-v1`.
 

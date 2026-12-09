@@ -1,6 +1,6 @@
 # Pressure-ended periodic plug-flow control
 
-The [predeclared control](pressure-periodic-plug-control-plan.md) removes the
+The [predeclared control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-periodic-plug-control-plan.md) removes the
 solid walls and oblique geometry while retaining pressure-ended flow. Its
 transverse axes are periodic. The comparison is against the linearized
 constant-density solution: a fixed linear pressure gradient and spatially
@@ -26,8 +26,8 @@ The audit independently reconstructed periodic topology, pressure nodes,
 initial populations, the fractional f64 first step, a selected mass ledger,
 and final fields. It checked the linearized differential equations and cap
 values. Its largest first-step discrepancy was `1.65e-9` population units.
-The [run manifest](evidence/pressure-periodic-plug-run.json) and
-[audit](evidence/pressure-periodic-plug-audit.json) retain all measurements,
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-periodic-plug-run.json) and
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-periodic-plug-audit.json) retain all measurements,
 source hashes and outcomes. Full raw arrays, executable and snapshots remain
 in `data/direct-flow-validation/pressure-periodic-plug-v1`. The six runs took
 2.11 s, with at most 56,104 KiB process RSS and at least 7.77 GB GPU memory

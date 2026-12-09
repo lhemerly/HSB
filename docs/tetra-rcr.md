@@ -24,7 +24,7 @@ absolute residual tolerances are caller-configurable and can cause rejection
 if poorly scaled. Initial fluid bubbles are zero, as in the underlying model's
 initialization API.
 
-The [fixed plan](tetra-rcr-plan.md) is exercised by two ports with different
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-rcr-plan.md) is exercised by two ports with different
 RCR parameters and reverse flow, zero-flow equilibrium, a prescribed inlet,
 direct replay of the final traction solve, conservation and storage identities,
 multi-step advancement, invalid mappings and cancellation. Dense and sparse

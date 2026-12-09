@@ -4,7 +4,7 @@
 
 ## Run the synthetic example
 
-Build `hemo-sim`, prepare an electrical run as in [the electrical instructions](electrical-cli.md), and run the four-chamber example with a trusted svZeroDSolver executable as in [the 0D instructions](svzerod-cli.md). Choose a new output directory:
+Build `hemo-sim`, prepare an electrical run as in [the electrical instructions](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/electrical-cli.md), and run the four-chamber example with a trusted svZeroDSolver executable as in [the 0D instructions](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svzerod-cli.md). Choose a new output directory:
 
 ```sh
 ./target/release/hemo-sim electrical-dynamics \
@@ -30,4 +30,4 @@ This option requires `--circulation-run` and cannot be combined with `surface_tr
 
 ## Evidence and remaining work
 
-The [synthetic workflow study](circulation-electrical-mechanics-plan.md) independently checked the source CSV, pressure interpolation, surface forces, dynamic balance and work at each saved step. It used an actual svZeroDSolver output with synthetic, unverified-unit inputs; it does not validate physiology or independent solver accuracy. Full heart geometry, calibrated units, surface-normal follower pressure, two-way blood/solid coupling, a patient-data workflow, uncertainty and application-specific clinical validation remain open.
+The [synthetic workflow study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/circulation-electrical-mechanics-plan.md) independently checked the source CSV, pressure interpolation, surface forces, dynamic balance and work at each saved step. It used an actual svZeroDSolver output with synthetic, unverified-unit inputs; it does not validate physiology or independent solver accuracy. Full heart geometry, calibrated units, surface-normal follower pressure, two-way blood/solid coupling, a patient-data workflow, uncertainty and application-specific clinical validation remain open.

@@ -1,6 +1,6 @@
 # Velocity-derived pressure on the frozen mixed-flow cases
 
-The [mixed-flow challenge](mixed-velocity-pressure-diagnostic-plan.md) applies
+The [mixed-flow challenge](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/mixed-velocity-pressure-diagnostic-plan.md) applies
 the same projected periodic pressure reconstruction to all 20 archived runs
 and compares it with the separately calculated incompressible spectral
 reference. The reference is resampled to each grid but is not additionally
@@ -31,14 +31,14 @@ step count also changes relaxation and Mach number. The smaller derived-pressure
 changes do not turn the original corrected-start gate into a pass. That gate
 and the original Beltrami pressure-refinement gate remain failed.
 
-The [diagnostic evidence](evidence/mixed-velocity-pressure.json) records all
-CPU/Vulkan cases, errors and sensitivities. An [independent audit](evidence/mixed-velocity-pressure-audit.json)
+The [diagnostic evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-velocity-pressure.json) records all
+CPU/Vulkan cases, errors and sensitivities. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-velocity-pressure-audit.json)
 recomputes the metrics and pressure equation, verifies frozen hashes and
 selected reference interpolation samples, and checks the four 12³ inputs
 against a direct discrete Fourier transform. Analytical Taylor–Green and input
 validation tests also pass. The first audit invocation stopped on a Python
 syntax error before producing a report; it was corrected and rerun without
-changing the plan or thresholds. The [check record](evidence/mixed-velocity-pressure-checks.json)
+changing the plan or thresholds. The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-velocity-pressure-checks.json)
 contains commands, selected source hashes and local resource use; source hashes
 do not cover the complete dependency closure.
 

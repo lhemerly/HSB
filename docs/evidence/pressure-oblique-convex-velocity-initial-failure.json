@@ -1,5 +1,0 @@
-{
-  "stage": "run wrapper",
-  "error": "The wrapper launched the earlier oracle script instead of the new convex candidate; it accepted baseline then rejected the convex mode before creating candidate output.",
-  "resolution": "Corrected only the executable path and reran the entire unchanged plan into a new directory; both attempts are retained."
-}

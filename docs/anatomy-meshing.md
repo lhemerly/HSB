@@ -80,7 +80,7 @@ lookup proposes a parent; these checks must independently verify it. No coordina
 snapping or approximate replacement of original vertices occurs. Positive volume
 agreement remains within `1e-8` relative error. A native zero exit code alone
 cannot pass. Interface ranges bind to all verified descendant boundary triangles
-for [pressure selection](label-interface-pressure.md). The receipt records source
+for [pressure selection](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/label-interface-pressure.md). The receipt records source
 and volume facet counts, refined parents, added boundary points and observed errors.
 
 The new private directory retains `anatomy.json`, `source-surface.vtp`,
@@ -98,7 +98,7 @@ hashes, failed/empty native output and a successful native process that changes
 anatomy coordinates. The original conversion checks remain in the thin developer
 example, which calls the same shared Rust interchange implementation.
 
-The [historical public-human receipt](evidence/anatomy-meshing.json) records the
+The [historical public-human receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/anatomy-meshing.json) records the
 SC-N-03 expert-contour control in physical-coordinate mode. Native meshing completes in 4.47 seconds. Its admitted
 33,349 vertices, 117,008 tetrahedra and all 56,100 boundary facets produce a VTU
 byte-identical to the earlier manual workflow; subsequent explicit pressure-case
@@ -108,7 +108,7 @@ and is retained; that historical run used the former 100,000/500,000 anatomy
 profile. Current source removes those count caps. The case's earlier native/API solver checks remain separate evidence;
 the solver is not rerun merely because an identical mesh was regenerated.
 
-The [v22 package control](evidence/linux-preview-anatomy-meshing-control.json)
+The [v22 package control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/linux-preview-anatomy-meshing-control.json)
 also executes the command through a relocated Linux archive and reproduces the
 same mesh and prepared case. The source/file receipt checks 3,188 files against
 the published source tree before and after building. Native TetGen remains an
@@ -118,11 +118,11 @@ The [owned meshing API](exam-meshing-api.md) now runs this command as a bounded
 background job and connects its result to workbench model preparation. Automatic
 segmentation and independently justified physiological setup remain open. The
 v22 archive predates that API/workbench integration; the verified v23 archive
-includes it, with [separate package evidence](evidence/linux-preview-owned-meshing-protocol.json).
+includes it, with [separate package evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/linux-preview-owned-meshing-protocol.json).
 
 ## Automatic CT reconstruction control in current source
 
-The [current aggregate receipt](evidence/reconstruction-boundary-subdivision.json)
+The [current aggregate receipt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/reconstruction-boundary-subdivision.json)
 records the original CTACardio left-ventricle mesh: 86,215 vertices, 352,713
 positive tetrahedra and 114,320 boundary triangles. All 57,158 source coordinates
 remain exact; four added boundary points subdivide eight source facets. Relative
@@ -132,7 +132,7 @@ passes all seven artifact hashes after restart and foreign-owner denial. These
 are CPU router/library controls; a network listener and GPU were not observed.
 
 The direct physical-coordinate myocardium trial remains failed with a native
-overlapping-segments diagnostic. The [current image-grid control](evidence/image-grid-anatomy-meshing.json)
+overlapping-segments diagnostic. The [current image-grid control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/image-grid-anatomy-meshing.json)
 avoids that failure without repairing the physical surface: all 129,568 source
 vertices and 259,132 facets remain exact in the admitted 189,190-vertex,
 760,708-tetrahedron mesh. A separate corrected-reconstruction API control admits

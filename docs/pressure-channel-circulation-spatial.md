@@ -1,6 +1,6 @@
 # Matched-length channel refinement with a 512-cell vessel
 
-The [predeclared study](pressure-channel-circulation-spatial-holdout-plan.md)
+The [predeclared study](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-spatial-holdout-plan.md)
 compares the previously archived 24×24×24 channel at 492 steps with a new
 47×48×48 channel at 1968 steps. Both use the same 3.45 mm pressure-plane
 separation, 3.6 mm wall-normal height and periodic span, circuit, 512-cell 1D
@@ -57,13 +57,13 @@ processing and validation. Its largest allocated GPU buffer total was
 8,573,157,376 bytes. Peak process RSS across runs was 86,500 KiB. The monitor
 actively enforced the declared headroom, memory and time limits.
 
-The [independent audit](evidence/pressure-channel-circulation-spatial-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-spatial-audit.json)
 reconstructed the initial pressure/velocity profile, field masses, circuit and
 vessel ledgers, schedules, reference errors, backend parity and refinement
 gates. Initial pressure error was at most `7.76e-9 Pa` and initial speed was
 zero; maximum final-field mass reconstruction discrepancy was `1.31e-17 kg`.
-The [campaign record](evidence/pressure-channel-circulation-spatial.json) and
-[build record](evidence/pressure-channel-circulation-spatial-build.json)
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-spatial.json) and
+[build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-spatial-build.json)
 contain input/source hashes and resource data. Scoped network and coupling
 tests, hardware GPU regressions and strict Clippy passed on Rust 1.88 and 1.99.
 

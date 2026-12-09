@@ -1,5 +1,0 @@
-{
-  "stage": "independent audit",
-  "failure": "ValueError: shape mismatch comparing one saved plane with four full-3D planes",
-  "resolution": "The final audit tiles the recorded planar coordinates over four planes and rechecks all inputs and first/terminal states. No forward case or gate was changed."
-}

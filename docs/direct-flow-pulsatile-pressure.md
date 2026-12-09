@@ -7,7 +7,7 @@ pressure is linear. The GPU advances its time index in a separate pass after
 the boundary update, so all boundary nodes use the same pressure sample.
 This tests a prescribed boundary, not a coupled circulation interface.
 
-The [fixed plan](direct-flow-pulsatile-pressure-plan.md) compared four phases
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/direct-flow-pulsatile-pressure-plan.md) compared four phases
 over 0.2 s with a zero-start analytical solution of the unsteady planar Stokes
 equation. Flow through both measured link planes had the expected forward and
 reverse signs at the declared phases. Maximum errors over the four phases,
@@ -27,12 +27,12 @@ ledger residual was 3.98e-9 of initial interior mass. Across the 20 paired
 snapshots, the largest CPU/GPU velocity and pressure differences were 0.000624%
 and 0.00129% of their respective four-phase reference norms.
 
-An [independent audit](evidence/direct-flow-pulsatile-pressure-audit.json)
+An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pulsatile-pressure-audit.json)
 reconstructed the fields, pressure schedules, link ledgers, comparisons and
 gates from saved arrays. It also compared the analytical reference to a
 separate finite-difference Crank–Nicolson solution: the largest normalized
-reference discrepancy was 0.00149%. The [campaign](evidence/direct-flow-pulsatile-pressure.json)
-and [build checks](evidence/direct-flow-pulsatile-pressure-build.json) bind the
+reference discrepancy was 0.00149%. The [campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pulsatile-pressure.json)
+and [build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/direct-flow-pulsatile-pressure-build.json) bind the
 source, binary and outputs. CPU and GPU-feature tests and focused Clippy passed
 on Rust 1.88 and 1.99, and both hardware and CPU preflight arrays replayed
 exactly. Default hardware-only tests were ignored; the campaign and Vulkan

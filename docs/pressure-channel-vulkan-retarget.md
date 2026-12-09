@@ -15,13 +15,13 @@ operations. Their setup, submission, readback and available device timestamps
 are included in the aggregate timing. The original conservative work limit is
 unchanged. CPU uses its independently implemented retarget path.
 
-The [predeclared comparison](pressure-channel-vulkan-retarget-plan.md) ran the
+The [predeclared comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-vulkan-retarget-plan.md) ran the
 archived old executable and the new executable on the matched-length 512-cell
 vessel cases. Every old and new Vulkan run reproduced the frozen step records,
 final vessel cells and initial/final fields. Two new CPU regression runs also
-reproduced the archived CPU results. The independent [bit-level audit](evidence/pressure-channel-vulkan-retarget-bit-audit.json)
+reproduced the archived CPU results. The independent [bit-level audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-vulkan-retarget-bit-audit.json)
 checked every saved f64 trajectory value, including signed zero; a separate
-[scientific audit](evidence/pressure-channel-vulkan-retarget-audit.json)
+[scientific audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-vulkan-retarget-audit.json)
 reconstructed mass/source ledgers, pressure laws, ports, field masses and
 reference metrics.
 
@@ -46,11 +46,11 @@ targets, CPU/multi-step/different-device provenance, cancellation, simulated
 loss and busy-device errors, tight Mach acceptance, split restart and rollback.
 A separate test cancels after GPU submission and confirms the device remains
 usable. Scoped solver, network and coupling tests, hardware regressions, strict
-Clippy and formatting passed on Rust 1.88 and 1.99; the [build record](evidence/pressure-channel-vulkan-retarget-build.json)
-and [supplemental acceptance record](evidence/pressure-channel-vulkan-retarget-acceptance.json)
+Clippy and formatting passed on Rust 1.88 and 1.99; the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-vulkan-retarget-build.json)
+and [supplemental acceptance record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-vulkan-retarget-acceptance.json)
 contain commands and source hashes.
 
-The [campaign record](evidence/pressure-channel-vulkan-retarget.json) retains
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-vulkan-retarget.json) retains
 all individual measurements and hashes. The earlier failed vessel and Beltrami
 gates remain unchanged; this execution optimization does not establish general
 anatomy, FSI or clinical accuracy. Full old/new binaries, trajectories, fields,

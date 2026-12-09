@@ -32,7 +32,7 @@ metrics. These volume figures describe the saved cases and do not replace the
 failed nodal gates. The finest volume L2 divergence was `0.112 s⁻¹`; weak
 nodal divergence was much smaller and is not a claim of pointwise conservation.
 
-The [fixed plan](tetra-oseen-plan.md), [campaign audit](../../validation/tetra-oseen-v2/audit.json),
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-oseen-plan.md), [campaign audit](../../validation/tetra-oseen-v2/audit.json),
 [manifest](../../validation/tetra-oseen-v2/run.json) and
 [verification](../../validation/tetra-oseen-verification-v2/verification.json)
 retain the original gates and failed verdict. The [volume diagnostic](../../validation/tetra-oseen-volume-v1/result.json)

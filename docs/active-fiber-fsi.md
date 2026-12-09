@@ -24,15 +24,15 @@ activates the wall, then releases its prescribed tension. It checks zero
 activation against the passive FSI path, nonzero wall motion, active work,
 energy acceptance, endpoint model binding, continuation, invalid inputs,
 work-budget rejection and cancellation. The first active work was
-`6.10e-8 J`; the second was `1.83e-7 J`. An [independent audit](evidence/active-fsi-solid-audit.json)
+`6.10e-8 J`; the second was `1.83e-7 J`. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-solid-audit.json)
 reassembled the finite-strain and active solid forces, lumped mass, Newmark
-kinematics and active work from the [saved trace](evidence/active-fsi-solid-trace.json).
+kinematics and active work from the [saved trace](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-solid-trace.json).
 The largest free solid-balance residual was `5.54e-14 N`. The
-[guard tests](evidence/active-fsi-solid-audit-guards.txt) rejected altered
+[guard tests](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/active-fsi-solid-audit-guards.txt) rejected altered
 force, displacement, tension, mass and work.
 
 The independent audit is limited to solid balance and work. It does not
 independently validate fluid or interface equations, spatial or temporal
 refinement, a full cardiac cycle, physiological activation, anatomical
 geometry or clinical accuracy. The earlier
-[32-step cycle](hyperelastic-active-cycle-plan.md) remains a passive-wall run.
+[32-step cycle](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/hyperelastic-active-cycle-plan.md) remains a passive-wall run.

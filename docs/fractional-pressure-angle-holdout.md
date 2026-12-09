@@ -1,6 +1,6 @@
 # Fractional pressure: synthetic angle and phase holdout
 
-The [fixed holdout](fractional-pressure-angle-holdout-plan.md) tested the
+The [fixed holdout](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-pressure-angle-holdout-plan.md) tested the
 unchanged bounded fractional pressure method on a previously unrun channel at
 atan(2/3), with the lattice shifted by (+0.17h, -0.23h). It used the same
 fluid properties, pressure schedule, grid sizes, joint space/time refinement,
@@ -29,7 +29,7 @@ oblique or anatomical accuracy.
 
 The N=8 uniform control was rejected at the existing acceptance step on both
 backends, so that control's full-run physics and parity checks are unavailable.
-A separate [diagnostic replay](evidence/fractional-angle-failed-control-probe.json)
+A separate [diagnostic replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-failed-control-probe.json)
 used identical saved pre-trial inputs, solver code and acceptance limits. It
 recorded maximum Mach **0.15608**, exceeding the fixed 0.15 limit; the mass
 residual was within its limit. The rejected state was not committed, and the
@@ -38,9 +38,9 @@ not replaced by the diagnostic replay.
 
 The independent audit reconstructed shifted geometry, candidate links,
 fractions, topology, seed, first f64 step, second-step mass ledger, final
-fields and analytical metrics. The [run manifest](evidence/fractional-pressure-angle-holdout-run.json),
-[audit](evidence/fractional-pressure-angle-holdout-audit.json), and
-[reports](evidence/fractional-pressure-angle-holdout-reports.json) preserve
+fields and analytical metrics. The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-angle-holdout-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-angle-holdout-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-pressure-angle-holdout-reports.json) preserve
 completed cases and failures. Twelve processes took 29.19 s; the audit took
 2.86 s and about 672 MiB peak RSS. Raw arrays, sources, executables and logs
 remain local. Anatomy, independent physical references, pure time/grid

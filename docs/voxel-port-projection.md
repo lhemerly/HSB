@@ -37,9 +37,9 @@ The first independent audit failed because it compared signed outward vectors
 to vectors derived from arbitrary face vertex winding. The corrected audit
 requires agreement up to **one sign per face**, not independent component signs,
 and was rerun as a separate v2 study. That first failure and its provenance
-limits are [preserved](evidence/voxel-port-projection-early-audit-failure.json).
-The [run manifest](evidence/voxel-port-projection-run.json), [per-port report](evidence/voxel-port-projection-report.json),
-and [independent audit](evidence/voxel-port-projection-audit.json) retain the
+limits are [preserved](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-port-projection-early-audit-failure.json).
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-port-projection-run.json), [per-port report](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-port-projection-report.json),
+and [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-port-projection-audit.json) retain the
 results and hashes. Future work needs an analytically verified oblique boundary
 formulation, grid refinement with adequately resolved smaller ports, and a
 separate physical reference; this diagnostic alone supplies none of those.

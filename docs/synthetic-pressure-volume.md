@@ -27,7 +27,7 @@ indices have that meaning only in the example's circuit topology. The cycle
 interval comes from the bundle's manifest and report. The pressure datum is the
 model's datum and cannot be assumed to be an absolute physical pressure.
 
-The [predeclared audit](synthetic-pressure-volume-plan.md) used the existing
+The [predeclared audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/synthetic-pressure-volume-plan.md) used the existing
 nine-scenario synthetic pulmonary/RV grid, with three shunt states and two
 chambers each. All **54** combinations passed the implementation reconstruction,
 standard/refined integration, 100/200-sample comparison, reference-step
@@ -45,7 +45,7 @@ independent integration. No new patient data, validation cohort, or 3D work was
 used. The available checks therefore do not establish long-term equilibration,
 between-sample accuracy, patient validity, or a clinical benefit.
 
-The [machine-readable audit](evidence/synthetic-pressure-volume-audit.json)
+The [machine-readable audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/synthetic-pressure-volume-audit.json)
 contains every row, thresholds as normalized fractions, commands and hashes.
 It verifies the prior bundle/source/reference hashes and saved prior audit;
 that check is integrity evidence, not external authentication. The full local

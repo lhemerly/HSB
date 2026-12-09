@@ -1,7 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-convex-velocity.tar.gz",
-  "sha256": "845559e12c762b4b4dbec0e4239c4b4e4a67165fb3907114bbb773f1492e77e1",
-  "members_verified": 93,
-  "verification": "Every regular-file path, size and SHA-256 checked against source.",
-  "scope": "Both attempt directories, complete outputs, logs, selected scripts, final and initial audits; original topology inputs remain in earlier preserved source fixtures."
-}

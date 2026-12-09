@@ -1,6 +1,6 @@
 # Halfway pressure links on the oblique channel
 
-The [fixed experiment](pressure-oblique-halfway-link-plan.md) evaluated a
+The [fixed experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-oblique-halfway-link-plan.md) evaluated a
 halfway pressure anti-bounce-back rule for all cap-first links. The equation
 was motivated by the [zvCFD description at commit `442e01d`](https://github.com/Andrew-Keenlyside/zvCFD/blob/442e01d2e065a37c477b354ddb973c97afaa6347/docs/spec/boundary_conditions.md#pressure-outlets-on-caps-patch-links).
 This is not a reproduction of that solver: the present experiment uses BGK,
@@ -30,7 +30,7 @@ enforce the actual cap intersections: the true link fractions range from
 corrections alter the discrete trajectory. The observed coarse error does not
 identify a unique cause or establish general boundary accuracy.
 
-The [independent audit](evidence/pressure-oblique-halfway-link-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-halfway-link-audit.json)
 reconstructed the first and terminal updates on all four periodic planes,
 the first and last port ledgers, the link inventory and the reference errors.
 Its largest population difference was `2.26e-17` and largest ledger difference
@@ -41,9 +41,9 @@ every-step positivity and Mach checks come from the forward runs. A repeated
 audit reproduced the scientific checks and metrics.
 
 The four processes took 3.29 s in total and at most 107,516 KiB child RSS;
-the repeated audit took 2.58 s and 114,980 KiB. The [run record](evidence/pressure-oblique-halfway-link-run.json),
-[audit resource record](evidence/pressure-oblique-halfway-link-audit-resource.json),
-[archive record](evidence/pressure-oblique-halfway-link-archive.json) and
+the repeated audit took 2.58 s and 114,980 KiB. The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-halfway-link-run.json),
+[audit resource record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-halfway-link-audit-resource.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-oblique-halfway-link-archive.json) and
 [verified supplement](../data/direct-flow-validation/pressure-oblique-halfway-link.tar.gz)
 retain the states, ledgers, reports, selected source snapshots and logs. The
 archive also verifies the prior control archive and selected members; earlier

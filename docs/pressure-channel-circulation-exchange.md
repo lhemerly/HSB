@@ -1,13 +1,13 @@
 # Three-domain exchange-step sensitivity with a 512-cell vessel
 
-The [predeclared plan](pressure-channel-circulation-exchange-sensitivity-plan.md)
+The [predeclared plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-exchange-sensitivity-plan.md)
 compares a 24³ synthetic pressure channel, 0D circuit and 512-cell 1D vessel at
 492, 984 and 1968 channel/exchange steps over 0.12 s. Both the CPU and explicit
 hardware Vulkan cases pass their declared per-step conservation, stability,
 linear-reference, backend parity and exchange-sensitivity checks. An
-[independent audit](evidence/pressure-channel-circulation-exchange-audit.json)
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-exchange-audit.json)
 reconstructed the mass and source ledgers, pressure laws, final fields, vessel
-storage and all declared comparisons. The [campaign record](evidence/pressure-channel-circulation-exchange.json)
+storage and all declared comparisons. The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-exchange.json)
 contains the source and input hashes, full resource measurements, gates and
 reference errors.
 

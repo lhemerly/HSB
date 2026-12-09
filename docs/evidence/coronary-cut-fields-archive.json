@@ -1,9 +1,0 @@
-{
-  "schema": "coronary-cut-fields-archive-v1",
-  "archive": "data/coronary-healthy-validation/cycle-cut-fields.tar.gz",
-  "sha256": "9dfcdc754ab444b5d9b20fafa3562a5f817984d717595beb8aaf3f0bfc73b3b1",
-  "verified_members": 15,
-  "manifest_sha256": "03848ee8bc1423d241cbeda9bfad877ed0652f9314763ed651bc8c4bf89771b2",
-  "result_sha256": "a33496c31b5cf237757e5c2640d5ceeaae902178ead860f025ee0dfbe2fffe85",
-  "audit_sha256": "58cfab4164442fce9dc2d5f01c61aff6ddb45dadd54f485b70feefa7d13edf73"
-}

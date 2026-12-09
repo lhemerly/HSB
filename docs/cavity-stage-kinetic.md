@@ -7,8 +7,8 @@ tube law and density at the accepted Heun stages. Outward flow is positive;
 inflow carries a negative sign. Kinetic transport is reported separately and
 is not automatically assigned to 0D storage or resistor dissipation.
 
-For the [predeclared synthetic case](cavity-stage-kinetic-plan.md), the
-[audited](evidence/cavity-stage-kinetic-audit.json) 0.08 s totals are:
+For the [predeclared synthetic case](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/cavity-stage-kinetic-plan.md), the
+[audited](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-kinetic-audit.json) 0.08 s totals are:
 
 | Vessel-side quantity | Integrated work (J) |
 | --- | ---: |
@@ -28,8 +28,8 @@ different tube areas and stiffnesses, both cavity-flow directions and reversed
 segment orientation. It also checks that using the wrong tube area would give a
 different answer. Equilibrium, rollback, cancellation, work limits, ordinary
 trial parity and audit corruption checks pass. Six prior cavity trajectories,
-including the earlier stage-work trajectory, were [replayed bit-for-bit](evidence/cavity-stage-kinetic-replays.json).
-The [check record](evidence/cavity-stage-kinetic-checks.json) contains commands,
+including the earlier stage-work trajectory, were [replayed bit-for-bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-kinetic-replays.json).
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/cavity-stage-kinetic-checks.json) contains commands,
 selected source hashes and two-toolchain regressions; the hash list is not a
 complete transitive dependency snapshot. Full synthetic trajectories and logs
 remain in the local ignored `data/cavity-stage-kinetic-v1` directory.

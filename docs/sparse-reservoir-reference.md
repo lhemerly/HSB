@@ -1,6 +1,6 @@
 # Compact channel–reservoir reference check
 
-The fixed [plan](sparse-reservoir-reference-plan.md) evaluated the opt-in
+The fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/sparse-reservoir-reference-plan.md) evaluated the opt-in
 rest-mass-corrected compact CPU coupling on the previously studied aligned
 channel and two-reservoir family. Initial populations were regenerated from
 the current analytic initializer; unavailable historical arrays were not used.

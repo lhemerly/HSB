@@ -22,7 +22,7 @@ components, input errors and cancellation. A separate audit solved the four
 face-normal equations as a dense linear system on each of 72 tetrahedra in a
 synthetic projected fixture. Its maximum differences were `8.33e-17 m/s` in
 velocity, `1.06e-22 m³/s` in face flow and `1.46e-14 s⁻¹` in divergence.
-The [plan](rt-face-velocity-plan.md), [audit](../../validation/rt-face-velocity-v2/audit.json),
+The [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/rt-face-velocity-plan.md), [audit](../../validation/rt-face-velocity-v2/audit.json),
 [run manifest](../../validation/rt-face-velocity-v2/run.json) and
 [verification](../../validation/rt-face-velocity-verification-v2/verification.json)
 record the checks, selected source hashes and bounded processes. A retained v1

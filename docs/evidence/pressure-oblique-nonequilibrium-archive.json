@@ -1,6 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-nonequilibrium.tar.zst",
-  "sha256": "aef09d1cfd4e9ff0252330e720a45c432b7afedfb19d494502e226c1157f2547",
-  "members_verified": 100,
-  "verification": "Every regular file in the archive matched the source path, size and SHA-256."
-}

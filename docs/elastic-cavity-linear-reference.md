@@ -29,14 +29,14 @@ production grid estimates vary. That observation is consistent with a
 wavefront-resolution effect but does not establish the cause of every
 nonmonotonic difference.
 
-The first [reference attempt](evidence/elastic-cavity-linear-reference-failed.json)
+The first [reference attempt](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-linear-reference-failed.json)
 failed with nonfinite states because the explicit endpoint discretization added
 a timescale not covered by the wave-CFL timestep; its report serialization also
-failed. A [characteristic-boundary follow-up](evidence/elastic-cavity-characteristic-reference.json)
+failed. A [characteristic-boundary follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-characteristic-reference.json)
 stayed finite but failed its unchanged midpoint-flow timestep gate and did not
 produce a production comparison. Both failures are preserved.
 
-A separately planned [smaller-timestep follow-up](elastic-cavity-reference-timestep-followup-plan.md)
+A separately planned [smaller-timestep follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/elastic-cavity-reference-timestep-followup-plan.md)
 passes all reference gates. Its 1024-to-2048-cell pressure and flow differences
 are `4.16e-7` and `0.001280` on the declared scales; halving the 2048-cell
 timestep changes midpoint flow by `1.38e-6`, below the fixed `1e-5` gate.
@@ -44,12 +44,12 @@ The earlier 512-to-1024 reference flow change is larger than the adjacent
 changes, so even the reference's spatial trend is nonmonotonic. Its sampled
 linear storage drift is below `2.3e-21 m³` on the four grids.
 
-The [independent audit](evidence/elastic-cavity-reference-timestep-followup-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-reference-timestep-followup-audit.json)
 recomputes the derivative with scalar equations, checks source and archived
 trajectory hashes, and independently reconstructs the reported phase errors
 and grid/timestep differences. It does not independently re-integrate the ODE.
-The [run evidence](evidence/elastic-cavity-reference-timestep-followup.json)
-and [checks](evidence/elastic-cavity-reference-timestep-followup-checks.json)
+The [run evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-reference-timestep-followup.json)
+and [checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elastic-cavity-reference-timestep-followup-checks.json)
 include resource use, exact commands and selected hashes. The resource measurement
 is one local run, not a performance distribution. The original 3D Beltrami
 and rigid pressure-channel spatial failures remain unchanged; anatomical and

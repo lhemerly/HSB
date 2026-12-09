@@ -25,7 +25,7 @@ did a workspace check.
 
 ## Public development geometry
 
-The [fixed plan](tetra-voxel-map-plan.md) also maps the already acquired
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/tetra-voxel-map-plan.md) also maps the already acquired
 `0066_H_CORO_H` development mesh and its saved step-10020 fields. The conversion
 uses **0.01 metres per source coordinate unit as an unverified assumption**;
 pressure and velocity values remain in their source units. The same assumption
@@ -46,13 +46,13 @@ agreement does not establish branch connectivity. All six outer lattice faces
 have zero fluid centers. The source openings are closed by the binary mask: the
 current solver has no mapped anatomical inlet or outlet condition.
 
-The [independent audit](evidence/tetra-voxel-reference-audit-v3.json) searches
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-reference-audit-v3.json) searches
 all source tetrahedra for six fluid and six solid centers per grid, checks their
 owners, barycentrics and source-unit field interpolation, and enumerates both
 connectivity definitions. Across sampled fluid centers, maximum barycentric
 disagreement was `4.45e-16` and maximum field-component difference was
 `1.46e-11` in source units. This is a 36-center audit, not verification of all
-solid centers or anatomical branches. The [study record](evidence/tetra-voxel-reference-study-v2.json)
+solid centers or anatomical branches. The [study record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-reference-study-v2.json)
 contains all grid counts, bounds, binary hashes and resource measurements; the
 single native process took 4.51 s including mesh import and peaked at about
 806 MiB RSS. It ran on CPU, with no new GPU performance claim.
@@ -63,7 +63,7 @@ fields agreed. The corrected audit reads the preserved result connectivity in
 its own order; a subsequent attempt also stopped on an existing output directory.
 A strict Clippy check then required an equivalent bitwise cancellation-poll
 expression; the final source was rebuilt and all 12 mask, owner, barycentric
-and field arrays [replayed bit for bit](evidence/tetra-voxel-reference-replay.json).
+and field arrays [replayed bit for bit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/tetra-voxel-reference-replay.json).
 Raw study and audit artifacts are retained under
 `data/coronary-healthy-validation/tetra-voxel-study-v1`, `-v2`, and the audit
 directories. Source hashes cover selected files, not the full dependency closure.

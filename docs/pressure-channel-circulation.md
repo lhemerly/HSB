@@ -3,7 +3,7 @@
 The opt-in CPU research path in `pressure_reservoir::circulation` connects the
 existing aligned D3Q19 channel to two distinct vascular compartments of the
 existing closed 0D/1D circulation. It checks matching densities, clocks and
-initial pressure planes. The [frozen plan](pressure-channel-circulation-plan.md)
+initial pressure planes. The [frozen plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-plan.md)
 specifies its synthetic scope and acceptance limits.
 
 At each lattice step a channel probe supplies signed outward mass transfers.
@@ -38,13 +38,13 @@ pressure by up to 0.03315 Pa and a channel flow by up to `8.06e-9 m³/s`
 relative to the frozen isolated-reservoir case. This is synthetic feedback,
 not a physiological or patient-specific prediction.
 
-The [independent audit](evidence/pressure-channel-circulation-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-audit.json)
 reconstructs channel and combined-system mass changes, circuit and vessel
 volumes, resistive port equations and source budgets from saved histories and
 fields. The largest absolute sum of per-step aggregate collision changes was
 `8.43e-10` of initial channel mass; cancellation among cells within a step is
 still possible. All four runs took about 0.24–0.25 s each on CPU; the maximum
-recorded process RSS was about 23 MiB. The [campaign record](evidence/pressure-channel-circulation.json)
+recorded process RSS was about 23 MiB. The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation.json)
 contains the source, input and executable hashes, fixed gates and measurements.
 The full histories, field files, logs and source snapshots are local in
 `data/direct-flow-validation/pressure-channel-circulation-v5`.
@@ -57,11 +57,11 @@ During development, a stricter `1e-8 Pa` orientation assertion failed for one
 endpoint with a `5.06e-8 Pa` difference. The subsequent regression uses the
 existing 1D pressure-solver tolerance of `1e-6 Pa`; the stricter failure and
 other development corrections are recorded in the
-[development record](evidence/pressure-channel-circulation-development.json).
+[development record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-development.json).
 The fixed scientific campaign gates were not changed. Network and coupling tests,
 hardware Vulkan regression tests for the existing reservoir path, and strict
 Clippy passed on Rust 1.88 and 1.99. The workspace and formatting checks passed
-on Rust 1.99; see the [build record](evidence/pressure-channel-circulation-build.json).
+on Rust 1.99; see the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-build.json).
 
 This is a one-step staggered approximation, not a converged implicit interface
 or energy-conserving FSI. The later

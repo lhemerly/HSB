@@ -24,7 +24,7 @@ layer, not the inlet planes. The port groupings are source-label topology, not
 independent anatomical identification, and the result is not a closed exact
 coronary flow domain.
 
-The [independent audit](evidence/coronary-cut-connectivity-audit.json) checked
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-connectivity-audit.json) checked
 all 3,828,230 spanning-forest edges, exhaustively grouped 7,552,935 original
 shared faces, verified every active-to-excluded interface and all 221,382
 external faces, and reconstructed port membership and lost-face counts. The
@@ -38,8 +38,8 @@ on each of Rust 1.95 and 1.88, and clippy passed with warnings denied on both.
 The example also passed clippy on both toolchains. These are local CPU checks,
 not a GPU or full-system benchmark.
 
-The [run record](evidence/coronary-cut-connectivity-run.json),
-[archive record](evidence/coronary-cut-connectivity-archive.json) and
+The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-connectivity-run.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-connectivity-archive.json) and
 [verified archive](../data/coronary-cut-connectivity-v1.tar.gz) preserve the
 component map, interface faces, witnesses, exact executable, selected source
 snapshots and logs. An earlier successful run preceded a module-declaration

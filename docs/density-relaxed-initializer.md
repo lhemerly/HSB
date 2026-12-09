@@ -4,7 +4,7 @@ This research initializer holds the initial lattice velocity while relaxing
 local density and kinetic populations through repeated periodic stream/collision
 steps. A uniform mean-density correction counters the rounded-weight mass
 drift during initialization. The exact procedure and limits are fixed in the
-[initial plan](density-relaxed-lattice-initializer-plan.md). It is a periodic
+[initial plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/density-relaxed-lattice-initializer-plan.md). It is a periodic
 prototype, not an initializer adopted into the general solver.
 
 On the already-observed Beltrami grids, the candidate met the original
@@ -15,11 +15,11 @@ of the earlier centered equilibrium replay. The candidate's pressure
 differences for the two N=16 timestep comparisons were 6.319% and 2.386% of
 the analytical pressure norm; pressure sensitivity was reported rather than
 gated in the original plan. These observed cases do not erase or reclassify the
-frozen original failure. The [results](evidence/density-relaxed-initializer.json)
-and [audit](evidence/density-relaxed-initializer-audit.json) retain the checks,
+frozen original failure. The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-initializer.json)
+and [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-initializer-audit.json) retain the checks,
 moments, archived source binding and field reconstruction.
 
-The separately fixed [holdout plan](density-relaxed-holdout-plan.md) then used
+The separately fixed [holdout plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/density-relaxed-holdout-plan.md) then used
 a new mixed three-dimensional velocity field and a converged incompressible
 spectral reference. Both the equilibrium control and the relaxed candidate met
 the declared synthetic CPU, Vulkan and f64 checks. CPU relative L2 errors were:
@@ -38,9 +38,9 @@ control also passed, meaning the holdout does not establish that relaxation is
 necessary. The field was new to this candidate but is drawn from a related
 family of periodic synthetic fields; it is not independent anatomy.
 
-The [reference record](evidence/density-relaxed-holdout-reference.json),
-[holdout results](evidence/density-relaxed-holdout.json) and
-[independent audit](evidence/density-relaxed-holdout-audit.json) preserve the
+The [reference record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-holdout-reference.json),
+[holdout results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-holdout.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-holdout-audit.json) preserve the
 outcomes, resource measurements and source/data hashes. The audit reconstructs
 the initial field and one-step projection, checks saved halfway and final
 states, verifies pressure and velocity errors, and independently checks selected
@@ -52,7 +52,7 @@ the corresponding relaxed CPU and Vulkan solver processes took 3.17 s and
 0.263 s, respectively. These are separate process times, not an end-to-end GPU
 speed claim. The candidate's source was extended after the original experiment
 to accept the new fixed duration and grid; the earlier audit verifies its
-archived source snapshot, and a [build and replay record](evidence/density-relaxed-build.json)
+archived source snapshot, and a [build and replay record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/density-relaxed-build.json)
 confirms the original 8³ candidate's halfway, final f64 and f32 arrays remain
 bitwise identical. Focused solver tests and Clippy passed on Rust 1.88 and
 1.99; hardware-only tests were ignored by those suites, while the benchmark

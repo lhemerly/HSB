@@ -17,7 +17,7 @@ last fully completed chunk, with GPU status flags when available. A single GPU
 adapter rejects concurrent use, and hardware Vulkan is required. A failed,
 cancelled or rejected trial leaves its borrowed committed state unchanged.
 
-The [fixed plan](pressure-channel-vulkan-adapter-plan.md) replayed the archived
+The [fixed plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-vulkan-adapter-plan.md) replayed the archived
 nonuniform preflight, three steady cases and 20 pulsatile snapshots against the
 CPU component and earlier GPU examples. All declared parity, pressure,
 velocity, signed-flow, positivity, Mach and mass-ledger checks passed. The
@@ -28,10 +28,10 @@ difference 1.39e-8 Pa, and total exchange difference 8.63e-14 kg. Its one-step
 GPU populations differed from an independently reconstructed f64 update by at
 most 5.50e-9.
 
-The [independent audit](evidence/pressure-channel-gpu-audit.json) recomputed the
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-gpu-audit.json) recomputed the
 saved fields, schedules and exchange ledgers. The
-[campaign](evidence/pressure-channel-gpu-adapter.json) and
-[build record](evidence/pressure-channel-gpu-build.json) bind the inputs,
+[campaign](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-gpu-adapter.json) and
+[build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-gpu-build.json) bind the inputs,
 source, binaries and results. Rust 1.88 and 1.99 CPU and GPU-feature tests and
 focused Clippy passed. Explicit hardware tests on both toolchains exercised
 cancellation after a chunk, resource limits, non-advancing time, rejected

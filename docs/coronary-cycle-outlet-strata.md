@@ -1,6 +1,6 @@
 # Coronary endpoint mismatch by outlet-distance stratum
 
-The [post-failure diagnostic](coronary-cycle-outlet-strata-plan.md) partitions
+The [post-failure diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cycle-outlet-strata-plan.md) partitions
 the already observed `0066_H_CORO_H` development volume using its previously
 frozen nearest-outlet tetrahedral-edge distances. The endpoint velocity
 mismatch is highly uneven across that partition. This is not a new periodic
@@ -21,11 +21,11 @@ The denominator for each relative error is that group's own initial velocity
 norm. Twenty-two of the 25 individual strata have endpoint velocity differences
 below 1%; the other three are the `aorta`, `LAD_b2`, and `RCA_b1` strata at
 48.02%, 7.74%, and 44.66%, respectively. All 25 results and their norms are
-retained in the [result record](evidence/coronary-cycle-outlet-strata-result.json).
+retained in the [result record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-outlet-strata-result.json).
 Those retrospective figures do not certify any stratum, pressure field,
 anatomical subdomain or other phase of the cycle.
 
-The [independent audit](evidence/coronary-cycle-outlet-strata-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-outlet-strata-audit.json)
 reconstructed all owners from 25 previously audited distance arrays and
 integrated the regional nodal moments directly over 3,831,813 tetrahedra. It
 reproduced the full-volume endpoint error of **45.954%** and all regional
@@ -35,7 +35,7 @@ Three synthetic tests cover partition arithmetic and invalid or empty inputs.
 The diagnostic took 0.68 s and 116,748 KiB peak RSS; the final audit took
 3.29 s and 213,468 KiB, under the declared per-process budgets.
 
-The [archive record](evidence/coronary-cycle-outlet-strata-archive.json) and
+The [archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cycle-outlet-strata-archive.json) and
 [verified compact archive](../data/coronary-healthy-validation/cycle-outlet-strata.tar.gz)
 preserve the report, audit, tests, selected source snapshots and an initial
 archive failure. That first archive attempt stopped before archive creation

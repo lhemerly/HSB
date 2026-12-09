@@ -19,12 +19,12 @@ cover nonuniform fields, both collision modes, exact comparison with a fresh
 full CPU trial, invalid targets, cancellation, rejection, split restart and
 rollback. A simulated unacceptable probe is rejected before correction.
 
-The [predeclared paired replay](pressure-channel-cpu-retarget-plan.md) compared
+The [predeclared paired replay](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-cpu-retarget-plan.md) compared
 the archived old executable with the new one on the matched-length, 512-cell
 vessel cases. Every run reproduced the archived step records, final vessel
-cells and initial/final channel fields. An independent [bit-level audit](evidence/pressure-channel-cpu-retarget-bit-audit.json)
+cells and initial/final channel fields. An independent [bit-level audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget-bit-audit.json)
 checked every saved f64 trajectory value, including signed zero, while a
-separate [scientific audit](evidence/pressure-channel-cpu-retarget-audit-v2.json)
+separate [scientific audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget-audit-v2.json)
 reconstructed the mass/source ledgers, pressure laws, ports, final fields and
 reference metrics.
 
@@ -36,19 +36,19 @@ reference metrics.
 The observed reductions were 42.2% and 47.2%, respectively. The fine result is
 one pair, not a timing distribution; these results do not imply a GPU speedup
 or a general performance guarantee. The peak RSS across runs was 69,040 KiB.
-The [campaign record](evidence/pressure-channel-cpu-retarget.json) preserves
+The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget.json) preserves
 individual runs, exact executable hashes, timing and reference results.
 
 The first benchmark attempt stopped after one old-executable run because its
 Python harness omitted an import; no optimized run was made in that attempt.
-The [development record](evidence/pressure-channel-cpu-retarget-development.json)
+The [development record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget-development.json)
 and local partial artifacts preserve that error. The corrected, separately
 recorded campaign and both audits passed.
 
 Scoped solver, network and coupling tests, hardware Vulkan regressions and
 strict Clippy and formatting passed on Rust 1.88 and 1.99; see the
-[build record](evidence/pressure-channel-cpu-retarget-build.json) and
-[Rust 1.88 formatting check](evidence/pressure-channel-cpu-retarget-format-188.json).
+[build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget-build.json) and
+[Rust 1.88 formatting check](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-cpu-retarget-format-188.json).
 This optimization does not alter the earlier failed vessel and Beltrami gates
 or establish general anatomy, FSI or clinical accuracy. Full old/new
 executables, trajectories, fields, logs and source snapshots remain local in

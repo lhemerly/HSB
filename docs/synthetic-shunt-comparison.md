@@ -14,7 +14,7 @@ graph. It changes both forward and reverse resistances for a partial
 restriction. This is not an anatomical patch representation and does not
 establish biological, mechanical or clinical benefit.
 
-For the nominal scenario the last-cycle values from the fixed [plan](synthetic-shunt-comparison-plan.md)
+For the nominal scenario the last-cycle values from the fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/synthetic-shunt-comparison-plan.md)
 are as follows. Flow is signed net flow, in ml/s, and positive shunt flow is
 LV to RV. These values are model outputs, not physiological targets.
 
@@ -33,8 +33,8 @@ integrates the **last two cycles from a saved solver state**; it does not
 independently reproduce the preceding 498-cycle equilibration. The largest
 reference discrepancy used 1.37% of the permitted volume tolerance. Pressure
 and flow were independently reconstructed from the saved states. See the
-[campaign record](evidence/synthetic-shunt-comparison.json) and
-[archive audit](evidence/synthetic-shunt-audit.json).
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/synthetic-shunt-comparison.json) and
+[archive audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/synthetic-shunt-audit.json).
 
 The post-hoc flow-balance audit also exposed sampling sensitivity at rapid valve
 switches. With 4 ms trapezoidal samples, the maximum apparent node-balance
@@ -42,7 +42,7 @@ residual was 0.254 ml over a cycle; an independently integrated reference at
 0.25 ms reduced it to 0.00126 ml. This finer calculation was not a predeclared
 acceptance gate. Its maximum change in the reported systemic, pulmonary and
 shunt mean flows across these cases was approximately 0.00022 ml/s. See the
-[quadrature sensitivity record](evidence/synthetic-shunt-quadrature.json).
+[quadrature sensitivity record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/synthetic-shunt-quadrature.json).
 Accurate instantaneous valve flows or pressure-work estimates require their own
 sampling and integration checks.
 
@@ -56,7 +56,7 @@ On this local machine, the full campaign took 10.77 s; individual solver
 processes took at most 0.49 s and peaked at 24,032 KiB RSS. The separate audit
 process reported 687,728 KiB peak RSS. The raw local directory includes both
 integrator settings, two reference refinements, source snapshots, the exact
-binary, logs and hashes. [Build checks](evidence/synthetic-shunt-build-checks.json)
+binary, logs and hashes. [Build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/synthetic-shunt-build-checks.json)
 cover both supported Rust toolchains. No GPU performance claim applies to this
 0D CPU experiment.
 

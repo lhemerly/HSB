@@ -1,6 +1,6 @@
 # Periodic oblique staircase-wall control
 
-A separately planned [periodic body-force control](oblique-wall-isolation-plan.md)
+A separately planned [periodic body-force control](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-wall-isolation-plan.md)
 tests a straight channel with the same width, fluid properties, angle and
 transient analytical reference as the failed [oblique pressure-port challenge](oblique-pressure-channel.md).
 It removes both pressure ends and drives the periodic channel with a lattice-x
@@ -40,9 +40,9 @@ separate investigation. The maximum closed-domain mass drift was approximately
 All six CPU–Vulkan comparisons passed. The independent audit reconstructs
 periodic topology, hydrostatic initialization, forced f64 first step, final
 fields and mass, and the transient reference and its flow integral. The
-[run manifest](evidence/oblique-wall-isolation-run.json),
-[audit](evidence/oblique-wall-isolation-audit.json) and
-[reports](evidence/oblique-wall-isolation-reports.json) preserve the results
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-wall-isolation-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-wall-isolation-audit.json) and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-wall-isolation-reports.json) preserve the results
 and source hashes. Twelve processes completed in 3.07 s in total; the independent
 audit used 3.26 s and approximately 672 MiB peak RSS on this machine. Raw
 arrays, source snapshots, executable and logs are retained locally. This is a

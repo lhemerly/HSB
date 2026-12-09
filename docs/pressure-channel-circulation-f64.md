@@ -1,6 +1,6 @@
 # F64 channel feedback in the synthetic circulation
 
-The [predeclared experiment](pressure-channel-circulation-f64-feedback-plan.md)
+The [predeclared experiment](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-channel-circulation-f64-feedback-plan.md)
 repeats the 24³ channel, 0D circuit and 512-cell 1D vessel study with an f64
 channel. At each lattice step, its signed link transfers feed the existing
 f64 0D/1D integrator; the resulting circuit pressures set the next channel
@@ -11,8 +11,8 @@ separate CPU research implementation, not a production solver or independent
 physical reference.
 
 All three runs passed their fixed conservation, source, reference, f32/f64
-parity and identical-substep checks. The [campaign record](evidence/pressure-channel-circulation-f64.json)
-contains the source hashes and phase results, and an [independent audit](evidence/pressure-channel-circulation-f64-audit-v2.json)
+parity and identical-substep checks. The [campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-f64.json)
+contains the source hashes and phase results, and an [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-f64-audit-v2.json)
 reconstructed the first channel step, mass ledgers, pressure laws, ports, final
 fields and reference metrics.
 
@@ -41,7 +41,7 @@ of temporal convergence, nonlinear accuracy or a causal mechanism.
 
 The 492/984/1968 runs took 2.74/5.22/10.28 s in single CPU processes, with peak
 RSS 79,348 KiB. Scoped coupling and network tests, hardware GPU regressions
-and strict Clippy passed on Rust 1.88 and 1.99; the [build record](evidence/pressure-channel-circulation-f64-build.json)
+and strict Clippy passed on Rust 1.88 and 1.99; the [build record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-f64-build.json)
 contains the commands and source hashes. The largest accumulated absolute per-step aggregate f64
 collision source was `7.23e-19` of initial channel mass; this does not bound
 per-cell cancellation. Each run used the same bitwise 1D substep durations as
@@ -58,8 +58,8 @@ fields, executable, logs and source snapshots are local in
 The first run passed its scientific checks and audit, but its subsequent strict
 Clippy validation failed on a loop-style warning. After the style correction,
 the independently audited rerun produced identical step histories and first
-and final fields; the [rerun record](evidence/pressure-channel-circulation-f64-rerun.json)
-and [original failed build](evidence/pressure-channel-circulation-f64-build-v1.json)
+and final fields; the [rerun record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-f64-rerun.json)
+and [original failed build](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-channel-circulation-f64-build-v1.json)
 preserve that history.
 
 A later [rounded-input isolation study](pressure-channel-circulation-rounding.md)

@@ -62,14 +62,14 @@ on sampled known geometries, not complete-volume or unseen-patient accuracy.
 
 ## Independent verification
 
-The [check record](evidence/coronary-spatial-heads-checks.json) pins **348 sources**,
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-heads-checks.json) pins **348 sources**,
 with all preceding 345 unchanged, and four successful commands. It records
 169 affine-residual checks, 59 spatial checks and 18 operator checks. The new
 checks cover both feature modes at small and full decoder widths, additive
 base realization, coefficient roundtrips, rank-deficient weighted solves,
 streaming partitions and invalid-input/split rejection.
 
-The [independent audit](evidence/coronary-spatial-heads-audit.json) rebuilds
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-spatial-heads-audit.json) rebuilds
 whole-case QR factors in reverse case/frame order using SciPy, then solves
 with its `gelsd` driver. Maximum factor Gram discrepancy is below `1.22e-15`
 relative to the recorded scale, and maximum independent coefficient difference

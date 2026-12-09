@@ -1,6 +1,6 @@
 # Discrete acoustic response of the initialization difference
 
-The [fixed diagnostic plan](beltrami-discrete-acoustic-plan.md) tests whether a
+The [fixed diagnostic plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/beltrami-discrete-acoustic-plan.md) tests whether a
 linearized D3Q19 lattice at rest predicts the **difference** between the saved
 control and continuity-adjusted Beltrami pressure traces. It uses the actual
 saved difference in f32 initial populations on the already-observed synthetic
@@ -20,11 +20,11 @@ The error is the aggregate complex L2 norm of prediction minus observation,
 divided by the norm of the observed **difference**, not by the analytical
 pressure or the original solver error. All three are below the diagnostic's
 predeclared 30% agreement threshold. A separate real-space stream and collision
-calculation checks one operator step. An [independent audit](evidence/beltrami-discrete-acoustics-audit.json)
+calculation checks one operator step. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/beltrami-discrete-acoustics-audit.json)
 reconstructs the selected modes by direct discrete Fourier sums and advances
 each matrix with matrix powers. It reproduces the reported ratios and checks
 the archived data and source hashes. The full per-frame complex modes, checks,
-and resource measurements are in the [results](evidence/beltrami-discrete-acoustics.json).
+and resource measurements are in the [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/beltrami-discrete-acoustics.json).
 
 This supports a linear lattice-response explanation for the effect of this
 particular initialization perturbation. It does not establish how much of the

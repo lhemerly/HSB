@@ -92,11 +92,11 @@ the stated flux correction, not a new solution of the original CFD model.
 
 ## Acceptance evidence
 
-The [check record](evidence/conservative-flux-checks.json) pins 296 source files,
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/conservative-flux-checks.json) pins 296 source files,
 including four additions and one module export change; the other 291 preceding
 sources are unchanged. Fourteen commands pass, including 33 focused field tests
 on each of Rust 1.99/1.88 and workspace lint/format checks. No new full-workspace
-test or GPU-run claim is made. The [independent record](evidence/conservative-flux-independent.json)
+test or GPU-run claim is made. The [independent record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/conservative-flux-independent.json)
 contains 42 comparisons across three synthetic boundary cases and the full
 coronary volume. Six rejection guards pass; all 44 binary files and four
 numerical reports repeat exactly, with only report wall times excluded.

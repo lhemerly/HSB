@@ -41,4 +41,4 @@ check the velocity transfer and transpose. The [validation record](../../validat
 contains the trace, audits, negative checks and source snapshots. It is not
 anatomical or clinical validation.
 
-For the history-bearing interface adapter and its limitations, see [objective midpoint stage](objective-midpoint-stage.md).
+For the history-bearing interface adapter and its limitations, see [objective midpoint stage](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/objective-midpoint-stage.md).

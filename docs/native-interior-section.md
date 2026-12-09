@@ -27,7 +27,7 @@ constant-pressure roundoff case where a mathematically zero mean-free norm was
 reported as nonzero. Constant-preserving interpolation and centered pressure
 averaging correct it; the zero-norm regression now passes.
 
-The [original check record](evidence/native-interior-section-checks.json) pins
+The [original check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/native-interior-section-checks.json) pins
 selected source files and records **49 passing `hemo-fields` tests** before the
 disk selector was added. The later selector record covers 54 tests on Rust 1.95
 and 1.88, with clippy warnings denied. Neither record pins the entire dependency

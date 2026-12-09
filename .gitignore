@@ -9,3 +9,24 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Local experiments, generated evidence and visualization exports
+/research/
+/experiments/
+/artifacts/
+/outputs/
+/visualization/
+/crates/hemo-surrogate-3d/
+/docs/evidence/*
+!/docs/evidence/active-lv-loading-reference.json
+!/docs/evidence/objective-midpoint-pressure-estimate-input.json
+!/docs/evidence/objective-midpoint-pressure-estimate-result.json
+!/docs/evidence/svmultiphysics-active-lv-mixed-reference.json
+!/docs/evidence/svmultiphysics-active-lv-reference.json
+!/docs/evidence/svmultiphysics-build-source-manifest.json
+!/docs/evidence/svmultiphysics-electromechanics-reference.json
+!/docs/evidence/svmultiphysics-lv-coupled-reference.json
+!/docs/evidence/svmultiphysics-lv-reference.json
+!/docs/evidence/svmultiphysics-pipe-reference.json
+/docs/media/*
+!/docs/media/hsb-real-ct-cover.jpg
+!/docs/media/hsb-real-ct-showcase.mp4

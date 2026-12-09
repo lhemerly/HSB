@@ -1,6 +1,6 @@
 # Aligned pressure-channel cap and wall phase sweep
 
-The [predeclared sweep](pressure-cap-wall-phase-plan.md) varied cap and wall
+The [predeclared sweep](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-cap-wall-phase-plan.md) varied cap and wall
 grid phase separately on the N=16 aligned synthetic pressure channel. It used
 four phase combinations, three timestep/relaxation settings and both CPU and
 Vulkan. The prior `+0.17/-0.23` case reproduced the saved inputs and outputs
@@ -35,8 +35,8 @@ pressure seeds. Consequently this experiment does **not** distinguish physical
 wall-position error from changed end-corner treatment, or establish a general
 boundary fix. Changing timestep also changes BGK relaxation.
 
-The [run manifest](evidence/pressure-cap-wall-phase-run.json) and
-[independent audit](evidence/pressure-cap-wall-phase-audit.json) preserve
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-cap-wall-phase-run.json) and
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-cap-wall-phase-audit.json) preserve
 the phase-specific topology comparisons, all gates, outputs and hashes. The
 audit reconstructed geometry, candidate links, cap fractions, initial seed,
 first f64 step, selected ledger and final fields, and verified both earlier

@@ -1,13 +1,13 @@
 # Reversed-flow asymmetric-reservoir holdout
 
-A separately specified [synthetic holdout](pressure-reservoir-holdout-plan.md)
+A separately specified [synthetic holdout](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/pressure-reservoir-holdout-plan.md)
 tests the opt-in collision correction with a 3.6 mm square channel, reversed
 pressure gradient, nonzero gauge pressure and unequal reservoir compliances.
 These settings and grids were not part of the earlier symmetric coupling
 campaign. The holdout uses the same CPU staggered coupling and does not provide
 an independent patient or physical experiment.
 
-The incompressible modal [reference](evidence/pressure-reservoir-holdout-reference.json)
+The incompressible modal [reference](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-holdout-reference.json)
 was computed and frozen before the lattice runs. Its 32-versus-64 mode and
 16,000-versus-32,000 RK4-step checks passed the fixed `0.001` normalized limits
 for both reservoir pressures, their difference and the midpoint flow. An
@@ -35,13 +35,13 @@ change together, so this is a sensitivity check rather than proof of temporal
 order. The 24³/492 final outlet flow was `−1.427e-7 m³/s`, opposite in sign to
 the saved prior positive-flow case.
 
-The [independent audit](evidence/pressure-reservoir-holdout-audit.json)
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-holdout-audit.json)
 reconstructs the seed and final field masses, per-step transfers and
 reservoir pressures, collision-adjusted ledgers, phase metrics and verdicts.
 The largest absolute net collision change was `1.79e-10` of initial channel
 mass, below the fixed `1e-8` limit; the audit also confirms that the earlier
 legacy coupling and Beltrami failures remain recorded. The
-[campaign record](evidence/pressure-reservoir-holdout.json) contains all
+[campaign record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/pressure-reservoir-holdout.json) contains all
 outcomes and source, reference and executable hashes. The four runs took
 38.11 s including build; maximum process RSS was about 24.4 MiB. Full saved
 fields, histories, logs and source snapshots are in

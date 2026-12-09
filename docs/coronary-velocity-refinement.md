@@ -64,7 +64,7 @@ The constraint objective improves, but average error worsens. Six regions fail:
 for the existing model. The endpoint SHA-256 is
 `eedbca7e232bd68c65589f1f605b19b26e3196f0ad3b57073d47d530d79d80af`.
 
-A separate [feature-capacity diagnostic](evidence/coronary-velocity-feature-capacity.json)
+A separate [feature-capacity diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-feature-capacity.json)
 fits only 0140/lad1 over the initial and updated nonlinear features. Its numerical
 affine minimum falls from **30.481% to 28.731%**, with all 1,110 nonzero columns
 retained in both cases. Three SVD cutoffs yield identical solutions; scaled
@@ -81,14 +81,14 @@ interval-arithmetic infeasibility proofs.
 
 ## Verification and preservation
 
-The [check record](evidence/coronary-velocity-refinement-checks.json) pins
+The [check record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-refinement-checks.json) pins
 **353 sources**, with all preceding 350 unchanged. Four commands pass: syntax,
 42 module/optimizer checks plus 24 finite-difference parameter scalars,
 the full fit, and the independent audit. The largest gradient discrepancy is
 `4.16e-8`. Fitting takes 130.21 seconds including interpreter startup; auditing
 takes 14.06 seconds. No Rust, GPU or full-workspace rerun is claimed.
 
-The [audit](evidence/coronary-velocity-refinement-audit.json) independently
+The [audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-velocity-refinement-audit.json) independently
 reconstructs geometry and kernels, checks every model and all metrics, exactly
 replays **33 case trajectories / 594 frames**, verifies unchanged pressure
 throughout and confirms the final rejection. Maximum independent float64

@@ -3,8 +3,8 @@
 This synthetic test challenges the periodic continuity initialization with a
 three-dimensional velocity field whose time-dependent solution was not used to
 develop the correction. The field itself appeared in earlier algebraic checks.
-The [reference plan](mixed-flow-reference-plan.md) and
-[lattice plan](mixed-flow-lattice-plan.md) fixed their checks before the
+The [reference plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/mixed-flow-reference-plan.md) and
+[lattice plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/mixed-flow-lattice-plan.md) fixed their checks before the
 corresponding computations.
 
 The independent incompressible reference uses a dealiased Fourier solver and
@@ -15,7 +15,7 @@ for velocity and 2.23e-11 for pressure relative to the respective final-field
 norms. The 48-to-72-grid differences at 40 steps were below 2.5e-15. These
 figures describe this smooth periodic field and the chosen sampling, not a
 general accuracy guarantee. Full results and hashes are in the
-[reference evidence](evidence/mixed-flow-reference.json).
+[reference evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-flow-reference.json).
 
 The centered lattice CPU and hardware Vulkan comparison completed all 20 runs.
 The uncorrected equilibrium start passed the declared gates. The corrected
@@ -44,9 +44,9 @@ The maximum f64-to-centered-CPU pressure difference is 0.100% of the reference
 norm. This supports persistence beyond f32 arithmetic but does not establish
 the cause of the trend or change the failed gate.
 
-The [campaign evidence](evidence/mixed-flow-lattice.json) retains per-run
+The [campaign evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-flow-lattice.json) retains per-run
 metrics, hardware identity, and resource measurements. The
-[independent audit](evidence/mixed-flow-lattice-audit.json) reconstructs the
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-flow-lattice-audit.json) reconstructs the
 corrected populations, checks field and output hashes and positivity,
 recomputes error and timestep comparisons, and verifies selected interpolated
 reference values against direct Fourier sums. Its audit passing confirms the

@@ -1,6 +1,0 @@
-{
-  "status": "failed_before_output_creation",
-  "exit_code": 1,
-  "reason": "The shell set a 180-second hard CPU limit before an imported audit helper attempted to set its 181-second hard limit; the operating system rejected raising that limit.",
-  "resolution": "Rerun with the imported helper's existing 180/181-second CPU limits and an external 180-second wall timeout. No simulation or analysis output was created by the failed attempt."
-}

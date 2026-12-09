@@ -2,7 +2,7 @@
 
 Both candidate path planes intersect one complete boundary loop within their
 specified selection disks in the admitted `0066_H_CORO_H` mesh. This passes
-the [geometry preflight](coronary-cut-section-preflight-plan.md); it does not
+the [geometry preflight](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/coronary-cut-section-preflight-plan.md); it does not
 yet create or validate a coronary flow subdomain.
 
 The fixed planes and selection radii follow a [public comparison's published
@@ -22,7 +22,7 @@ infinite planes also intersect other parts of the mesh, including inlet or
 aortic-outlet faces. A cut must therefore use the intended local disk and
 cannot blindly remove an entire plane.
 
-The [independent audit](evidence/coronary-cut-section-audit.json) parsed the
+The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-section-audit.json) parsed the
 path XML separately and reconstructed all triangle intersections and closed
 loops with a scalar algorithm. It checked all loop edges, labels, projected
 areas, perimeters and disk-selection criteria. The largest point discrepancy
@@ -32,8 +32,8 @@ and partially contained loops, plane-coincident vertices and an open boundary.
 The forward run took 1.50 s and 88,464 KiB peak RSS; the audit took 2.62 s and
 83,296 KiB.
 
-The [result](evidence/coronary-cut-section-result.json),
-[archive record](evidence/coronary-cut-section-archive.json), and
+The [result](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-section-result.json),
+[archive record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/coronary-cut-section-archive.json), and
 [verified archive](../data/coronary-healthy-validation/cycle-cut-section.tar.gz)
 preserve all loops and selected source snapshots. Large frozen input assets
 remain in the earlier private backups; the snapshots do not contain the full

@@ -1,6 +1,6 @@
 # N=16 fractional-pressure f64 diagnostic
 
-The [fixed diagnostic](fractional-angle-f64-diagnostic-plan.md) re-evolved the
+The [fixed diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/fractional-angle-f64-diagnostic-plan.md) re-evolved the
 saved N=16 angle-holdout states at 1x, 2x and 4x steps with an independent f64
 stream/collision and fractional-pressure implementation. It widened the exact
 archived f32 initial populations, lattice weights, relaxation coefficients,
@@ -32,9 +32,9 @@ A separate component-wise audit reconstructed the first f64 step to within
 verified the full storage-aware mass ledger. The largest relative ledger
 residual was below 1.5e-16. Maximum Mach was sampled every 64 steps and at the
 end; it was not independently checked on every f64 step. The
-[run manifest](evidence/fractional-angle-f64-run.json),
-[audit](evidence/fractional-angle-f64-audit.json), and
-[reports](evidence/fractional-angle-f64-reports.json) retain parameters,
+[run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-f64-run.json),
+[audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-f64-audit.json), and
+[reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/fractional-angle-f64-reports.json) retain parameters,
 measurements and hashes. The three processes took approximately 5.50 s in
 aggregate; the audit took 0.33 s and about 672 MiB peak RSS. Raw f64 arrays,
 per-step ledger and source snapshots remain local.

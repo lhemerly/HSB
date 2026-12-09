@@ -1,8 +1,0 @@
-{
-  "status": "passed",
-  "cases_checked": 18,
-  "effective_cap_failures": [],
-  "maximum_density_difference_kg_m3": 0.0,
-  "maximum_component_difference": 2.3314683517128287e-15,
-  "scope": "Post-hoc pressure decomposition and linear link proxy on archived N=16 synthetic fields; not physical cap validation."
-}

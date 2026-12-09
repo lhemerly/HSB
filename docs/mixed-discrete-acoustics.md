@@ -1,6 +1,6 @@
 # Discrete acoustic response in the mixed-flow experiment
 
-The [fixed diagnostic](mixed-discrete-acoustic-plan.md) tests a specific
+The [fixed diagnostic](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/mixed-discrete-acoustic-plan.md) tests a specific
 question: can a parameter-free linearized D3Q19 operator predict how the
 archived initialization perturbation changed the final pressure? It propagates
 the actual stored initial-population difference for each of the three step
@@ -27,8 +27,8 @@ norms, are 6.11% and 1.58%. Both meet the fixed diagnostic threshold and the
 predicted magnitudes increase, as observed. Because this calculation uses the
 observed control change, it is not a stand-alone prediction of the full solver.
 
-The [results](evidence/mixed-discrete-acoustics.json) retain the measurements
-and hashes. An [independent audit](evidence/mixed-discrete-acoustics-audit.json)
+The [results](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-discrete-acoustics.json) retain the measurements
+and hashes. An [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/mixed-discrete-acoustics-audit.json)
 reconstructs selected Fourier modes by direct sums and separate matrix powers,
 checks the archived fields, and recomputes the pressure-change statistics.
 Agreement supports a discrete acoustic-response explanation for the effect of

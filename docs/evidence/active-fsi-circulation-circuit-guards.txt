@@ -1,7 +1,0 @@
-valid accepted
-pressure rejected
-compartment rejected
-circuit rejected
-exchange rejected
-source rejected
-fluid rejected

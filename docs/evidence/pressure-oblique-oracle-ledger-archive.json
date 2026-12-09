@@ -1,7 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-oracle-ledger.tar.gz",
-  "sha256": "00ed00fad17a4bb95d861d9188894c2fe4e808b6fa30e9747cb05e7a8db1f8c2",
-  "members_verified": 7,
-  "verification": "Every member name, size and SHA-256 checked against its staged source.",
-  "input_states": "Previously verified pressure-oblique-velocity-oracle.tar.zst; not duplicated."
-}

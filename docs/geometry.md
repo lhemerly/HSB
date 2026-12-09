@@ -48,7 +48,7 @@ Open ports are temporarily capped for containment. Radius uses exact nearest-tri
 
 Interior Voronoi edges must not cross the closed surface. A bounded adaptive check uses the 1-Lipschitz property of wall distance to certify minimum clearance along each edge; ambiguous edges are excluded. Edge costs approximate the integral of `1/radius` with endpoint/midpoint Simpson quadrature. Local seed connectors attach the terminals. Dijkstra paths from the source to the requested targets form a shared predecessor tree, split into branches at junctions. Outlets cannot act as shortcuts to other outlets. Requested arc resampling retains original path corners when a replacement chord cannot be certified inside the lumen. The output preserves source/target correspondence, shared junction IDs and freshly measured radii; the original mesh remains unchanged.
 
-`CenterlineExtraction` contains the branch graph, terminal-node mapping, the interior Voronoi diagram and diagnostic counts. Voronoi diagnostics exclude artificial seed connectors. A single Voronoi vertex is valid for a cospherical coarse tube. No interior nodes, inaccessible terminals, collapsed branches, invalid ports or exhausted budgets return errors. Graph topology, manifoldness and clearance tests are software/numerical evidence; they do not establish clinical correctness. See [centerline validation](centerline-validation.md).
+`CenterlineExtraction` contains the branch graph, terminal-node mapping, the interior Voronoi diagram and diagnostic counts. Voronoi diagnostics exclude artificial seed connectors. A single Voronoi vertex is valid for a cospherical coarse tube. No interior nodes, inaccessible terminals, collapsed branches, invalid ports or exhausted budgets return errors. Graph topology, manifoldness and clearance tests are software/numerical evidence; they do not establish clinical correctness. See [centerline validation](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/centerline-validation.md).
 
 ## Bounds and evidence
 
@@ -63,19 +63,19 @@ Geometry tests compare k-d queries with exhaustive search, check intensity/compo
 
 ## Closed-solid CSG, spline tubes and embedding
 
-`csg`, `spline` and `embedding` add checked f64 mesh booleans, adaptively tessellated cubic Bézier tubes and bounded geometric intersection validation. The boolean backend is isolated behind `MeshBoolean`; no IO, solver, GPU or transport dependency enters geometry. The [bypass geometry contract](bypass-geometry.md) describes numerical/resource limits, source-support semantics and integration evidence.
+`csg`, `spline` and `embedding` add checked f64 mesh booleans, adaptively tessellated cubic Bézier tubes and bounded geometric intersection validation. The boolean backend is isolated behind `MeshBoolean`; no IO, solver, GPU or transport dependency enters geometry. The [bypass geometry contract](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/bypass-geometry.md) describes numerical/resource limits, source-support semantics and integration evidence.
 
 ## Tagged lumen surfaces
 
-`LumenSurface` retains a closed containment mesh with physical-wall, original-port and cut-plane face roles. Immutable clipping transfers roles through explicit source-face indices. Separate physical-wall and display views keep artificial caps out of clearance measurements while allowing sealed cut surfaces to render. Connected cut faces form boundary patches across intersecting planes; original ports retain their identities. `refit_lumen` validates prescribed graph paths in this representation. Geometry remains independent of interventions, solvers, IO and transports; terminal/cap and flow-topology correspondence belongs to the [resection geometry layer](resection-geometry.md).
+`LumenSurface` retains a closed containment mesh with physical-wall, original-port and cut-plane face roles. Immutable clipping transfers roles through explicit source-face indices. Separate physical-wall and display views keep artificial caps out of clearance measurements while allowing sealed cut surfaces to render. Connected cut faces form boundary patches across intersecting planes; original ports retain their identities. `refit_lumen` validates prescribed graph paths in this representation. Geometry remains independent of interventions, solvers, IO and transports; terminal/cap and flow-topology correspondence belongs to the [resection geometry layer](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/resection-geometry.md).
 
-[Expansion after resection](post-resection-expansion.md) now uses immutable wall-coordinate updates and tagged-lumen Voronoi refresh. Artificial closure vertices stay fixed; containment and physical-wall clearance remain separate, including disconnected components and nonplanar cut patches.
+[Expansion after resection](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/post-resection-expansion.md) now uses immutable wall-coordinate updates and tagged-lumen Voronoi refresh. Artificial closure vertices stay fixed; containment and physical-wall clearance remain separate, including disconnected components and nonplanar cut patches.
 
-The separate [tagged-lumen bypass geometry](lumen-bypass.md) preserves original ports and cut caps, supports disconnected remnants and reports component joins. Its [revision, flow, retention and REST/MCP integration](post-resection-bypass.md) is now implemented.
+The separate [tagged-lumen bypass geometry](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/lumen-bypass.md) preserves original ports and cut caps, supports disconnected remnants and reports component joins. Its [revision, flow, retention and REST/MCP integration](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/post-resection-bypass.md) is now implemented.
 
 ## Tetrahedral volume geometry
 
-The [SI volumetric field contract](volume-fields.md) describes the immutable
+The [SI volumetric field contract](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/volume-fields.md) describes the immutable
 `TetrahedralMesh`, element/face admission, P1 basis gradients, outward boundary
 normals and exact compact surface correspondence. It supports supplied volume
 elements and disconnected components, without constructing a volume mesh from a

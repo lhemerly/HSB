@@ -1,1 +1,0 @@
-singular system accepted; malformed inputs rejected

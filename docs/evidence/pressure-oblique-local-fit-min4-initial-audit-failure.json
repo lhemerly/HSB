@@ -1,4 +1,0 @@
-{
-  "error": "Independent stencil check found different orderings for mathematically equal distances. The original code ranked rotated floating-point distances, so rounding could change tie ordering and select different neighbors.",
-  "resolution": "Preserved this attempt and reran with exact squared integer grid distances and dense-index tie breaks. No result from this attempt is promoted."
-}

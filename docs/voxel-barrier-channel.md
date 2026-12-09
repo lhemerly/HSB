@@ -1,6 +1,6 @@
 # Internal-barrier planar channel benchmark
 
-The [predeclared benchmark](voxel-barrier-channel-plan.md) **failed overall**:
+The [predeclared benchmark](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/voxel-barrier-channel-plan.md) **failed overall**:
 the N=16 half-time-step run exceeded the fixed `1e-4` relative mass-drift limit
 on both CPU and hardware Vulkan. Both trials computed their fields but were
 rejected at commit, as required by that limit. The failure is preserved; it is
@@ -34,7 +34,7 @@ The analytical reference assumes exactly zero initial velocity. Reconstructing
 the actual f32 initial populations reveals small nonzero velocity, up to
 `4.54e-7 m/s` in the half-step case, due to rounding and the force shift; the
 reference was not fitted or adjusted to that state. Initial relative density
-error was below `2.7e-8`. The [independent audit](evidence/voxel-barrier-channel-audit.json)
+error was below `2.7e-8`. The [independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-barrier-channel-audit.json)
 reconstructs every saved population and field, verifies barrier bits and wall
 transfers, recomputes the analytical errors and all fixed gates, and records
 this initial mismatch. Separate tests check the Fourier solution against the
@@ -44,7 +44,7 @@ populations to be zero; its failed check and corrected physical reconstruction
 are both retained. The later audit permits examination of rejected trial output
 and explicitly checks that the reported commit outcome matches the fixed gate.
 
-The [run record](evidence/voxel-barrier-channel-results.json) contains hashes,
+The [run record](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/voxel-barrier-channel-results.json) contains hashes,
 per-process timing and resource use. Actual Vulkan hardware was an AMD Radeon
 RX 6600 XT with RADV Mesa 26.2.3. CPU process peak RSS was about 11 MiB and
 Vulkan process peak RSS about 38–43 MiB; each run was capped at 6 GiB address

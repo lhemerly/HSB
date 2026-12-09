@@ -10,10 +10,10 @@ follows the [manufactured-solution approach](https://cardinal.cels.anl.gov/pytho
 of choosing a field outside the element's approximation space and deriving
 compatible forcing.
 
-The initial, predeclared [three-grid plan](passive-elasticity-refinement-plan.md)
+The initial, predeclared [three-grid plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/passive-elasticity-refinement-plan.md)
 **failed**: its displacement convergence order from 2 to 4 subdivisions was
 1.241, below the required 1.5. Its 4-to-8 displacement and both stress orders
-passed. The separately planned [finer follow-up](passive-elasticity-refinement-followup-plan.md)
+passed. The separately planned [finer follow-up](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/passive-elasticity-refinement-followup-plan.md)
 passed its 8-to-16 interval, without changing the initial gate:
 
 | Subdivisions per axis | Relative L2 displacement error | Relative L2 stress error | CG iterations |
@@ -35,10 +35,10 @@ geometry, nonlinear material, dynamic or clinical validity.
 The four-mesh fixture ran in 0.849 s with 94,056 KiB peak RSS on the recorded
 CPU environment; the numerical audit used 578,372 KiB peak RSS. Rust 1.88 and
 1.99 tests and strict Clippy, formatting, and a workspace check passed. See
-the [initial failed result](evidence/elasticity-refinement-initial.json),
-[fine-grid result](evidence/elasticity-refinement-fine.json),
-[independent audit](evidence/elasticity-refinement-audit.json), and
-[build checks](evidence/elasticity-refinement-build.json). Raw fixtures,
+the [initial failed result](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elasticity-refinement-initial.json),
+[fine-grid result](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elasticity-refinement-fine.json),
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elasticity-refinement-audit.json), and
+[build checks](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/elasticity-refinement-build.json). Raw fixtures,
 binaries and source snapshots remain locally under `data/elasticity-refinement-v1`
 and `data/elasticity-refinement-fine-v1`. The original 3D flow
 pressure-refinement failure remains unresolved.

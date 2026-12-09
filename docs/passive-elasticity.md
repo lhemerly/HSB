@@ -17,7 +17,7 @@ strain limits, cancellation and invalid-input checks bound or reject unsupported
 work. The maximum permitted small strain is at most 0.05. The displacement-based
 element may lock near incompressibility; Poisson ratios above 0.49 are rejected.
 
-The fixed [verification plan](passive-elasticity-plan.md) was tested with a
+The fixed [verification plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/passive-elasticity-plan.md) was tested with a
 separate NumPy calculation of geometry, strain, stress, reactions and energy,
 and analytical unit-cube solutions. All declared checks passed:
 
@@ -32,8 +32,8 @@ also passed the fixed checks. Tests cover a rigid rotation, zero load,
 nonzero prescribed displacements, disconnected and underconstrained bodies,
 invalid inputs, cancellation, strain and work limits. Rust 1.88 and 1.99 tests
 and strict Clippy, formatting and a workspace check passed under the recorded
-resource limits. See the [numerical evidence](evidence/passive-elasticity.json)
-and [build evidence](evidence/passive-elasticity-build.json); the raw fixtures,
+resource limits. See the [numerical evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/passive-elasticity.json)
+and [build evidence](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/passive-elasticity-build.json); the raw fixtures,
 source snapshots and logs are in `data/passive-elasticity-v4` and
 `data/passive-elasticity-build-v2` locally. The first audit attempt
 (`data/passive-elasticity-v1`) produced numerical fixtures but failed to write

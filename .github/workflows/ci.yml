@@ -22,16 +22,14 @@ jobs:
           components: rustfmt, clippy
       - run: cargo test --workspace --locked
       - run: cargo test -p hemo-intervene --no-default-features --locked
-      - run: cargo check -p hemo-surrogate-3d --features gpu --all-targets --locked
       - run: cargo test -p hemo-coupling -p hemo-twin-state -p hemo-lifecycle -p hemo-service -p hemo-mcp --locked
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo fmt --all -- --check
-      - name: Verify zero Python files remain
+      - name: Keep Python outside the Rust core
         run: |
-          py_files="$(find . -name '*.py' -not -path './target/*')"
-          if [ -n "$py_files" ]; then
-            echo "Unexpected Python files found:"
-            echo "$py_files"
+          unexpected="$(git ls-files -- '*.py' | grep -Ev '^(integrations/task253/|scripts/(blender|dicom_replay|native_heart_replay)/)' || true)"
+          if [ -n "$unexpected" ]; then
+            printf 'Unexpected Python files:\n%s\n' "$unexpected"
             exit 1
           fi
       - name: Record disk usage

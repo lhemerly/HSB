@@ -1,7 +1,0 @@
-{
-  "archive": "data/direct-flow-validation/pressure-oblique-wall-collision-balance.tar.gz",
-  "sha256": "04b57ad492e33fb43d58fe31667b6a2e0ce3f71dc7d9dbeb2da084684d3a375d",
-  "members_verified": 101,
-  "verification": "Every regular-file path, size and SHA-256 checked against source.",
-  "scope": "Run outputs, stencils, eight-column ledgers, logs, selected scripts and all three audit reports; input fixtures and prior controls remain in earlier archives."
-}

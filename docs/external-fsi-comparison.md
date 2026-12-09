@@ -83,14 +83,14 @@ linear tetrahedra. We also retrieved and checked the exact LFS hashes and sizes
 of both volume meshes and all seven named boundary faces, as recorded in the
 [artifact receipt](evidence/svmultiphysics-pipe-reference.json). The fluid
 mesh has 1,869 points and 1,600 hexahedra; the solid mesh has 672 points and
-320 hexahedra. A [domain-aware reference node map](svmultiphysics-reference-node-map.md)
+320 hexahedra. A [domain-aware reference node map](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-reference-node-map.md)
 preserves the separate coincident interface points for future comparisons.
 The files do not establish their units merely through their
 numeric ranges. A [CGS unit hypothesis](svmultiphysics-pipe-units.md) is
 consistent with examples in related SimVascular documentation, but is not
 proven for this pipe test. The upstream solid's nonlinear material also differs from
 Heart's small-strain model; the newer finite-strain law passes a [selected
-pointwise source-equation comparison](svmultiphysics-material-parity.md).
+pointwise source-equation comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-material-parity.md).
 Directly comparing the fields would still
 confound geometry, constitutive response, units and time discretization.
 
@@ -100,7 +100,7 @@ On this machine `svmultiphysics`, `svMultiPhysics`, `precice-config`,
 reference outputs use Git LFS. The next useful comparison must establish units
 and pressure gauge, choose compatible material and initial/boundary conditions,
 and compare matched observables over the same times and spatial locations.
-A [tetrahedral preparation](svmultiphysics-pipe-conversion.md) now preserves
+A [tetrahedral preparation](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-pipe-conversion.md) now preserves
 the upstream boundary tags and passes native interface admission. Compatible
 solid and fluid discretization, matched boundary conditions and an external run remain open; do not silently treat
 the upstream reference as a tetrahedral Heart solution.
@@ -145,9 +145,9 @@ hours and does not by itself provide a cardiovascular or clinical validation.
 No upstream suite's availability removes the need to establish the interface,
 licensing, model equivalence and accuracy of a Heart integration.
 
-A subsequent [Heart pipe trial](svmultiphysics-pipe-fsi-warm-80-plan.md#observed-result)
+A subsequent [Heart pipe trial](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-pipe-fsi-warm-80-plan.md#observed-result)
 accepted one coupled step and passed the independent solid and interface
-audit. A later [strict-coupling step](svmultiphysics-pipe-strict-plan.md#observed-first-step)
+audit. A later [strict-coupling step](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/svmultiphysics-pipe-strict-plan.md#observed-first-step)
 passed solid, interface, flux and momentum checks but failed the independent
 row-wise continuity check. These are not svMultiPhysics or preCICE executions,
 matched-field comparisons, or evidence that the source units and model
@@ -159,7 +159,7 @@ An opt-in, bounded [cross-step history experiment](filtered-history-reuse.md)
 inspired by preCICE's IQN-ILS configuration now passes a shifted fixed-point
 check with a known solution and a bounded coupled fixture. It is scoped to a
 single matching-interface sequence, so history cannot be supplied across a
-changed interface. A [comparison](filtered-history-pipe-plan.md#observed-start) with the current-step
+changed interface. A [comparison](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/filtered-history-pipe-plan.md#observed-start) with the current-step
 filtered method ran on the same continuity-gated pipe configuration and was interrupted after one solver-accepted step per arm,
 with identical initial states, fluid tolerances, coupling limits and work budgets. Record coupling
 iterations, participant work and all independent checks for every accepted

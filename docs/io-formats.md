@@ -19,7 +19,7 @@ The VTP layout follows the [VTK XML format](https://docs.vtk.org/en/latest/vtk_f
 
 ## Tetrahedral research inputs
 
-The separate [`vtu::read_tetrahedral`](vtu-reference.md) interface reads one serial
+The separate [`vtu::read_tetrahedral`](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/vtu-reference.md) interface reads one serial
 linear-tetrahedron `UnstructuredGrid` piece and explicitly selected nodal arrays.
 It shares the VTP numeric codec, preserves vertex/cell order and performs no
 welding. Source coordinates and field values remain unscaled; `into_si` requires
@@ -32,7 +32,7 @@ Defaults are 500 MB input and cumulative decoded scalar storage, 250,000 points,
 pieces, non-tetrahedral cells, mismatched selections, nonfinite values and lossy
 64-bit integer conversions are rejected. Unselected attributes are not decoded
 or certified. This research interface is not part of the REST/MCP surface mesh
-format enum. The [public coronary workflow](vtu-reference.md) documents the exact
+format enum. The [public coronary workflow](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/vtu-reference.md) documents the exact
 full-volume reference checks and the remaining physical interpretation limits.
 
 ## DICOM volumes

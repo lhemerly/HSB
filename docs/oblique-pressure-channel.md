@@ -1,6 +1,6 @@
 # Synthetic oblique pressure-channel challenge
 
-The fixed [plan](oblique-pressure-channel-plan.md) tested the current
+The fixed [plan](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/oblique-pressure-channel-plan.md) tested the current
 single-axis pressure-node method on an aligned planar channel and on the same
 channel rotated by atan(1/2). Both use an independent transient Poiseuille
 reference, a periodic spanwise direction, a strict analytic source-link
@@ -48,12 +48,12 @@ an AMD Radeon RX 6600 XT with RADV/Mesa 26.2.3 for Vulkan; these are individual
 process timings, not an optimized or general speed claim. The Vulkan full solve
 reported approximately 13.0 MiB of explicit buffers. The audit took 3.21 s and
 approximately 672 MiB peak RSS. The initial audit failed when serializing a NumPy
-boolean; that [failure](evidence/oblique-pressure-channel-early-audit-failure.json)
+boolean; that [failure](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-pressure-channel-early-audit-failure.json)
 and the corrected independent rerun are retained.
 
-The [run manifest](evidence/oblique-pressure-channel-run.json),
-[independent audit](evidence/oblique-pressure-channel-audit.json), and
-[per-step reports](evidence/oblique-pressure-channel-reports.json) preserve the
+The [run manifest](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-pressure-channel-run.json),
+[independent audit](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-pressure-channel-audit.json), and
+[per-step reports](https://github.com/lhemerly/HSB/blob/a21e29aaef95c66fa3b333b456572dbdc20a2784/docs/evidence/oblique-pressure-channel-reports.json) preserve the
 fixed gates, observations and source hashes. Raw arrays, binary, snapshots and
 logs remain in the local ignored validation directory. The earlier anatomical
 mapping remains ineligible; no patient or anatomical flow simulation was run.
