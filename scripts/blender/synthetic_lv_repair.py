@@ -3,6 +3,7 @@
 Run 'source OUTDIR', prepare the source GLB using heart_handoff, then run
 'repair OUTDIR'. Only the deliberately reversed analytic apex facet is edited.
 """
+from argparse import Namespace
 import hashlib
 import json
 import math
@@ -113,7 +114,7 @@ def repair(root):
 
 def verify(root, mcp):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from heart_handoff import native_import
+    from heart_handoff import native_import, reimport
     before = native_import(mcp, root / "original.glb")
     after = json.loads((root / "revision/validation.json").read_text())
     if before["status"] != "needs_repair" or not before["diagnostics"] or before["persisted"]:
@@ -123,6 +124,25 @@ def verify(root, mcp):
     if before["anatomy_metrics"]["bounding_box_m"] != after["anatomy_metrics"]["bounding_box_m"]:
         raise ValueError("Unexpected change in fixture size or position")
     save_json(root / "original-validation.json", before)
+
+    # A reviewed correction must reject an unrelated original or a stale edited file.
+    review = json.loads((root / "review.json").read_text())
+    for field, expected in (("source_sha256", "Source digest mismatch"),
+                            ("edited_blend_sha256", "Review does not describe this .blend")):
+        broken_review = root / f"mismatch-{field}.json"
+        save_json(broken_review, {**review, field: "0"*64})
+        bad_out = root / f"rejected-{field}"
+        args = Namespace(source=root / "original.glb", provenance=root / "source.json",
+                         blend=root / "edited.blend", handoff=root / "handoff/handoff.json",
+                         review=broken_review, mcp=mcp, out=bad_out)
+        try:
+            reimport(args)
+        except ValueError as err:
+            if str(err) != expected or bad_out.exists():
+                raise
+        else:
+            raise ValueError("Correction accepted an unrelated review")
+
 
 
 if __name__ == "__main__":
