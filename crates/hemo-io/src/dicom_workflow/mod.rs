@@ -260,8 +260,11 @@ pub fn read_series(dir: &Path, series_uid: Option<&str>) -> Result<SeriesGrid> {
             planes.push(plane)
         }
     }
+    // A filesystem's directory iteration order is unspecified. Select the
+    // reference orientation deterministically even for rounded direction cosines.
     let first = planes
-        .first()
+        .iter()
+        .min_by(|a, b| a.sop.cmp(&b.sop))
         .ok_or(Error::InvalidInput("selected DICOM series has no images"))?;
     let [nx, ny] = first.id.dims;
     if nx

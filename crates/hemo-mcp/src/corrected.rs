@@ -42,6 +42,20 @@ fn invalid() -> ToolError {
     }
 }
 
+/// Accept the same receipt envelopes as the Blender handoff.
+fn source_binding(mut receipt: &Value) -> Option<&str> {
+    for key in ["result", "structuredContent", "data", "details"] {
+        if let Some(nested) = receipt.get(key) {
+            receipt = nested;
+        }
+    }
+    let hash = receipt
+        .get("preview_sha256")
+        .or_else(|| receipt.get("original_glb_sha256"))?
+        .as_str()?;
+    Some(hash.strip_prefix("sha256:").unwrap_or(hash))
+}
+
 fn digest(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
@@ -66,7 +80,7 @@ pub(crate) fn check(store: &HeartStore, input: Input) -> Result<Readiness> {
         || correction["status"] != "geometry_validated"
         || review["schema"] != "heart-blender-review-v1"
         || handoff["schema"] != "heart-blender-handoff-v1"
-        || !provenance.is_object()
+        || source_binding(&provenance) != Some(&source_hash)
         || correction["corrected_sha256"] != digest(&bytes)
         || correction["review_sha256"] != review_hash
         || correction["handoff_sha256"] != handoff_hash
@@ -99,10 +113,16 @@ pub(crate) fn check(store: &HeartStore, input: Input) -> Result<Readiness> {
     {
         return Err(invalid());
     }
-    for region in &validation["tags"]["regions"]
+    let regions = validation["tags"]["regions"]
         .as_array()
-        .ok_or_else(invalid)?[..]
+        .ok_or_else(invalid)?;
+    if review["boundary_face_counts"]
+        .as_object()
+        .is_none_or(|counts| counts.len() != regions.len())
     {
+        return Err(invalid());
+    }
+    for region in regions {
         let tag = region["tag"].as_str().ok_or_else(invalid)?;
         if !region["triangles"].is_u64()
             || review["boundary_face_counts"][tag] != region["triangles"]
@@ -110,7 +130,10 @@ pub(crate) fn check(store: &HeartStore, input: Input) -> Result<Readiness> {
             return Err(invalid());
         }
     }
-    if serde_json::to_value(&stored).map_err(|_| invalid())? != validation {
+    if serde_json::from_value::<hemo_geom::heart::HeartValidationReport>(validation)
+        .map_err(|_| invalid())?
+        != stored
+    {
         return Err(invalid());
     }
     let meshing = store.verified_meshing_receipt(&input.volume_id)?;
