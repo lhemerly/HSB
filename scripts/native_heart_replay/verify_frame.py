@@ -82,3 +82,59 @@ def verify(sim_dir, volume_dir, frame, glb):
     maximum = max(math.hypot(*d) for d in motion)
     return dict(native_points=len(positions), tagged_oriented_faces_checked=len(faces),
                 tag_counts=dict(Counter(f["tag"] for f in faces)), maximum_displacement_m=maximum)
+
+
+def tetra_quality(volume_dir, targets):
+    """Audit actual TetGen shapes in SI; constrained boundary faces affect quality targets."""
+    def records(name):
+        with (volume_dir / name).open() as stream:
+            next(stream)
+            for line in stream:
+                row = line.partition('#')[0].split()
+                if row:
+                    yield row
+
+    def sub(a, b):
+        return tuple(x-y for x, y in zip(a, b))
+
+    def cross(a, b):
+        x, y, z = a
+        u, v, w = b
+        return (y*w-z*v, z*u-x*w, x*v-y*u)
+
+    def dot(a, b):
+        return sum(x*y for x, y in zip(a, b))
+
+    points = {int(row[0]): tuple(map(float, row[1:4])) for row in records('surface.1.node')}
+    pairs = [(0,1), (0,2), (0,3), (1,2), (1,3), (2,3)]
+    max_ratio, min_angle, min_volume = 0.0, 180.0, math.inf
+    over, under, count = 0, 0, 0
+    for row in records('surface.1.ele'):
+        vertices = [points[int(i)] for i in row[1:5]]
+        a, b, c = (sub(q, vertices[0]) for q in vertices[1:])
+        reciprocal = [cross(b,c), cross(c,a), cross(a,b)]
+        determinant = dot(a, reciprocal[0])
+        if not math.isfinite(determinant) or determinant <= 0:
+            raise ValueError('Expected positive signed TetGen element volume')
+        rhs = [dot(v,v)/2 for v in (a,b,c)]
+        centre = [dot(rhs, axis)/determinant for axis in zip(*reciprocal)]
+        shortest = min(math.dist(vertices[i], vertices[j]) for i,j in pairs)
+        ratio = math.hypot(*centre)/shortest
+        normals = []
+        for i,j,k in [(0,2,1), (0,1,3), (0,3,2), (1,2,3)]:
+            n = cross(sub(vertices[j],vertices[i]), sub(vertices[k],vertices[i]))
+            length = math.hypot(*n)
+            normals.append(tuple(component/length for component in n))
+        angle = min(math.degrees(math.acos(max(-1., min(1., -dot(normals[i],normals[j])))))
+                    for i,j in pairs)
+        count += 1
+        over += ratio > targets['radius_edge_ratio']
+        under += angle < targets['minimum_dihedral_degrees']
+        min_volume = min(min_volume, determinant/6)
+        min_angle = min(min_angle, angle)
+        max_ratio = max(max_ratio, ratio)
+    if not count:
+        raise ValueError('Empty TetGen volume')
+    return dict(tetrahedra=count, least_signed_volume_m3=min_volume, minimum_dihedral_deg=min_angle,
+                maximum_radius_edge_ratio=max_ratio, above_radius_edge_target=over,
+                below_dihedral_target=under, targets=targets)

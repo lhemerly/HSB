@@ -12,7 +12,7 @@ import sys
 import time
 import uuid
 
-from verify_frame import verify
+from verify_frame import tetra_quality, verify
 
 ROOT = Path(__file__).resolve().parent
 FIBERS = dict(alpha_endo_deg=60.0, alpha_epi_deg=-60.0, beta_endo_deg=0.0, beta_epi_deg=0.0)
@@ -113,6 +113,10 @@ def run(args, out, receipt):
             check(mesh["tetgen_sha256"].removeprefix("sha256:") == receipt["inputs"]["tetgen"]["sha256"],
                   "mesher identity mismatch")
             vid = mesh["volume_id"]
+            volume_dir = out/"store"/"volumes"/vid.removeprefix("sha256:")
+            meshing = json.loads((volume_dir/"meshing.json").read_text())
+            receipt["element_quality"] = tetra_quality(volume_dir, meshing["quality_targets"])
+            check(receipt["element_quality"]["tetrahedra"] == mesh["cell_count"], "element count mismatch")
             evidence = dict(volume_id=vid, correction_dir=str(revision), handoff=str(bundle/"handoff/handoff.json"),
                             review=str(bundle/"review.json"), source=str(bundle/"original.glb"),
                             source_provenance=str(bundle/"source.json"), edited_blend=str(bundle/"edited.blend"))
@@ -144,7 +148,6 @@ def run(args, out, receipt):
                   and math.isclose(export["maximum_displacement_m"],frames[-1]["maximum_displacement_m"]),
                   "export frame disagreement")
             sim_dir = out/"store"/"simulations"/sim["simulation_id"].removeprefix("sha256:")
-            volume_dir = out/"store"/"volumes"/vid.removeprefix("sha256:")
             execution = json.loads((sim_dir/"execution.json").read_text())
             check(execution["exit_code"] == 0 and execution["nonlinear_stopping"]["converged_steps"] == 4
                   and execution["solver_sha256"] == receipt["inputs"]["svmultiphysics"]["sha256"]
